@@ -1,10 +1,10 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { procedureDoctorBookingHref } from "@/app/procedures/bookingLinks";
-import { ChevronLeft, ChevronRight, ArrowRight, Eye, EyeOff } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight } from "lucide-react";
 import { HospitalCard } from "@/components/ui/HospitalCarousel";
 import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import { HospitalItem } from "@/data/hospitalsData";
@@ -26,7 +26,6 @@ export interface NearbySpecialistsCarouselProps {
   doctors: SpecialistCarouselItem[];
   specialityFilter?: string;
   actionLabel?: string;
-  defaultVisible?: boolean;
 }
 
 export function NearbySpecialistsCarousel({
@@ -36,10 +35,8 @@ export function NearbySpecialistsCarousel({
   doctors,
   specialityFilter = "",
   actionLabel = "Book",
-  defaultVisible = true,
 }: NearbySpecialistsCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(defaultVisible);
 
   const handleScroll = (direction: -1 | 1) => {
     const track = trackRef.current;
@@ -48,23 +45,6 @@ export function NearbySpecialistsCarousel({
     track.scrollBy({ left: direction * scrollAmount, behavior: "smooth" });
   };
 
-  if (!isVisible) {
-    return (
-      <section id={id} className={styles.carouselSection}>
-        <div className={styles.collapsedNoticeBar}>
-          <span>Nearby Specialists section hidden (Stakeholder review toggle)</span>
-          <button
-            type="button"
-            className={styles.stakeholderToggleBtn}
-            onClick={() => setIsVisible(true)}
-          >
-            <Eye size={13} />
-            <span>Show Doctors Section</span>
-          </button>
-        </div>
-      </section>
-    );
-  }
 
   return (
     <section id={id} className={styles.carouselSection}>
@@ -75,16 +55,6 @@ export function NearbySpecialistsCarousel({
         </div>
 
         <div className={styles.controlsCol}>
-          <button
-            type="button"
-            className={styles.stakeholderToggleBtn}
-            onClick={() => setIsVisible(false)}
-            title="Toggle Doctors Section visibility for stakeholder review"
-          >
-            <EyeOff size={13} />
-            <span>Hide Section</span>
-          </button>
-
           <div className={styles.arrowsGroup}>
             <button
               type="button"
