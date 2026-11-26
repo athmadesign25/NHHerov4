@@ -50,8 +50,17 @@ async function captureAll(outDir) {
     // A fresh navigation per capture. Sharing a page between entries lets each
     // one inherit the previous scroll offset and lazy-load state, which is
     // where almost all of this harness's noise came from.
-    await gotoFrozen(cdp, job.path, job.vp, job.settle ?? 5000);
-    const box = await placeElement(cdp, job.selector, job.state);
+    const deadline = (promise, ms, label) => Promise.race([promise,
+      new Promise((_, rej) => setTimeout(() => rej(new Error(`${label} timed out`)), ms))]);
+    let box;
+    try {
+      await deadline(gotoFrozen(cdp, job.path, job.vp, job.settle ?? 5000), 60000, "navigate");
+      box = await deadline(placeElement(cdp, job.selector, job.state), 45000, "place");
+    } catch (e) {
+      missing.push({ ...job, why: e.message });
+      process.stdout.write(c.red("x"));
+      continue;
+    }
     if (!box) { missing.push(job); process.stdout.write(c.dim("·")); continue; }
     const buf = await shoot(cdp, box, { state: job.state, pad: job.pad ?? 8 });
     save(outDir, job.name, buf);

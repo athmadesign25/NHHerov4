@@ -232,7 +232,6 @@
   transform: translate(2px, -2px);
 }
 
-
 /* Clean Phone Number (Desktop) / Tap-to-Call Button (Mobile) */
 .heroPhoneText {
   display: inline-flex;
@@ -485,7 +484,6 @@
   display: none;
 }
 
-
 /* ─── STICKY LEFT SIDEBAR (AIRY MINIMAL NAVIGATION RAIL) ─────────────────── */
 .stickySidebar {
   position: -webkit-sticky;
@@ -612,58 +610,6 @@
 }
 
 /* Unboxed Social Share on Gradient */
-.shareWidgetBorderless {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding-top: 14px;
-  border-top: 1.5px solid rgba(var(--blue-brand-rgb), 0.1);
-}
-
-.shareWidgetTitle {
-  font-size: var(--font-size-2xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--slate-400);
-  margin-bottom: 2px;
-}
-
-.shareIconsRow {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.shareBtn {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid rgba(var(--slate-900-rgb), 0.12);
-  background: rgba(var(--white-rgb), 0.7);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: var(--slate-600);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all var(--duration-fast, var(--duration-fast)) ease;
-  box-shadow: none;
-}
-
-.shareBtn:hover {
-  background: var(--color-primary, var(--blue-brand));
-  color: var(--white);
-  border-color: var(--color-primary, var(--blue-brand));
-  transform: translateY(-1px);
-}
-
-.copyToastNotice {
-  font-size: var(--font-size-2xs);
-  color: var(--emerald-500);
-  font-weight: 600;
-}
 
 /* Minimal Guidance Helpline Callout */
 .sidebarHelpCallout {
@@ -1596,9 +1542,6 @@
   }
 }
 
-
-
-
 /* ─── CUSTOM DIAGNOSTIC DETAIL COMPONENTS (HIGH-CONTRAST EDITORIAL ON WHITE) ─── */
 .contentFocusCanvas {
   display: flex;
@@ -2057,8 +2000,6 @@
   border-bottom: none;
   padding-bottom: 0;
 }
-
-
 
 /* FAQ Accordion Styling for Solid White Sheet */
 .faqAccordion {

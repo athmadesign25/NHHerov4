@@ -106,7 +106,12 @@ export async function gotoFrozen(cdp, urlPath, vp, settle) {
                { name: "prefers-color-scheme", value: "light" }],
   });
   // Freeze before first paint, and again after hydration replaces the tree.
-  await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: FREEZE });
+  // Registered once per session: re-registering stacks a fresh copy, and its
+  // MutationObserver, on every navigation.
+  if (!cdp.__frozen) {
+    await cdp.send("Page.addScriptToEvaluateOnNewDocument", { source: FREEZE });
+    cdp.__frozen = true;
+  }
   await cdp.send("Page.navigate", { url: BASE + urlPath });
   await sleep(settle);
   await cdp.send("Runtime.evaluate", { expression: FREEZE });
@@ -130,9 +135,11 @@ export async function placeElement(cdp, selector, state) {
       el.scrollIntoView({ block: 'center', behavior: 'instant' });
       window.dispatchEvent(new Event('scroll'));
       await new Promise(r => setTimeout(r, 900));
-      await Promise.all([...document.images]
-        .filter(i => !i.complete)
-        .map(i => i.decode().catch(() => {})));
+      await Promise.race([
+        Promise.all([...document.images].filter(i => !i.complete)
+          .map(i => i.decode().catch(() => {}))),
+        new Promise(r => setTimeout(r, 2500)),     // a stalled image must not hang the run
+      ]);
       await new Promise(r => setTimeout(r, 200));
       ${state === "focus" ? `
       const f = el.matches('a,button,input,[tabindex]') ? el
