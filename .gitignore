@@ -48,3 +48,6 @@ clean_push_with_identity/
 clean_push_with_identity/
 /NH-Redesign-website-Final-Draft/
 /NHHerovideo/
+
+# visual regression baselines (regenerate; do not commit)
+.visual/
