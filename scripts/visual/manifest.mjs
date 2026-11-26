@@ -26,7 +26,13 @@ export const ENTRIES = [
   { id: "library-hospitals", guards: ["F1", "D3"], path: "/hospitals",
     selector: "[class*=procedureCard]", states: ["rest", "hover"], settle: 7000 },
   { id: "library-symptoms", guards: ["F1", "D3"], path: "/symptoms",
-    selector: "[class*=procedureCard]", states: ["rest"], settle: 7000 },
+    selector: "[class*=procedureCard]", states: ["rest", "hover"], settle: 7000 },
+  // Both now render from components/library/LibraryShell.module.css; this is
+  // the one element where they legitimately differ (per-page SVG gradient).
+  { id: "library-search-diseases", guards: ["F1"], path: "/diseases",
+    selector: "[class*=searchBox]", states: ["rest"], settle: 7000 },
+  { id: "library-search-symptoms", guards: ["F1"], path: "/symptoms",
+    selector: "[class*=searchBox]", states: ["rest"], settle: 7000 },
   { id: "library-hero", guards: ["F1", "S6"], path: "/diseases",
     selector: "[class*=heroInner]", states: ["rest"], settle: 6000 },
   { id: "library-bubbles", guards: ["F1", "A3"], path: "/diseases",
@@ -35,8 +41,11 @@ export const ENTRIES = [
   // ── Detail template ──
   { id: "detail-hero", guards: ["F2", "S6"], path: "/diseases/coronary-artery-disease",
     selector: "[class*=heroInner]", states: ["rest"], settle: 5000 },
+  // The detail pages migrated off refDoctorCard onto NearbyClinicalCarousels
+  // during the audit window; this guards the component that replaced it.
   { id: "detail-doctortile", guards: ["F2", "D1"], path: "/diseases/coronary-artery-disease",
-    selector: "[class*=refDoctorCard]", states: ["rest", "hover", "focus"], settle: 5000 },
+    selector: "[class*=NearbyClinicalCarousels_doctorCard]",
+    states: ["rest", "hover", "focus"], settle: 6000 },
   { id: "detail-tocrail", guards: ["F2", "S2"], path: "/diseases/coronary-artery-disease",
     selector: "[class*=tocNavRail]", states: ["rest"], settle: 5000 },
   { id: "detail-faq", guards: ["F2", "S5"], path: "/diseases/coronary-artery-disease",
@@ -88,8 +97,10 @@ export const ENTRIES = [
     selector: "[class*=faqItem],[class*=faqAccordion]", states: ["rest"], settle: 6000 },
 
   // ── Buttons in their highest-contrast settings ──
-  { id: "btn-trust-band", guards: ["A1"], path: "/diseases",
-    selector: "[class*=trustBanner],[class*=trustActions]", states: ["rest", "hover"], settle: 7000 },
+  // .trustBanner is orphan CSS: defined in 6 Library modules, rendered by none.
+  // Replaced with the CTA band those pages actually render.
+  { id: "btn-cta-band", guards: ["A1", "S3"], path: "/diseases",
+    selector: "[class*=CtaBanner],[class*=ctaBanner]", states: ["rest", "hover"], settle: 7000 },
   { id: "btn-hero-primary", guards: ["A1"], path: "/diseases/coronary-artery-disease",
     selector: "[class*=heroActionsRow],[class*=heroPrimaryBtn]",
     states: ["rest", "hover", "focus"], settle: 5000 },
