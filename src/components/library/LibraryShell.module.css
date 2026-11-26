@@ -1,3 +1,14 @@
+/* Shared listing-page stylesheet.
+ *
+ * Was DiseasesLibrary.module.css and SymptomsLibrary.module.css: two 2,124-line
+ * files whose entire diff was one SVG gradient id and a blank line. That id is
+ * now the --library-search-gradient custom property, set by each page.
+ *
+ * The other listing pages (articles, hospitals, diagnostics, treatments) are
+ * the same family but have drifted; they are not on this file yet. See clusters
+ * F1 and D3 in the merge review.
+ */
+
 @property --border-angle {
   syntax: "<angle>";
   inherits: false;
@@ -248,7 +259,9 @@
 }
 
 .searchIcon {
-  stroke: url(#nhSearchPillGradSymptoms) !important;
+  /* Each page owns its own <linearGradient> and points this at it, so the
+     two routes can share this stylesheet without sharing an SVG id. */
+  stroke: var(--library-search-gradient) !important;
   color: #00C4FF !important;
   filter: none;
   flex-shrink: 0;
@@ -1767,6 +1780,7 @@
 }
 
 /* Aliases for filter sheet names across library templates */
+
 .filterSheetOverlay {
   position: fixed;
   inset: 0;

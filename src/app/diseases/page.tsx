@@ -26,7 +26,7 @@ import OrganSystemChipsCarousel, {
 } from "@/components/ui/OrganSystemChipsCarousel";
 import { MetricValueReveal } from "@/components/sections/hero/Hero";
 import { DISEASES_DATA, DiseaseItem } from "@/data/diseasesData";
-import styles from "./DiseasesLibrary.module.css";
+import styles from "@/components/library/LibraryShell.module.css";
 
 // 14 Key Organ & Clinical Filters
 const ORGAN_FILTER_OPTIONS = DEFAULT_ORGAN_FILTER_OPTIONS;
@@ -316,7 +316,10 @@ export default function DiseasesLibraryPage() {
               <div className={styles.heroSearchRow}>
                 <div className={styles.searchBoxWrap}>
                   <div className={styles.animatedBorderOutline} aria-hidden="true" />
-                  <div className={styles.searchBox}>
+                  <div
+                      className={styles.searchBox}
+                      style={{ "--library-search-gradient": "url(#nhSearchPillGradDiseases)" } as React.CSSProperties}
+                    >
                     <svg width="0" height="0" style={{ position: "absolute", pointerEvents: "none" }} aria-hidden="true">
                       <defs>
                         <linearGradient id="nhSearchPillGradDiseases" x1="0%" y1="0%" x2="100%" y2="100%">
