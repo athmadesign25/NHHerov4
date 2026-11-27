@@ -142,8 +142,8 @@ export const SEO_LINK_SECTIONS: SeoLinkSection[] = [
     title: "Resources",
     links: [
       { label: "Blog & Articles", href: "/blog" },
-      { label: "Contact Us", href: "/contact-us" },
-      { label: "About Us", href: "/about-us" },
+      { label: "Contact Us", href: "https://www.narayanahealth.org/contact-us" },
+      { label: "About Us", href: "https://www.narayanahealth.org/about-us" },
       { label: "News & Events", href: "/news-media" },
       { label: "Careers", href: "https://jobs.narayanahealth.org/NH-India/" },
     ],

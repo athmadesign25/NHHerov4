@@ -32,23 +32,20 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
         { label: "Symptoms Guide", href: "/symptoms", description: "Check what your symptoms could mean", icon: BookCheck },
         { label: "Diseases & Conditions", href: "/diseases", description: "Causes, signs and treatment options", icon: GermIcon },
         { label: "Treatments & Procedures", href: "/treatments", description: "What to expect before and after", icon: Stethoscope },
-        { label: "Health Calculators", href: "/health-library/health-calculators", description: "BMI, risk scores and more", icon: Gauge },
       ],
     },
     {
       id: "stories-learning", label: "Stories & learning",
       links: [
         { label: "Patient Stories", href: "/#patient-stories", description: "Real journeys from our patients", icon: HeartHandshake },
-        { label: "Video Library", href: "/health-library/videos", description: "Explainers from our specialists", icon: Play },
         { label: "Health Articles", href: "/articles", description: "Tips and guides for everyday health", icon: BookOpen },
       ],
     },
     {
       id: "professionals", label: "For professionals",
       links: [
-        { label: "Journals", href: "/health-library/journals", description: "Published clinical research", icon: FileText },
-        { label: "Case Studies", href: "/health-library/case-studies", description: "Complex cases from our teams", icon: NotebookPen },
-        { label: "Health Technology", href: "/health-library/health-technology", description: "Innovation across our network", icon: Cpu },
+        { label: "Journals", href: "https://www.narayanahealth.org/clinical-research", description: "Published clinical research", icon: FileText },
+        { label: "Case Studies", href: "https://www.narayanahealth.org/clinical-research", description: "Complex cases from our teams", icon: NotebookPen },
       ],
     },
   ],
@@ -56,8 +53,8 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
     {
       id: "who-we-are", label: "Who we are",
       links: [
-        { label: "Narayana Health Story", href: "/about-us", description: "How we started and where we're going", icon: ScrollText },
-        { label: "Leadership", href: "/about-us/leadership", description: "The people behind Narayana Health", icon: Users },
+        { label: "Narayana Health Story", href: "https://www.narayanahealth.org/about-us", description: "How we started and where we're going", icon: ScrollText },
+        { label: "Leadership", href: "https://www.narayanahealth.org/leadership", description: "The people behind Narayana Health", icon: Users },
         { label: "CSR & Sustainability", href: "/csr", description: "Our commitment to communities", icon: HeartHandshake },
       ],
     },
@@ -65,7 +62,7 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
       id: "work-with-us", label: "Work with us",
       links: [
         { label: "Careers", href: "https://www.narayanahealth.org/careers", description: "Join our teams", icon: BriefcaseBusiness },
-        { label: "News & Articles", href: "https://www.narayanahealth.org/news-and-media-relations", description: "Press releases and media", icon: Newspaper },
+        { label: "News & Articles", href: "https://www.narayanahealth.org/news-media", description: "Press releases and media", icon: Newspaper },
         { label: "Stakeholder Relations", href: "https://www.narayanahealth.org/stakeholder-relations", description: "Reports and disclosures", icon: Handshake },
       ],
     },
@@ -91,12 +88,12 @@ export const EDITORIAL_FEATURES = {
   "about-us": {
     image: "/navigation/portraits/devi-shetty-v2.webp", alt: "Dr. Devi Shetty, founder of Narayana Health",
     title: "Our Story", description: "",
-    cta: "Read our story", href: "/about-us",
+    cta: "Read our story", href: "https://www.narayanahealth.org/about-us",
   },
 } as const;
 
 // Same contact number and destinations as the existing desktop/mobile nav.
 export const EDITORIAL_CONTACT = {
-  href: "/contact-us", phoneHref: "tel:18003090309", phoneLabel: "1800 309 0309",
+  href: "https://www.narayanahealth.org/contact-us", phoneHref: "tel:18003090309", phoneLabel: "1800 309 0309",
   emergencyHref: "/emergency",
 } as const;
