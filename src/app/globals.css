@@ -193,6 +193,14 @@
 
   --color-success: var(--green-500);
 
+  /* Focus ring. Split in two because one colour cannot serve both grounds:
+     the brand blue ring is invisible on the dark sections and on emergency
+     red, which is the "no on-dark focus colour" gap in DESIGN-SYSTEM.md.
+     A surface that sits on dark re-points --color-focus at the light one,
+     so components keep reading a single token. */
+  --color-focus: var(--blue-brand);
+  --color-focus-on-dark: var(--white);
+
   /* Typography */
   /* Inter is self-hosted by next/font (see layout.tsx), which exposes it as
      --font-inter. globals.css also @imported Inter from Google Fonts, so the

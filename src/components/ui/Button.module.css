@@ -1,85 +1,176 @@
+/* Button.
+ *
+ * One geometry engine; fill and surface vary by variant. The state gestures
+ * are defined once here rather than per call site -- the audit found 458
+ * hover rules using seven different lift distances, only 8% of buttons with
+ * a press state, and 58 of 62 files animating a lift with no reduced-motion
+ * guard.
+ *
+ * Shape is a prop, not a default. The previous version pinned
+ * border-radius: var(--radius-full) on this base class, which applied to
+ * every variant -- but rectangular buttons outnumber pills in the codebase,
+ * so a pill default silently re-rounds most of what it touches.
+ */
+
 .button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--space-8);
   font-family: inherit;
   font-weight: 600;
-  border-radius: var(--radius-full, 9999px);
-  cursor: pointer;
   text-decoration: none;
-  transition: all var(--transition-fast, 150ms);
   border: 1px solid transparent;
-  outline: none;
-  gap: 8px;
+  cursor: pointer;
+  /* Named properties. `transition: all` is forbidden by AGENTS.md and still
+     appears 323 times elsewhere in src/. */
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+/* ─── State. One gesture for every solid variant. ─────────────────────────
+   Hover lifts 1px AND steps the elevation ramp: an object that rises casts
+   more shadow, and DESIGN-SYSTEM.md already requires hover to step the ramp
+   rather than brighten a glow. Press returns it to the ground. */
+
+.button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--elevation-2);
+}
+
+.button:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: var(--elevation-1);
+}
+
+.button:focus-visible {
+  outline: var(--space-2) solid var(--color-focus);
+  outline-offset: var(--space-2);
 }
 
 .button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
 }
 
-/* Variants */
+/* On a dark ground the brand-blue ring disappears, so point the token at its
+   light counterpart. Everything else still reads --color-focus. */
+.onDark {
+  --color-focus: var(--color-focus-on-dark);
+}
+
+/* Movement stops; colour and elevation still respond. */
+@media (prefers-reduced-motion: reduce) {
+  .button,
+  .button:hover:not(:disabled),
+  .button:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* ─── Shape ──────────────────────────────────────────────────────────────── */
+.pill { border-radius: var(--radius-full); }
+.rounded { border-radius: var(--radius-md); }
+
+/* ─── Variants ───────────────────────────────────────────────────────────── */
+
 .primary {
-  background-color: var(--color-primary, #034EA2);
-  color: var(--color-text-inverse, #fff);
-  box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+  box-shadow: var(--elevation-1);
 }
-.primary:hover:not(:disabled) {
-  background-color: var(--color-primary-dark, #023070);
-}
+.primary:hover:not(:disabled) { background-color: var(--color-primary-dark); }
 
-.emergency {
-  background-color: var(--color-emergency, #ED1C24);
-  color: var(--white, #ffffff);
-  box-shadow: 0 4px 14px rgba(var(--red-emergency-rgb, 237, 28, 36), 0.35);
+/* White on a brand band, a photo or a dark hero. ~30 class names today. */
+.inverse {
+  background-color: var(--white);
+  color: var(--color-primary);
+  box-shadow: var(--elevation-1);
 }
-.emergency:hover:not(:disabled) {
-  background-color: var(--red-emergency-dark, #c8151c);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(var(--red-emergency-rgb, 237, 28, 36), 0.5);
+.inverse:hover:not(:disabled) { background-color: var(--color-primary-light); }
+
+/* Translucent over imagery. ~38 class names today; neither ghost nor
+   outline could stand in for it because of the blur and the alpha border. */
+.glass {
+  background-color: rgba(var(--white-rgb), 0.08);
+  border-color: rgba(var(--white-rgb), 0.25);
+  color: var(--color-text-inverse);
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
+}
+.glass:hover:not(:disabled) {
+  background-color: rgba(var(--white-rgb), 0.16);
+  border-color: rgba(var(--white-rgb), 0.4);
+}
+/* Blur and an alpha border both vanish in forced colours; give it an edge. */
+@media (forced-colors: active) {
+  .glass { border-color: ButtonText; }
 }
 
 .secondary {
-  background-color: var(--color-bg-alt, #F3F5F9);
-  color: var(--color-text, #1A1A2E);
-  border-color: var(--color-border, #E2E8F0);
+  background-color: var(--color-bg-alt);
+  color: var(--color-text);
+  border-color: var(--color-border);
 }
-.secondary:hover:not(:disabled) {
-  background-color: var(--color-border-light, #EEF2F7);
-}
-
-.outline {
-  background-color: transparent;
-  color: var(--color-primary, #034EA2);
-  border-color: var(--color-primary, #034EA2);
-}
-.outline:hover:not(:disabled) {
-  background-color: var(--color-primary-tint, rgba(3, 78, 162, 0.08));
-}
+.secondary:hover:not(:disabled) { background-color: var(--color-border-light); }
 
 .ghost {
   background-color: transparent;
-  color: var(--color-text-secondary, #4A5568);
+  color: var(--color-text-secondary);
 }
 .ghost:hover:not(:disabled) {
-  background-color: var(--color-bg-alt, #F3F5F9);
-  color: var(--color-text, #1A1A2E);
+  background-color: var(--color-bg-alt);
+  color: var(--color-text);
 }
 
-/* Sizes */
-.sm {
-  padding: 8px 12px;
-  font-size: var(--font-size-sm, 14px);
+.emergency {
+  --shadow-rgb: var(--red-emergency-rgb);
+  background-color: var(--color-emergency);
+  color: var(--white);
+  box-shadow: var(--elevation-1);
 }
-.md {
-  padding: 12px 24px;
-  font-size: var(--font-size-base, 16px);
+.emergency:hover:not(:disabled) { background-color: var(--red-emergency-dark); }
+
+/* Tertiary. Keeps its own gesture: the underline sweeps, nothing lifts. */
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--color-primary);
+  position: relative;
 }
-.lg {
-  padding: 16px 32px;
-  font-size: var(--font-size-lg, 18px);
+.link:hover:not(:disabled) { transform: none; box-shadow: none; }
+.link:active:not(:disabled) { transform: none; box-shadow: none; }
+.link .underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-emphasis) var(--ease-spring);
+}
+.link:hover:not(:disabled) .underline,
+.link:focus-visible .underline { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) {
+  .link .underline { transition: none; }
 }
 
-.fullWidth {
-  width: 100%;
-}
+/* ─── Size ───────────────────────────────────────────────────────────────── */
+/* xs is the card-footer action: 34px tall, 11.5px type. ~12 class names. */
+.xs { padding: var(--space-8) var(--space-10); font-size: var(--font-size-xs); line-height: var(--leading-none); }
+.sm { padding: var(--space-8) var(--space-12); font-size: var(--font-size-sm); line-height: var(--leading-none); }
+.md { padding: var(--space-12) var(--space-24); font-size: var(--font-size-base); line-height: var(--leading-none); }
+.lg { padding: var(--space-16) var(--space-32); font-size: var(--font-size-lg); line-height: var(--leading-none); }
+
+.fullWidth { width: 100%; }
+
+/* Icon-only is IconButton's job (cluster A2), not a Button size. */
