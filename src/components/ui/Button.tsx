@@ -1,35 +1,30 @@
 import React from "react";
 import styles from "./Button.module.css";
 
-export type ButtonVariant =
-  /** Solid brand. The default page action. */
-  | "primary"
-  /** White on a brand band, a photo or a dark hero. */
-  | "inverse"
-  /** Translucent + blurred, for sitting over imagery. Dark grounds only. */
-  | "glass"
-  /** Tonal fill with a border, on light surfaces. */
-  | "secondary"
-  /** No chrome until hover. */
-  | "ghost"
-  /** Text with a sweeping underline. Does not lift. */
-  | "link"
-  /** RESERVED for genuine emergency affordances -- see AGENTS.md. */
-  | "emergency";
+/** How much this action matters, relative to the others around it. */
+export type ButtonEmphasis = "primary" | "secondary" | "tertiary";
+
+/**
+ * What the button sits on. This is not styling -- it is a fact about the
+ * ground, and the fill follows from it. `media` means a photograph, video or
+ * gradient whose content is unknown, which is the only situation where the
+ * translucent treatment earns its blur.
+ */
+export type ButtonSurface = "light" | "dark" | "media";
+
+/** RESERVED for genuine emergency affordances. See AGENTS.md. */
+export type ButtonTone = "brand" | "emergency";
 
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
 export type ButtonShape = "pill" | "rounded";
 
 export interface BaseButtonProps {
-  variant?: ButtonVariant;
+  emphasis?: ButtonEmphasis;
+  surface?: ButtonSurface;
+  tone?: ButtonTone;
   size?: ButtonSize;
-  /** Rectangular is the more common treatment in this codebase, so it is the
-   *  default. The previous version forced a pill on every variant. */
   shape?: ButtonShape;
   fullWidth?: boolean;
-  /** Point the focus ring at its light counterpart. Set this on any dark
-   *  ground -- the brand-blue ring is invisible there. */
-  onDark?: boolean;
   iconStart?: React.ReactNode;
   iconEnd?: React.ReactNode;
 }
@@ -50,11 +45,12 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(
   (
     {
       className = "",
-      variant = "primary",
+      emphasis = "primary",
+      surface = "light",
+      tone = "brand",
       size = "md",
       shape = "rounded",
       fullWidth = false,
-      onDark = false,
       iconStart,
       iconEnd,
       children,
@@ -64,24 +60,31 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(
   ) => {
     const classNames = [
       styles.button,
-      styles[variant],
-      styles[size],
-      // `link` carries no chrome, so a radius would be meaningless on it.
-      variant === "link" ? "" : styles[shape],
+      // tertiary carries no chrome, so size and radius have nothing to act on.
+      emphasis === "tertiary" ? "" : styles[size],
+      emphasis === "tertiary" ? "" : styles[shape],
       fullWidth ? styles.fullWidth : "",
-      onDark ? styles.onDark : "",
       className,
     ]
       .filter(Boolean)
       .join(" ");
+
+    // The matrix lives in CSS attribute selectors rather than nine class
+    // names, so the stylesheet reads as the grid it actually is.
+    const axes = {
+      "data-emphasis": emphasis,
+      "data-surface": surface,
+      "data-tone": tone,
+    };
 
     const content = (
       <>
         {iconStart}
         {children}
         {iconEnd}
-        {/* The underline is the link variant's whole hover gesture. */}
-        {variant === "link" && <span className={styles.underline} aria-hidden="true" />}
+        {emphasis === "tertiary" && (
+          <span className={styles.underline} aria-hidden="true" />
+        )}
       </>
     );
 
@@ -90,6 +93,7 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(
         <a
           ref={ref as React.Ref<HTMLAnchorElement>}
           className={classNames}
+          {...axes}
           {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>)}
         >
           {content}
@@ -101,6 +105,7 @@ export const Button = React.forwardRef<HTMLElement, ButtonProps>(
       <button
         ref={ref as React.Ref<HTMLButtonElement>}
         className={classNames}
+        {...axes}
         {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}
       >
         {content}

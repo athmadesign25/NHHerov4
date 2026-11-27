@@ -1,15 +1,22 @@
 /* Button.
  *
- * One geometry engine; fill and surface vary by variant. The state gestures
- * are defined once here rather than per call site -- the audit found 458
- * hover rules using seven different lift distances, only 8% of buttons with
- * a press state, and 58 of 62 files animating a lift with no reduced-motion
- * guard.
+ * Two axes, not a flat list of variants:
  *
- * Shape is a prop, not a default. The previous version pinned
- * border-radius: var(--radius-full) on this base class, which applied to
- * every variant -- but rectangular buttons outnumber pills in the codebase,
- * so a pill default silently re-rounds most of what it touches.
+ *   emphasis   how much this action matters   primary | secondary | tertiary
+ *   surface    what the button sits on        light | dark | media
+ *
+ * The old list mixed them. "inverse" was primary-on-dark and "glass" was
+ * secondary-on-media -- in the trust banner both sit on the same photograph,
+ * one as the main action and one beside it. Naming them as variants made
+ * "when do I use glass?" unanswerable, because the answer was never about
+ * the button; it was about the ground.
+ *
+ * Glass has exactly one job: the button sits on content it must not hide and
+ * we cannot know what that content is. On a flat ground backdrop-filter has
+ * nothing to refract, so glass-on-light collapses into secondary-on-light --
+ * which is correct, and the reason there is no light-mode glass.
+ *
+ * `tone` is separate again: emergency is a semantic, not an emphasis level.
  */
 
 .button {
@@ -22,8 +29,6 @@
   text-decoration: none;
   border: 1px solid transparent;
   cursor: pointer;
-  /* Named properties. `transition: all` is forbidden by AGENTS.md and still
-     appears 323 times elsewhere in src/. */
   transition:
     background-color var(--duration-fast) var(--ease-out),
     border-color var(--duration-fast) var(--ease-out),
@@ -32,26 +37,20 @@
     transform var(--duration-fast) var(--ease-out);
 }
 
-/* ─── State. One gesture for every solid variant. ─────────────────────────
-   Hover lifts 1px AND steps the elevation ramp: an object that rises casts
-   more shadow, and DESIGN-SYSTEM.md already requires hover to step the ramp
-   rather than brighten a glow. Press returns it to the ground. */
+/* ─── State. One gesture, every emphasis and surface. ────────────────────── */
 
 .button:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: var(--elevation-2);
 }
-
 .button:active:not(:disabled) {
   transform: translateY(0);
   box-shadow: var(--elevation-1);
 }
-
 .button:focus-visible {
   outline: var(--space-2) solid var(--color-focus);
   outline-offset: var(--space-2);
 }
-
 .button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -59,95 +58,115 @@
   transform: none;
 }
 
-/* On a dark ground the brand-blue ring disappears, so point the token at its
-   light counterpart. Everything else still reads --color-focus. */
-.onDark {
+/* Brand blue is invisible on dark grounds and on emergency red; both
+   non-light surfaces re-point the token so components still read one name. */
+.button[data-surface="dark"],
+.button[data-surface="media"] {
   --color-focus: var(--color-focus-on-dark);
 }
 
-/* Movement stops; colour and elevation still respond. */
 @media (prefers-reduced-motion: reduce) {
   .button,
   .button:hover:not(:disabled),
-  .button:active:not(:disabled) {
-    transform: none;
-  }
+  .button:active:not(:disabled) { transform: none; }
 }
 
 /* ─── Shape ──────────────────────────────────────────────────────────────── */
 .pill { border-radius: var(--radius-full); }
 .rounded { border-radius: var(--radius-md); }
 
-/* ─── Variants ───────────────────────────────────────────────────────────── */
+/* ─── primary ────────────────────────────────────────────────────────────── */
 
-.primary {
+.button[data-emphasis="primary"] { box-shadow: var(--elevation-1); }
+
+.button[data-emphasis="primary"][data-surface="light"] {
   background-color: var(--color-primary);
   color: var(--color-text-inverse);
-  box-shadow: var(--elevation-1);
 }
-.primary:hover:not(:disabled) { background-color: var(--color-primary-dark); }
+.button[data-emphasis="primary"][data-surface="light"]:hover:not(:disabled) {
+  background-color: var(--color-primary-dark);
+}
 
-/* White on a brand band, a photo or a dark hero. ~30 class names today. */
-.inverse {
+/* On dark and on media the fill inverts: the brand colour would disappear
+   into the ground, so white carries the emphasis and the brand moves to the
+   label. This is what used to be called "inverse". */
+.button[data-emphasis="primary"][data-surface="dark"],
+.button[data-emphasis="primary"][data-surface="media"] {
   background-color: var(--white);
   color: var(--color-primary);
-  box-shadow: var(--elevation-1);
 }
-.inverse:hover:not(:disabled) { background-color: var(--color-primary-light); }
+.button[data-emphasis="primary"][data-surface="dark"]:hover:not(:disabled),
+.button[data-emphasis="primary"][data-surface="media"]:hover:not(:disabled) {
+  background-color: var(--color-primary-light);
+}
+/* A photograph is busier than a flat dark panel, so it needs more separation. */
+.button[data-emphasis="primary"][data-surface="media"] { box-shadow: var(--elevation-2); }
+.button[data-emphasis="primary"][data-surface="media"]:hover:not(:disabled) { box-shadow: var(--elevation-3); }
 
-/* Translucent over imagery. ~38 class names today; neither ghost nor
-   outline could stand in for it because of the blur and the alpha border. */
-.glass {
-  background-color: rgba(var(--white-rgb), 0.08);
-  border-color: rgba(var(--white-rgb), 0.25);
+/* ─── secondary ──────────────────────────────────────────────────────────── */
+
+.button[data-emphasis="secondary"][data-surface="light"] {
+  background-color: var(--color-bg-alt);
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
+.button[data-emphasis="secondary"][data-surface="light"]:hover:not(:disabled) {
+  background-color: var(--color-border-light);
+}
+
+.button[data-emphasis="secondary"][data-surface="dark"] {
+  background-color: rgba(var(--white-rgb), 0.1);
+  border-color: rgba(var(--white-rgb), 0.3);
+  color: var(--color-text-inverse);
+}
+.button[data-emphasis="secondary"][data-surface="dark"]:hover:not(:disabled) {
+  background-color: rgba(var(--white-rgb), 0.16);
+  border-color: rgba(var(--white-rgb), 0.4);
+}
+
+/* Glass. The blur is the whole point and only pays for itself here. */
+.button[data-emphasis="secondary"][data-surface="media"] {
+  background-color: rgba(var(--white-rgb), 0.12);
+  border-color: rgba(var(--white-rgb), 0.28);
   color: var(--color-text-inverse);
   backdrop-filter: blur(var(--blur-sm));
   -webkit-backdrop-filter: blur(var(--blur-sm));
 }
-.glass:hover:not(:disabled) {
-  background-color: rgba(var(--white-rgb), 0.16);
-  border-color: rgba(var(--white-rgb), 0.4);
+.button[data-emphasis="secondary"][data-surface="media"]:hover:not(:disabled) {
+  background-color: rgba(var(--white-rgb), 0.2);
+  border-color: rgba(var(--white-rgb), 0.44);
 }
-/* Blur and an alpha border both vanish in forced colours; give it an edge. */
+/* Blur and an alpha border both vanish in forced colours; keep an edge. */
 @media (forced-colors: active) {
-  .glass { border-color: ButtonText; }
+  .button[data-emphasis="secondary"][data-surface="media"] { border-color: ButtonText; }
 }
 
-.secondary {
-  background-color: var(--color-bg-alt);
-  color: var(--color-text);
-  border-color: var(--color-border);
-}
-.secondary:hover:not(:disabled) { background-color: var(--color-border-light); }
+/* ─── tertiary ───────────────────────────────────────────────────────────── */
+/* Keeps its own gesture: the underline sweeps and nothing lifts. */
 
-.ghost {
-  background-color: transparent;
-  color: var(--color-text-secondary);
-}
-.ghost:hover:not(:disabled) {
-  background-color: var(--color-bg-alt);
-  color: var(--color-text);
-}
-
-.emergency {
-  --shadow-rgb: var(--red-emergency-rgb);
-  background-color: var(--color-emergency);
-  color: var(--white);
-  box-shadow: var(--elevation-1);
-}
-.emergency:hover:not(:disabled) { background-color: var(--red-emergency-dark); }
-
-/* Tertiary. Keeps its own gesture: the underline sweeps, nothing lifts. */
-.link {
+.button[data-emphasis="tertiary"] {
   background: none;
   border: 0;
   padding: 0;
-  color: var(--color-primary);
+  box-shadow: none;
   position: relative;
+  color: var(--color-primary);
 }
-.link:hover:not(:disabled) { transform: none; box-shadow: none; }
-.link:active:not(:disabled) { transform: none; box-shadow: none; }
-.link .underline {
+.button[data-emphasis="tertiary"]:hover:not(:disabled),
+.button[data-emphasis="tertiary"]:active:not(:disabled) {
+  transform: none;
+  box-shadow: none;
+}
+.button[data-emphasis="tertiary"][data-surface="dark"],
+.button[data-emphasis="tertiary"][data-surface="media"] {
+  color: var(--color-text-inverse);
+}
+/* Type on a photograph needs help that a flat panel does not. */
+.button[data-emphasis="tertiary"][data-surface="media"] {
+  text-shadow: 0 1px 2px rgba(var(--black-rgb), 0.4);
+}
+
+.underline {
   position: absolute;
   left: 0;
   right: 0;
@@ -158,19 +177,35 @@
   transform-origin: left center;
   transition: transform var(--duration-emphasis) var(--ease-spring);
 }
-.link:hover:not(:disabled) .underline,
-.link:focus-visible .underline { transform: scaleX(1); }
-@media (prefers-reduced-motion: reduce) {
-  .link .underline { transition: none; }
+.button[data-emphasis="tertiary"]:hover:not(:disabled) .underline,
+.button[data-emphasis="tertiary"]:focus-visible .underline { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) { .underline { transition: none; } }
+
+/* ─── tone ───────────────────────────────────────────────────────────────── */
+/* RESERVED for genuine emergency affordances (AGENTS.md). On an ordinary
+   action it stops meaning anything. Overrides the fill at any emphasis. */
+
+.button[data-tone="emergency"][data-emphasis="primary"] {
+  --shadow-rgb: var(--red-emergency-rgb);
+  background-color: var(--color-emergency);
+  color: var(--white);
 }
+.button[data-tone="emergency"][data-emphasis="primary"]:hover:not(:disabled) {
+  background-color: var(--red-emergency-dark);
+}
+.button[data-tone="emergency"][data-emphasis="secondary"] {
+  background-color: var(--color-emergency-light);
+  border-color: var(--color-emergency);
+  color: var(--color-emergency);
+}
+.button[data-tone="emergency"][data-emphasis="tertiary"] { color: var(--color-emergency); }
 
 /* ─── Size ───────────────────────────────────────────────────────────────── */
-/* xs is the card-footer action: 34px tall, 11.5px type. ~12 class names. */
 .xs { padding: var(--space-8) var(--space-10); font-size: var(--font-size-xs); line-height: var(--leading-none); }
 .sm { padding: var(--space-8) var(--space-12); font-size: var(--font-size-sm); line-height: var(--leading-none); }
 .md { padding: var(--space-12) var(--space-24); font-size: var(--font-size-base); line-height: var(--leading-none); }
 .lg { padding: var(--space-16) var(--space-32); font-size: var(--font-size-lg); line-height: var(--leading-none); }
+/* tertiary has no chrome, so padding would only push it off its own baseline. */
+.button[data-emphasis="tertiary"] { padding: 0; }
 
 .fullWidth { width: 100%; }
-
-/* Icon-only is IconButton's job (cluster A2), not a Button size. */

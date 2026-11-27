@@ -39,7 +39,7 @@ export default function DialogLab() {
         border: "1px solid var(--color-border)", borderRadius: "var(--radius-md)" }} />
       <input placeholder="second focusable" style={{ padding: "var(--space-12)",
         border: "1px solid var(--color-border)", borderRadius: "var(--radius-md)" }} />
-      <Button size="sm" variant="secondary" onClick={() => setNested(true)}>
+      <Button size="sm" emphasis="secondary" onClick={() => setNested(true)}>
         Open a nested dialog
       </Button>
     </div>
@@ -56,7 +56,7 @@ export default function DialogLab() {
 
       <div style={{ display: "flex", gap: "var(--space-16)", margin: "var(--space-32) 0" }}>
         <Button onClick={() => setA(true)}>Open hand-rolled</Button>
-        <Button variant="secondary" onClick={() => setB(true)}>Open Radix</Button>
+        <Button emphasis="secondary" onClick={() => setB(true)}>Open Radix</Button>
       </div>
 
       <h2 style={{ fontSize: "var(--font-size-sm)", letterSpacing: ".08em",
