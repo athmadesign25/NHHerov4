@@ -7,6 +7,7 @@ import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionV
 import { ChevronRight, ChevronLeft, ChevronDown, Check, Shield, Star, Clock, MapPin, ArrowUpRight, ArrowRight, Stethoscope, Home } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import RollingNumber from "@/components/ui/RollingNumber";
 import { MetricValueReveal } from "@/components/sections/hero/Hero";
 import styles from "./SpecialityDesign2.module.css";
 import { Button } from "@/components/ui/Button";
@@ -64,6 +65,18 @@ const NON_COE_TOC_ITEMS: TOCItem[] = [
   { id: "hospitals", label: "Hospitals & Clinics" },
   { id: "faqs", label: "FAQs" },
 ];
+
+function formatStatNumber(value: number, suffix: string = ""): string {
+  if (value >= 100000) {
+    const num = value / 100000;
+    return `${num % 1 === 0 ? num : num.toFixed(1)}L${suffix}`;
+  }
+  if (value >= 1000) {
+    const num = value / 1000;
+    return `${num % 1 === 0 ? num : num.toFixed(1)}K${suffix}`;
+  }
+  return `${value}${suffix}`;
+}
 
 export interface RelatedTreatmentItem {
   title: string;
@@ -1922,7 +1935,6 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             muted
             playsInline
           />
-          <div className={styles.heroRightBlur} />
           <div className={styles.heroBottomFade} />
           {isCoE && <div className={styles.coeHeroBottomOverlay} aria-hidden="true" />}
         </div>
@@ -1971,23 +1983,15 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                   Find a specialist
                 </Link>
               </motion.div>
-            </div>
 
-            {/* Right side panel adjacent to hero title */}
-            <div className={styles.heroSidePanelWrap}>
+              {/* Desktop Horizontal Stats Grid below CTA Button (> 1100px) */}
               <motion.div
-                className={styles.statsGlassContainer}
-                initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                className={styles.desktopStatsContainer}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
               >
-                {/* Desktop vertical stacked stats (> 1100px) */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.35 }}
-                  className={`${styles.metricsRow} ${styles.desktopMetricsRow}`}
-                >
+                <div className={styles.desktopStatsGrid}>
                   {(isCardiac
                     ? cardiacStatsData
                     : [
@@ -1997,15 +2001,16 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                         { value: 100000, suffix: "+", label: "Radiation fractions yearly, enabled by\nadvanced expertise." },
                       ]
                   ).map((stat, i) => (
-                    <div 
-                      className={styles.metricItem} 
-                      key={i}
-                    >
+                    <div className={styles.desktopMetricItem} key={i}>
                       <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
-                        <div className={styles.metricValue}>
-                          <MetricValueReveal value={stat.value} suffix={stat.suffix} />
+                        <div className={styles.desktopMetricValue}>
+                          <RollingNumber
+                            value={formatStatNumber(stat.value, stat.suffix)}
+                            delay={0.15 + i * 0.08}
+                            duration={1.2}
+                          />
                         </div>
-                        <div className={styles.metricLabel}>
+                        <div className={styles.desktopMetricLabel}>
                           {stat.label.split("\n").map((line, idx) => (
                             <React.Fragment key={idx}>
                               {line}
@@ -2022,25 +2027,37 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                     </div>
                   ))}
 
-                  <div className={styles.milestoneSection}>
-                    <h3 className={styles.milestoneTitle}>
-                      {isCardiac ? cardiacMilestoneData.title : "First CAR T-Cell Therapy in South India"}
-                    </h3>
-                    <p className={styles.milestoneDesc}>
-                      {isCardiac ? (
-                        cardiacMilestoneData.desc
-                      ) : (
-                        <>
-                          India&apos;s first CAR T-cell therapy
-                          <br className={styles.metricBreak} />
-                          <span className={styles.metricSpace}> </span>
-                          for relapsed lymphoma.
-                        </>
-                      )}
-                    </p>
+                  <div className={`${styles.desktopMetricItem} ${styles.desktopMilestoneItem}`}>
+                    <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
+                      <h3 className={styles.desktopMilestoneTitle}>
+                        {isCardiac ? cardiacMilestoneData.title : "First CAR T-Cell Therapy in South India"}
+                      </h3>
+                      <p className={styles.desktopMilestoneDesc}>
+                        {isCardiac ? (
+                          cardiacMilestoneData.desc
+                        ) : (
+                          <>
+                            India&apos;s first CAR T-cell therapy
+                            <br className={styles.metricBreak} />
+                            <span className={styles.metricSpace}> </span>
+                            for relapsed lymphoma.
+                          </>
+                        )}
+                      </p>
+                    </div>
                   </div>
-                </motion.div>
+                </div>
+              </motion.div>
+            </div>
 
+            {/* Right side panel adjacent to hero title (Responsive mweb <= 1100px) */}
+            <div className={styles.heroSidePanelWrap}>
+              <motion.div
+                className={styles.statsGlassContainer}
+                initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              >
                 {/* Responsive mweb continuous auto-scrolling ticker (<= 1100px) */}
                 <div className={styles.mobileTickerContainer}>
                   <div className={styles.mobileTickerTrack}>

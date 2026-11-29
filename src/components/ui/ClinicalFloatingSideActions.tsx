@@ -17,6 +17,7 @@ interface ClinicalFloatingSideActionsProps {
   pulseQuery?: string;
   supportPhone?: string;
   isScrolled?: boolean;
+  hideOnMobile?: boolean;
 }
 
 export default function ClinicalFloatingSideActions({
@@ -26,6 +27,7 @@ export default function ClinicalFloatingSideActions({
   pulseQuery,
   supportPhone = "18003090309",
   isScrolled: propIsScrolled,
+  hideOnMobile = false,
 }: ClinicalFloatingSideActionsProps) {
   const reduced = useReducedMotion();
   const [internalScrolled, setInternalScrolled] = useState(false);
@@ -80,7 +82,7 @@ export default function ClinicalFloatingSideActions({
       <AnimatePresence>
         {showActions && (
           <motion.div
-            className={styles.floatingSideBoxes}
+            className={`${styles.floatingSideBoxes} ${hideOnMobile ? styles.hideOnMobile : ""}`}
             initial={isMobile ? { opacity: 0, y: 30 } : { opacity: 0, x: 45, y: "-50%", scale: 0.94 }}
             animate={isMobile ? { opacity: 1, y: 0 } : { opacity: 1, x: 0, y: "-50%", scale: 1 }}
             exit={isMobile ? { opacity: 0, y: 30 } : { opacity: 0, x: 45, y: "-50%", scale: 0.94 }}

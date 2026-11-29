@@ -7,7 +7,7 @@ import styles from "./BlogCtaBanner.module.css";
 
 export interface BlogCtaBannerProps {
   bg?: "white" | "dark" | "transparent";
-  eyebrow?: string;
+  eyebrow?: string | null;
   eyebrowIcon?: React.ReactNode;
   title?: string;
   subtitle?: string;
@@ -69,7 +69,7 @@ export default function BlogCtaBanner({
     }
     if (pathname.startsWith("/treatments") || pathname.startsWith("/procedures")) {
       return {
-        eyebrow: "ADVANCED SURGICAL & CLINICAL CARE",
+        eyebrow: null,
         title: "Plan Your Procedure with Leading Specialists",
         subtitle:
           "Speak with our senior surgeons and care coordinators for procedure guidance, second opinions, and personalized recovery pathways.",
@@ -129,7 +129,7 @@ export default function BlogCtaBanner({
     }
     if (pathname.startsWith("/blog") || pathname.startsWith("/articles")) {
       return {
-        eyebrow: "NEED PERSONALIZED MEDICAL ADVICE?",
+        eyebrow: null,
         title: "Connect with a Narayana Health Specialist Today",
         subtitle:
           "Whether you are seeking a primary clinical opinion, advanced surgery evaluation, or preventive screening — our specialists are here to guide you.",
@@ -151,7 +151,7 @@ export default function BlogCtaBanner({
     };
   }, [pathname]);
 
-  const resolvedEyebrow = eyebrow || defaults.eyebrow;
+  const resolvedEyebrow = eyebrow !== undefined ? eyebrow : defaults.eyebrow;
   const resolvedTitle = title || defaults.title;
   const resolvedSubtitle = subtitle || defaults.subtitle;
   const resolvedPrimaryBtn: { href: string; text: string; icon?: React.ReactNode } =
@@ -168,17 +168,21 @@ export default function BlogCtaBanner({
       ? styles.bgTransparent
       : styles.bgWhite;
 
+  const navTheme = bg === "white" ? "light" : "dark";
+
   return (
-    <section className={`${styles.ctaSection} ${bgClass} ${className || ""}`} data-nav-theme="dark">
+    <section id="consultation" className={`${styles.ctaSection} ${bgClass} ${className || ""}`} data-nav-theme={navTheme}>
       <div className={styles.container}>
         <div className={styles.ctaCard}>
           {/* Subtle Ambient Radial Glow */}
           <div className={styles.glowRadial} />
 
           <div className={styles.cardContent}>
-            <div className={styles.eyebrowBadge}>
-              <span>{resolvedEyebrow}</span>
-            </div>
+            {resolvedEyebrow && (
+              <div className={styles.eyebrowBadge}>
+                <span>{resolvedEyebrow}</span>
+              </div>
+            )}
 
             <h2 className={styles.ctaTitle}>{resolvedTitle}</h2>
 

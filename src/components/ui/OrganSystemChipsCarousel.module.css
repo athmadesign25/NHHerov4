@@ -7,6 +7,17 @@
   z-index: 3;
 }
 
+@media (min-width: 1101px) {
+  .carouselOuterSection:not(.miniPillsOuter) {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding-left: calc(max(4vw, 40px) + 184px);
+    padding-right: calc(max(4vw, 40px) + 184px);
+    box-sizing: border-box;
+  }
+}
+
 /* Hide full circular organ carousel on mobile web when page uses [ Filters ] sheet;
    keep centered carousels (Blog, Radio) and horizontal mini-pills scrollable on mobile */
 @media (max-width: 768px) {
@@ -14,8 +25,7 @@
     display: none !important;
   }
 
-  .carouselCentered,
-  .miniPillsOuter {
+  .carouselCentered {
     width: calc(100% - 32px);
   }
 }
@@ -254,13 +264,30 @@
 
 /* ─── MINI-PILLS MODE (HORIZONTAL MINI-CIRCLE ORGAN CAPSULES FOR STICKY DOCK) ─── */
 .miniPillsOuter {
-  padding: 0 !important;
+  flex: 1;
+  min-width: 0;
+  width: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 0 4px 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden;
 }
 
 .miniPillsTrackContainer {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
   display: flex;
   align-items: center;
   gap: 6px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.miniPillsTrackContainer .cleanTabsArrows {
+  display: none !important;
 }
 
 .miniPillsRow {
@@ -269,9 +296,123 @@
   align-items: center;
   justify-content: flex-start;
   gap: 8px;
-  padding: 2px 2px;
   overflow-x: auto;
   scrollbar-width: none;
+  box-sizing: border-box;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  padding-left: 0;
+  padding-right: 8px;
+}
+
+.miniPillsRowHasLeftFilters {
+  padding-left: 0 !important;
+}
+
+/* ── Seamless Integrated Navigation Arrows (Matching Adult/Pediatric Segmented Control) ── */
+.miniPillsRightGroup {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  background: transparent;
+  padding-left: 6px;
+}
+
+.miniPillsRightDivider {
+  display: block;
+  width: 1px;
+  height: 20px;
+  background: rgba(15, 23, 42, 0.14);
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+
+:global(html[data-nav-theme-active="dark"]) .miniPillsRightDivider {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.miniPillsSegmentedArrows {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: var(--radius-full, 9999px);
+  background: rgba(15, 23, 42, 0.05);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  gap: 2px;
+}
+
+:global(html[data-nav-theme-active="dark"]) .miniPillsSegmentedArrows {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.miniPillArrowBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: #334155;
+  cursor: pointer;
+  transition: all 150ms ease;
+  flex-shrink: 0;
+}
+
+.miniPillArrowBtn:hover:not(:disabled) {
+  background: #ffffff;
+  color: #034EA2;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10);
+  transform: scale(1.05);
+}
+
+.miniPillArrowBtn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.miniPillArrowBtn:disabled {
+  opacity: 0.30;
+  cursor: not-allowed;
+}
+
+:global(html[data-nav-theme-active="dark"]) .miniPillArrowBtn {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+:global(html[data-nav-theme-active="dark"]) .miniPillArrowBtn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+:global(html[data-nav-theme-active="dark"]) .miniPillArrowBtn:disabled {
+  opacity: 0.20;
+}
+
+@media (max-width: 768px) {
+  .miniPillsRightGroup {
+    display: none !important;
+  }
+}
+
+@media (max-width: 1100px) {
+  .miniPillsRow {
+    padding-left: 0;
+    padding-right: 6px;
+  }
+
+  .miniPillsRowHasLeftFilters {
+    padding-left: 0 !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .miniPillsRow,
+  .miniPillsRowHasLeftFilters {
+    padding-left: 0 !important;
+    padding-right: 6px;
+  }
 }
 
 .miniPillsRow::-webkit-scrollbar {

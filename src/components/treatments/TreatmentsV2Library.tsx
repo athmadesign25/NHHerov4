@@ -19,17 +19,15 @@ import {
   Activity,
   Layers,
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
+import SpecialityMobileBookingFAB from "@/components/speciality/SpecialityMobileBookingFAB";
 import {
   DEFAULT_ORGAN_FILTER_OPTIONS,
 } from "@/components/ui/OrganSystemChipsCarousel";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
-import { MetricValueReveal } from "@/components/sections/hero/Hero";
 import {
   TREATMENTS_PROCEDURES_DATA,
   TreatmentProcedureItem
@@ -39,20 +37,18 @@ import styles from "@/app/treatments/TreatmentsLibrary.module.css";
 // Pure Organ-Only Circular Filters (Red, Blue & White 3D/Clean SVG Icons)
 const ORGAN_FILTER_OPTIONS = DEFAULT_ORGAN_FILTER_OPTIONS;
 
-// Hero Credential Parameters (part of Title & Subtext narrative)
-const HERO_ANALYTICS_PARAMETERS = [
-  { value: 400, suffix: "+", label: "Surgical Procedures" },
-  { value: 30, suffix: "+", label: "Medical Specialities" },
-  { staticValue: "98.6%", label: "Clinical Safety Score" },
-  { staticValue: "1L+", label: "Transplants & Complex Surgeries" },
-];
-
 const PATIENT_GROUP_CHIPS = [
   { id: "adult", label: "Adult" },
   { id: "pediatric", label: "Pediatric" },
 ] as const;
 
+const BREADCRUMB_TITLE_OPTIONS = [
+  { id: "treatment", label: "Treatments", description: "Medical therapies, clinical care & management" },
+  { id: "procedure", label: "Procedures", description: "Surgeries, repairs, implants & interventions" },
+];
+
 export default function TreatmentsV2Library() {
+  const [clinicalType, setClinicalType] = useState<"treatment" | "procedure">("treatment");
   const [items, setItems] = useState<TreatmentProcedureItem[]>(TREATMENTS_PROCEDURES_DATA);
   const [selectedOrgan, setSelectedOrgan] = useState<string | null>(null);
   const [selectedSubFilter, setSelectedSubFilter] = useState<string>("all");
@@ -64,7 +60,7 @@ export default function TreatmentsV2Library() {
   const [, startTransition] = useTransition();
 
   // Blended dark landing above the fold -> hero shrinks over white & filters crossfade cleanly on scroll
-  const { pageMotionStyle, heroMotionStyle } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   // Prevent background scroll when mobile filter sheet is open
   useEffect(() => {
@@ -86,22 +82,26 @@ export default function TreatmentsV2Library() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Read URL search or organ parameter if navigated from Pulse search
+  // Read URL search, organ, or type parameter if navigated from Pulse search / direct link
   useEffect(() => {
     if (typeof window !== "undefined") {
       const urlParams = new URLSearchParams(window.location.search);
       const initialSearch = urlParams.get("search") || urlParams.get("q") || urlParams.get("query");
       const initialOrgan = urlParams.get("organ");
+      const initialType = urlParams.get("type");
       if (initialSearch) {
         setSearchQuery(initialSearch);
       }
       if (initialOrgan) {
         setSelectedOrgan(initialOrgan);
       }
+      if (initialType === "treatment" || initialType === "procedure") {
+        setClinicalType(initialType);
+      }
     }
   }, []);
 
-  // Dynamic API fetching whenever selectedOrgan or searchQuery changes
+  // Dynamic API fetching whenever selectedOrgan, searchQuery, or clinicalType changes
   useEffect(() => {
     const controller = new AbortController();
 
@@ -111,6 +111,7 @@ export default function TreatmentsV2Library() {
         const params = new URLSearchParams();
         if (searchQuery.trim()) params.set("query", searchQuery.trim());
         if (selectedOrgan) params.set("organ", selectedOrgan);
+        if (clinicalType) params.set("type", clinicalType);
         params.set("limit", "48");
 
         const res = await fetch(`/api/treatments?${params.toString()}`, {
@@ -136,7 +137,7 @@ export default function TreatmentsV2Library() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [selectedOrgan, searchQuery]);
+  }, [selectedOrgan, searchQuery, clinicalType]);
 
   const currentOrganLabel = useMemo(() => {
     if (!selectedOrgan) return null;
@@ -172,6 +173,10 @@ export default function TreatmentsV2Library() {
 
   const displayedItems = useMemo(() => {
     return items.filter((item) => {
+      // 0. Filter by Clinical Type (Treatment vs Procedure)
+      if (item.type !== clinicalType) {
+        return false;
+      }
       if (!matchesSubFilter(item, selectedSubFilter)) {
         return false;
       }
@@ -183,11 +188,12 @@ export default function TreatmentsV2Library() {
       }
       return true;
     });
-  }, [items, selectedSubFilter, selectedLetter, matchesSubFilter]);
+  }, [items, clinicalType, selectedSubFilter, selectedLetter, matchesSubFilter]);
 
   const availableLetters = useMemo(() => {
     const set = new Set<string>();
     items.forEach((item) => {
+      if (item.type !== clinicalType) return;
       if (!matchesSubFilter(item, selectedSubFilter)) return;
       const char = (item.letter || item.shortTitle[0] || item.title[0]).toUpperCase();
       if (char >= "A" && char <= "Z") {
@@ -195,9 +201,9 @@ export default function TreatmentsV2Library() {
       }
     });
     return set;
-  }, [items, selectedSubFilter, matchesSubFilter]);
+  }, [items, clinicalType, selectedSubFilter, matchesSubFilter]);
 
-  // Dynamic Book-Appointment-Style Heading reflecting active filters
+  // Dynamic Book-Appointment-Style Heading reflecting active filters & clinical type
   const dynamicResultsHeading = useMemo(() => {
     const parts: string[] = [];
     if (selectedSubFilter === "pediatric") parts.push("Pediatric");
@@ -207,7 +213,8 @@ export default function TreatmentsV2Library() {
       parts.push(currentOrganLabel);
     }
 
-    const baseSubject = parts.length > 0 ? `${parts.join(" ")} Treatments & Procedures` : "All Surgical Treatments & Procedures";
+    const typeLabel = clinicalType === "treatment" ? "Treatments" : "Procedures";
+    const baseSubject = parts.length > 0 ? `${parts.join(" ")} ${typeLabel}` : `All ${typeLabel}`;
 
     if (searchQuery.trim() && selectedLetter) {
       return `${baseSubject} Matching “${searchQuery.trim()}” (Starting with ‘${selectedLetter}’)`;
@@ -219,7 +226,7 @@ export default function TreatmentsV2Library() {
       return `${baseSubject} Starting with ‘${selectedLetter}’`;
     }
     return baseSubject;
-  }, [selectedSubFilter, currentOrganLabel, searchQuery, selectedLetter]);
+  }, [selectedSubFilter, currentOrganLabel, clinicalType, searchQuery, selectedLetter]);
 
   const handleResetFilters = () => {
     setSelectedOrgan(null);
@@ -242,111 +249,100 @@ export default function TreatmentsV2Library() {
       className={styles.pageContainer}
       style={pageMotionStyle}
     >
-      {/* ─── HERO SECTION (BLENDED DARK AT REST -> INSETS OVER WHITE ON SCROLL) ─── */}
-      <div style={{ position: "relative", overflowX: "clip" }}>
-        <motion.section
-          className={styles.hero}
-          data-nav-theme="dark"
-          style={heroMotionStyle}
-        >
-          <div className={styles.heroBg}>
-            <motion.div
-              className={styles.heroBgMotion}
-              initial={{ opacity: 0, scale: 1.02 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <Image
-                src="/images/heroes/treatments_hero_v3.jpg"
-                alt="Surgeon performing precision procedure at Narayana Health"
-                fill
-                priority
-                sizes="100vw"
-                className={styles.heroBgImage}
-              />
-              <div className={styles.heroBgOverlay} />
-            </motion.div>
-          </div>
-
-          <div className={styles.heroInner}>
-            {/* Top Narrative Block: Breadcrumb + Title + Subtext + (L1: Inline Numerical Credentials) */}
-            <div className={styles.heroLeftCol}>
-              <motion.div
-                className={styles.breadcrumbsContainer}
-                initial={{ opacity: 0, y: -6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, delay: 0.08 }}
-              >
-                <Breadcrumbs
-                  items={[
-                    { label: "Home", href: "/" },
-                    { label: "Treatments & Procedures" },
-                  ]}
-                  theme="dark"
-                />
-              </motion.div>
-
-              <motion.h1
-                className={styles.heroTitle}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <TextSweepEffect
-                  words={["Treatments & Procedures"]}
-                  sweepMs={2400}
-                  delayMs={80}
-                  finalColor="var(--dyn-heading, #FFFFFF)"
-                />
-              </motion.h1>
-
-              <motion.p
-                className={styles.heroSubtitle}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              >
-                Explore comprehensive clinical guides, recovery paths, and transparent pricing for over 400+ advanced surgical procedures and evidence-based treatments across Narayana Health.
-              </motion.p>
-
-              {/* Mobile Web Rolling Single-Row Credential Ticker */}
-              <MobileRollingStats items={HERO_ANALYTICS_PARAMETERS} />
-
-              {/* L1: Numerical Values are directly part of Title & Subtext block */}
-              <motion.div
-                key="hero-stats-l1"
-                className={styles.l1InlineStatsWrap}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-              >
-                <div className={styles.l1InlineStatsGrid}>
-                  {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
-                    <div key={index} className={styles.statBlock}>
-                      <span className={styles.statNumber}>
-                        {item.staticValue ? (
-                          item.staticValue
-                        ) : (
-                          <MetricValueReveal value={item.value!} suffix={item.suffix} />
-                        )}
-                      </span>
-                      <span className={styles.statLabel}>{item.label}</span>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </motion.section>
-      </div>
+      {/* ─── 1. CONFIGURABLE LISTING HERO SECTION (MATCHING SPECIALTY & COE LISTING) ─── */}
+      <ListingHeroSection
+        id="treatments"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Treatments & Procedures" },
+        ]}
+        title="Treatments & Procedures"
+        subtext="Explore comprehensive clinical guides, recovery paths, and transparent pricing for over 400+ advanced surgical procedures and evidence-based treatments across Narayana Health."
+        stats={[
+          {
+            value: "400+",
+            label: "Advanced procedures,\nwith evidence-based clinical protocols.",
+          },
+          {
+            value: "30+",
+            label: "Medical specialities,\nwith fellowship-trained surgeons.",
+          },
+          {
+            value: "98.6%",
+            label: "Clinical safety score,\nacross complex surgical cases.",
+          },
+          {
+            value: "100K+",
+            label: "Transplants & complex surgeries,\nsuccessfully performed.",
+          },
+        ]}
+        backgroundImage="/doctor_patient.png"
+        imageAlt="Doctor examining patient with stethoscope"
+      />
 
       {/* ─── F5 IN-FLOW DISCOVERY + FIXED STICKY DOCK (MINI-CIRCLE ORGAN PILLS ON SCROLL) ─── */}
       <LibraryDiscoveryDock
         id="procedures-directory"
-        currentTitle="Treatments & Procedures"
+        currentTitle={clinicalType === "treatment" ? "Treatments" : "Procedures"}
         parentLabel="Health Library"
-        searchPlaceholder="Search treatments, surgery, organ or condition..."
-        searchAriaLabel="Search treatments, surgery or condition"
+        titleOptions={BREADCRUMB_TITLE_OPTIONS}
+        activeTitleId={clinicalType}
+        onSelectTitleOption={(id) => {
+          setClinicalType(id as "treatment" | "procedure");
+          setSelectedLetter(null);
+          if (typeof window !== "undefined") {
+            const url = new URL(window.location.href);
+            url.searchParams.set("type", id);
+            window.history.replaceState(null, "", url.toString());
+          }
+        }}
+        topSlot={(
+          <div className={styles.toggleContainer}>
+            <div className={styles.toggleGroup} role="tablist" aria-label="Clinical view mode">
+              {(["treatment", "procedure"] as const).map((type) => {
+                const isSelected = clinicalType === type;
+                const label = type === "treatment" ? "Treatment" : "Procedure";
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    className={`${styles.toggleBtn} ${isSelected ? styles.active : ""}`}
+                    onClick={() => {
+                      setClinicalType(type);
+                      setSelectedLetter(null);
+                      if (typeof window !== "undefined") {
+                        const url = new URL(window.location.href);
+                        url.searchParams.set("type", type);
+                        window.history.replaceState(null, "", url.toString());
+                      }
+                    }}
+                  >
+                    {isSelected && (
+                      <motion.div
+                        layoutId="clinicalTypeActivePill"
+                        className={styles.toggleActivePill}
+                        transition={{ type: "spring", stiffness: 450, damping: 35 }}
+                      />
+                    )}
+                    <span className={styles.toggleBtnText}>{label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+        searchPlaceholder={
+          clinicalType === "treatment"
+            ? "Search treatments, therapy, organ or condition..."
+            : "Search procedures, surgery, organ or condition..."
+        }
+        searchAriaLabel={
+          clinicalType === "treatment"
+            ? "Search treatments, therapy or condition"
+            : "Search procedures, surgery or condition"
+        }
         searchQuery={searchQuery}
         onSearchChange={(val) => startTransition(() => setSearchQuery(val))}
         gradId="nhSearchPillGradTreatments"
@@ -417,7 +413,9 @@ export default function TreatmentsV2Library() {
                   <div className={styles.emptyIconWrapper}>
                     <Search size={26} />
                   </div>
-                  <h3 className={styles.emptyTitle}>No matching procedures found</h3>
+                  <h3 className={styles.emptyTitle}>
+                    No matching {clinicalType === "treatment" ? "treatments" : "procedures"} found
+                  </h3>
                   <p className={styles.emptyDesc}>
                     We couldn&apos;t find any results matching your search, care group, or active filter. Try clearing your filters or exploring another organ system.
                   </p>
@@ -514,7 +512,7 @@ export default function TreatmentsV2Library() {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         bg="transparent"
-        eyebrow="MULTI-DISCIPLINARY SURGICAL BOARD"
+        eyebrow={null}
         title="Looking for a Surgical Second Opinion or Cost Estimate?"
         subtitle="Our senior surgical boards review complex diagnoses, imaging reports, and recommend minimally invasive surgical alternatives with transparent, all-inclusive pricing."
         primaryBtn={{
@@ -528,7 +526,15 @@ export default function TreatmentsV2Library() {
         phoneText="Surgical Helpline: 1800 309 0309"
         phoneHref="tel:18003090309"
       />
-      <ClinicalFloatingSideActions />
+      <ClinicalFloatingSideActions hideOnMobile />
+
+      {/* ─── RESPONSIVE MWEB FLOATING ACTION DOCK ─── */}
+      <SpecialityMobileBookingFAB
+        title={currentOrganLabel ? `${currentOrganLabel} Treatments` : "Treatments & Procedures"}
+        subtitle="Expert clinical care"
+        phone="08067506836"
+        findSpecialistHref="/book-an-appointment"
+      />
 
       {/* ─── MOBILE FILTER BOTTOM SHEET DRAWER ─── */}
       <AnimatePresence>

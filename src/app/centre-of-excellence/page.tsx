@@ -14,6 +14,8 @@ import {
 } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import { ALL_SPECIALITIES, type SpecialityMeta } from "@/data/specialities";
 import themeStyles from "../specialities/toolbar/DoctorSearchTheme.module.css";
 import styles from "../specialities/page.module.css";
@@ -32,6 +34,7 @@ const COE_LIST = ALL_SPECIALITIES.filter((s) => s.isCoE);
 
 function CentreOfExcellenceContent() {
   const searchParams = useSearchParams();
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   const [search, setSearch] = useState(() => searchParams?.get("search") || searchParams?.get("q") || "");
   const [sortBy, setSortBy] = useState("relevance");
@@ -86,111 +89,43 @@ function CentreOfExcellenceContent() {
   };
 
   return (
-    <div
+    <motion.div
       className={`${styles.page} ${styles.doctorPage} ${themeStyles.theme}`}
       data-design="d20"
       data-nav-theme="light"
+      data-coe-page="true"
+      style={pageMotionStyle}
     >
-      {/* ── 1. HERO SECTION (TREATMENTS LIBRARY STYLE WITH DOCTOR_PATIENT BG) ── */}
-      <section className={heroStyles.hero} data-nav-theme="dark">
-        <div className={heroStyles.heroBg}>
-          <motion.div
-            className={heroStyles.heroBgMotion}
-            initial={{ opacity: 0, scale: 1.02 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <Image
-              src="/doctor_patient.png"
-              alt="Doctor examining patient with stethoscope"
-              fill
-              priority
-              sizes="100vw"
-              className={heroStyles.heroBgImage}
-            />
-            {/* Left Glass Blur & Targeted Text Highlight Scrim */}
-            <div className={heroStyles.heroGlassOverlay} />
-            <div className={heroStyles.heroLeftScrim} />
-            <div className={heroStyles.heroBgOverlay} />
-          </motion.div>
-        </div>
-
-        <div className={heroStyles.heroInner}>
-          {/* Left Column: Breadcrumb, Title, Subtitle & Pulse Search */}
-          <div className={heroStyles.heroLeftCol}>
-            <motion.div
-              className={heroStyles.breadcrumbsContainer}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.08 }}
-            >
-              <Breadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  { label: "Centres of Excellence" },
-                ]}
-                theme="dark"
-              />
-            </motion.div>
-
-            <motion.h1
-              className={heroStyles.heroTitle}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <TextSweepEffect
-                words={["Centres of Excellence"]}
-                sweepMs={1200}
-                delayMs={80}
-                finalColor="#FFFFFF"
-              />
-            </motion.h1>
-
-            <motion.p
-              className={heroStyles.heroSubtitle}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.6, ease: [0.16, 1, 0.3, 1] }}
-            >
-              Narayana Health&apos;s flagship institutes of specialized medicine &mdash; where India&apos;s leading clinical experts, breakthrough robotic &amp; surgical technology, and compassionate care converge across cardiac sciences, oncology, neurosciences, organ transplants, and joint replacement.
-            </motion.p>
-
-            {/* Pulse Search Input */}
-            <motion.div
-              className={heroStyles.heroSearchContainer}
-              initial={{ opacity: 0, y: 14, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.75, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className={heroStyles.heroSearchRow}>
-                <div className={heroStyles.searchBoxWrap}>
-                  <div className={heroStyles.searchBox}>
-                    <Search size={16} strokeWidth={2.0} className={heroStyles.searchIcon} />
-                    <input
-                      type="text"
-                      placeholder="Search Centres of Excellence or clinical condition..."
-                      className={heroStyles.searchInput}
-                      value={search}
-                      onChange={(e) => setSearch(e.target.value)}
-                      aria-label="Search Centres of Excellence"
-                    />
-                    {search && (
-                      <button
-                        className={heroStyles.clearSearchBtn}
-                        onClick={() => setSearch("")}
-                        aria-label="Clear search input"
-                      >
-                        <X size={14} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </div>
-      </section>
+      {/* ── 1. CONFIGURABLE LISTING HERO SECTION (MATCHING SPECIALTY LISTING) ── */}
+      <ListingHeroSection
+        id="centres-of-excellence"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Centres of Excellence" },
+        ]}
+        title="Centres of Excellence"
+        subtext="Narayana Health's flagship institutes of specialized medicine — where India's leading clinical experts, breakthrough robotic & surgical technology, and compassionate care converge across cardiac sciences, oncology, neurosciences, organ transplants, and joint replacement."
+        stats={[
+          {
+            value: "10+",
+            label: "Flagship centres of excellence,\ndelivering high-volume complex care.",
+          },
+          {
+            value: "150K+",
+            label: "Advanced procedures performed,\nwith clinical precision and safety.",
+          },
+          {
+            value: "1,200+",
+            label: "Senior pioneer surgeons,\nleading multi-disciplinary care.",
+          },
+          {
+            value: "98.4%",
+            label: "Clinical success rate,\nacross complex tertiary interventions.",
+          },
+        ]}
+        backgroundImage="/clinical-excellence.png"
+        imageAlt="Senior clinicians and specialists reviewing advanced medical scans at Narayana Health Centre of Excellence"
+      />
 
       {/* ── 2. FULL-WIDTH CENTRES OF EXCELLENCE GRID ── */}
       <section className={heroStyles.coeContainer} aria-label="Centres of Excellence directory">
@@ -230,7 +165,7 @@ function CentreOfExcellenceContent() {
           </div>
         )}
       </section>
-    </div>
+    </motion.div>
   );
 }
 

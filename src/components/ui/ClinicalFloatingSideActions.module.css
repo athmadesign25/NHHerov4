@@ -144,6 +144,12 @@
   }
 }
 
+@media (max-width: 1024px) {
+  .hideOnMobile {
+    display: none !important;
+  }
+}
+
 @media (max-width: 640px) {
   .floatingSideBoxes {
     top: auto;

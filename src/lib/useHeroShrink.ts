@@ -72,6 +72,13 @@ export const LIBRARY_WHITE_PAGE_VARS: React.CSSProperties = {
   ["--dyn-red-sel-bg" as string]: "rgba(237, 28, 36, 0.06)",
   ["--dyn-red-sel-border" as string]: "rgba(220, 38, 38, 0.65)",
   ["--dyn-red-sel-text" as string]: "#cf171f",
+  ["--dyn-alpha-trigger-active-bg" as string]: "#fef2f2",
+  ["--dyn-alpha-trigger-active-border" as string]: "#dc2626",
+  ["--dyn-alpha-trigger-active-text" as string]: "#b91c1c",
+  ["--dyn-alpha-badge-bg" as string]: "#ED1C24",
+  ["--dyn-alpha-badge-color" as string]: "#ffffff",
+  ["--dyn-alpha-letter-active-bg" as string]: "#fef2f2",
+  ["--dyn-alpha-letter-active-text" as string]: "#b91c1c",
   ["--featured-title-color" as string]: "#0f172a",
 };
 
@@ -96,6 +103,13 @@ export const HERO_DARK_SURFACE_VARS: React.CSSProperties = {
   ["--dyn-red-sel-bg" as string]: "rgba(237, 28, 36, 0.16)",
   ["--dyn-red-sel-border" as string]: "rgba(248, 113, 113, 0.78)",
   ["--dyn-red-sel-text" as string]: "#ff7b82",
+  ["--dyn-alpha-trigger-active-bg" as string]: "rgba(255, 255, 255, 0.16)",
+  ["--dyn-alpha-trigger-active-border" as string]: "rgba(255, 255, 255, 0.45)",
+  ["--dyn-alpha-trigger-active-text" as string]: "#ffffff",
+  ["--dyn-alpha-badge-bg" as string]: "#ffffff",
+  ["--dyn-alpha-badge-color" as string]: "#060c18",
+  ["--dyn-alpha-letter-active-bg" as string]: "rgba(255, 255, 255, 0.18)",
+  ["--dyn-alpha-letter-active-text" as string]: "#ffffff",
   ["--stat-num-color" as string]: "rgba(255, 255, 255, 0.86)",
   ["--stat-label-color" as string]: "rgba(255, 255, 255, 0.56)",
   ["--stat-divider-color" as string]: "rgba(255, 255, 255, 0.14)",
@@ -207,88 +221,36 @@ export function useHeroShrink(mode: HeroShrinkMode) {
   const {
     isMobile,
     smoothProgress,
-    pageBgColor,
-    heroCardBg,
     heroScale,
     heroRadius,
     heroShadow,
   } = useBlendScrollMetrics(mode);
 
-  const v2Heading = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#e2e8f0", "#0f172a", "#0f172a"]);
-  const v2Subtitle = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.78)", "rgba(255, 255, 255, 0.72)", "#64748b", "#64748b"]);
-  const v2Body = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.84)", "rgba(255, 255, 255, 0.80)", "#374151", "#374151"]);
-  const v2Muted = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.60)", "rgba(255, 255, 255, 0.58)", "#64748b", "#64748b"]);
-  const v2TocLink = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.72)", "rgba(255, 255, 255, 0.68)", "#4b5563", "#4b5563"]);
-  const v2Border = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.14)", "rgba(255, 255, 255, 0.14)", "rgba(15, 23, 42, 0.08)", "rgba(15, 23, 42, 0.08)"]);
-  const v2CardBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.06)", "rgba(255, 255, 255, 0.08)", "#f8fafc", "#ffffff"]);
-
   const pageMotionStyle: MotionStyle = {
-    backgroundColor: pageBgColor,
-    color: v2Body,
-    ["--v2-bg" as string]: "transparent",
-    ["--v2-heading" as string]: v2Heading,
-    ["--v2-subtitle" as string]: v2Subtitle,
-    ["--v2-body" as string]: v2Body,
-    ["--v2-muted" as string]: v2Muted,
-    ["--v2-toc-link" as string]: v2TocLink,
-    ["--v2-toc-active" as string]: "var(--red-600)",
-    ["--v2-toc-active-bg" as string]: "rgba(var(--red-600-rgb), 0.07)",
-    ["--v2-border" as string]: v2Border,
-    ["--v2-card-bg" as string]: v2CardBg,
-    ["--hero-bottom-bg" as string]: "#060e1b",
-    ["--summary-bg" as string]: v2CardBg,
-    ["--summary-border" as string]: v2Border,
-    ["--summary-accent" as string]: "#034EA2",
-    ["--summary-text" as string]: v2Body,
-    ["--summary-badge-bg" as string]: v2CardBg,
-    ["--summary-badge-text" as string]: v2Muted,
-    ["--featured-title-color" as string]: v2Heading,
+    ...DETAIL_WHITE_PAGE_VARS,
+    backgroundColor: "#ffffff",
+    color: "#374151",
+    ["--featured-title-color" as string]: "#0f172a",
   };
 
-  const wrapperStyle: React.CSSProperties =
-    mode === "detail"
-      ? {
-        position: "relative",
-        height: !isMobile ? "calc(100vh + 160px)" : "auto",
-        backgroundColor: "transparent",
-        width: "100%",
-      }
-      : {
-        position: "relative",
-        backgroundColor: "transparent",
-        width: "100%",
-        overflowX: "clip",
-      };
+  const wrapperStyle: React.CSSProperties = {
+    position: "relative",
+    backgroundColor: "#ffffff",
+    width: "100%",
+  };
 
-  const heroMotionStyle: MotionStyle =
-    !isMobile && mode === "detail"
-      ? {
-        ...HERO_DARK_SURFACE_VARS,
-        position: "sticky",
-        top: 0,
-        zIndex: 1,
-        backgroundColor: heroCardBg,
-        scale: heroScale,
-        borderRadius: heroRadius,
-        boxShadow: heroShadow,
-        overflow: "hidden",
-        transformOrigin: "center top",
-        willChange: "transform, border-radius, box-shadow, background-color",
-        height: "100vh",
-        minHeight: "100vh",
-      }
-      : {
-        ...HERO_DARK_SURFACE_VARS,
-        position: "relative",
-        zIndex: 1,
-        backgroundColor: heroCardBg,
-        scale: heroScale,
-        borderRadius: heroRadius,
-        boxShadow: heroShadow,
-        overflow: "hidden",
-        transformOrigin: "center top",
-        willChange: "transform, border-radius, box-shadow, background-color",
-      };
+  const heroMotionStyle: MotionStyle = {
+    ...HERO_DARK_SURFACE_VARS,
+    position: "relative",
+    zIndex: 1,
+    backgroundColor: "#060e1b",
+    scale: heroScale,
+    borderRadius: heroRadius,
+    boxShadow: heroShadow,
+    overflow: "hidden",
+    transformOrigin: "center top",
+    willChange: "transform, border-radius",
+  };
 
   return {
     containerRef,
@@ -364,6 +326,13 @@ export function useLibraryHeroBlendShrink() {
   const dynRedSelBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(237, 28, 36, 0.16)", "rgba(237, 28, 36, 0.14)", "#fef2f2", "#fef2f2"]);
   const dynRedSelBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(248, 113, 113, 0.80)", "rgba(248, 113, 113, 0.75)", "#dc2626", "#dc2626"]);
   const dynRedSelText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ff8a90", "#ff8a90", "#b91c1c", "#b91c1c"]);
+  const dynAlphaTriggerActiveBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.16)", "rgba(255, 255, 255, 0.16)", "#fef2f2", "#fef2f2"]);
+  const dynAlphaTriggerActiveBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.45)", "rgba(255, 255, 255, 0.40)", "#dc2626", "#dc2626"]);
+  const dynAlphaTriggerActiveText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#b91c1c", "#b91c1c"]);
+  const dynAlphaBadgeBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#ED1C24", "#ED1C24"]);
+  const dynAlphaBadgeColor = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#060c18", "#060c18", "#ffffff", "#ffffff"]);
+  const dynAlphaLetterActiveBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.18)", "rgba(255, 255, 255, 0.18)", "#fef2f2", "#fef2f2"]);
+  const dynAlphaLetterActiveText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#b91c1c", "#b91c1c"]);
 
   const pageMotionStyle: MotionStyle = {
     backgroundColor: pageBgColor,
@@ -410,6 +379,13 @@ export function useLibraryHeroBlendShrink() {
     ["--dyn-red-sel-bg" as string]: dynRedSelBg,
     ["--dyn-red-sel-border" as string]: dynRedSelBorder,
     ["--dyn-red-sel-text" as string]: dynRedSelText,
+    ["--dyn-alpha-trigger-active-bg" as string]: dynAlphaTriggerActiveBg,
+    ["--dyn-alpha-trigger-active-border" as string]: dynAlphaTriggerActiveBorder,
+    ["--dyn-alpha-trigger-active-text" as string]: dynAlphaTriggerActiveText,
+    ["--dyn-alpha-badge-bg" as string]: dynAlphaBadgeBg,
+    ["--dyn-alpha-badge-color" as string]: dynAlphaBadgeColor,
+    ["--dyn-alpha-letter-active-bg" as string]: dynAlphaLetterActiveBg,
+    ["--dyn-alpha-letter-active-text" as string]: dynAlphaLetterActiveText,
     ["--featured-title-color" as string]: dynHeading,
   };
 

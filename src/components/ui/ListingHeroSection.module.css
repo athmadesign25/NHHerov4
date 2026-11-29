@@ -2,10 +2,10 @@
 .heroOuterWrapper {
   position: relative;
   overflow-x: clip;
-  margin-left: -48px;
-  margin-right: -48px;
-  margin-top: calc(-1 * var(--nav-actual-height, var(--page-nav-height, 68px)));
-  margin-bottom: var(--sp-4, 32px);
+  margin-left: 0;
+  margin-right: 0;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 @media (max-width: 900px) {
@@ -16,8 +16,8 @@
 
 @media (max-width: 640px) {
   .heroOuterWrapper {
-    margin-left: -16px;
-    margin-right: -16px;
+    margin-left: 0;
+    margin-right: 0;
     margin-bottom: var(--sp-2, 16px);
   }
 }
@@ -31,7 +31,7 @@
   padding-top: calc(var(--nav-height, 72px) + 32px);
   padding-bottom: 48px;
   overflow: hidden;
-  background: #060e1b;
+  background: transparent;
 }
 
 @media (max-width: 900px) {
@@ -55,6 +55,29 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
+}
+
+@media (min-width: 901px) {
+  .heroBg {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 52%,
+      rgba(0, 0, 0, 0.72) 68%,
+      rgba(0, 0, 0, 0.32) 82%,
+      rgba(0, 0, 0, 0.07) 93%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      #000 0%,
+      #000 52%,
+      rgba(0, 0, 0, 0.72) 68%,
+      rgba(0, 0, 0, 0.32) 82%,
+      rgba(0, 0, 0, 0.07) 93%,
+      transparent 100%
+    );
+  }
 }
 
 .heroBgMotion {
@@ -85,10 +108,10 @@
   height: 100%;
   pointer-events: none;
   z-index: 1;
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  mask-image: linear-gradient(90deg, #000000 0%, rgba(0, 0, 0, 0.98) 40%, rgba(0, 0, 0, 0.50) 62%, transparent 82%);
-  -webkit-mask-image: linear-gradient(90deg, #000000 0%, rgba(0, 0, 0, 0.98) 40%, rgba(0, 0, 0, 0.50) 62%, transparent 82%);
+  backdrop-filter: blur(12px) saturate(130%);
+  -webkit-backdrop-filter: blur(12px) saturate(130%);
+  mask-image: linear-gradient(90deg, #000000 0%, rgba(0, 0, 0, 0.85) 24%, rgba(0, 0, 0, 0.35) 42%, transparent 58%);
+  -webkit-mask-image: linear-gradient(90deg, #000000 0%, rgba(0, 0, 0, 0.85) 24%, rgba(0, 0, 0, 0.35) 42%, transparent 58%);
 }
 
 /* Left side highlight scrim for high-contrast typography */
@@ -101,10 +124,11 @@
   z-index: 1;
   background: linear-gradient(
     90deg,
-    rgba(6, 14, 27, 0.95) 0%,
-    rgba(6, 14, 27, 0.85) 42%,
-    rgba(6, 14, 27, 0.50) 64%,
-    transparent 84%
+    rgba(6, 14, 27, 0.90) 0%,
+    rgba(6, 14, 27, 0.76) 24%,
+    rgba(6, 14, 27, 0.38) 44%,
+    rgba(6, 14, 27, 0.10) 56%,
+    transparent 65%
   );
 }
 
@@ -118,6 +142,33 @@
     linear-gradient(180deg, rgba(6, 14, 27, 0.65) 0%, transparent 32%);
   pointer-events: none;
   z-index: 1;
+}
+
+/* Subtle bottom overlay on web to blend hero section with page background */
+.heroBottomOverlay {
+  display: none;
+}
+
+@media (min-width: 901px) {
+  .heroBottomOverlay {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: clamp(140px, 24vh, 240px);
+    pointer-events: none;
+    z-index: 1;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(6, 12, 24, 0.04) 20%,
+      rgba(6, 12, 24, 0.22) 42%,
+      rgba(6, 12, 24, 0.58) 68%,
+      rgba(6, 12, 24, 0.88) 86%,
+      #060c18 100%
+    );
+  }
 }
 
 @media (max-width: 900px) {
@@ -137,7 +188,7 @@
   }
 }
 
-/* ─── INNER CONTAINER (EXACT 265.92PX DESKTOP GUTTERS) ────────────────────────── */
+/* ─── INNER CONTAINER (MATCHING SPECIALITY & COE DETAIL DESKTOP GUTTERS) ──────── */
 .heroInner {
   position: relative;
   z-index: 2;
@@ -145,8 +196,8 @@
   max-width: 100%;
   margin: 0;
   box-sizing: border-box;
-  padding-left: 265.92px;
-  padding-right: 265.92px;
+  padding-left: calc(max(4vw, 40px) + 184px);
+  padding-right: calc(max(4vw, 40px) + 184px);
   display: block;
 }
 
@@ -184,7 +235,6 @@
   line-height: 1.15;
   letter-spacing: -0.025em;
   margin: 0 0 14px 0;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
 }
 
 .heroSubtitle {
@@ -409,56 +459,125 @@
   display: none;
 }
 
-@media (max-width: 768px) {
+.mobileTickerContainer {
+  display: none;
+}
+
+@media (max-width: 900px) {
   .statsContainer {
-    margin-top: 20px;
+    margin-top: 16px;
     padding-top: 0;
+    width: 100%;
+    max-width: 100%;
   }
 
   .statsGrid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 24px;
-    padding-top: 20px;
+    display: none !important;
   }
 
-  .metricItem {
-    padding-left: 0;
+  .mobileTickerContainer {
+    display: block !important;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    padding: 6px 0 16px;
+    margin: 8px 0 0 0;
+    box-sizing: border-box;
+    mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, black 4%, black 96%, transparent);
+  }
+
+  .mobileTickerTrack {
+    display: flex;
+    flex-direction: row;
+    width: max-content;
+    will-change: transform;
+    animation: metricsTicker 28s linear infinite;
+  }
+
+  .mobileTickerTrack:hover,
+  .mobileTickerTrack:active {
+    animation-play-state: paused;
+  }
+
+  .mobileTickerGroup {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
     padding-right: 0;
-    min-width: 0;
+    flex-shrink: 0;
   }
 
-  .metricItem::after {
-    display: none;
+  .mobileTickerGroup .metricItem {
+    position: relative;
+    flex: 0 0 auto;
+    width: max-content;
+    max-width: 290px;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 4px 28px !important;
+    box-shadow: none !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: auto;
   }
 
-  /* Thin vertical stroke line between columns on mobile */
-  .metricItem:nth-child(odd) {
-    padding-right: 12px;
-  }
-
-  .metricItem:nth-child(odd)::after {
-    display: block;
-    content: "";
+  .mobileTickerGroup .metricItem::after {
+    content: '';
     position: absolute;
-    right: -12px;
-    top: 2px;
-    bottom: 4px;
+    right: 0;
+    top: 10%;
+    height: 80%;
     width: 1px;
-    background: rgba(var(--white-rgb, 255, 255, 255), 0.16);
+    background: linear-gradient(
+      to bottom,
+      rgba(var(--white-rgb), 0.05),
+      rgba(var(--white-rgb), 0.3) 50%,
+      rgba(var(--white-rgb), 0.05)
+    );
   }
 
-  .metricItem:nth-child(even) {
-    padding-left: 12px;
-  }
-
-  .metricValue {
-    font-size: var(--font-size-2xl, 24px);
+  .mobileTickerGroup .metricValue {
+    font-size: var(--font-size-xl, 20px);
+    line-height: var(--leading-tight, 1.25);
     margin-bottom: 4px;
+    letter-spacing: -0.01em;
+    color: var(--white, #ffffff);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
   }
 
-  .metricLabel {
+  .mobileTickerGroup .metricLabel {
     font-size: var(--font-size-xs, 12px);
+    line-height: var(--leading-snug, 1.35);
+    color: rgba(var(--white-rgb), 0.85);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobileTickerTrack {
+    animation: none;
+    overflow-x: auto;
+  }
+}
+
+@keyframes metricsTicker {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
   }
 }
 

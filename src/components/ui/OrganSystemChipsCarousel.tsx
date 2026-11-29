@@ -41,6 +41,7 @@ interface OrganSystemChipsCarouselProps {
   showAllOption?: boolean;
   compact?: boolean;
   centered?: boolean;
+  hasLeftSubFilters?: boolean;
 }
 
 export default function OrganSystemChipsCarousel({
@@ -54,6 +55,7 @@ export default function OrganSystemChipsCarousel({
   showAllOption = false,
   compact = false,
   centered = false,
+  hasLeftSubFilters = false,
 }: OrganSystemChipsCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -129,7 +131,7 @@ export default function OrganSystemChipsCarousel({
       <div className={`${styles.trackContainer} ${isCleanTabs ? styles.cleanTabsTrackContainer : ""} ${isMiniPills ? styles.miniPillsTrackContainer : ""}`}>
         <div
           ref={trackRef}
-          className={`${styles.bubblesRow} ${centered ? styles.bubblesRowCentered : ""} ${isCleanTabs ? styles.cleanTabsRow : ""} ${isMiniPills ? styles.miniPillsRow : ""}`}
+          className={`${styles.bubblesRow} ${centered ? styles.bubblesRowCentered : ""} ${isCleanTabs ? styles.cleanTabsRow : ""} ${isMiniPills ? styles.miniPillsRow : ""} ${isMiniPills && hasLeftSubFilters ? styles.miniPillsRowHasLeftFilters : ""}`}
         >
           {isCleanTabs && (
             <button
@@ -246,7 +248,7 @@ export default function OrganSystemChipsCarousel({
           })}
         </div>
 
-        {(isCleanTabs || isMiniPills) && (canScrollLeft || canScrollRight) && (
+        {isCleanTabs && (canScrollLeft || canScrollRight) && (
           <div className={styles.cleanTabsArrows}>
             {canScrollLeft && (
               <button
@@ -268,6 +270,32 @@ export default function OrganSystemChipsCarousel({
                 <ChevronRight size={16} />
               </button>
             )}
+          </div>
+        )}
+
+        {isMiniPills && (
+          <div className={styles.miniPillsRightGroup} aria-label="Organ system navigation">
+            <span className={styles.miniPillsRightDivider} aria-hidden="true" />
+            <div className={styles.miniPillsSegmentedArrows}>
+              <button
+                type="button"
+                className={styles.miniPillArrowBtn}
+                onClick={() => handleScrollBy("left")}
+                disabled={!canScrollLeft}
+                aria-label="Scroll organ systems left"
+              >
+                <ChevronLeft size={14} />
+              </button>
+              <button
+                type="button"
+                className={styles.miniPillArrowBtn}
+                onClick={() => handleScrollBy("right")}
+                disabled={!canScrollRight}
+                aria-label="Scroll organ systems right"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
           </div>
         )}
       </div>

@@ -123,20 +123,32 @@
 .heroInner {
   position: relative;
   z-index: 2;
-  width: calc(100% - max(4vw, 40px) * 2);
-  max-width: 1320px;
-  margin-inline: auto;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  box-sizing: border-box;
+  padding-left: calc(max(4vw, 40px) + 184px);
+  padding-right: calc(max(4vw, 40px) + 184px);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   flex: 1;
   gap: clamp(28px, 4vh, 44px);
-  box-sizing: border-box;
+}
+
+@media (max-width: 1100px) {
+  .heroInner {
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
+  }
 }
 
 @media (max-width: 768px) {
   .heroInner {
+    padding-left: 0;
+    padding-right: 0;
     width: calc(100% - 32px);
+    margin-inline: auto;
     gap: 24px;
   }
 }
@@ -442,9 +454,17 @@
 .mainLayoutContainer {
   position: relative;
   z-index: 1;
-  max-width: var(--max-width, 1240px);
+  width: 100%;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 48px clamp(16px, 4vw, 32px) 80px;
+  box-sizing: border-box;
+  padding: 48px calc(max(4vw, 40px) + 184px) 80px;
+}
+
+@media (max-width: 1100px) {
+  .mainLayoutContainer {
+    padding: 48px clamp(16px, 4vw, 32px) 80px;
+  }
 }
 
 .twoColumnGrid {
@@ -700,23 +720,39 @@
 }
 
 .mainSectionTitle {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: var(--font-size-2xl);
+  font-family: var(--font-family);
+  font-size: var(--font-size-2xl, 24px);
   font-weight: 700;
-  line-height: 1.3;
+  line-height: var(--leading-snug, 1.3);
   letter-spacing: -0.015em;
-  color: #111827;
-  margin: 0 0 14px 0;
+  color: var(--color-text, var(--slate-900, #0f172a));
+  margin: 0 0 var(--space-16, 16px) 0;
+}
+
+@media (max-width: 768px) {
+  .mainSectionTitle {
+    font-size: var(--font-size-lg, 18px);
+    line-height: var(--leading-snug, 1.3);
+    letter-spacing: -0.015em;
+    margin-bottom: var(--space-12, 12px);
+  }
 }
 
 .subSectionTitle {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: var(--font-size-xl);
+  font-family: var(--font-family);
+  font-size: var(--font-size-xl, 20px);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: var(--leading-snug, 1.3);
   letter-spacing: -0.01em;
-  color: #111827;
-  margin: 0 0 12px 0;
+  color: var(--color-text, var(--slate-900, #0f172a));
+  margin: 0 0 var(--space-12, 12px) 0;
+}
+
+@media (max-width: 768px) {
+  .subSectionTitle {
+    font-size: var(--font-size-lg, 18px);
+    line-height: var(--leading-snug, 1.3);
+  }
 }
 
 .leadParagraph {
@@ -759,13 +795,22 @@
 .clinicalFigureCaption {
   padding: 10px 18px;
   background: var(--white);
-  border-top: 1px solid var(--slate-100, var(--slate-100));
-  font-size: 12.5px;
-  color: var(--slate-500, var(--slate-500));
+  border-top: 1px solid var(--border-subtle, var(--slate-100));
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm, 13px);
+  line-height: var(--leading-normal, 1.45);
+  color: var(--color-text-muted, var(--slate-500));
   font-weight: 500;
   display: flex;
   align-items: center;
   gap: 6px;
+}
+
+@media (max-width: 768px) {
+  .clinicalFigureCaption {
+    font-size: var(--font-size-xs, 12px);
+    padding: 8px 14px;
+  }
 }
 
 /* ─── KEY POINTS CARD (WHAT IS IT) ───────────────────────────────────────── */
@@ -829,16 +874,34 @@
 }
 
 .symptomTriageName {
-  font-family: var(--font-inter, "Inter"), sans-serif;
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--slate-900);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  font-weight: 700;
+  line-height: var(--leading-snug, 1.3);
+  color: var(--color-text, var(--slate-900));
+}
+
+.symptomTriageItem:hover .symptomTriageName {
+  color: var(--color-primary, var(--blue-brand));
 }
 
 .symptomTriageDesc {
-  font-size: 13px;
-  color: var(--slate-500);
-  line-height: 1.4;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  font-weight: 400;
+  color: var(--color-text-secondary, var(--slate-600));
+  line-height: var(--leading-relaxed, 1.6);
+}
+
+@media (max-width: 768px) {
+  .symptomTriageName {
+    font-size: var(--font-size-sm, 14px);
+  }
+
+  .symptomTriageDesc {
+    font-size: var(--font-size-sm, 14px);
+    line-height: var(--leading-relaxed, 1.6);
+  }
 }
 
 .symptomTriageArrow {
@@ -892,18 +955,34 @@
 }
 
 .conditionDossierTitle {
-  font-family: var(--font-inter, "Inter"), sans-serif;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--slate-900);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  font-weight: 700;
+  color: var(--color-text, var(--slate-900));
   margin: 0 0 4px 0;
+  line-height: var(--leading-snug, 1.3);
+}
+
+@media (max-width: 768px) {
+  .conditionDossierTitle {
+    font-size: var(--font-size-sm, 14px);
+  }
 }
 
 .conditionDossierDesc {
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--slate-600);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  font-weight: 400;
+  line-height: var(--leading-relaxed, 1.6);
+  color: var(--color-text-secondary, var(--slate-600));
   margin: 0;
+}
+
+@media (max-width: 768px) {
+  .conditionDossierDesc {
+    font-size: var(--font-size-sm, 14px);
+    line-height: var(--leading-relaxed, 1.6);
+  }
 }
 
 /* ─── ELIGIBILITY SIDE-BY-SIDE (CALM & COHESIVE) ─────────────────────────── */
@@ -958,10 +1037,17 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: #374151;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  line-height: var(--leading-relaxed, 1.6);
+  color: var(--color-text-secondary, var(--slate-700));
+}
+
+@media (max-width: 768px) {
+  .bulletItem {
+    font-size: var(--font-size-sm, 14px);
+    line-height: var(--leading-relaxed, 1.6);
+  }
 }
 
 /* ─── SURGICAL APPROACH & STEPS (EDITORIAL SEQUENCE) ─────────────────────── */
@@ -1010,19 +1096,34 @@
 }
 
 .stepTitle {
-  font-family: var(--font-inter, "Inter"), sans-serif;
-  font-size: 15.5px;
-  font-weight: 600;
-  color: var(--slate-900);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  font-weight: 700;
+  color: var(--color-text, var(--slate-900));
   margin: 0 0 4px 0;
-  line-height: 1.35;
+  line-height: var(--leading-snug, 1.3);
+}
+
+@media (max-width: 768px) {
+  .stepTitle {
+    font-size: var(--font-size-sm, 14px);
+  }
 }
 
 .stepDesc {
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--slate-600);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  font-weight: 400;
+  line-height: var(--leading-relaxed, 1.6);
+  color: var(--color-text-secondary, var(--slate-600));
   margin: 0;
+}
+
+@media (max-width: 768px) {
+  .stepDesc {
+    font-size: var(--font-size-sm, 14px);
+    line-height: var(--leading-relaxed, 1.6);
+  }
 }
 
 /* ─── RECOVERY CARE MILESTONES (LIGHT, COHESIVE TRACK) ───────────────────── */
@@ -1102,15 +1203,23 @@
 }
 
 .milestoneName {
-  font-family: var(--font-inter, "Inter"), sans-serif;
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--slate-900);
-  margin: 0 0 2px 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  font-weight: 700;
+  color: var(--color-text, var(--slate-900));
+  margin: 0 0 4px 0;
+  line-height: var(--leading-snug, 1.3);
+}
+
+@media (max-width: 768px) {
+  .milestoneName {
+    font-size: var(--font-size-sm, 14px);
+  }
 }
 
 .milestoneDays {
-  font-size: var(--font-size-xs);
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs, 12px);
   font-weight: 600;
   color: var(--color-primary, var(--blue-brand));
   margin-bottom: 6px;
@@ -1118,10 +1227,19 @@
 }
 
 .milestoneText {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--slate-500);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  font-weight: 400;
+  line-height: var(--leading-relaxed, 1.6);
+  color: var(--color-text-secondary, var(--slate-600));
   margin: 0;
+}
+
+@media (max-width: 768px) {
+  .milestoneText {
+    font-size: var(--font-size-sm, 14px);
+    line-height: var(--leading-relaxed, 1.6);
+  }
 }
 
 /* ─── COST & INSURANCE (HARMONIOUS LIGHT THEME) ──────────────────────────── */
@@ -1164,9 +1282,18 @@
 }
 
 .costInternationalText {
-  font-size: 13px;
-  color: var(--slate-500);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm, 14px);
+  line-height: var(--leading-normal, 1.4);
+  color: var(--color-text-muted, var(--slate-500));
+  font-weight: 500;
   margin-top: 4px;
+}
+
+@media (max-width: 768px) {
+  .costInternationalText {
+    font-size: var(--font-size-xs, 12px);
+  }
 }
 
 .costInclusionsTitle {
@@ -1195,9 +1322,18 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--slate-700);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  font-weight: 400;
+  line-height: var(--leading-relaxed, 1.6);
+  color: var(--color-text-secondary, var(--slate-700));
+}
+
+@media (max-width: 768px) {
+  .costInclusionItem {
+    font-size: var(--font-size-sm, 14px);
+    line-height: var(--leading-relaxed, 1.6);
+  }
 }
 
 .costInsuranceNote {
@@ -1205,9 +1341,23 @@
   border: 1px solid var(--slate-200);
   border-radius: var(--radius-md, 8px);
   padding: 14px 18px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--slate-600);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  font-weight: 400;
+  line-height: var(--leading-relaxed, 1.6);
+  color: var(--color-text-secondary, var(--slate-600));
+}
+
+.costInsuranceNote strong {
+  font-weight: 700;
+  color: var(--color-text, var(--slate-900));
+}
+
+@media (max-width: 768px) {
+  .costInsuranceNote {
+    font-size: var(--font-size-sm, 14px);
+    line-height: var(--leading-relaxed, 1.6);
+  }
 }
 
 /* ─── DOCTORS TEAM CARDS (MATCHING PULSE AI & NH SEARCH EXPERIENCE) ───────── */

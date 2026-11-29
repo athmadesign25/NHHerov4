@@ -60,12 +60,7 @@ export default function ListingHeroSection({
   shrinkOnScroll = true,
 }: ListingHeroSectionProps) {
   const { heroMotionStyle } = useLibraryHeroBlendShrink();
-  const heroShrinkStyle = shrinkOnScroll
-    ? {
-        ...heroMotionStyle,
-        backgroundColor: "#060e1b",
-      }
-    : undefined;
+  const heroShrinkStyle = shrinkOnScroll ? heroMotionStyle : undefined;
   // Title content helper (TextSweepEffect or plain text)
   const titleWords = Array.isArray(title) ? title : [title];
 
@@ -170,6 +165,7 @@ export default function ListingHeroSection({
           <div className={styles.heroGlassOverlay} />
           <div className={styles.heroLeftScrim} />
           <div className={styles.heroBgOverlay} />
+          <div className={styles.heroBottomOverlay} aria-hidden="true" />
         </motion.div>
       </div>
 
@@ -189,13 +185,10 @@ export default function ListingHeroSection({
           )}
 
           {/* Title */}
-          <motion.h1
+          <h1
             id={id ? `${id}-title` : "listing-hero-title"}
             tabIndex={-1}
             className={styles.heroTitle}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.48, delay: 0.14, ease: ease.spring }}
           >
             <TextSweepEffect
               words={titleWords}
@@ -203,7 +196,7 @@ export default function ListingHeroSection({
               delayMs={80}
               finalColor="#FFFFFF"
             />
-          </motion.h1>
+          </h1>
 
           {/* Subtext */}
           {subtext && (
@@ -236,6 +229,7 @@ export default function ListingHeroSection({
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.8, ease: ease.spring }}
             >
+              {/* Desktop Grid Layout (hidden on mweb) */}
               <div className={styles.statsGrid}>
                 {stats.map((stat, idx) => (
                   <div key={idx} className={styles.metricItem}>
@@ -263,6 +257,42 @@ export default function ListingHeroSection({
                     </div>
                   </div>
                 ))}
+              </div>
+
+              {/* Responsive Mweb Continuous Auto-Scrolling Ticker (<= 900px) */}
+              <div className={styles.mobileTickerContainer}>
+                <div className={styles.mobileTickerTrack}>
+                  {[1, 2].map((setNum) => (
+                    <div
+                      key={setNum}
+                      className={styles.mobileTickerGroup}
+                      aria-hidden={setNum === 2 ? "true" : undefined}
+                    >
+                      {stats.map((stat, i) => (
+                        <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
+                          <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
+                            <div className={styles.metricValue}>
+                              <span>{`${stat.value}${stat.suffix || ""}`}</span>
+                            </div>
+                            <div className={styles.metricLabel}>
+                              {stat.label.split("\n").map((line, lIdx, arr) => (
+                                <React.Fragment key={lIdx}>
+                                  {line}
+                                  {lIdx !== arr.length - 1 && (
+                                    <>
+                                      <br className={styles.metricBreak} />
+                                      <span className={styles.metricSpace}> </span>
+                                    </>
+                                  )}
+                                </React.Fragment>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
               </div>
             </motion.div>
           )}

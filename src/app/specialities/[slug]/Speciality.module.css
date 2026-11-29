@@ -30,17 +30,45 @@
 .heroBg::before {
   content: '';
   position: absolute;
-  bottom: 0;
+  bottom: -2px;
   left: 0;
-  width: 100%;
-  height: 70vh;
-  background: linear-gradient(to bottom, transparent 0%, rgba(var(--navy-900-rgb), 0.6) 50%, var(--navy-900) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
-  z-index: 1;
+  right: 0;
+  height: clamp(340px, 48vh, 520px);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(var(--navy-900-rgb), 0.01) 12%,
+    rgba(var(--navy-900-rgb), 0.03) 22%,
+    rgba(var(--navy-900-rgb), 0.08) 32%,
+    rgba(var(--navy-900-rgb), 0.16) 44%,
+    rgba(var(--navy-900-rgb), 0.28) 56%,
+    rgba(var(--navy-900-rgb), 0.44) 66%,
+    rgba(var(--navy-900-rgb), 0.62) 76%,
+    rgba(var(--navy-900-rgb), 0.80) 86%,
+    rgba(var(--navy-900-rgb), 0.93) 93%,
+    rgba(var(--navy-900-rgb), 0.98) 97%,
+    var(--navy-900) 100%
+  );
+  z-index: 2;
   pointer-events: none;
+}
+
+@media (min-width: 1101px) {
+  .heroBg::before {
+    height: clamp(560px, 75vh, 840px);
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(var(--navy-900-rgb), 0.08) 12%,
+      rgba(var(--navy-900-rgb), 0.22) 24%,
+      rgba(var(--navy-900-rgb), 0.40) 38%,
+      rgba(var(--navy-900-rgb), 0.58) 52%,
+      rgba(var(--navy-900-rgb), 0.74) 68%,
+      rgba(var(--navy-900-rgb), 0.88) 82%,
+      rgba(var(--navy-900-rgb), 0.96) 94%,
+      var(--navy-900) 100%
+    );
+  }
 }
 
 .heroBg::after {
@@ -49,38 +77,21 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 20vh;
-  background: linear-gradient(to top, transparent, rgba(var(--navy-900-rgb), 0.6));
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 100%);
-  mask-image: linear-gradient(to top, transparent 0%, black 100%);
+  height: 25vh;
+  background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), 0.75), transparent);
   z-index: 1;
   pointer-events: none;
 }
 
-.coeHeroBottomOverlay {
-  display: none;
+@media (max-width: 768px) {
+  .heroBg::after {
+    height: 10vh;
+    background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), 0.25), transparent);
+  }
 }
 
-@media (min-width: 769px) {
-  .coeHeroBottomOverlay {
-    display: block;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 55%;
-    background: linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgba(var(--navy-900-rgb, 3, 18, 36), 0.12) 30%,
-      rgba(var(--navy-900-rgb, 3, 18, 36), 0.42) 65%,
-      rgba(var(--navy-900-rgb, 3, 18, 36), 0.72) 100%
-    );
-    pointer-events: none;
-    z-index: 2;
-  }
+.coeHeroBottomOverlay {
+  display: none !important;
 }
 
 
@@ -2614,11 +2625,10 @@
     scroll-snap-type: x mandatory !important;
     -webkit-overflow-scrolling: touch !important;
     scrollbar-width: none !important;
-    container-type: inline-size;
-    padding-left: clamp(84px, 7vw, 136px) !important;
-    padding-right: clamp(84px, 7vw, 136px) !important;
-    scroll-padding-left: clamp(84px, 7vw, 136px) !important;
-    scroll-padding-right: clamp(84px, 7vw, 136px) !important;
+    padding-left: max(clamp(88px, 7.5vw, 120px), calc((100vw - 1240px) / 2 + clamp(20px, 4vw, 48px))) !important;
+    padding-right: max(clamp(88px, 7.5vw, 120px), calc((100vw - 1240px) / 2 + clamp(20px, 4vw, 48px))) !important;
+    scroll-padding-left: max(clamp(88px, 7.5vw, 120px), calc((100vw - 1240px) / 2 + clamp(20px, 4vw, 48px))) !important;
+    scroll-padding-right: max(clamp(88px, 7.5vw, 120px), calc((100vw - 1240px) / 2 + clamp(20px, 4vw, 48px))) !important;
   }
 
   .featuredDoctorsContainerCarousel::-webkit-scrollbar {
@@ -2634,22 +2644,14 @@
   }
 
   .topDoctorsGridCarousel .doctorBlendCard {
-    flex: 0 0 clamp(480px, 42vw, 620px) !important;
-    width: clamp(480px, 42vw, 620px) !important;
-    max-width: 620px !important;
+    flex: 0 0 clamp(480px, 38vw, 590px) !important;
+    width: clamp(480px, 38vw, 590px) !important;
+    max-width: 590px !important;
     min-height: 440px !important;
     padding: clamp(16px, 1.6vw, 24px) clamp(18px, 1.8vw, 28px) !important;
     gap: clamp(16px, 1.8vw, 24px) !important;
     border-radius: 22px !important;
     scroll-snap-align: start !important;
-  }
-
-  @supports (width: 100cqw) {
-    .topDoctorsGridCarousel .doctorBlendCard {
-      flex: 0 0 calc((100cqw - clamp(20px, 2.2vw, 28px)) / 2) !important;
-      width: calc((100cqw - clamp(20px, 2.2vw, 28px)) / 2) !important;
-      max-width: calc((100cqw - clamp(20px, 2.2vw, 28px)) / 2) !important;
-    }
   }
 
   .topDoctorsGridCarousel .doctorImageBlendCol {
@@ -2721,11 +2723,11 @@
 }
 
 .arrowBtnLeft {
-  left: 28px;
+  left: max(24px, calc((100vw - 1240px) / 2 - 24px));
 }
 
 .arrowBtnRight {
-  right: 28px;
+  right: max(24px, calc((100vw - 1240px) / 2 - 24px));
 }
 
 .arrowBtn:hover:not(:disabled) {
