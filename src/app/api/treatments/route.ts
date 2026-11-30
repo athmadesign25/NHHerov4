@@ -43,9 +43,15 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const query = (searchParams.get("query") ?? "").trim().toLowerCase();
     const organ = (searchParams.get("organ") ?? "").trim().toLowerCase();
-    const limit = parseInt(searchParams.get("limit") ?? "40", 10);
+    const type = (searchParams.get("type") ?? "").trim().toLowerCase();
+    const limit = parseInt(searchParams.get("limit") ?? "48", 10);
 
     let results = [...TREATMENTS_PROCEDURES_DATA];
+
+    // Filter by clinical type (treatment vs procedure) if requested
+    if (type && (type === "treatment" || type === "procedure")) {
+      results = results.filter((item) => item.type === type);
+    }
 
     // Filter by organ category if requested
     if (organ && organ !== "all") {

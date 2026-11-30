@@ -29,6 +29,7 @@ import {
 } from "@/data/treatmentsProceduresData";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
+import SpecialityMobileBookingFAB from "@/components/speciality/SpecialityMobileBookingFAB";
 import { NH_CITIES } from "@/lib/searchService";
 import styles from "./TreatmentsV1SpecialityStyle.module.css";
 
@@ -749,7 +750,7 @@ export default function TreatmentsV1SpecialityStyle({
 
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
-        eyebrow="WORLD-CLASS SURGICAL & CLINICAL EXCELLENCE"
+        eyebrow={null}
         title="Looking for a Surgical Second Opinion or Cost Estimate?"
         subtitle="Our senior surgical boards review complex diagnoses, imaging reports, and recommend minimally invasive surgical alternatives with transparent, all-inclusive pricing."
         primaryBtn={{
@@ -763,7 +764,13 @@ export default function TreatmentsV1SpecialityStyle({
         phoneText="Surgical Helpline: 1800 309 0309"
         phoneHref="tel:18003090309"
       />
-      <ClinicalFloatingSideActions />
+      <ClinicalFloatingSideActions hideOnMobile />
+      <SpecialityMobileBookingFAB
+        title="Treatments & Procedures"
+        subtitle="Expert clinical care"
+        phone="08067506836"
+        findSpecialistHref="/doctors"
+      />
 
       {/* ── 4. MOBILE FILTER DRAWER MODAL ── */}
       {mobileFilterOpen && (
@@ -921,7 +928,6 @@ function SpecialityProcedureCard({ item }: { item: TreatmentProcedureItem }) {
 
         <div className={styles.procedureNameRow}>
           <span className={styles.procedureName}>{item.shortTitle || item.title}</span>
-          <ArrowRight className={styles.nameArrow} size={16} strokeWidth={2.5} />
         </div>
 
         <span className={styles.cardAction}>

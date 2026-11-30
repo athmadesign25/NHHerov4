@@ -33,11 +33,19 @@
 }
 
 .summaryLeadText {
-  font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(15.5px, 1.25vw, 17.5px);
-  line-height: 1.76;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  line-height: var(--leading-relaxed, 1.6);
   margin: 0;
   font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 768px) {
+  .summaryLeadText {
+    font-size: var(--font-size-sm, 14px);
+    line-height: var(--leading-relaxed, 1.6);
+  }
 }
 
 /* ─── STATIONARY WHITE MODE (V1, V3, Diseases, Articles, Symptoms, Diagnostics, Hospitals) ─── */
@@ -247,12 +255,20 @@
 
 .editorialFigureCaption {
   padding: 10px 14px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--slate-600);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm, 13px);
+  line-height: var(--leading-normal, 1.45);
+  color: var(--color-text-muted, var(--slate-600));
   font-weight: 500;
   background: var(--slate-50);
-  border-top: 1px solid var(--slate-100);
+  border-top: 1px solid var(--border-subtle, var(--slate-100));
+}
+
+@media (max-width: 768px) {
+  .editorialFigureCaption {
+    font-size: var(--font-size-xs, 12px);
+    padding: 8px 12px;
+  }
 }
 
 @media (max-width: 640px) {

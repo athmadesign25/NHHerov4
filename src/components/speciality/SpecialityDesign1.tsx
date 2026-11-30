@@ -3,15 +3,14 @@
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence, useScroll, useTransform, useSpring } from "framer-motion";
-import { ChevronRight, ChevronDown, Check, Shield, Award, Star, Clock, MapPin, ArrowUpRight, ArrowRight, Stethoscope, Home } from "lucide-react";
+import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
+import { ChevronRight, ChevronLeft, ChevronDown, Check, Shield, Award, Star, Clock, MapPin, ArrowUpRight, ArrowRight, Stethoscope, Home } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { MetricValueReveal } from "@/components/sections/hero/Hero";
 import styles from "@/app/specialities/[slug]/Speciality.module.css";
 import design2Styles from "./SpecialityDesign2.module.css";
 import { Button } from "@/components/ui/Button";
-import ModernCarousel from "@/components/ui/ModernCarousel";
 import SpecialityPatientStories from "@/components/sections/patient-stories/SpecialityPatientStories";
 import WhyChooseNHBento from "@/components/sections/why-choose-nh/WhyChooseNHBento";
 import FloatingTOC, { TOCItem } from "@/components/ui/FloatingTOC";
@@ -1006,7 +1005,6 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
   const isCoE = propIsCoE !== undefined ? propIsCoE : false;
   const tocItems = isCoE ? COE_TOC_ITEMS : NON_COE_TOC_ITEMS;
   const title = isCardiac ? "Cardiology & Cardiac Surgery" : (currentSpec?.name || 'Cancer Care');
-  const featuredDoctors = getSpecialityFeaturedDoctors(slug, isCardiac);
   const videoSrc = isCardiac ? "/Specialities icons/Cardiology.mp4" : (currentSpec?.detailVideo || currentSpec?.video || "/videos/Hero-Video-New.mp4");
   
   const adultCategories: SpecialityCategoryItem[] = isCardiac ? cardiacAdultCategories : adultCancerCategories;
@@ -1015,17 +1013,20 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
   // Featured Doctors Carousel for responsive mweb (< 768px)
   const [activeFeaturedDoctorIndex, setActiveFeaturedDoctorIndex] = useState(0);
   const featuredDoctorTrackRef = useRef<HTMLDivElement>(null);
+  const featuredDoctorCardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const handleFeaturedDoctorScroll = () => {
     const track = featuredDoctorTrackRef.current;
     if (!track) return;
-    const trackCenter = track.scrollLeft + track.offsetWidth / 2;
+    const trackRect = track.getBoundingClientRect();
+    const trackPaddingLeft = typeof window !== "undefined" ? (parseFloat(window.getComputedStyle(track).paddingLeft) || 0) : 0;
+    const targetLeft = trackRect.left + trackPaddingLeft;
     let closestIndex = 0;
     let minDiff = Infinity;
-    track.querySelectorAll<HTMLElement>("[data-featured-doctor]").forEach((card, idx) => {
+    featuredDoctorCardRefs.current.forEach((card, idx) => {
       if (!card) return;
-      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-      const diff = Math.abs(cardCenter - trackCenter);
+      const cardRect = card.getBoundingClientRect();
+      const diff = Math.abs(cardRect.left - targetLeft);
       if (diff < minDiff) {
         minDiff = diff;
         closestIndex = idx;
@@ -1036,14 +1037,24 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
 
   const scrollToFeaturedDoctor = (index: number) => {
     setActiveFeaturedDoctorIndex(index);
-    const card = featuredDoctorTrackRef.current?.querySelectorAll<HTMLElement>("[data-featured-doctor]")[index];
+    const card = featuredDoctorCardRefs.current[index];
     if (card) {
       card.scrollIntoView({
         behavior: "smooth",
         block: "nearest",
-        inline: "center",
+        inline: "start",
       });
     }
+  };
+
+  const scrollFeaturedDoctorPrev = () => {
+    const nextIdx = Math.max(0, activeFeaturedDoctorIndex - 1);
+    scrollToFeaturedDoctor(nextIdx);
+  };
+
+  const scrollFeaturedDoctorNext = (total: number) => {
+    const nextIdx = Math.min(total - 1, activeFeaturedDoctorIndex + 1);
+    scrollToFeaturedDoctor(nextIdx);
   };
 
   const [patientType, setPatientType] = useState<"Adult" | "Paediatric">("Adult");
@@ -1119,6 +1130,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
   const [isBreadcrumbExpanded, setIsBreadcrumbExpanded] = useState(false);
   const [isNearFooter, setIsNearFooter] = useState(false);
   const tabsSentinelRef = useRef<HTMLDivElement>(null);
+  const heroEndSentinelRef = useRef<HTMLDivElement>(null);
   const footerSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -1279,16 +1291,15 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
     return () => observer.disconnect();
   }, []);
 
-  const [isPastHeroAndSecondSection, setIsPastHeroAndSecondSection] = useState(false);
-  const treatmentsEndRef = useRef<HTMLDivElement>(null);
-  const nonCoeTriggerRef = useRef<HTMLDivElement>(null);
+  const [isPastHero, setIsPastHero] = useState(false);
 
   useEffect(() => {
     const checkTrigger = () => {
-      const activeTrigger = isCoE ? treatmentsEndRef.current : nonCoeTriggerRef.current;
-      if (!activeTrigger) return;
-      const rect = activeTrigger.getBoundingClientRect();
-      setIsPastHeroAndSecondSection(rect.top <= 100);
+      const sentinel = heroEndSentinelRef.current;
+      if (!sentinel) return;
+      const rect = sentinel.getBoundingClientRect();
+      // Show FAB as soon as user scrolls past the hero section
+      setIsPastHero(rect.top <= 80);
     };
 
     checkTrigger();
@@ -1305,9 +1316,9 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
         lenis.off("scroll", checkTrigger);
       }
     };
-  }, [isCoE]);
+  }, []);
 
-  const isFabVisible = isPastHeroAndSecondSection;
+  const isFabVisible = isPastHero && !isNearFooter;
 
   const [proceduresNode, setProceduresNode] = useState<HTMLDivElement | null>(null);
   const proceduresTrackRef = useRef<HTMLDivElement | null>(null);
@@ -1337,52 +1348,39 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
   const subDescColor = useTransform(bgHandoffProgress, [0, 1], ["rgba(255, 255, 255, 0.7)", "#4A5568"]);
   const subArrowColor = useTransform(bgHandoffProgress, [0, 1], ["#ffffff", "#034EA2"]);
 
-  // Scroll-scale down for specialty detail page hero (!isCoE)
+  // Smooth scroll-driven scale down for specialty detail page hero (!isCoE)
   const heroContainerRef = useRef<HTMLDivElement>(null);
-  const [isMobileHero, setIsMobileHero] = useState(false);
+  const { scrollY } = useScroll();
+
+  // Dynamically adapt target scale: on mweb (<= 768px), scales down so left/right margins are exactly 16px: (W - 32) / W
+  // On desktop, scales down to align with the 1240px centered content container
+  const targetScaleVal = useMotionValue(0.86);
 
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 768px)");
-    const sync = () => setIsMobileHero(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-
-  const { scrollYProgress: heroScrollProgress } = useScroll({
-    target: heroContainerRef,
-    offset: ["start start", "end end"],
-  });
-
-  const smoothHeroProgress = useSpring(heroScrollProgress, {
-    stiffness: 80,
-    damping: 25,
-    mass: 1,
-    restDelta: 0.001,
-  });
-
-  useEffect(() => {
-    if (typeof window === "undefined" || window.scrollY < 40) return;
-    const sync = () => smoothHeroProgress.jump(heroScrollProgress.get());
-    sync();
-    const frame = requestAnimationFrame(sync);
-    const settle = setTimeout(sync, 150);
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(settle);
+    const updateScale = () => {
+      if (typeof window === "undefined") return;
+      if (window.innerWidth <= 768) {
+        targetScaleVal.set((window.innerWidth - 32) / window.innerWidth);
+      } else {
+        const desktopScale = Math.min(0.92, Math.max(0.84, 1240 / window.innerWidth));
+        targetScaleVal.set(desktopScale);
+      }
     };
-  }, [smoothHeroProgress, heroScrollProgress]);
+    updateScale();
+    window.addEventListener("resize", updateScale, { passive: true });
+    return () => window.removeEventListener("resize", updateScale);
+  }, [targetScaleVal]);
 
-  const heroScale = useTransform(smoothHeroProgress, [0, 0.6], [1, 0.88]);
-  const heroRadius = useTransform(smoothHeroProgress, [0, 0.6], ["0px", "20px"]);
-  const heroShadow = useTransform(
-    smoothHeroProgress,
-    [0, 0.6],
-    [
-      "0 0 0 rgba(0, 0, 0, 0)",
-      "0 20px 50px -10px rgba(0, 0, 0, 0.35), 0 10px 20px -5px rgba(0, 0, 0, 0.2)"
-    ]
-  );
+  const heroScale = useTransform([scrollY, targetScaleVal], ([latestY, target]: number[]) => {
+    const progress = Math.min(1, Math.max(0, latestY / 400));
+    return 1 - (1 - target) * progress;
+  });
+
+  const heroRadius = useTransform([scrollY, targetScaleVal], ([latestY, target]: number[]) => {
+    const progress = Math.min(1, Math.max(0, latestY / 400));
+    const maxRadius = target > 0.90 ? 16 : 24;
+    return `${progress * maxRadius}px`;
+  });
 
   return (
     <div className={styles.pageContainer}>
@@ -1393,7 +1391,6 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
         data-nav-theme="light"
         style={{
           position: "relative",
-          height: !isCoE && !isMobileHero ? "calc(100vh + 300px)" : "auto",
           background: !isCoE ? "#ffffff" : "#031224",
           width: "100%",
         }}
@@ -1403,17 +1400,14 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
           className={styles.hero}
           data-nav-theme="dark"
           style={{
-            position: !isCoE && !isMobileHero ? "sticky" : "relative",
-            top: 0,
+            position: "relative",
             zIndex: 1,
-            scale: !isCoE && !isMobileHero ? heroScale : 1,
-            borderRadius: !isCoE && !isMobileHero ? heroRadius : "0px",
-            boxShadow: !isCoE && !isMobileHero ? heroShadow : undefined,
+            scale: !isCoE ? heroScale : 1,
+            borderRadius: !isCoE ? heroRadius : "0px",
+            boxShadow: !isCoE ? "0 20px 48px -12px rgba(0, 0, 0, 0.3)" : undefined,
             overflow: "hidden",
-            transformOrigin: "center center",
-            willChange: !isCoE && !isMobileHero ? "transform, border-radius, box-shadow" : undefined,
-            height: !isCoE && !isMobileHero ? "100vh" : undefined,
-            minHeight: !isCoE && !isMobileHero ? "100vh" : undefined,
+            transformOrigin: "center top",
+            willChange: !isCoE ? "transform" : undefined,
           }}
         >
         <div className={styles.heroBg}>
@@ -1448,13 +1442,13 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
               />
             </motion.div>
             <h1 className={styles.heroTitle}>
-              <TextSweepEffect words={[title]} sweepMs={2600} delayMs={80} finalColor="#FFFFFF" />
+              <TextSweepEffect words={[title]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
             </h1>
             <motion.p
               className={styles.heroDesc}
               initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ delay: 0.25, duration: 0.5, ease: "easeOut" }}
+              transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
             >
               {isCardiac
                 ? cardiacBannerData.subtitle
@@ -1463,7 +1457,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
             <motion.div
               initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
               animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
+              transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
             >
               <Link href="/doctors" className={styles.heroButton}>
                 Find a specialist
@@ -1550,6 +1544,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
         </div>
       </motion.section>
       </div>
+      <div ref={heroEndSentinelRef} style={{ height: "0px", width: "100%", pointerEvents: "none", overflow: "hidden" }} />
       {/* Scroll-animated background wrapper for seamless blue-to-white transition */}
       <motion.div style={{ backgroundColor: isCoE ? pageBgColor : "#ffffff", color: isCoE ? pageTextColor : "#0f172a" }}>
         {/* Treatments Section - Only on Centre of Excellence */}
@@ -1564,14 +1559,14 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
               viewport={{ once: true, margin: "-100px" }}
               transition={{ duration: 0.5, ease: "easeOut" }}
             >
-              <TextSweepEffect words={[isCardiac ? "Conditions & Heart Care Programmes" : "Cancer We Treat"]} sweepMs={2600} delayMs={80} finalColor="#FFFFFF" />
+              <TextSweepEffect words={[isCardiac ? "Conditions & Heart Care Programmes" : "Cancer We Treat"]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
             </motion.h2>
             <motion.p 
               className={styles.sectionDesc}
               initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
               whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
+              transition={{ duration: 0.5, delay: 0.6, ease: "easeOut" }}
             >
               {isCardiac
                 ? "At Narayana Health, our Cardiac Sciences Centre of Excellence delivers specialized adult and paediatric heart treatments with leading cardiovascular specialists."
@@ -1584,7 +1579,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
             initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
             whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
             viewport={{ once: true, margin: "-100px" }}
-            transition={{ duration: 0.5, delay: 0.3, ease: "easeOut" }}
+            transition={{ duration: 0.5, delay: 0.75, ease: "easeOut" }}
           >
             <div className={styles.toggleGroup}>
               {(["Adult", "Paediatric"] as const).map((type) => {
@@ -1658,7 +1653,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
 
                   {/* Collapsed Ellipsis Button on Mobile when not expanded */}
                   {!isBreadcrumbExpanded && (
-                    <>
+                    <span className={design2Styles.breadcrumbEllipsisWrap}>
                       <button
                         type="button"
                         className={design2Styles.breadcrumbEllipsisBtn}
@@ -1673,8 +1668,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                         ...
                       </button>
                       <ChevronRight size={14} className={`${design2Styles.breadcrumbChevron} ${design2Styles.breadcrumbEllipsisChevron}`} aria-hidden="true" />
-                      <span className={`${design2Styles.breadcrumbSlash} ${design2Styles.breadcrumbEllipsisSlash}`} aria-hidden="true">/</span>
-                    </>
+                    </span>
                   )}
 
                   {/* Middle Items (Desktop always visible, Mobile visible when expanded) */}
@@ -2052,7 +2046,6 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
             ) : null}
           </AnimatePresence>
         </div>
-        <div ref={treatmentsEndRef} style={{ position: "relative", height: "1px", width: "100%", pointerEvents: "none" }} />
       </section>
       )}
 
@@ -2066,7 +2059,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                   <TextSweepEffect
                     key={activeCategory}
                     words={[activeProcedureInfo.title]}
-                    sweepMs={2600}
+                    sweepMs={1200}
                     delayMs={80}
                     finalColor="var(--color-text)"
                   />
@@ -2079,7 +2072,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                     initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                     exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
-                    transition={{ duration: 0.4, ease: "easeOut" }}
+                    transition={{ duration: 0.4, delay: 0.5, ease: "easeOut" }}
                   >
                     {activeProcedureInfo.desc}
                   </motion.p>
@@ -2093,22 +2086,20 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                 scale: proceduresScale,
                 transformOrigin: "center center",
                 margin: "0 auto",
-                padding: "0 16px",
+                maxWidth: "100%",
+                overflow: "hidden",
                 boxSizing: "border-box",
-                display: "flex",
-                justifyContent: "center",
               }}
             >
-              <ModernCarousel 
-                items={(isCardiac ? cardiacProceduresData : proceduresData).map(proc => ({
+              <AdvanceTestsCarousel 
+                tests={(isCardiac ? cardiacProceduresData : proceduresData).map(proc => ({
                   id: proc.id,
-                  title: proc.title,
+                  name: proc.title,
                   desc: proc.desc,
-                  bg: proc.bg,
-                  stat: proc.stat
+                  image: (proc as any).bg || (proc as any).image || "/images/procedures/chemotherapy_hd.jpg",
+                  link: (proc as any).slug ? `/treatments/${(proc as any).slug}` : `/treatments?search=${encodeURIComponent(proc.title)}`
                 }))}
-                activeId={activeProcedure}
-                onActiveChange={setActiveProcedure}
+                theme="light"
               />
             </motion.div>
           </section>
@@ -2205,7 +2196,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                       : section.title
                   }
                   words={[section.title]}
-                  sweepMs={2600}
+                  sweepMs={1200}
                   delayMs={80}
                   finalColor={titleColor}
                 />
@@ -2219,7 +2210,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                     initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                     exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
-                    transition={{ duration: 0.4, ease: "easeOut" }}
+                    transition={{ duration: 0.4, delay: 0.5, ease: "easeOut" }}
                   >
                     {section.desc}
                   </motion.p>
@@ -2231,7 +2222,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                   initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
                   whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
+                  transition={{ duration: 0.6, delay: 0.6, ease: "easeOut" }}
                 >
                   {section.desc}
                 </motion.p>
@@ -2239,88 +2230,144 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
             </div>
           </div>
           {section.id === "featured-doctors" ? (
+            (() => {
+              const featuredDoctors = getSpecialityFeaturedDoctors(slug, isCardiac);
+              const isSingle = featuredDoctors.length === 1;
+              const isMulti = featuredDoctors.length > 2;
+              return (
                 <>
-                  <div
-                    className={styles.featuredDoctorsContainer}
-                    ref={featuredDoctorTrackRef}
-                    onScroll={handleFeaturedDoctorScroll}
-                  >
-                    <div className={styles.topDoctorsGrid}>
-                      {featuredDoctors.map((doc, idx) => (
-                        <motion.div
-                          key={idx}
-                          data-featured-doctor
-                          className={styles.doctorBlendCard}
-                          initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
-                          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                          viewport={{ once: true, margin: "-60px" }}
-                          transition={{
-                            duration: duration.slower,
-                            delay: idx * 0.1,
-                            ease: ease.spring,
-                          }}
-                        >
-                          {/* Left: Image Container inside Card */}
-                          <div className={styles.doctorImageBlendCol}>
-                            <Image
-                              src={doc.image}
-                              alt={doc.name}
-                              fill
-                              sizes="(max-width: 640px) 260px, (max-width: 1024px) 340px, 420px"
-                              className={styles.doctorBlendImg}
-                            />
-                          </div>
+                  <div className={styles.featuredDoctorsCarouselWrapper}>
+                    {isMulti && (
+                      <button
+                        type="button"
+                        className={`${styles.arrowBtn} ${styles.arrowBtnLeft} ${styles.desktopOnly}`}
+                        onClick={() => scrollFeaturedDoctorPrev()}
+                        disabled={activeFeaturedDoctorIndex === 0}
+                        aria-label="Previous featured doctors"
+                      >
+                        <ChevronLeft size={22} strokeWidth={2} />
+                      </button>
+                    )}
 
-                          {/* Right: Text Col */}
-                          <div className={styles.doctorTextCol}>
-                            <div className={styles.doctorTextTop}>
-                              {doc.bio && (
-                                <p className={styles.doctorCardBio}>
-                                  {doc.bio}
-                                </p>
-                              )}
-                            </div>
+                    <div
+                      className={`${styles.featuredDoctorsContainer} ${isSingle ? styles.featuredDoctorsContainerSingle : ""} ${isMulti ? styles.featuredDoctorsContainerCarousel : ""}`}
+                      ref={featuredDoctorTrackRef}
+                      onScroll={handleFeaturedDoctorScroll}
+                    >
+                      <div className={`${styles.topDoctorsGrid} ${isSingle ? styles.topDoctorsGridSingle : ""} ${isMulti ? styles.topDoctorsGridCarousel : ""}`}>
+                        {featuredDoctors.map((doc, idx) => (
+                          <motion.div
+                            key={idx}
+                            ref={(el) => {
+                              featuredDoctorCardRefs.current[idx] = el;
+                            }}
+                            className={`${styles.doctorBlendCard} ${isSingle ? styles.doctorBlendCardSingle : ""}`}
+                            initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
+                            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                            viewport={{ once: true, margin: "-60px" }}
+                            transition={{
+                              duration: duration.slower,
+                              delay: 0.72 + idx * 0.1,
+                              ease: ease.spring,
+                            }}
+                          >
+                            {/* Left: Image Container inside Card */}
+                            <Link
+                              href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                              className={styles.doctorImageBlendCol}
+                              aria-label={`View profile of ${doc.name}`}
+                            >
+                              <Image
+                                src={doc.image}
+                                alt={doc.name}
+                                fill
+                                sizes="(max-width: 640px) 260px, (max-width: 1024px) 340px, 420px"
+                                className={styles.doctorBlendImg}
+                              />
+                            </Link>
 
-                            <div className={styles.identityText}>
-                              <h2 className={styles.name} aria-label={doc.name}>
-                                <span>{doc.name}</span>
-                              </h2>
-                              <div className={styles.identityMeta}>
-                                <div className={styles.specialityGroup}>
-                                  <span className={styles.speciality}>{doc.speciality || doc.designation}</span>
-                                </div>
+                            {/* Right: Text Col */}
+                            <div className={styles.doctorTextCol}>
+                              <div className={styles.doctorTextTop}>
+                                {doc.bio && (
+                                  <div className={styles.doctorCardBioWrapper}>
+                                    {doc.bio.split("\n\n").map((para, pIdx) => (
+                                      <p key={pIdx} className={styles.doctorCardBio}>
+                                        {para}
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
                               </div>
-                              <Link
-                                href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                                className={styles.profileLink}
-                                aria-label={`View profile of ${doc.name}`}
-                              >
-                                View profile <ArrowRight size={14} aria-hidden="true" />
-                              </Link>
+
+                              <div className={styles.identityText}>
+                                <h2 className={styles.name} aria-label={doc.name}>
+                                  <span>{doc.name}</span>
+                                </h2>
+                                <div className={styles.identityMeta}>
+                                  <div className={styles.specialityGroup}>
+                                    <span className={styles.speciality}>{doc.speciality || doc.designation}</span>
+                                  </div>
+                                  {doc.experience && (() => {
+                                    const years = doc.experience.match(/\d+(?:\.\d+)?/)?.[0];
+                                    const label = years ? `${years}+ yrs` : doc.experience;
+                                    const aria = years ? `${years}+ years experience` : `${doc.experience} experience`;
+                                    return (
+                                      <span className={styles.experience} aria-label={aria}>
+                                        <span className={styles.metaSeparator} aria-hidden="true">·</span>
+                                        <strong>{label}</strong>
+                                      </span>
+                                    );
+                                  })()}
+                                </div>
+                                <Link
+                                  href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                                  className={styles.profileLink}
+                                  aria-label={`View profile of ${doc.name}`}
+                                >
+                                  View profile <ArrowRight size={14} aria-hidden="true" />
+                                </Link>
+                              </div>
                             </div>
-                          </div>
-                        </motion.div>
-                      ))}
+                          </motion.div>
+                        ))}
+                      </div>
                     </div>
+
+                    {isMulti && (
+                      <button
+                        type="button"
+                        className={`${styles.arrowBtn} ${styles.arrowBtnRight} ${styles.desktopOnly}`}
+                        onClick={() => scrollFeaturedDoctorNext(featuredDoctors.length)}
+                        disabled={activeFeaturedDoctorIndex >= featuredDoctors.length - 2}
+                        aria-label="Next featured doctors"
+                      >
+                        <ChevronRight size={22} strokeWidth={2} />
+                      </button>
+                    )}
                   </div>
 
-                  {/* Responsive Carousel Controls (< 768px) - Consistent Carousel Dots */}
-                  <div className={styles.featuredDoctorCarouselControls}>
-                    <div className={styles.doctorCarouselDots} role="tablist" aria-label="Featured doctors carousel pagination">
-                      {featuredDoctors.map((_, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          role="tab"
-                          aria-selected={activeFeaturedDoctorIndex === idx}
-                          aria-label={`Featured Doctor ${idx + 1} of ${featuredDoctors.length}`}
-                          className={`${styles.doctorCarouselDot} ${activeFeaturedDoctorIndex === idx ? styles.doctorActiveDot : ""}`}
-                          onClick={() => scrollToFeaturedDoctor(idx)}
-                        />
-                      ))}
+                  {/* Responsive & Web Carousel Controls */}
+                  {featuredDoctors.length > 1 && (
+                    <div className={`${styles.featuredDoctorCarouselControls} ${isMulti ? styles.featuredDoctorCarouselControlsWeb : ""}`}>
+                      <div className={styles.doctorCarouselDots} role="tablist" aria-label="Featured doctors carousel pagination">
+                        {featuredDoctors.map((_, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            role="tab"
+                            aria-selected={activeFeaturedDoctorIndex === idx}
+                            aria-label={`Featured Doctor ${idx + 1} of ${featuredDoctors.length}`}
+                            className={`${styles.doctorCarouselDot} ${activeFeaturedDoctorIndex === idx ? styles.doctorActiveDot : ""}`}
+                            onClick={() => scrollToFeaturedDoctor(idx)}
+                          />
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </>
+              );
+            })()
           ) : section.id === "related-treatments" ? (
             <div className={styles.subConditionsContainer} data-nav-theme="light">
               <div className={styles.subConditionsGrid}>
@@ -2332,7 +2379,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-50px" }}
-                    transition={{ duration: 0.4, delay: i * 0.05 }}
+                    transition={{ duration: 0.4, delay: 0.72 + i * 0.05 }}
                     style={{
                       boxSizing: "border-box",
                       backgroundColor: "rgba(255, 255, 255, 0.953)",
@@ -2360,7 +2407,6 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                   </motion.div>
                 ))}
               </div>
-              <div ref={nonCoeTriggerRef} style={{ height: "1px", width: "100%", pointerEvents: "none" }} />
             </div>
           ) : section.id === "technology" ? (
             <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
@@ -2372,7 +2418,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                 initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
               >
                 <AdvanceTestsCarousel tests={isCardiac ? cardiacTestsData : undefined} theme={isDarkSection ? "dark" : "light"} />
               </motion.div>
@@ -2395,7 +2441,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, margin: "-50px" }}
-                      transition={{ duration: 0.5, delay: i * 0.1 }}
+                      transition={{ duration: 0.5, delay: 0.72 + i * 0.1 }}
                     >
                       <Image 
                         src={doc.img} 
@@ -2454,7 +2500,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                 initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
               >
                 <DoctorOverviewCarousel videos={isCardiac ? cardiacDoctorVideosList : undefined} />
               </motion.div>
@@ -2471,7 +2517,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                 initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
               >
                 <HospitalCarousel hospitals={HOSPITALS_DATA} />
               </motion.div>

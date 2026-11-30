@@ -18,6 +18,23 @@
   }
 }
 
+.bandWrapper.bandWrapperFluid {
+  background: transparent;
+  padding: 40px 0 8px 0;
+}
+
+@media (min-width: 769px) {
+  .bandWrapper.bandWrapperFluid {
+    padding-top: 48px;
+    padding-bottom: 12px;
+  }
+}
+
+.bandWrapperFluid .bandContainer {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
 .bandContainer {
   width: 100%;
   max-width: 100%;
@@ -54,7 +71,7 @@
   border-radius: var(--radius-lg, 12px);
   backdrop-filter: blur(var(--blur-sm, 8px));
   -webkit-backdrop-filter: blur(var(--blur-sm, 8px));
-  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.25);
+  box-shadow: none;
   transition: border-color var(--transition-base, 0.2s ease), background var(--transition-base, 0.2s ease);
   box-sizing: border-box;
 }
@@ -263,8 +280,24 @@
     padding: var(--space-20, 20px) var(--space-16, 16px);
   }
 
+  .trustSide {
+    width: 100%;
+  }
+
   .verticalDivider {
-    display: none;
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: rgba(var(--white-rgb), 0.1);
+    margin: 2px 0;
+  }
+
+  .bandWrapperLight .verticalDivider {
+    background: rgba(var(--black-rgb), 0.08);
+  }
+
+  .doctorSide {
+    width: 100%;
   }
 
   .docRole {
@@ -280,14 +313,19 @@
 }
 
 .bandWrapperLight .sleekBar {
-  background: var(--white);
-  border: 1px solid rgba(var(--black-rgb), 0.08);
-  box-shadow: 0 4px 20px -2px rgba(var(--navy-900-rgb), 0.06), 0 2px 6px rgba(var(--black-rgb), 0.04);
+  background:
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 6%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 2%, transparent) 45%, transparent 70%),
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 3%, transparent), transparent 50%),
+    linear-gradient(to right, #f6f8fb 0%, rgba(248, 250, 253, 0.9) 45%, rgba(253, 254, 255, 0.92) 80%, #fbfcfd 100%);
+  backdrop-filter: blur(12px) saturate(108%);
+  -webkit-backdrop-filter: blur(12px) saturate(108%);
+  border: 1px solid var(--v4-card-border, rgba(15, 23, 42, 0.08));
+  box-shadow: none;
 }
 
 .bandWrapperLight .sleekBar:hover {
-  border-color: rgba(var(--blue-brand-rgb), 0.35);
-  box-shadow: 0 8px 24px -4px rgba(var(--navy-900-rgb), 0.12);
+  border-color: rgba(3, 78, 162, 0.28);
+  box-shadow: none;
 }
 
 .bandWrapperLight .shieldIconWrapper {

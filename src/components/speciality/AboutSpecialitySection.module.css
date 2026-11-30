@@ -270,7 +270,7 @@
 
   .mobileTopicTitle {
     font-family: var(--font-family);
-    font-size: clamp(var(--font-size-lg, 18px), 4.5vw, var(--font-size-xl, 20px));
+    font-size: var(--font-size-lg, 18px);
     font-weight: 700;
     color: var(--color-text, #1a1a2e);
     line-height: var(--leading-snug, 1.3);

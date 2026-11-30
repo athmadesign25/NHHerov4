@@ -1,44 +1,40 @@
 "use client";
 
 import React, { Suspense, useState, useEffect, useRef } from "react";
-import { motion, useTransform, useMotionValue } from "framer-motion";
+import { motion, AnimatePresence, useTransform, useMotionValue } from "framer-motion";
 import BlogHeroV3 from "@/components/blog/BlogHeroV3";
 import BlogCategoryExplore from "@/components/blog/BlogCategoryExplore";
 import BlogMedicalExperts from "@/components/blog/BlogMedicalExperts";
 import BlogBentoGrid from "@/components/blog/BlogBentoGrid";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
+import SpecialityMobileBookingFAB from "@/components/speciality/SpecialityMobileBookingFAB";
+import FloatingTOC, { TOCItem } from "@/components/ui/FloatingTOC";
 import { ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
+
+const ARTICLES_TOC_ITEMS: TOCItem[] = [
+  { id: "articles-hero", label: "Featured Guides" },
+  { id: "explore-categories", label: "Health Articles" },
+  { id: "doctors", label: "Medical Experts" },
+  { id: "why-us", label: "Why Choose Us" },
+  { id: "consultation", label: "Book Consultation" },
+];
 
 function ArticlesLibraryInner() {
   const [isScrolled, setIsScrolled] = useState(false);
-
-  const transitionRef = useRef<HTMLDivElement>(null);
   const bgTransitionProgress = useMotionValue(0);
   const unifiedWhiteProgress = useMotionValue(0);
 
   useEffect(() => {
     const updateTransition = () => {
       const sy = window.scrollY || 0;
-      setIsScrolled(sy > 300);
+      setIsScrolled(sy > 120);
 
       // Top fold transition: 0..36px stays dark (#060c18), 36..360px transitions to white (#ffffff)
       const topWhite = Math.max(0, Math.min(1, (sy - 36) / (360 - 36)));
 
-      // Bottom fold transition: when sentinel below doctor cards rises from 68% vh to 28% vh, return to dark (#060c18)
-      let bottomDark = 0;
-      const el = transitionRef.current;
-      if (el) {
-        const rect = el.getBoundingClientRect();
-        const vh = window.innerHeight || 900;
-        const startY = vh * 0.68;
-        const endY = vh * 0.28;
-        const raw = (startY - rect.top) / (startY - endY);
-        bottomDark = Math.max(0, Math.min(1, raw));
-      }
-
-      bgTransitionProgress.set(bottomDark);
-      unifiedWhiteProgress.set(Math.max(0, Math.min(topWhite, 1 - bottomDark)));
+      bgTransitionProgress.set(0);
+      unifiedWhiteProgress.set(topWhite);
     };
 
     updateTransition();
@@ -70,27 +66,55 @@ function ArticlesLibraryInner() {
         {/* ── SECTION 3: MEDICAL EXPERTS SECTION (Doctor Cards in refDoctorCard style) ── */}
         <BlogMedicalExperts scrollYProgress={bgTransitionProgress} />
 
-        {/* Sentinel for smooth background scroll transition */}
-        <div
-          ref={transitionRef}
-          style={{ height: "1px", width: "100%", pointerEvents: "none" }}
-          aria-hidden="true"
-        />
-
         {/* ── SECTION 4: BENTO GRID SECTION (Why Trust Narayana Health Knowledge) ── */}
         <BlogBentoGrid scrollYProgress={bgTransitionProgress} />
 
         {/* ── SECTION 5: CTA BANNER (Talk to a Specialist / Book Appointment) ── */}
-        <BlogCtaBanner bg="transparent" />
+        <BlogCtaBanner bg="white" eyebrow={null} />
       </div>
 
-      {/* ── FLOATING CLINICAL SIDE ACTIONS (Book Consultation, Call, Ask Pulse AI) ── */}
+      {/* ── FLOATING TOC - SCROLL PROGRESS & ACTIVE SECTION TRACKER ── */}
+      <AnimatePresence>
+        {isScrolled && (
+          <motion.div
+            initial={{ opacity: 0, x: -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -16 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: 0,
+              height: 0,
+              overflow: "visible",
+              zIndex: 1000,
+              pointerEvents: "none",
+            }}
+          >
+            <FloatingTOC items={ARTICLES_TOC_ITEMS} fixed />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── FLOATING CLINICAL SIDE ACTIONS (Desktop: Book Consultation, Call, Ask Pulse AI) ── */}
       <ClinicalFloatingSideActions
         consultHref="/doctors"
         consultLabel={"Book\nConsultation"}
         conditionTitle="Health Guides"
         pulseQuery="I have questions about a recent symptom or want to know more about Narayana Health clinical guides."
         isScrolled={isScrolled}
+        hideOnMobile
+      />
+
+      {/* ── RESPONSIVE MWEB FLOATING ACTION DOCK (Mobile: Health Guides / Expert clinical guidance) ── */}
+      <SpecialityMobileBookingFAB
+        title="Health Guides"
+        subtitle="Expert clinical guidance"
+        phone="18003090309"
+        findSpecialistHref="/book-an-appointment"
+        isVisible={isScrolled}
+        pulseQuery="I have questions about a recent symptom or want to know more about Narayana Health clinical guides."
       />
     </motion.main>
   );
