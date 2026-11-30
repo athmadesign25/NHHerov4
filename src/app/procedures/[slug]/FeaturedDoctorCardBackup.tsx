@@ -3,6 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { procedureDoctorBookingHref } from "@/app/procedures/bookingLinks";
 import type { DoctorItem } from "@/data/procedureDetailGenerator";
 import styles from "./FeaturedDoctorCardBackup.module.css";
 
@@ -54,7 +55,7 @@ export default function FeaturedDoctorCardBackup({
           </div>
           <div className={styles.doctorCtaContainer}>
             <Link
-              href={`/doctors?doctor=${encodeURIComponent(doc.name)}`}
+              href={procedureDoctorBookingHref(doc.name)}
               className={styles.doctorProfileLink}
             >
               <span>View Profile</span>

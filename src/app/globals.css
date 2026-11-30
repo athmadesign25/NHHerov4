@@ -553,7 +553,7 @@ body:has([data-design7-shell]) #main-content { margin-bottom: 0 !important; back
 body:has([data-design7-shell][data-journey-tone="light"]) { --d7-bg: var(--journey-paper-bg); }
 
 /* Specialities Listing Page: Initial dark blue background at rest matching cards & hero canvas */
-body:has([data-specialities-page]) { background-color: #060c18; }
+body:has([data-specialities-page]) { background-color: var(--navy-900); }
 body:has([data-specialities-page]) #main-content { background-color: transparent !important; }
 
 /* Section rhythm steps down together, so the relationship between the

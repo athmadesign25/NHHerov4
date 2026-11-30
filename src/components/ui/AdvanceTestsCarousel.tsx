@@ -5,6 +5,7 @@ import Image from "next/image";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AdvanceTestItem, ADVANCE_TESTS_DATA } from "@/data/advanceTestsData";
+import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./AdvanceTestsCarousel.module.css";
 
 interface AdvanceTestsCarouselProps {
@@ -82,7 +83,7 @@ function MobileAdvanceTestCard({
   );
 }
 
-export default function AdvanceTestsCarousel({ 
+export default function AdvanceTestsCarousel({
   tests = ADVANCE_TESTS_DATA,
   theme = "light"
 }: AdvanceTestsCarouselProps) {
@@ -93,6 +94,7 @@ export default function AdvanceTestsCarousel({
   const [direction, setDirection] = useState(1);
   const [mobileActiveIndex, setMobileActiveIndex] = useState(0);
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+  useCarouselPeekHint(scrollContainerRef, cardsCount);
 
   const goNext = () => {
     setDirection(1);
@@ -131,7 +133,7 @@ export default function AdvanceTestsCarousel({
         (items[index] as HTMLElement).scrollIntoView({
           behavior: "smooth",
           block: "nearest",
-          inline: "center",
+          inline: "start",
         });
       }
     }

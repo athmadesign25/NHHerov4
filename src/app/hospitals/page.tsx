@@ -4,10 +4,10 @@ import React, { useState, useMemo, useEffect, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { 
-  Search, 
-  X, 
-  ArrowUpRight, 
+import {
+  Search,
+  X,
+  ArrowUpRight,
   PhoneCall,
   Calendar,
   Building,
@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import MobileRollingStats from "@/components/ui/MobileRollingStats";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
@@ -176,11 +177,11 @@ export default function HospitalsLibraryPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
             >
-              <TextSweepEffect 
-                words={["Hospitals & Clinics Network"]} 
-                sweepMs={2400} 
-                delayMs={80} 
-                finalColor="#FFFFFF" 
+              <TextSweepEffect
+                words={["Hospitals & Clinics Network"]}
+                sweepMs={2400}
+                delayMs={80}
+                finalColor="#FFFFFF"
               />
             </motion.h1>
 
@@ -264,6 +265,8 @@ export default function HospitalsLibraryPage() {
                   </span>
                 </div>
               )}
+
+              <MobileRollingStats items={HERO_ANALYTICS_PARAMETERS} />
             </motion.div>
           </div>
 
@@ -351,9 +354,9 @@ export default function HospitalsLibraryPage() {
           </p>
 
           {(selectedCity || searchQuery.trim()) && (
-            <button 
-              type="button" 
-              className={styles.clearFilterChip} 
+            <button
+              type="button"
+              className={styles.clearFilterChip}
               onClick={handleResetFilters}
               aria-label="Clear active filter"
             >
@@ -482,11 +485,9 @@ export default function HospitalsLibraryPage() {
                         <div className={styles.cardBottomSlot}>
                           <div className={styles.cardRestingMeta}>
                             <span className={styles.metaBadge}>
-                              <Building size={11} className={styles.metaIcon} />
                               <span>{item.beds}</span>
                             </span>
                             <span className={styles.metaBadge}>
-                              <Activity size={11} className={styles.metaIcon} />
                               <span>{item.emergency}</span>
                             </span>
                           </div>
@@ -498,7 +499,6 @@ export default function HospitalsLibraryPage() {
 
                             <Link href={detailUrl} className={styles.cardDetailBtn}>
                               <span>Hospital info</span>
-                              <ArrowUpRight size={11.5} className={styles.pillBtnArrow} />
                             </Link>
                           </div>
                         </div>

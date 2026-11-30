@@ -305,4 +305,3 @@ export default function ListingHeroSection({
   </div>
 );
 }
-

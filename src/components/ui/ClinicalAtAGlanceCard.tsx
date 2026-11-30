@@ -16,7 +16,7 @@ export default function ClinicalAtAGlanceCard({
   className = "",
 }: ClinicalAtAGlanceCardProps) {
   return (
-    <div 
+    <div
       className={`${styles.actionStripContainer} ${className}`}
       role="region"
       aria-label="Clinical Care & Priority Consultations"

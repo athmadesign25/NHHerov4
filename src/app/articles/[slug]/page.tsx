@@ -3,11 +3,12 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, useMotionValue, useTransform } from "framer-motion";
-import { 
-  CheckCircle2, 
-  Link as LinkIcon, 
-  ArrowUpRight, 
+import {
+  CheckCircle2,
+  Link as LinkIcon,
+  ArrowUpRight,
   Check,
   UserCheck,
   Share2,
@@ -252,8 +253,8 @@ export default function ArticleDetailPage({ params }: PageProps) {
 
                 {/* Actions: Consult Specialist + Share */}
                 <div className={styles.heroActionsRow}>
-                  <Link 
-                    href={`/doctors?speciality=${encodeURIComponent(detail.categorySlug)}`} 
+                  <Link
+                    href={specialityBookingEntry(detail.categorySlug)}
                     className={styles.heroButton}
                   >
                     Book Consultation

@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import {
@@ -427,7 +428,7 @@ export default function TreatmentsV2Library() {
                 <AnimatePresence mode="popLayout">
                   {displayedItems.map((item, idx) => {
                     const detailUrl = `/procedures/${item.slug}`;
-                    const doctorsUrl = `/doctors?speciality=${encodeURIComponent(item.specialitySlug)}`;
+                    const doctorsUrl = specialityBookingEntry(item.specialitySlug);
 
                     return (
                       <motion.article
@@ -520,7 +521,7 @@ export default function TreatmentsV2Library() {
           text: "Find a Specialist",
         }}
         secondaryBtn={{
-          href: "/health-packages",
+          href: "/health-checkups",
           text: "Explore Health Packages",
         }}
         phoneText="Surgical Helpline: 1800 309 0309"

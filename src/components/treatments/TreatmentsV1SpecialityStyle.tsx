@@ -23,9 +23,9 @@ import {
   Activity,
   Check,
 } from "lucide-react";
-import { 
-  TREATMENTS_PROCEDURES_DATA, 
-  TreatmentProcedureItem 
+import {
+  TREATMENTS_PROCEDURES_DATA,
+  TreatmentProcedureItem
 } from "@/data/treatmentsProceduresData";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
@@ -938,4 +938,3 @@ function SpecialityProcedureCard({ item }: { item: TreatmentProcedureItem }) {
     </Link>
   );
 }
-

@@ -1147,7 +1147,7 @@
   .pinnedBreadcrumbRowSpeciality {
     gap: 6px;
   }
-  
+
   .pinnedBreadcrumbRowSpeciality .breadcrumbLink {
     font-size: var(--font-size-xs, 12px);
     padding: 2px 4px 2px 0;
@@ -2578,7 +2578,7 @@
 
 @media (max-width: 1024px) {
   .statsGrid { grid-template-columns: repeat(2, 1fr); }
-  .subConditionsGrid { 
+  .subConditionsGrid {
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
   }
@@ -2660,8 +2660,8 @@
     line-height: var(--leading-normal);
   }
   .accordionItem:not(.active) .accordionTitle { writing-mode: horizontal-tb; transform: none; }
-  .subConditionsGrid { 
-    grid-template-columns: 1fr; 
+  .subConditionsGrid {
+    grid-template-columns: 1fr;
     gap: var(--space-14, 14px);
   }
   .subConditionCard {
@@ -3221,7 +3221,7 @@
 .doctorBlendCard {
   display: flex;
   flex-direction: row;
-  background: 
+  background:
     radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 10%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 3%, transparent) 40%, transparent 65%),
     radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 5%, transparent), transparent 50%),
     linear-gradient(to right, #f8fafc 0%, rgba(248, 250, 252, 0.8) 35%, #ffffff 70%, #ffffff 100%);
@@ -4030,7 +4030,3 @@
     margin-top: 4px !important;
   }
 }
-
-
-
-

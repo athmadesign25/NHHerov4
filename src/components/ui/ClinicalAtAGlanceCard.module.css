@@ -14,7 +14,7 @@
   animation: gradientFlow 10s ease infinite;
   border: none !important;
   outline: none !important;
-  box-shadow: none !important;
+  box-shadow: 0 10px 28px rgba(var(--blue-brand-rgb), 0.16) !important;
   box-sizing: border-box;
   margin: 0 0 clamp(84px, 9.5vw, 120px) 0;
   position: relative;

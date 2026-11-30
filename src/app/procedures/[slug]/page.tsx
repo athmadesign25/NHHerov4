@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHeroShrink } from "@/lib/useHeroShrink";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
@@ -60,13 +61,15 @@ export default function ProcedureDetailPage({ params }: PageProps) {
 
   // Dynamically resolve clinical procedure data tailored to this exact procedure
   const detail: ProcedureDetailData = getProcedureDetailData(slug);
+  const featuredDoctors = detail.topDoctors ?? [];
+  const isSingle = featuredDoctors.length === 1;
+  const isMulti = featuredDoctors.length > 2;
 
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [copyToast, setCopyToast] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeFeaturedDoctorIndex, setActiveFeaturedDoctorIndex] = useState(0);
   const featuredDoctorTrackRef = useRef<HTMLDivElement>(null);
-  const featuredDoctorCardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const handleFeaturedDoctorScroll = () => {
     const track = featuredDoctorTrackRef.current;
@@ -76,7 +79,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
     const targetLeft = trackRect.left + trackPaddingLeft;
     let closestIndex = 0;
     let minDiff = Infinity;
-    featuredDoctorCardRefs.current.forEach((card, idx) => {
+    track.querySelectorAll<HTMLElement>("[data-featured-doctor]").forEach((card, idx) => {
       if (!card) return;
       const cardRect = card.getBoundingClientRect();
       const diff = Math.abs(cardRect.left - targetLeft);
@@ -90,7 +93,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
 
   const scrollToFeaturedDoctor = (index: number) => {
     setActiveFeaturedDoctorIndex(index);
-    const card = featuredDoctorCardRefs.current[index];
+    const card = featuredDoctorTrackRef.current?.querySelectorAll<HTMLElement>("[data-featured-doctor]")[index];
     if (card) {
       card.scrollIntoView({
         behavior: "smooth",
@@ -290,7 +293,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                   style={{ display: "inline-flex" }}
                 >
                   <Link
-                    href={`/doctors?speciality=${encodeURIComponent(detail.speciality)}`}
+                    href={specialityBookingEntry(detail.specialitySlug)}
                     className={styles.heroButton}
                   >
                     Book Consultation
@@ -386,11 +389,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
       >
         <main className={styles.mainLayoutContainer}>
           {/* ─── TOP FEATURED DOCTORS SECTION (SHOWN FOR THIS PROCEDURE DIRECTLY BELOW HERO) ─── */}
-          {detail.topDoctors && detail.topDoctors.length > 0 && (() => {
-            const featuredDoctors = detail.topDoctors;
-            const isSingle = featuredDoctors.length === 1;
-            const isMulti = featuredDoctors.length > 2;
-            return (
+          {featuredDoctors.length > 0 && (
               <section className={styles.topDoctorsSection} id="featured-doctors" aria-label="Featured Doctors">
                 <div className={styles.topDoctorsHeader}>
                   <h2 className={styles.topDoctorsTitle}>
@@ -435,9 +434,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                       {featuredDoctors.map((doc, idx) => (
                         <motion.div
                           key={`${doc.name}-${idx}`}
-                          ref={(el) => {
-                            featuredDoctorCardRefs.current[idx] = el;
-                          }}
+                          data-featured-doctor
                           className={`${specialityStyles.doctorBlendCard} ${isSingle ? specialityStyles.doctorBlendCardSingle : ""}`}
                           initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
                           whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -545,8 +542,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                   </div>
                 )}
               </section>
-            );
-          })()}
+          )}
 
           {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index */}
           <ClinicalAtAGlanceCard
@@ -968,11 +964,11 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         title="Looking for a Surgical Second Opinion or Cost Estimate?"
         subtitle="Our senior surgical boards review complex diagnoses, imaging reports, and recommend minimally invasive surgical alternatives with transparent, all-inclusive pricing."
         primaryBtn={{
-          href: `/doctors?speciality=${encodeURIComponent(detail.speciality)}`,
+          href: specialityBookingEntry(detail.specialitySlug),
           text: "Book Procedure Consultation",
         }}
         secondaryBtn={{
-          href: "/health-packages",
+          href: "/health-checkups",
           text: "Explore Health Packages",
         }}
         phoneText="Surgical Helpline: 1800 309 0309"
@@ -981,7 +977,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) - Desktop */}
       <ClinicalFloatingSideActions
-        consultHref={`/doctors?speciality=${encodeURIComponent(detail.speciality)}`}
+        consultHref={specialityBookingEntry(detail.specialitySlug)}
         consultLabel={"Book\nConsultation"}
         conditionTitle={detail.shortTitle}
         pulseQuery={`I want to know about ${detail.title}: procedure details, eligibility, and expected recovery.`}
@@ -994,7 +990,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         title={detail.shortTitle || detail.title}
         subtitle={detail.speciality || "Expert clinical care"}
         phone="08067506836"
-        findSpecialistHref={`/doctors?speciality=${encodeURIComponent(detail.speciality)}`}
+        findSpecialistHref={specialityBookingEntry(detail.specialitySlug)}
         isVisible={isScrolled}
       />
     </motion.div>

@@ -34,7 +34,8 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   gap: var(--space-16);
-  padding: 0 var(--space-24);
+  padding: 0 16px;
+  scroll-padding-inline: 16px;
   width: 100vw;
   margin-left: calc(-50vw + 50%);
   scrollbar-width: none;
@@ -50,7 +51,7 @@
 .mobileCarouselItem {
   flex: 0 0 82%;
   max-width: 400px;
-  scroll-snap-align: center;
+  scroll-snap-align: start;
   position: relative;
   box-sizing: border-box;
 }

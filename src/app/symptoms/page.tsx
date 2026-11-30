@@ -9,6 +9,7 @@ import React, {
 } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import {
@@ -335,7 +336,7 @@ export default function SymptomsLibraryPage() {
                 <AnimatePresence mode="popLayout">
                   {displayedItems.map((item, idx) => {
                     const detailUrl = `/symptoms/${item.slug}`;
-                    const doctorsUrl = `/doctors?speciality=${encodeURIComponent(item.specialitySlug)}`;
+                    const doctorsUrl = specialityBookingEntry(item.specialitySlug);
 
                     return (
                       <motion.article

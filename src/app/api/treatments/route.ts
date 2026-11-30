@@ -4,7 +4,7 @@ import { TREATMENTS_PROCEDURES_DATA, TreatmentProcedureItem } from "@/data/treat
 // Helper to determine organ category from procedure metadata
 function getProcedureOrgan(item: TreatmentProcedureItem): string {
   const text = `${item.title} ${item.shortTitle} ${item.speciality} ${item.summary} ${item.overview}`.toLowerCase();
-  
+
   if (/heart|cardiac|coronary|valve|aortic|bypass|angioplasty|arrhythmia|pacemaker|ecmo|cabg|vascular/.test(text)) {
     return "heart";
   }
