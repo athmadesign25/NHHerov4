@@ -10,6 +10,7 @@ import StickyBreadcrumbBar, {
 interface DetailStickyBreadcrumbProps {
   currentTitle: string;
   parentLabel?: string;
+  parentHref?: string;
   siblingPages?: BreadcrumbSiblingPage[];
   motionKey?: string;
 }
@@ -22,6 +23,7 @@ interface DetailStickyBreadcrumbProps {
 export default function DetailStickyBreadcrumb({
   currentTitle,
   parentLabel = "Health Library",
+  parentHref,
   siblingPages = HEALTH_LIBRARY_SIBLING_PAGES,
   motionKey = "detail-sticky-breadcrumb",
 }: DetailStickyBreadcrumbProps) {
@@ -58,6 +60,7 @@ export default function DetailStickyBreadcrumb({
         <StickyBreadcrumbBar
           currentTitle={currentTitle}
           parentLabel={parentLabel}
+          parentHref={parentHref}
           siblingPages={siblingPages}
           onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         />

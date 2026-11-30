@@ -23,6 +23,7 @@ export const HEALTH_LIBRARY_SIBLING_PAGES: BreadcrumbSiblingPage[] = [];
 interface StickyBreadcrumbBarProps {
   currentTitle: string;
   parentLabel?: string;
+  parentHref?: string;
   activeFilterLabel?: string | null;
   siblingPages?: BreadcrumbSiblingPage[];
   onScrollToTop?: () => void;
@@ -40,6 +41,7 @@ interface StickyBreadcrumbBarProps {
 export default function StickyBreadcrumbBar({
   currentTitle,
   parentLabel = "Health Library",
+  parentHref,
   activeFilterLabel = null,
   onScrollToTop,
   titleOptions,
@@ -133,10 +135,16 @@ export default function StickyBreadcrumbBar({
                 type="button"
                 className={styles.breadcrumbParentBtn}
                 onClick={() => {
-                  if (parentLabel === "Health Library") {
+                  if (parentHref) {
+                    window.location.href = parentHref;
+                  } else if (parentLabel === "Blog") {
+                    window.location.href = "/blog";
+                  } else if (parentLabel === "Health Library") {
                     window.location.href = "/articles";
                   } else if (parentLabel === "Our Specialities") {
                     window.location.href = "/specialities";
+                  } else if (parentLabel === "Treatments & Procedures") {
+                    window.location.href = "/procedures";
                   }
                 }}
               >

@@ -14,7 +14,6 @@ import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import {
   Search,
   X,
-  ArrowUpRight,
   AlertTriangle,
   Activity,
 } from "lucide-react";
@@ -403,8 +402,7 @@ export default function SymptomsLibraryPage() {
                               </Link>
 
                               <Link href={detailUrl} className={styles.cardDetailBtn}>
-                                <span>Read more</span>
-                                <ArrowUpRight size={11.5} className={styles.pillBtnArrow} />
+                                Read more
                               </Link>
                             </div>
                           </div>
@@ -422,7 +420,7 @@ export default function SymptomsLibraryPage() {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         bg="transparent"
-        eyebrow="24×7 EMERGENCY & TRIAGE NETWORK"
+        eyebrow={null}
         title="Experiencing Severe or Sudden Symptoms?"
         subtitle="Don't ignore critical warning signs. Our emergency care units and rapid triage helpline are available 24×7 with state-of-the-art ambulances, cath labs, and trauma specialists."
         primaryBtn={{

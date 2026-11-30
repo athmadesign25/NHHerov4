@@ -18,6 +18,7 @@ interface MoreFromOurBlogCarouselProps {
   scrollYProgress?: MotionValue<number>;
   seamless?: boolean;
   hideHeader?: boolean;
+  className?: string;
 }
 
 export default function MoreFromOurBlogCarousel({
@@ -27,6 +28,7 @@ export default function MoreFromOurBlogCarousel({
   scrollYProgress,
   seamless = false,
   hideHeader = false,
+  className,
 }: MoreFromOurBlogCarouselProps) {
   const fallbackProgress = useMotionValue(1);
   const activeProgress = scrollYProgress || fallbackProgress;
@@ -150,7 +152,7 @@ export default function MoreFromOurBlogCarousel({
 
   return (
     <section
-      className={`${styles.carouselSection} ${seamless ? styles.carouselSectionSeamless : ""}`}
+      className={`${styles.carouselSection} ${seamless ? styles.carouselSectionSeamless : ""} ${className || ""}`}
       aria-label={title}
       data-nav-theme="light"
     >

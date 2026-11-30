@@ -4,10 +4,11 @@
   position: relative !important;
   z-index: 10 !important;
   width: 100%;
-  padding-block: 24px 72px;
+  padding-top: 40px;
+  padding-bottom: 72px;
   background-color: var(--carousel-bg, var(--white));
   color: var(--color-text, var(--slate-900));
-  border-top: 1px solid var(--carousel-border, var(--color-border-light, var(--slate-200)));
+  border-top: none;
   box-sizing: border-box;
 }
 
@@ -19,7 +20,8 @@
 
 @media (max-width: 768px) {
   .carouselSection {
-    padding-block: 16px 48px;
+    padding-top: 40px;
+    padding-bottom: 48px;
   }
 
   .carouselSectionSeamless {

@@ -7,6 +7,7 @@ import styles from "./BlogCtaBanner.module.css";
 
 export interface BlogCtaBannerProps {
   bg?: "white" | "dark" | "transparent";
+  noPaddingTop?: boolean;
   eyebrow?: string | null;
   eyebrowIcon?: React.ReactNode;
   title?: string;
@@ -29,6 +30,7 @@ export interface BlogCtaBannerProps {
 
 export default function BlogCtaBanner({
   bg = "white",
+  noPaddingTop = false,
   eyebrow,
   eyebrowIcon,
   title,
@@ -171,7 +173,11 @@ export default function BlogCtaBanner({
   const navTheme = bg === "white" ? "light" : "dark";
 
   return (
-    <section id="consultation" className={`${styles.ctaSection} ${bgClass} ${className || ""}`} data-nav-theme={navTheme}>
+    <section
+      id="consultation"
+      className={`${styles.ctaSection} ${bgClass} ${noPaddingTop ? styles.noPaddingTop : ""} ${className || ""}`}
+      data-nav-theme={navTheme}
+    >
       <div className={styles.container}>
         <div className={styles.ctaCard}>
           {/* Subtle Ambient Radial Glow */}
