@@ -146,7 +146,7 @@ function HospitalAccreditationCard() {
   return <MenuImageCard title="Accreditations" captionPosition="top"
     image="/navigation/hospitals/cardiac-sciences-original.png"
     imageSizes="(min-width: 1100px) 1400px, 100vw"
-    alt="Narayana Institute of Cardiac Sciences hospital building" className={styles.imageCard}>
+    alt="Narayana Institute of Cardiac Sciences hospital building" className={styles.imageCard} visualClassName={styles.hospitalVisual}>
     <div className={styles.badgeStage} role="img" aria-label={accreditations.map(badge => badge.label).join("; ")}>
       {groups.map((group, index) => <motion.div key={index} className={styles.imageBadges} aria-hidden="true"
         initial={false} animate={{ opacity: active === index ? 1 : 0 }}
@@ -164,26 +164,26 @@ function FacilityTypeDirectory({ onNavigate, mobile, defaultCity }: {
   onNavigate: () => void; mobile: boolean; defaultCity: string;
 }) {
   const id = useId();
-  const [expanded, setExpanded] = useState<string | null>(defaultCity);
-  return <div className={mobile ? styles.mobile : `${styles.menu} ${styles.withImage}`} data-hospital-menu data-hospital-variant="by-type">
+  const [expanded, setExpanded] = useState<string | null>(`hospital-${defaultCity}`);
+  return <div className={mobile ? styles.mobile : `${styles.menu} ${styles.withImage} ${styles.typeDirectoryMenu}`} data-hospital-menu data-hospital-variant="by-type">
     {!mobile && <HospitalAccreditationCard />}
     <div className={styles.typeDirectory} role="region" aria-label="Hospitals and clinics grouped by type">
       {(["hospital", "clinic"] as const).map(type => {
         const cities = [defaultCity, ...FACILITY_CITIES.filter(city => city !== defaultCity)]
           .filter(city => getFacilitiesForCity(city).some(facility => facility.type === type));
-        const columns = balanceColumns(cities, type === "hospital" ? 3 : 2,
+        const columns = balanceColumns(cities, type === "hospital" ? 3 : 1,
           city => 28 + getFacilitiesForCity(city).filter(facility => facility.type === type).length * 22 + 20);
         const cityBlock = (city: string) => {
           const cityId = `${id}-${type}-${city.replaceAll(" ", "-")}`;
           return <section key={city} className={mobile ? styles.mobileCity : styles.cityGroup} aria-labelledby={`${cityId}-title`}>
             <h4 id={`${cityId}-title`} className={mobile ? mobilePatterns.heading : styles.cityHeading}>
               {mobile ? <button type="button" className={mobilePatterns.toggle}
-                aria-expanded={expanded === city} aria-controls={`${cityId}-content`}
-                onClick={() => setExpanded(expanded === city ? null : city)}>
+                aria-expanded={expanded === `${type}-${city}`} aria-controls={`${cityId}-content`}
+                onClick={() => setExpanded(expanded === `${type}-${city}` ? null : `${type}-${city}`)}>
                 {city}<ChevronDown aria-hidden="true" />
               </button> : city}
             </h4>
-            <div id={`${cityId}-content`} hidden={mobile && expanded !== city} className={mobile ? styles.mobileContent : undefined}>
+            <div id={`${cityId}-content`} hidden={mobile && expanded !== `${type}-${city}`} className={mobile ? styles.mobileContent : undefined}>
               <FacilityRows city={city} type={type} onNavigate={onNavigate} />
             </div>
           </section>;
@@ -220,9 +220,8 @@ export default function HospitalMegaMenu({ onNavigate, mobile = false, detectedC
 }) {
   const id = useId();
   const pathname = usePathname();
-  // The selected city-column design is now the default. Keep the previous
-  // original menu available at /nav-v2 for comparison.
-  const byType = pathname === "/nav-v3";
+  // The primary menu separates facility types; /nav-v2 retains the city-grouped comparison.
+  const byType = pathname !== "/nav-v2";
   const inlineClinics = pathname !== "/nav-v2" && !byType;
   const defaultCity = FACILITY_CITIES.find(city => city.toLowerCase() === detectedCity?.trim().toLowerCase()) ?? "Bangalore";
   const [expanded, setExpanded] = useState<string | null>(defaultCity);

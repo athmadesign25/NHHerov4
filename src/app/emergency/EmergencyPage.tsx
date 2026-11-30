@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image, { getImageProps } from "next/image";
+import type Lenis from "lenis";
 import { motion, useReducedMotion } from "framer-motion";
 import { Activity, ArrowUpRight, Award, Brain, ChevronDown, Clock3, Download, HeartPulse, MapPin, Play, ShieldCheck, Stethoscope, Users, X } from "lucide-react";
 import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
@@ -9,7 +10,11 @@ import EmergencyCareExplorer from "./EmergencyCareExplorer";
 import EmergencyGuideCarousel from "./EmergencyGuideCarousel";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import EmergencyHospitalCard from "./EmergencyHospitalCard";
+import HospitalCarousel from "@/components/ui/HospitalCarousel";
+import Link from "next/link";
+import buttonStyles from "@/components/ui/Button.module.css";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import csrStyles from "@/components/csr/CsrEditorialsGrid.module.css";
 import HorizontalMediaRail from "@/components/ui/HorizontalMediaRail";
 import { ChevronDown as AnimatedChevronDown } from "@/components/animate-ui/icons/lucide/chevron-down";
 import MenuAction from "@/components/layout/navigation/MenuAction";
@@ -64,8 +69,9 @@ export default function EmergencyPage() {
   const reduced = useReducedMotion();
   const compact = useSyncExternalStore(subscribeCompact, compactSnapshot, serverCompactSnapshot);
   const calm = Boolean(reduced) || compact;
+  const { heroMotionStyle } = useLibraryHeroBlendShrink();
   const root = useRef<HTMLDivElement>(null);
-  const hero = useRef<HTMLElement>(null);
+  const heroFrame = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState("overview");
   const tabs = useRef<HTMLDivElement>(null);
   const chapter = useRef<HTMLDivElement>(null);
@@ -77,7 +83,12 @@ export default function EmergencyPage() {
   const videoPlay = useRef<HTMLButtonElement>(null);
   const videoClose = useRef<HTMLButtonElement>(null);
   const [showCall, setShowCall] = useState(false);
-  const hospitals = content.cities.find(item => item.label === city)?.hospitals ?? [];
+  const hospitals = (content.cities.find(item => item.label === city)?.hospitals ?? []).map(hospital => ({
+    id: String(hospital.id), name: hospital.name, address: hospital.address || hospital.city,
+    image: hospital.id === 38 ? "/emergency/mazumdar-shaw.webp" : hospital.id === 32 ? "/emergency/hsr-hospital.webp" : `/emergency/hospital-${hospital.id}.webp`,
+    href: `https://www.narayanahealth.org/${hospital.slug}`,
+    appointmentHref: `/search?q=${encodeURIComponent(hospital.name)}`, phone: "18003090309",
+  }));
   const appear = { initial: { opacity: calm ? 1 : 0, scale: calm ? 1 : 0.96 }, whileInView: { opacity: 1, scale: 1 }, viewport: { once: true, margin: "-40px" }, transition: { duration: calm ? 0 : duration.slowest, ease: ease.spring } };
   const cardBlur = (index: number) => ({ initial: { opacity: calm ? 1 : 0, y: calm ? 0 : 16, filter: calm ? "blur(0px)" : "blur(12px)" }, whileInView: { opacity: 1, y: 0, filter: "blur(0px)" }, viewport: { once: true, margin: "-40px" }, transition: { duration: calm ? 0 : duration.slower, delay: calm ? 0 : Math.min(index * 0.08, 0.4), ease: ease.out } });
   const reveal = { initial: { opacity: calm ? 1 : 0, y: calm ? 0 : 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.1 }, transition: { duration: calm ? 0 : duration.slowest, ease: ease.out } };
@@ -86,31 +97,24 @@ export default function EmergencyPage() {
     let frame = 0;
     let followUntil = 0;
     let previousOffset = -1;
-    let previousHeight = -1;
     const nav = document.querySelector("nav");
     const measure = () => {
       frame = 0;
       const offset = Math.max(0, nav?.getBoundingClientRect().bottom ?? 0);
-      const height = chapter.current?.offsetHeight ?? 0;
       const barHeight = tabs.current?.offsetHeight ?? 0;
-      if (height !== previousHeight) {
-        root.current?.style.setProperty("--emergency-chapter-height", `${height}px`);
-        previousHeight = height;
-      }
       if (Math.abs(offset - previousOffset) > 0.1) {
         root.current?.style.setProperty("--emergency-nav-offset", `${offset}px`);
         previousOffset = offset;
       }
-      // The rail belongs only to the changing dark content. Hide it before
-      // the shared light chapter reaches the main navigation, and restore
-      // it when the reader scrolls back into the tab content.
+      // The inset tab row becomes a full-width glass rail below the main nav.
+      // It remains available through the shared sections, like the library dock.
       setTabsPinned(
-        (tabs.current?.getBoundingClientRect().top ?? Infinity) <= offset &&
-        (sharedJourney.current?.getBoundingClientRect().top ?? Infinity) > offset + barHeight
+        (heroFrame.current?.getBoundingClientRect().bottom ?? Infinity) <= offset + 1 &&
+        (root.current?.getBoundingClientRect().bottom ?? Infinity) > offset + barHeight
       );
       // The site footer is fixed behind the page; its viewport position cannot
       // tell us when it is revealed. Use the opaque page curtain’s end instead.
-      setShowCall((hero.current?.getBoundingClientRect().bottom ?? Infinity) < offset && (root.current?.getBoundingClientRect().bottom ?? Infinity) > innerHeight);
+      setShowCall((heroFrame.current?.getBoundingClientRect().bottom ?? Infinity) < offset && (root.current?.getBoundingClientRect().bottom ?? Infinity) > innerHeight);
       // CSS can continue moving the main nav after its last style mutation.
       // Follow that short transition so the section rail never leaves a gap.
       if (performance.now() < followUntil) frame = requestAnimationFrame(measure);
@@ -133,13 +137,43 @@ export default function EmergencyPage() {
   }, [videoOpen]);
 
   useEffect(() => {
-    const selected = document.getElementById(`${tabsPinned ? "compact-emergency-tab" : "emergency-tab"}-${active}`);
+    const selected = document.getElementById(`emergency-tab-${active}`);
     const list = selected?.parentElement;
     if (!list || !selected) return;
     const rect = selected.getBoundingClientRect();
     const listRect = list.getBoundingClientRect();
     if (rect.left < listRect.left || rect.right > listRect.right) list.scrollTo({ left: list.scrollLeft + rect.left - listRect.left - (list.clientWidth - rect.width) / 2, behavior: reduced ? "instant" : "smooth" });
-  }, [active, tabsPinned, reduced]);
+  }, [active, reduced]);
+
+  const scrollToTabContent = useCallback(() => {
+    return requestAnimationFrame(() => {
+      const target = panel.current;
+      if (!target) return;
+      const contentTop = scrollY + target.getBoundingClientRect().top;
+      const barHeight = tabs.current?.offsetHeight ?? 0;
+      const navHeight = document.querySelector("nav")?.getBoundingClientRect().height ?? 0;
+      // Scrolling up reveals the main nav; scrolling down hides it.
+      const navWillShow = scrollY > contentTop - barHeight || document.documentElement.dataset.navVisible === "true";
+      const navOffset = navWillShow ? navHeight : 0;
+      const top = Math.max(0, contentTop - barHeight - navOffset);
+      const lenis = (window as unknown as { lenis?: Lenis }).lenis;
+      // Tab replacement changes the document height. Resync the existing scroll
+      // controller and use it so its next frame cannot override native scrolling.
+      if (lenis) {
+        lenis.resize();
+        lenis.scrollTo(top, {
+          immediate: calm,
+          duration: duration.slowest,
+          onComplete: () => {
+            // A height change can reveal the main nav during the scroll. Keep
+            // the new panel below the whole rail after that transition settles.
+            const overlap = (tabs.current?.getBoundingClientRect().bottom ?? 0) - target.getBoundingClientRect().top;
+            if (overlap > 1) lenis.scrollTo(Math.max(0, scrollY - overlap), { immediate: true });
+          },
+        });
+      } else window.scrollTo({ top, behavior: calm ? "instant" : "smooth" });
+    });
+  }, [calm]);
 
   useEffect(() => {
     let scrollFrame = 0;
@@ -148,23 +182,12 @@ export default function EmergencyPage() {
       if (!next) return;
       setActive(next.id);
       cancelAnimationFrame(scrollFrame);
-      // The destination can be unmounted until the tab changes, so reveal
-      // the tab content before scrolling a deep link or the closing CTA.
-      scrollFrame = requestAnimationFrame(() => {
-        const navHeight = document.querySelector("nav")?.getBoundingClientRect().height ?? 0;
-        // Hero stays in normal flow while the dark chapter is pinned. Scrolling
-        // down hides the nav; scrolling back up reveals its full height.
-        const edge = hero.current?.getBoundingClientRect().bottom;
-        if (edge !== undefined) {
-          const start = scrollY + edge;
-          window.scrollTo({ top: scrollY < start - navHeight ? start : start - navHeight, behavior: reduced ? "instant" : "smooth" });
-        }
-      });
+      scrollFrame = scrollToTabContent();
     };
     const frame = requestAnimationFrame(sync);
     window.addEventListener("hashchange", sync);
     return () => { cancelAnimationFrame(frame); cancelAnimationFrame(scrollFrame); window.removeEventListener("hashchange", sync); };
-  }, [reduced]);
+  }, [scrollToTabContent]);
 
   const closeVideo = () => {
     setVideoOpen(false);
@@ -176,21 +199,14 @@ export default function EmergencyPage() {
     if (!next) return;
     setActive(next.id);
     history.replaceState(null, "", `#${next.id}`);
-    requestAnimationFrame(() => {
-      const navHeight = document.querySelector("nav")?.getBoundingClientRect().height ?? 0;
-      const edge = hero.current?.getBoundingClientRect().bottom;
-      if (edge !== undefined) {
-        const start = scrollY + edge;
-        window.scrollTo({ top: scrollY < start - navHeight ? start : start - navHeight, behavior: reduced ? "instant" : "smooth" });
-      }
-    });
+    scrollToTabContent();
   };
 
-  const renderTabs = (compact: boolean) => <><div role="tablist" aria-label={compact ? "Emergency care sections, compact" : "Emergency care sections"} className={`${styles.tabList} ${styles.desktopTabs}`}>{sections.map((item, index) => <button key={item.id} id={`${compact ? "compact-emergency-tab" : "emergency-tab"}-${item.id}`} type="button" role="tab" aria-selected={active === item.id} aria-controls="emergency-tab-panel" tabIndex={active === item.id ? 0 : -1} onClick={() => changeTab(item.id)} onKeyDown={event => { const next = event.key === "ArrowRight" ? (index + 1) % sections.length : event.key === "ArrowLeft" ? (index - 1 + sections.length) % sections.length : event.key === "Home" ? 0 : event.key === "End" ? sections.length - 1 : null; if (next !== null) { event.preventDefault(); changeTab(sections[next].id); document.getElementById(`${compact ? "compact-emergency-tab" : "emergency-tab"}-${sections[next].id}`)?.focus({ preventScroll: true }); } }}><span className={styles.tabLabel}>{item.label}</span></button>)}</div>
+  const renderTabs = () => <><div role="tablist" aria-label={"Emergency care sections"} className={`${styles.tabList} ${styles.desktopTabs}`}>{sections.map((item, index) => <button key={item.id} id={`emergency-tab-${item.id}`} type="button" role="tab" aria-selected={active === item.id} aria-controls="emergency-tab-panel" tabIndex={active === item.id ? 0 : -1} onClick={() => changeTab(item.id)} onKeyDown={event => { const next = event.key === "ArrowRight" ? (index + 1) % sections.length : event.key === "ArrowLeft" ? (index - 1 + sections.length) % sections.length : event.key === "Home" ? 0 : event.key === "End" ? sections.length - 1 : null; if (next !== null) { event.preventDefault(); changeTab(sections[next].id); document.getElementById(`emergency-tab-${sections[next].id}`)?.focus({ preventScroll: true }); } }}><span className={styles.tabLabel}>{item.label}</span></button>)}</div>
     <div className={styles.mobileTabs}>
-      <label className={styles.srOnly} htmlFor={`${compact ? "compact-" : ""}emergency-section`}>Emergency care section</label>
+      <label className={styles.srOnly} htmlFor={"emergency-section"}>Emergency care section</label>
       <div className={styles.sectionPicker}>
-        <select id={`${compact ? "compact-" : ""}emergency-section`} value={active} aria-controls="emergency-tab-panel" onChange={event => changeTab(event.target.value)}>
+        <select id={"emergency-section"} value={active} aria-controls="emergency-tab-panel" onChange={event => changeTab(event.target.value)}>
           {sections.map(item => <option key={item.id} value={item.id}>{item.id === "hospitals" ? "24/7 emergency hospitals" : item.label}</option>)}
         </select>
         <ChevronDown aria-hidden="true" />
@@ -198,28 +214,29 @@ export default function EmergencyPage() {
     </div>
   </>;
 
-  return <div ref={root} className={styles.page} data-emergency-page data-emergency-appearance="dark">
-    <section ref={hero} className={styles.hero} data-nav-theme="dark" aria-labelledby="emergency-title">
+  return <div ref={root} className={styles.page} data-emergency-page data-emergency-appearance="light">
+    <motion.div ref={heroFrame} className={styles.heroStage}>
+    <motion.section className={styles.hero} style={calm ? undefined : heroMotionStyle} data-nav-theme="dark" aria-labelledby="emergency-title">
       <picture><source media="(max-width: 768px)" srcSet={mobileHero.srcSet} sizes="100vw" /><Image src="/emergency/nh-ambulance-night-v2.webp" alt="A Narayana Health ambulance on a night road with emergency lights and traffic light trails" fill sizes="100vw" loading="eager" fetchPriority="high" className={styles.heroPhoto} /></picture>
       <div className={styles.heroShade} aria-hidden="true" />
-      <div className={`${styles.container} ${styles.heroInner}`}><motion.div className={styles.nearLockup} initial={{ opacity: calm ? 1 : 0 }} animate={{ opacity: 1 }} transition={{ duration: calm ? 0 : duration.slowest, ease: ease.out }}>
+      <div className={`${styles.container} ${styles.heroInner}`}><div className={styles.nearLockup}>
         <h1 id="emergency-title" className={styles.nearTitle}><Image src="/emergency/near-campaign-v2.webp" alt="With you. NEAR you. Narayana Emergency Ambulance Response." fill sizes="(max-width: 768px) 384px, 576px" preload className={styles.nearArtwork} /></h1>
         <div className={styles.heroPhone}><p>One number for every medical need</p><a className={styles.phoneNumber} href={CALL} aria-label={`Call ${PHONE}`}>{PHONE}</a><motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${styles.callButton}`} initial="initial" whileHover="animate" whileFocus="animate"><PhoneCall animateOnHover aria-hidden="true" /><span>Call Now</span><ArrowUpRight aria-hidden="true" /></motion.a></div>
-      </motion.div></div>
+      </div></div>
       <a className={styles.scrollCue} href="#overview" onClick={event => { event.preventDefault(); changeTab("overview"); }}><span>Explore our emergency care</span><AnimatedChevronDown /></a>
-    </section>
+    </motion.section>
+    </motion.div>
 
-    <div ref={chapter} className={styles.tabExperience} data-nav-theme="dark">
-    <div ref={tabs} className={styles.mainTabs} data-emergency-tabs data-nav-theme="dark" inert={tabsPinned}>{renderTabs(false)}</div>
-    <div className={`${styles.compactTabs} ${styles.compactTabsDark}`} data-emergency-tabs data-nav-theme="dark" hidden={!tabsPinned}>{renderTabs(true)}</div>
-    <div ref={panel} id="emergency-tab-panel" role={compact ? "region" : "tabpanel"} aria-label={compact ? sections.find(item => item.id === active)?.label : undefined} aria-labelledby={compact ? undefined : `${tabsPinned ? "compact-emergency-tab" : "emergency-tab"}-${active}`} tabIndex={-1}>
-    {active === "overview" && <section id="overview" className={styles.overviewHero} data-nav-theme="dark" aria-labelledby="overview-title">
+    <div ref={tabs} className={`${styles.mainTabs} ${tabsPinned ? styles.tabsPinned : ""}`} data-emergency-tabs data-nav-theme="light">{renderTabs()}</div>
+    <div ref={chapter} className={styles.tabExperience} data-nav-theme="light">
+    <div ref={panel} id="emergency-tab-panel" role={compact ? "region" : "tabpanel"} aria-label={compact ? sections.find(item => item.id === active)?.label : undefined} aria-labelledby={compact ? undefined : `emergency-tab-${active}`} tabIndex={-1}>
+    {active === "overview" && <section id="overview" className={`${styles.container} ${styles.overviewHero}`} data-nav-theme="dark" aria-labelledby="overview-title">
       <div className={styles.overviewMedia}>
         <Image src="/assets/doctor_team.png" alt="Narayana Health's multidisciplinary emergency care team" fill sizes="100vw" preload className={styles.overviewPhoto} />
         <div className={styles.overviewShade} aria-hidden="true" />
       </div>
-      <div className={`${styles.container} ${styles.overviewLayout}`}>
-        <motion.div {...reveal} className={styles.overviewCopy}><h2 id="overview-title" className={styles.sectionTitle}>{content.overview.title}</h2><p>{content.overview.subtitle}</p></motion.div>
+      <div className={styles.overviewLayout}>
+        <motion.div {...reveal} className={styles.overviewCopy}><h2 id="overview-title" className={styles.sectionTitle}><span className={styles.overviewTitleLine}>Expert Emergency Care</span><span className={styles.overviewTitleLine}>Anytime You Need It</span></h2><p>{content.overview.subtitle}</p></motion.div>
         <motion.div {...reveal} className={styles.overviewMetrics} aria-labelledby="network-title"><h3 id="network-title">India’s Most Comprehensive Emergency Care Network</h3><dl>{content.response.items.map(item => <div key={item.title}><dt>{item.title}</dt><dd>{item.description}</dd></div>)}</dl></motion.div>
       </div>
     </section>}
@@ -237,13 +254,13 @@ export default function EmergencyPage() {
 
     {active === "expertise" && <>
       <section className={styles.section} aria-labelledby="protocol-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="protocol-title" className={styles.sectionTitle}>{content.protocols.title}</h2><p className={styles.subtitle}>{content.protocols.subtitle}</p></motion.div>
-        <div className={styles.photoRail}><HorizontalMediaRail id="emergency-protocols" labelledBy="protocol-title" itemLabel="emergency protocols" heading={null} variant="gallery">
+        <div className={`${styles.container} ${styles.photoRail}`}><HorizontalMediaRail id="emergency-protocols" labelledBy="protocol-title" itemLabel="emergency protocols" heading={null} variant="gallery">
           {content.protocols.items.map((item, index) => <motion.article {...reveal} key={item.title} className={styles.photoCard}><Image src={`/emergency/protocol-${index}.webp`} alt="" fill sizes="(max-width: 768px) 85vw, 512px" /><div className={styles.photoCardShade} aria-hidden="true" /><div className={styles.photoCardCopy}><h3>{item.title}</h3><p className={styles.protocolHeading}>{item.heading}</p><p>{item.description}</p></div></motion.article>)}
         </HorizontalMediaRail></div>
       </section>
-      <section className={styles.performanceSection} aria-labelledby="performance-title"><div className={styles.performance}>
+      <section className={`${styles.performanceSection} ${styles.container}`} aria-labelledby="performance-title"><div className={styles.performance}>
         <motion.div className={styles.performanceBackground} initial={{ opacity: calm ? 1 : 0, filter: calm ? "blur(0px)" : "blur(16px)" }} whileInView={{ opacity: 1, filter: "blur(0px)" }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: calm ? 0 : duration.slowest, ease: ease.out }}><Image src="/bento-advanced-technology.jpg" alt="" fill sizes="100vw" className={styles.performancePhoto} /></motion.div><div className={styles.performanceShade} aria-hidden="true" />
-        <div className={styles.container}><motion.div {...reveal} className={styles.sectionHeader}><h2 id="performance-title" className={styles.sectionTitle}>{content.performance.title}</h2><p className={styles.subtitle}>{content.performance.subtitle}</p></motion.div>
+        <div className={styles.performanceContent}><motion.div {...reveal} className={styles.sectionHeader}><h2 id="performance-title" className={styles.sectionTitle}>{content.performance.title}</h2><p className={styles.subtitle}>{content.performance.subtitle}</p></motion.div>
           <motion.dl className={styles.performanceGrid} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={{ hidden: {}, visible: { transition: { staggerChildren: calm ? 0 : duration.fast } } }}>
             {content.performance.items.map(item => <motion.div key={item.title} variants={{ hidden: { opacity: calm ? 1 : 0, filter: calm ? "blur(0px)" : "blur(8px)" }, visible: { opacity: 1, filter: "blur(0px)", transition: { duration: calm ? 0 : duration.slowest, ease: ease.out } } }}><dt>{item.title}</dt><dd>{item.subtitle}</dd><dd className={styles.benchmark}>{item.head.replace("Benchmark1-", "Benchmark¹ · ")}</dd></motion.div>)}
           </motion.dl><p className={styles.sourceNote}>{content.performance.note}</p>
@@ -255,16 +272,20 @@ export default function EmergencyPage() {
       <EmergencyCareExplorer headingId="procedures-title" expanded areas={content.procedures.map((item, index) => ({ ...item, label: ["Airway & critical care", "Lungs & ventilation", "Heart", "Brain", "Surgery", "Women’s care", "Trauma & injuries", "Sugar & blood pressure", "Kidneys", "Poisoning", "Children", "Ear, nose & throat"][index], image: content.conditions[[3, 3, 1, 2, 5, 9, 0, 7, 6, 11, 10, 4][index]].image }))} />
     </section>}
 
-    {active === "hospitals" && <section id="hospitals" className={styles.section} aria-labelledby="hospitals-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="hospitals-title" className={styles.sectionTitle}>Hospitals with 24x7 Emergency</h2><p className={styles.subtitle}>Round-the-Clock Emergency Care Across All Our Hospitals</p><div className={styles.citySwitcher}><label className={styles.srOnly} htmlFor="emergency-city">Choose your location</label><div className={styles.selectWrap}><MapPin aria-hidden="true" /><select id="emergency-city" value={city} onChange={event => setCity(event.target.value)}>{content.cities.map(item => <option value={item.label} key={item.label}>{item.label}</option>)}</select><ChevronDown aria-hidden="true" /></div></div></motion.div>
-      <p className={styles.resultCount} role="status">{hospitals.length} {hospitals.length === 1 ? "location" : "locations"} in {city}</p>
-      <div className={styles.photoRail}><HorizontalMediaRail key={city} id="emergency-hospitals" labelledBy="hospitals-title" itemLabel="emergency hospitals" heading={null} variant="gallery">{hospitals.map(hospital => <motion.div {...reveal} key={hospital.id}><EmergencyHospitalCard hospital={hospital} /></motion.div>)}</HorizontalMediaRail></div>
-      {hospitals.length === 0 && <p className={styles.empty}>No locations are listed for this city on the current directory. <a href={CALL}>Call {PHONE}</a> for assistance.</p>}
+    {active === "hospitals" && <section id="hospitals" className={`${styles.section} ${styles.hospitalsTab}`} aria-label="Hospitals with 24x7 Emergency">
+      <div className={`${styles.container} ${styles.hospitalsSection}`}>
+        <motion.div {...reveal} className={styles.hospitalHeader}>
+          <h2 id="hospitals-title" className={styles.sectionTitle}>Hospitals with 24/7 Emergency</h2>
+          <p className={styles.subtitle}>Round-the-clock emergency care across our hospitals.</p>
+          <div className={styles.citySwitcher}><label className={styles.srOnly} htmlFor="emergency-city">Choose your location</label><div className={styles.selectWrap}><MapPin aria-hidden="true" /><select id="emergency-city" value={city} onChange={event => setCity(event.target.value)}>{content.cities.map(item => <option value={item.label} key={item.label}>{item.label}</option>)}</select><ChevronDown aria-hidden="true" /></div></div>
+        </motion.div>
+        <HospitalCarousel key={city} hospitals={hospitals} theme="light" compact />
+        <div className={styles.centerAction}><Link href="/hospitals-clinics" className={`${buttonStyles.button} ${buttonStyles.secondary} ${buttonStyles.md} ${styles.hospitalViewAll}`}>Explore all care centres</Link></div>
+        {hospitals.length === 0 && <p className={styles.empty}>No locations are listed for this city on the current directory. <a href={CALL}>Call {PHONE}</a> for assistance.</p>}
+      </div>
     </section>}
     </div>
     </div>
-
-    {/* Extra flow distance lets the final dark screen settle before the white card arrives. */}
-    <div className={styles.tabDwell} aria-hidden="true" />
 
     {/* Shared content remains mounted and unchanged when the care tab changes. */}
     <div ref={sharedJourney} className={styles.sharedJourney} data-nav-theme="light" data-emergency-shared>
@@ -320,10 +341,24 @@ export default function EmergencyPage() {
     </section>
 
 <section className={styles.section} aria-labelledby="newsletter-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="newsletter-title" className={styles.sectionTitle}>{content.newsletters.title}</h2><p className={styles.subtitle}>{content.newsletters.subtitle}</p></motion.div>
-      <motion.div {...appear} className={`${styles.container} ${styles.editorialGrid}`} role="list" aria-label="Emergency newsletters" tabIndex={compact ? 0 : undefined}>{content.newsletters.items.map((item, index) => <motion.article {...cardBlur(index)} key={item.title} className={`${styles.photoCard} ${styles.newsletterCard}`} role="listitem"><a href={item.cta_link} target="_blank" rel="noopener noreferrer" className={styles.fullCardLink}><Image src={item.image} alt="" fill sizes="(max-width: 768px) 90vw, 420px" /><div className={styles.photoCardShade} aria-hidden="true" /><div className={styles.photoCardCopy}><h3>{item.title}</h3><span className={styles.cardLink}>{item.cta_name}<Download aria-hidden="true" /></span></div></a></motion.article>)}</motion.div>
+      <motion.div {...appear} className={`${styles.container} ${styles.newsletterRail}`}>
+        <HorizontalMediaRail id="emergency-newsletters" labelledBy="newsletter-title" itemLabel="emergency newsletters" heading={null} variant="gallery">
+          {content.newsletters.items.map((item, index) => <motion.article {...cardBlur(index)} key={item.title} className={`${csrStyles.editorialCard} ${styles.newsletterCard}`}>
+            <Image src={item.image} alt="" fill sizes="(max-width: 768px) 85vw, 420px" className={csrStyles.cardBgImage} />
+            <div className={csrStyles.cardGradient} aria-hidden="true" />
+            <div className={csrStyles.cardContent}>
+              <div className={csrStyles.cardTextGroup}><span className={csrStyles.cardEyebrow}>Emergency newsletter</span><h3 className={csrStyles.cardTitle}>{item.title}</h3></div>
+              <div className={csrStyles.cardBottomSlot}>
+                <div className={csrStyles.cardRestingMeta}><span className={csrStyles.metaBadge}>frontlinER</span><span className={csrStyles.metaBadge}>PDF</span></div>
+                <div className={csrStyles.cardActions}><a href={item.cta_link} target="_blank" rel="noopener noreferrer" className={csrStyles.downloadBtn} aria-label={`Download ${item.title}`}><Download aria-hidden="true" />{item.cta_name}</a></div>
+              </div>
+            </div>
+          </motion.article>)}
+        </HorizontalMediaRail>
+      </motion.div>
     </section>
 
-<section className={styles.section} data-nav-theme="light" aria-labelledby="faq-title"><div className={styles.container}><motion.div {...reveal} className={styles.sectionHeader}><h2 id="faq-title" className={styles.sectionTitle}>{content.faqs.title}</h2><p className={styles.subtitle}>{content.faqs.subtitle}</p></motion.div><SpecialityFAQ className={styles.mobileFaq} faqs={content.faqs.items} theme="light" defaultOpenIndex={null} /></div></section>
+<section className={styles.section} data-nav-theme="light" aria-labelledby="faq-title"><div className={styles.container}><motion.div {...reveal} className={styles.sectionHeader}><h2 id="faq-title" className={styles.sectionTitle}>{content.faqs.title}</h2><p className={styles.subtitle}>{content.faqs.subtitle}</p></motion.div><SpecialityFAQ fluid className={styles.mobileFaq} faqs={content.faqs.items} theme="light" defaultOpenIndex={null} /></div></section>
 
 <div onClickCapture={event => {
       if (event.target instanceof Element && event.target.closest('a[href="#hospitals"]')) {

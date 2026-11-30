@@ -205,6 +205,9 @@ export interface NearbyCareCentresCarouselProps {
   title?: string;
   subtitle?: string;
   hospitals: HospitalItem[];
+  viewAllHref?: string;
+  headerAction?: React.ReactNode;
+  controlsPosition?: "header" | "footer";
 }
 
 export function NearbyCareCentresCarousel({
@@ -212,6 +215,9 @@ export function NearbyCareCentresCarousel({
   title = "Nearby Care Centres & Hospitals",
   subtitle = "Explore our multiple tertiary hospitals and specialized clinics across Bangalore and the Narayana Health network.",
   hospitals,
+  viewAllHref = "/hospitals/narayana-health-city-bangalore",
+  headerAction,
+  controlsPosition = "header",
 }: NearbyCareCentresCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const { shownCount, activeIndex, syncVisibleCount, scrollToSlide } = useCarouselState(hospitals.length, trackRef);
@@ -224,15 +230,8 @@ export function NearbyCareCentresCarousel({
     track.scrollBy({ left: direction * scrollAmount, behavior: "smooth" });
   };
 
-  return (
-    <section id={id} className={styles.carouselSection}>
-      <div className={styles.headerRow}>
-        <div className={styles.headerTextCol}>
-          <h2 className={styles.sectionTitle}>{title}</h2>
-          <p className={styles.sectionSubtitle}>{subtitle}</p>
-        </div>
-
-        <div className={styles.controlsCol}>
+  const controls = (
+    <div className={styles.controlsCol}>
           {hospitals.length > 0 && (
             <span className={styles.resultsCountText}>
               Showing <strong>{shownCount}</strong> of <strong>{hospitals.length}</strong>
@@ -257,6 +256,18 @@ export function NearbyCareCentresCarousel({
             </button>
           </div>
         </div>
+  );
+
+  return (
+    <section id={id} className={`${styles.carouselSection} ${controlsPosition === "footer" ? styles.footerControlsLayout : ""}`}>
+      <div className={styles.headerRow}>
+        <div className={styles.headerTextCol}>
+          <h2 className={styles.sectionTitle}>{title}</h2>
+          <p className={styles.sectionSubtitle}>{subtitle}</p>
+        </div>
+
+        {headerAction}
+        {controlsPosition === "header" && controls}
       </div>
 
       <div ref={trackRef} className={styles.carouselTrack} onScroll={syncVisibleCount}>
@@ -288,10 +299,11 @@ export function NearbyCareCentresCarousel({
         </div>
       )}
 
-      <div className={styles.footerLinkRow}>
-        <Link href="/hospitals/narayana-health-city-bangalore" className={styles.viewAllTextLink}>
+      <div className={`${styles.footerLinkRow} ${controlsPosition === "footer" ? styles.footerWithControls : ""}`}>
+        <Link href={viewAllHref} className={styles.viewAllTextLink}>
           <span>Explore All Care Centres</span>
         </Link>
+        {controlsPosition === "footer" && controls}
       </div>
     </section>
   );

@@ -70,7 +70,6 @@
 .withImage .typeDirectory { grid-template-columns: 3fr 1.35fr; gap: var(--space-20); padding: 0; }
 .withImage .hospitalColumns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-16); }
 .withImage .clinicColumns { grid-template-columns: minmax(0, 1fr); }
-.imageCard { width: clamp(calc(var(--space-128) * 2), 22vw, calc(var(--space-128) * 2 + var(--space-64))); }
 .badgeStage { display: grid; }
 .imageBadges { grid-area: 1 / 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--space-8); }
 .imageCard .accreditation { padding: var(--space-6); gap: var(--space-6); border-color: rgba(var(--white-rgb), 0.25); background: rgba(var(--navy-900-rgb), 0.4); box-shadow: var(--elevation-2), var(--shadow-inset-highlight); }
@@ -87,7 +86,6 @@
 
 /* The default city-column design keeps the original glass pill proportions. */
 .inlineDirectoryMenu { gap: var(--space-32); }
-.inlineDirectoryMenu .imageCard { width: clamp(calc(var(--space-128) * 2 + var(--space-96) + var(--space-8)), 24vw, calc(var(--space-128) * 3)); }
 .inlineDirectoryMenu .badgeLabel > span { white-space: nowrap; }
 .inlineDirectoryMenu .directory { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-16); padding: 0; }
 .inlineDirectoryMenu .cityHeading { margin-bottom: var(--space-4); }
@@ -101,3 +99,26 @@
 @media (max-width: 1099px) {
   .inlineDirectoryMenu .directory { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Content-sized hospital columns leave the larger group gap before clinics. */
+.typeDirectoryMenu { gap: var(--space-32); }
+.typeDirectoryMenu .badgeStage { width: max-content; max-width: 100%; }
+.typeDirectoryMenu .imageBadges { grid-template-columns: minmax(0, 1fr); }
+.typeDirectoryMenu .imageCard .accreditation { gap: var(--space-8); }
+.typeDirectoryMenu .badgeLabel > span { white-space: nowrap; }
+.typeDirectoryMenu .typeDirectory { grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-64); overflow: visible; }
+.typeDirectoryMenu .hospitalColumns { width: max-content; grid-template-columns: repeat(3, max-content); gap: clamp(var(--space-24), 2.5vw, var(--space-40)); }
+.typeDirectoryMenu .clinicColumns { grid-template-columns: minmax(0, 1fr); }
+.typeDirectoryMenu .cityHeading { margin-bottom: var(--space-4); }
+.typeDirectoryMenu .facilityLink { padding-block: var(--space-1); }
+.typeDirectoryMenu .locality { white-space: nowrap; }
+.typeDirectoryMenu .cityGroup { margin-bottom: var(--space-16); }
+.typeDirectoryMenu .cityGroup:last-child { margin-bottom: 0; }
+.typeDirectoryMenu .band { justify-content: flex-start; }
+.typeDirectoryMenu .badgeLabel { font-size: var(--font-size-xs); line-height: var(--leading-snug); }
+@media (max-width: 1099px) {
+  .typeDirectoryMenu .typeDirectory, .typeDirectoryMenu .hospitalColumns { width: 100%; grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Keep the hospital name on the facade at the centre of the narrow portrait. */
+.hospitalVisual img { object-position: 38% center; }
