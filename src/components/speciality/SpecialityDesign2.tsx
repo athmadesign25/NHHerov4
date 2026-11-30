@@ -1,18 +1,16 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
-import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence, useScroll, useTransform, useSpring } from "framer-motion";
-import { ChevronRight, ChevronLeft, ChevronDown, Check, Shield, Award, Biohazard as Virus, Star, Clock, MapPin, ArrowUpRight } from "lucide-react";
+import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
+import { ChevronRight, ChevronLeft, ChevronDown, Check, Shield, Star, Clock, MapPin, ArrowUpRight, ArrowRight, Stethoscope, Home } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import RollingNumber from "@/components/ui/RollingNumber";
 import { MetricValueReveal } from "@/components/sections/hero/Hero";
 import styles from "./SpecialityDesign2.module.css";
 import { Button } from "@/components/ui/Button";
-import ModernCarousel from "@/components/ui/ModernCarousel";
 import SpecialityPatientStories from "@/components/sections/patient-stories/SpecialityPatientStories";
 import WhyChooseNHBento from "@/components/sections/why-choose-nh/WhyChooseNHBento";
 import FloatingTOC, { TOCItem } from "@/components/ui/FloatingTOC";
@@ -23,8 +21,11 @@ import AdvanceTestsCarousel from "@/components/ui/AdvanceTestsCarousel";
 import DoctorOverviewCarousel from "@/components/ui/DoctorOverviewCarousel";
 import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
 import AboutSpecialitySection from "./AboutSpecialitySection";
+import SpecialityMobileBookingFAB from "./SpecialityMobileBookingFAB";
+import { getSpecialityFeaturedDoctors } from "@/data/specialityFeaturedDoctors";
+import { duration, ease } from "@/lib/motion";
 import { HOSPITALS_DATA } from "@/data/hospitalsData";
-import { ALL_SPECIALITIES } from "@/data/specialities";
+import { ALL_SPECIALITIES, normalizeSpecialitySlug } from "@/data/specialities";
 import {
   cardiacBannerData,
   cardiacStatsData,
@@ -52,8 +53,9 @@ const COE_TOC_ITEMS: TOCItem[] = [
 
 const NON_COE_TOC_ITEMS: TOCItem[] = [
   { id: "overview", label: "Overview" },
-  { id: "related-treatments", label: "Related Treatments" },
+  { id: "featured-doctors", label: "Featured Doctors" },
   { id: "about-speciality", label: "About Speciality" },
+  { id: "related-treatments", label: "Related Treatments" },
   { id: "doctors", label: "Our Doctors" },
   { id: "doctor-overview", label: "Doctor Video Insights" },
   { id: "related-tests", label: "Related Tests" },
@@ -62,6 +64,18 @@ const NON_COE_TOC_ITEMS: TOCItem[] = [
   { id: "hospitals", label: "Hospitals & Clinics" },
   { id: "faqs", label: "FAQs" },
 ];
+
+function formatStatNumber(value: number, suffix: string = ""): string {
+  if (value >= 100000) {
+    const num = value / 100000;
+    return `${num % 1 === 0 ? num : num.toFixed(1)}L${suffix}`;
+  }
+  if (value >= 1000) {
+    const num = value / 1000;
+    return `${num % 1 === 0 ? num : num.toFixed(1)}K${suffix}`;
+  }
+  return `${value}${suffix}`;
+}
 
 export interface RelatedTreatmentItem {
   title: string;
@@ -188,7 +202,7 @@ export function getSpecialityRelatedTreatments(
 }
 
 // Add specific images manually (using generic assets or Next.js Image fallbacks)
-const heroImage = "/assets/hero_modern.png"; // Placeholder
+const heroImage = "/assets/hero_bg.png"; // Placeholder
 const gastroImage = "/assets/doctor_1.png"; // Placeholder
 const breastImage = "/assets/doctor_2.png"; // Placeholder
 const neuroImage = "/assets/doctor_3.png"; // Placeholder
@@ -302,7 +316,7 @@ const paediatricCancerCategories: SpecialityCategoryItem[] = [
     id: "paed-blood-disorders",
     title: "Paediatric Blood Disorders",
     programmeTitle: "Paediatric Blood Disorders Programme",
-    icon: "/speciality-media/2v70sJfGlQ4DODbvIqdV.webp",
+    icon: "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/symptoms/January2026/2v70sJfGlQ4DODbvIqdV.webp",
     bg: "/assets/hero_modern.png",
     desc: "Comprehensive diagnostic and therapeutic care for children with benign blood conditions, including thalassaemia, sickle cell disease, haemophilia, and aplastic anaemia.",
     subConditions: [
@@ -316,7 +330,7 @@ const paediatricCancerCategories: SpecialityCategoryItem[] = [
     id: "paed-blood-cancers",
     title: "Paediatric Blood Cancers",
     programmeTitle: "Paediatric Blood Cancers Programme",
-    icon: "/speciality-media/gFWCGpcgxgt6RRgpP1QS.webp",
+    icon: "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/symptoms/January2026/gFWCGpcgxgt6RRgpP1QS.webp",
     bg: "/assets/patient_in_1.png",
     desc: "Dedicated childhood leukaemia and lymphoma programmes delivering advanced multi-agent chemotherapy, immunotherapy, and bone marrow transplants with world-class survival rates.",
     subConditions: [
@@ -329,7 +343,7 @@ const paediatricCancerCategories: SpecialityCategoryItem[] = [
     id: "paed-brain-tumours",
     title: "Paediatric Brain Tumours",
     programmeTitle: "Paediatric Brain Tumours Programme",
-    icon: "/speciality-media/3DRjQiYG4tICdZ8nuWJ9.webp",
+    icon: "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/symptoms/January2026/3DRjQiYG4tICdZ8nuWJ9.webp",
     bg: "/assets/neuro_cancer.png",
     desc: "Multidisciplinary neuro-oncology care combining paediatric neurosurgeons, radiation oncologists, and oncologists utilizing neuronavigation, proton therapy, and targeted treatment.",
     subConditions: [
@@ -343,7 +357,7 @@ const paediatricCancerCategories: SpecialityCategoryItem[] = [
     id: "paed-solid-tumours",
     title: "Paediatric Solid Tumours",
     programmeTitle: "Paediatric Solid Tumours Programme",
-    icon: "/speciality-media/4iPN1V0pzmJ9qb0Rvxth.webp",
+    icon: "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/symptoms/January2026/4iPN1V0pzmJ9qb0Rvxth.webp",
     bg: "/assets/patient_in_2.png",
     desc: "Specialized treatment protocols for kidney, liver, bone, muscle, and nerve tumours in children with limb preservation and organ-sparing surgical focus.",
     subConditions: [
@@ -1039,39 +1053,7 @@ function getCategoryHospitalsInfo(cat?: { id: string; title: string; programmeTi
 
 const doctors = [
   {
-    id: "dr-1",
-    name: "Dr. Anthony Pais",
-    spec: "Surgical Oncology",
-    exp: "28+ years of experience",
-    loc: "Mazumdar Shaw Cancer Centre, Bengaluru",
-    img: "/doctors/doc_vivek.jpg"
-  },
-  {
-    id: "dr-2",
-    name: "Dr. Ananya Rao",
-    spec: "Medical Oncology",
-    exp: "16 years of experience",
-    loc: "Narayana Multispeciality Hospital, HSR Layout, Bengaluru",
-    img: "/assets/doctor_1.png"
-  },
-  {
-    id: "dr-3",
-    name: "Dr. Rajiv Menon",
-    spec: "Gastrointestinal Oncology",
-    exp: "22 years of experience",
-    loc: "Narayana Health City, Bommasandra, Bengaluru",
-    img: "/assets/doctor_2.png"
-  },
-  {
-    id: "dr-4",
-    name: "Dr. Priya Sharma",
-    spec: "Radiation Oncology",
-    exp: "15 years of experience",
-    loc: "Narayana Multispeciality Hospital, Whitefield, Bengaluru",
-    img: "/assets/doctor_3.png"
-  },
-  {
-    id: "dr-5",
+    id: "dr-arun-krishnan",
     name: "Dr. Arun Krishnan",
     spec: "Haemato-Oncology & BMT",
     exp: "20 years of experience",
@@ -1079,10 +1061,42 @@ const doctors = [
     img: "/assets/hero_doctor.png"
   },
   {
-    id: "dr-6",
-    name: "Dr. Vivek Shetty",
-    spec: "Head & Neck Surgical Oncology",
-    exp: "18 years of experience",
+    id: "dr-akshita-singh",
+    name: "Dr. Akshita Singh",
+    spec: "Breast Oncology & Oncoplastic Surgery",
+    exp: "16 years of experience",
+    loc: "Narayana Multispeciality Hospital, HSR Layout, Bengaluru",
+    img: "/assets/doctor_1.png"
+  },
+  {
+    id: "dr-rajiv-menon",
+    name: "Dr. Rajiv Menon",
+    spec: "Gastrointestinal Oncology",
+    exp: "22 years of experience",
+    loc: "Narayana Health City, Bommasandra, Bengaluru",
+    img: "/assets/doctor_2.png"
+  },
+  {
+    id: "dr-priya-sharma",
+    name: "Dr. Priya Sharma",
+    spec: "Radiation Oncology",
+    exp: "15 years of experience",
+    loc: "Narayana Multispeciality Hospital, Whitefield, Bengaluru",
+    img: "/assets/doctor_3.png"
+  },
+  {
+    id: "dr-abhinandan-s-punit",
+    name: "Dr. Abhinandan S. Punit",
+    spec: "Surgical Oncology & Reconstruction",
+    exp: "28+ years of experience",
+    loc: "Mazumdar Shaw Cancer Centre, Bengaluru",
+    img: "/doctors/doc_vivek.jpg"
+  },
+  {
+    id: "dr-bagirath-raghuraman",
+    name: "Dr. Bagirath Raghuraman",
+    spec: "Senior Consultant Medical Services",
+    exp: "24 years of experience",
     loc: "Narayana Health City, Bengaluru",
     img: "/assets/doctor_2.png"
   }
@@ -1120,13 +1134,15 @@ const faqData = [
 ];
 
 export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: string; isCoE?: boolean }) {
-  const searchParams = useSearchParams();
-  const bookingHref = specialityBookingEntry(slug === "cardiac-sciences" ? "cardiology" : slug, searchParams.get("location"));
-  const isCardiac = slug === "cardiology" || slug === "cardiac-sciences";
-  const currentSpec = ALL_SPECIALITIES.find(s => s.slug === slug || (isCardiac && s.slug === "cardiology"));
-  const isCoE = propIsCoE !== undefined ? propIsCoE : Boolean(currentSpec?.isCoE);
+  const resolvedSlug = normalizeSpecialitySlug(slug);
+  const isCardiac = resolvedSlug === "cardiology";
+  const currentSpec = ALL_SPECIALITIES.find(s => s.slug === resolvedSlug);
+  const isCoE = propIsCoE !== undefined ? propIsCoE : false;
   const tocItems = isCoE ? COE_TOC_ITEMS : NON_COE_TOC_ITEMS;
   const title = isCardiac ? "Cardiology & Cardiac Surgery" : (currentSpec?.name || 'Cancer Care');
+  const featuredDoctors = getSpecialityFeaturedDoctors(slug, isCardiac);
+  const isSingle = featuredDoctors.length === 1;
+  const isMulti = featuredDoctors.length > 2;
   const videoSrc = isCardiac ? "/Specialities icons/Cardiology.mp4" : (currentSpec?.detailVideo || currentSpec?.video || "/videos/Hero-Video-New.mp4");
 
   const adultCategories: SpecialityCategoryItem[] = isCardiac ? cardiacAdultCategories : adultCancerCategories;
@@ -1202,92 +1218,109 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
   };
 
   const [isTabsPinned, setIsTabsPinned] = useState(false);
+  const [isBreadcrumbExpanded, setIsBreadcrumbExpanded] = useState(false);
   const [isNearFooter, setIsNearFooter] = useState(false);
   const tabsSentinelRef = useRef<HTMLDivElement>(null);
+  const heroEndSentinelRef = useRef<HTMLDivElement>(null);
   const footerSentinelRef = useRef<HTMLDivElement>(null);
-  const pinnedTabsRef = useRef<HTMLDivElement>(null);
-
-  // Track the existing navbar's rendered edge, including its slide animation.
-  // The speciality bar follows it without changing the shared navbar.
-  useEffect(() => {
-    const tabs = pinnedTabsRef.current;
-    const nav = document.querySelector("nav");
-    if (!isTabsPinned || !tabs || !nav) return;
-    let frame = 0;
-    let until = 0;
-    let previous = "";
-    const transitionTime = () => Math.max(...getComputedStyle(nav).transitionDuration.split(",").map(value => parseFloat(value) * 1000));
-    const follow = () => {
-      const offset = `${Math.max(0, nav.getBoundingClientRect().bottom)}px`;
-      if (offset !== previous) {
-        tabs.style.setProperty("--speciality-nav-offset", offset);
-        previous = offset;
-      }
-      frame = performance.now() < until ? requestAnimationFrame(follow) : 0;
-    };
-    const schedule = () => {
-      until = performance.now() + transitionTime();
-      if (!frame) frame = requestAnimationFrame(follow);
-    };
-    follow();
-    const observer = new MutationObserver(schedule);
-    observer.observe(nav, { attributes: true, attributeFilter: ["style", "class"] });
-    const resize = new ResizeObserver(schedule);
-    resize.observe(nav);
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      observer.disconnect();
-      resize.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      if (frame) cancelAnimationFrame(frame);
-      tabs.style.removeProperty("--speciality-nav-offset");
-    };
-  }, [isTabsPinned]);
-
-
 
   useEffect(() => {
-    const sentinel = tabsSentinelRef.current;
-    if (!sentinel) return;
+    const getSentinel = () => (isCoE ? tabsSentinelRef.current : heroEndSentinelRef.current);
 
     const checkPinned = () => {
-      const sentinel = tabsSentinelRef.current;
+      const sentinel = getSentinel();
       if (!sentinel) return;
       const rect = sentinel.getBoundingClientRect();
-      setIsTabsPinned(rect.top <= 70);
+      setIsTabsPinned(rect.top <= 72);
     };
 
     checkPinned();
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const isPastTop = !entry.isIntersecting && entry.boundingClientRect.top <= 70;
-        setIsTabsPinned(isPastTop);
-      },
-      { root: null, rootMargin: "-70px 0px 0px 0px", threshold: 0 }
-    );
-
-    observer.observe(sentinel);
+    const sentinel = getSentinel();
+    let observer: IntersectionObserver | null = null;
+    if (sentinel) {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          const isPastTop = !entry.isIntersecting && entry.boundingClientRect.top <= 72;
+          setIsTabsPinned(isPastTop);
+        },
+        { root: null, rootMargin: "-72px 0px 0px 0px", threshold: 0 }
+      );
+      observer.observe(sentinel);
+    }
 
     window.addEventListener("scroll", checkPinned, { passive: true });
+    window.addEventListener("resize", checkPinned, { passive: true });
     const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
     if (lenis && typeof lenis.on === "function") {
       lenis.on("scroll", checkPinned);
     }
 
     return () => {
-      observer.disconnect();
+      if (observer) observer.disconnect();
       window.removeEventListener("scroll", checkPinned);
+      window.removeEventListener("resize", checkPinned);
       if (lenis && typeof lenis.off === "function") {
         lenis.off("scroll", checkPinned);
       }
     };
-  }, []);
+  }, [isCoE]);
 
   // Track active navbar theme ("light" | "dark") from document.documentElement
   const [navTheme, setNavTheme] = useState<"light" | "dark">("dark");
+
+  // Track whether navbar is visible on screen so pinned bar can smoothly dock below it when scrolled up
+  const [navVisible, setNavVisible] = useState(true);
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+
+    let lastY = window.scrollY;
+
+    const updateNavVisible = () => {
+      const attr = document.documentElement.getAttribute("data-nav-visible");
+      if (attr !== null) {
+        setNavVisible(attr !== "false");
+        return;
+      }
+      // Fallback scroll detection if attribute is not yet populated
+      const currentY = window.scrollY;
+      if (currentY < 120) {
+        setNavVisible(true);
+      } else if (Math.abs(currentY - lastY) >= 12) {
+        setNavVisible(currentY < lastY);
+      }
+      lastY = currentY;
+    };
+
+    updateNavVisible();
+
+    const observer = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.type === "attributes" && m.attributeName === "data-nav-visible") {
+          updateNavVisible();
+        }
+      }
+    });
+
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-nav-visible"],
+    });
+
+    window.addEventListener("scroll", updateNavVisible, { passive: true });
+    const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
+    if (lenis && typeof lenis.on === "function") {
+      lenis.on("scroll", updateNavVisible);
+    }
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateNavVisible);
+      if (lenis && typeof lenis.off === "function") {
+        lenis.off("scroll", updateNavVisible);
+      }
+    };
+  }, []);
   useEffect(() => {
     if (typeof document === "undefined") return;
 
@@ -1352,6 +1385,35 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
     return () => observer.disconnect();
   }, []);
 
+  const [isPastHero, setIsPastHero] = useState(false);
+
+  useEffect(() => {
+    const checkTrigger = () => {
+      const sentinel = heroEndSentinelRef.current;
+      if (!sentinel) return;
+      const rect = sentinel.getBoundingClientRect();
+      // Show FAB as soon as user scrolls past the hero section
+      setIsPastHero(rect.top <= 80);
+    };
+
+    checkTrigger();
+
+    window.addEventListener("scroll", checkTrigger, { passive: true });
+    const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
+    if (lenis && typeof lenis.on === "function") {
+      lenis.on("scroll", checkTrigger);
+    }
+
+    return () => {
+      window.removeEventListener("scroll", checkTrigger);
+      if (lenis && typeof lenis.off === "function") {
+        lenis.off("scroll", checkTrigger);
+      }
+    };
+  }, []);
+
+  const isFabVisible = isPastHero && !isNearFooter;
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const hash = window.location.hash;
@@ -1400,10 +1462,137 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
     }
   };
 
-  const handoffRef = useRef<HTMLDivElement>(null);
+  // Doctors Carousel for responsive mweb (< 768px)
+  const [activeDoctorIndex, setActiveDoctorIndex] = useState(0);
+  const doctorsTrackRef = useRef<HTMLDivElement>(null);
+  const doctorCardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const isMouseDownRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragScrollLeftRef = useRef(0);
+  const hasDraggedRef = useRef(false);
+  const touchStartXRef = useRef<number | null>(null);
+
+  // Featured Doctors Carousel for responsive mweb (< 768px)
+  const [activeFeaturedDoctorIndex, setActiveFeaturedDoctorIndex] = useState(0);
+  const featuredDoctorTrackRef = useRef<HTMLDivElement>(null);
+
+  const handleFeaturedDoctorScroll = () => {
+    const track = featuredDoctorTrackRef.current;
+    if (!track) return;
+    const trackRect = track.getBoundingClientRect();
+    const trackPaddingLeft = typeof window !== "undefined" ? (parseFloat(window.getComputedStyle(track).paddingLeft) || 0) : 0;
+    const targetLeft = trackRect.left + trackPaddingLeft;
+    let closestIndex = 0;
+    let minDiff = Infinity;
+    track.querySelectorAll<HTMLElement>("[data-featured-doctor]").forEach((card, idx) => {
+      if (!card) return;
+      const cardRect = card.getBoundingClientRect();
+      const diff = Math.abs(cardRect.left - targetLeft);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestIndex = idx;
+      }
+    });
+    setActiveFeaturedDoctorIndex(closestIndex);
+  };
+
+  const scrollToFeaturedDoctor = (index: number) => {
+    setActiveFeaturedDoctorIndex(index);
+    const card = featuredDoctorTrackRef.current?.querySelectorAll<HTMLElement>("[data-featured-doctor]")[index];
+    if (card) {
+      card.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "start",
+      });
+    }
+  };
+
+  const scrollFeaturedDoctorPrev = () => {
+    const nextIdx = Math.max(0, activeFeaturedDoctorIndex - 1);
+    scrollToFeaturedDoctor(nextIdx);
+  };
+
+  const scrollFeaturedDoctorNext = (total: number) => {
+    const nextIdx = Math.min(total - 1, activeFeaturedDoctorIndex + 1);
+    scrollToFeaturedDoctor(nextIdx);
+  };
+
+  const handleDoctorScroll = () => {
+    const track = doctorsTrackRef.current;
+    if (!track) return;
+    const trackCenter = track.scrollLeft + track.offsetWidth / 2;
+    let closestIndex = 0;
+    let minDiff = Infinity;
+    doctorCardRefs.current.forEach((card, idx) => {
+      if (!card) return;
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const diff = Math.abs(cardCenter - trackCenter);
+      if (diff < minDiff) {
+        minDiff = diff;
+        closestIndex = idx;
+      }
+    });
+    setActiveDoctorIndex(closestIndex);
+  };
+
+  const scrollToDoctor = (index: number) => {
+    setActiveDoctorIndex(index);
+    const card = doctorCardRefs.current[index];
+    if (card) {
+      card.scrollIntoView({
+        behavior: "smooth",
+        block: "nearest",
+        inline: "center",
+      });
+    }
+  };
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (!doctorsTrackRef.current) return;
+    isMouseDownRef.current = true;
+    hasDraggedRef.current = false;
+    dragStartXRef.current = e.pageX - doctorsTrackRef.current.offsetLeft;
+    dragScrollLeftRef.current = doctorsTrackRef.current.scrollLeft;
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isMouseDownRef.current || !doctorsTrackRef.current) return;
+    const x = e.pageX - doctorsTrackRef.current.offsetLeft;
+    const walk = x - dragStartXRef.current;
+    if (Math.abs(walk) > 6) {
+      hasDraggedRef.current = true;
+    }
+    doctorsTrackRef.current.scrollLeft = dragScrollLeftRef.current - walk;
+  };
+
+  const handleMouseUpOrLeave = () => {
+    if (isMouseDownRef.current && hasDraggedRef.current) {
+      handleDoctorScroll();
+    }
+    isMouseDownRef.current = false;
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartXRef.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartXRef.current === null) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartXRef.current;
+    const doctorList = isCardiac ? cardiacDoctorsData : doctors;
+    if (deltaX < -45) {
+      scrollToDoctor(Math.min(doctorList.length - 1, activeDoctorIndex + 1));
+    } else if (deltaX > 45) {
+      scrollToDoctor(Math.max(0, activeDoctorIndex - 1));
+    }
+    touchStartXRef.current = null;
+  };
+
+  const bgHandoffRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: bgHandoffProgress } = useScroll({
-    target: isCoE ? handoffRef : undefined,
-    offset: ["start end", "start 60%"]
+    target: bgHandoffRef,
+    offset: ["start end", "start 65%"]
   });
   const pageBgColor = useTransform(bgHandoffProgress, [0, 1], ["#031224", "#ffffff"]);
   const pageTextColor = useTransform(bgHandoffProgress, [0, 1], ["#ffffff", "#0f172a"]);
@@ -1414,56 +1603,305 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
   const subDescColor = useTransform(bgHandoffProgress, [0, 1], ["rgba(255, 255, 255, 0.7)", "#4A5568"]);
   const subArrowColor = useTransform(bgHandoffProgress, [0, 1], ["#ffffff", "#034EA2"]);
 
-  // Scroll-scale down for specialty detail page hero (!isCoE)
+  // Smooth scroll-driven scale down for specialty detail page hero (!isCoE)
   const heroContainerRef = useRef<HTMLDivElement>(null);
-  const [isMobileHero, setIsMobileHero] = useState(false);
+  const { scrollY } = useScroll();
+
+  // Dynamically adapt target scale: on mweb (<= 768px), scales down so left/right margins are exactly 16px: (W - 32) / W
+  // On desktop, scales down to align with the 1240px centered content container
+  const targetScaleVal = useMotionValue(0.86);
 
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 768px)");
-    const sync = () => setIsMobileHero(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
-
-  const { scrollYProgress: heroScrollProgress } = useScroll({
-    target: heroContainerRef,
-    offset: ["start start", "end end"],
-  });
-
-  const smoothHeroProgress = useSpring(heroScrollProgress, {
-    stiffness: 80,
-    damping: 25,
-    mass: 1,
-    restDelta: 0.001,
-  });
-
-  useEffect(() => {
-    if (typeof window === "undefined" || window.scrollY < 40) return;
-    const sync = () => smoothHeroProgress.jump(heroScrollProgress.get());
-    sync();
-    const frame = requestAnimationFrame(sync);
-    const settle = setTimeout(sync, 150);
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(settle);
+    const updateScale = () => {
+      if (typeof window === "undefined") return;
+      if (window.innerWidth <= 768) {
+        targetScaleVal.set((window.innerWidth - 32) / window.innerWidth);
+      } else {
+        const desktopScale = Math.min(0.92, Math.max(0.84, 1240 / window.innerWidth));
+        targetScaleVal.set(desktopScale);
+      }
     };
-  }, [smoothHeroProgress, heroScrollProgress]);
+    updateScale();
+    window.addEventListener("resize", updateScale, { passive: true });
+    return () => window.removeEventListener("resize", updateScale);
+  }, [targetScaleVal]);
 
-  const heroScale = useTransform(smoothHeroProgress, [0, 0.6], [1, 0.88]);
-  const heroRadius = useTransform(smoothHeroProgress, [0, 0.6], ["0px", "20px"]);
-  const heroShadow = useTransform(
-    smoothHeroProgress,
-    [0, 0.6],
-    [
-      "0 0 0 rgba(0, 0, 0, 0)",
-      "0 20px 50px -10px rgba(0, 0, 0, 0.35), 0 10px 20px -5px rgba(0, 0, 0, 0.2)"
-    ]
-  );
+  const heroScale = useTransform([scrollY, targetScaleVal], ([latestY, target]: number[]) => {
+    const progress = Math.min(1, Math.max(0, latestY / 400));
+    return 1 - (1 - target) * progress;
+  });
+
+  const heroRadius = useTransform([scrollY, targetScaleVal], ([latestY, target]: number[]) => {
+    const progress = Math.min(1, Math.max(0, latestY / 400));
+    const maxRadius = target > 0.90 ? 16 : 24;
+    return `${progress * maxRadius}px`;
+  });
 
   return (
-    <div className={styles.pageContainer}>
-      <FloatingTOC items={tocItems} />
+    <div className={styles.pageContainer} style={{ backgroundColor: isCoE ? "#031224" : undefined }}>
+
+      {/* Pinned breadcrumb & dropdown bar (when isTabsPinned is true) */}
+      <AnimatePresence>
+        {isTabsPinned && (
+          <motion.div
+            key="pinned-programme-bar"
+            data-theme={navTheme}
+            data-nav-visible={navVisible ? "true" : "false"}
+            className={`${styles.programmeTabsWrapper} ${styles.programmeTabsWrapperPinned} ${navTheme === "light" ? styles.programmeTabsWrapperLight : styles.programmeTabsWrapperDark} ${isNearFooter ? styles.programmeTabsWrapperHidden : ""}`}
+            initial={{ y: -24, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: -24, opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              transition: "top 0.6s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease",
+            }}
+          >
+            <div className={styles.programmeTabsContainerPinned}>
+              <div className={`${styles.pinnedBreadcrumbRow} ${isCoE ? styles.pinnedBreadcrumbRowHasDropdown : styles.pinnedBreadcrumbRowSpeciality}`}>
+                {/* 1. Home Link (Always visible: icon on mobile, icon + text on desktop) */}
+                <Link
+                  href="/"
+                  className={`${styles.breadcrumbLink} ${styles.breadcrumbHomeLink}`}
+                  title="Home"
+                  aria-label="Back to Narayana Health Home"
+                >
+                  <Home size={14} className={styles.breadcrumbHomeIcon} aria-hidden="true" />
+                  <span className={styles.breadcrumbHomeText}>Home</span>
+                </Link>
+
+                <ChevronRight size={14} className={styles.breadcrumbChevron} aria-hidden="true" />
+                <span className={styles.breadcrumbSlash} aria-hidden="true">/</span>
+
+                {isCoE ? (
+                  <>
+                    {/* First category level: Centres of Excellence (always visible, matching "Settings" in spec) */}
+                    <Link
+                      href="/centre-of-excellence"
+                      className={styles.breadcrumbLink}
+                      title="Centres of Excellence"
+                      aria-label="View all centres of excellence"
+                    >
+                      Centres of Excellence
+                    </Link>
+
+                    <ChevronRight size={14} className={styles.breadcrumbChevron} aria-hidden="true" />
+                    <span className={styles.breadcrumbSlash} aria-hidden="true">/</span>
+
+                    {/* Collapsed Ellipsis Button on Mobile when not expanded */}
+                    {!isBreadcrumbExpanded && (
+                      <span className={styles.breadcrumbEllipsisWrap}>
+                        <button
+                          type="button"
+                          className={styles.breadcrumbEllipsisBtn}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsBreadcrumbExpanded(true);
+                          }}
+                          aria-expanded={false}
+                          aria-label="Expand full breadcrumb trail"
+                          title="Show more"
+                        >
+                          ...
+                        </button>
+                        <ChevronRight size={14} className={`${styles.breadcrumbChevron} ${styles.breadcrumbEllipsisChevron}`} aria-hidden="true" />
+                      </span>
+                    )}
+
+                    {/* Middle Items (Desktop always visible, Mobile visible when expanded) */}
+                    <span className={`${styles.breadcrumbMiddleGroup} ${isBreadcrumbExpanded ? styles.breadcrumbMiddleGroupExpanded : ""}`}>
+                      <button
+                        type="button"
+                        className={styles.breadcrumbSpecialityBtn}
+                        onClick={() => {
+                          const hero = document.getElementById("overview");
+                          if (hero) hero.scrollIntoView({ behavior: "smooth" });
+                        }}
+                        title={`Scroll to ${title} overview`}
+                        aria-label={`Scroll to ${title} overview`}
+                      >
+                        {title}
+                      </button>
+
+                      <ChevronRight size={14} className={styles.breadcrumbChevron} aria-hidden="true" />
+                      <span className={styles.breadcrumbSlash} aria-hidden="true">/</span>
+                    </span>
+
+                    {/* 2 & 3. Patient Type + Sub-Specialty Programme Dropdown */}
+                    <div className={styles.programmeDropdownWrapper} ref={dropdownRef}>
+                      <div className={styles.breadcrumbCombinedDropdown}>
+                        <button
+                          type="button"
+                          className={`${styles.breadcrumbTypeBtn} ${isDropdownOpen ? styles.breadcrumbTypeBtnOpen : ""}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsDropdownOpen((prev) => !prev);
+                          }}
+                          title={`Patient type: ${patientType}. Click to change programme or patient type.`}
+                          aria-haspopup="listbox"
+                          aria-expanded={isDropdownOpen}
+                          aria-label={`Current patient type: ${patientType}. Click to change.`}
+                        >
+                          <span>{patientType}</span>
+                        </button>
+
+                        <ChevronRight size={14} className={styles.breadcrumbChevron} aria-hidden="true" />
+                        <span className={styles.breadcrumbSlash} aria-hidden="true">/</span>
+
+                        <button
+                          type="button"
+                          className={`${styles.breadcrumbSelectedTabTrigger} ${isDropdownOpen ? styles.breadcrumbSelectedTabTriggerOpen : ""}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setIsDropdownOpen((prev) => !prev);
+                          }}
+                          aria-haspopup="listbox"
+                          aria-expanded={isDropdownOpen}
+                          aria-label={`Selected programme: ${(selectedCat?.title || "").replace(/\s+(Treatment|Programme).*$/, "")} (${patientType}). Click to change programme.`}
+                        >
+                          <span className={styles.breadcrumbSelectedTabTitle}>
+                            {(selectedCat?.title || "").replace(/\s+(Treatment|Programme).*$/, "")}
+                          </span>
+                          <ChevronDown
+                            size={14}
+                            className={`${styles.breadcrumbChevronDown} ${isDropdownOpen ? styles.breadcrumbChevronDownOpen : ""}`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
+
+                      <AnimatePresence>
+                        {isDropdownOpen && (
+                          <motion.div
+                            className={styles.programmeDropdownMenu}
+                            role="listbox"
+                            aria-label="Cancer Treatment Programmes Selection"
+                            data-lenis-prevent="true"
+                            onWheel={(e) => e.stopPropagation()}
+                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                          >
+                            {/* Left side: Patient Type Segregated Sidebar */}
+                            <div className={styles.dropdownSidebar} role="tablist" aria-label="Patient Type">
+                              <div className={styles.dropdownSidebarHeader}>
+                                <span className={styles.dropdownSectionLabel}>Patient Type</span>
+                              </div>
+                              <div className={styles.dropdownTypeOptions}>
+                                {(["Adult", "Paediatric"] as const).map((type) => {
+                                  const isSelected = patientType === type;
+                                  const count = type === "Adult" ? adultCategories.length : paediatricCategories.length;
+                                  return (
+                                    <button
+                                      key={type}
+                                      type="button"
+                                      role="tab"
+                                      aria-selected={isSelected}
+                                      className={`${styles.dropdownTypeOptionBtn} ${isSelected ? styles.dropdownTypeOptionBtnActive : ""}`}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handlePatientTypeChange(type, true);
+                                      }}
+                                    >
+                                      <span className={styles.dropdownTypeOptionIndicator} aria-hidden="true" />
+                                      <span className={styles.dropdownTypeOptionName}>{type}</span>
+                                      <span className={styles.dropdownTypeOptionCount}>{count}</span>
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+
+                            {/* Right side: Cancer Programmes List */}
+                            <div className={styles.dropdownListPanel} data-lenis-prevent="true">
+                              <div className={styles.dropdownListHeader}>
+                                <span className={styles.dropdownSectionLabel}>
+                                  {patientType} Programmes ({currentCategories.length})
+                                </span>
+                              </div>
+                              <div
+                                className={styles.dropdownScrollList}
+                                data-lenis-prevent="true"
+                                onWheel={(e) => e.stopPropagation()}
+                              >
+                                {currentCategories.map((cat) => {
+                                  const isActive = cat.id === activeCategory;
+                                  const displayTitle = (cat.title || "").replace(/\s+(Treatment|Programme).*$/, "");
+                                  return (
+                                    <button
+                                      key={cat.id}
+                                      type="button"
+                                      role="option"
+                                      aria-selected={isActive}
+                                      className={`${styles.programmeDropdownItem} ${isActive ? styles.programmeDropdownItemActive : ""}`}
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        handleCategorySelect(cat.id);
+                                        setIsDropdownOpen(false);
+                                      }}
+                                    >
+                                      <span className={styles.programmeDropdownItemImageWrap}>
+                                        <img
+                                          src={cat.icon}
+                                          alt={cat.programmeTitle || cat.title}
+                                          className={styles.programmeDropdownItemImage}
+                                          loading="lazy"
+                                          width={26}
+                                          height={26}
+                                        />
+                                      </span>
+                                      <span className={styles.programmeDropdownItemText}>
+                                        <span className={styles.programmeDropdownItemTitle}>
+                                          {displayTitle}
+                                        </span>
+                                      </span>
+                                      {isActive && (
+                                        <Check size={15} className={styles.programmeDropdownCheck} aria-hidden="true" />
+                                      )}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      href="/specialities"
+                      className={`${styles.breadcrumbLink} ${styles.specialityBreadcrumbLink}`}
+                      title="All Specialities"
+                      aria-label="View all medical specialities"
+                    >
+                      Specialities
+                    </Link>
+
+                    <ChevronRight size={14} className={styles.breadcrumbChevron} aria-hidden="true" />
+                    <span className={styles.breadcrumbSlash} aria-hidden="true">/</span>
+
+                    <button
+                      type="button"
+                      className={`${styles.breadcrumbSpecialityBtn} ${styles.specialityActiveBreadcrumbBtn}`}
+                      onClick={() => {
+                        const hero = document.getElementById("overview");
+                        if (hero) hero.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      title={`Scroll to ${title} overview`}
+                      aria-label={`Scroll to ${title} overview`}
+                    >
+                      <span>{title}</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+            <FloatingTOC items={tocItems} theme={navTheme} />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Hero Section Container */}
       <div
@@ -1471,7 +1909,6 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
         data-nav-theme="light"
         style={{
           position: "relative",
-          height: !isCoE && !isMobileHero ? "calc(100vh + 300px)" : "auto",
           background: !isCoE ? "#ffffff" : "#031224",
           width: "100%",
         }}
@@ -1481,17 +1918,14 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
           className={styles.hero}
           data-nav-theme="dark"
           style={{
-            position: !isCoE && !isMobileHero ? "sticky" : "relative",
-            top: 0,
+            position: "relative",
             zIndex: 1,
-            scale: !isCoE && !isMobileHero ? heroScale : 1,
-            borderRadius: !isCoE && !isMobileHero ? heroRadius : "0px",
-            boxShadow: !isCoE && !isMobileHero ? heroShadow : undefined,
+            scale: !isCoE ? heroScale : 1,
+            borderRadius: !isCoE ? heroRadius : "0px",
+            boxShadow: !isCoE ? "0 20px 48px -12px rgba(0, 0, 0, 0.3)" : undefined,
             overflow: "hidden",
-            transformOrigin: "center center",
-            willChange: !isCoE && !isMobileHero ? "transform, border-radius, box-shadow" : undefined,
-            height: !isCoE && !isMobileHero ? "100vh" : undefined,
-            minHeight: !isCoE && !isMobileHero ? "100vh" : undefined,
+            transformOrigin: "center top",
+            willChange: !isCoE ? "transform" : undefined,
           }}
         >
         <div className={styles.heroBg}>
@@ -1502,19 +1936,22 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             muted
             playsInline
           />
-          <div className={styles.heroRightBlur} />
+          <div className={styles.heroBottomFade} />
+          {isCoE && <div className={styles.coeHeroBottomOverlay} aria-hidden="true" />}
         </div>
 
         <div className={styles.heroInner}>
           <div className={styles.heroSplitLayout}>
             <div className={styles.heroContent}>
               <motion.div
+                className={styles.heroBreadcrumbs}
                 style={{ marginBottom: "-8px", opacity: 0.6 }}
                 initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
                 animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
                 transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
               >
                 <Breadcrumbs
+                  hideOnMobile
                   items={[
                     { label: "Home", href: "/" },
                     isCoE
@@ -1525,13 +1962,13 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 />
               </motion.div>
               <h1 className={styles.heroTitle}>
-                <TextSweepEffect words={[title]} sweepMs={2600} delayMs={80} finalColor="#FFFFFF" />
+                <TextSweepEffect words={[title]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
               </h1>
               <motion.p
                 className={styles.heroDesc}
                 initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ delay: 0.25, duration: 0.5, ease: "easeOut" }}
+                transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
               >
                 {isCardiac
                   ? cardiacBannerData.subtitle
@@ -1540,31 +1977,22 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
               <motion.div
                 initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
                 animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
+                transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
                 style={{ display: "inline-flex" }}
               >
-                <Link href={bookingHref} className={styles.heroButton}>
+                <Link href="/doctors" className={styles.heroButton}>
                   Find a specialist
                 </Link>
               </motion.div>
-            </div>
 
-            {/* Right side panel adjacent to hero title */}
-            <div className={styles.heroSidePanelWrap}>
+              {/* Desktop Horizontal Stats Grid below CTA Button (> 1100px) */}
               <motion.div
-                className={styles.statsGlassContainer}
-                initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                className={styles.desktopStatsContainer}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
               >
-                <motion.div
-                  initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay: 0.35 }}
-                  className={styles.metricsRow}
-                  ref={statsTrackRef}
-                  onScroll={handleStatsScroll}
-                >
+                <div className={styles.desktopStatsGrid}>
                   {(isCardiac
                     ? cardiacStatsData
                     : [
@@ -1574,69 +2002,124 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                         { value: 100000, suffix: "+", label: "Radiation fractions yearly, enabled by\nadvanced expertise." },
                       ]
                   ).map((stat, i) => (
-                    <div
-                      className={styles.metricItem}
-                      key={i}
-                      ref={(el) => { statCardRefs.current[i] = el; }}
-                    >
-                      <AnimatePresence mode="wait">
-                        <motion.div
-                          key={stat.label}
-                          initial={{ opacity: 0, y: 15 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -15 }}
-                          transition={{ duration: 0.25, delay: 0.2 + i * 0.05, ease: "easeOut" }}
-                          style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}
-                        >
-                          <div className={styles.metricValue}>
-                            <MetricValueReveal value={stat.value} suffix={stat.suffix} />
-                          </div>
-                          <div className={styles.metricLabel}>
-                            {stat.label.split("\n").map((line, idx) => (
-                              <React.Fragment key={idx}>
-                                {line}
-                                {idx !== stat.label.split("\n").length - 1 && (
-                                  <>
-                                    <br className={styles.metricBreak} />
-                                    <span className={styles.metricSpace}> </span>
-                                  </>
-                                )}
-                              </React.Fragment>
-                            ))}
-                          </div>
-                        </motion.div>
-                      </AnimatePresence>
+                    <div className={styles.desktopMetricItem} key={i}>
+                      <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
+                        <div className={styles.desktopMetricValue}>
+                          <RollingNumber
+                            value={formatStatNumber(stat.value, stat.suffix)}
+                            delay={0.15 + i * 0.08}
+                            duration={1.2}
+                          />
+                        </div>
+                        <div className={styles.desktopMetricLabel}>
+                          {stat.label.split("\n").map((line, idx) => (
+                            <React.Fragment key={idx}>
+                              {line}
+                              {idx !== stat.label.split("\n").length - 1 && (
+                                <>
+                                  <br className={styles.metricBreak} />
+                                  <span className={styles.metricSpace}> </span>
+                                </>
+                              )}
+                            </React.Fragment>
+                          ))}
+                        </div>
+                      </div>
                     </div>
                   ))}
 
-                  <motion.div
-                    className={styles.milestoneSection}
-                    ref={(el) => { statCardRefs.current[4] = el as HTMLDivElement | null; }}
-                    initial={{ opacity: 0, y: 15 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.5, delay: 0.5, ease: "easeOut" }}
-                  >
-                    <span className={styles.milestoneBadge}>
-                      <Award size={12} aria-hidden="true" />
-                      {isCardiac ? cardiacMilestoneData.badge : "Milestone"}
-                    </span>
-                    <h3 className={styles.milestoneTitle}>
-                      {isCardiac ? cardiacMilestoneData.title : "First CAR T-Cell Therapy in South India"}
-                    </h3>
-                    <p className={styles.milestoneDesc}>
-                      {isCardiac ? (
-                        cardiacMilestoneData.desc
-                      ) : (
-                        <>
-                          India&apos;s first CAR T-cell therapy
-                          <br className={styles.metricBreak} />
-                          <span className={styles.metricSpace}> </span>
-                          for relapsed lymphoma.
-                        </>
-                      )}
-                    </p>
-                  </motion.div>
-                </motion.div>
+                  <div className={`${styles.desktopMetricItem} ${styles.desktopMilestoneItem}`}>
+                    <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
+                      <h3 className={styles.desktopMilestoneTitle}>
+                        {isCardiac ? cardiacMilestoneData.title : "First CAR T-Cell Therapy in South India"}
+                      </h3>
+                      <p className={styles.desktopMilestoneDesc}>
+                        {isCardiac ? (
+                          cardiacMilestoneData.desc
+                        ) : (
+                          <>
+                            India&apos;s first CAR T-cell therapy
+                            <br className={styles.metricBreak} />
+                            <span className={styles.metricSpace}> </span>
+                            for relapsed lymphoma.
+                          </>
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Right side panel adjacent to hero title (Responsive mweb <= 1100px) */}
+            <div className={styles.heroSidePanelWrap}>
+              <motion.div
+                className={styles.statsGlassContainer}
+                initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {/* Responsive mweb continuous auto-scrolling ticker (<= 1100px) */}
+                <div className={styles.mobileTickerContainer}>
+                  <div className={styles.mobileTickerTrack}>
+                    {[1, 2].map((setNum) => (
+                      <div
+                        key={setNum}
+                        className={styles.mobileTickerGroup}
+                        aria-hidden={setNum === 2 ? "true" : undefined}
+                      >
+                        {(isCardiac
+                          ? cardiacStatsData
+                          : [
+                              { value: 300, suffix: "+", label: "Bone marrow transplants yearly,\ndelivered with specialized care." },
+                              { value: 6000, suffix: "+", label: "Cancer surgeries performed every year\nwith precision and care." },
+                              { value: 74000, suffix: "+", label: "Yearly chemotherapies, enabling\ncomplete patient treatment access." },
+                              { value: 100000, suffix: "+", label: "Radiation fractions yearly, enabled by\nadvanced expertise." },
+                            ]
+                        ).map((stat, i) => (
+                          <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
+                            <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
+                              <div className={styles.metricValue}>
+                                <MetricValueReveal value={stat.value} suffix={stat.suffix} />
+                              </div>
+                              <div className={styles.metricLabel}>
+                                {stat.label.split("\n").map((line, idx) => (
+                                  <React.Fragment key={idx}>
+                                    {line}
+                                    {idx !== stat.label.split("\n").length - 1 && (
+                                      <>
+                                        <br className={styles.metricBreak} />
+                                        <span className={styles.metricSpace}> </span>
+                                      </>
+                                    )}
+                                  </React.Fragment>
+                                ))}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+
+                        <div className={styles.milestoneSection} key={`ticker-${setNum}-milestone`}>
+                          <h3 className={styles.milestoneTitle}>
+                            {isCardiac ? cardiacMilestoneData.title : "First CAR T-Cell Therapy in South India"}
+                          </h3>
+                          <p className={styles.milestoneDesc}>
+                            {isCardiac ? (
+                              cardiacMilestoneData.desc
+                            ) : (
+                              <>
+                                India&apos;s first CAR T-cell therapy
+                                <br className={styles.metricBreak} />
+                                <span className={styles.metricSpace}> </span>
+                                for relapsed lymphoma.
+                              </>
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
 
                 {/* Responsive Carousel Controls (< 1100px) */}
                 <div className={styles.statsCarouselControls}>
@@ -1678,8 +2161,9 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
         </div>
       </motion.section>
       </div>
+      <div ref={heroEndSentinelRef} style={{ height: "0px", width: "100%", pointerEvents: "none", overflow: "hidden" }} />
       {/* Scroll-animated background wrapper for seamless blue-to-white transition */}
-      <motion.div style={{ backgroundColor: isCoE ? pageBgColor : "#ffffff", color: isCoE ? pageTextColor : "#0f172a" }}>
+      <motion.div style={{ backgroundColor: isCoE ? pageBgColor : "#ffffff", color: isCoE ? pageTextColor : "#0f172a", marginTop: isCoE ? "-2px" : undefined }}>
         {/* Treatments Section - Only on Centre of Excellence */}
         {isCoE && (
         <section id="treatments" className={styles.treatmentsSection} data-nav-theme="dark">
@@ -1694,7 +2178,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             >
               <TextSweepEffect
                 words={[isCardiac ? "Conditions & Heart Care Programmes" : "Cancer We Treat"]}
-                sweepMs={2600}
+                sweepMs={1200}
                 delayMs={80}
                 finalColor="#FFFFFF"
               />
@@ -1704,342 +2188,99 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
               initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
               whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
               viewport={{ once: true, margin: "-100px" }}
-              transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
+              transition={{ duration: 0.5, delay: 0.6, ease: "easeOut" }}
             >
               {isCardiac
                 ? "Since 2000, we’ve pioneered heart care for adults and children at Narayana Health, with expert cardiologists and cardiac surgeons treating the entire spectrum of heart conditions."
                 : "At Narayana Health, we're dedicated to providing advanced cancer care with expert doctors, modern technology, and compassionate support at every step of your journey."}
             </motion.p>
           </div>
-        </div>
 
-        {/* Pinned sentinel element */}
-        <div ref={tabsSentinelRef} style={{ height: "1px", width: "100%", pointerEvents: "none" }} />
-
-        {/* Placeholder element to preserve layout flow when dropdown becomes pinned */}
-        {isTabsPinned && (
-          <div style={{ height: "66px", width: "100%", pointerEvents: "none" }} aria-hidden="true" />
-        )}
-
-        {/* Pinned Programme Dropdown Bar */}
-        <div
-          ref={pinnedTabsRef}
-          data-theme={isTabsPinned ? navTheme : undefined}
-          className={`${styles.programmeTabsWrapper} ${isTabsPinned ? `${styles.programmeTabsWrapperPinned} ${navTheme === "light" ? styles.programmeTabsWrapperLight : styles.programmeTabsWrapperDark}` : ""} ${isNearFooter ? styles.programmeTabsWrapperHidden : ""}`}
-        >
-          <div className={isTabsPinned ? styles.programmeTabsContainerPinned : styles.programmeTabsContainer}>
-            {isTabsPinned ? (
-              <div className={styles.pinnedBreadcrumbRow}>
-                {/* 0. Parent Directory Link */}
-                <Link
-                  href={isCoE ? "/centre-of-excellence" : "/specialities"}
-                  className={styles.breadcrumbLink}
-                  title={isCoE ? "Centres of Excellence" : "All Specialities"}
-                  aria-label={isCoE ? "View all centres of excellence" : "View all medical specialities"}
-                >
-                  {isCoE ? "Centres of Excellence" : "Specialities"}
-                </Link>
-
-                <ChevronRight size={14} className={styles.breadcrumbChevron} aria-hidden="true" />
-
-                {/* 1. Main Speciality Root */}
-                <button
-                  type="button"
-                  className={styles.breadcrumbSpecialityBtn}
-                  onClick={() => {
-                    const hero = document.getElementById("overview");
-                    if (hero) hero.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  title={`Scroll to ${title} overview`}
-                  aria-label={`Scroll to ${title} overview`}
-                >
-                  {title}
-                </button>
-
-                {/* 2 & 3. Patient Type + Sub-Specialty Programme Dropdown */}
-                <div className={styles.programmeDropdownWrapper} ref={dropdownRef}>
-                  <div className={styles.breadcrumbCombinedDropdown}>
-                    <button
-                      type="button"
-                      className={`${styles.breadcrumbTypeBtn} ${isDropdownOpen ? styles.breadcrumbTypeBtnOpen : ""}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsDropdownOpen((prev) => !prev);
-                      }}
-                      title={`Patient type: ${patientType}. Click to change programme or patient type.`}
-                      aria-haspopup="listbox"
-                      aria-expanded={isDropdownOpen}
-                      aria-label={`Current patient type: ${patientType}. Click to change.`}
-                    >
-                      <span>{patientType}</span>
-                    </button>
-
-                    <ChevronRight size={14} className={styles.breadcrumbChevron} aria-hidden="true" />
-
-                    <button
-                      type="button"
-                      className={`${styles.breadcrumbSelectedTabTrigger} ${isDropdownOpen ? styles.breadcrumbSelectedTabTriggerOpen : ""}`}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setIsDropdownOpen((prev) => !prev);
-                      }}
-                      aria-haspopup="listbox"
-                      aria-expanded={isDropdownOpen}
-                      aria-label={`Selected programme: ${(selectedCat?.title || "").replace(/\s+(Treatment|Programme).*$/, "")} (${patientType}). Click to change programme.`}
-                    >
-                      <span className={styles.breadcrumbSelectedTabTitle}>
-                        {(selectedCat?.title || "").replace(/\s+(Treatment|Programme).*$/, "")}
-                      </span>
-                      <ChevronDown
-                        size={14}
-                        className={`${styles.breadcrumbChevronDown} ${isDropdownOpen ? styles.breadcrumbChevronDownOpen : ""}`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  </div>
-
-                  <AnimatePresence>
-                    {isDropdownOpen && (
+          <motion.div
+            className={styles.toggleContainer}
+            initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
+            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+            viewport={{ once: true, margin: "-100px" }}
+            transition={{ duration: 0.5, delay: 0.75, ease: "easeOut" }}
+          >
+            <div className={styles.toggleGroup}>
+              {(["Adult", "Paediatric"] as const).map((type) => {
+                const isSelected = patientType === type;
+                return (
+                  <button
+                    key={type}
+                    type="button"
+                    className={`${styles.toggleBtn} ${isSelected ? styles.active : ""}`}
+                    onClick={() => handlePatientTypeChange(type)}
+                  >
+                    {isSelected && (
                       <motion.div
-                        className={styles.programmeDropdownMenu}
-                        role="listbox"
-                        aria-label="Cancer Treatment Programmes Selection"
-                        data-lenis-prevent="true"
-                        onWheel={(e) => e.stopPropagation()}
-                        initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                      >
-                        {/* Left side: Patient Type Segregated Sidebar */}
-                        <div className={styles.dropdownSidebar} role="tablist" aria-label="Patient Type">
-                          <div className={styles.dropdownSidebarHeader}>
-                            <span className={styles.dropdownSectionLabel}>Patient Type</span>
-                          </div>
-                          <div className={styles.dropdownTypeOptions}>
-                            {(["Adult", "Paediatric"] as const).map((type) => {
-                              const isSelected = patientType === type;
-                              const count = type === "Adult" ? adultCategories.length : paediatricCategories.length;
-                              return (
-                                <button
-                                  key={type}
-                                  type="button"
-                                  role="tab"
-                                  aria-selected={isSelected}
-                                  className={`${styles.dropdownTypeOptionBtn} ${isSelected ? styles.dropdownTypeOptionBtnActive : ""}`}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handlePatientTypeChange(type, true);
-                                  }}
-                                >
-                                  <span className={styles.dropdownTypeOptionIndicator} aria-hidden="true" />
-                                  <span className={styles.dropdownTypeOptionName}>{type}</span>
-                                  <span className={styles.dropdownTypeOptionCount}>{count}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        {/* Right side: Cancer Programmes List */}
-                        <div className={styles.dropdownListPanel} data-lenis-prevent="true">
-                          <div className={styles.dropdownListHeader}>
-                            <span className={styles.dropdownSectionLabel}>
-                              {patientType} Programmes ({currentCategories.length})
-                            </span>
-                          </div>
-                          <div
-                            className={styles.dropdownScrollList}
-                            data-lenis-prevent="true"
-                            onWheel={(e) => e.stopPropagation()}
-                          >
-                            {currentCategories.map((cat) => {
-                              const isActive = cat.id === activeCategory;
-                              const displayTitle = (cat.title || "").replace(/\s+(Treatment|Programme).*$/, "");
-                              return (
-                                <button
-                                  key={cat.id}
-                                  type="button"
-                                  role="option"
-                                  aria-selected={isActive}
-                                  className={`${styles.programmeDropdownItem} ${isActive ? styles.programmeDropdownItemActive : ""}`}
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleCategorySelect(cat.id);
-                                    setIsDropdownOpen(false);
-                                  }}
-                                >
-                                  <span className={styles.programmeDropdownItemImageWrap}>
-                                    <img
-                                      src={cat.icon}
-                                      alt={cat.programmeTitle || cat.title}
-                                      className={styles.programmeDropdownItemImage}
-                                      loading="lazy"
-                                      width={26}
-                                      height={26}
-                                    />
-                                  </span>
-                                  <span className={styles.programmeDropdownItemText}>
-                                    <span className={styles.programmeDropdownItemTitle}>
-                                      {displayTitle}
-                                    </span>
-                                  </span>
-                                  {isActive && (
-                                    <Check size={15} className={styles.programmeDropdownCheck} aria-hidden="true" />
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              </div>
-            ) : (
-              /* Dropdown Selection with active programme upfront (Unpinned centered pill) */
-              <div className={styles.programmeDropdownWrapper} ref={dropdownRef}>
-                <button
-                  type="button"
-                  className={`${styles.programmeDropdownTrigger} ${isDropdownOpen ? styles.programmeDropdownTriggerOpen : ""}`}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setIsDropdownOpen((prev) => !prev);
-                  }}
-                  aria-haspopup="listbox"
-                  aria-expanded={isDropdownOpen}
-                  aria-label={`Selected programme: ${(selectedCat?.title || "").replace(/\s+(Treatment|Programme).*$/, "")} (${patientType}). Click to change programme.`}
-                >
-                  <div className={styles.programmeDropdownTriggerLeft}>
-                    <span className={styles.programmeDropdownTriggerBadge}>
-                      {patientType}
-                    </span>
-                    <span className={styles.programmeDropdownDivider} aria-hidden="true" />
-                    <span className={styles.programmeDropdownItemImageWrap}>
-                      <img
-                        src={selectedCat?.icon}
-                        alt={selectedCat?.programmeTitle || selectedCat?.title}
-                        className={styles.programmeDropdownItemImage}
-                        loading="lazy"
-                        width={28}
-                        height={28}
+                        layoutId="activeTogglePillMain"
+                        className={styles.toggleActivePill}
+                        transition={{ type: "spring", stiffness: 450, damping: 35 }}
                       />
-                    </span>
-                    <span className={styles.programmeDropdownTriggerText}>
-                      <span className={styles.programmeDropdownTriggerTitle}>
-                        {(selectedCat?.title || "").replace(/\s+(Treatment|Programme).*$/, "")}
-                      </span>
-                    </span>
-                  </div>
-                  <ChevronDown
-                    size={16}
-                    className={`${styles.programmeDropdownChevron} ${isDropdownOpen ? styles.programmeDropdownChevronOpen : ""}`}
-                    aria-hidden="true"
-                  />
-                </button>
-
-                <AnimatePresence>
-                  {isDropdownOpen && (
-                    <motion.div
-                      className={styles.programmeDropdownMenu}
-                      role="listbox"
-                      aria-label="Cancer Treatment Programmes Selection"
-                      data-lenis-prevent="true"
-                      onWheel={(e) => e.stopPropagation()}
-                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                      transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                    >
-                      {/* Left side: Patient Type Segregated Sidebar */}
-                      <div className={styles.dropdownSidebar} role="tablist" aria-label="Patient Type">
-                        <div className={styles.dropdownSidebarHeader}>
-                          <span className={styles.dropdownSectionLabel}>Patient Type</span>
-                        </div>
-                        <div className={styles.dropdownTypeOptions}>
-                          {(["Adult", "Paediatric"] as const).map((type) => {
-                            const isSelected = patientType === type;
-                            const count = type === "Adult" ? adultCategories.length : paediatricCategories.length;
-                            return (
-                              <button
-                                key={type}
-                                type="button"
-                                role="tab"
-                                aria-selected={isSelected}
-                                className={`${styles.dropdownTypeOptionBtn} ${isSelected ? styles.dropdownTypeOptionBtnActive : ""}`}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handlePatientTypeChange(type, true);
-                                }}
-                              >
-                                <span className={styles.dropdownTypeOptionIndicator} aria-hidden="true" />
-                                <span className={styles.dropdownTypeOptionName}>{type}</span>
-                                <span className={styles.dropdownTypeOptionCount}>{count}</span>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {/* Right side: Cancer Programmes List */}
-                      <div className={styles.dropdownListPanel} data-lenis-prevent="true">
-                        <div className={styles.dropdownListHeader}>
-                          <span className={styles.dropdownSectionLabel}>
-                            {patientType} Programmes ({currentCategories.length})
-                          </span>
-                        </div>
-                        <div
-                          className={styles.dropdownScrollList}
-                          data-lenis-prevent="true"
-                          onWheel={(e) => e.stopPropagation()}
-                        >
-                          {currentCategories.map((cat) => {
-                            const isActive = cat.id === activeCategory;
-                            const displayTitle = (cat.title || "").replace(/\s+(Treatment|Programme).*$/, "");
-                            return (
-                              <button
-                                key={cat.id}
-                                type="button"
-                                role="option"
-                                aria-selected={isActive}
-                                className={`${styles.programmeDropdownItem} ${isActive ? styles.programmeDropdownItemActive : ""}`}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleCategorySelect(cat.id);
-                                  setIsDropdownOpen(false);
-                                }}
-                              >
-                                <span className={styles.programmeDropdownItemImageWrap}>
-                                  <img
-                                    src={cat.icon}
-                                    alt={cat.programmeTitle || cat.title}
-                                    className={styles.programmeDropdownItemImage}
-                                    loading="lazy"
-                                    width={26}
-                                    height={26}
-                                  />
-                                </span>
-                                <span className={styles.programmeDropdownItemText}>
-                                  <span className={styles.programmeDropdownItemTitle}>
-                                    {displayTitle}
-                                  </span>
-                                </span>
-                                {isActive && (
-                                  <Check size={15} className={styles.programmeDropdownCheck} aria-hidden="true" />
-                                )}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            )}
-          </div>
+                    )}
+                    <span className={styles.toggleBtnText}>{type}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </motion.div>
         </div>
+
+        {/* Circular Programme Navigation Tabs - Visible in page flow; smoothly hides when top bar appears */}
+        <motion.div
+          className={styles.programmeTabsWrapper}
+          animate={{
+            opacity: isTabsPinned ? 0 : 1,
+            pointerEvents: isTabsPinned ? "none" : "auto",
+          }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+        >
+          <div className={styles.programmeTabsScroll} role="tablist" aria-label="Cancer Treatment Programmes">
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={patientType}
+                className={styles.programmeTabsRow}
+                initial={{ opacity: 0, x: patientType === "Adult" ? -16 : 16, filter: "blur(4px)" }}
+                animate={{ opacity: 1, x: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, x: patientType === "Adult" ? 16 : -16, filter: "blur(4px)" }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {currentCategories.map((cat) => {
+                  const isActive = cat.id === activeCategory;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      className={`${styles.programmeTab} ${isActive ? styles.programmeTabActive : ""}`}
+                      onClick={() => handleCategorySelect(cat.id)}
+                    >
+                      <span className={styles.programmeTabImageWrap}>
+                        <img
+                          src={cat.icon}
+                          alt={cat.programmeTitle || cat.title}
+                          className={styles.programmeTabImage}
+                          loading="lazy"
+                          width={72}
+                          height={72}
+                        />
+                      </span>
+                      <span className={styles.programmeTabTitle}>
+                        {cat.programmeTitle || cat.title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </motion.div>
+
+        {/* Sentinel placed immediately after circular tabs: triggers pinned top bar smoothly once circular tabs scroll past the navbar */}
+        <div ref={tabsSentinelRef} style={{ height: "1px", width: "100%", pointerEvents: "none" }} />
 
 
         {/* Full-width Selected Programme Showcase Banner */}
@@ -2116,7 +2357,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                         {selectedCat.desc}
                       </p>
                       <div className={styles.selectedProgrammeActions}>
-                        <Link href={bookingHref} className={styles.heroButton}>
+                        <Link href="/doctors" className={styles.heroButton}>
                           Find a specialist
                         </Link>
                       </div>
@@ -2127,6 +2368,9 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             </motion.div>
           );
         })()}
+
+        {/* Sentinel for seamless dark navy to white background transition as sub-conditions come into view */}
+        <div ref={bgHandoffRef} style={{ position: "relative", height: "1px", width: "100%", pointerEvents: "none" }} />
 
         <div className={styles.subConditionsContainer} data-nav-theme="light">
           <AnimatePresence mode="wait">
@@ -2175,7 +2419,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                     whileTap={{ scale: 0.98 }}
                   >
                     <div className={styles.subConditionIcon}>
-                      <Virus size={14} stroke="#FEF5F5" />
+                      <Stethoscope size={14} color="#ffffff" stroke="#ffffff" aria-hidden="true" />
                     </div>
                     <div className={styles.subConditionContent}>
                       <motion.div className={styles.subConditionTitle} style={{ color: subTitleColor }}>
@@ -2194,7 +2438,6 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             ) : null}
           </AnimatePresence>
         </div>
-        <div ref={handoffRef} style={{ position: "relative", height: "1px", width: "100%", pointerEvents: "none" }} />
       </section>
       )}
 
@@ -2208,7 +2451,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                   <TextSweepEffect
                     key={activeCategory}
                     words={[activeProcedureInfo.title]}
-                    sweepMs={2600}
+                    sweepMs={1200}
                     delayMs={80}
                     finalColor="var(--color-text)"
                   />
@@ -2221,7 +2464,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                     initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                     exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
-                    transition={{ duration: 0.4, ease: "easeOut" }}
+                    transition={{ duration: 0.4, delay: 0.5, ease: "easeOut" }}
                   >
                     {activeProcedureInfo.desc}
                   </motion.p>
@@ -2232,23 +2475,21 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             <div
               style={{
                 width: "100%",
+                maxWidth: "100%",
+                overflow: "hidden",
                 margin: "0 auto",
-                padding: "0 16px",
                 boxSizing: "border-box",
-                display: "flex",
-                justifyContent: "center",
               }}
             >
-              <ModernCarousel
-                items={(isCardiac ? cardiacProceduresData : proceduresData).map(proc => ({
+              <AdvanceTestsCarousel
+                tests={(isCardiac ? cardiacProceduresData : proceduresData).map(proc => ({
                   id: proc.id,
-                  title: proc.title,
+                  name: proc.title,
                   desc: proc.desc,
-                  bg: (proc as any).bg || (proc as any).image,
-                  stat: (proc as any).stat
+                  image: (proc as any).bg || (proc as any).image || "/images/procedures/chemotherapy_hd.jpg",
+                  link: (proc as any).slug ? `/treatments/${(proc as any).slug}` : `/treatments?search=${encodeURIComponent(proc.title)}`
                 }))}
-                activeId={activeProcedure}
-                onActiveChange={setActiveProcedure}
+                theme="light"
               />
             </div>
           </section>
@@ -2265,11 +2506,16 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
           ]
         : [
             {
+              id: "featured-doctors",
+              title: "Featured Doctors",
+              desc: `Meet our renowned clinical directors, department chairs, and senior pioneer specialists for ${title.toLowerCase()}.`
+            },
+            { id: "about-speciality", title: "About Speciality", desc: `Comprehensive guide to clinical conditions, modern treatment indications, and patient pathways for ${title}.` },
+            {
               id: "related-treatments",
               title: "Related Treatments",
               desc: `Specialized treatment procedures, medical therapies, and targeted interventions available for ${title.toLowerCase()}.`
             },
-            { id: "about-speciality", title: "About Speciality", desc: `Comprehensive guide to clinical conditions, modern treatment indications, and patient pathways for ${title}.` },
             { id: "doctors", title: `Our Doctors & Specialists for ${title}`, desc: `Consult our multidisciplinary team of senior specialists delivering advanced, personalized care for ${title.toLowerCase()}.` },
             { id: "doctor-overview", title: activeDoctorVideosInfo.title, desc: activeDoctorVideosInfo.desc },
             {
@@ -2315,7 +2561,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
         <section
           key={idx}
           id={section.id}
-          className={styles.doctorsSection}
+          className={`${styles.doctorsSection} ${isFaqs ? styles.faqSection : ""} ${isHospitals ? styles.hospitalsSection : ""}`}
           data-nav-theme={isDarkTheme ? "dark" : "light"}
           style={{
             background: sectionBg,
@@ -2332,7 +2578,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                       : section.title
                   }
                   words={[section.title]}
-                  sweepMs={2600}
+                  sweepMs={1200}
                   delayMs={80}
                   finalColor={titleColor}
                 />
@@ -2346,7 +2592,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                     initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                     exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
-                    transition={{ duration: 0.4, ease: "easeOut" }}
+                    transition={{ duration: 0.4, delay: 0.5, ease: "easeOut" }}
                   >
                     {section.desc}
                   </motion.p>
@@ -2358,14 +2604,144 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                   initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
                   whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   viewport={{ once: true, margin: "-100px" }}
-                  transition={{ duration: 0.6, delay: 0.1, ease: "easeOut" }}
+                  transition={{ duration: 0.6, delay: 0.6, ease: "easeOut" }}
                 >
                   {section.desc}
                 </motion.p>
               )}
             </div>
           </div>
-          {section.id === "related-treatments" ? (
+          {section.id === "featured-doctors" ? (
+                <>
+                  <div className={styles.featuredDoctorsCarouselWrapper}>
+                    {isMulti && (
+                      <button
+                        type="button"
+                        className={`${styles.arrowBtn} ${styles.arrowBtnLeft} ${styles.desktopOnly}`}
+                        onClick={() => scrollFeaturedDoctorPrev()}
+                        disabled={activeFeaturedDoctorIndex === 0}
+                        aria-label="Previous featured doctors"
+                      >
+                        <ChevronLeft size={22} strokeWidth={2} />
+                      </button>
+                    )}
+
+                    <div
+                      className={`${styles.featuredDoctorsContainer} ${isSingle ? styles.featuredDoctorsContainerSingle : ""} ${isMulti ? styles.featuredDoctorsContainerCarousel : ""}`}
+                      ref={featuredDoctorTrackRef}
+                      onScroll={handleFeaturedDoctorScroll}
+                    >
+                      <div className={`${styles.topDoctorsGrid} ${isSingle ? styles.topDoctorsGridSingle : ""} ${isMulti ? styles.topDoctorsGridCarousel : ""}`}>
+                        {featuredDoctors.map((doc, idx) => (
+                          <motion.div
+                            key={idx}
+                            data-featured-doctor
+                            className={`${styles.doctorBlendCard} ${isSingle ? styles.doctorBlendCardSingle : ""}`}
+                            initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
+                            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                            viewport={{ once: true, margin: "-60px" }}
+                            transition={{
+                              duration: duration.slower,
+                              delay: 0.72 + idx * 0.1,
+                              ease: ease.spring,
+                            }}
+                          >
+                            {/* Left: Image Container inside Card */}
+                            <Link
+                              href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                              className={styles.doctorImageBlendCol}
+                              aria-label={`View profile of ${doc.name}`}
+                            >
+                              <Image
+                                src={doc.image}
+                                alt={doc.name}
+                                fill
+                                sizes="(max-width: 640px) 260px, (max-width: 1024px) 340px, 420px"
+                                className={styles.doctorBlendImg}
+                              />
+                            </Link>
+
+                            {/* Right: Text Col */}
+                            <div className={styles.doctorTextCol}>
+                              <div className={styles.doctorTextTop}>
+                                {doc.bio && (
+                                  <div className={styles.doctorCardBioWrapper}>
+                                    {doc.bio.split("\n\n").map((para, pIdx) => (
+                                      <p key={pIdx} className={styles.doctorCardBio}>
+                                        {para}
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className={styles.identityText}>
+                                <h2 className={styles.name} aria-label={doc.name}>
+                                  <span>{doc.name}</span>
+                                </h2>
+                                <div className={styles.identityMeta}>
+                                  <div className={styles.specialityGroup}>
+                                    <span className={styles.speciality}>{doc.speciality || doc.designation}</span>
+                                  </div>
+                                  {doc.experience && (() => {
+                                    const years = doc.experience.match(/\d+(?:\.\d+)?/)?.[0];
+                                    const label = years ? `${years}+ yrs` : doc.experience;
+                                    const aria = years ? `${years}+ years experience` : `${doc.experience} experience`;
+                                    return (
+                                      <span className={styles.experience} aria-label={aria}>
+                                        <span className={styles.metaSeparator} aria-hidden="true">·</span>
+                                        <strong>{label}</strong>
+                                      </span>
+                                    );
+                                  })()}
+                                </div>
+                                <Link
+                                  href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                                  className={styles.profileLink}
+                                  aria-label={`View profile of ${doc.name}`}
+                                >
+                                  View profile <ArrowRight size={14} aria-hidden="true" />
+                                </Link>
+                              </div>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {isMulti && (
+                      <button
+                        type="button"
+                        className={`${styles.arrowBtn} ${styles.arrowBtnRight} ${styles.desktopOnly}`}
+                        onClick={() => scrollFeaturedDoctorNext(featuredDoctors.length)}
+                        disabled={activeFeaturedDoctorIndex >= featuredDoctors.length - 2}
+                        aria-label="Next featured doctors"
+                      >
+                        <ChevronRight size={22} strokeWidth={2} />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Responsive & Web Carousel Controls */}
+                  {featuredDoctors.length > 1 && (
+                    <div className={`${styles.featuredDoctorCarouselControls} ${isMulti ? styles.featuredDoctorCarouselControlsWeb : ""}`}>
+                      <div className={styles.doctorCarouselDots} role="tablist" aria-label="Featured doctors carousel pagination">
+                        {featuredDoctors.map((_, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            role="tab"
+                            aria-selected={activeFeaturedDoctorIndex === idx}
+                            aria-label={`Featured Doctor ${idx + 1} of ${featuredDoctors.length}`}
+                            className={`${styles.doctorCarouselDot} ${activeFeaturedDoctorIndex === idx ? styles.doctorActiveDot : ""}`}
+                            onClick={() => scrollToFeaturedDoctor(idx)}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+          ) : section.id === "related-treatments" ? (
             <div className={styles.subConditionsContainer} data-nav-theme="light">
               <div className={styles.subConditionsGrid}>
                 {relatedTreatments.map((treatment, i) => (
@@ -2376,9 +2752,8 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: "-50px" }}
-                    transition={{ duration: 0.4, delay: i * 0.05 }}
+                    transition={{ duration: 0.4, delay: 0.72 + i * 0.05 }}
                     style={{
-                      height: "120px",
                       boxSizing: "border-box",
                       backgroundColor: "rgba(255, 255, 255, 0.953)",
                       borderColor: "rgba(60, 62, 71, 0.082)",
@@ -2389,7 +2764,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                     }}
                   >
                     <div className={styles.subConditionIcon}>
-                      <Virus size={14} color="#FEF5F5" />
+                      <Stethoscope size={14} color="#ffffff" stroke="#ffffff" aria-hidden="true" />
                     </div>
                     <div className={styles.subConditionContent}>
                       <div className={styles.subConditionTitle} style={{ color: "rgb(63, 63, 73)" }}>
@@ -2411,14 +2786,14 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
               <AdvanceTechnology />
             </div>
           ) : section.id === "tests" || section.id === "related-tests" ? (
-            <div style={{ width: "100%", maxWidth: "100%", overflowX: "clip", overflowY: "visible" }}>
+            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
               <motion.div
                 initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
               >
-                <AdvanceTestsCarousel tests={isCardiac ? cardiacTestsData : undefined} />
+                <AdvanceTestsCarousel tests={isCardiac ? cardiacTestsData : undefined} theme={isDarkSection ? "dark" : "light"} />
               </motion.div>
             </div>
           ) : section.id === "about-speciality" ? (
@@ -2430,75 +2805,118 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             </div>
           ) : section.id === "doctors" ? (
             <>
-              <div className={styles.doctorsGridWrapper}>
-                <div className={styles.refDoctorsGrid}>
-                  {(isCardiac ? cardiacDoctorsData : doctors).map((doc, i) => (
+              {(() => {
+                const doctorList = isCardiac ? cardiacDoctorsData : doctors;
+                return (
+                  <>
                     <motion.div
-                      key={i}
-                      className={styles.refDoctorCard}
+                      ref={doctorsTrackRef}
+                      className={styles.doctorsGridWrapper}
                       initial={{ opacity: 0, y: 20 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, margin: "-50px" }}
-                      transition={{ duration: 0.5, delay: i * 0.1 }}
+                      transition={{ duration: 0.5, delay: 0.72 }}
+                      onScroll={handleDoctorScroll}
+                      onMouseDown={handleMouseDown}
+                      onMouseMove={handleMouseMove}
+                      onMouseUp={handleMouseUpOrLeave}
+                      onMouseLeave={handleMouseUpOrLeave}
+                      onTouchStart={handleTouchStart}
+                      onTouchEnd={handleTouchEnd}
                     >
-                      <Image
-                        src={doc.img}
-                        alt={doc.name}
-                        fill
-                        className={styles.refDocFullImage}
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1440px) 33vw, 25vw"
-                      />
-                      <div className={styles.refDocFullGradient} />
+                      <div className={styles.refDoctorsGrid}>
+                        {doctorList.map((doc, i) => (
+                          <div
+                            key={i}
+                            ref={(el) => { doctorCardRefs.current[i] = el; }}
+                            className={styles.refDoctorCard}
+                          >
+                            <Image
+                              src={doc.img}
+                              alt={doc.name}
+                              fill
+                              className={styles.refDocFullImage}
+                              sizes="(max-width: 640px) 85vw, (max-width: 1024px) 50vw, (max-width: 1440px) 33vw, 25vw"
+                            />
+                            <div className={styles.refDocFullGradient} />
 
-                      <div className={styles.refDocOverlayContent}>
-                        <div className={styles.refDocBottomFlex}>
-                          <div className={styles.refDocTextCol}>
-                            <h3 className={`${styles.refDocName} ${styles.refDocNameMultiLine}`} title={doc.name}>
-                              {doc.name}
-                            </h3>
-                            <div className={styles.refDocSpecialty} title={isCardiac ? doc.spec : `${title} Specialist`}>
-                              {isCardiac ? doc.spec : `${title} Specialist`}
-                            </div>
-                            <div className={styles.refDocExpRow}>
-                              <Clock size={12} className={styles.refDocExpIcon} />
-                              <span>{doc.exp}</span>
-                            </div>
-                            <div className={`${styles.refDocHospital} ${styles.refDocHospitalSingleLine}`} title={doc.loc}>
-                              {doc.loc}
+                            <div className={styles.refDocOverlayContent}>
+                              <div className={styles.refDocBottomFlex}>
+                                <div className={styles.refDocTextCol}>
+                                  <h3 className={`${styles.refDocName} ${styles.refDocNameMultiLine}`} title={doc.name}>
+                                    {doc.name}
+                                  </h3>
+                                  <div className={styles.refDocSpecialty} title={isCardiac ? doc.spec : `${title} Specialist`}>
+                                    {isCardiac ? doc.spec : `${title} Specialist`}
+                                  </div>
+                                  <div className={styles.refDocExpRow}>
+                                    <Clock size={12} className={styles.refDocExpIcon} />
+                                    <span>{doc.exp}</span>
+                                  </div>
+                                  <div className={`${styles.refDocHospital} ${styles.refDocHospitalSingleLine}`} title={doc.loc}>
+                                    {doc.loc}
+                                  </div>
+                                </div>
+
+                                <Link
+                                  href={`/doctors/${doc.id}`}
+                                  className={styles.refBookBtnWhite}
+                                  onClick={(e) => {
+                                    if (hasDraggedRef.current) {
+                                      e.preventDefault();
+                                    }
+                                  }}
+                                >
+                                  Book
+                                </Link>
+                              </div>
                             </div>
                           </div>
-
-                          <Link href={bookingHref} className={styles.refBookBtnWhite}>
-                            Book
-                          </Link>
-                        </div>
+                        ))}
                       </div>
                     </motion.div>
-                  ))}
-                </div>
-              </div>
+
+                    {/* Responsive Carousel Controls (< 768px) - Patient Stories Nav Dots style */}
+                    <div className={styles.doctorCarouselControls}>
+                      <div className={styles.doctorCarouselDots} role="tablist" aria-label="Doctors carousel pagination">
+                        {doctorList.map((_, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            role="tab"
+                            aria-selected={activeDoctorIndex === idx}
+                            aria-label={`Doctor ${idx + 1} of ${doctorList.length}`}
+                            className={`${styles.doctorCarouselDot} ${activeDoctorIndex === idx ? styles.doctorActiveDot : ""}`}
+                            onClick={() => scrollToDoctor(idx)}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
 
               <motion.div
-                style={{ display: "flex", justifyContent: "center", marginTop: "var(--sp-8)" }}
+                className={styles.doctorsViewMoreWrapper}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.5, delay: 0.2 }}
               >
                 <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Link href={bookingHref} className={styles.secondaryButton}>
-                    View more
+                  <Link href="/doctors" className={styles.secondaryButton}>
+                    View all
                   </Link>
                 </motion.div>
               </motion.div>
             </>
           ) : section.id === "doctor-overview" ? (
-            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
+            <div style={{ width: "100%", maxWidth: "100%", overflowX: "clip", overflowY: "visible" }}>
               <motion.div
                 initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
               >
                 <DoctorOverviewCarousel videos={isCardiac ? cardiacDoctorVideosList : undefined} />
               </motion.div>
@@ -2515,7 +2933,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
                 whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                 viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
               >
                 <HospitalCarousel hospitals={HOSPITALS_DATA} theme="light" />
               </motion.div>
@@ -2550,11 +2968,20 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
       })}
 
       {/* Sleek Medically Reviewed Band above footer */}
-      <MedicallyReviewedBand specialityName={currentSpec?.name || "Cancer Care / Oncology"} />
+      <MedicallyReviewedBand specialityName={currentSpec?.name || "Cancer Care / Oncology"} theme="light" />
 
       {/* Footer sentinel for hiding pinned bar */}
       <div ref={footerSentinelRef} style={{ height: "0px", width: "100%", pointerEvents: "none", opacity: 0 }} />
       </motion.div>
+
+      {/* Mobile / MWeb Floating Action Dock */}
+      <SpecialityMobileBookingFAB
+        title={title}
+        subtitle="Expert clinical care"
+        phone="08067506836"
+        findSpecialistHref="/doctors"
+        isVisible={isFabVisible}
+      />
     </div>
   );
 }

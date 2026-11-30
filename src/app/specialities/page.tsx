@@ -19,23 +19,19 @@ import {
   Stethoscope,
   Award,
   MapPin,
-  Filter,
   Check,
 } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import { ALL_SPECIALITIES, SPECIALITY_CATEGORIES, type SpecialityMeta } from "@/data/specialities";
 import { NH_CITIES } from "@/lib/searchService";
-import {
-  SpecialityFilters,
-  FilterScrollArea,
-  SidebarSpecialityFilters,
-  SpecialityFilterDialog,
-} from "./filters";
-import { DoctorSearchTop, chipStyles } from "./toolbar";
+import { SpecialityFilterDialog } from "./filters";
 import themeStyles from "./toolbar/DoctorSearchTheme.module.css";
 import styles from "./page.module.css";
-
-
+import heroStyles from "../centre-of-excellence/CentreOfExcellenceHero.module.css";
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
@@ -64,6 +60,7 @@ function isCoEQuery(cat: string, classification: string, isCoEParam: boolean): b
 function SpecialitiesContent() {
   const searchParams = useSearchParams();
   const reducedMotion = Boolean(useReducedMotion());
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   const isCoE = useMemo(() => {
     const cat = searchParams?.get("category") || searchParams?.get("filter") || "";
@@ -210,7 +207,7 @@ function SpecialitiesContent() {
         if (s.category !== selectedCategory) return false;
       }
 
-      // 3. Classification Filter
+      // 5. Classification Filter
       if (selectedClassification === "Centres of Excellence Only") {
         if (!s.isCoE) return false;
       } else if (selectedClassification === "24/7 Emergency Support") {
@@ -224,7 +221,7 @@ function SpecialitiesContent() {
         }
       }
 
-      // 4. A–Z Letter Filter
+      // 6. A–Z Letter Filter
       if (selectedLetter !== "All") {
         const firstLetter = (s.shortName || s.name).trim().charAt(0).toUpperCase();
         if (firstLetter !== selectedLetter) return false;
@@ -272,56 +269,15 @@ function SpecialitiesContent() {
 
   const hasActiveFilters = activeFiltersCount > 0;
 
-  const appliedChips = useMemo(() => {
-    const list: { key: string; label: string; remove: () => void }[] = [];
+  const dynamicResultsHeading = useMemo(() => {
     if (search.trim()) {
-      list.push({
-        key: "search",
-        label: `"${search.trim()}"`,
-        remove: () => setSearch(""),
-      });
+      return `Results for "${search.trim()}"`;
     }
-    if (selectedCategory !== "All") {
-      list.push({
-        key: "category",
-        label: selectedCategory,
-        remove: () => {
-          setSelectedCategory("All");
-          if (selectedClassification === "Centres of Excellence Only") {
-            setSelectedClassification("All");
-          }
-        },
-      });
+    if (selectedLetter && selectedLetter !== "All") {
+      return `Specialities Starting with "${selectedLetter}"`;
     }
-    if (
-      selectedClassification !== "All" &&
-      !(
-        selectedCategory === "Centres of Excellence" &&
-        selectedClassification === "Centres of Excellence Only"
-      )
-    ) {
-      list.push({
-        key: "classification",
-        label: selectedClassification,
-        remove: () => setSelectedClassification("All"),
-      });
-    }
-    if (selectedLetter !== "All") {
-      list.push({
-        key: "letter",
-        label: `Letter: ${selectedLetter}`,
-        remove: () => setSelectedLetter("All"),
-      });
-    }
-    if (selectedCity !== "All") {
-      list.push({
-        key: "city",
-        label: selectedCity,
-        remove: () => setSelectedCity("All"),
-      });
-    }
-    return list;
-  }, [search, selectedCategory, selectedClassification, selectedLetter, selectedCity]);
+    return "Medical Specialities";
+  }, [search, selectedLetter]);
 
   const handleResetFilters = () => {
     setSearch("");
@@ -336,175 +292,104 @@ function SpecialitiesContent() {
   };
 
   return (
-    <div
+    <motion.div
       ref={pageRef}
       className={`${styles.page} ${styles.doctorPage} ${themeStyles.theme}`}
       data-design="d20"
       data-nav-theme="light"
+      data-specialities-page="true"
+      style={pageMotionStyle}
     >
-      {/* ── 1. HEADER & HERO (Matching DoctorSearchTop from aditya4_work) ── */}
-      <header className={`${styles.container} ${styles.titleRow}`}>
-        <div className={styles.title}>
-          <h1 id="specialities-title" tabIndex={-1} className={styles.titleHeading}>
-            Our Medical Specialities
-          </h1>
-        </div>
-        <p className={styles.pageSummary}>
-          From complex cardiac surgeries to advanced oncology and robotic orthopaedics — Narayana
-          Health covers every dimension of your health across 25+ hospitals.
-        </p>
-      </header>
+      {/* ── 1. CONFIGURABLE LISTING HERO SECTION ── */}
+      <ListingHeroSection
+        id="specialities"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Medical Specialities" },
+        ]}
+        title="Our Medical Specialities"
+        subtext="From complex cardiac surgeries to advanced oncology and robotic orthopaedics — Narayana Health covers every dimension of your health across 25+ hospitals and specialized clinics nationwide."
+        stats={[
+          {
+            value: "50+",
+            label: "Medical specialities,\ndelivered with specialized care.",
+          },
+          {
+            value: "25+",
+            label: "Hospitals nationwide,\nwith advanced tertiary infrastructure.",
+          },
+          {
+            value: "4,000+",
+            label: "Expert clinicians,\nwith specialized fellowship training.",
+          },
+          {
+            value: "10M+",
+            label: "Patients healed,\nwith compassionate, evidence-based care.",
+          },
+        ]}
+        backgroundImage="/doctor_patient.png"
+        imageAlt="Doctor examining patient with stethoscope"
+      />
 
-      {/* ── 2. STICKY UNIFIED SEARCH & REFINEMENT TOOLBAR (Matching DoctorSearchTop & Design16Refinements) ── */}
-      <DoctorSearchTop
-        search={search}
-        onSearch={setSearch}
-        location={selectedCity}
-        onLocation={setSelectedCity}
-        filterCount={activeFiltersCount}
-        onOpenFilters={() => setMobileFilterOpen(true)}
-      >
-        {/* All Specialities */}
-        <button
-          type="button"
-          className={chipStyles.chip}
-          aria-pressed={selectedCategory === "All" && selectedClassification === "All"}
-          onClick={() => {
-            setSelectedCategory("All");
-            setSelectedClassification("All");
-          }}
-        >
-          All Specialities
-        </button>
+      {/* ── 2. SPECIALITIES DIRECTORY & FILTERS (Clean padding-based layout matching Treatments & Blog) ── */}
+      <section aria-label="Medical specialities results">
+        <LibraryDiscoveryDock
+            id="specialities-directory"
+            currentTitle="Medical Specialties"
+            parentLabel="Medical Specialties"
+            searchPlaceholder="Search medical specialties..."
+            searchAriaLabel="Search medical specialties"
+            searchQuery={search}
+            onSearchChange={setSearch}
+            gradId="nhSearchPillGradSpecialities"
+            showOrgans={false}
+            showBreadcrumbSwitcher={false}
+            subFilterChips={[]}
+            availableLetters={availableLetters}
+            selectedLetter={selectedLetter === "All" ? null : selectedLetter}
+            onSelectLetter={(letter) => setSelectedLetter(letter || "All")}
+            headingText={dynamicResultsHeading}
+            resultCount={filtered.length}
+            isApiLoading={false}
+            onResetAll={handleResetFilters}
+          >
+            <AnimatePresence mode="popLayout">
+              <motion.div className={styles.specialitiesGrid} layout>
+                {filtered.map((spec, i) => (
+                  <motion.div
+                    key={spec.slug}
+                    layout
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    transition={{ delay: Math.min(i * 0.04, 0.25), duration: 0.35 }}
+                  >
+                    <SpecialityCardItem spec={spec} city={selectedCity} />
+                  </motion.div>
+                ))}
+              </motion.div>
+            </AnimatePresence>
 
-        {/* Centres of Excellence */}
-        <button
-          type="button"
-          className={chipStyles.chip}
-          aria-pressed={
-            selectedCategory === "Centres of Excellence" ||
-            selectedClassification === "Centres of Excellence Only"
-          }
-          onClick={() => {
-            setSelectedCategory("Centres of Excellence");
-            setSelectedClassification("Centres of Excellence Only");
-          }}
-        >
-          <Star size={13} fill="#f59e0b" color="#f59e0b" aria-hidden="true" />
-          Centres of Excellence
-        </button>
-
-        {/* Top Categories */}
-        {SPECIALITY_CATEGORIES.filter((c) => c !== "All").map((cat) => {
-          const isActive = selectedCategory === cat;
-          return (
-            <button
-              key={cat}
-              type="button"
-              className={chipStyles.chip}
-              aria-pressed={isActive}
-              onClick={() => {
-                setSelectedCategory(cat);
-                setSelectedClassification("All");
-              }}
-            >
-              {cat}
-            </button>
-          );
-        })}
-      </DoctorSearchTop>
-
-
-      {/* ── 3. MAIN TWO-COLUMN LAYOUT ── */}
-      <div className={styles.layout}>
-        {/* Sticky Sidebar Filters */}
-        <aside
-          className={styles.sidebar}
-          aria-label="Speciality filters"
-          aria-describedby="d3-refinement-help"
-          data-lenis-prevent="true"
-          data-d3-ui="true"
-        >
-          <div className={styles.filterHeading}>
-            <h2>
-              <Filter size={16} aria-hidden />
-              Filters
-            </h2>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                aria-label="Clear all filters"
-                title="Clear all filters"
-              >
-                Clear all
-              </button>
-            )}
-          </div>
-
-          <FilterScrollArea>
-            <SidebarSpecialityFilters
-              chips={appliedChips}
-              onClearAll={handleResetFilters}
-            />
-            <SpecialityFilters
-              selectedCategory={selectedCategory}
-              onSelectCategory={setSelectedCategory}
-              selectedClassification={selectedClassification}
-              onSelectClassification={setSelectedClassification}
-              selectedLetter={selectedLetter}
-              onSelectLetter={setSelectedLetter}
-              selectedCity={selectedCity}
-              onSelectCity={setSelectedCity}
-              categories={categories}
-              categoryCounts={categoryCounts}
-              classificationCounts={classificationCounts}
-              availableLetters={availableLetters}
-            />
-          </FilterScrollArea>
-        </aside>
-
-
-        {/* Right Main Results Area */}
-        <section className={styles.resultsArea} aria-label="Medical specialities results">
-          {/* Speciality Cards Grid (Exact match to Landing Page Specialty Card) */}
-          <AnimatePresence mode="popLayout">
-            <motion.div className={styles.cardsGrid} layout>
-              {filtered.map((spec, i) => (
-                <motion.div
-                  key={spec.slug}
-                  layout
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  transition={{ delay: Math.min(i * 0.04, 0.25), duration: 0.35 }}
+            {/* Empty State */}
+            {filtered.length === 0 && (
+              <div className={styles.emptyState}>
+                <Search size={40} style={{ margin: "0 auto 16px", opacity: 0.3 }} />
+                <div className={styles.emptyTitle}>No specialities found</div>
+                <div className={styles.emptyDesc}>
+                  We couldn&apos;t find any specialities matching &ldquo;{search}&rdquo; with your selected filters. Try adjusting your search query or reset your filters.
+                </div>
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className={styles.emptyResetBtn}
+                  id="empty-reset-filters-btn"
                 >
-                  <SpecialityCardItem spec={spec} city={selectedCity} />
-                </motion.div>
-              ))}
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Empty State */}
-          {filtered.length === 0 && (
-            <div className={styles.emptyState}>
-              <Search size={40} style={{ margin: "0 auto 16px", opacity: 0.3 }} />
-              <div className={styles.emptyTitle}>No specialities found</div>
-              <div className={styles.emptyDesc}>
-                Try adjusting your search query, location or reset your filters
+                  <RotateCcw size={14} /> Reset Filters
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className={styles.emptyResetBtn}
-                id="empty-reset-filters-btn"
-              >
-                <RotateCcw size={14} /> Reset Filters
-              </button>
-            </div>
-          )}
-        </section>
-      </div>
+            )}
+          </LibraryDiscoveryDock>
+      </section>
 
       {/* ── 10. MOBILE FILTER MODAL / DRAWER (Matching DoctorFilterDialog from aditya4_work) ── */}
       {mobileFilterOpen && (
@@ -525,7 +410,7 @@ function SpecialitiesContent() {
           onClose={() => setMobileFilterOpen(false)}
         />
       )}
-    </div>
+    </motion.div>
   );
 }
 
@@ -588,15 +473,6 @@ function SpecialityCardItem({ spec, city }: { spec: SpecialityMeta; city: string
         />
       )}
       <div className={styles.cardOverlay} />
-
-      <div className={styles.cardTopBadges}>
-        {spec.isCoE && (
-          <span className={styles.cardCoEBadge}>
-            <Star size={13} strokeWidth={2} aria-hidden="true" />
-            <span>Centre of Excellence</span>
-          </span>
-        )}
-      </div>
 
       <div className={styles.cardTextWrap}>
         {spec.stat && (

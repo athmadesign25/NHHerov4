@@ -1,40 +1,39 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useTransition } from "react";
+import React, { useState, useMemo, useEffect, useTransition, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import {
   Search,
   X,
   ArrowUpRight,
-  PhoneCall,
-  Calendar,
   Clock,
-  Activity,
-  RotateCcw,
-  SlidersHorizontal
+  Activity
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
+import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
+import {
+  DEFAULT_ORGAN_FILTER_OPTIONS,
+} from "@/components/ui/OrganSystemChipsCarousel";
+import MobileRollingStats from "@/components/ui/MobileRollingStats";
 import { MetricValueReveal } from "@/components/sections/hero/Hero";
 import { DIAGNOSTICS_DATA, DiagnosticItem } from "@/data/diagnosticsData";
 import styles from "./DiagnosticsLibrary.module.css";
 
-// 10 Key Organ Filters
-const ORGAN_FILTER_OPTIONS = [
-  { label: "Heart", value: "heart", image: "/Specialities icons/Cardiology.jpeg" },
-  { label: "Brain & Spine", value: "brain", image: "/Specialities icons/Neurology.jpeg" },
-  { label: "Kidneys", value: "kidney", image: "/Specialities icons/Nephrology.jpeg" },
-  { label: "Liver", value: "liver", image: "/Specialities icons/Liver Transplant.svg" },
-  { label: "Lungs", value: "lungs", image: "/Specialities icons/Pulmonology.jpeg" },
-  { label: "Bones & Joints", value: "bones", image: "/Specialities icons/Orthopedics.jpeg" },
-  { label: "Stomach", value: "stomach", image: "/Specialities icons/General Surgery.jpeg" },
-  { label: "Cancer Care", value: "cancer", image: "/Specialities icons/Cancer Care.jpeg" },
-  { label: "Urinary & Bladder", value: "urinary", image: "/Specialities icons/Urology.jpeg" },
-  { label: "Children & Neonatal", value: "paediatric", image: "/Specialities icons/Paediatrics.jpeg" },
-];
+const DIAGNOSTICS_MODALITY_CHIPS = [
+  { id: "lab", label: "Lab & Pathology" },
+  { id: "imaging", label: "Imaging & Radiology" },
+] as const;
+
+// 14 Key Organ & Clinical Filters
+const ORGAN_FILTER_OPTIONS = DEFAULT_ORGAN_FILTER_OPTIONS;
 
 // Secondary credentials on right hero column
 const HERO_ANALYTICS_PARAMETERS = [
@@ -47,6 +46,8 @@ const HERO_ANALYTICS_PARAMETERS = [
 export default function DiagnosticsLibraryPage() {
   const [items, setItems] = useState<DiagnosticItem[]>(DIAGNOSTICS_DATA);
   const [selectedOrgan, setSelectedOrgan] = useState<string | null>(null);
+  const [selectedSubFilter, setSelectedSubFilter] = useState<string>("all");
+  const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isApiLoading, setIsApiLoading] = useState<boolean>(false);
@@ -119,37 +120,103 @@ export default function DiagnosticsLibraryPage() {
   const currentOrganLabel = useMemo(() => {
     if (!selectedOrgan) return null;
     const match = ORGAN_FILTER_OPTIONS.find((s) => s.value === selectedOrgan);
-    return match ? match.label : selectedOrgan;
+    return match ? (match.shortLabel || match.label) : selectedOrgan;
   }, [selectedOrgan]);
 
   const handleToggleOrgan = (val: string) => {
     setSelectedOrgan((prev) => (prev === val ? null : val));
   };
 
+  const isLabItem = useCallback((item: DiagnosticItem) => {
+    const mod = item.modality.toLowerCase();
+    return mod.includes("laboratory") || mod.includes("pathology") || mod.includes("genomics") || mod.includes("molecular");
+  }, []);
+
+  const isImagingItem = useCallback((item: DiagnosticItem) => {
+    const mod = item.modality.toLowerCase();
+    return mod.includes("radiology") || mod.includes("imaging") || mod.includes("cardio") || mod.includes("endoscopy");
+  }, []);
+
+  const displayedItems = useMemo(() => {
+    return items.filter((item) => {
+      // 1. Modality / Sub-filter
+      if (selectedSubFilter === "lab" && !isLabItem(item)) return false;
+      if (selectedSubFilter === "imaging" && !isImagingItem(item)) return false;
+
+      // 2. Alphabetical Letter filter
+      if (selectedLetter) {
+        const firstChar = (item.letter || item.shortTitle[0] || item.title[0]).toUpperCase();
+        if (firstChar !== selectedLetter) return false;
+      }
+
+      return true;
+    });
+  }, [items, selectedSubFilter, selectedLetter, isLabItem, isImagingItem]);
+
+  const availableLetters = useMemo(() => {
+    const set = new Set<string>();
+    items.forEach((item) => {
+      if (selectedSubFilter === "lab" && !isLabItem(item)) return;
+      if (selectedSubFilter === "imaging" && !isImagingItem(item)) return;
+      const char = (item.letter || item.shortTitle[0] || item.title[0]).toUpperCase();
+      if (char >= "A" && char <= "Z") {
+        set.add(char);
+      }
+    });
+    return set;
+  }, [items, selectedSubFilter, isLabItem, isImagingItem]);
+
+  const dynamicHeadingText = useMemo(() => {
+    const parts: string[] = [];
+    if (selectedSubFilter === "lab") parts.push("Lab & Pathology");
+    else if (selectedSubFilter === "imaging") parts.push("Imaging & Radiology");
+    if (currentOrganLabel) parts.push(currentOrganLabel);
+    const base = parts.length > 0 ? `${parts.join(" ")} Diagnostics & Lab Tests` : "All Diagnostics & Lab Tests";
+    if (searchQuery.trim() && selectedLetter) {
+      return `${base} Matching “${searchQuery.trim()}” (Starting with ‘${selectedLetter}’)`;
+    }
+    if (searchQuery.trim()) return `${base} Matching “${searchQuery.trim()}”`;
+    if (selectedLetter) return `${base} Starting with ‘${selectedLetter}’`;
+    return base;
+  }, [selectedSubFilter, currentOrganLabel, searchQuery, selectedLetter]);
+
   const handleResetFilters = () => {
     setSelectedOrgan(null);
     setSearchQuery("");
+    setSelectedSubFilter("all");
+    setSelectedLetter(null);
   };
 
+  // Blended dark landing above the fold -> hero shrinks over white & filters crossfade cleanly on scroll
+  const { pageMotionStyle, heroMotionStyle } = useLibraryHeroBlendShrink();
+
   return (
-    <div className={styles.pageContainer}>
-      {/* ─── TWO-COLUMN HERO SECTION (SIGNATURE DARK MODE) ───────────────── */}
-      <section className={styles.hero} data-nav-theme="dark">
-        <div className={styles.heroBg}>
-          <motion.div
-            className={styles.heroBgMotion}
-            initial={{ opacity: 0, scale: 1.02 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <Image
-              src="/doctor_patient.png"
-              alt="Medical laboratory scientist analyzing test specimen"
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
+    <motion.div
+      className={styles.pageContainer}
+      style={pageMotionStyle}
+    >
+      {/* ─── TWO-COLUMN HERO SECTION (BLENDED DARK AT REST -> INSETS OVER WHITE) ─── */}
+      <div style={{ position: "relative", overflowX: "clip" }}>
+        <motion.section
+          className={styles.hero}
+          data-nav-theme="dark"
+          style={heroMotionStyle}
+        >
+          <div className={styles.heroBg}>
+            <motion.div
+              className={styles.heroBgMotion}
+              initial={{ opacity: 0, scale: 1.02 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <Image
+                src="/images/heroes/diagnostics_hero_v3.jpg"
+                alt="Medical laboratory scientist analyzing test specimen"
+                fill
+                priority
+                sizes="100vw"
+                className={styles.heroBgImage}
+              />
             <div className={styles.heroBgOverlay} />
           </motion.div>
         </div>
@@ -178,12 +245,22 @@ export default function DiagnosticsLibraryPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
             >
-              <TextSweepEffect 
-                words={["Diagnostics & Lab Tests"]} 
-                sweepMs={2400} 
-                delayMs={80} 
-                finalColor="#FFFFFF" 
-              />
+              <span className={styles.desktopTitleText}>
+                <TextSweepEffect
+                  words={["Diagnostics & Lab Tests"]}
+                  sweepMs={2400}
+                  delayMs={80}
+                  finalColor="var(--dyn-heading, #FFFFFF)"
+                />
+              </span>
+              <span className={styles.mobileTitleText}>
+                <TextSweepEffect
+                  words={["Diagnostics & Lab Tests"]}
+                  sweepMs={2400}
+                  delayMs={80}
+                  finalColor="var(--dyn-heading, #FFFFFF)"
+                />
+              </span>
             </motion.h1>
 
             <motion.p
@@ -195,181 +272,65 @@ export default function DiagnosticsLibraryPage() {
               Access over 1,500+ NABL &amp; NABH accredited laboratory investigations, advanced MRI, CT scans, digital PET-CT, and endoscopy with rapid turnaround times and verified digital reports.
             </motion.p>
 
-            {/* Pill Search */}
+            {/* Mobile Web Rolling Single-Row Credential Ticker (One by one in same space on mobile) */}
+            <MobileRollingStats items={HERO_ANALYTICS_PARAMETERS} />
+
+            {/* L1 Compact Inline Numerical Credentials */}
             <motion.div
-              className={styles.heroSearchContainer}
-              initial={{ opacity: 0, y: 14, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className={styles.l1InlineStatsWrap}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className={styles.heroSearchRow}>
-                <div className={styles.searchBoxWrap}>
-                  <div className={styles.searchBox}>
-                    <Search size={16} strokeWidth={2.0} className={styles.searchIcon} />
-                    <input
-                      type="text"
-                      placeholder="Search test, scan, X-ray, MRI or blood panel..."
-                      className={styles.searchInput}
-                      value={searchQuery}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        startTransition(() => setSearchQuery(val));
-                      }}
-                      aria-label="Search diagnostic test or scan"
-                    />
-                    {searchQuery && (
-                      <button
-                        className={styles.clearSearchBtn}
-                        onClick={() => setSearchQuery("")}
-                        aria-label="Clear search input"
-                      >
-                        <X size={14} />
-                      </button>
-                    )}
+              <div className={styles.l1InlineStatsGrid}>
+                {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
+                  <div key={index} className={styles.statBlock}>
+                    <span className={styles.statNumber}>
+                      {item.staticValue ? (
+                        item.staticValue
+                      ) : (
+                        <MetricValueReveal value={item.value!} suffix={item.suffix} />
+                      )}
+                    </span>
+                    <span className={styles.statLabel}>{item.label}</span>
                   </div>
-                </div>
-
-                <button
-                  type="button"
-                  className={`${styles.mobileFilterBtn} ${selectedOrgan ? styles.mobileFilterBtnActive : ""}`}
-                  onClick={() => setIsFilterSheetOpen(true)}
-                  aria-label="Open organ filters"
-                >
-                  <SlidersHorizontal size={15} />
-                  <span className={styles.mobileFilterBtnText}>
-                    {selectedOrgan ? ORGAN_FILTER_OPTIONS.find(o => o.value === selectedOrgan)?.label : "Filters"}
-                  </span>
-                  {selectedOrgan && <span className={styles.mobileFilterDot} />}
-                </button>
+                ))}
               </div>
-
-              {selectedOrgan && (
-                <div className={styles.activeFilterRow}>
-                  <span className={styles.activeFilterPill}>
-                    <span>Filter: {ORGAN_FILTER_OPTIONS.find(o => o.value === selectedOrgan)?.label}</span>
-                    <button
-                      type="button"
-                      className={styles.removeActiveFilterBtn}
-                      onClick={() => handleToggleOrgan(selectedOrgan)}
-                      aria-label="Remove filter"
-                    >
-                      <X size={12} />
-                    </button>
-                  </span>
-                </div>
-              )}
-
-              {searchQuery.trim().length > 0 && (
-                <div className={styles.searchCountFeedback}>
-                  <span>
-                    Showing <strong className={styles.searchCountHighlight}>{items.length}</strong> {items.length === 1 ? "diagnostic test" : "diagnostic tests"} for &ldquo;{searchQuery}&rdquo;
-                  </span>
-                </div>
-              )}
             </motion.div>
           </div>
-
-          {/* Right Column: Secondary Credential Numbers */}
-          <motion.div
-            className={styles.heroRightCol}
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.55, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
-              <div key={index} className={styles.statBlock}>
-                <span className={styles.statNumber}>
-                  {item.staticValue ? (
-                    item.staticValue
-                  ) : (
-                    <MetricValueReveal value={item.value!} suffix={item.suffix} />
-                  )}
-                </span>
-                <span className={styles.statLabel}>{item.label}</span>
-              </div>
-            ))}
-          </motion.div>
         </div>
-      </section>
+        </motion.section>
+      </div>
 
-      {/* ─── 10 ORGAN BUBBLE FILTERS ──────────────────────────────────────── */}
-      <motion.section
-        className={styles.categorySection}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      {/* ─── F5 DISCOVERY, SMOOTH REVEAL & BLURRED STICKY BREADCRUMB DOCK ─── */}
+      <LibraryDiscoveryDock
+        id="diagnostics-directory"
+        currentTitle="Diagnostics & Lab Tests"
+        parentLabel="Health Library"
+        searchPlaceholder="Search test, scan, X-ray, MRI or blood panel..."
+        searchAriaLabel="Search diagnostic test or scan"
+        searchQuery={searchQuery}
+        onSearchChange={(val) => startTransition(() => setSearchQuery(val))}
+        gradId="nhSearchPillGradDiagnostics"
+        organOptions={ORGAN_FILTER_OPTIONS}
+        selectedOrgan={selectedOrgan}
+        onToggleOrgan={handleToggleOrgan}
+        onClearOrgan={() => setSelectedOrgan(null)}
+        onOpenMobileFilters={() => setIsFilterSheetOpen(true)}
+        subFilterChips={DIAGNOSTICS_MODALITY_CHIPS}
+        selectedSubFilter={selectedSubFilter}
+        onSelectSubFilter={(id) => {
+          setSelectedSubFilter(id);
+          setSelectedLetter(null);
+        }}
+        availableLetters={availableLetters}
+        selectedLetter={selectedLetter}
+        onSelectLetter={setSelectedLetter}
+        headingText={dynamicHeadingText}
+        resultCount={displayedItems.length}
+        isApiLoading={isApiLoading}
+        onResetAll={handleResetFilters}
       >
-        <div className={styles.bubblesRow}>
-          {ORGAN_FILTER_OPTIONS.map((opt) => {
-            const isActive = selectedOrgan === opt.value;
-            return (
-              <button
-                key={opt.value}
-                className={`${styles.bubbleBtn} ${isActive ? styles.bubbleBtnActive : ""}`}
-                onClick={() => handleToggleOrgan(opt.value)}
-                type="button"
-                aria-pressed={isActive}
-              >
-                <div className={styles.bubbleImgWrap}>
-                  <Image
-                    src={opt.image}
-                    alt={opt.label}
-                    fill
-                    sizes="52px"
-                    className={styles.bubbleImg}
-                  />
-                </div>
-                <span className={styles.bubbleLabel}>{opt.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </motion.section>
-
-      {/* ─── DYNAMIC FEEDBACK TEXT ROW ─────────────────────────────────────── */}
-      <motion.div
-        className={styles.feedbackTextRow}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.45, delay: 0.55 }}
-      >
-        <div className={styles.feedbackTextWrapper}>
-          <p className={styles.feedbackText}>
-            {searchQuery.trim() ? (
-              <>
-                Here based on your search for <strong className={styles.feedbackHighlight}>&ldquo;{searchQuery}&rdquo;</strong> &mdash; <span className={styles.feedbackCount}>{items.length} {items.length === 1 ? "test" : "tests"} found</span>
-              </>
-            ) : selectedOrgan ? (
-              <>
-                Here based on your selection for tests under <strong className={styles.feedbackHighlight}>{currentOrganLabel}</strong> &mdash; <span className={styles.feedbackCount}>{items.length} {items.length === 1 ? "test" : "tests"} found</span>
-              </>
-            ) : (
-              <>
-                Here based on our diagnostic investigations directory &mdash; <span className={styles.feedbackCount}>{items.length} {items.length === 1 ? "test" : "tests"} available</span>
-              </>
-            )}
-          </p>
-
-          {(selectedOrgan || searchQuery.trim()) && (
-            <button
-              type="button"
-              className={styles.clearFilterChip}
-              onClick={handleResetFilters}
-              aria-label="Clear active filter"
-            >
-              <RotateCcw size={12} />
-              <span>Reset filter</span>
-            </button>
-          )}
-        </div>
-
-        {isApiLoading && (
-          <div className={styles.apiPulseBar}>
-            <div className={styles.apiPulseIndicator} />
-          </div>
-        )}
-      </motion.div>
-
       {/* ─── 3-COLUMN CARDS GRID ──────────────────────────────────────────── */}
       <AnimatePresence mode="wait">
         {isPageOpening ? (
@@ -414,7 +375,7 @@ export default function DiagnosticsLibraryPage() {
             animate={{ opacity: isApiLoading ? 0.78 : 1, y: 0 }}
             transition={{ duration: 0.35 }}
           >
-            {items.length === 0 ? (
+            {displayedItems.length === 0 ? (
               <div className={styles.emptyState} style={{ gridColumn: "1 / -1" }}>
                 <div className={styles.emptyIconWrapper}>
                   <Search size={26} />
@@ -429,9 +390,9 @@ export default function DiagnosticsLibraryPage() {
               </div>
             ) : (
               <AnimatePresence mode="popLayout">
-                {items.map((item, idx) => {
+                {displayedItems.map((item, idx) => {
                   const detailUrl = `/diagnostics/${item.slug}`;
-                  const bookingUrl = `/health-checkups?tab=tests&q=${encodeURIComponent(item.shortTitle)}`;
+                  const doctorsUrl = specialityBookingEntry(item.specialitySlug);
 
                   return (
                     <motion.article
@@ -451,51 +412,55 @@ export default function DiagnosticsLibraryPage() {
                         className={styles.cardBgImage}
                       />
 
-                      {/* 2. Soft Top Gradient Scrim for Top Category Text */}
-                      <div className={styles.cardTopScrim} />
+                      {/* 2. Atmospheric Gradient Scrim (Exact Figma "Image fade") */}
+                      <div className={styles.cardGradient} />
 
-                      {/* 3. Pure Top-Left Category Text (NO bulky pill container) */}
-                      <span className={styles.cardTopCategoryText}>
-                        {item.modality}
-                      </span>
-
-                      {/* 4. Rich Photography Bottom Gradient Scrim */}
-                      <div className={styles.cardBottomScrim} />
-
-                      {/* 5. Content Overlaid on Scrim */}
+                      {/* 3. Content Overlaid on Scrim */}
                       <div className={styles.cardContent}>
                         <div className={styles.cardTextGroup}>
+                          <div className={styles.cardEyebrow}>
+                            {item.modality}
+                          </div>
+
                           <Link href={detailUrl} className={styles.cardTitleLink}>
                             <h2 className={styles.cardTitle}>
-                              {item.title}
+                              <CardTitleText title={item.title} />
                             </h2>
                           </Link>
 
-                          <p className={styles.cardSub}>
-                            {item.summary}
-                          </p>
+                          <div className={styles.cardSubReveal}>
+                            <div className={styles.cardSubInner}>
+                              <p className={styles.cardSub}>
+                                {buildCardHoverReading([
+                                  item.overview,
+                                  item.summary,
+                                  item.testProcedure,
+                                  item.turnaroundTime ? `Report turnaround: ${item.turnaroundTime}` : null,
+                                  item.preparation ? `Preparation: ${item.preparation}` : null,
+                                ])}
+                              </p>
+                            </div>
+                          </div>
                         </div>
 
                         <div className={styles.cardBottomSlot}>
                           <div className={styles.cardRestingMeta}>
                             <span className={styles.metaBadge}>
-                              <Clock size={11} className={styles.metaIcon} />
-                              <span>{item.turnaroundTime}</span>
+                              <span>{item.turnaroundTime || "Within 30 Minutes"}</span>
                             </span>
+                            <span className={styles.metaDivider} aria-hidden="true" />
                             <span className={styles.metaBadge}>
-                              <Activity size={11} className={styles.metaIcon} />
-                              <span>{item.preparation}</span>
+                              <span>{item.preparation || "No Fasting Required"}</span>
                             </span>
                           </div>
 
                           <div className={styles.cardActions}>
-                            <Link href={bookingUrl} className={styles.cardDoctorBtn}>
+                            <Link href={doctorsUrl} className={styles.cardDoctorBtn}>
                               Book test
                             </Link>
 
                             <Link href={detailUrl} className={styles.cardDetailBtn}>
                               <span>Test details</span>
-                              <ArrowUpRight size={12} className={styles.pillBtnArrow} />
                             </Link>
                           </div>
                         </div>
@@ -508,24 +473,26 @@ export default function DiagnosticsLibraryPage() {
           </motion.main>
         )}
       </AnimatePresence>
+      </LibraryDiscoveryDock>
 
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
-        bg="dark"
+        bg="transparent"
         eyebrow="NABL ACCREDITED LABORATORY NETWORK"
-        title="Need Doorstep Home Sample Collection?"
+        title="Need Doorstep Home Sample Collection or Specialist Advice?"
         subtitle="Our trained, vaccinated phlebotomists collect blood and pathology samples directly from your home with barcode verification and automated temperature-controlled transit."
         primaryBtn={{
-          href: "/doctors",
-          text: "Schedule Home Collection",
+          href: "/book-an-appointment",
+          text: "Find a Specialist",
         }}
         secondaryBtn={{
-          href: "/health-packages",
+          href: "/health-checkups",
           text: "Explore Health Packages",
         }}
         phoneText="Diagnostics Helpline: 1800 309 0309"
         phoneHref="tel:18003090309"
       />
+      <ClinicalFloatingSideActions />
 
       {/* Mobile Filters Drawer */}
       <AnimatePresence>
@@ -606,6 +573,6 @@ export default function DiagnosticsLibraryPage() {
           </div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }

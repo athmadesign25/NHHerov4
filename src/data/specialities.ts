@@ -547,7 +547,7 @@ export const ALL_SPECIALITIES: SpecialityMeta[] = [
     shortName: "Clinical Genetics",
     category: "Immunology & Joints",
     tagline: "Comprehensive expert care, advanced clinical diagnostics, and personalized treatment for clinical genetics",
-    icon: "/Specialities icons/Orthopaedics.svg",
+    icon: "/Specialities icons/Rheumatology.svg",
     image: "/Specialities icons/Rheumatology.jpeg",
     stat: {"value":"10K+","label":"Patients Treated"},
     keyConditions: ["Clinical Genetics","Advanced Diagnosis","Specialist Consultation","Interventional Care"],
@@ -571,7 +571,7 @@ export const ALL_SPECIALITIES: SpecialityMeta[] = [
     shortName: "Clinical Immunology",
     category: "Immunology & Joints",
     tagline: "Comprehensive expert care, advanced clinical diagnostics, and personalized treatment for clinical immunology & rheumatology",
-    icon: "/Specialities icons/Orthopaedics.svg",
+    icon: "/Specialities icons/Rheumatology.svg",
     image: "/Specialities icons/Rheumatology.jpeg",
     stat: {"value":"10K+","label":"Patients Treated"},
     keyConditions: ["Clinical Immunology & Rheumatology","Advanced Diagnosis","Specialist Consultation","Interventional Care"],
@@ -1835,7 +1835,7 @@ export const specialitiesData = [
   {
     name: "Oncology",
     slug: "oncology",
-    image: "/Specialities icons/Cancercare.svg",
+    image: "/Specialities icons/Oncology.svg",
     keywords: ["cancer", "tumor", "chemotherapy", "radiation", "lump", "biopsy", "oncologist", "cancer specialist", "carcinoma"]
   },
   {
@@ -2007,3 +2007,23 @@ export const COE_SPECIALITIES = [
     stats: { value: "3.5K+", label: "Rheumatology Patients" },
   }
 ];
+
+export function normalizeSpecialitySlug(rawSlug: string): string {
+  const map: Record<string, string> = {
+    "cardiac-sciences": "cardiology",
+    "cardiac": "cardiology",
+    "cancer-care": "oncology",
+    "cancer": "oncology",
+    "neuro-sciences": "neurology",
+    "neuro": "neurology",
+    "gastro-sciences": "gastroenterology",
+    "gastro": "gastroenterology",
+    "renal-sciences": "nephrology",
+    "renal": "nephrology",
+    "kidney": "nephrology",
+    "ortho": "orthopaedics",
+    "bone-marrow-transplant": "haematology-bmt",
+    "solid-organ-bone-marrow-transplant": "haematology-bmt",
+  };
+  return map[rawSlug] || rawSlug;
+}
