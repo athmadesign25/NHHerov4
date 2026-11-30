@@ -1,7 +1,0 @@
-/* Compatibility export: the speciality filters and toolbar share the one
-   control chip. Previously a 92-line verbatim copy of ControlChip, which
-   differed only by hex fallbacks inlined into var() — every one of those
-   tokens is defined in globals.css, so the fallbacks never applied. The
-   copy also set cursor: pointer, which globals.css:655 already gives every
-   button. See cluster F3 in the merge review. */
-.chip { composes: chip from "@/components/ui/search-location/ControlChip.module.css"; }
