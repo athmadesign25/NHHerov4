@@ -32,6 +32,7 @@ import type { BadgeTone, BadgeVariant } from "@/components/ui/Badge";
 import type { BentoLayout } from "@/components/ui/BentoGrid";
 
 import styles from "./page.module.css";
+import { LabNav } from "../LabNav";
 
 const TONES: BadgeTone[] = [
   "neutral", "brand", "success", "warning", "danger", "emergency", "executive",
@@ -91,6 +92,7 @@ function Sheet() {
 
   return (
     <main className={styles.page}>
+      <LabNav current="/ds-lab/components" />
       <h1 className={styles.title}>Components</h1>
       <p className={styles.lede}>
         Thirteen primitives, every state rendered. Structure follows shadcn

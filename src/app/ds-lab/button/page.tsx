@@ -12,6 +12,7 @@
 import React from "react";
 import { Button } from "@/components/ui/Button";
 import type { ButtonEmphasis, ButtonSurface, ButtonSize } from "@/components/ui/Button";
+import { LabNav } from "../LabNav";
 
 const EMPHASIS: ButtonEmphasis[] = ["primary", "secondary", "tertiary"];
 const SURFACES: ButtonSurface[] = ["light", "dark", "media"];
@@ -36,7 +37,8 @@ const label = {
 
 export default function ButtonLab() {
   return (
-    <main style={{ padding: "var(--space-48) var(--space-24)", maxWidth: 1180, margin: "0 auto" }}>
+    <main style={{ padding: "calc(var(--nav-height) + var(--space-48)) var(--space-24) var(--space-48)", maxWidth: 1180, margin: "0 auto" }}>
+      <LabNav current="/ds-lab/button" />
       <h1 style={{ fontSize: "var(--font-size-3xl)", lineHeight: "var(--leading-tight)", color: "var(--color-text)" }}>
         Button
       </h1>

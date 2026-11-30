@@ -1,0 +1,42 @@
+/* Lab sheet nav. */
+
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-bottom: var(--space-32);
+}
+
+.link {
+  padding: var(--space-6) var(--space-12);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--color-text-secondary);
+  background-color: var(--color-bg-alt);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.link:hover {
+  background-color: var(--color-border-light);
+  color: var(--color-text);
+}
+
+.link[data-active="true"] {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+
+.link:focus-visible {
+  outline: var(--space-2) solid var(--color-focus);
+  outline-offset: var(--space-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .link { transition: none; }
+}

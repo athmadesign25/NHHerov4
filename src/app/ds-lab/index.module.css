@@ -1,0 +1,195 @@
+/* /ds-lab index. The one entry point to everything in the design system. */
+
+.page {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: calc(var(--nav-height) + var(--space-48)) var(--space-24)
+    var(--space-128);
+}
+
+.title {
+  margin: 0 0 var(--space-8);
+  font-size: var(--font-size-display);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+}
+
+.lede {
+  max-width: 70ch;
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.section {
+  margin-top: var(--space-64);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-2xl);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+}
+
+.sectionNote {
+  max-width: 72ch;
+  margin: 0 0 var(--space-24);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+/* ─── Sheet cards ────────────────────────────────────────────────────────── */
+
+.sheets {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-20);
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-24);
+  text-decoration: none;
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-1);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+.sheet:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elevation-3);
+}
+.sheet:focus-visible {
+  outline: var(--space-2) solid var(--color-focus);
+  outline-offset: var(--space-2);
+}
+
+.sheetName {
+  font-size: var(--font-size-lg);
+  line-height: var(--leading-snug);
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.sheetDesc {
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.sheetMeta {
+  margin-top: auto;
+  padding-top: var(--space-12);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+/* ─── Inventory table ────────────────────────────────────────────────────── */
+
+.tableWrap {
+  /* The only element allowed to scroll sideways; the page never does. */
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg-card);
+}
+
+.table {
+  width: 100%;
+  /* Fixed layout so the column widths in <colgroup> are honoured. Under auto
+     layout the monospace path column sized itself to its longest unbroken
+     string and pushed the notes column off the right edge, where it was
+     clipped rather than wrapped. */
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+}
+
+/* Below this the columns are too narrow to read and the wrapper scrolls
+   instead -- the one element on the page allowed to. */
+@media (min-width: 900px) {
+  .table { min-width: 0; }
+}
+@media (max-width: 899px) {
+  .table { min-width: 860px; }
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  padding: var(--space-12) var(--space-16);
+  text-align: left;
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  background-color: var(--color-bg-alt);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--space-12) var(--space-16);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  vertical-align: top;
+}
+
+.table td:first-child {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Long unbroken identifiers would otherwise widen their column past its
+   share and clip the neighbour. */
+.table td { overflow-wrap: anywhere; }
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.path {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Column shares. Notes get the most because they carry the finding. */
+.colBlock { width: 17%; }
+.colStatus { width: 8%; }
+.colReach { width: 11%; }
+.colWhere { width: 22%; }
+.colNote { width: 42%; }
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  margin-top: var(--space-16);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-body);
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: calc(var(--nav-height) + var(--space-24)) var(--space-16)
+      var(--space-96);
+  }
+  .title { font-size: var(--font-size-3xl); }
+}

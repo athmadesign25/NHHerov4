@@ -13,6 +13,7 @@ import { useState } from "react";
 import HealthDialog from "@/features/health-checkups/HealthDialog";
 import HealthDialogRadix from "@/features/health-checkups/HealthDialogRadix";
 import { Button } from "@/components/ui/Button";
+import { LabNav } from "../LabNav";
 
 const CHECKS = [
   ["Tab cycles inside the dialog", "only <dialog showModal> gives this; a portalled div does not"],
@@ -46,7 +47,8 @@ export default function DialogLab() {
   );
 
   return (
-    <main style={{ padding: "var(--space-48) var(--space-24)", maxWidth: 820, margin: "0 auto" }}>
+    <main style={{ padding: "calc(var(--nav-height) + var(--space-48)) var(--space-24) var(--space-48)", maxWidth: 820, margin: "0 auto" }}>
+      <LabNav current="/ds-lab/dialog" />
       <h1 style={{ fontSize: "var(--font-size-3xl)", lineHeight: "var(--leading-tight)",
                    color: "var(--color-text)" }}>Dialog — hand-rolled vs Radix</h1>
       <p style={{ color: "var(--color-text-secondary)", maxWidth: "64ch" }}>
