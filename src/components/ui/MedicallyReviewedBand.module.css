@@ -280,8 +280,24 @@
     padding: var(--space-20, 20px) var(--space-16, 16px);
   }
 
+  .trustSide {
+    width: 100%;
+  }
+
   .verticalDivider {
-    display: none;
+    display: block;
+    width: 100%;
+    height: 1px;
+    background: rgba(var(--white-rgb), 0.1);
+    margin: 2px 0;
+  }
+
+  .bandWrapperLight .verticalDivider {
+    background: rgba(var(--black-rgb), 0.08);
+  }
+
+  .doctorSide {
+    width: 100%;
   }
 
   .docRole {

@@ -19,6 +19,7 @@ interface ClinicalFloatingSideActionsProps {
   supportPhone?: string;
   secondOpinionHref?: string;
   isScrolled?: boolean;
+  hideOnMobile?: boolean;
 }
 
 export default function ClinicalFloatingSideActions({
@@ -30,10 +31,12 @@ export default function ClinicalFloatingSideActions({
   supportPhone = "18003090309",
   secondOpinionHref = "/book-an-appointment?flow=second-opinion",
   isScrolled: propIsScrolled,
+  hideOnMobile = false,
 }: ClinicalFloatingSideActionsProps) {
   const pathname = usePathname() || "/";
   const reduced = useReducedMotion();
   const [internalScrolled, setInternalScrolled] = useState(false);
+  const [isNearFooter, setIsNearFooter] = useState(false);
   const [isPulseOpen, setIsPulseOpen] = useState(false);
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(false);
 
@@ -139,19 +142,33 @@ export default function ClinicalFloatingSideActions({
   }, []);
 
   useEffect(() => {
-    if (propIsScrolled !== undefined) return;
-
     const handleScroll = () => {
-      const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
-      setInternalScrolled(scrollPos > 280);
+      if (propIsScrolled === undefined) {
+        const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+        setInternalScrolled(scrollPos > 280);
+      }
+
+      const footerEl = document.querySelector("[data-site-footer], footer");
+      if (footerEl) {
+        const rect = footerEl.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+        setIsNearFooter(rect.top < vh - 40);
+      } else {
+        setIsNearFooter(false);
+      }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", handleScroll, { passive: true });
     handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", handleScroll);
+    };
   }, [propIsScrolled]);
 
   const showActions = propIsScrolled !== undefined ? propIsScrolled : internalScrolled;
+  const showMobileDock = showActions && !hideOnMobile && !isNearFooter;
 
   // Normalize generic "Book\nConsultation" to page-aware label so all pages share consistent context-aware phrasing
   const isGenericConsultLabel =
@@ -261,7 +278,7 @@ export default function ClinicalFloatingSideActions({
           </motion.div>
         )}
 
-        {showActions && isMobileOrTablet && (
+        {showMobileDock && isMobileOrTablet && (
           <motion.div
             key="mweb-clinical-dock"
             className={styles.dock}

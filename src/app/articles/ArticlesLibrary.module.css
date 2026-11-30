@@ -1602,7 +1602,7 @@
     box-sizing: border-box;
   }
 
-  /* Decision Button 2 (Primary): Read more ↗ - Pure NH Brand Blue */
+  /* Decision Button 2 (Primary): Solid White CTA on Dark Card Scrim */
   .cardDetailBtn {
     display: inline-flex !important;
     align-items: center;
@@ -1614,10 +1614,10 @@
     border-radius: 8px;
     font-size: var(--font-size-xs);
     font-weight: 600;
-    border: 1px solid var(--blue-brand);
-    color: var(--white);
-    background: var(--blue-brand);
-    box-shadow: 0 2px 8px rgba(3, 78, 162, 0.40);
+    border: 1px solid var(--white);
+    color: var(--color-primary, var(--blue-brand));
+    background: var(--white);
+    box-shadow: 0 2px 8px rgba(var(--black-rgb), 0.20);
     text-decoration: none;
     pointer-events: auto;
     position: relative;
@@ -1628,7 +1628,7 @@
   .cardDetailBtn span {
     display: inline-block;
     position: relative;
-    color: var(--white);
+    color: var(--color-primary, var(--blue-brand));
     font-size: var(--font-size-xs);
     font-weight: 600;
   }

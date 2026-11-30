@@ -14,17 +14,30 @@
 }
 
 .container {
-  width: calc(100% - max(4vw, 40px) * 2);
-  max-width: 1320px;
-  margin-inline: auto;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  box-sizing: border-box;
+  padding-left: calc(max(4vw, 40px) + 184px);
+  padding-right: calc(max(4vw, 40px) + 184px);
   display: flex;
   flex-direction: column;
   gap: 36px;
 }
 
+@media (max-width: 1100px) {
+  .container {
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
+  }
+}
+
 @media (max-width: 768px) {
   .container {
+    padding-left: 0;
+    padding-right: 0;
     width: calc(100% - 32px);
+    margin-inline: auto;
     gap: 24px;
   }
 }
@@ -36,6 +49,24 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding-left: calc(max(4vw, 40px) + 184px);
+  padding-right: calc(max(4vw, 40px) + 184px);
+}
+
+@media (max-width: 1100px) {
+  .sectionHeader {
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
+  }
+}
+
+@media (max-width: 640px) {
+  .sectionHeader {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 /* Animated Gradient Shimmer Keyframes */
@@ -66,7 +97,7 @@
     90deg,
     var(--blue-brand) 0%,
     var(--sky-600) 25%,
-    var(--red-emergency) 50%,
+    var(--red-600) 50%,
     var(--sky-600) 75%,
     var(--blue-brand) 100%
   );
@@ -377,9 +408,10 @@
 .centeredSortRow {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 8px;
   flex-wrap: wrap;
-  gap: 10px;
+  margin: 0;
+  padding: 0;
 }
 
 .sortChipBtn {
@@ -507,6 +539,54 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-left: calc(max(4vw, 40px) + 184px);
+  padding-right: calc(max(4vw, 40px) + 184px);
+  padding-bottom: 36px;
+}
+
+.viewMoreWrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding-bottom: 80px;
+}
+
+.secondaryButton {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 28px;
+  border-radius: 8px;
+  border: 1.5px solid rgba(var(--blue-brand-rgb, 3, 78, 162), 0.12);
+  background: var(--color-bg-alt, var(--slate-50, #f8fafc));
+  color: var(--color-primary, var(--blue-brand, #034EA2));
+  font-family: Inter, var(--font-sans), sans-serif;
+  font-size: var(--font-size-base, 16px);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  min-width: 200px;
+}
+
+.secondaryButton:hover {
+  background: var(--blue-tint-50, #f0f7ff);
+  border-color: rgba(var(--blue-brand-rgb, 3, 78, 162), 0.24);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 1100px) {
+  .cardsGrid {
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
+  }
 }
 
 @media (max-width: 1024px) {
@@ -544,8 +624,24 @@
   }
 
   .cardsGrid {
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
     grid-template-columns: 1fr;
     gap: 16px;
+    padding-bottom: 24px;
+  }
+
+  .viewMoreWrapper {
+    padding-bottom: 48px;
+    padding-inline: 16px;
+  }
+
+  .secondaryButton {
+    font-size: var(--font-size-sm, 14px);
+    padding: 10px 20px;
+    width: 100%;
+    max-width: 280px;
   }
 
   .cardLink {
@@ -1002,4 +1098,180 @@
   background: var(--color-primary, var(--blue-brand));
   color: var(--white);
 }
+
+/* ─── MOBILE FILTER BOTTOM SHEET DRAWER (LIGHT THEME) ─── */
+.filterSheetOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 9998;
+  display: flex;
+  align-items: flex-end;
+}
+
+.filterSheetContent {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 82vh;
+  background: var(--white, #ffffff);
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  border-top: 1px solid var(--slate-200, #e2e8f0);
+  box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.14);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.filterSheetHeader {
+  padding: 12px 20px 14px;
+  border-bottom: 1px solid var(--slate-100, #f1f5f9);
+  display: flex;
+  flex-direction: column;
+}
+
+.filterSheetHandle {
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--slate-300, #cbd5e1);
+  margin: 0 auto 10px;
+}
+
+.filterSheetTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.filterSheetTitle {
+  font-size: var(--font-size-base, 16px);
+  font-weight: 700;
+  color: var(--slate-900, #0f172a);
+  margin: 0;
+}
+
+.filterSheetCloseBtn {
+  background: var(--slate-100, #f1f5f9);
+  border: 1px solid var(--slate-200, #e2e8f0);
+  color: var(--slate-700, #334155);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--duration-fast) ease;
+}
+
+.filterSheetCloseBtn:hover {
+  background: var(--slate-200, #e2e8f0);
+}
+
+.filterSheetBody {
+  padding: 16px 20px;
+  overflow-y: auto;
+  max-height: calc(82vh - 140px);
+  -webkit-overflow-scrolling: touch;
+}
+
+.filterSheetGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.filterSheetItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--slate-50, #f8fafc);
+  border: 1px solid var(--slate-200, #e2e8f0);
+  color: var(--slate-900, #0f172a);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--duration-base) var(--ease-spring);
+}
+
+.filterSheetItem:hover {
+  background: var(--slate-100, #f1f5f9);
+  border-color: var(--slate-300, #cbd5e1);
+}
+
+.filterSheetItemActive {
+  background: #eff6ff !important;
+  border-color: var(--blue-brand, #034EA2) !important;
+  box-shadow: 0 2px 10px rgba(var(--blue-brand-rgb), 0.12);
+}
+
+.filterSheetImgWrap {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--white, #ffffff);
+  flex-shrink: 0;
+  border: 1px solid var(--slate-200, #e2e8f0);
+}
+
+.filterSheetImg {
+  object-fit: cover;
+}
+
+.filterSheetLabel {
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 500;
+  color: var(--slate-900, #0f172a);
+  flex: 1;
+}
+
+.filterSheetItemActive .filterSheetLabel {
+  color: var(--blue-brand, #034EA2);
+  font-weight: 600;
+}
+
+.filterSheetFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px 20px;
+  border-top: 1px solid var(--slate-100, #f1f5f9);
+  background: var(--white, #ffffff);
+}
+
+.filterSheetResetBtn {
+  background: none;
+  border: none;
+  color: var(--slate-600, #475569);
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 600;
+  cursor: pointer;
+  padding: 8px 12px;
+}
+
+.filterSheetApplyBtn {
+  background: var(--color-primary, var(--blue-brand));
+  color: var(--white);
+  border: none;
+  border-radius: 9999px;
+  padding: 10px 22px;
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--duration-base) ease;
+}
+
+.filterSheetApplyBtn:hover {
+  background: var(--color-primary-dark, var(--blue-900));
+}
+
 

@@ -2,23 +2,96 @@
   position: relative;
   z-index: 2;
   width: 100%;
-  border-bottom: 1px solid rgba(15, 23, 42, 0.05);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.06);
   padding: 10px 0 8px;
   box-sizing: border-box;
+  transition: border-color 0.3s ease;
+}
+
+:global(html[data-nav-theme-active="dark"]) .breadcrumbBar {
+  border-bottom-color: rgba(var(--white-rgb), 0.12);
+}
+
+:global(html[data-nav-theme-active="dark"]) .breadcrumbLink,
+:global(html[data-nav-theme-active="dark"]) .breadcrumbParentBtn {
+  color: rgba(255, 255, 255, 0.72) !important;
+}
+
+:global(html[data-nav-theme-active="dark"]) .breadcrumbLink:hover,
+:global(html[data-nav-theme-active="dark"]) .breadcrumbParentBtn:hover {
+  color: #00C4FF !important;
+}
+
+:global(html[data-nav-theme-active="dark"]) .breadcrumbParentBtnActive {
+  color: #ffffff !important;
+}
+
+:global(html[data-nav-theme-active="dark"]) .breadcrumbChevron,
+:global(html[data-nav-theme-active="dark"]) .breadcrumbSlash {
+  color: rgba(255, 255, 255, 0.35) !important;
+}
+
+:global(html[data-nav-theme-active="dark"]) .breadcrumbHomeIcon {
+  color: rgba(255, 255, 255, 0.80) !important;
+}
+
+:global(html[data-nav-theme-active="dark"]) .combinedTriggerRow {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+:global(html[data-nav-theme-active="dark"]) .currentTitleBtn {
+  color: #ffffff;
+}
+
+:global(html[data-nav-theme-active="dark"]) .dropdownToggleBtn {
+  color: rgba(255, 255, 255, 0.70);
+}
+
+:global(html[data-nav-theme-active="dark"]) .dropdownMenu {
+  background: rgba(8, 15, 28, 0.95);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.60);
+}
+
+:global(html[data-nav-theme-active="dark"]) .dropdownHeaderLabel {
+  color: rgba(255, 255, 255, 0.50);
+}
+
+:global(html[data-nav-theme-active="dark"]) .dropdownItemTitle {
+  color: #ffffff;
+}
+
+:global(html[data-nav-theme-active="dark"]) .dropdownItemSubtitle {
+  color: rgba(255, 255, 255, 0.60);
+}
+
+:global(html[data-nav-theme-active="dark"]) .dropdownItem:hover {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .breadcrumbInner {
-  width: calc(100% - max(4vw, 40px) * 2);
-  max-width: 1320px;
-  margin-inline: auto;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
   display: flex;
   align-items: center;
   box-sizing: border-box;
+  padding-left: calc(max(4vw, 40px) + 184px);
+  padding-right: calc(max(4vw, 40px) + 184px);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1100px) {
   .breadcrumbInner {
-    width: calc(100% - 32px);
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
+  }
+}
+
+@media (max-width: 640px) {
+  .breadcrumbInner {
+    padding-left: 16px;
+    padding-right: 16px;
   }
 }
 
@@ -52,6 +125,16 @@
 .breadcrumbLink:hover,
 .breadcrumbParentBtn:hover {
   color: #034EA2;
+}
+
+.breadcrumbParentBtnActive {
+  font-weight: 600 !important;
+  color: #0f172a !important;
+  cursor: pointer;
+}
+
+.breadcrumbParentBtnActive:hover {
+  color: #034EA2 !important;
 }
 
 .breadcrumbHomeLink {
@@ -100,6 +183,195 @@
   display: inline-flex;
   align-items: center;
   min-width: 0;
+}
+
+/* ─── COE-STYLE PROGRAMME / CATEGORY DROPDOWN ─── */
+.programmeDropdownWrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.breadcrumbCombinedDropdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.breadcrumbSelectedTabTrigger {
+  background: transparent;
+  border: 1px solid transparent;
+  padding: 4px 8px;
+  margin: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 600;
+  color: var(--navy-900, #0f172a);
+  border-radius: var(--radius-md, 8px);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+  line-height: var(--leading-snug, 1.35);
+  outline: none;
+}
+
+.breadcrumbSelectedTabTrigger:hover {
+  background: rgba(3, 78, 162, 0.06);
+  border-color: rgba(3, 78, 162, 0.15);
+  color: var(--color-primary, #034EA2);
+}
+
+.breadcrumbSelectedTabTriggerOpen {
+  background: rgba(3, 78, 162, 0.10) !important;
+  border-color: rgba(3, 78, 162, 0.35) !important;
+  color: var(--color-primary, #034EA2) !important;
+}
+
+:global(html[data-nav-theme-active="dark"]) .breadcrumbSelectedTabTrigger {
+  color: #ffffff;
+}
+
+:global(html[data-nav-theme-active="dark"]) .breadcrumbSelectedTabTrigger:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+:global(html[data-nav-theme-active="dark"]) .breadcrumbSelectedTabTriggerOpen {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(0, 196, 255, 0.5) !important;
+  color: #00c4ff !important;
+}
+
+.breadcrumbSelectedTabTitle {
+  font-size: var(--font-size-sm, 14px);
+  line-height: var(--leading-snug, 1.35);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.breadcrumbChevronDown {
+  color: #64748b;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.breadcrumbChevronDownOpen {
+  transform: rotate(180deg);
+  color: var(--color-primary, #034EA2);
+}
+
+:global(html[data-nav-theme-active="dark"]) .breadcrumbChevronDown {
+  color: rgba(255, 255, 255, 0.60);
+}
+
+:global(html[data-nav-theme-active="dark"]) .breadcrumbChevronDownOpen {
+  color: #00c4ff;
+}
+
+/* COE-style Floating Glassmorphic Dropdown Menu */
+.programmeDropdownMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 280px;
+  max-width: min(340px, calc(100vw - 32px));
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px -10px rgba(15, 23, 42, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+  padding: 6px;
+  z-index: 60;
+}
+
+:global(html[data-nav-theme-active="dark"]) .programmeDropdownMenu {
+  background: rgba(8, 15, 28, 0.95);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.60);
+}
+
+.programmeDropdownItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: all 0.15s ease;
+}
+
+.programmeDropdownItem:hover {
+  background: rgba(15, 23, 42, 0.04);
+}
+
+:global(html[data-nav-theme-active="dark"]) .programmeDropdownItem:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.programmeDropdownItemActive {
+  background: rgba(3, 78, 162, 0.08) !important;
+  border-color: rgba(3, 78, 162, 0.22) !important;
+}
+
+:global(html[data-nav-theme-active="dark"]) .programmeDropdownItemActive {
+  background: rgba(0, 196, 255, 0.12) !important;
+  border-color: rgba(0, 196, 255, 0.3) !important;
+}
+
+.programmeDropdownItemContent {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.programmeDropdownItemTitle {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+:global(html[data-nav-theme-active="dark"]) .programmeDropdownItemTitle {
+  color: #ffffff;
+}
+
+.programmeDropdownItemActive .programmeDropdownItemTitle {
+  color: #034EA2 !important;
+  font-weight: 700 !important;
+}
+
+:global(html[data-nav-theme-active="dark"]) .programmeDropdownItemActive .programmeDropdownItemTitle {
+  color: #00c4ff !important;
+}
+
+.programmeDropdownItemDesc {
+  font-size: 11px;
+  color: #64748b;
+  margin-top: 1px;
+}
+
+:global(html[data-nav-theme-active="dark"]) .programmeDropdownItemDesc {
+  color: rgba(255, 255, 255, 0.60);
+}
+
+.programmeDropdownCheck {
+  color: #034EA2;
+  flex-shrink: 0;
+}
+
+:global(html[data-nav-theme-active="dark"]) .programmeDropdownCheck {
+  color: #00c4ff;
 }
 
 .combinedTriggerRow {
@@ -304,6 +576,13 @@
   .breadcrumbMiddleGroupExpanded {
     display: inline-flex;
     gap: 5px;
+  }
+
+  .breadcrumbParentBtn {
+    font-size: 12px;
+    max-width: min(240px, 70vw);
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .currentTitleBtn {

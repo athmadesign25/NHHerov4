@@ -108,10 +108,3 @@
 .helplineDark .helplineSubtext {
   color: rgba(var(--white-rgb), 0.50);
 }
-
-/* Keep sticky single-row mobile TOC bar clean at <= 960px (call CTA lives in MWeb FAB & footer) */
-@media (max-width: 960px) {
-  .helplineSection {
-    display: none !important;
-  }
-}

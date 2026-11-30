@@ -23,9 +23,9 @@ import {
   Activity,
   Check,
 } from "lucide-react";
-import { 
-  TREATMENTS_PROCEDURES_DATA, 
-  TreatmentProcedureItem 
+import {
+  TREATMENTS_PROCEDURES_DATA,
+  TreatmentProcedureItem
 } from "@/data/treatmentsProceduresData";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
@@ -438,10 +438,10 @@ export default function TreatmentsV1SpecialityStyle({
                   tag.id === "all"
                     ? appliedChips.length === 0
                     : tag.id === "minimally-invasive"
-                    ? selectedClassification === "Minimally Invasive"
-                    : tag.id === "day-care"
-                    ? selectedClassification === "Day Care"
-                    : selectedSpeciality.toLowerCase().includes(tag.id);
+                      ? selectedClassification === "Minimally Invasive"
+                      : tag.id === "day-care"
+                        ? selectedClassification === "Day Care"
+                        : selectedSpeciality.toLowerCase().includes(tag.id);
 
                 return (
                   <button

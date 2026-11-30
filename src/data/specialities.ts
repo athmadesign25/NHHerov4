@@ -547,7 +547,7 @@ export const ALL_SPECIALITIES: SpecialityMeta[] = [
     shortName: "Clinical Genetics",
     category: "Immunology & Joints",
     tagline: "Comprehensive expert care, advanced clinical diagnostics, and personalized treatment for clinical genetics",
-    icon: "/Specialities icons/Rheumatology.svg",
+    icon: "/Specialities icons/General Medicine.svg",
     image: "/Specialities icons/Rheumatology.jpeg",
     stat: {"value":"10K+","label":"Patients Treated"},
     keyConditions: ["Clinical Genetics","Advanced Diagnosis","Specialist Consultation","Interventional Care"],
@@ -571,7 +571,7 @@ export const ALL_SPECIALITIES: SpecialityMeta[] = [
     shortName: "Clinical Immunology",
     category: "Immunology & Joints",
     tagline: "Comprehensive expert care, advanced clinical diagnostics, and personalized treatment for clinical immunology & rheumatology",
-    icon: "/Specialities icons/Rheumatology.svg",
+    icon: "/Specialities icons/General Medicine.svg",
     image: "/Specialities icons/Rheumatology.jpeg",
     stat: {"value":"10K+","label":"Patients Treated"},
     keyConditions: ["Clinical Immunology & Rheumatology","Advanced Diagnosis","Specialist Consultation","Interventional Care"],
@@ -1835,7 +1835,7 @@ export const specialitiesData = [
   { 
     name: "Oncology", 
     slug: "oncology",
-    image: "/Specialities icons/Oncology.svg",
+    image: "/Specialities icons/Cancercare.svg",
     keywords: ["cancer", "tumor", "chemotherapy", "radiation", "lump", "biopsy", "oncologist", "cancer specialist", "carcinoma"] 
   },
   { 

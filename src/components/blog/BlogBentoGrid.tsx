@@ -123,7 +123,7 @@ export default function BlogBentoGrid({ scrollYProgress }: BlogBentoGridProps) {
   }, []);
 
   return (
-    <section className={styles.bentoSection} data-nav-theme="dark">
+    <section id="why-us" className={styles.bentoSection} data-nav-theme="dark">
       <div className={styles.container}>
         {/* Section Header (Centered with TextSweepEffect Settling to Dark Stage) */}
         <div className={styles.sectionHeader}>

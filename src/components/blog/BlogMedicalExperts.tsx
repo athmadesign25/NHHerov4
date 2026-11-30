@@ -90,7 +90,7 @@ export default function BlogMedicalExperts({ scrollYProgress }: BlogMedicalExper
   );
 
   return (
-    <section className={styles.expertsSection} data-nav-theme="light">
+    <section id="doctors" className={styles.expertsSection} data-nav-theme="light">
       <div className={styles.container}>
         {/* Section Header (Centered Consistency) */}
         <div className={styles.sectionHeader}>

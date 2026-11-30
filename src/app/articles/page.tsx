@@ -1,32 +1,30 @@
 "use client";
 
-import React, { Suspense, useState, useEffect, useRef, useMemo } from "react";
-import { motion, useMotionValue, useTransform } from "framer-motion";
-import { Search, X } from "lucide-react";
+import React, { Suspense, useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import BlogHeroV3 from "@/components/blog/BlogHeroV3";
-import BlogCategoryExplore, { BLOG_CATEGORY_PILLS } from "@/components/blog/BlogCategoryExplore";
+import BlogCategoryExplore from "@/components/blog/BlogCategoryExplore";
 import BlogMedicalExperts from "@/components/blog/BlogMedicalExperts";
 import BlogBentoGrid from "@/components/blog/BlogBentoGrid";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import PinnedStickyShell from "@/components/ui/PinnedStickyShell";
-import StickyBreadcrumbBar from "@/components/ui/StickyBreadcrumbBar";
-import OrganSystemChipsCarousel from "@/components/ui/OrganSystemChipsCarousel";
-import dockStyles from "@/components/ui/LibraryDiscoveryDock.module.css";
+import FloatingTOC, { TOCItem } from "@/components/ui/FloatingTOC";
 import { ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
+
+const ARTICLES_TOC_ITEMS: TOCItem[] = [
+  { id: "articles-hero", label: "Featured Guides" },
+  { id: "explore-categories", label: "Health Articles" },
+  { id: "doctors", label: "Medical Experts" },
+  { id: "why-us", label: "Why Choose Us" },
+  { id: "consultation", label: "Book Consultation" },
+];
 
 function ArticlesLibraryInner() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isStickyPinned, setIsStickyPinned] = useState(false);
-  const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
-
   const bentoTransitionRef = useRef<HTMLDivElement>(null);
-  const endSentinelRef = useRef<HTMLDivElement>(null);
 
-  // Smoothly transition page canvas from dark hero -> pure white (Explore & Experts) -> dark (#060c18) when Bento enters
+  // Smoothly transition page canvas: Dark Hero -> Pure White (Categories & Experts) -> Dark (#060c18) for Bento
   const bentoDarkProgress = useMotionValue(0);
   const { progress: heroBlendProgress, pageMotionStyle } = useLibraryHeroBlendShrink();
   const combinedCanvasProgress = useTransform(
@@ -39,33 +37,10 @@ function ArticlesLibraryInner() {
     ["#060c18", "#0b1426", "#eef3f9", "#ffffff"]
   );
 
-  const blogOrganOptions = useMemo(
-    () =>
-      BLOG_CATEGORY_PILLS.filter((c) => c.id !== "all").map((c) => ({
-        label: c.name,
-        shortLabel: c.name,
-        value: c.id,
-        image: c.icon,
-      })),
-    []
-  );
-
-  const activeCategoryLabel = useMemo(() => {
-    if (selectedCategory === "all") return null;
-    return BLOG_CATEGORY_PILLS.find((c) => c.id === selectedCategory)?.name ?? null;
-  }, [selectedCategory]);
-
   useEffect(() => {
     const updateScroll = () => {
       const sy = window.scrollY || 0;
-      setIsScrolled(sy > 300);
-
-      const filterExitEl = document.getElementById("blog-filters-exit-sentinel");
-      const filterExitTop = filterExitEl?.getBoundingClientRect().top ?? Infinity;
-      const endTop = endSentinelRef.current?.getBoundingClientRect().top ?? Infinity;
-
-      // Single clean slide-in once in-flow filters exit (consistent with LibraryDiscoveryDock)
-      setIsStickyPinned(filterExitTop <= 92 && endTop > 220);
+      setIsScrolled(sy > 260);
 
       const transitionEl = bentoTransitionRef.current;
       if (transitionEl) {
@@ -98,80 +73,12 @@ function ArticlesLibraryInner() {
         backgroundColor: dynamicPageBg,
       }}
     >
-      {/* ── SECTION 1: HERO (BLENDED DARK AT REST -> INSETS OVER WHITE ON SCROLL) ── */}
+      {/* ── SECTION 1: HERO & FEATURED CAROUSEL ── */}
       <BlogHeroV3 />
 
-      {/* ── PINNED TOP STICKY BAR (CONSISTENT UNIFIED DOCK SLIDE-IN) ── */}
-      <PinnedStickyShell
-        isPinned={isStickyPinned}
-        motionKey="articles-sticky-dock"
-      >
-        <StickyBreadcrumbBar
-          currentTitle="Health Articles & Guides"
-          parentLabel="Health Library"
-          activeFilterLabel={activeCategoryLabel}
-          onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        />
-        <div className={dockStyles.stickyPanelInner}>
-          <div className={dockStyles.filterBlockUnit}>
-            <div className={dockStyles.topUnifiedBar}>
-              <div className={dockStyles.searchContainer}>
-                <div className={dockStyles.searchRow}>
-                  <div className={dockStyles.searchBoxWrap}>
-                    <div className={dockStyles.searchBox}>
-                      <Search size={18} strokeWidth={2} className={dockStyles.searchIcon} />
-                      <input
-                        type="search"
-                        placeholder="Search by topic, disease, treatment or doctor name..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className={dockStyles.searchInput}
-                        aria-label="Search articles"
-                      />
-                      {searchQuery && (
-                        <button
-                          type="button"
-                          onClick={() => setSearchQuery("")}
-                          className={dockStyles.clearSearchBtn}
-                          aria-label="Clear search"
-                        >
-                          <X size={14} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <OrganSystemChipsCarousel
-            variant="mini-pills"
-            showHeader={false}
-            showAllOption
-            className={dockStyles.mobileHideMiniPills}
-            options={blogOrganOptions}
-            selectedOrgan={selectedCategory === "all" ? null : selectedCategory}
-            onSelectOrgan={(val) => setSelectedCategory(val ?? "all")}
-          />
-        </div>
-      </PinnedStickyShell>
-
-      {/* ── SECTIONS 2, 3, 4 & 5: CLEAN WHITE CANVAS ── */}
+      {/* ── SECTIONS 2 & 3: EXPLORE CATEGORIES (SINGLE DISCOVERY DOCK) & MEDICAL EXPERTS ── */}
       <div data-nav-theme="light">
-
-        {/* ── SECTION 2: EXPLORE BY CATEGORY (Circle Category Select + 3-Col Cards Grid) ── */}
-        <BlogCategoryExplore
-          articles={ARTICLES_DIRECTORY_DATA}
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          selectedLetter={selectedLetter}
-          onSelectLetter={setSelectedLetter}
-        />
-
-        {/* ── SECTION 3: MEDICAL EXPERTS SECTION (Doctor Cards in refDoctorCard style) ── */}
+        <BlogCategoryExplore articles={ARTICLES_DIRECTORY_DATA} />
         <BlogMedicalExperts scrollYProgress={bentoDarkProgress} />
       </div>
 
@@ -180,16 +87,35 @@ function ArticlesLibraryInner() {
 
       {/* ── SECTIONS 4 & 5: DARK CANVAS STAGE WHEN BENTO ENTERS VIEWPORT ── */}
       <div data-nav-theme="dark">
-        {/* ── SECTION 4: BENTO GRID SECTION (Why Trust Narayana Health Knowledge) ── */}
         <BlogBentoGrid scrollYProgress={bentoDarkProgress} />
-
-        <div ref={endSentinelRef} style={{ height: 1, width: "100%", pointerEvents: "none" }} aria-hidden="true" />
-
-        {/* ── SECTION 5: CTA BANNER (Talk to a Specialist / Book Appointment) ── */}
         <BlogCtaBanner bg="transparent" />
       </div>
 
-      {/* ── FLOATING CLINICAL SIDE ACTIONS (Book Consultation, Call, Ask Pulse AI) ── */}
+      {/* ── FLOATING TOC - SCROLL PROGRESS & ACTIVE SECTION TRACKER ── */}
+      <AnimatePresence>
+        {isScrolled && (
+          <motion.div
+            initial={{ opacity: 0, x: -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -16 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: 0,
+              height: 0,
+              overflow: "visible",
+              zIndex: 1000,
+              pointerEvents: "none",
+            }}
+          >
+            <FloatingTOC items={ARTICLES_TOC_ITEMS} fixed />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* ── UNIFIED CLINICAL SIDE ACTIONS (WEB & CONIC MWEB DOCK) ── */}
       <ClinicalFloatingSideActions
         consultHref="/doctors"
         consultLabel={"Book\nConsultation"}

@@ -20,18 +20,31 @@
 .container {
   position: relative;
   z-index: 2;
-  width: calc(100% - max(4vw, 40px) * 2);
-  max-width: 1320px;
-  margin-inline: auto;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  box-sizing: border-box;
+  padding-left: calc(max(4vw, 40px) + 184px);
+  padding-right: calc(max(4vw, 40px) + 184px);
   display: flex;
   flex-direction: column;
   gap: 36px;
   padding-bottom: 44px;
 }
 
+@media (max-width: 1100px) {
+  .container {
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
+  }
+}
+
 @media (max-width: 768px) {
   .container {
     width: calc(100% - 32px);
+    margin-inline: auto;
+    padding-left: 0;
+    padding-right: 0;
     gap: 24px;
   }
 }
@@ -48,8 +61,8 @@
 }
 
 .sectionTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(30px, 3.4vw, 44px);
+  font-family: var(--font-family);
+  font-size: clamp(24px, 3vw, 40px);
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--color-text, var(--slate-900));
@@ -58,11 +71,24 @@
 }
 
 .sectionSubtitle {
-  font-size: clamp(14px, 1.4vw, 15.5px);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
   color: var(--color-text-secondary, var(--slate-500));
   margin: 0;
-  line-height: 1.55;
+  line-height: var(--leading-relaxed, 1.6);
   max-width: 680px;
+}
+
+@media (max-width: 768px) {
+  .sectionTitle {
+    font-size: var(--font-size-2xl, 24px);
+    line-height: var(--leading-snug, 1.25);
+  }
+
+  .sectionSubtitle {
+    font-size: var(--font-size-sm, 14px);
+    line-height: var(--leading-relaxed, 1.6);
+  }
 }
 
 /* ── Centered Clickable Text CTA (Clean Text Link Feel) ── */

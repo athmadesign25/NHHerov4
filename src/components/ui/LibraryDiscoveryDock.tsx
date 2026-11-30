@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useMemo, ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, X, ArrowDownAZ, SlidersHorizontal, RotateCcw } from "lucide-react";
 import OrganSystemChipsCarousel, { OrganFilterOption } from "./OrganSystemChipsCarousel";
-import StickyBreadcrumbBar from "./StickyBreadcrumbBar";
+import StickyBreadcrumbBar, { BreadcrumbSiblingPage, BreadcrumbTitleOption } from "./StickyBreadcrumbBar";
 import PinnedStickyShell from "./PinnedStickyShell";
 import RewriteHeadingText from "./RewriteHeadingText";
 import styles from "./LibraryDiscoveryDock.module.css";
@@ -20,16 +20,25 @@ interface LibraryDiscoveryDockProps {
   id?: string;
   currentTitle: string;
   parentLabel?: string;
+  parentHref?: string;
   searchPlaceholder: string;
   searchAriaLabel: string;
   searchQuery: string;
   onSearchChange: (val: string) => void;
   gradId: string;
-  organOptions: OrganFilterOption[];
-  selectedOrgan: string | null;
-  onToggleOrgan: (val: string) => void;
-  onClearOrgan: () => void;
-  onOpenMobileFilters: () => void;
+  organOptions?: OrganFilterOption[];
+  selectedOrgan?: string | null;
+  onToggleOrgan?: (val: string) => void;
+  onClearOrgan?: () => void;
+  onOpenMobileFilters?: () => void;
+  mobileFilterLabel?: string;
+  siblingPages?: BreadcrumbSiblingPage[];
+  showOrgans?: boolean;
+  showBreadcrumbSwitcher?: boolean;
+  titleOptions?: BreadcrumbTitleOption[];
+  activeTitleId?: string;
+  onSelectTitleOption?: (id: string) => void;
+  topSlot?: ReactNode;
   subFilterChips?: readonly SubFilterChipOption[];
   selectedSubFilter?: string;
   onSelectSubFilter?: (id: string) => void;
@@ -38,30 +47,43 @@ interface LibraryDiscoveryDockProps {
   onSelectLetter?: (letter: string | null) => void;
   headingText: string;
   resultCount: number;
+  headingRightSlot?: ReactNode;
   isApiLoading?: boolean;
   onResetAll: () => void;
+  alwaysPinOnScroll?: boolean;
   children: ReactNode;
 }
 
 /**
- * Shared F5 Discovery, Filter & Sticky Dock wrapper used across Health Library directory pages.
- * Renders clean Search + Browse A-Z on landing, calmly reveals Organ circles + Chips on white scroll,
- * and docks a zero-jump blurred sticky bar with StickyBreadcrumbBar + Mini-Circle Organ Pills.
+ * Shared Discovery, Filter & Sticky Dock wrapper across Health Library directory pages:
+ * - Uniform 184px desktop horizontal padding & Desktop Sticky Line 2 (Adult/Pediatric + Mini-Pills)
+ * - Polished A-Z (ABCD) filter bar & Frosted-Glass PinnedStickyShell background
+ * - Compact 2-row MWeb Search + [Organs] + [A-Z] + Sub-Chips bar
+ * - Built-in Reset filters fallback when headingRightSlot is omitted
  */
 export default function LibraryDiscoveryDock({
   id = "library-directory",
   currentTitle,
   parentLabel = "Health Library",
+  parentHref,
   searchPlaceholder,
   searchAriaLabel,
   searchQuery,
   onSearchChange,
   gradId,
-  organOptions,
-  selectedOrgan,
-  onToggleOrgan,
-  onClearOrgan,
+  organOptions = [],
+  selectedOrgan = null,
+  onToggleOrgan = () => {},
+  onClearOrgan = () => {},
   onOpenMobileFilters,
+  mobileFilterLabel = "Organs",
+  siblingPages,
+  showOrgans = true,
+  showBreadcrumbSwitcher = true,
+  titleOptions,
+  activeTitleId,
+  onSelectTitleOption,
+  topSlot,
   subFilterChips = [],
   selectedSubFilter = "all",
   onSelectSubFilter,
@@ -70,13 +92,16 @@ export default function LibraryDiscoveryDock({
   onSelectLetter,
   headingText,
   resultCount,
+  headingRightSlot,
   isApiLoading = false,
   onResetAll,
+  alwaysPinOnScroll = false,
   children,
 }: LibraryDiscoveryDockProps) {
   const [isF5AlphaOpen, setIsF5AlphaOpen] = useState(false);
   const [isSecondaryRevealed, setIsSecondaryRevealed] = useState(false);
   const [isStickyPinned, setIsStickyPinned] = useState(false);
+  const [isPastDirectory, setIsPastDirectory] = useState(false);
   const stickySentinelRef = useRef<HTMLDivElement>(null);
   const stickyEndSentinelRef = useRef<HTMLDivElement>(null);
 
@@ -109,7 +134,7 @@ export default function LibraryDiscoveryDock({
     return () => window.removeEventListener("scroll", syncReveal);
   }, [selectedOrgan, hasSubFilter, isF5AlphaOpen, selectedLetter, searchQuery]);
 
-  // Detect when in-flow filters exit above top bar, and un-dock before footer CTA banner
+  // Detect when in-flow filters exit above top bar, and un-dock before footer CTA banner (or collapse to breadcrumb if alwaysPinOnScroll)
   useEffect(() => {
     if (typeof window === "undefined") return;
     const updateSticky = () => {
@@ -118,7 +143,14 @@ export default function LibraryDiscoveryDock({
       if (!topEl) return;
       const topY = topEl.getBoundingClientRect().top;
       const endY = endEl ? endEl.getBoundingClientRect().top : Infinity;
-      setIsStickyPinned(topY <= 92 && endY > 220);
+
+      if (alwaysPinOnScroll) {
+        setIsStickyPinned(topY <= 92);
+        setIsPastDirectory(endY <= 120);
+      } else {
+        setIsStickyPinned(topY <= 92 && endY > 220);
+        setIsPastDirectory(false);
+      }
     };
     updateSticky();
     window.addEventListener("scroll", updateSticky, { passive: true });
@@ -127,7 +159,7 @@ export default function LibraryDiscoveryDock({
       window.removeEventListener("scroll", updateSticky);
       window.removeEventListener("resize", updateSticky);
     };
-  }, []);
+  }, [alwaysPinOnScroll]);
 
   const handleFullReset = () => {
     setIsF5AlphaOpen(false);
@@ -177,14 +209,13 @@ export default function LibraryDiscoveryDock({
             )}
           </div>
         </div>
-
       </div>
     </div>
   );
 
   const renderUtilityControls = (inSticky: boolean) => (
     <div className={styles.rightUtilityGroup}>
-      {onOpenMobileFilters && (
+      {showOrgans && onOpenMobileFilters && (
         <button
           type="button"
           className={`${styles.mobileFilterBtn} ${styles.mobileFilterBtnUnified} ${
@@ -194,7 +225,7 @@ export default function LibraryDiscoveryDock({
           aria-label="Open organ filters"
         >
           <SlidersHorizontal size={14} aria-hidden="true" />
-          <span>{currentOrganShortLabel || "Organs"}</span>
+          <span>{currentOrganShortLabel || mobileFilterLabel}</span>
           {selectedOrgan && <span className={styles.mobileFilterDot} />}
         </button>
       )}
@@ -232,18 +263,17 @@ export default function LibraryDiscoveryDock({
         </button>
       )}
 
-      {subFilterChips.length > 0 && onSelectSubFilter && (
+      {subFilterChips.length > 0 && onSelectSubFilter && !inSticky && (
         <div
-          className={inSticky ? styles.stickyInlineChipsWrap : styles.mobileInlineChipsWrap}
+          className={styles.mobileInlineChipsWrap}
           role="group"
           aria-label="Additional filters"
         >
-          {inSticky && hasLetters && <span className={styles.stickyInlineDivider} aria-hidden="true" />}
           {subFilterChips.map((chip) => {
             const isSelected = selectedSubFilter === chip.id;
             return (
               <button
-                key={`${inSticky ? "s" : "m"}-${chip.id}`}
+                key={`m-${chip.id}`}
                 type="button"
                 className={`${styles.subFilterChip} ${isSelected ? styles.subFilterChipActive : ""}`}
                 onClick={() => onSelectSubFilter(isSelected ? "all" : chip.id)}
@@ -275,7 +305,7 @@ export default function LibraryDiscoveryDock({
             <div className={styles.typoAlphaRail} role="toolbar" aria-label="A to Z alphabetical jump">
               <button
                 type="button"
-                className={`${styles.typoAlphaBtn} ${selectedLetter === null ? styles.typoAlphaBtnActive : ""}`}
+                className={`${styles.typoAlphaBtn} ${styles.typoAlphaAllBtn} ${selectedLetter === null ? styles.typoAlphaBtnActive : ""}`}
                 onClick={() => onSelectLetter(null)}
               >
                 All
@@ -305,7 +335,9 @@ export default function LibraryDiscoveryDock({
 
   return (
     <div id={id} className={styles.directoryStickyScope} data-nav-theme="light">
-      {/* ─── IN-FLOW FILTERS SECTION (NEVER CHANGES DIMENSIONS ON STICKY PIN -> 0PX CARD JUMP) ─── */}
+      {topSlot}
+
+      {/* ─── IN-FLOW FILTERS SECTION (ZERO CARD JUMP ON STICKY PIN) ─── */}
       <div className={styles.inFlowFilterHeader}>
         <div className={styles.stickyFilterHeaderInner}>
           {/* Level 1 Row: Search + Unified Filter Toolbar (Organs + Browse A–Z + Sub-Filter Chips) */}
@@ -319,115 +351,177 @@ export default function LibraryDiscoveryDock({
           </div>
 
           {/* Secondary Filters: Slow, calm entrance on scroll over white canvas */}
-          <motion.div
-            initial={false}
-            animate={{
-              height: isSecondaryRevealed ? "auto" : 0,
-              opacity: isSecondaryRevealed ? 1 : 0,
-              y: isSecondaryRevealed ? 0 : -10,
-            }}
-            transition={{
-              height: {
-                duration: isSecondaryRevealed ? 0.82 : 0.72,
-                delay: isSecondaryRevealed ? 0 : 0.16,
-                ease: [0.22, 1, 0.36, 1],
-              },
-              opacity: {
-                duration: isSecondaryRevealed ? 0.68 : 0.44,
-                delay: isSecondaryRevealed ? 0.14 : 0,
-                ease: [0.22, 1, 0.36, 1],
-              },
-              y: {
-                duration: isSecondaryRevealed ? 0.76 : 0.52,
-                ease: [0.22, 1, 0.36, 1],
-              },
-            }}
-            style={{
-              overflow: "hidden",
-              pointerEvents: isSecondaryRevealed ? "auto" : "none",
-            }}
-          >
-            <div className={styles.secondaryFiltersSmoothWrap}>
-              {/* Level 2: Full Circular Organ-Wise Filters (Single-Word Labels) */}
-              <OrganSystemChipsCarousel
-                variant="circle"
-                showHeader={false}
-                showAllOption
-                options={organOptions}
-                selectedOrgan={selectedOrgan}
-                onSelectOrgan={(val) => {
-                  if (val === null) onClearOrgan();
-                  else onToggleOrgan(val);
-                }}
-              />
+          {(showOrgans || (subFilterChips.length > 0 && onSelectSubFilter)) && (
+            <motion.div
+              initial={false}
+              animate={{
+                height: isSecondaryRevealed ? "auto" : 0,
+                opacity: isSecondaryRevealed ? 1 : 0,
+                y: isSecondaryRevealed ? 0 : -10,
+              }}
+              transition={{
+                height: {
+                  duration: isSecondaryRevealed ? 0.82 : 0.72,
+                  delay: isSecondaryRevealed ? 0 : 0.16,
+                  ease: [0.22, 1, 0.36, 1],
+                },
+                opacity: {
+                  duration: isSecondaryRevealed ? 0.68 : 0.44,
+                  delay: isSecondaryRevealed ? 0.14 : 0,
+                  ease: [0.22, 1, 0.36, 1],
+                },
+                y: {
+                  duration: isSecondaryRevealed ? 0.76 : 0.52,
+                  ease: [0.22, 1, 0.36, 1],
+                },
+              }}
+              style={{
+                overflow: "hidden",
+                pointerEvents: isSecondaryRevealed ? "auto" : "none",
+              }}
+            >
+              <div className={styles.secondaryFiltersSmoothWrap}>
+                {showOrgans && (
+                  <OrganSystemChipsCarousel
+                    variant="circle"
+                    showHeader={false}
+                    showAllOption
+                    options={organOptions}
+                    selectedOrgan={selectedOrgan}
+                    onSelectOrgan={(val) => {
+                      if (val === null) onClearOrgan();
+                      else onToggleOrgan(val);
+                    }}
+                  />
+                )}
 
-              {/* Level 3: Optional Sub-Filter Chips (Desktop/Tablet below organs; hidden on MWeb since unified inline above) */}
-              {subFilterChips.length > 0 && onSelectSubFilter && (
-                <div className={`${styles.filterBlockUnit} ${styles.desktopOnlySubFilters}`}>
-                  <div className={styles.chipsRow} role="group" aria-label="Additional filters">
-                    {subFilterChips.map((chip) => {
-                      const isSelected = selectedSubFilter === chip.id;
-                      return (
-                        <button
-                          key={chip.id}
-                          type="button"
-                          className={`${styles.subFilterChip} ${isSelected ? styles.subFilterChipActive : ""}`}
-                          onClick={() => onSelectSubFilter(isSelected ? "all" : chip.id)}
-                          aria-pressed={isSelected}
-                          data-selected={isSelected ? "true" : undefined}
-                        >
-                          <span>{chip.label}</span>
-                          {isSelected && <X size={14} aria-hidden="true" />}
-                        </button>
-                      );
-                    })}
+                {subFilterChips.length > 0 && onSelectSubFilter && (
+                  <div className={`${styles.filterBlockUnit} ${styles.desktopOnlySubFilters}`}>
+                    <div className={styles.chipsRow} role="group" aria-label="Additional filters">
+                      {subFilterChips.map((chip) => {
+                        const isSelected = selectedSubFilter === chip.id;
+                        return (
+                          <button
+                            key={chip.id}
+                            type="button"
+                            className={`${styles.subFilterChip} ${isSelected ? styles.subFilterChipActive : ""}`}
+                            onClick={() => onSelectSubFilter(isSelected ? "all" : chip.id)}
+                            aria-pressed={isSelected}
+                            data-selected={isSelected ? "true" : undefined}
+                          >
+                            <span>{chip.label}</span>
+                            {isSelected && <X size={14} aria-hidden="true" />}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              )}
-            </div>
-          </motion.div>
+                )}
+              </div>
+            </motion.div>
+          )}
         </div>
       </div>
 
       {/* Sentinel marking top sticky transition */}
       <div ref={stickySentinelRef} className={styles.stickySentinel} aria-hidden="true" />
 
-      {/* ─── FROSTED BLURRED FIXED STICKY DOCK (BREADCRUMB + COMPACT SEARCH + MINI-CIRCLE ORGAN PILLS) ─── */}
-      <PinnedStickyShell isPinned={isStickyPinned} motionKey={`${gradId}-sticky-dock`}>
+      {/* ─── FROSTED BLURRED FIXED STICKY DOCK (BREADCRUMB + COMPACT SEARCH + LINE 2) ─── */}
+      <PinnedStickyShell
+        isPinned={isStickyPinned}
+        motionKey={`${gradId}-sticky-dock`}
+        gradientBlur={!isPastDirectory}
+      >
         <StickyBreadcrumbBar
           currentTitle={currentTitle}
           parentLabel={parentLabel}
+          parentHref={parentHref}
+          siblingPages={siblingPages}
           activeFilterLabel={currentOrganShortLabel}
+          showCurrentTitleSwitcher={showBreadcrumbSwitcher}
+          titleOptions={titleOptions}
+          activeTitleId={activeTitleId}
+          onSelectTitleOption={onSelectTitleOption}
           onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         />
-        <div className={styles.stickyPanelInner}>
-          {/* Line 1: Compact Search + Organs + Browse A–Z + Sub-Filter Chips */}
-          <div className={styles.filterBlockUnit}>
-            <div className={styles.topUnifiedBar}>
-              {renderSearchBar(false)}
-              {renderUtilityControls(true)}
-            </div>
 
-            {renderAlphabetStrip()}
-          </div>
+        <AnimatePresence>
+          {!isPastDirectory && (
+            <motion.div
+              key="sticky-panel-inner"
+              className={styles.stickyPanelInner}
+              initial={{ height: "auto", opacity: 1 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0, overflow: "hidden" }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {/* Line 1: Compact Search + Organs + Browse A–Z + Sub-Filter Chips */}
+              <div className={styles.filterBlockUnit}>
+                <div className={styles.topUnifiedBar}>
+                  {renderSearchBar(false)}
+                  {renderUtilityControls(true)}
+                </div>
 
-          {/* Line 2: Mini-Circle Organ Pills (desktop/tablet sticky; hidden on mobile <=768px where [Filters] sheet is active) */}
-          <OrganSystemChipsCarousel
-            variant="mini-pills"
-            showHeader={false}
-            showAllOption
-            className={styles.mobileHideMiniPills}
-            options={organOptions}
-            selectedOrgan={selectedOrgan}
-            onSelectOrgan={(val) => {
-              if (val === null) onClearOrgan();
-              else onToggleOrgan(val);
-            }}
-          />
-        </div>
+                {renderAlphabetStrip()}
+              </div>
+
+              {/* Line 2: Segmented Adult / Pediatric toggle + Mini-Circle Organ Pills (Desktop) */}
+              {(showOrgans || subFilterChips.length > 0) && (
+                <div className={styles.stickyLine2Wrapper}>
+                  {subFilterChips.length > 0 && onSelectSubFilter && (
+                    <div
+                      className={styles.stickyLine2LeftGroup}
+                      role="group"
+                      aria-label="Patient category filters"
+                    >
+                      <div className={styles.stickySegmentedPills}>
+                        {subFilterChips.map((chip) => {
+                          const isSelected = selectedSubFilter === chip.id;
+                          return (
+                            <button
+                              key={`sticky-sub-${chip.id}`}
+                              type="button"
+                              className={`${styles.stickySegmentedBtn} ${
+                                isSelected ? styles.stickySegmentedBtnActive : ""
+                              }`}
+                              onClick={() => onSelectSubFilter(isSelected ? "all" : chip.id)}
+                              aria-pressed={isSelected}
+                            >
+                              <span>{chip.label}</span>
+                              {isSelected && (
+                                <X size={12} className={styles.stickySegmentedClose} aria-hidden="true" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <span className={styles.stickyLine2Divider} aria-hidden="true" />
+                    </div>
+                  )}
+
+                  {showOrgans && (
+                    <OrganSystemChipsCarousel
+                      variant="mini-pills"
+                      showHeader={false}
+                      showAllOption
+                      className={styles.mobileHideMiniPills}
+                      options={organOptions}
+                      selectedOrgan={selectedOrgan}
+                      onSelectOrgan={(val) => {
+                        if (val === null) onClearOrgan();
+                        else onToggleOrgan(val);
+                      }}
+                      hasLeftSubFilters={subFilterChips.length > 0}
+                    />
+                  )}
+                </div>
+              )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </PinnedStickyShell>
 
-      {/* Animated Dynamic Heading + Reset Filters CTA directly on the right */}
+      {/* Animated Dynamic Heading + Reset Filters CTA Fallback */}
       <div className={styles.discoveryZoneWrap}>
         <div className={styles.dynamicHeadingSection}>
           <div className={styles.dynamicHeadingTopRow}>
@@ -436,23 +530,29 @@ export default function LibraryDiscoveryDock({
               <span className={styles.dynamicResultsCount}>({resultCount})</span>
             </h2>
 
-            <AnimatePresence>
-              {hasAnyActiveFilter && (
-                <motion.button
-                  key="reset-filters-header-cta"
-                  type="button"
-                  className={styles.resetHeaderBtn}
-                  onClick={handleFullReset}
-                  initial={{ opacity: 0, scale: 0.94, x: 8 }}
-                  animate={{ opacity: 1, scale: 1, x: 0 }}
-                  exit={{ opacity: 0, scale: 0.94, x: 8 }}
-                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <RotateCcw size={13} aria-hidden="true" />
-                  <span>Reset filters</span>
-                </motion.button>
-              )}
-            </AnimatePresence>
+            {headingRightSlot ? (
+              <div className={styles.headingRightSlotWrap}>
+                {headingRightSlot}
+              </div>
+            ) : (
+              <AnimatePresence>
+                {hasAnyActiveFilter && (
+                  <motion.button
+                    key="reset-filters-header-cta"
+                    type="button"
+                    className={styles.resetHeaderBtn}
+                    onClick={handleFullReset}
+                    initial={{ opacity: 0, scale: 0.94, x: 8 }}
+                    animate={{ opacity: 1, scale: 1, x: 0 }}
+                    exit={{ opacity: 0, scale: 0.94, x: 8 }}
+                    transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <RotateCcw size={13} aria-hidden="true" />
+                    <span>Reset filters</span>
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            )}
           </div>
 
           {isApiLoading && (

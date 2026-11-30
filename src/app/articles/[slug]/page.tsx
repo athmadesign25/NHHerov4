@@ -3,16 +3,23 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { useHeroShrink } from "@/lib/useHeroShrink";
-import { 
-  Link as LinkIcon, 
+import { motion, useMotionValue, useTransform } from "framer-motion";
+import {
+  CheckCircle2,
+  Link as LinkIcon,
   Check,
+  UserCheck,
   Share2,
+  Video,
+  HeartPulse,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import RollingNumber from "@/components/ui/RollingNumber";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { useHeroShrink } from "@/lib/useHeroShrink";
 import { getArticleDetailData, ArticleDetailData, ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import MoreFromOurBlogCarousel from "@/components/blog/MoreFromOurBlogCarousel";
@@ -22,12 +29,12 @@ import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
 } from "@/components/ui/ClinicalReviewedBySection";
-import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
 import { NearbySpecialistsCarousel } from "@/components/ui/NearbyClinicalCarousels";
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
-import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
+import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
 import styles from "./ArticleDetail.module.css";
 
 interface PageProps {
@@ -38,29 +45,64 @@ export default function ArticleDetailPage({ params }: PageProps) {
   const { slug } = React.use(params);
   const detail: ArticleDetailData = getArticleDetailData(slug);
 
+  const isDoctorAuthor = detail.author && detail.author.startsWith("Dr.");
+  const reviewerDoctor = isDoctorAuthor
+    ? {
+        name: detail.author,
+        designation: detail.authorRole || "Senior Consultant & Clinical Specialist",
+        specialty: detail.category,
+        image: detail.author === "Dr. Devi Prasad Shetty"
+          ? "/Dr.Devi Shetty.png"
+          : (detail.authorAvatar || "/doctor_patient.png"),
+        reviewDate: "November 2026",
+      }
+    : {
+        name: detail.doctors?.[0]?.name || "Dr. Devi Prasad Shetty",
+        designation: detail.doctors?.[0]?.designation || "Senior Consultant & Clinical Lead",
+        specialty: detail.doctors?.[0]?.speciality || detail.category || "Cardiac Surgery",
+        image: (detail.doctors?.[0]?.name === "Dr. Devi Prasad Shetty" || !detail.doctors?.[0]?.image)
+          ? "/Dr.Devi Shetty.png"
+          : detail.doctors[0].image,
+        reviewDate: "November 2026",
+      };
+
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [copyToast, setCopyToast] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  // CoE-style sticky hero inset over clean white reading surface
+  // Signature CoE / Procedure Hero Inset & smooth scroll shrink
   const { containerRef: heroShrinkRef, wrapperStyle: heroWrapperStyle, heroMotionStyle, pageMotionStyle } =
     useHeroShrink("detail");
 
-  useEffect(() => {
-    const updateScroll = () => {
-      setIsScrolled((window.scrollY || 0) > 300);
-    };
-    updateScroll();
-    window.addEventListener("scroll", updateScroll, { passive: true });
-    return () => window.removeEventListener("scroll", updateScroll);
-  }, []);
+  const statsList = [
+    { value: "100%", label: "Doctor Authored" },
+    { value: "Peer Reviewed", label: "Medical Advisory" },
+    { value: detail.readTime || "5 min read", label: "Estimated Reading" },
+    { value: detail.publishedDate || "October 2026", label: "Last Medical Review" },
+  ];
 
-  // Exact 3 in-article cards matching Screenshot 3
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [slug]);
+
+  const moreNhTrackRef = React.useRef<HTMLDivElement>(null);
+
+  const handleMoreNhScroll = (direction: -1 | 1) => {
+    const track = moreNhTrackRef.current;
+    if (!track) return;
+    const scrollAmount = Math.max(track.clientWidth * 0.75, 280);
+    track.scrollBy({ left: direction * scrollAmount, behavior: "smooth" });
+  };
+
+  // Curated articles for "More from Narayana Health" carousel
   const inArticleMorePosts = React.useMemo(() => {
     const preferredSlugs = [
       "cough-syrup-for-kids-parents-guide",
       "what-indias-nfhs-6-survey-reveals",
       "sugar-free-sweets-for-diabetics",
+      "impact-of-air-pollution-on-heart-health",
+      "can-stroke-symptoms-disappear-within-minutes",
+      "chikungunya-joint-pain-why-it-lasts",
     ];
 
     const matched = preferredSlugs
@@ -68,40 +110,70 @@ export default function ArticleDetailPage({ params }: PageProps) {
       .map((s) => ARTICLES_DIRECTORY_DATA.find((a) => a.slug === s))
       .filter(Boolean) as ArticleItem[];
 
-    if (matched.length < 3) {
-      const remaining = ARTICLES_DIRECTORY_DATA.filter(
-        (a) => a.slug !== detail.slug && !matched.some((m) => m.slug === a.slug)
-      );
-      return [...matched, ...remaining].slice(0, 3);
-    }
-
-    return matched.slice(0, 3);
+    const remaining = ARTICLES_DIRECTORY_DATA.filter(
+      (a) => a.slug !== detail.slug && !matched.some((m) => m.slug === a.slug)
+    );
+    return [...matched, ...remaining].slice(0, 6);
   }, [detail.slug]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+    let ticking = false;
 
-  useEffect(() => {
-    const handleScroll = () => {
+    const syncActiveSection = () => {
       const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      setIsScrolled(scrollPos > 300);
 
-      const sections = detail.toc.map((item) => document.getElementById(item.id)).filter(Boolean);
-      const scrollPosition = scrollPos + 220;
+      const scrollBottom = window.innerHeight + scrollPos;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 80 && detail.toc.length > 0) {
+        const lastId = detail.toc[detail.toc.length - 1].id;
+        setActiveSection((prev) => (prev !== lastId ? lastId : prev));
+        return;
+      }
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const sec = sections[i];
-        if (sec && sec.offsetTop <= scrollPosition) {
-          setActiveSection(sec.id);
-          break;
+      const triggerY = 160;
+      let matchedId = detail.toc[0]?.id || "overview";
+
+      for (const item of detail.toc) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          matchedId = item.id;
         }
+      }
+
+      setActiveSection((prev) => (prev !== matchedId ? matchedId : prev));
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          syncActiveSection();
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
+    syncActiveSection();
     return () => window.removeEventListener("scroll", handleScroll);
   }, [detail.toc]);
+
+  // Keep the active link visible in the TOC rail as user scrolls
+  useEffect(() => {
+    if (!activeSection) return;
+    const navRail = document.querySelector(`.${styles.tocNavRail}`);
+    const activeLink = navRail?.querySelector(`.${styles.tocLinkActive}`) as HTMLElement | null;
+    if (navRail && activeLink) {
+      const railRect = navRail.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      if (linkRect.top < railRect.top) {
+        navRail.scrollTop -= railRect.top - linkRect.top + 10;
+      } else if (linkRect.bottom > railRect.bottom) {
+        navRail.scrollTop += linkRect.bottom - railRect.bottom + 10;
+      }
+    }
+  }, [activeSection]);
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -134,172 +206,168 @@ export default function ArticleDetailPage({ params }: PageProps) {
       className={styles.detailPageContainer}
       style={pageMotionStyle}
     >
-      {/* ─── DETAIL HERO (STICKY INSET SHRINK OVER WHITE READING SURFACE) ───── */}
+      {/* ─── DETAIL HERO (MATCHING PROCEDURE DETAIL ARCHITECTURE WITH IMAGE CANVAS) ───── */}
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
         <motion.section
           className={`${styles.detailHero} ${styles.detailHeroV2}`}
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <div className={styles.stationaryCanvas} aria-hidden="true">
-            <motion.div
-              className={styles.stationaryMotionWrapper}
-              initial={{ scale: 1.12, opacity: 0.5 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <Image
-                src={detail.heroImage}
-                alt=""
-                fill
-                priority
-                sizes="100vw"
-                className={styles.stationaryImage}
-              />
-            </motion.div>
-            <div className={styles.stationaryCanvasOverlay} />
+          <div className={styles.heroBg}>
+            <Image
+              src={detail.heroImage}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className={styles.heroBgImage}
+            />
+            <div className={styles.heroBottomFade} />
           </div>
 
-          <div className={styles.heroBgOverlay} />
+          <div className={styles.heroInner}>
+            <div className={styles.heroSplitLayout}>
+              <div className={styles.heroContent}>
+                {/* Top Utility Row */}
+                <div className={styles.topUtilityRow}>
+                  <div className={styles.heroBreadcrumbs}>
+                    <Breadcrumbs
+                      items={[
+                        { label: "Home", href: "/" },
+                        { label: "Blog", href: "/blog" },
+                        { label: detail.title },
+                      ]}
+                      theme="dark"
+                    />
+                  </div>
 
-        <div className={styles.heroInner}>
-          {/* Top Utility Bar: Breadcrumbs on Left, Language Changer on Right (Matching OG Blog) */}
-          <motion.div 
-            className={styles.topUtilityRow}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className={styles.breadcrumbsWrapper}>
-              <Breadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  { label: "Blog", href: "/blog" },
-                  { label: detail.title },
-                ]}
-                theme="dark"
-              />
-            </div>
+                  <BlogLanguageChanger theme="dark" />
+                </div>
 
-            <BlogLanguageChanger theme="dark" />
-          </motion.div>
+                <h1 className={styles.heroTitle}>
+                  <TextSweepEffect words={[detail.title]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                </h1>
 
-          <motion.div 
-            className={styles.heroLeftCol}
-            initial={{ opacity: 0, scale: 0.97, y: 14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className={styles.heroEyebrow}>
-              {detail.category}
-            </div>
+                {/* Author Attribution */}
+                <div className={styles.heroAuthorRow}>
+                  <div className={styles.heroAuthorAvatarWrap}>
+                    <Image
+                      src={detail.authorAvatar}
+                      alt={detail.author}
+                      fill
+                      sizes="42px"
+                      style={{ objectFit: "cover" }}
+                    />
+                  </div>
+                  <div className={styles.heroAuthorInfo}>
+                    <span className={styles.heroAuthorName}>{detail.author}</span>
+                    <span className={styles.heroAuthorRole}>{detail.authorRole}</span>
+                  </div>
+                </div>
 
-            <h1 className={styles.heroMainTitle} style={{ marginBottom: "8px" }}>
-              {detail.title}
-            </h1>
+                {/* Subtext */}
+                {detail.summary && (
+                  <p className={styles.heroDesc}>
+                    {detail.summary}
+                  </p>
+                )}
 
-            {/* Author Attribution */}
-            <div style={{ display: "flex", alignItems: "center", gap: "12px", marginTop: "16px", marginBottom: "20px" }}>
-              <div style={{ position: "relative", width: "42px", height: "42px", borderRadius: "50%", overflow: "hidden", border: "2px solid rgba(255,255,255,0.4)" }}>
-                <Image
-                  src={detail.authorAvatar}
-                  alt={detail.author}
-                  fill
-                  sizes="42px"
-                  style={{ objectFit: "cover" }}
-                />
+                {/* Actions: Consult Specialist + Share */}
+                <div className={styles.heroActionsRow}>
+                  <Link 
+                    href={`/doctors?speciality=${encodeURIComponent(detail.categorySlug)}`} 
+                    className={styles.heroButton}
+                  >
+                    Book Consultation
+                  </Link>
+
+                  <button
+                    type="button"
+                    onClick={handleShare}
+                    className={styles.heroShareBtn}
+                  >
+                    <Share2 size={15} />
+                    <span>{copyToast ? "Link Copied!" : "Share Article"}</span>
+                  </button>
+                </div>
+
+                {/* Desktop Horizontal Stats Grid (> 1100px) */}
+                <div className={styles.desktopStatsContainer}>
+                  <div className={styles.desktopStatsGrid}>
+                    {statsList.map((stat, i) => (
+                      <div className={styles.desktopMetricItem} key={i}>
+                        <div className={styles.desktopMetricInner}>
+                          <div className={styles.desktopMetricValue}>
+                            <RollingNumber value={stat.value} delay={0.15 + i * 0.08} duration={1.2} />
+                          </div>
+                          <div className={styles.desktopMetricLabel}>
+                            {stat.label}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ fontSize: "14px", fontWeight: 700, color: "#FFFFFF" }}>{detail.author}</span>
-                <span style={{ fontSize: "12px", color: "rgba(255,255,255,0.7)" }}>{detail.authorRole}</span>
-              </div>
-            </div>
 
-            <div className={styles.heroActionsRow}>
-              <Link 
-                href={`/doctors?speciality=${encodeURIComponent(detail.categorySlug)}`} 
-                className={styles.heroPrimaryBtn}
-              >
-                <span>Consult Specialist</span>
-              </Link>
-
-              <button
-                type="button"
-                onClick={handleShare}
-                className={styles.heroPhoneText}
-                style={{ background: "none", border: "none", cursor: "pointer", textAlign: "left" }}
-              >
-                <Share2 size={14} className={styles.phoneIcon} />
-                <span>{copyToast ? "Link Copied!" : "Share Article"}</span>
-              </button>
-            </div>
-
-            <MobileRollingStats
-              items={[
-                { staticValue: "100%", label: "Doctor Authored" },
-                { staticValue: "Peer Reviewed", label: "Medical Advisory" },
-                { staticValue: detail.readTime, label: "Estimated Reading" },
-                { staticValue: detail.publishedDate, label: "Last Medical Review" },
-              ]}
-            />
-          </motion.div>
-
-          {/* Bottom Metrics Row (Below Title, Author & CTA - Matching CSR Hero) */}
-          <motion.div 
-            className={styles.metricsBottomWrap}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className={styles.statsGrid}>
-              <div className={styles.statBlock}>
-                <span className={styles.statNumber}>
-                  <RollingNumber value="100%" />
-                </span>
-                <span className={styles.statLabel}>Doctor Authored</span>
-              </div>
-              <div className={styles.statBlock}>
-                <span className={styles.statNumber}>
-                  <RollingNumber value="Peer Reviewed" />
-                </span>
-                <span className={styles.statLabel}>Medical Advisory</span>
-              </div>
-              <div className={styles.statBlock}>
-                <span className={styles.statNumber}>
-                  <RollingNumber value={detail.readTime} />
-                </span>
-                <span className={styles.statLabel}>Estimated Reading</span>
-              </div>
-              <div className={styles.statBlock}>
-                <span className={styles.statNumber}>
-                  <RollingNumber value={detail.publishedDate} />
-                </span>
-                <span className={styles.statLabel}>Last Medical Review</span>
+              {/* Responsive mweb side panel & auto-scrolling ticker (<= 1100px) */}
+              <div className={styles.heroSidePanelWrap}>
+                <div className={styles.statsGlassContainer}>
+                  <div className={styles.mobileTickerContainer}>
+                    <div className={styles.mobileTickerTrack}>
+                      {[1, 2].map((setNum) => (
+                        <div
+                          key={setNum}
+                          className={styles.mobileTickerGroup}
+                          aria-hidden={setNum === 2 ? "true" : undefined}
+                        >
+                          {statsList.map((stat, i) => (
+                            <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
+                              <div className={styles.metricItemInner}>
+                                <div className={styles.metricValue}>
+                                  <RollingNumber value={stat.value} delay={0.15 + i * 0.08} duration={1.2} />
+                                </div>
+                                <div className={styles.metricLabel}>
+                                  {stat.label}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
-          </motion.div>
-        </div>
+          </div>
         </motion.section>
       </div>
 
       <DetailStickyBreadcrumb
         currentTitle={detail.title}
-        parentLabel="Health Articles & Guides"
-        motionKey={`article-sticky-breadcrumb-${detail.slug}`}
+        parentLabel="Blog"
+        parentHref="/blog"
+        motionKey={`blog-sticky-breadcrumb-${detail.slug}`}
       />
 
-      {/* ─── MAIN CONTENT BODY ON PURE WHITE READING SURFACE ───────────────── */}
+      {/* ─── MAIN CONTENT BODY ─────────────────────────────────────────────────── */}
       <div
         className={`${styles.readingExperienceWrapper} ${styles.readingExperienceWrapperV2}`}
-        data-nav-theme="light"
       >
         <main className={styles.mainLayoutContainer}>
+          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index */}
+          <ClinicalAtAGlanceCard
+            bookingHref="/book-an-appointment"
+            theme="dynamic"
+          />
+
           <div className={styles.twoColumnGrid}>
             {/* Sticky Table of Contents Sidebar */}
             <aside className={styles.stickySidebar}>
               <div className={styles.tocSectionSelector}>
                 <div className={styles.tocEyebrow}>
-                  <span>Article Contents</span>
+                  <span>On This Page</span>
                 </div>
                 <nav className={styles.tocNavRail} aria-label="Table of contents">
                   <ul className={styles.tocList}>
@@ -332,63 +400,64 @@ export default function ArticleDetailPage({ params }: PageProps) {
                 </nav>
               </div>
 
-              {/* Mobile Persistent Share Icon Pill inside sticky header */}
+              {/* Mobile Persistent Share Pill inside sticky header */}
               <button
                 type="button"
                 className={styles.mobileStickyShareBtn}
                 onClick={handleShare}
                 aria-label="Share this article"
-                title="Share"
               >
-                <Share2 size={16} />
+                <Share2 size={13} />
+                <span>Share</span>
               </button>
 
               {/* Standardized Share widget */}
-              <ShareWidget shareTitle={detail.title} title="Share this Article" />
+              <ShareWidget shareTitle={detail.title} />
 
               {/* 24×7 Care Helpline Contact Companion (Below Share on Index Side) */}
-              <ContactCareSidebarCard 
-                subtitle={`Have questions on ${detail.category}? Speak to our clinical coordinators for specialist consultations.`}
-                theme="dynamic"
-              />
+              <ContactCareSidebarCard theme="dynamic" />
 
               {/* Compact On-Demand Feedback Widget */}
               <GuideFeedbackWidget guideType="article" theme="dynamic" />
             </aside>
 
             {/* Reading Content Focus Canvas */}
-            <div className={styles.contentFocusCanvas}>
+            <article className={styles.articleContent}>
               {/* SECTION: Overview & 4-5 Line Clinical Summary */}
-              <section id="overview" className={styles.contentSection}>
-                <h2 className={styles.sectionHeading}>Overview &amp; Clinical Background</h2>
+              <section id="overview" className={styles.sectionBlock}>
+                <h2 className={styles.mainSectionTitle}>Overview &amp; Clinical Background</h2>
                 <ClinicalSummaryBanner
                   eyebrow={`${detail.category} · Article Summary`}
                   summary={`${detail.summary} ${detail.overview}`}
-                  reviewerName={detail.author}
+                  reviewerName={reviewerDoctor.name}
                   theme="dynamic"
                 />
               </section>
 
               {/* SECTION: Key Takeaways (Clean cohesive checklist box) */}
-              <section id="key-takeaways" className={styles.contentSection}>
-                <h2 className={styles.sectionHeading}>Doctor&apos;s Key Takeaways</h2>
-                <p className={styles.sectionLeadText}>
+              <section id="key-takeaways" className={styles.sectionBlock}>
+                <h2 className={styles.mainSectionTitle}>Doctor&apos;s Key Takeaways</h2>
+                <p className={styles.leadParagraph}>
                   Essential medical advice summarized by our clinical panel for everyday health management:
                 </p>
-                <ul className={styles.takeawaysBox}>
+                <div className={styles.takeawaysBox}>
                   {detail.keyTakeaways.map((point, idx) => (
-                    <li key={idx} className={styles.takeawayItem}>
+                    <div key={idx} className={styles.takeawayItem}>
+                      <CheckCircle2 size={18} className={styles.takeawayIcon} />
                       <span className={styles.takeawayText}>{point}</span>
-                    </li>
+                    </div>
                   ))}
-                </ul>
+                </div>
               </section>
 
               {/* SECTION: In-Depth Sections (Natural reading typography + rich clinical demo images) */}
               {detail.sections.map((sec, idx) => (
-                <section key={idx} id={`section-${idx + 1}`} className={styles.contentSection}>
-                  <h2 className={styles.sectionHeading}>{sec.heading}</h2>
-                  <p className={styles.editorialBodyParagraph}>
+                <section key={idx} id={`section-${idx + 1}`} className={styles.sectionBlock}>
+                  <h2 className={styles.mainSectionTitle}>
+                    <span className={styles.stepBadge}>0{idx + 1}</span>
+                    <span>{sec.heading.replace(/^\d+\.\s*/, "")}</span>
+                  </h2>
+                  <p className={styles.bodyParagraph}>
                     {sec.body}
                   </p>
                   {idx === 0 && (
@@ -420,10 +489,43 @@ export default function ArticleDetailPage({ params }: PageProps) {
                 actionLabel="Book"
               />
 
+              {/* Mobile-Only Community Share & 24×7 Care Helpline Companion */}
+              <div className={styles.mobilePreFaqCompanion}>
+                <ShareWidget shareTitle={detail.title} />
+                <div className={styles.mobilePreFaqDivider} aria-hidden />
+                <ContactCareSidebarCard theme="dynamic" />
+              </div>
+
               {/* SECTION: More from Narayana Health (Signature NH Cards: Full Image + Scrim + Text Overlay) */}
               <section id="more-from-nh" className={styles.moreFromNhSection}>
-                <h2 className={styles.moreFromNhTitle}>More from Narayana Health</h2>
-                <div className={styles.moreFromNhGrid}>
+                <div className={styles.moreFromNhHeaderRow}>
+                  <div className={styles.moreFromNhHeaderTextCol}>
+                    <h2 className={styles.moreFromNhTitle}>More from Narayana Health</h2>
+                    <p className={styles.moreFromNhSubtitle}>
+                      Explore specialized clinical departments, patient guides, and healthcare programs:
+                    </p>
+                  </div>
+
+                  <div className={styles.arrowsGroup}>
+                    <button
+                      type="button"
+                      className={styles.navArrowBtn}
+                      onClick={() => handleMoreNhScroll(-1)}
+                      aria-label="Previous articles"
+                    >
+                      <ChevronLeft size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.navArrowBtn}
+                      onClick={() => handleMoreNhScroll(1)}
+                      aria-label="Next articles"
+                    >
+                      <ChevronRight size={18} />
+                    </button>
+                  </div>
+                </div>
+                <div ref={moreNhTrackRef} className={styles.moreFromNhGrid}>
                   {inArticleMorePosts.map((art) => (
                     <Link
                       key={art.id}
@@ -458,21 +560,16 @@ export default function ArticleDetailPage({ params }: PageProps) {
 
               {/* SECTION: Related Articles Anchor */}
               <div id="related" />
-            </div>
+            </article>
           </div>
 
+          {/* Medically Reviewed by Verified Clinical Panel Band */}
           <MedicallyReviewedBand
             id="medically-reviewed-by"
             theme="light"
             fluid
             specialityName={detail.category}
-            reviewer={{
-              name: detail.author,
-              designation: detail.authorRole,
-              specialty: detail.category,
-              image: detail.authorAvatar,
-              reviewDate: detail.publishedDate,
-            }}
+            reviewer={reviewerDoctor}
           />
         </main>
       </div>
@@ -485,11 +582,11 @@ export default function ArticleDetailPage({ params }: PageProps) {
       />
 
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
-      <BlogCtaBanner />
+      <BlogCtaBanner noPaddingTop />
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
-        consultHref={`/doctors?speciality=${encodeURIComponent(detail.categorySlug)}`}
+        consultHref={`/doctors?speciality=${encodeURIComponent(detail.categorySlug || detail.category)}`}
         consultLabel={"Book\nOPD"}
         conditionTitle={detail.title}
         pulseQuery={`I want to learn more about "${detail.title}": clinical advice, diagnosis, and treatment options.`}

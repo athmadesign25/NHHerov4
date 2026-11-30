@@ -1,6 +1,6 @@
 "use client";
 
-import React, { ReactNode } from "react";
+import React, { ReactNode, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import styles from "./PinnedStickyShell.module.css";
 
@@ -22,12 +22,55 @@ export default function PinnedStickyShell({
   gradientBlur = true,
   children,
 }: PinnedStickyShellProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+
+    if (isPinned) {
+      document.documentElement.setAttribute("data-pinned-bar-visible", "true");
+
+      const measureHeight = () => {
+        if (panelRef.current) {
+          const h = panelRef.current.offsetHeight;
+          if (h > 20) {
+            document.documentElement.style.setProperty("--pinned-dock-height", `${h}px`);
+          }
+        }
+      };
+
+      measureHeight();
+
+      let ro: ResizeObserver | null = null;
+      if (typeof ResizeObserver !== "undefined" && panelRef.current) {
+        ro = new ResizeObserver(measureHeight);
+        ro.observe(panelRef.current);
+      }
+
+      return () => {
+        if (ro) ro.disconnect();
+      };
+    } else {
+      document.documentElement.setAttribute("data-pinned-bar-visible", "false");
+    }
+  }, [isPinned]);
+
+  useEffect(() => {
+    return () => {
+      if (typeof document !== "undefined") {
+        document.documentElement.removeAttribute("data-pinned-bar-visible");
+        document.documentElement.style.removeProperty("--pinned-dock-height");
+      }
+    };
+  }, []);
+
   return (
     <div className={styles.fixedStickyShell}>
       <AnimatePresence>
         {isPinned && (
           <motion.div
             key={motionKey}
+            ref={panelRef}
             className={`${styles.fixedStickyPanel} ${
               gradientBlur ? styles.fixedStickyPanelBlurred : styles.fixedStickyPanelCrisp
             }`}

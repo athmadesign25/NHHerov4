@@ -42,6 +42,7 @@ export default function BlogHeroV3() {
       {/* ── SECTION 1: HERO BANNER (BLENDED DARK AT REST -> INSETS OVER WHITE ON SCROLL) ── */}
       <div style={{ position: "relative", overflowX: "clip" }}>
         <motion.section
+          id="articles-hero"
           className={styles.heroSection}
           data-nav-theme="dark"
           style={heroMotionStyle}
