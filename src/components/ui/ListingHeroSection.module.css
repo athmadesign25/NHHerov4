@@ -228,28 +228,38 @@
 
 /* ─── TYPOGRAPHY ─────────────────────────────────────────────────────────────── */
 .heroTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family, inherit);
   font-size: clamp(28px, 3.2vw, 44px);
-  font-weight: 700;
-  color: #ffffff;
-  line-height: 1.15;
+  font-weight: 800;
+  color: var(--color-text-inverse, #ffffff);
+  line-height: 1.18;
   letter-spacing: -0.025em;
   margin: 0 0 14px 0;
 }
 
 .heroSubtitle {
-  font-size: clamp(15px, 1.25vw, 17px);
-  color: rgba(255, 255, 255, 0.82);
-  line-height: 1.6;
-  margin: 0 0 24px 0;
-  max-width: 720px;
+  font-family: var(--font-family, inherit);
+  font-size: var(--font-size-lg, 18px);
+  color: var(--slate-50, #f8fafc);
+  line-height: 1.45;
+  margin: 0 0 28px 0;
+  max-width: 680px;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
+  .heroTitle {
+    font-size: clamp(25px, 6.8vw, 30px);
+    font-weight: 800;
+    line-height: var(--leading-tight, 1.18);
+    letter-spacing: -0.02em;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+  }
+
   .heroSubtitle {
-    font-size: var(--font-size-base, 16px);
-    line-height: 1.48;
+    font-size: var(--font-size-sm, 14px);
+    line-height: 1.5;
+    color: rgba(var(--white-rgb, 255, 255, 255), 0.86);
     margin: 0 0 20px 0;
   }
 }
@@ -437,15 +447,15 @@
   font-weight: 700;
   color: var(--color-text-inverse, #ffffff);
   margin-bottom: var(--space-6, 6px);
-  line-height: var(--leading-tight, 1.2);
+  line-height: var(--leading-none, 1);
   letter-spacing: -0.02em;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
 .metricLabel {
   font-family: var(--font-family, inherit);
-  font-size: var(--font-size-sm, 14px);
-  color: rgba(var(--white-rgb, 255, 255, 255), 0.85);
+  font-size: var(--font-size-xs, 12px);
+  color: rgba(var(--white-rgb, 255, 255, 255), 0.75);
   line-height: var(--leading-snug, 1.35);
   font-weight: 400;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
@@ -544,24 +554,24 @@
   }
 
   .mobileTickerGroup .metricValue {
-    font-size: var(--font-size-xl, 20px);
-    line-height: var(--leading-tight, 1.25);
-    margin-bottom: 4px;
+    font-family: var(--font-family, inherit);
+    font-size: var(--font-size-lg, 18px);
+    font-weight: 600;
+    line-height: var(--leading-tight, 1.2);
+    margin-bottom: 3px;
     letter-spacing: -0.01em;
-    color: var(--white, #ffffff);
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    color: rgba(var(--white-rgb, 255, 255, 255), 0.90);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
   }
 
   .mobileTickerGroup .metricLabel {
-    font-size: var(--font-size-xs, 12px);
+    font-family: var(--font-family, inherit);
+    font-size: 11.5px;
+    font-weight: 400;
     line-height: var(--leading-snug, 1.35);
-    color: rgba(var(--white-rgb), 0.85);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
-    white-space: normal !important;
-    overflow: visible !important;
-    text-overflow: clip !important;
-    word-break: normal;
-    overflow-wrap: break-word;
+    color: rgba(var(--white-rgb, 255, 255, 255), 0.68);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    white-space: nowrap !important;
   }
 }
 

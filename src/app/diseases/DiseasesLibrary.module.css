@@ -116,7 +116,6 @@
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
-  box-sizing: border-box;
   padding-left: calc(max(4vw, 40px) + 184px);
   padding-right: calc(max(4vw, 40px) + 184px);
   display: flex;
@@ -124,6 +123,7 @@
   justify-content: space-between;
   flex: 1;
   gap: 28px;
+  box-sizing: border-box;
 }
 
 @media (max-width: 1100px) {
@@ -152,36 +152,50 @@
 }
 
 .heroTitle {
-  font-size: clamp(34px, 3.8vw, 48px);
-  font-weight: 600;
+  font-family: var(--font-family, inherit);
+  font-size: clamp(28px, 3.2vw, 44px);
+  font-weight: 800;
   line-height: 1.18;
-  letter-spacing: -0.02em;
-  color: var(--dyn-heading, var(--white));
+  letter-spacing: -0.025em;
+  color: var(--dyn-heading, var(--color-text-inverse, #ffffff));
   margin: 0 0 16px 0;
+  max-width: 820px;
   text-shadow: none;
 }
 
 .heroSubtitle {
-  font-size: clamp(15px, 1.3vw, 17px);
-  color: var(--dyn-subtitle, rgba(var(--white-rgb), 0.84));
-  line-height: 1.6;
+  font-family: var(--font-family, inherit);
+  font-size: var(--font-size-lg, 18px);
+  color: var(--dyn-subtitle, var(--slate-50, #f8fafc));
+  line-height: 1.45;
   margin: 0 0 28px 0;
-  max-width: 600px;
+  max-width: 680px;
   text-shadow: none;
 }
 
 /* ─── SEARCH INPUT (BELOW HERO: DARK-MODE GRADIENT -> WHITE-MODE DOCTOR SEARCH PILL) ─── */
 .belowHeroSearchSection {
-  width: calc(100% - max(4vw, 40px) * 2);
-  max-width: 1320px;
+  width: 100%;
+  max-width: 100%;
+  padding-left: calc(max(4vw, 40px) + 184px);
+  padding-right: calc(max(4vw, 40px) + 184px);
   margin: 32px auto 12px auto;
   position: relative;
   z-index: 4;
   box-sizing: border-box;
 }
 
+@media (max-width: 1100px) {
+  .belowHeroSearchSection {
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
+  }
+}
+
 @media (max-width: 768px) {
   .belowHeroSearchSection {
+    padding-left: 0;
+    padding-right: 0;
     width: calc(100% - 32px);
     margin: 20px auto 12px auto;
   }
@@ -471,7 +485,7 @@
 .statBlock {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   position: relative;
 }
 
@@ -482,7 +496,7 @@
   top: 12%;
   height: 76%;
   width: 1px;
-  background: var(--stat-divider-color, rgba(var(--white-rgb), 0.14));
+  background: var(--stat-divider-color, rgba(var(--white-rgb, 255, 255, 255), 0.18));
 }
 
 @media (max-width: 1024px) {
@@ -492,21 +506,24 @@
 }
 
 .statNumber {
-  font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(22px, 2vw, 28px);
-  font-weight: 500;
-  color: var(--stat-num-color, rgba(var(--white-rgb), 0.76));
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-family: var(--font-family, inherit);
+  font-size: var(--font-size-3xl, 30px);
+  font-weight: 700;
+  color: var(--stat-num-color, var(--color-text-inverse, #ffffff));
+  line-height: var(--leading-none, 1);
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
 .statLabel {
+  font-family: var(--font-family, inherit);
   font-size: var(--font-size-xs, 12px);
-  color: var(--stat-label-color, rgba(var(--white-rgb), 0.46));
-  font-weight: 500;
-  line-height: 1.35;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--stat-label-color, rgba(var(--white-rgb, 255, 255, 255), 0.75));
+  font-weight: 400;
+  line-height: var(--leading-snug, 1.35);
+  text-transform: none;
+  letter-spacing: normal;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
   margin: 0;
 }
 
@@ -535,10 +552,18 @@
 
 /* ─── CATEGORY CIRCLE BUBBLE FILTERS (ALIGNED LEFT TO TITLE/CARDS) ───────── */
 .categorySection {
-  padding: 36px 0 16px 0;
-  width: calc(100% - max(4vw, 40px) * 2);
-  max-width: 1320px;
+  padding: 36px calc(max(4vw, 40px) + 184px) 16px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   margin: 0 auto;
+}
+
+@media (max-width: 1100px) {
+  .categorySection {
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
+  }
 }
 
 @media (max-width: 768px) {
@@ -645,14 +670,25 @@
 
 /* ─── DYNAMIC FEEDBACK TEXT ROW (HIGHLIGHTING ORGAN & COUNT) ─────────────── */
 .feedbackTextRow {
-  width: calc(100% - max(4vw, 40px) * 2);
-  max-width: 1320px;
+  width: 100%;
+  max-width: 100%;
+  padding-left: calc(max(4vw, 40px) + 184px);
+  padding-right: calc(max(4vw, 40px) + 184px);
   margin: 16px auto 28px;
-  padding: 0;
+  box-sizing: border-box;
+}
+
+@media (max-width: 1100px) {
+  .feedbackTextRow {
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
+  }
 }
 
 @media (max-width: 768px) {
   .feedbackTextRow {
+    padding-left: 0;
+    padding-right: 0;
     width: calc(100% - 32px);
     margin: 12px auto 20px;
   }
@@ -768,9 +804,9 @@
 
 @media (max-width: 640px) {
   .cardsGrid {
-    width: calc(100% - 32px);
     padding-left: 0;
     padding-right: 0;
+    width: calc(100% - 32px);
     grid-template-columns: 1fr;
     gap: 14px;
     padding-bottom: 40px;
@@ -1772,7 +1808,7 @@
     box-sizing: border-box;
   }
 
-  /* Decision Button 2 (Primary): Read more ↗ - Pure NH Brand Blue */
+  /* Decision Button 2 (Primary): Solid White CTA on Dark Card Scrim */
   .cardDetailBtn {
     display: inline-flex !important;
     align-items: center;
@@ -1784,10 +1820,10 @@
     border-radius: 8px;
     font-size: var(--font-size-xs);
     font-weight: 600;
-    border: 1px solid var(--blue-brand);
-    color: var(--white);
-    background: var(--blue-brand);
-    box-shadow: 0 2px 8px rgba(3, 78, 162, 0.40);
+    border: 1px solid var(--white);
+    color: var(--color-primary, var(--blue-brand));
+    background: var(--white);
+    box-shadow: 0 2px 8px rgba(var(--black-rgb), 0.20);
     text-decoration: none;
     pointer-events: auto;
     position: relative;
@@ -1798,7 +1834,7 @@
   .cardDetailBtn span {
     display: inline-block;
     position: relative;
-    color: var(--white);
+    color: var(--color-primary, var(--blue-brand));
     font-size: var(--font-size-xs);
     font-weight: 600;
   }
@@ -2259,24 +2295,28 @@
   }
 
   .heroTitle {
-    font-size: clamp(26px, 7.2vw, 30px) !important;
-    line-height: 1.15 !important;
+    font-size: clamp(25px, 6.8vw, 30px) !important;
+    font-weight: 800 !important;
+    line-height: var(--leading-tight, 1.18) !important;
+    letter-spacing: -0.02em !important;
     margin: 0 0 10px 0 !important;
     color: #ffffff !important;
-    max-width: 300px !important;
+    max-width: 100% !important;
     width: 100% !important;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
   }
 
   .heroSubtitle {
-    font-size: 13.5px !important;
-    line-height: 1.45 !important;
-    margin: 0 0 14px 0 !important;
+    font-size: var(--font-size-sm, 14px) !important;
+    line-height: 1.5 !important;
+    margin: 0 0 18px 0 !important;
     max-width: 100% !important;
     display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
+    -webkit-line-clamp: 3 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
-    color: rgba(var(--white-rgb), 0.82) !important;
+    color: rgba(var(--white-rgb, 255, 255, 255), 0.86) !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
   }
 
   .l1InlineStatsWrap,

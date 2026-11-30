@@ -21,8 +21,8 @@ const CSR_SIBLING_PAGES = [
   },
   {
     label: "Community Radio Program",
-    href: "/csr/community-radioprogram",
-    description: "Grassroots health broadcasting",
+    href: "/community-radioprogram",
+    description: "Namma Naadi 90.4 FM broadcasts",
   },
   ...HEALTH_LIBRARY_SIBLING_PAGES,
 ];
@@ -72,6 +72,7 @@ export default function CsrPage() {
         <StickyBreadcrumbBar
           currentTitle="CSR Overview"
           parentLabel="About Narayana Health"
+          parentHref="/csr"
           siblingPages={CSR_SIBLING_PAGES}
           onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         />
@@ -95,8 +96,6 @@ export default function CsrPage() {
 
       {/* ── UNIFIED CLINICAL SIDE ACTIONS ── */}
       <ClinicalFloatingSideActions
-        consultHref="/doctors"
-        consultLabel={"Book\nOPD"}
         conditionTitle="Corporate Social Responsibility"
         pulseQuery="Tell me more about Narayana Health's CSR initiatives, free pediatric heart surgeries, and community health camps."
         isScrolled={isScrolled}

@@ -6,16 +6,12 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink, LIBRARY_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
 import {
-  ArrowRight,
-  ArrowUpRight,
-  Search,
   X,
   RotateCcw,
   Play,
   Pause,
   Clock,
   Radio,
-  Sparkles,
   Award,
   ChevronLeft,
   ChevronRight,
@@ -23,20 +19,16 @@ import {
   Volume2,
   PhoneCall,
   ShieldCheck,
-  Headphones,
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
 import MobileRollingStats from "@/components/ui/MobileRollingStats";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
-import OrganSystemChipsCarousel from "@/components/ui/OrganSystemChipsCarousel";
-import PinnedStickyShell from "@/components/ui/PinnedStickyShell";
-import RewriteHeadingText from "@/components/ui/RewriteHeadingText";
-import StickyBreadcrumbBar, { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
+import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
+import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import dockStyles from "@/components/ui/LibraryDiscoveryDock.module.css";
 import {
   COMMUNITY_RADIO_HERO,
   RADIO_CATEGORIES,
@@ -64,18 +56,17 @@ export default function CommunityRadioPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<"latest" | "listened" | "doctor">("latest");
+  const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState<boolean>(false);
   const [activeEpisode, setActiveEpisode] = useState<RadioEpisode | null>(null);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isScrolled, setIsScrolled] = useState<boolean>(false);
-  const [isStickyPinned, setIsStickyPinned] = useState<boolean>(false);
-
-  const radioFiltersExitRef = useRef<HTMLDivElement>(null);
-  const endSentinelRef = useRef<HTMLDivElement>(null);
 
   // Carousel ref & scroll controls
   const carouselTrackRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState<boolean>(false);
   const [canScrollRight, setCanScrollRight] = useState<boolean>(true);
+  const [activeFeaturedIdx, setActiveFeaturedIdx] = useState<number>(0);
 
   // Blended dark landing above the fold -> hero shrinks over white & podcasts crossfade cleanly on scroll
   const { pageMotionStyle, heroMotionStyle, dynHeading, dynSubtitle } =
@@ -83,22 +74,11 @@ export default function CommunityRadioPage() {
 
   useEffect(() => {
     const updateScroll = () => {
-      const sy = window.scrollY || 0;
-      setIsScrolled(sy > 300);
-
-      const filterExitTop = radioFiltersExitRef.current?.getBoundingClientRect().top ?? Infinity;
-      const endTop = endSentinelRef.current?.getBoundingClientRect().top ?? Infinity;
-
-      // Single clean slide-in once in-flow filters exit (consistent with LibraryDiscoveryDock)
-      setIsStickyPinned(filterExitTop <= 92 && endTop > 220);
+      setIsScrolled((window.scrollY || 0) > 300);
     };
     updateScroll();
     window.addEventListener("scroll", updateScroll, { passive: true });
-    window.addEventListener("resize", updateScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", updateScroll);
-      window.removeEventListener("resize", updateScroll);
-    };
+    return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
   // Featured episodes for carousel
@@ -135,6 +115,10 @@ export default function CommunityRadioPage() {
       });
     }
 
+    if (selectedLetter) {
+      list = list.filter((ep) => ep.title.toUpperCase().startsWith(selectedLetter));
+    }
+
     if (sortBy === "listened") {
       list.sort((a, b) => parseFloat(b.listenCount) - parseFloat(a.listenCount));
     } else if (sortBy === "doctor") {
@@ -142,7 +126,18 @@ export default function CommunityRadioPage() {
     }
 
     return list;
-  }, [selectedCategory, searchQuery, sortBy]);
+  }, [selectedCategory, searchQuery, selectedLetter, sortBy]);
+
+  const availableLetters = useMemo(() => {
+    const set = new Set<string>();
+    RADIO_EPISODES.forEach((ep) => {
+      const char = ep.title[0]?.toUpperCase();
+      if (char >= "A" && char <= "Z") {
+        set.add(char);
+      }
+    });
+    return set;
+  }, []);
 
   const radioOrganOptions = useMemo(
     () =>
@@ -155,28 +150,34 @@ export default function CommunityRadioPage() {
     []
   );
 
-  const activeCategoryName = useMemo(() => {
-    if (selectedCategory === "all") return null;
-    return RADIO_CATEGORIES.find((c) => c.id === selectedCategory)?.name ?? null;
-  }, [selectedCategory]);
-
   const dynamicPodcastHeading = useMemo(() => {
-    const base = activeCategoryName
-      ? `${activeCategoryName} Podcasts & Broadcasts`
+    const activeCatName =
+      selectedCategory === "all"
+        ? null
+        : RADIO_CATEGORIES.find((c) => c.id === selectedCategory)?.name ?? null;
+    const base = activeCatName
+      ? `${activeCatName} Podcasts & Broadcasts`
       : "All Podcasts & Broadcasts";
+    if (searchQuery.trim() && selectedLetter) {
+      return `${base} Matching “${searchQuery.trim()}” (Starting with ‘${selectedLetter}’)`;
+    }
     if (searchQuery.trim()) {
       return `${base} Matching “${searchQuery.trim()}”`;
     }
+    if (selectedLetter) {
+      return `${base} Starting with ‘${selectedLetter}’`;
+    }
     return base;
-  }, [activeCategoryName, searchQuery]);
+  }, [selectedCategory, searchQuery, selectedLetter]);
 
   const hasAnyRadioFilter = Boolean(
-    selectedCategory !== "all" || searchQuery.trim() || sortBy !== "latest"
+    selectedCategory !== "all" || searchQuery.trim() || selectedLetter || sortBy !== "latest"
   );
 
   const handleResetRadioFilters = () => {
     setSelectedCategory("all");
     setSearchQuery("");
+    setSelectedLetter(null);
     setSortBy("latest");
   };
 
@@ -186,6 +187,21 @@ export default function CommunityRadioPage() {
     if (!el) return;
     setCanScrollLeft(el.scrollLeft > 10);
     setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 10);
+    const firstCard = el.querySelector(`.${styles.carouselCardItem}`) as HTMLElement | null;
+    const step = firstCard ? firstCard.offsetWidth + 20 : 320;
+    const idx = Math.round(el.scrollLeft / Math.max(step, 1));
+    setActiveFeaturedIdx(Math.min(Math.max(idx, 0), Math.max(0, featuredEpisodes.length - 1)));
+  }, [featuredEpisodes.length]);
+
+  const scrollFeaturedToDot = useCallback((dotIdx: number) => {
+    const el = carouselTrackRef.current;
+    if (!el) return;
+    const cards = el.querySelectorAll<HTMLElement>(`.${styles.carouselCardItem}`);
+    const targetCard = cards[dotIdx];
+    if (targetCard) {
+      targetCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+      setActiveFeaturedIdx(dotIdx);
+    }
   }, []);
 
   const handleCarouselScroll = (direction: "left" | "right") => {
@@ -310,7 +326,10 @@ export default function CommunityRadioPage() {
               <div className={styles.carouselHeader}>
                 <motion.h2
                   className={styles.carouselTitle}
-                  style={{ color: dynHeading }}
+                  style={{
+                    color: dynHeading,
+                    ["--featured-title-color" as string]: dynHeading,
+                  }}
                 >
                   <TextSweepEffect
                     words={["Featured & Suggested Podcasts"]}
@@ -347,13 +366,13 @@ export default function CommunityRadioPage() {
                           className={styles.cardBgImage}
                         />
                         <div className={styles.cardAtmosphericScrim} />
-                        <span className={styles.cardCategoryEyebrow}>{ep.category}</span>
                         <span className={styles.cardMetaBadge}>
                           <Clock size={12} />
                           <span>{ep.duration}</span>
                         </span>
 
                         <div className={styles.cardContent}>
+                          <span className={styles.cardCategoryEyebrow}>{ep.category}</span>
                           <h3 className={styles.cardTitle}>
                             <CardTitleText title={ep.title} />
                           </h3>
@@ -379,7 +398,6 @@ export default function CommunityRadioPage() {
                                 </div>
                                 <span className={styles.authorNameText}>{ep.doctor}</span>
                               </div>
-                              <ArrowUpRight size={18} className={styles.restingArrow} />
                             </div>
 
                             <div className={styles.cardActions}>
@@ -403,22 +421,38 @@ export default function CommunityRadioPage() {
                 </div>
               </div>
 
-              {/* Prev / Next controls */}
+              {/* Prev / Next controls (Desktop) + Pagination Dots (MWeb) */}
               <div className={styles.carouselControlsRow}>
                 <button
                   type="button"
                   onClick={() => handleCarouselScroll("left")}
                   disabled={!canScrollLeft}
-                  className={styles.navArrowBtn}
+                  className={`${styles.navArrowBtn} ${styles.desktopOnlyArrow}`}
                   aria-label="Previous podcasts"
                 >
                   <ChevronLeft size={20} />
                 </button>
+                <div className={styles.mobileDotsRow} role="tablist" aria-label="Featured podcasts pagination">
+                  {featuredEpisodes.map((_, dotIdx) => {
+                    const isActive = activeFeaturedIdx === dotIdx;
+                    return (
+                      <button
+                        key={dotIdx}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        aria-label={`Podcast ${dotIdx + 1} of ${featuredEpisodes.length}`}
+                        className={`${styles.mobileDot} ${isActive ? styles.mobileDotActive : ""}`}
+                        onClick={() => scrollFeaturedToDot(dotIdx)}
+                      />
+                    );
+                  })}
+                </div>
                 <button
                   type="button"
                   onClick={() => handleCarouselScroll("right")}
                   disabled={!canScrollRight}
-                  className={styles.navArrowBtn}
+                  className={`${styles.navArrowBtn} ${styles.desktopOnlyArrow}`}
                   aria-label="Next podcasts"
                 >
                   <ChevronRight size={20} />
@@ -429,182 +463,103 @@ export default function CommunityRadioPage() {
         </div>
       </div>
 
-      {/* ── PINNED TOP STICKY BAR (CONSISTENT UNIFIED DOCK SLIDE-IN) ── */}
-      <PinnedStickyShell
-        isPinned={isStickyPinned}
-        motionKey="radio-sticky-dock"
-      >
-        <StickyBreadcrumbBar
-          currentTitle="Community Radio"
-          parentLabel="About Narayana Health"
-          activeFilterLabel={activeCategoryName}
-          siblingPages={RADIO_SIBLING_PAGES}
-          onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        />
-        <div className={dockStyles.stickyPanelInner}>
-          <div className={dockStyles.filterBlockUnit}>
-            <div className={dockStyles.topUnifiedBar}>
-              <div className={dockStyles.searchContainer}>
-                <div className={dockStyles.searchRow}>
-                  <div className={dockStyles.searchBoxWrap}>
-                    <div className={dockStyles.searchBox}>
-                      <Search size={18} strokeWidth={2} className={dockStyles.searchIcon} />
-                      <input
-                        type="search"
-                        placeholder="Search by topic, condition, show or doctor name..."
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className={dockStyles.searchInput}
-                        aria-label="Search podcasts"
-                      />
-                      {searchQuery && (
-                        <button
-                          type="button"
-                          onClick={() => setSearchQuery("")}
-                          className={dockStyles.clearSearchBtn}
-                          aria-label="Clear search"
-                        >
-                          <X size={14} />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <OrganSystemChipsCarousel
-            variant="mini-pills"
-            showHeader={false}
-            showAllOption
-            className={dockStyles.mobileHideMiniPills}
-            options={radioOrganOptions}
-            selectedOrgan={selectedCategory === "all" ? null : selectedCategory}
-            onSelectOrgan={(val) => setSelectedCategory(val ?? "all")}
-          />
-        </div>
-      </PinnedStickyShell>
-
       {/* ── SECTIONS 2, 3, 4 & 5: DYNAMIC CONTENT CANVAS (White -> Dark for CTA Card) ── */}
       <div>
         {/* ──────────────────────────────────────────────────────────────────
-            2. EXPLORE PODCASTS BY CATEGORY & LIBRARY (Universal Card Syntax)
+            2. EXPLORE PODCASTS BY CATEGORY & LIBRARY (Unified LibraryDiscoveryDock)
             ────────────────────────────────────────────────────────────────── */}
-        <section className={styles.exploreSection} id="explore-podcasts" style={LIBRARY_WHITE_PAGE_VARS}>
-        <div className={styles.exploreContainer}>
-          <div className={styles.sectionHeaderCenter}>
-            <h2 className={styles.sectionTitle}>
-              <TextSweepEffect
-                words={["Explore Podcasts by Category"]}
-                sweepMs={1400}
-                finalColor="#0f172a"
-              />
-            </h2>
-            <p className={styles.sectionSubtitle}>
-              Here are a few categories of doctor-led radio broadcasts and podcasts that you can explore
-            </p>
-          </div>
-
-          {/* Centered Search Bar */}
-          <div className={styles.searchBarWrapper}>
-            <div className={styles.searchBox}>
-              <Search size={18} className={styles.searchIcon} />
-              <input
-                type="search"
-                placeholder="Search by topic, condition, show or doctor name..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={styles.searchInput}
-                aria-label="Search podcasts"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className={styles.clearSearchBtn}
-                  aria-label="Clear search"
-                >
-                  <X size={15} />
-                </button>
-              )}
+        <section
+          className={styles.exploreSection}
+          id="explore-podcasts"
+          style={LIBRARY_WHITE_PAGE_VARS}
+          data-nav-theme="light"
+        >
+          <div className={styles.exploreHeaderWrap}>
+            <div className={styles.sectionHeaderCenter}>
+              <h2 className={styles.sectionTitle}>
+                <TextSweepEffect
+                  words={["Explore Podcasts by Category"]}
+                  sweepMs={1400}
+                  finalColor="#0f172a"
+                />
+              </h2>
+              <p className={styles.sectionSubtitle}>
+                Here are a few categories of doctor-led radio broadcasts and podcasts that you can explore
+              </p>
             </div>
           </div>
 
-          {/* Centered Unified Circular Category Selector (Same F5 Organ Style) */}
-          <OrganSystemChipsCarousel
-            variant="circle"
-            showHeader={false}
-            showAllOption
-            centered
-            options={radioOrganOptions}
+          <LibraryDiscoveryDock
+            id="radio-directory"
+            currentTitle="Community Radio"
+            parentLabel="About Narayana Health"
+            parentHref="/csr"
+            siblingPages={RADIO_SIBLING_PAGES}
+            alwaysPinOnScroll={true}
+            searchPlaceholder="Search by topic, condition, show or doctor name..."
+            searchAriaLabel="Search podcasts"
+            searchQuery={searchQuery}
+            onSearchChange={setSearchQuery}
+            gradId="nhSearchPillGradRadio"
+            organOptions={radioOrganOptions}
             selectedOrgan={selectedCategory === "all" ? null : selectedCategory}
-            onSelectOrgan={(val) => setSelectedCategory(val ?? "all")}
-          />
-
-          {/* Sentinel marking where in-flow category filters exit header (for sticky search+pills handoff) */}
-          <div ref={radioFiltersExitRef} style={{ height: 1, width: "100%", pointerEvents: "none" }} aria-hidden="true" />
-
-          {/* Centered Sort Chips Row */}
-          <div className={styles.centeredSortRow} role="tablist" aria-label="Sort podcasts">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={sortBy === "latest"}
-              className={`${styles.sortChipBtn} ${sortBy === "latest" ? styles.sortChipBtnActive : ""}`}
-              onClick={() => setSortBy("latest")}
-            >
-              Latest
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={sortBy === "listened"}
-              className={`${styles.sortChipBtn} ${sortBy === "listened" ? styles.sortChipBtnActive : ""}`}
-              onClick={() => setSortBy("listened")}
-            >
-              Most Listened
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={sortBy === "doctor"}
-              className={`${styles.sortChipBtn} ${sortBy === "doctor" ? styles.sortChipBtnActive : ""}`}
-              onClick={() => setSortBy("doctor")}
-            >
-              Doctor Talks
-            </button>
-          </div>
-
-          {/* Animated Dynamic Header + Reset Filters CTA on the Right */}
-          <div className={styles.dynamicHeadingRow}>
-            <h3 className={styles.dynamicResultsTitle}>
-              <RewriteHeadingText text={dynamicPodcastHeading} />{" "}
-              <span className={styles.dynamicResultsCount}>({filteredEpisodes.length})</span>
-            </h3>
-
-            <AnimatePresence>
-              {hasAnyRadioFilter && (
-                <motion.button
-                  key="radio-reset-filters-cta"
+            onToggleOrgan={(val) => {
+              setSelectedCategory(val === selectedCategory ? "all" : val);
+            }}
+            onClearOrgan={() => setSelectedCategory("all")}
+            onOpenMobileFilters={() => setIsFilterSheetOpen(true)}
+            mobileFilterLabel="Topics"
+            availableLetters={availableLetters}
+            selectedLetter={selectedLetter}
+            onSelectLetter={setSelectedLetter}
+            headingText={dynamicPodcastHeading}
+            resultCount={filteredEpisodes.length}
+            onResetAll={handleResetRadioFilters}
+            headingRightSlot={
+              <div className={styles.centeredSortRow} role="tablist" aria-label="Sort podcasts">
+                <button
                   type="button"
-                  className={styles.resetHeaderBtn}
-                  onClick={handleResetRadioFilters}
-                  initial={{ opacity: 0, scale: 0.94, x: 8 }}
-                  animate={{ opacity: 1, scale: 1, x: 0 }}
-                  exit={{ opacity: 0, scale: 0.94, x: 8 }}
-                  transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                  role="tab"
+                  aria-selected={sortBy === "latest"}
+                  className={`${styles.sortChipBtn} ${sortBy === "latest" ? styles.sortChipBtnActive : ""}`}
+                  onClick={() => setSortBy("latest")}
                 >
-                  <RotateCcw size={13} aria-hidden="true" />
-                  <span>Reset filters</span>
-                </motion.button>
-              )}
-            </AnimatePresence>
-          </div>
-
-          {/* 3-Column Episodes Grid (Universal Library Card Syntax) */}
-          <div className={styles.episodesGrid}>
-            {filteredEpisodes.map((ep) => (
+                  <span>Latest</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={sortBy === "listened"}
+                  className={`${styles.sortChipBtn} ${sortBy === "listened" ? styles.sortChipBtnActive : ""}`}
+                  onClick={() => setSortBy("listened")}
+                >
+                  <span>Most Listened</span>
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={sortBy === "doctor"}
+                  className={`${styles.sortChipBtn} ${sortBy === "doctor" ? styles.sortChipBtnActive : ""}`}
+                  onClick={() => setSortBy("doctor")}
+                >
+                  <span>Doctor Talks</span>
+                </button>
+                {hasAnyRadioFilter && (
+                  <button
+                    type="button"
+                    className={styles.resetHeaderBtn}
+                    onClick={handleResetRadioFilters}
+                  >
+                    <RotateCcw size={13} aria-hidden="true" />
+                    <span>Reset filters</span>
+                  </button>
+                )}
+              </div>
+            }
+          >
+            {filteredEpisodes.length > 0 ? (
+              <div className={styles.episodesGrid}>
+                {filteredEpisodes.map((ep) => (
               <article
                 key={ep.id}
                 className={styles.universalCard}
@@ -618,13 +573,13 @@ export default function CommunityRadioPage() {
                   className={styles.cardBgImage}
                 />
                 <div className={styles.cardAtmosphericScrim} />
-                <span className={styles.cardCategoryEyebrow}>{ep.category}</span>
                 <span className={styles.cardMetaBadge}>
                   <Clock size={11} />
                   <span>{ep.duration}</span>
                 </span>
 
                 <div className={styles.cardContent}>
+                  <span className={styles.cardCategoryEyebrow}>{ep.category}</span>
                   <h3 className={styles.cardTitle}>
                     <CardTitleText title={ep.title} />
                   </h3>
@@ -650,7 +605,6 @@ export default function CommunityRadioPage() {
                         </div>
                         <span className={styles.authorNameText}>{ep.doctor}</span>
                       </div>
-                      <ArrowUpRight size={18} className={styles.restingArrow} />
                     </div>
 
                     <div className={styles.cardActions}>
@@ -670,9 +624,106 @@ export default function CommunityRadioPage() {
                 </div>
               </article>
             ))}
-          </div>
-        </div>
-      </section>
+              </div>
+            ) : (
+              <div className={styles.noResultsBox}>
+                <p className={styles.noResultsTitle}>No matching podcasts found</p>
+                <p className={styles.noResultsText}>
+                  Try adjusting your search query or selecting a different broadcast category.
+                </p>
+                <button
+                  type="button"
+                  onClick={handleResetRadioFilters}
+                  className={styles.resetHeaderBtn}
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  <span>Reset all filters</span>
+                </button>
+              </div>
+            )}
+          </LibraryDiscoveryDock>
+
+          {/* Mobile Filters Drawer */}
+          <AnimatePresence>
+            {isFilterSheetOpen && (
+              <div className={styles.filterSheetOverlay} onClick={() => setIsFilterSheetOpen(false)}>
+                <motion.div
+                  className={styles.filterSheetContent}
+                  initial={{ y: "100%" }}
+                  animate={{ y: 0 }}
+                  exit={{ y: "100%" }}
+                  transition={{ type: "spring", damping: 28, stiffness: 280 }}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <div className={styles.filterSheetHeader}>
+                    <div className={styles.filterSheetHandle} />
+                    <div className={styles.filterSheetTitleRow}>
+                      <h3 className={styles.filterSheetTitle}>Filter by Topic</h3>
+                      <button
+                        type="button"
+                        className={styles.filterSheetCloseBtn}
+                        onClick={() => setIsFilterSheetOpen(false)}
+                        aria-label="Close filters"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className={styles.filterSheetBody}>
+                    <div className={styles.filterSheetGrid}>
+                      {radioOrganOptions.map((opt) => {
+                        const isActive = selectedCategory === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            className={`${styles.filterSheetItem} ${isActive ? styles.filterSheetItemActive : ""}`}
+                            onClick={() => {
+                              setSelectedCategory(opt.value);
+                              setIsFilterSheetOpen(false);
+                            }}
+                          >
+                            <div className={styles.filterSheetImgWrap}>
+                              <Image
+                                src={opt.image}
+                                alt={opt.label}
+                                fill
+                                sizes="40px"
+                                className={styles.filterSheetImg}
+                              />
+                            </div>
+                            <span className={styles.filterSheetLabel}>{opt.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className={styles.filterSheetFooter}>
+                    <button
+                      type="button"
+                      className={styles.filterSheetResetBtn}
+                      onClick={() => {
+                        setSelectedCategory("all");
+                        setIsFilterSheetOpen(false);
+                      }}
+                    >
+                      Reset
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.filterSheetApplyBtn}
+                      onClick={() => setIsFilterSheetOpen(false)}
+                    >
+                      Apply Filter
+                    </button>
+                  </div>
+                </motion.div>
+              </div>
+            )}
+          </AnimatePresence>
+        </section>
 
       {/* ──────────────────────────────────────────────────────────────────
           3. CLINICIAN BROADCASTERS (Centered Header + Exact refDoctorCard Standard)
@@ -741,8 +792,7 @@ export default function CommunityRadioPage() {
           {/* Centered Clickable Text CTA (Clean Text Only, No Button Frame) */}
           <div className={styles.centerActionWrap}>
             <Link href="/doctors" className={styles.viewAllTextLink}>
-              <span>View All NH Doctors</span>
-              <ArrowRight size={14} />
+              <span>View All NH Doctors →</span>
             </Link>
           </div>
         </div>
@@ -822,8 +872,6 @@ export default function CommunityRadioPage() {
         </div>
       </section>
 
-      <div ref={endSentinelRef} style={{ height: 1, width: "100%", pointerEvents: "none" }} aria-hidden="true" />
-
       {/* ──────────────────────────────────────────────────────────────────
           5. PRE-FOOTER CTA BANNER (Universal Narayana Health Banner)
           ────────────────────────────────────────────────────────────────── */}
@@ -889,8 +937,6 @@ export default function CommunityRadioPage() {
           7. CLINICAL FLOATING SIDE ACTIONS
           ────────────────────────────────────────────────────────────────── */}
       <ClinicalFloatingSideActions
-        consultHref="/doctors"
-        consultLabel={"Tune In\nOPD"}
         conditionTitle="Community Radio"
         pulseQuery="I have questions about Narayana Health's Namma Naadi 90.4 FM broadcasts, doctor podcast schedule, and preventive care programs."
         isScrolled={isScrolled && !activeEpisode}

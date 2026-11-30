@@ -15,17 +15,17 @@
 .carouselSectionSeamless {
   background-color: transparent !important;
   border-top: none !important;
-  padding-top: 12px !important;
+  padding-top: 52px !important;
 }
 
 @media (max-width: 768px) {
   .carouselSection {
-    padding-top: 40px;
-    padding-bottom: 48px;
+    padding-top: 48px;
+    padding-bottom: 56px;
   }
 
   .carouselSectionSeamless {
-    padding-top: 8px !important;
+    padding-top: 44px !important;
   }
 }
 
@@ -688,4 +688,87 @@
   height: 6px;
   border-radius: 6px;
   background: var(--color-primary, #034EA2);
+}
+
+/* ── Outer Margin Gradient Edge Fades (Transparent Margin Framing) ── */
+.track {
+  --carousel-fade-left: 0px;
+  --carousel-fade-right: 0px;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 var(--carousel-fade-left),
+    #000 calc(100% - var(--carousel-fade-right)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 var(--carousel-fade-left),
+    #000 calc(100% - var(--carousel-fade-right)),
+    transparent 100%
+  );
+}
+
+.track[data-fade-left="true"] {
+  --carousel-fade-left: clamp(56px, 12vw, 200px);
+}
+
+.track[data-fade-right="true"] {
+  --carousel-fade-right: clamp(56px, 12vw, 200px);
+}
+
+.edgeFade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(72px, 14vw, 232px);
+  z-index: 18;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-moderate, 0.3s) ease;
+}
+
+.edgeFadeLeft {
+  left: 0;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 45%, transparent 100%);
+}
+
+.edgeFadeRight {
+  right: 0;
+  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, #000 45%, transparent 100%);
+}
+
+.edgeFadeVisible {
+  opacity: 1;
+}
+
+@media (max-width: 1100px) {
+  .track[data-fade-left="true"] {
+    --carousel-fade-left: 28px;
+  }
+
+  .track[data-fade-right="true"] {
+    --carousel-fade-right: 36px;
+  }
+
+  .edgeFade {
+    width: clamp(28px, 6vw, 56px);
+  }
+}
+
+@media (max-width: 768px) {
+  .track[data-fade-left="true"] {
+    --carousel-fade-left: 14px;
+  }
+
+  .track[data-fade-right="true"] {
+    --carousel-fade-right: 26px;
+  }
+
+  .edgeFade {
+    display: none;
+  }
 }

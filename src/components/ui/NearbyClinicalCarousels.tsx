@@ -11,13 +11,15 @@ import { HospitalItem } from "@/data/hospitalsData";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./NearbyClinicalCarousels.module.css";
 
-function useCarouselShowingCount(total: number, trackRef: React.RefObject<HTMLDivElement | null>) {
+function useCarouselState(total: number, trackRef: React.RefObject<HTMLDivElement | null>) {
   const [shownCount, setShownCount] = useState(() => Math.min(3, total));
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const syncVisibleCount = useCallback(() => {
     const track = trackRef.current;
     if (!track || total === 0) {
       setShownCount(0);
+      setActiveIndex(0);
       return;
     }
     const slides = track.children;
@@ -28,7 +30,18 @@ function useCarouselShowingCount(total: number, trackRef: React.RefObject<HTMLDi
     const scrolledSlides = step > 0 ? Math.round(track.scrollLeft / step) : 0;
     const nextShown = Math.min(total, Math.max(visibleSlots, scrolledSlides + visibleSlots));
     setShownCount(nextShown);
+    setActiveIndex(Math.min(Math.max(scrolledSlides, 0), Math.max(0, total - 1)));
   }, [total, trackRef]);
+
+  const scrollToSlide = useCallback((idx: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const target = track.children[idx] as HTMLElement | undefined;
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+      setActiveIndex(idx);
+    }
+  }, [trackRef]);
 
   useEffect(() => {
     syncVisibleCount();
@@ -36,7 +49,7 @@ function useCarouselShowingCount(total: number, trackRef: React.RefObject<HTMLDi
     return () => window.removeEventListener("resize", syncVisibleCount);
   }, [syncVisibleCount]);
 
-  return { shownCount, syncVisibleCount };
+  return { shownCount, activeIndex, syncVisibleCount, scrollToSlide };
 }
 
 export interface SpecialistCarouselItem {
@@ -67,7 +80,7 @@ export function NearbySpecialistsCarousel({
   actionLabel = "Book",
 }: NearbySpecialistsCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const { shownCount, syncVisibleCount } = useCarouselShowingCount(doctors.length, trackRef);
+  const { shownCount, activeIndex, syncVisibleCount, scrollToSlide } = useCarouselState(doctors.length, trackRef);
   useCarouselPeekHint(trackRef, doctors.length);
 
   const handleScroll = (direction: -1 | 1) => {
@@ -155,6 +168,22 @@ export function NearbySpecialistsCarousel({
         ))}
       </div>
 
+      {doctors.length > 1 && (
+        <div className={styles.mobileDotsRow} role="tablist" aria-label="Specialists pagination">
+          {doctors.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              role="tab"
+              aria-selected={activeIndex === idx}
+              aria-label={`Doctor ${idx + 1} of ${doctors.length}`}
+              className={`${styles.mobileDot} ${activeIndex === idx ? styles.mobileDotActive : ""}`}
+              onClick={() => scrollToSlide(idx)}
+            />
+          ))}
+        </div>
+      )}
+
       <div className={styles.footerLinkRow}>
         <Link
           href={
@@ -185,7 +214,7 @@ export function NearbyCareCentresCarousel({
   hospitals,
 }: NearbyCareCentresCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const { shownCount, syncVisibleCount } = useCarouselShowingCount(hospitals.length, trackRef);
+  const { shownCount, activeIndex, syncVisibleCount, scrollToSlide } = useCarouselState(hospitals.length, trackRef);
   useCarouselPeekHint(trackRef, hospitals.length);
 
   const handleScroll = (direction: -1 | 1) => {
@@ -242,6 +271,22 @@ export function NearbyCareCentresCarousel({
           </div>
         ))}
       </div>
+
+      {hospitals.length > 1 && (
+        <div className={styles.mobileDotsRow} role="tablist" aria-label="Care centres pagination">
+          {hospitals.map((_, idx) => (
+            <button
+              key={idx}
+              type="button"
+              role="tab"
+              aria-selected={activeIndex === idx}
+              aria-label={`Care centre ${idx + 1} of ${hospitals.length}`}
+              className={`${styles.mobileDot} ${activeIndex === idx ? styles.mobileDotActive : ""}`}
+              onClick={() => scrollToSlide(idx)}
+            />
+          ))}
+        </div>
+      )}
 
       <div className={styles.footerLinkRow}>
         <Link href="/hospitals/narayana-health-city-bangalore" className={styles.viewAllTextLink}>

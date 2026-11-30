@@ -1,14 +1,14 @@
 "use client";
 
 import React, { Suspense, useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useTransform, useMotionValue } from "framer-motion";
+import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import BlogHeroV3 from "@/components/blog/BlogHeroV3";
 import BlogCategoryExplore from "@/components/blog/BlogCategoryExplore";
 import BlogMedicalExperts from "@/components/blog/BlogMedicalExperts";
 import BlogBentoGrid from "@/components/blog/BlogBentoGrid";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityMobileBookingFAB from "@/components/speciality/SpecialityMobileBookingFAB";
 import FloatingTOC, { TOCItem } from "@/components/ui/FloatingTOC";
 import { ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 
@@ -22,55 +22,73 @@ const ARTICLES_TOC_ITEMS: TOCItem[] = [
 
 function ArticlesLibraryInner() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const bgTransitionProgress = useMotionValue(0);
-  const unifiedWhiteProgress = useMotionValue(0);
+  const bentoTransitionRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const updateTransition = () => {
-      const sy = window.scrollY || 0;
-      setIsScrolled(sy > 120);
-
-      // Top fold transition: 0..36px stays dark (#060c18), 36..360px transitions to white (#ffffff)
-      const topWhite = Math.max(0, Math.min(1, (sy - 36) / (360 - 36)));
-
-      bgTransitionProgress.set(0);
-      unifiedWhiteProgress.set(topWhite);
-    };
-
-    updateTransition();
-    window.addEventListener("scroll", updateTransition, { passive: true });
-    window.addEventListener("resize", updateTransition, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", updateTransition);
-      window.removeEventListener("resize", updateTransition);
-    };
-  }, [bgTransitionProgress, unifiedWhiteProgress]);
-
-  // Single unified V2 dynamism canvas for the entire page: Dark (#060c18) -> Deep Black (#020408) -> Alabaster (#f4f7fb) -> Pure White (#ffffff)
-  const pageBgColor = useTransform(
-    unifiedWhiteProgress,
-    [0, 0.40, 0.68, 1],
-    ["#060c18", "#020408", "#f4f7fb", "#ffffff"]
+  // Smoothly transition page canvas: Dark Hero -> Pure White (Categories & Experts) -> Dark (#060c18) for Bento
+  const bentoDarkProgress = useMotionValue(0);
+  const { progress: heroBlendProgress, pageMotionStyle } = useLibraryHeroBlendShrink();
+  const combinedCanvasProgress = useTransform(
+    [heroBlendProgress, bentoDarkProgress],
+    ([topWhite, bottomDark]: number[]) => Math.max(0, Math.min(topWhite, 1 - bottomDark))
+  );
+  const dynamicPageBg = useTransform(
+    combinedCanvasProgress,
+    [0, 0.22, 0.65, 1],
+    ["#060c18", "#0b1426", "#eef3f9", "#ffffff"]
   );
 
+  useEffect(() => {
+    const updateScroll = () => {
+      const sy = window.scrollY || 0;
+      setIsScrolled(sy > 260);
+
+      const transitionEl = bentoTransitionRef.current;
+      if (transitionEl) {
+        const rect = transitionEl.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        const startY = vh * 0.72;
+        const endY = vh * 0.28;
+        const raw = (startY - rect.top) / (startY - endY);
+        bentoDarkProgress.set(Math.max(0, Math.min(1, raw)));
+      } else {
+        bentoDarkProgress.set(0);
+      }
+    };
+
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    window.addEventListener("resize", updateScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateScroll);
+      window.removeEventListener("resize", updateScroll);
+    };
+  }, [bentoDarkProgress]);
+
   return (
-    <motion.main style={{ minHeight: "100vh", backgroundColor: pageBgColor }}>
-      {/* ── SECTION 1: HERO (PERMANENT FINAL V3 CLEAN GENERIC HEADER + FEATURED CAROUSEL) ── */}
+    <motion.main
+      style={{
+        minHeight: "100vh",
+        overflowX: "clip",
+        ...pageMotionStyle,
+        backgroundColor: dynamicPageBg,
+      }}
+    >
+      {/* ── SECTION 1: HERO & FEATURED CAROUSEL ── */}
       <BlogHeroV3 />
 
-      {/* ── SECTIONS 2, 3, 4 & 5: UNIFIED SCROLL-DRIVEN CANVAS (Zero Horizontal Cuts) ── */}
-      <div>
-        {/* ── SECTION 2: EXPLORE BY CATEGORY (Circle Category Select + 3-Col Cards Grid) ── */}
+      {/* ── SECTIONS 2 & 3: EXPLORE CATEGORIES (SINGLE DISCOVERY DOCK) & MEDICAL EXPERTS ── */}
+      <div data-nav-theme="light">
         <BlogCategoryExplore articles={ARTICLES_DIRECTORY_DATA} />
+        <BlogMedicalExperts scrollYProgress={bentoDarkProgress} />
+      </div>
 
-        {/* ── SECTION 3: MEDICAL EXPERTS SECTION (Doctor Cards in refDoctorCard style) ── */}
-        <BlogMedicalExperts scrollYProgress={bgTransitionProgress} />
+      {/* Sentinel between Medical Experts (light) and Bento Trust Grid (dark) */}
+      <div ref={bentoTransitionRef} style={{ height: 1, width: "100%", pointerEvents: "none" }} aria-hidden="true" />
 
-        {/* ── SECTION 4: BENTO GRID SECTION (Why Trust Narayana Health Knowledge) ── */}
-        <BlogBentoGrid scrollYProgress={bgTransitionProgress} />
-
-        {/* ── SECTION 5: CTA BANNER (Talk to a Specialist / Book Appointment) ── */}
-        <BlogCtaBanner bg="white" eyebrow={null} />
+      {/* ── SECTIONS 4 & 5: DARK CANVAS STAGE WHEN BENTO ENTERS VIEWPORT ── */}
+      <div data-nav-theme="dark">
+        <BlogBentoGrid scrollYProgress={bentoDarkProgress} />
+        <BlogCtaBanner bg="transparent" />
       </div>
 
       {/* ── FLOATING TOC - SCROLL PROGRESS & ACTIVE SECTION TRACKER ── */}
@@ -97,24 +115,13 @@ function ArticlesLibraryInner() {
         )}
       </AnimatePresence>
 
-      {/* ── FLOATING CLINICAL SIDE ACTIONS (Desktop: Book Consultation, Call, Ask Pulse AI) ── */}
+      {/* ── UNIFIED CLINICAL SIDE ACTIONS (WEB & CONIC MWEB DOCK) ── */}
       <ClinicalFloatingSideActions
         consultHref="/doctors"
         consultLabel={"Book\nConsultation"}
         conditionTitle="Health Guides"
         pulseQuery="I have questions about a recent symptom or want to know more about Narayana Health clinical guides."
         isScrolled={isScrolled}
-        hideOnMobile
-      />
-
-      {/* ── RESPONSIVE MWEB FLOATING ACTION DOCK (Mobile: Health Guides / Expert clinical guidance) ── */}
-      <SpecialityMobileBookingFAB
-        title="Health Guides"
-        subtitle="Expert clinical guidance"
-        phone="18003090309"
-        findSpecialistHref="/book-an-appointment"
-        isVisible={isScrolled}
-        pulseQuery="I have questions about a recent symptom or want to know more about Narayana Health clinical guides."
       />
     </motion.main>
   );
@@ -122,7 +129,7 @@ function ArticlesLibraryInner() {
 
 export default function ArticlesLibraryPage() {
   return (
-    <Suspense fallback={<div style={{ minHeight: "100vh", background: "#060e1b" }} />}>
+    <Suspense fallback={<div style={{ minHeight: "100vh", background: "#060c18" }} />}>
       <ArticlesLibraryInner />
     </Suspense>
   );

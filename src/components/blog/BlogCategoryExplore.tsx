@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import { X, RotateCcw } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
@@ -247,6 +247,16 @@ export default function BlogCategoryExplore({
                 </button>
               );
             })}
+            {(selectedCategory !== "all" || Boolean(searchQuery.trim()) || Boolean(selectedLetter) || sortBy !== "latest") && (
+              <button
+                type="button"
+                className={styles.resetHeaderBtn}
+                onClick={handleResetFilters}
+              >
+                <RotateCcw size={13} aria-hidden="true" />
+                <span>Reset filters</span>
+              </button>
+            )}
           </div>
         }
         onResetAll={handleResetFilters}

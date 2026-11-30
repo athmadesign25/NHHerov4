@@ -8,14 +8,13 @@ import { motion, useMotionValue, useTransform } from "framer-motion";
 import {
   CheckCircle2,
   Link as LinkIcon,
-  ArrowUpRight,
   Check,
   UserCheck,
   Share2,
   Video,
   HeartPulse,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
@@ -24,7 +23,6 @@ import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { useHeroShrink } from "@/lib/useHeroShrink";
 import { getArticleDetailData, ArticleDetailData, ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityMobileBookingFAB from "@/components/speciality/SpecialityMobileBookingFAB";
 import MoreFromOurBlogCarousel from "@/components/blog/MoreFromOurBlogCarousel";
 import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
@@ -88,16 +86,6 @@ export default function ArticleDetailPage({ params }: PageProps) {
     window.scrollTo(0, 0);
   }, [slug]);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const sy = window.scrollY || 0;
-      setIsScrolled(sy > 300);
-    };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   const moreNhTrackRef = React.useRef<HTMLDivElement>(null);
 
   const handleMoreNhScroll = (direction: -1 | 1) => {
@@ -130,29 +118,63 @@ export default function ArticleDetailPage({ params }: PageProps) {
   }, [detail.slug]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+    let ticking = false;
 
-  useEffect(() => {
-    const handleScroll = () => {
+    const syncActiveSection = () => {
       const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      setIsScrolled(scrollPos > 300);
 
-      const sections = detail.toc.map((item) => document.getElementById(item.id)).filter(Boolean);
-      const scrollPosition = scrollPos + 220;
+      const scrollBottom = window.innerHeight + scrollPos;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 80 && detail.toc.length > 0) {
+        const lastId = detail.toc[detail.toc.length - 1].id;
+        setActiveSection((prev) => (prev !== lastId ? lastId : prev));
+        return;
+      }
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const sec = sections[i];
-        if (sec && sec.offsetTop <= scrollPosition) {
-          setActiveSection(sec.id);
-          break;
+      const triggerY = 160;
+      let matchedId = detail.toc[0]?.id || "overview";
+
+      for (const item of detail.toc) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          matchedId = item.id;
         }
+      }
+
+      setActiveSection((prev) => (prev !== matchedId ? matchedId : prev));
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          syncActiveSection();
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
+    syncActiveSection();
     return () => window.removeEventListener("scroll", handleScroll);
   }, [detail.toc]);
+
+  // Keep the active link visible in the TOC rail as user scrolls
+  useEffect(() => {
+    if (!activeSection) return;
+    const navRail = document.querySelector(`.${styles.tocNavRail}`);
+    const activeLink = navRail?.querySelector(`.${styles.tocLinkActive}`) as HTMLElement | null;
+    if (navRail && activeLink) {
+      const railRect = navRail.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      if (linkRect.top < railRect.top) {
+        navRail.scrollTop -= railRect.top - linkRect.top + 10;
+      } else if (linkRect.bottom > railRect.bottom) {
+        navRail.scrollTop += linkRect.bottom - railRect.bottom + 10;
+      }
+    }
+  }, [activeSection]);
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -468,6 +490,13 @@ export default function ArticleDetailPage({ params }: PageProps) {
                 actionLabel="Book"
               />
 
+              {/* Mobile-Only Community Share & 24×7 Care Helpline Companion */}
+              <div className={styles.mobilePreFaqCompanion}>
+                <ShareWidget shareTitle={detail.title} />
+                <div className={styles.mobilePreFaqDivider} aria-hidden />
+                <ContactCareSidebarCard theme="dynamic" />
+              </div>
+
               {/* SECTION: More from Narayana Health (Signature NH Cards: Full Image + Scrim + Text Overlay) */}
               <section id="more-from-nh" className={styles.moreFromNhSection}>
                 <div className={styles.moreFromNhHeaderRow}>
@@ -516,7 +545,6 @@ export default function ArticleDetailPage({ params }: PageProps) {
                         <span className={styles.moreFromNhCategory}>{art.category}</span>
                         <div className={styles.moreFromNhTitleRow}>
                           <h3 className={styles.moreFromNhItemTitle}>{art.title}</h3>
-                          <ArrowUpRight size={17} className={styles.moreFromNhArrow} />
                         </div>
                         <div className={styles.moreFromNhMetaRow}>
                           <div className={styles.moreFromNhAuthorRow}>
@@ -547,9 +575,6 @@ export default function ArticleDetailPage({ params }: PageProps) {
         </main>
       </div>
 
-      {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
-      <BlogCtaBanner noPaddingTop />
-
       {/* FULL-WIDTH SECTION: More from Our Blog (Cards in Our Procedure Style + Controls) */}
       <MoreFromOurBlogCarousel
         articles={detail.relatedArticles}
@@ -557,24 +582,16 @@ export default function ArticleDetailPage({ params }: PageProps) {
         subtitle="Explore more doctor-curated guides, symptom breakthroughs, and evidence-based clinical insights"
       />
 
-      {/* Unified Clinical FAB (Desktop: Book Consultation, Contact Support, Ask Pulse) */}
+      {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
+      <BlogCtaBanner noPaddingTop />
+
+      {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
-        consultHref={`/doctors?speciality=${encodeURIComponent(detail.category)}`}
+        consultHref={specialityBookingEntry(detail.categorySlug)}
         consultLabel={"Book\nOPD"}
         conditionTitle={detail.title}
         pulseQuery={`I want to learn more about "${detail.title}": clinical advice, diagnosis, and treatment options.`}
         isScrolled={isScrolled}
-        hideOnMobile
-      />
-
-      {/* Responsive Mobile Web Booking FAB (Bottom dock with Article info, Pulse AI, Call, Find a specialist) */}
-      <SpecialityMobileBookingFAB
-        title={detail.title}
-        subtitle={detail.category}
-        phone="08067506836"
-        findSpecialistHref={`/doctors?speciality=${encodeURIComponent(detail.category)}`}
-        isVisible={isScrolled}
-        pulseQuery={`I want to learn more about "${detail.title}": clinical advice, diagnosis, and treatment options.`}
       />
     </motion.div>
   );

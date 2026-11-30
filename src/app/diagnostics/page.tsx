@@ -9,7 +9,6 @@ import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import {
   Search,
   X,
-  ArrowUpRight,
   Clock,
   Activity
 } from "lucide-react";

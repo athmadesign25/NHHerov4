@@ -43,7 +43,10 @@
 
 @media (max-width: 768px) {
   .detailHero {
-    padding-bottom: 32px !important;
+    min-height: auto !important;
+    padding-top: calc(var(--nav-height, 56px) + 18px) !important;
+    padding-bottom: 24px !important;
+    justify-content: flex-end !important;
   }
 }
 
@@ -219,8 +222,8 @@
   .heroSplitLayout {
     flex-direction: column;
     align-items: stretch;
-    gap: 28px;
-    margin-top: 40px;
+    gap: 20px;
+    margin-top: 0;
     padding-bottom: 0;
   }
 
@@ -241,13 +244,16 @@
 }
 
 .heroBreadcrumbs {
+  flex: 1 1 auto;
+  min-width: 0;
   margin-bottom: -8px;
-  opacity: 0.6;
+  opacity: 0.72;
 }
 
 @media (max-width: 768px) {
   .heroBreadcrumbs {
-    display: none !important;
+    margin-bottom: 0;
+    opacity: 0.82;
   }
 }
 
@@ -315,17 +321,22 @@
 
 @media (max-width: 768px) {
   .heroTitle {
-    font-size: var(--font-size-3xl, 30px);
-    line-height: var(--leading-tight, 1.2);
+    font-size: clamp(25px, 6.8vw, 30px);
+    line-height: var(--leading-tight, 1.18);
     letter-spacing: -0.02em;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
   }
 
   .heroDesc {
-    font-size: var(--font-size-base, 16px);
-    line-height: var(--leading-normal, 1.5);
-    margin-bottom: 24px;
+    font-size: var(--font-size-sm, 14px);
+    line-height: 1.5;
+    color: rgba(var(--white-rgb, 255, 255, 255), 0.86);
+    margin-bottom: 18px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
   }
 }
@@ -471,7 +482,7 @@
 
 .desktopMetricValue {
   font-family: var(--font-family, inherit);
-  font-size: var(--font-size-2xl, 24px);
+  font-size: var(--font-size-3xl, 30px);
   font-weight: 700;
   color: var(--color-text-inverse, #ffffff);
   margin-bottom: var(--space-6, 6px);
@@ -568,13 +579,13 @@
     position: relative;
     flex: 0 0 auto;
     width: max-content;
-    max-width: 290px;
+    max-width: 260px;
     background: transparent !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border: none !important;
     border-radius: 0 !important;
-    padding: 4px 24px !important;
+    padding: 4px 22px !important;
     box-shadow: none !important;
     display: flex;
     flex-direction: column;
@@ -608,22 +619,24 @@
 
   .metricValue {
     font-family: var(--font-family, inherit);
-    font-size: var(--font-size-2xl, 24px);
-    font-weight: 700;
-    color: var(--color-text-inverse, #ffffff);
-    margin-bottom: var(--space-6, 6px);
+    font-size: var(--font-size-lg, 18px);
+    font-weight: 600;
+    color: rgba(var(--white-rgb, 255, 255, 255), 0.90);
+    margin-bottom: 3px;
     line-height: var(--leading-tight, 1.2);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.01em;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
   }
 
   .metricLabel {
     font-family: var(--font-family, inherit);
-    font-size: var(--font-size-xs, 12px);
-    color: rgba(var(--white-rgb, 255, 255, 255), 0.85);
+    font-size: 11.5px;
+    color: rgba(var(--white-rgb, 255, 255, 255), 0.68);
     line-height: var(--leading-snug, 1.35);
     font-weight: 400;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
   }
 }
 
@@ -761,9 +774,10 @@
   align-items: start;
 }
 
-/* Desktop: Hide mobile-only sticky share button */
-.mobileStickyShareBtn {
-  display: none;
+/* Desktop: Hide mobile-only sticky share button and pre-FAQ companion */
+.mobileStickyShareBtn,
+.mobilePreFaqCompanion {
+  display: none !important;
 }
 
 
@@ -1060,27 +1074,41 @@
 
 @media (max-width: 768px) {
   .subSectionTitle {
-    font-size: var(--font-size-lg, 18px);
+    font-size: var(--font-size-base, 16px);
     line-height: var(--leading-snug, 1.3);
   }
 }
 
 .leadParagraph {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: 15px;
-  line-height: 1.65;
-  color: #374151;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  line-height: var(--leading-relaxed, 1.6);
+  color: var(--color-text-secondary, #374151);
   margin-bottom: 20px;
   font-weight: 400;
 }
 
 .bodyParagraph {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: 15px;
-  line-height: 1.65;
-  color: #374151;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base, 16px);
+  line-height: var(--leading-relaxed, 1.6);
+  color: var(--color-text-secondary, #374151);
   margin-bottom: 16px;
   font-weight: 400;
+}
+
+@media (max-width: 768px) {
+  .leadParagraph {
+    font-size: var(--font-size-sm, 14px);
+    line-height: var(--leading-relaxed, 1.6);
+    margin-bottom: 16px;
+  }
+
+  .bodyParagraph {
+    font-size: var(--font-size-sm, 14px);
+    line-height: var(--leading-relaxed, 1.6);
+    margin-bottom: 14px;
+  }
 }
 
 /* ─── CLINICAL FIGURE MEDIA ─────────────────────────────────────────────── */
@@ -2608,13 +2636,43 @@
     display: none !important;
   }
 
-  /* Hide Desktop side widgets on mobile to prevent overlapping */
+  /* Hide Desktop side widgets inside sticky sidebar on mobile */
   .stickySidebar .shareWidgetBorderless,
   .stickySidebar .sidebarHelpCallout,
-  .stickySidebar .helplineSection,
-  .shareWidgetBorderless,
-  .sidebarHelpCallout {
+  .stickySidebar .helplineSection {
     display: none !important;
+  }
+
+  /* Mobile-Only Share & 24×7 Care Helpline Companion */
+  .mobilePreFaqCompanion {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: clamp(14px, 3.5vw, 24px) !important;
+    margin: 36px 0 28px !important;
+  }
+
+  .mobilePreFaqCompanion :global([class*="shareWidgetBorderless"]),
+  .mobilePreFaqCompanion :global([class*="helplineSection"]),
+  .mobilePreFaqCompanion .shareWidgetBorderless,
+  .mobilePreFaqCompanion .helplineSection {
+    display: flex !important;
+    flex: 1 1 0% !important;
+    border-top: none !important;
+    padding-top: 0 !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .mobilePreFaqDivider {
+    width: 1px !important;
+    background: var(--v2-border, rgba(15, 23, 42, 0.10)) !important;
+    align-self: stretch !important;
+    flex-shrink: 0 !important;
+  }
+
+  .mobilePreFaqCompanion :global([class*="shareIconsRow"]) {
+    gap: 8px !important;
   }
 
   /* Reading Content Focus Canvas spans full width without squeezing */
@@ -2627,67 +2685,6 @@
 }
 
 @media (max-width: 640px) {
-
-  /* Title truncation to max 2 lines with comfortable breathing line-height */
-  .heroTitle,
-  .heroMainTitle {
-    font-size: clamp(20px, 5.5vw, 24px) !important;
-    line-height: 1.25 !important;
-    margin-bottom: 10px !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
-
-  .heroSubTitle {
-    font-size: 13.5px !important;
-    line-height: 1.5 !important;
-    margin-bottom: 20px !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
-
-  .breadcrumbsWrapper {
-    margin-bottom: 14px;
-    max-width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  /* Right column credential stats on mobile: matching library page typography */
-  .heroRightCol {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 12px 18px !important;
-    border-left: none !important;
-    border-top: 1px solid rgba(var(--white-rgb), 0.12) !important;
-    padding-left: 0 !important;
-    padding-top: 18px !important;
-    margin-top: 20px !important;
-  }
-
-  .statNumber {
-    font-size: var(--font-size-lg) !important;
-    font-weight: 500 !important;
-    color: rgba(var(--white-rgb), 0.76) !important;
-    line-height: 1.15 !important;
-    letter-spacing: -0.01em !important;
-  }
-
-  .statLabel {
-    font-size: 11px !important;
-    color: rgba(var(--white-rgb), 0.46) !important;
-    font-weight: 500 !important;
-    margin-top: 5px !important;
-    line-height: 1.25 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.05em !important;
-  }
-
   /* Horizontal swipeable rail for hospital & doctor cards on mobile */
   .clinicalHospitalsGrid,
   .hospitalsGrid,
@@ -2719,8 +2716,7 @@
   }
 
   .mainLayoutContainer {
-    padding-bottom: 96px !important;
-    /* Cushion for floating dock */
+    padding-bottom: 32px !important;
   }
 
   /* Reading text comfortable padding, line-height, and full width */

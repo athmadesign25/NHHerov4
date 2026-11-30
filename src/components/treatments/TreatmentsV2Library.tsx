@@ -15,7 +15,6 @@ import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import {
   Search,
   X,
-  ArrowUpRight,
   Clock,
   Activity,
   Layers,
@@ -277,8 +276,8 @@ export default function TreatmentsV2Library() {
             label: "Transplants & complex surgeries,\nsuccessfully performed.",
           },
         ]}
-        backgroundImage="/doctor_patient.png"
-        imageAlt="Doctor examining patient with stethoscope"
+        backgroundImage="/images/heroes/treatments_hero_v3.jpg"
+        imageAlt="Surgical specialists and multidisciplinary clinical care at Narayana Health"
       />
 
       {/* ─── F5 IN-FLOW DISCOVERY + FIXED STICKY DOCK (MINI-CIRCLE ORGAN PILLS ON SCROLL) ─── */}
@@ -527,14 +526,8 @@ export default function TreatmentsV2Library() {
         phoneText="Surgical Helpline: 1800 309 0309"
         phoneHref="tel:18003090309"
       />
-      <ClinicalFloatingSideActions hideOnMobile />
-
-      {/* ─── RESPONSIVE MWEB FLOATING ACTION DOCK ─── */}
-      <SpecialityMobileBookingFAB
-        title={currentOrganLabel ? `${currentOrganLabel} Treatments` : "Treatments & Procedures"}
-        subtitle="Expert clinical care"
-        phone="08067506836"
-        findSpecialistHref="/book-an-appointment"
+      <ClinicalFloatingSideActions
+        conditionTitle={currentOrganLabel ? `${currentOrganLabel} Treatments` : "Treatments & Procedures"}
       />
 
       {/* ─── MOBILE FILTER BOTTOM SHEET DRAWER ─── */}

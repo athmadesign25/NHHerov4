@@ -4,7 +4,7 @@ import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useTransform, useMotionValue, MotionValue } from "framer-motion";
-import { ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight, Calendar, Star } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
 import { ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
@@ -74,6 +74,26 @@ export default function MoreFromOurBlogCarousel({
     activeProgress,
     [0, 0.44, 0.64, 1],
     ["rgba(255, 255, 255, 0.95)", "rgba(255, 255, 255, 0.95)", "#034EA2", "#034EA2"]
+  );
+  const edgeFadeLeftBg = useTransform(
+    activeProgress,
+    [0, 0.44, 0.64, 1],
+    [
+      "linear-gradient(90deg, rgba(6, 12, 24, 0.96) 0%, rgba(6, 12, 24, 0.72) 44%, rgba(6, 12, 24, 0) 100%)",
+      "linear-gradient(90deg, rgba(11, 20, 38, 0.94) 0%, rgba(11, 20, 38, 0.70) 44%, rgba(11, 20, 38, 0) 100%)",
+      "linear-gradient(90deg, rgba(238, 243, 249, 0.94) 0%, rgba(238, 243, 249, 0.70) 44%, rgba(238, 243, 249, 0) 100%)",
+      "linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.74) 44%, rgba(255, 255, 255, 0) 100%)",
+    ]
+  );
+  const edgeFadeRightBg = useTransform(
+    activeProgress,
+    [0, 0.44, 0.64, 1],
+    [
+      "linear-gradient(270deg, rgba(6, 12, 24, 0.96) 0%, rgba(6, 12, 24, 0.72) 44%, rgba(6, 12, 24, 0) 100%)",
+      "linear-gradient(270deg, rgba(11, 20, 38, 0.94) 0%, rgba(11, 20, 38, 0.70) 44%, rgba(11, 20, 38, 0) 100%)",
+      "linear-gradient(270deg, rgba(238, 243, 249, 0.94) 0%, rgba(238, 243, 249, 0.70) 44%, rgba(238, 243, 249, 0) 100%)",
+      "linear-gradient(270deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.74) 44%, rgba(255, 255, 255, 0) 100%)",
+    ]
   );
   const scrollRef = useRef<HTMLDivElement>(null);
   useCarouselPeekHint(scrollRef, articles?.length ?? 0);
@@ -183,8 +203,14 @@ export default function MoreFromOurBlogCarousel({
           </div>
         )}
 
-        {/* Carousel Scroll Track with Floating Overlay Arrows */}
+        {/* Carousel Scroll Track with Outer Margin Gradient Fades & Floating Arrows */}
         <div className={styles.carouselWrapper}>
+          <motion.div
+            className={`${styles.edgeFade} ${styles.edgeFadeLeft} ${canScrollLeft ? styles.edgeFadeVisible : ""}`}
+            style={{ background: edgeFadeLeftBg }}
+            aria-hidden="true"
+          />
+
           {/* Left Arrow Floating Over Cards (Patient Stories style) */}
           <motion.button
             type="button"
@@ -201,7 +227,12 @@ export default function MoreFromOurBlogCarousel({
             <ChevronLeft size={22} strokeWidth={2} />
           </motion.button>
 
-          <div ref={scrollRef} className={styles.track}>
+          <div
+            ref={scrollRef}
+            className={styles.track}
+            data-fade-left={canScrollLeft ? "true" : "false"}
+            data-fade-right={canScrollRight ? "true" : "false"}
+          >
             {displayArticles.map((item) => {
               const initials = getAuthorInitials(item.author);
               const isNH = initials === "NH";
@@ -209,12 +240,6 @@ export default function MoreFromOurBlogCarousel({
               return (
                 <div key={item.id} className={styles.cardItem}>
                   <div className={styles.blogCard}>
-                    {/* Top Left Featured Badge */}
-                    <span className={styles.cardCoEBadge}>
-                      <Star size={13} strokeWidth={2} aria-hidden="true" />
-                      <span>Featured</span>
-                    </span>
-
                     {/* Top Right Date Badge */}
                     <div className={styles.dateBadge}>
                       <span>{item.publishedDate}</span>
@@ -289,6 +314,12 @@ export default function MoreFromOurBlogCarousel({
               );
             })}
           </div>
+
+          <motion.div
+            className={`${styles.edgeFade} ${styles.edgeFadeRight} ${canScrollRight ? styles.edgeFadeVisible : ""}`}
+            style={{ background: edgeFadeRightBg }}
+            aria-hidden="true"
+          />
 
           {/* Right Arrow Floating Over Cards (Patient Stories style) */}
           <motion.button

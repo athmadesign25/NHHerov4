@@ -312,6 +312,47 @@
   margin-top: 8px;
 }
 
+.mobileDotsRow {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 12px;
+}
+
+.mobileDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 6px;
+  border: none;
+  padding: 0;
+  background: var(--slate-300, #cbd5e1);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+}
+
+.mobileDotActive {
+  width: 18px;
+  background: var(--color-primary, #034EA2);
+}
+
+@media (max-width: 768px) {
+  .controlsCol {
+    display: none !important;
+  }
+
+  .mobileDotsRow {
+    display: flex;
+  }
+
+  .footerLinkRow {
+    justify-content: center;
+    margin-top: 14px;
+    margin-bottom: 4px;
+  }
+}
+
 .viewAllTextLink {
   display: inline-flex;
   align-items: center;

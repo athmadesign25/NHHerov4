@@ -7,7 +7,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   X,
-  ArrowUpRight,
   PhoneCall,
   Calendar,
   Building,

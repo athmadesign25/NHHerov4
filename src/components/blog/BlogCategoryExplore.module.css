@@ -49,6 +49,24 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+  padding-left: calc(max(4vw, 40px) + 184px);
+  padding-right: calc(max(4vw, 40px) + 184px);
+}
+
+@media (max-width: 1100px) {
+  .sectionHeader {
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
+  }
+}
+
+@media (max-width: 640px) {
+  .sectionHeader {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
 }
 
 /* Animated Gradient Shimmer Keyframes */
@@ -79,7 +97,7 @@
     90deg,
     var(--blue-brand) 0%,
     var(--sky-600) 25%,
-    var(--red-emergency) 50%,
+    var(--red-600) 50%,
     var(--sky-600) 75%,
     var(--blue-brand) 100%
   );
@@ -453,27 +471,26 @@
 .resetHeaderBtn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  height: auto;
-  padding: 4px 6px;
-  border-radius: var(--radius-sm, 4px);
-  border: none;
-  background: transparent;
-  color: var(--color-primary, #034EA2);
+  gap: 6px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: var(--radius-full, 9999px);
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  background: #fef2f2;
+  color: #b91c1c;
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
 }
 
 .resetHeaderBtn:hover {
-  background: transparent;
-  color: var(--color-primary-dark, #023877);
-  text-decoration: underline;
-  transform: none;
+  background: #fee2e2;
+  border-color: #dc2626;
+  transform: translateY(-1px);
 }
 
 @media (max-width: 640px) {
@@ -1082,13 +1099,13 @@
   color: var(--white);
 }
 
-/* ─── MOBILE FILTER BOTTOM SHEET DRAWER ─── */
+/* ─── MOBILE FILTER BOTTOM SHEET DRAWER (LIGHT THEME) ─── */
 .filterSheetOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(4, 9, 18, 0.76);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: 9998;
   display: flex;
   align-items: flex-end;
@@ -1100,11 +1117,11 @@
   right: 0;
   bottom: 0;
   max-height: 82vh;
-  background: var(--navy-900);
+  background: var(--white, #ffffff);
   border-top-left-radius: 24px;
   border-top-right-radius: 24px;
-  border-top: 1px solid rgba(var(--white-rgb), 0.18);
-  box-shadow: 0 -12px 36px rgba(var(--black-rgb), 0.75);
+  border-top: 1px solid var(--slate-200, #e2e8f0);
+  box-shadow: 0 -12px 36px rgba(15, 23, 42, 0.14);
   z-index: 9999;
   display: flex;
   flex-direction: column;
@@ -1113,7 +1130,7 @@
 
 .filterSheetHeader {
   padding: 12px 20px 14px;
-  border-bottom: 1px solid rgba(var(--white-rgb), 0.08);
+  border-bottom: 1px solid var(--slate-100, #f1f5f9);
   display: flex;
   flex-direction: column;
 }
@@ -1122,7 +1139,7 @@
   width: 36px;
   height: 4px;
   border-radius: 2px;
-  background: rgba(var(--white-rgb), 0.28);
+  background: var(--slate-300, #cbd5e1);
   margin: 0 auto 10px;
 }
 
@@ -1133,16 +1150,16 @@
 }
 
 .filterSheetTitle {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-base, 16px);
   font-weight: 700;
-  color: var(--white);
+  color: var(--slate-900, #0f172a);
   margin: 0;
 }
 
 .filterSheetCloseBtn {
-  background: rgba(var(--white-rgb), 0.08);
-  border: 1px solid rgba(var(--white-rgb), 0.12);
-  color: var(--white);
+  background: var(--slate-100, #f1f5f9);
+  border: 1px solid var(--slate-200, #e2e8f0);
+  color: var(--slate-700, #334155);
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -1154,7 +1171,7 @@
 }
 
 .filterSheetCloseBtn:hover {
-  background: rgba(var(--white-rgb), 0.16);
+  background: var(--slate-200, #e2e8f0);
 }
 
 .filterSheetBody {
@@ -1176,23 +1193,23 @@
   gap: 10px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(var(--white-rgb), 0.04);
-  border: 1px solid rgba(var(--white-rgb), 0.08);
-  color: var(--white);
+  background: var(--slate-50, #f8fafc);
+  border: 1px solid var(--slate-200, #e2e8f0);
+  color: var(--slate-900, #0f172a);
   text-align: left;
   cursor: pointer;
   transition: all var(--duration-base) var(--ease-spring);
 }
 
 .filterSheetItem:hover {
-  background: rgba(var(--white-rgb), 0.08);
-  border-color: rgba(var(--white-rgb), 0.2);
+  background: var(--slate-100, #f1f5f9);
+  border-color: var(--slate-300, #cbd5e1);
 }
 
 .filterSheetItemActive {
-  background: rgba(var(--blue-brand-rgb), 0.35) !important;
-  border-color: var(--blue-brand) !important;
-  box-shadow: 0 0 16px rgba(var(--blue-brand-rgb), 0.4);
+  background: #eff6ff !important;
+  border-color: var(--blue-brand, #034EA2) !important;
+  box-shadow: 0 2px 10px rgba(var(--blue-brand-rgb), 0.12);
 }
 
 .filterSheetImgWrap {
@@ -1201,9 +1218,9 @@
   height: 36px;
   border-radius: 8px;
   overflow: hidden;
-  background: #060e1b;
+  background: var(--white, #ffffff);
   flex-shrink: 0;
-  border: 1px solid rgba(var(--white-rgb), 0.12);
+  border: 1px solid var(--slate-200, #e2e8f0);
 }
 
 .filterSheetImg {
@@ -1211,10 +1228,15 @@
 }
 
 .filterSheetLabel {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-sm, 14px);
   font-weight: 500;
-  color: var(--white);
+  color: var(--slate-900, #0f172a);
   flex: 1;
+}
+
+.filterSheetItemActive .filterSheetLabel {
+  color: var(--blue-brand, #034EA2);
+  font-weight: 600;
 }
 
 .filterSheetFooter {
@@ -1222,15 +1244,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 20px 20px;
-  border-top: 1px solid rgba(var(--white-rgb), 0.08);
-  background: var(--navy-900);
+  border-top: 1px solid var(--slate-100, #f1f5f9);
+  background: var(--white, #ffffff);
 }
 
 .filterSheetResetBtn {
   background: none;
   border: none;
-  color: rgba(var(--white-rgb), 0.65);
-  font-size: var(--font-size-sm);
+  color: var(--slate-600, #475569);
+  font-size: var(--font-size-sm, 14px);
   font-weight: 600;
   cursor: pointer;
   padding: 8px 12px;
@@ -1242,7 +1264,7 @@
   border: none;
   border-radius: 9999px;
   padding: 10px 22px;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-sm, 14px);
   font-weight: 600;
   cursor: pointer;
   transition: all var(--duration-base) ease;

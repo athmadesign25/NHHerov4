@@ -110,9 +110,9 @@ export const HERO_DARK_SURFACE_VARS: React.CSSProperties = {
   ["--dyn-alpha-badge-color" as string]: "#060c18",
   ["--dyn-alpha-letter-active-bg" as string]: "rgba(255, 255, 255, 0.18)",
   ["--dyn-alpha-letter-active-text" as string]: "#ffffff",
-  ["--stat-num-color" as string]: "rgba(255, 255, 255, 0.86)",
-  ["--stat-label-color" as string]: "rgba(255, 255, 255, 0.56)",
-  ["--stat-divider-color" as string]: "rgba(255, 255, 255, 0.14)",
+  ["--stat-num-color" as string]: "#ffffff",
+  ["--stat-label-color" as string]: "rgba(255, 255, 255, 0.75)",
+  ["--stat-divider-color" as string]: "rgba(255, 255, 255, 0.18)",
 };
 
 /**
@@ -237,6 +237,7 @@ export function useHeroShrink(mode: HeroShrinkMode) {
     position: "relative",
     backgroundColor: "#ffffff",
     width: "100%",
+    overflowX: "clip",
   };
 
   const heroMotionStyle: MotionStyle = {
@@ -329,7 +330,7 @@ export function useLibraryHeroBlendShrink() {
   const dynAlphaTriggerActiveBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.16)", "rgba(255, 255, 255, 0.16)", "#fef2f2", "#fef2f2"]);
   const dynAlphaTriggerActiveBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.45)", "rgba(255, 255, 255, 0.40)", "#dc2626", "#dc2626"]);
   const dynAlphaTriggerActiveText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#b91c1c", "#b91c1c"]);
-  const dynAlphaBadgeBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#ED1C24", "#ED1C24"]);
+  const dynAlphaBadgeBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#dc2626", "#dc2626"]);
   const dynAlphaBadgeColor = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#060c18", "#060c18", "#ffffff", "#ffffff"]);
   const dynAlphaLetterActiveBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.18)", "rgba(255, 255, 255, 0.18)", "#fef2f2", "#fef2f2"]);
   const dynAlphaLetterActiveText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#b91c1c", "#b91c1c"]);

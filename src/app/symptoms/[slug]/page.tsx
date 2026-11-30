@@ -10,14 +10,13 @@ import {
   CheckCircle2,
   Link as LinkIcon,
   PhoneCall,
-  ArrowUpRight,
   Calendar,
   Plus,
   Minus,
   Check,
   ShieldAlert,
   Stethoscope,
-  Share2
+  Share2,
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
@@ -56,10 +55,10 @@ export default function SymptomDetailPage({ params }: PageProps) {
 
   const primaryDoc = detail.doctors[0];
   const reviewerDoctor: DoctorReviewer = {
-    name: "Dr. Ravi Prakash",
-    designation: "Consultant Neurologist",
-    specialty: "Neurology & Brain Health",
-    image: "/assets/doctor_1.png",
+    name: primaryDoc?.name || "Dr. Devi Prasad Shetty",
+    designation: primaryDoc?.designation || "Senior Consultant & Clinical Lead",
+    specialty: primaryDoc?.speciality || detail.speciality,
+    image: primaryDoc?.image || "/doctors/doc_vivek.jpg",
     reviewDate: "November 2026",
   };
 
@@ -80,29 +79,66 @@ export default function SymptomDetailPage({ params }: PageProps) {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+  }, [slug]);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let ticking = false;
+
+    const syncActiveSection = () => {
       const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
       setIsScrolled(scrollPos > 320);
 
-      const sections = detail.toc.map((item) => document.getElementById(item.id)).filter(Boolean);
-      const scrollPosition = scrollPos + 200;
+      const scrollBottom = window.innerHeight + scrollPos;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 80 && detail.toc.length > 0) {
+        const lastId = detail.toc[detail.toc.length - 1].id;
+        setActiveSection((prev) => (prev !== lastId ? lastId : prev));
+        return;
+      }
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const sec = sections[i];
-        if (sec && sec.offsetTop <= scrollPosition) {
-          setActiveSection(sec.id);
-          break;
+      const triggerY = 160;
+      let matchedId = detail.toc[0]?.id || "overview";
+
+      for (const item of detail.toc) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          matchedId = item.id;
         }
+      }
+
+      setActiveSection((prev) => (prev !== matchedId ? matchedId : prev));
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          syncActiveSection();
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
+    syncActiveSection();
     return () => window.removeEventListener("scroll", handleScroll);
   }, [detail.toc]);
+
+  // Keep the active link visible in the TOC rail as user scrolls
+  useEffect(() => {
+    if (!activeSection) return;
+    const navRail = document.querySelector(`.${styles.tocNavRail}`);
+    const activeLink = navRail?.querySelector(`.${styles.tocLinkActive}`) as HTMLElement | null;
+    if (navRail && activeLink) {
+      const railRect = navRail.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      if (linkRect.top < railRect.top) {
+        navRail.scrollTop -= railRect.top - linkRect.top + 10;
+      } else if (linkRect.bottom > railRect.bottom) {
+        navRail.scrollTop += linkRect.bottom - railRect.bottom + 10;
+      }
+    }
+  }, [activeSection]);
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -131,8 +167,8 @@ export default function SymptomDetailPage({ params }: PageProps) {
   };
 
   return (
-    <div className={styles.detailPageContainer}>
-      <div ref={heroShrinkRef} style={heroWrapperStyle}>
+    <motion.div className={styles.detailPageContainer} style={pageMotionStyle}>
+      <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
         <motion.section
           className={`${styles.detailHero} ${styles.detailHeroV2}`}
           data-nav-theme="dark"
@@ -161,7 +197,6 @@ export default function SymptomDetailPage({ params }: PageProps) {
                   transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
                 >
                   <Breadcrumbs
-                    hideOnMobile
                     items={[
                       { label: "Home", href: "/" },
                       { label: "Symptoms", href: "/symptoms" },
@@ -502,6 +537,13 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 actionLabel="Book"
               />
 
+              {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}
+              <div className={styles.mobilePreFaqCompanion}>
+                <ShareWidget shareTitle={detail.title} />
+                <div className={styles.mobilePreFaqDivider} aria-hidden />
+                <ContactCareSidebarCard theme="dynamic" />
+              </div>
+
               {/* SECTION: FAQs */}
               <section id="faqs" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Frequently Asked Questions</h2>
@@ -523,7 +565,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
             id="medically-reviewed-by"
             theme="light"
             fluid
-            specialityName="Neurology & Brain Health"
+            specialityName={detail.speciality}
             reviewer={reviewerDoctor}
           />
         </main>
@@ -532,7 +574,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         noPaddingTop
-        eyebrow={null}
+        eyebrow="24×7 EMERGENCY & TRIAGE NETWORK"
         title="Experiencing Severe or Sudden Symptoms?"
         subtitle="Don't ignore critical warning signs. Our emergency care units and rapid triage helpline are available 24×7 with state-of-the-art ambulances, cath labs, and trauma specialists."
         primaryBtn={{
@@ -555,6 +597,6 @@ export default function SymptomDetailPage({ params }: PageProps) {
         pulseQuery={`I want to know about symptoms of ${detail.heroTitle}: possible causes, emergency signs, and consultation options.`}
         isScrolled={isScrolled}
       />
-    </div>
+    </motion.div>
   );
 }

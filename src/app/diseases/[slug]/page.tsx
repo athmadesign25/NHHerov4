@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { getDiseaseDetailData, DiseaseDetailData } from "@/data/diseasesData";
 import { HospitalCard } from "@/components/ui/HospitalCarousel";
 import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
@@ -57,29 +57,65 @@ export default function DiseaseDetailPage({ params }: PageProps) {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+  }, [slug]);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let ticking = false;
+
+    const syncActiveSection = () => {
       const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
       setIsScrolled(scrollPos > 320);
 
-      const sections = detail.toc.map((item) => document.getElementById(item.id)).filter(Boolean);
-      const scrollPosition = scrollPos + 200;
+      const scrollBottom = window.innerHeight + scrollPos;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 80 && detail.toc.length > 0) {
+        const lastId = detail.toc[detail.toc.length - 1].id;
+        setActiveSection((prev) => (prev !== lastId ? lastId : prev));
+        return;
+      }
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const sec = sections[i];
-        if (sec && sec.offsetTop <= scrollPosition) {
-          setActiveSection(sec.id);
-          break;
+      const triggerY = 160;
+      let matchedId = detail.toc[0]?.id || "overview";
+
+      for (const item of detail.toc) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          matchedId = item.id;
         }
+      }
+
+      setActiveSection((prev) => (prev !== matchedId ? matchedId : prev));
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          syncActiveSection();
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
+    syncActiveSection();
     return () => window.removeEventListener("scroll", handleScroll);
   }, [detail.toc]);
+
+  useEffect(() => {
+    if (!activeSection) return;
+    const navRail = document.querySelector(`.${styles.tocNavRail}`);
+    const activeLink = navRail?.querySelector(`.${styles.tocLinkActive}`) as HTMLElement | null;
+    if (navRail && activeLink) {
+      const railRect = navRail.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      if (linkRect.top < railRect.top) {
+        navRail.scrollTop -= railRect.top - linkRect.top + 10;
+      } else if (linkRect.bottom > railRect.bottom) {
+        navRail.scrollTop += linkRect.bottom - railRect.bottom + 10;
+      }
+    }
+  }, [activeSection]);
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -107,124 +143,155 @@ export default function DiseaseDetailPage({ params }: PageProps) {
     }
   };
 
+  const statsList = [
+    { value: detail.metrics.stage, label: "Clinical Staging" },
+    { value: detail.metrics.clinicalSafety, label: "Clinical Safety" },
+    { value: detail.metrics.treatmentApproach, label: "Care Model" },
+    { value: "Top Tier", label: "Institutional Center" },
+  ];
+
   return (
     <motion.div
       className={styles.detailPageContainer}
       style={pageMotionStyle}
     >
-      {/* ─── DETAIL HERO (STICKY INSET SHRINK OVER WHITE READING SURFACE) ───── */}
+      {/* ─── DETAIL HERO (ALIGNED TO PROCEDURE SOURCE OF TRUTH) ────────────── */}
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
         <motion.section
           className={`${styles.detailHero} ${styles.detailHeroV2}`}
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <div className={styles.stationaryCanvas} aria-hidden="true">
-            <motion.div
-              className={styles.stationaryMotionWrapper}
-              initial={{ scale: 1.12, opacity: 0.5 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <Image
-                src={detail.heroImage}
-                alt=""
-                fill
-                priority
-                sizes="100vw"
-                className={styles.stationaryImage}
-              />
-            </motion.div>
-            <div className={styles.stationaryCanvasOverlay} />
+          <div className={styles.heroBg}>
+            <Image
+              src={detail.heroImage}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className={styles.heroBgImage}
+            />
+            <div className={styles.heroBottomFade} />
           </div>
 
-          <div className={styles.heroBgOverlay} />
-
           <div className={styles.heroInner}>
-            <motion.div
-              className={styles.heroLeftCol}
-              initial={{ opacity: 0, scale: 0.97, y: 14 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className={styles.breadcrumbsWrapper}>
-                <Breadcrumbs
-                  items={[
-                    { label: "Home", href: "/" },
-                    { label: "Diseases & Conditions", href: "/diseases" },
-                    { label: detail.shortTitle },
-                  ]}
-                  theme="dark"
-                />
-              </div>
-
-              <div className={styles.heroEyebrow}>
-                {detail.speciality} &bull; {detail.stageOrType}
-              </div>
-
-              <h1 className={styles.heroMainTitle}>
-                {detail.heroTitle}
-              </h1>
-
-              {(detail.leadParagraph || detail.heroSubtitle) && (
-                <p className={styles.heroSubTitle}>
-                  {detail.leadParagraph || detail.heroSubtitle}
-                </p>
-              )}
-
-              <div className={styles.heroActionsRow}>
-                <Link
-                  href={specialityBookingEntry(detail.specialitySlug)}
-                  className={styles.heroPrimaryBtn}
+            <div className={styles.heroSplitLayout}>
+              <div className={styles.heroContent}>
+                <motion.div
+                  className={styles.heroBreadcrumbs}
+                  style={{ marginBottom: "-8px", opacity: 0.6 }}
+                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+                  animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
                 >
-                  <span>Consult Specialist</span>
-                </Link>
+                  <Breadcrumbs
+                    items={[
+                      { label: "Home", href: "/" },
+                      { label: "Diseases & Conditions", href: "/diseases" },
+                      { label: detail.shortTitle },
+                    ]}
+                    theme="dark"
+                  />
+                </motion.div>
+
+                <h1 className={styles.heroTitle}>
+                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                </h1>
+
+                {(detail.leadParagraph || detail.heroSubtitle) && (
+                  <motion.p
+                    className={styles.heroDesc}
+                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
+                  >
+                    {detail.leadParagraph || detail.heroSubtitle}
+                  </motion.p>
+                )}
+
+                <motion.div
+                  initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
+                  style={{ display: "inline-flex" }}
+                >
+                  <Link
+                    href={specialityBookingEntry(detail.specialitySlug)}
+                    className={styles.heroButton}
+                  >
+                    Consult Specialist
+                  </Link>
+                </motion.div>
+
+                {statsList.length > 0 && (
+                  <motion.div
+                    className={styles.desktopStatsContainer}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
+                  >
+                    <div className={styles.desktopStatsGrid}>
+                      {statsList.map((stat, i) => (
+                        <div className={styles.desktopMetricItem} key={i}>
+                          <div className={styles.desktopMetricInner}>
+                            <div className={styles.desktopMetricValue}>
+                              <RollingNumber
+                                value={stat.value}
+                                delay={0.15 + i * 0.08}
+                                duration={1.2}
+                              />
+                            </div>
+                            <div className={styles.desktopMetricLabel}>
+                              {stat.label}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
               </div>
 
-              <MobileRollingStats
-                items={[
-                  { staticValue: detail.metrics.stage, label: "Clinical Staging" },
-                  { staticValue: detail.metrics.clinicalSafety, label: "Clinical Safety" },
-                  { staticValue: detail.metrics.treatmentApproach, label: "Care Model" },
-                  { staticValue: "Top Tier", label: "Institutional Center" },
-                ]}
-              />
-            </motion.div>
-
-            {/* Bottom Hero Metrics (Matching CSR Hero) */}
-            <motion.div
-              className={styles.metricsBottomWrap}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className={styles.statsGrid}>
-                <div className={styles.statBlock}>
-                  <span className={styles.statNumber}>
-                    <RollingNumber value={detail.metrics.stage} />
-                  </span>
-                  <span className={styles.statLabel}>Clinical Staging</span>
+              {statsList.length > 0 && (
+                <div className={styles.heroSidePanelWrap}>
+                  <motion.div
+                    className={styles.statsGlassContainer}
+                    initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <div className={styles.mobileTickerContainer}>
+                      <div className={styles.mobileTickerTrack}>
+                        {[1, 2].map((setNum) => (
+                          <div
+                            key={setNum}
+                            className={styles.mobileTickerGroup}
+                            aria-hidden={setNum === 2 ? "true" : undefined}
+                          >
+                            {statsList.map((stat, i) => (
+                              <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
+                                <div className={styles.metricItemInner}>
+                                  <div className={styles.metricValue}>
+                                    <RollingNumber
+                                      value={stat.value}
+                                      delay={0.15 + i * 0.08}
+                                      duration={1.2}
+                                    />
+                                  </div>
+                                  <div className={styles.metricLabel}>
+                                    {stat.label}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
                 </div>
-                <div className={styles.statBlock}>
-                  <span className={styles.statNumber}>
-                    <RollingNumber value={detail.metrics.clinicalSafety} />
-                  </span>
-                  <span className={styles.statLabel}>Clinical Safety</span>
-                </div>
-                <div className={styles.statBlock}>
-                  <span className={styles.statNumber}>
-                    <RollingNumber value={detail.metrics.treatmentApproach} />
-                  </span>
-                  <span className={styles.statLabel}>Care Model</span>
-                </div>
-                <div className={styles.statBlock}>
-                  <span className={styles.statNumber}>
-                    <RollingNumber value="Top Tier" />
-                  </span>
-                  <span className={styles.statLabel}>Institutional Center</span>
-                </div>
-              </div>
-            </motion.div>
+              )}
+            </div>
           </div>
         </motion.section>
       </div>
@@ -232,6 +299,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
       <DetailStickyBreadcrumb
         currentTitle={detail.shortTitle}
         parentLabel="Diseases & Conditions"
+        parentHref="/diseases"
         motionKey={`disease-sticky-breadcrumb-${detail.slug}`}
       />
 
@@ -428,6 +496,13 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                 specialityFilter={detail.specialitySlug}
                 actionLabel="Book"
               />
+
+              {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}
+              <div className={styles.mobilePreFaqCompanion}>
+                <ShareWidget shareTitle={detail.title} />
+                <div className={styles.mobilePreFaqDivider} aria-hidden />
+                <ContactCareSidebarCard theme="dynamic" />
+              </div>
 
               {/* SECTION: FAQs */}
               <section id="faqs" className={styles.contentSection}>

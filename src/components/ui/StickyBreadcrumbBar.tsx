@@ -2,6 +2,7 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
 import { Home, ChevronRight, ChevronDown, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import styles from "./StickyBreadcrumbBar.module.css";
@@ -18,7 +19,58 @@ export interface BreadcrumbTitleOption {
   description?: string;
 }
 
-export const HEALTH_LIBRARY_SIBLING_PAGES: BreadcrumbSiblingPage[] = [];
+export const HEALTH_LIBRARY_SIBLING_PAGES: BreadcrumbSiblingPage[] = [
+  {
+    label: "Treatments & Procedures",
+    href: "/treatments",
+    description: "Surgical & clinical procedures",
+  },
+  {
+    label: "Diseases & Conditions",
+    href: "/diseases",
+    description: "Medical conditions guide",
+  },
+  {
+    label: "Symptoms Directory",
+    href: "/symptoms",
+    description: "Warning signs & evaluation",
+  },
+  {
+    label: "Diagnostics & Lab Tests",
+    href: "/diagnostics",
+    description: "Scans, blood panels & NABL labs",
+  },
+  {
+    label: "Health Articles & Guides",
+    href: "/articles",
+    description: "Doctor-reviewed medical insights",
+  },
+  {
+    label: "Medical Specialities",
+    href: "/specialities",
+    description: "Explore clinical departments",
+  },
+  {
+    label: "Find a Doctor",
+    href: "/doctors",
+    description: "Book appointments with specialists",
+  },
+];
+
+function resolveParentHref(parentLabel?: string, explicitHref?: string): string {
+  if (explicitHref) return explicitHref;
+  const label = (parentLabel || "").toLowerCase();
+  if (label.includes("blog") || label.includes("article")) return "/articles";
+  if (label.includes("symptom")) return "/symptoms";
+  if (label.includes("disease")) return "/diseases";
+  if (label.includes("diagnostic")) return "/diagnostics";
+  if (label.includes("hospital")) return "/hospitals";
+  if (label.includes("specialit")) return "/specialities";
+  if (label.includes("treatment") || label.includes("procedure")) return "/treatments";
+  if (label.includes("csr")) return "/csr";
+  if (label.includes("radio")) return "/community-radioprogram";
+  return "/articles";
+}
 
 interface StickyBreadcrumbBarProps {
   currentTitle: string;
@@ -34,40 +86,46 @@ interface StickyBreadcrumbBarProps {
 }
 
 /**
- * Sticky top breadcrumb navigation strip.
- * Lets scrolled users orient themselves with a clean breadcrumb path.
- * When titleOptions is provided (e.g. Treatments vs Procedures), renders a dropdown switcher.
+ * Sticky top breadcrumb navigation strip combining:
+ * - Uniform 184px desktop horizontal container & dark-theme support
+ * - parentHref back-navigation & optional inline titleOptions switcher (e.g. Treatments vs Procedures)
+ * - Default Health Library sibling switcher dropdown when siblingPages are provided
  */
 export default function StickyBreadcrumbBar({
   currentTitle,
   parentLabel = "Health Library",
   parentHref,
   activeFilterLabel = null,
+  siblingPages = HEALTH_LIBRARY_SIBLING_PAGES,
   onScrollToTop,
+  showCurrentTitleSwitcher = true,
   titleOptions,
   activeTitleId,
   onSelectTitleOption,
 }: StickyBreadcrumbBarProps) {
+  const pathname = usePathname();
+  const router = useRouter();
   const [isMiddleExpanded, setIsMiddleExpanded] = useState(false);
-  const [isTitleDropdownOpen, setIsTitleDropdownOpen] = useState(false);
-  const titleDropdownRef = useRef<HTMLDivElement>(null);
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const hasParent = Boolean(parentLabel && parentLabel !== currentTitle);
   const hasTitleOptions = Boolean(titleOptions && titleOptions.length > 0);
+  const hasSiblingSwitcher = Boolean(showCurrentTitleSwitcher && siblingPages && siblingPages.length > 0);
+  const resolvedParentUrl = resolveParentHref(parentLabel, parentHref);
 
-  // Close dropdown on outside click or Escape key
   useEffect(() => {
-    if (!isTitleDropdownOpen) return;
+    if (!isDropdownOpen) return;
 
     const handleClickOutside = (e: MouseEvent) => {
-      if (titleDropdownRef.current && !titleDropdownRef.current.contains(e.target as Node)) {
-        setIsTitleDropdownOpen(false);
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsDropdownOpen(false);
       }
     };
 
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setIsTitleDropdownOpen(false);
+        setIsDropdownOpen(false);
       }
     };
 
@@ -77,7 +135,7 @@ export default function StickyBreadcrumbBar({
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isTitleDropdownOpen]);
+  }, [isDropdownOpen]);
 
   return (
     <div className={styles.breadcrumbBar}>
@@ -97,7 +155,7 @@ export default function StickyBreadcrumbBar({
           <ChevronRight size={14} className={styles.breadcrumbChevron} aria-hidden="true" />
           <span className={styles.breadcrumbSlash} aria-hidden="true">/</span>
 
-          {/* Collapsed mobile ellipsis trigger (for 3-level breadcrumbs: Home / Parent / CurrentPage) */}
+          {/* Collapsed mobile ellipsis trigger */}
           {!isMiddleExpanded && hasParent && (
             <>
               <button
@@ -124,7 +182,7 @@ export default function StickyBreadcrumbBar({
             </>
           )}
 
-          {/* Middle parent category label */}
+          {/* Middle parent category link */}
           {hasParent && (
             <span
               className={`${styles.breadcrumbMiddleGroup} ${
@@ -134,19 +192,7 @@ export default function StickyBreadcrumbBar({
               <button
                 type="button"
                 className={styles.breadcrumbParentBtn}
-                onClick={() => {
-                  if (parentHref) {
-                    window.location.href = parentHref;
-                  } else if (parentLabel === "Blog") {
-                    window.location.href = "/blog";
-                  } else if (parentLabel === "Health Library") {
-                    window.location.href = "/articles";
-                  } else if (parentLabel === "Our Specialities") {
-                    window.location.href = "/specialities";
-                  } else if (parentLabel === "Treatments & Procedures") {
-                    window.location.href = "/procedures";
-                  }
-                }}
+                onClick={() => router.push(resolvedParentUrl)}
               >
                 <span>{parentLabel}</span>
               </button>
@@ -156,34 +202,32 @@ export default function StickyBreadcrumbBar({
             </span>
           )}
 
-          {/* Current Page Title (Clean breadcrumb item, or COE-style dropdown switcher if titleOptions provided) */}
+          {/* Current Page Title: Sub-mode switcher (Treatments/Procedures), Sibling Switcher, or Scroll-to-Top */}
           {hasTitleOptions ? (
-            <div className={styles.programmeDropdownWrapper} ref={titleDropdownRef}>
+            <div className={styles.programmeDropdownWrapper} ref={dropdownRef}>
               <div className={styles.breadcrumbCombinedDropdown}>
                 <button
                   type="button"
-                  className={`${styles.breadcrumbSelectedTabTrigger} ${isTitleDropdownOpen ? styles.breadcrumbSelectedTabTriggerOpen : ""}`}
+                  className={`${styles.breadcrumbSelectedTabTrigger} ${isDropdownOpen ? styles.breadcrumbSelectedTabTriggerOpen : ""}`}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setIsTitleDropdownOpen((prev) => !prev);
+                    setIsDropdownOpen((prev) => !prev);
                   }}
                   aria-haspopup="listbox"
-                  aria-expanded={isTitleDropdownOpen}
+                  aria-expanded={isDropdownOpen}
                   title={`Current view: ${currentTitle}. Click to switch between ${titleOptions?.map((o) => o.label).join(" and ")}`}
                 >
-                  <span className={styles.breadcrumbSelectedTabTitle}>
-                    {currentTitle}
-                  </span>
+                  <span className={styles.breadcrumbSelectedTabTitle}>{currentTitle}</span>
                   <ChevronDown
                     size={14}
-                    className={`${styles.breadcrumbChevronDown} ${isTitleDropdownOpen ? styles.breadcrumbChevronDownOpen : ""}`}
+                    className={`${styles.breadcrumbChevronDown} ${isDropdownOpen ? styles.breadcrumbChevronDownOpen : ""}`}
                     aria-hidden="true"
                   />
                 </button>
               </div>
 
               <AnimatePresence>
-                {isTitleDropdownOpen && (
+                {isDropdownOpen && (
                   <motion.div
                     className={styles.programmeDropdownMenu}
                     role="listbox"
@@ -199,7 +243,9 @@ export default function StickyBreadcrumbBar({
                     </div>
                     <div className={styles.dropdownList}>
                       {titleOptions?.map((opt) => {
-                        const isSelected = activeTitleId === opt.id || currentTitle.toLowerCase().includes(opt.label.toLowerCase());
+                        const isSelected =
+                          activeTitleId === opt.id ||
+                          currentTitle.toLowerCase().includes(opt.label.toLowerCase());
                         return (
                           <button
                             key={opt.id}
@@ -210,7 +256,7 @@ export default function StickyBreadcrumbBar({
                             onClick={(e) => {
                               e.stopPropagation();
                               if (onSelectTitleOption) onSelectTitleOption(opt.id);
-                              setIsTitleDropdownOpen(false);
+                              setIsDropdownOpen(false);
                             }}
                           >
                             <div className={styles.programmeDropdownItemContent}>
@@ -223,6 +269,85 @@ export default function StickyBreadcrumbBar({
                               <Check size={14} className={styles.programmeDropdownCheck} aria-hidden="true" />
                             )}
                           </button>
+                        );
+                      })}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          ) : hasSiblingSwitcher ? (
+            <div className={styles.dropdownWrapper} ref={dropdownRef}>
+              <div className={styles.combinedTriggerRow}>
+                <button
+                  type="button"
+                  className={styles.currentTitleBtn}
+                  onClick={() => {
+                    if (onScrollToTop) onScrollToTop();
+                    else window.scrollTo({ top: 0, behavior: "smooth" });
+                  }}
+                  title={`Scroll to top of ${currentTitle}`}
+                >
+                  <span>{currentTitle}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`${styles.dropdownToggleBtn} ${isDropdownOpen ? styles.dropdownToggleBtnOpen : ""}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsDropdownOpen((prev) => !prev);
+                  }}
+                  aria-haspopup="menu"
+                  aria-expanded={isDropdownOpen}
+                  aria-label={`Switch page from ${currentTitle}`}
+                  title="Navigate between Health Library & Speciality pages"
+                >
+                  <ChevronDown
+                    size={14}
+                    className={`${styles.chevronDown} ${isDropdownOpen ? styles.chevronDownOpen : ""}`}
+                    aria-hidden="true"
+                  />
+                </button>
+              </div>
+
+              <AnimatePresence>
+                {isDropdownOpen && (
+                  <motion.div
+                    className={styles.dropdownMenu}
+                    role="menu"
+                    aria-label="Navigate pages"
+                    data-lenis-prevent="true"
+                    onWheel={(e) => e.stopPropagation()}
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <div className={styles.dropdownHeader}>
+                      <span className={styles.dropdownHeaderLabel}>Quick Page Switcher</span>
+                    </div>
+                    <div className={styles.dropdownList}>
+                      {siblingPages.map((page) => {
+                        const isActive =
+                          pathname === page.href ||
+                          (page.href !== "/" && pathname?.startsWith(page.href));
+                        return (
+                          <Link
+                            key={page.href}
+                            href={page.href}
+                            role="menuitem"
+                            className={`${styles.dropdownItem} ${isActive ? styles.dropdownItemActive : ""}`}
+                            onClick={() => setIsDropdownOpen(false)}
+                          >
+                            <div className={styles.dropdownItemContent}>
+                              <span className={styles.dropdownItemTitle}>{page.label}</span>
+                              {page.description && (
+                                <span className={styles.dropdownItemDesc}>{page.description}</span>
+                              )}
+                            </div>
+                            {isActive && <Check size={15} className={styles.dropdownCheck} aria-hidden="true" />}
+                          </Link>
                         );
                       })}
                     </div>
