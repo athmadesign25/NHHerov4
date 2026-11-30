@@ -44,7 +44,14 @@
   }
 }
 
-/* Five preventive-health tiles share one column above the utility band. */
+/* Three preventive tile rows sit beside the full CoE list. */
 .shell[data-desktop-menu="specialities"] {
+  height: min(calc(var(--space-128) * 4 + var(--space-64)), calc(100dvh - var(--nav-height) - var(--band-height, 0px) - var(--space-32)));
+}
+
+
+.shell[data-desktop-menu="hospitals"]:has([data-hospital-variant="by-type"]) {
+  left: min(var(--desktop-menu-inset), max(var(--space-24), calc((100vw - var(--space-128) * 9) / 2)));
+  right: min(var(--desktop-menu-inset), max(var(--space-24), calc((100vw - var(--space-128) * 9) / 2)));
   height: min(calc(var(--space-128) * 5), calc(100dvh - var(--nav-height) - var(--band-height, 0px) - var(--space-32)));
 }

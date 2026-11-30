@@ -4,10 +4,12 @@
   flex: 1;
   min-height: 0;
   padding: var(--space-24);
-  grid-template-columns: max-content var(--navigation-tile-width) var(--navigation-tile-width) minmax(0, 1fr);
-  gap: var(--space-20);
+  grid-template-columns: calc(var(--navigation-tile-width) * 2 + var(--space-12)) var(--navigation-tile-width) minmax(0, 1fr);
+  gap: var(--space-64);
+  align-content: start;
 }
-.servicesContent > [data-services-collage] { margin-right: var(--space-12); }
+.preventiveGroup { min-width: 0; }
+.preventiveColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); align-items: start; }
 .column, .serviceGroup, .sectionContent { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .insuranceTiles { margin-top: var(--space-12); }
 .textLinks, .brandTiles, .tileList { margin: 0; padding: 0; list-style: none; }
@@ -31,12 +33,14 @@
 .brandTiles, .tileList { display: grid; gap: var(--space-12); width: 100%; }
 .serviceTile { composes: tile from "./NavigationTile.module.css"; }
 .tileCopy { position: relative; z-index: 1; width: 100%; max-width: 100%; }
-.textLink .menuIcon, .tileCopy .menuIcon { color: inherit; }
+.textLink .menuIcon, .tileCopy .menuIcon { color: var(--color-text-inverse); }
 .tileLabel { position: relative; z-index: 1; display: flex; flex-direction: column; max-width: 80%; font-size: var(--font-size-sm); line-height: var(--leading-snug); font-weight: 600; }
 .tileImage { position: absolute; inset: auto 0 0 auto; width: 54%; height: 100%; pointer-events: none; }
 .tileImage img { object-fit: cover; object-position: left center; }
 .diagnosticsTile .tileImage { right: calc(-1 * var(--space-8)); width: 54%; height: 100%; }
 .diagnosticsTile .tileImage img { object-position: left top; }
+.clinicalTile .tileImage { width: 58%; mask-image: linear-gradient(90deg, transparent, var(--black) 30%); }
+.clinicalTile .tileImage img { object-position: right center; }
 .insuranceTile .tileImage { width: 54%; height: 100%; opacity: 0.8; mask-image: linear-gradient(90deg, transparent, var(--black) 60%); }
 .insuranceTile .tileImage img { object-fit: cover; object-position: right 25%; }
 .ambulanceTile .tileImage { right: calc(-1 * var(--space-16)); width: 64%; mask-image: linear-gradient(90deg, transparent, var(--black) 75%); }
@@ -57,18 +61,27 @@
 .mobileGroup > h3 { margin: 0; }
 .mobile .textLink { min-height: var(--space-48); padding-block: var(--space-12); color: var(--slate-200); }
 .mobile .textLink:hover, .mobile .textLink:focus-visible { color: var(--sky-400); }
-.mobile .textLink .menuIcon { color: var(--color-primary); }
+.mobile .textLink .menuIcon { color: var(--color-text-inverse); }
 .mobile .subheading { color: var(--slate-300); }
 .mobile .textLink:focus-visible, .mobile .serviceTile:focus-visible { outline-color: var(--sky-400); }
 .mobile .groupFooter a { color: var(--sky-400); }
 @media (min-width: 1100px) and (max-width: 1280px) {
-  .servicesMenu .servicesContent { padding: var(--space-20); gap: var(--space-20); }
-  .servicesContent > [data-services-collage] { margin-right: 0; }
+  .servicesMenu .servicesContent { padding: var(--space-20); }
 }
 @media (max-width: 1099px) {
-  .servicesMenu .servicesContent { grid-template-columns: minmax(0, 1fr); }
+  .servicesMenu .servicesContent, .preventiveColumns { grid-template-columns: minmax(0, 1fr); }
   .tileLabel { max-width: 64%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .textLink { transition: none; }
+}
+
+/* A CSS-only four-second cycle gives each tag its own two-second turn. */
+.rotatingTag { position: absolute; top: var(--space-8); right: var(--space-8); z-index: 2; pointer-events: none; }
+.rotatingTag > span { top: 0; right: 0; width: max-content; opacity: 0; animation: membershipTag calc(var(--duration-slower) * 8) var(--ease-standard) infinite; }
+.rotatingTag > span + span { animation-delay: calc(var(--duration-slower) * 4); }
+@keyframes membershipTag { 0%, 50%, 100% { opacity: 0; } 5%, 45% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .rotatingTag > span { animation: none; opacity: 1; }
+  .rotatingTag > span + span { display: none; }
 }

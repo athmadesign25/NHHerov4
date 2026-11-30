@@ -6,7 +6,6 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { SERVICE_MENU_SECTIONS } from "./service-menu-data";
 import MenuAction from "./MenuAction";
-import ServicesMenuCollage from "./ServicesMenuCollage";
 import mobilePatterns from "./MobileMenuPatterns.module.css";
 import { mobileMenuLabel } from "./mobile-menu-label";
 import styles from "./ServicesMegaMenu.module.css";
@@ -18,7 +17,7 @@ type ServiceLink = Section["groups"][number]["links"][number];
 function ServiceTile({ link, onNavigate, mobile }: {
   link: ServiceLink; onNavigate: () => void; mobile: boolean;
 }) {
-  return <Link href={link.href} className={`${styles.serviceTile} ${link.imageTreatment === "portrait" ? styles.insuranceTile : ""} ${link.imageTreatment === "ambulance" ? styles.ambulanceTile : ""} ${link.imageTreatment === "diagnostics" ? styles.diagnosticsTile : ""}`} onClick={onNavigate} aria-label={link.label}>
+  return <Link href={link.href} className={`${styles.serviceTile} ${link.imageTreatment === "portrait" ? styles.insuranceTile : ""} ${link.imageTreatment === "ambulance" ? styles.ambulanceTile : ""} ${link.imageTreatment === "diagnostics" ? styles.diagnosticsTile : ""} ${link.imageTreatment === "clinical" ? styles.clinicalTile : ""}`} onClick={onNavigate} aria-label={link.label}>
     {link.image && <span className={styles.tileImage} aria-hidden="true">
       <Image src={link.image} alt="" fill sizes="(min-width: 1100px) 180px, 40vw" />
     </span>}
@@ -58,7 +57,9 @@ function ServiceContent({ section, onNavigate, mobile = false }: {
           <span className={`${styles.brandLogo} ${brand.logoShape === "portrait" ? styles.portraitLogo : ""}`} aria-hidden="true">
             <Image src={brand.logo} alt="" aria-hidden="true" fill sizes="160px" />
           </span>
-          {brand.tag && <span className={styles.brandTag}>{brand.tag}</span>}
+          {brand.tag && (brand.label === "Narayana One Health"
+            ? <span className={styles.rotatingTag} aria-hidden="true"><span className={styles.brandTag}>Clinic</span><span className={styles.brandTag}>Membership</span></span>
+            : <span className={styles.brandTag}>{brand.tag}</span>)}
         </Link>
       </li>)}
     </ul>}
@@ -97,11 +98,12 @@ export default function ServicesMegaMenu({ onNavigate, mobile = false }: { onNav
 
   return <div className={`${grouped.menu} ${styles.servicesMenu}`} data-service-menu>
     <div className={`${grouped.content} ${styles.servicesContent}`}>
-      <ServicesMenuCollage />
-      <div className={styles.column}>
-        {SERVICE_MENU_SECTIONS.filter(section => section.id === "preventive").map(renderSection)}
-        <div className={styles.insuranceTiles}>{SERVICE_MENU_SECTIONS.filter(section => section.id === "insurance").map(section => <ServiceContent key={section.id} section={section} onNavigate={onNavigate} />)}</div>
-      </div>
+      <section className={styles.preventiveGroup} aria-labelledby={`${id}-preventive-heading`}>
+        <h3 id={`${id}-preventive-heading`} className={`section-eyebrow ${grouped.groupTitle}`}>Preventive Health</h3>
+        <div className={styles.preventiveColumns}>
+          {SERVICE_MENU_SECTIONS.filter(section => section.id === "preventive" || section.id === "insurance").map(section => <ServiceContent key={section.id} section={section} onNavigate={onNavigate} />)}
+        </div>
+      </section>
       <div className={styles.column}>{SERVICE_MENU_SECTIONS.filter(section => section.id === "services").map(renderSection)}</div>
       <div className={styles.column}>{SERVICE_MENU_SECTIONS.filter(section => section.id === "centres").map(renderSection)}</div>
     </div>

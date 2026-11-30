@@ -18,14 +18,6 @@ export const FACILITIES: readonly Facility[] = [
     href: "#", // TODO: link destination
   },
   {
-    id: "nh-55",
-    city: "Bangalore",
-    locality: "Bommasandra",
-    suffix: "Health City",
-    type: "hospital",
-    href: "#", // TODO: link destination
-  },
-  {
     id: "nh-38",
     city: "Bangalore",
     locality: "Bommasandra",

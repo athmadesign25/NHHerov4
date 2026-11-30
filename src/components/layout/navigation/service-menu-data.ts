@@ -31,7 +31,7 @@ interface ServiceMenuSection {
   image: string;
   imageSizes?: string;
   alt: string;
-  groups: { title: string; links: { label: string; href: string; icon?: LucideIcon; lines?: string[]; image?: string; imageTreatment?: "cutout" | "portrait" | "ambulance" | "diagnostics"; tag?: string }[] }[];
+  groups: { title: string; links: { label: string; href: string; icon?: LucideIcon; lines?: string[]; image?: string; imageTreatment?: "cutout" | "portrait" | "ambulance" | "diagnostics" | "clinical"; tag?: string }[] }[];
   brands?: { label: string; href: string; logo: string; background: string; logoShape?: "wide" | "portrait"; descriptor?: string; tag?: string }[];
   notice?: string;
   footer?: { label: string; href: string };
@@ -57,8 +57,9 @@ export const SERVICE_MENU_SECTIONS: ServiceMenuSection[] = [
     ] }],
   },
   {
-    id: "services", label: "Services", image: "/health-checkup-consultation.jpg", alt: "Narayana Health services",
+    id: "services", label: "Care & Services", image: "/health-checkup-consultation.jpg", alt: "Narayana Health services",
     groups: [{ title: "Care and services", links: [
+      { label: "Clinical Specialties", lines: ["Clinical", "Specialties"], href: SERVICE_TILES[4].href, image: "/health-packages/heart.png", imageTreatment: "clinical" },
       { label: "Diagnostics", href: SERVICE_TILES[2].href, image: "/bone-health-package.png", imageTreatment: "diagnostics" },
       { label: "Ambulance & Emergency", href: SERVICE_TILES[0].href, lines: ["Ambulance &", "Emergency"], image: "/navigation/services/nh-ambulance-cutout-v2.webp", imageTreatment: "ambulance" },
     ] }],
