@@ -1,0 +1,178 @@
+/* FormField.
+ *
+ * Validation colour is set once, on the field, as --field-accent. The label,
+ * the border, the focus ring and the message all read that one property, so
+ * a state is four tokens in one place rather than four rules that can
+ * disagree. --color-error and the three *-surface tokens were added to
+ * globals.css for this: there was no error colour in the system at all,
+ * which is why every form in the repo had invented its own red.
+ */
+
+.field {
+  --field-accent: var(--color-border);
+  --field-message: var(--color-text-secondary);
+
+  display: flex;
+  min-width: 0;
+}
+
+.vertical {
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* Control first, then the text block -- for a Switch or checkbox row, where
+   the label belongs beside the control rather than above it. */
+.horizontal {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-12);
+}
+.horizontalText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.horizontal .label { cursor: pointer; }
+
+/* ─── State ──────────────────────────────────────────────────────────────── */
+
+.field[data-state="error"] {
+  --field-accent: var(--color-error);
+  --field-message: var(--color-error);
+}
+.field[data-state="success"] {
+  --field-accent: var(--color-success);
+  --field-message: var(--teal-600);
+}
+.field[data-state="warning"] {
+  --field-accent: var(--color-warning);
+  --field-message: var(--color-executive-text);
+}
+
+.field[data-disabled] { opacity: 0.6; }
+
+/* ─── Parts ──────────────────────────────────────────────────────────────── */
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+/* Decorative: `required` is on the control, so this is a visual echo and is
+   aria-hidden. Emergency red is reserved, so the accent red carries it. */
+.required { color: var(--color-error); }
+
+.description {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-body);
+  color: var(--color-text-muted);
+}
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-body);
+  font-weight: 500;
+  color: var(--field-message);
+}
+
+.control {
+  display: flex;
+  min-width: 0;
+}
+.vertical .control { width: 100%; }
+
+/* ─── Input ──────────────────────────────────────────────────────────────── */
+
+.input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: var(--space-10) var(--space-12);
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--field-accent);
+  border-radius: var(--radius-md);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.input::placeholder { color: var(--color-text-muted); }
+
+.input:hover:not(:disabled):not(:read-only) {
+  border-color: var(--slate-400);
+}
+/* A field that is already flagged keeps its accent on hover -- the flag
+   outranks the affordance. */
+.field[data-state="error"] .input:hover:not(:disabled),
+.field[data-state="success"] .input:hover:not(:disabled),
+.field[data-state="warning"] .input:hover:not(:disabled) {
+  border-color: var(--field-accent);
+}
+
+/* :focus, not :focus-visible. A text field that gives no sign it has the
+   caret is broken for everyone, not only keyboard users. */
+.input:focus {
+  outline: none;
+  border-color: var(--color-focus);
+  box-shadow: var(--shadow-focus-ring);
+}
+.field[data-state="error"] .input:focus {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 3px rgba(var(--red-600-rgb), 0.16);
+}
+
+.input:disabled {
+  background-color: var(--color-bg-alt);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.input:read-only:not(:disabled) {
+  background-color: var(--color-bg-alt);
+  /* Still selectable and still focusable -- read-only is not disabled. */
+}
+
+.textarea {
+  min-height: var(--space-96);
+  resize: vertical;
+  line-height: var(--leading-body);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .input:focus { outline: 2px solid Highlight; }
+}
+
+/* ─── Visually hidden ────────────────────────────────────────────────────── */
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}

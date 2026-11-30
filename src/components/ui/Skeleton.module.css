@@ -1,0 +1,81 @@
+/* Skeleton.
+ *
+ * One sweep, defined once. Six separate shimmer @keyframes exist across the
+ * homepage sections today; this is the one that should replace them.
+ *
+ * `width` and `height` arrive as inline styles from the component. That is
+ * the documented exception to the no-inline-style rule rather than a lapse:
+ * a placeholder's size is a per-instance measurement of the content it
+ * stands in for, not a design value, and there is no token for "as wide as
+ * this particular doctor's name".
+ */
+
+.skeleton {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-bg-alt);
+  /* Stops a skeleton inside a flex row from collapsing to nothing. */
+  flex-shrink: 0;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(var(--white-rgb), 0.6),
+    transparent
+  );
+  animation: sweep var(--duration-slowest) var(--ease-standard) infinite;
+}
+
+@keyframes sweep {
+  to { transform: translateX(100%); }
+}
+
+/* ─── Variant ────────────────────────────────────────────────────────────── */
+
+.rect { width: 100%; }
+
+.circle {
+  /* Square unless told otherwise, so `variant="circle"` alone is a circle. */
+  width: var(--space-40);
+  aspect-ratio: 1;
+}
+
+.text {
+  width: 100%;
+  height: var(--font-size-base);
+}
+.text[data-last="true"] { width: 60%; }
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* ─── Radius ─────────────────────────────────────────────────────────────── */
+
+.r_sm { border-radius: var(--radius-sm); }
+.r_md { border-radius: var(--radius-md); }
+.r_lg { border-radius: var(--radius-lg); }
+.r_xl { border-radius: var(--radius-xl); }
+.r_full { border-radius: var(--radius-full); }
+
+/* A sweep across a whole results page is a lot of motion for someone who
+   asked for less. The placeholder still reads as pending without it. */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after { animation: none; }
+}
+
+/* The ground is the only thing drawing the shape, and background-color is
+   dropped in forced colours. */
+@media (forced-colors: active) {
+  .skeleton { border: 1px solid CanvasText; }
+  .skeleton::after { display: none; }
+}

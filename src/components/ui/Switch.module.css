@@ -1,0 +1,103 @@
+/* Switch.
+ *
+ * State lives on data-state, matching Radix, so the selectors survive a swap
+ * to the real primitive. The track sizes itself from the thumb rather than
+ * from two unrelated magic numbers: --switch-thumb and --switch-pad are the
+ * only values a size sets, and the track width and travel follow.
+ */
+
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding: var(--switch-pad);
+  border: 1px solid transparent;
+  border-radius: var(--radius-full);
+  background-color: var(--slate-300);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+/* --switch-travel is stated outright rather than derived with
+   calc(100% - ...). A custom property substitutes its text, not its computed
+   value, so a percentage inside one resolves against whichever element finally
+   uses it -- here the thumb, whose own width is the thumb width, giving
+   32 - 12 - 4 = travel of -4px and a thumb that slid backwards. The two
+   numbers below are track - thumb - (pad * 2), worked out once. */
+.sm {
+  --switch-thumb: var(--space-12);
+  --switch-pad: var(--space-2);
+  --switch-travel: var(--space-16);
+  width: var(--space-32);
+  height: var(--space-16);
+}
+.md {
+  --switch-thumb: var(--space-16);
+  --switch-pad: var(--space-2);
+  --switch-travel: var(--space-20);
+  width: var(--space-40);
+  height: var(--space-20);
+}
+
+.thumb {
+  width: var(--switch-thumb);
+  height: var(--switch-thumb);
+  border-radius: var(--radius-full);
+  background-color: var(--white);
+  box-shadow: var(--elevation-1);
+  transform: translateX(0);
+  transition: transform var(--duration-base) var(--ease-standard);
+}
+
+.root[data-state="checked"] { background-color: var(--color-primary); }
+.thumb[data-state="checked"] { transform: translateX(var(--switch-travel)); }
+
+/* ─── State ──────────────────────────────────────────────────────────────── */
+
+.root:hover:not(:disabled) { background-color: var(--slate-400); }
+.root[data-state="checked"]:hover:not(:disabled) {
+  background-color: var(--color-primary-dark);
+}
+
+.root:focus-visible {
+  outline: var(--space-2) solid var(--color-focus);
+  outline-offset: var(--space-2);
+}
+
+.root:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .thumb { transition: none; }
+}
+
+/* The track colour is the only thing distinguishing on from off, and
+   background-color is not honoured in forced colours. */
+@media (forced-colors: active) {
+  .root { border-color: CanvasText; }
+  .root[data-state="checked"] { background-color: Highlight; }
+  .thumb { background-color: CanvasText; }
+}
+
+/* ─── Form mirror ────────────────────────────────────────────────────────── */
+/* Must stay in the layout and focusable-by-nothing rather than display:none,
+   or a `required` switch would block submission with an error the browser
+   cannot point at. */
+
+.formMirror {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  clip-path: inset(50%);
+}

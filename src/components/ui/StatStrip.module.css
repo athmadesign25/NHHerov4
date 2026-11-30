@@ -1,0 +1,119 @@
+/* StatStrip.
+ *
+ * A <dl>, because that is what a set of term/value pairs is. The value is
+ * rendered before the label visually; dd-then-dt inside a wrapper div is
+ * valid HTML and keeps the pairing machine-readable, which a stack of divs
+ * would not.
+ */
+
+.strip {
+  display: grid;
+  gap: var(--space-24) var(--space-32);
+  margin: 0;
+  width: 100%;
+}
+
+.strip[data-columns="2"] { grid-template-columns: repeat(2, 1fr); }
+.strip[data-columns="3"] { grid-template-columns: repeat(3, 1fr); }
+.strip[data-columns="4"] { grid-template-columns: repeat(4, 1fr); }
+
+/* Two columns rather than one: stats are short, and a single column turns a
+   trust signal into a long scroll. */
+@media (max-width: 768px) {
+  .strip[data-columns="3"],
+  .strip[data-columns="4"] { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 380px) {
+  .strip[data-columns="2"],
+  .strip[data-columns="3"],
+  .strip[data-columns="4"] { grid-template-columns: 1fr; }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.center .item { align-items: center; text-align: center; }
+
+/* ─── Value ──────────────────────────────────────────────────────────────── */
+
+.value {
+  margin: 0;
+  order: 2;
+  font-weight: 800;
+  line-height: var(--leading-none);
+  letter-spacing: -0.025em;
+  color: var(--color-primary);
+  /* Keeps a column of figures from shifting as a count-up runs. */
+  font-variant-numeric: tabular-nums;
+}
+
+.affix {
+  /* Slightly quieter than the figure so "+" does not read as part of it. */
+  font-size: 0.7em;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.label {
+  order: 3;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  text-wrap: balance;
+}
+
+.icon {
+  order: 1;
+  display: inline-flex;
+  margin-bottom: var(--space-4);
+  color: var(--color-primary);
+}
+.icon > :global(svg) { width: var(--space-24); height: var(--space-24); }
+
+/* ─── Size ───────────────────────────────────────────────────────────────── */
+
+.sm .value { font-size: var(--font-size-2xl); }
+.md .value { font-size: var(--font-size-4xl); }
+.lg .value { font-size: var(--font-size-display); }
+
+@media (max-width: 768px) {
+  .md .value,
+  .lg .value { font-size: var(--font-size-3xl); }
+}
+
+/* ─── Dividers ───────────────────────────────────────────────────────────── */
+/* On the item, not the grid, so they follow a reflow at every breakpoint
+   instead of being drawn where the desktop columns used to be. */
+
+.dividers .item + .item {
+  padding-left: var(--space-32);
+  border-left: 1px solid var(--color-border);
+}
+.dividers.center .item + .item { padding-left: 0; }
+
+@media (max-width: 380px) {
+  .dividers .item + .item {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* ─── Surface ────────────────────────────────────────────────────────────── */
+
+.strip[data-surface="dark"] .value,
+.strip[data-surface="media"] .value,
+.strip[data-surface="dark"] .icon,
+.strip[data-surface="media"] .icon { color: var(--color-text-inverse); }
+
+.strip[data-surface="dark"] .label,
+.strip[data-surface="media"] .label { color: rgba(var(--white-rgb), 0.72); }
+
+.strip[data-surface="dark"].dividers .item + .item,
+.strip[data-surface="media"].dividers .item + .item {
+  border-left-color: rgba(var(--white-rgb), 0.2);
+}

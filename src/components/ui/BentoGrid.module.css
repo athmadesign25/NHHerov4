@@ -1,0 +1,173 @@
+/* BentoGrid.
+ *
+ * One grid, several named arrangements. Adding a layout means adding a
+ * data-layout block here and a name to the union in BentoGrid.tsx -- nothing
+ * at the call site changes, and no cell ever carries a span.
+ *
+ * Cells place themselves with grid-template-areas and :nth-child, so source
+ * order is the only ordering anyone has to reason about. That also keeps the
+ * DOM order and the visual order the same, which matters: a keyboard user
+ * tabbing through a bento follows the DOM.
+ */
+
+.grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+}
+
+.gap_sm { gap: var(--space-12); }
+.gap_md { gap: var(--space-20); }
+.gap_lg { gap: var(--space-32); }
+
+/* ─── trio-left: one tall cell leading, two stacked beside it ────────────── */
+
+.grid[data-layout="trio-left"] {
+  grid-template-columns: 1.6fr 1fr;
+  grid-template-areas:
+    "feature second"
+    "feature third";
+}
+.grid[data-layout="trio-left"] > :nth-child(1) { grid-area: feature; }
+.grid[data-layout="trio-left"] > :nth-child(2) { grid-area: second; }
+.grid[data-layout="trio-left"] > :nth-child(3) { grid-area: third; }
+
+/* ─── trio-right: the mirror ─────────────────────────────────────────────── */
+
+.grid[data-layout="trio-right"] {
+  grid-template-columns: 1fr 1.6fr;
+  grid-template-areas:
+    "second feature"
+    "third  feature";
+}
+.grid[data-layout="trio-right"] > :nth-child(1) { grid-area: feature; }
+.grid[data-layout="trio-right"] > :nth-child(2) { grid-area: second; }
+.grid[data-layout="trio-right"] > :nth-child(3) { grid-area: third; }
+
+/* ─── trio-top: a wide lead over two ─────────────────────────────────────── */
+
+.grid[data-layout="trio-top"] {
+  grid-template-columns: 1fr 1fr;
+  grid-template-areas:
+    "feature feature"
+    "second  third";
+}
+.grid[data-layout="trio-top"] > :nth-child(1) { grid-area: feature; }
+.grid[data-layout="trio-top"] > :nth-child(2) { grid-area: second; }
+.grid[data-layout="trio-top"] > :nth-child(3) { grid-area: third; }
+
+/* ─── duo ────────────────────────────────────────────────────────────────── */
+
+.grid[data-layout="duo"] { grid-template-columns: 1.6fr 1fr; }
+
+/* ─── quad: even four-up ─────────────────────────────────────────────────── */
+
+.grid[data-layout="quad"] { grid-template-columns: repeat(2, 1fr); }
+
+/* ─── quad-feature: a tall lead and three beside it ──────────────────────── */
+
+.grid[data-layout="quad-feature"] {
+  grid-template-columns: 1.4fr 1fr 1fr;
+  grid-template-areas:
+    "feature second third"
+    "feature fourth fourth";
+}
+.grid[data-layout="quad-feature"] > :nth-child(1) { grid-area: feature; }
+.grid[data-layout="quad-feature"] > :nth-child(2) { grid-area: second; }
+.grid[data-layout="quad-feature"] > :nth-child(3) { grid-area: third; }
+.grid[data-layout="quad-feature"] > :nth-child(4) { grid-area: fourth; }
+
+/* ─── Responsive ─────────────────────────────────────────────────────────── */
+
+@media (max-width: 1024px) {
+  .grid[data-layout="quad-feature"] {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      "feature feature"
+      "second  third"
+      "fourth  fourth";
+  }
+}
+
+/* Every preset becomes one column. grid-template-areas has to be reset to
+   `none` as well as the columns -- a stale area name with no matching
+   template silently drops the cell out of flow. */
+@media (max-width: 768px) {
+  .grid[data-layout="trio-left"],
+  .grid[data-layout="trio-right"],
+  .grid[data-layout="trio-top"],
+  .grid[data-layout="duo"],
+  .grid[data-layout="quad"],
+  .grid[data-layout="quad-feature"] {
+    grid-template-columns: 1fr;
+    grid-template-areas: none;
+  }
+  .grid > * { grid-area: auto !important; }
+
+  /* The lead cell keeps more height than the others so the hierarchy
+     survives the stack instead of becoming three equal boxes. */
+  .grid[data-layout="trio-left"] > :nth-child(1),
+  .grid[data-layout="trio-right"] > :nth-child(1),
+  .grid[data-layout="trio-top"] > :nth-child(1),
+  .grid[data-layout="quad-feature"] > :nth-child(1) {
+    min-height: var(--space-96);
+  }
+}
+
+/* ─── Cell ───────────────────────────────────────────────────────────────── */
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  /* Without this a long word in one cell stretches its whole column. */
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  text-decoration: none;
+  color: inherit;
+}
+
+.cell[data-surface="card"] {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-1);
+}
+.cell[data-surface="muted"] { background-color: var(--color-bg-alt); }
+.cell[data-surface="brand"] {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+/* Holds a photograph; the cell itself paints nothing but a fallback ground
+   for the moment before the image decodes. */
+.cell[data-surface="media"] { background-color: var(--navy-900); }
+
+/* ─── Interactive ────────────────────────────────────────────────────────── */
+
+.interactive {
+  cursor: pointer;
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+/* Steps the elevation ramp, matching Button. */
+.interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elevation-3);
+}
+.interactive:active { transform: translateY(0); }
+
+.interactive:focus-visible {
+  outline: var(--space-2) solid var(--color-focus);
+  outline-offset: var(--space-2);
+}
+.cell[data-surface="media"].interactive:focus-visible,
+.cell[data-surface="brand"].interactive:focus-visible {
+  outline-color: var(--color-focus-on-dark);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interactive { transition: none; }
+  .interactive:hover,
+  .interactive:active { transform: none; }
+}

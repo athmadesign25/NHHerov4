@@ -193,6 +193,16 @@
 
   --color-success: var(--green-500);
 
+  /* Validation. A field that is wrong needs a colour and a ground to sit on,
+     and neither existed: --color-warning was a bare hue with no surface and
+     there was no error token at all, so every form invented its own red.
+     These are the accent reds from AGENTS.md, not --red-emergency, which
+     stays reserved for genuine emergency affordances. */
+  --color-error: var(--red-600);
+  --color-error-surface: var(--red-50);
+  --color-success-surface: color-mix(in srgb, var(--color-success) 10%, var(--white));
+  --color-warning-surface: color-mix(in srgb, var(--color-warning) 12%, var(--white));
+
   /* Focus ring. Split in two because one colour cannot serve both grounds:
      the brand blue ring is invisible on the dark sections and on emergency
      red, which is the "no on-dark focus colour" gap in DESIGN-SYSTEM.md.

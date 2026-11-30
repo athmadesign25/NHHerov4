@@ -1,0 +1,62 @@
+/* IconButton.
+ *
+ * Square, icon-only. Everything about how it reacts -- the hover lift, the
+ * active settle, the focus ring, the disabled treatment, the whole
+ * emphasis x surface x tone matrix -- comes from Button.module.css through
+ * `composes` on .button in the component. This file adds only what being
+ * square changes: dimensions, radius and the touch target.
+ *
+ * Deliberately three sizes. See the note in IconButton.tsx.
+ */
+
+.iconButton {
+  position: relative;
+  padding: 0;
+  flex-shrink: 0;
+  gap: 0;
+}
+
+/* ─── Size ───────────────────────────────────────────────────────────────── */
+/* The icon is sized here rather than per call site, so `<X />` and
+   `<X size={18} />` land identically and nobody has to remember the number. */
+
+.sm { width: var(--space-32); height: var(--space-32); }
+.md { width: var(--space-40); height: var(--space-40); }
+.lg { width: var(--space-48); height: var(--space-48); }
+
+.sm > :global(svg) { width: var(--space-16); height: var(--space-16); }
+.md > :global(svg) { width: var(--space-20); height: var(--space-20); }
+.lg > :global(svg) { width: var(--space-24); height: var(--space-24); }
+
+/* ─── Shape ──────────────────────────────────────────────────────────────── */
+
+.circle { border-radius: var(--radius-full); }
+.rounded { border-radius: var(--radius-md); }
+
+/* ─── Touch target ───────────────────────────────────────────────────────── */
+/* sm and md are below the 44px minimum. Growing the button would break the
+   layouts they sit in -- a 32px arrow in a carousel header is 32px on purpose
+   -- so the hit area grows instead of the box. Pointer-coarse only: on a
+   mouse the visible edge should be the clickable edge, or hover states fire
+   from places the cursor is not touching. */
+
+@media (pointer: coarse) {
+  .sm::after,
+  .md::after {
+    content: "";
+    position: absolute;
+  }
+  /* Insets chosen so each lands on exactly 44, not more: 32 + 6 + 6 and
+     40 + 2 + 2. There is no --space-44 to size against, and overshooting
+     into --space-48 would make two adjacent arrows overlap by more than
+     the gap between them and steal each other's taps. */
+  .sm::after { inset: calc(-1 * var(--space-6)); }
+  .md::after { inset: calc(-1 * var(--space-2)); }
+}
+
+/* ─── Icons do not inherit text metrics ──────────────────────────────────── */
+
+.iconButton > :global(svg) {
+  display: block;
+  flex-shrink: 0;
+}

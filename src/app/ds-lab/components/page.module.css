@@ -1,0 +1,138 @@
+/* Proof sheet chrome. Deliberately plain: anything expressive here competes
+   with the specimens, which are the point of the page. */
+
+.page {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  /* The navbar is sticky, so the first heading sits under it without this. */
+  padding: calc(var(--nav-height) + var(--space-48)) var(--space-24)
+    var(--space-128);
+}
+
+.lede {
+  max-width: 68ch;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.title {
+  margin: 0 0 var(--space-8);
+  font-size: var(--font-size-4xl);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+}
+
+.section {
+  margin-top: var(--space-64);
+  padding-top: var(--space-32);
+  border-top: 1px solid var(--color-border);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-2xl);
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+}
+
+.note {
+  max-width: 68ch;
+  margin: 0 0 var(--space-24);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.label {
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* A row of specimens that wraps. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
+
+/* Labelled cell: caption above, specimen below. */
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-24);
+}
+
+/* Grounds, so surface-aware components can be checked on all three. */
+.ground {
+  padding: var(--space-24);
+  border-radius: var(--radius-md);
+}
+.groundLight { background-color: var(--color-bg-alt); }
+.groundDark { background-color: var(--navy-900); }
+/* Stands in for a photograph, so the `media` surface can be checked without
+   shipping an image to the lab. These are not design values and must not
+   become tokens -- the whole point is that the component cannot know what
+   colours are underneath it. Matches the PHOTO constant in the Button lab. */
+.groundMedia {
+  /* token-ok: arbitrary stand-in photograph, not a design value */
+  background-image: linear-gradient(
+    120deg, #1b3a5c 0%, #2f6f8f 38%, #8a5a3b 72%, #3b2a2a 100%
+  );
+  background-size: cover;
+}
+
+.panel {
+  padding: var(--space-24);
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.formPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+  max-width: 420px;
+}
+
+/* Gives BentoCell specimens something to be. */
+.bentoBody {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--space-96);
+  padding: var(--space-16);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: calc(var(--nav-height) + var(--space-24)) var(--space-16)
+      var(--space-96);
+  }
+}
+
+/* The text column beside a circular avatar placeholder. */
+.fill { flex: 1; }

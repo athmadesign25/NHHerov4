@@ -1,0 +1,100 @@
+/* CountBadge.
+ *
+ * Sized by min-width plus horizontal padding rather than a fixed width, so
+ * "3" is a circle and "99+" is a capsule without either needing its own
+ * class. Height is fixed so a row of them keeps one baseline.
+ */
+
+.countBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-none);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ─── Size ───────────────────────────────────────────────────────────────── */
+
+.sm {
+  min-width: var(--space-16);
+  height: var(--space-16);
+  padding: 0 var(--space-4);
+  font-size: var(--font-size-2xs);
+}
+.md {
+  min-width: var(--space-20);
+  height: var(--space-20);
+  padding: 0 var(--space-6);
+  font-size: var(--font-size-xs);
+}
+
+/* ─── Dot ────────────────────────────────────────────────────────────────── */
+/* No number, so the padding and min-width that shape a capsule would only
+   make it an oval. */
+
+.dot {
+  padding: 0;
+  min-width: 0;
+}
+.dot.sm { width: var(--space-8); height: var(--space-8); }
+.dot.md { width: var(--space-10); height: var(--space-10); }
+
+/* ─── Tone ───────────────────────────────────────────────────────────────── */
+
+.countBadge[data-tone="brand"] {
+  background-color: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+.countBadge[data-tone="emergency"] {
+  background-color: var(--color-emergency);
+  color: var(--color-text-inverse);
+}
+.countBadge[data-tone="neutral"] {
+  background-color: var(--color-bg-alt);
+  color: var(--color-text-secondary);
+}
+
+/* ─── Anchor ─────────────────────────────────────────────────────────────── */
+/* The wrapper positions the badge so the icon inside stays ignorant of it.
+   The ring is the host background, not white, so this keeps working on the
+   dark navbar and on a photograph. */
+
+.anchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.anchored {
+  position: absolute;
+  display: inline-flex;
+  pointer-events: none;
+}
+.anchored > * {
+  box-shadow: 0 0 0 var(--space-2) var(--count-badge-ring, var(--color-bg-card));
+}
+
+/* Translated by half its own size so the badge straddles the corner rather
+   than sitting inside it, which is what keeps a 2-digit count from covering
+   the glyph it belongs to. */
+.anchor[data-placement="top-right"] .anchored {
+  top: 0; right: 0; transform: translate(40%, -40%);
+}
+.anchor[data-placement="top-left"] .anchored {
+  top: 0; left: 0; transform: translate(-40%, -40%);
+}
+.anchor[data-placement="bottom-right"] .anchored {
+  bottom: 0; right: 0; transform: translate(40%, 40%);
+}
+.anchor[data-placement="bottom-left"] .anchored {
+  bottom: 0; left: 0; transform: translate(-40%, 40%);
+}
+
+@media (forced-colors: active) {
+  .countBadge { border: 1px solid CanvasText; }
+}

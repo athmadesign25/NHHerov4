@@ -1,0 +1,125 @@
+/* Badge. Static marker. See Badge.tsx for why this is not Tag and not
+ * CountBadge.
+ *
+ * Two axes. `tone` names the meaning, `variant` names how loud it is. Each
+ * tone sets three local properties and every variant reads them, so adding a
+ * tone is one block of three declarations rather than three new rules.
+ */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-family: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  border: 1px solid transparent;
+  /* Not interactive, so no transition and no hover. If you find yourself
+     wanting one, you want ControlChip. */
+}
+
+/* ─── Size ───────────────────────────────────────────────────────────────── */
+
+.sm {
+  padding: var(--space-2) var(--space-8);
+  font-size: var(--font-size-2xs);
+  line-height: var(--leading-snug);
+  letter-spacing: 0.04em;
+}
+.md {
+  padding: var(--space-4) var(--space-10);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+}
+
+/* ─── Shape ──────────────────────────────────────────────────────────────── */
+
+.pill { border-radius: var(--radius-full); }
+.square { border-radius: var(--radius-sm); }
+
+/* ─── Tone ───────────────────────────────────────────────────────────────── */
+/* --badge-ink   the text and icon colour at full strength
+   --badge-fill  the solid ground
+   --badge-wash  the quiet ground */
+
+.badge[data-tone="neutral"] {
+  --badge-ink: var(--color-text-secondary);
+  --badge-fill: var(--slate-600);
+  --badge-wash: var(--color-bg-alt);
+}
+.badge[data-tone="brand"] {
+  --badge-ink: var(--color-primary);
+  --badge-fill: var(--color-primary);
+  --badge-wash: var(--color-primary-tint);
+}
+.badge[data-tone="success"] {
+  --badge-ink: var(--teal-600);
+  --badge-fill: var(--color-success);
+  --badge-wash: var(--color-success-surface);
+}
+.badge[data-tone="warning"] {
+  --badge-ink: var(--color-executive-text);
+  --badge-fill: var(--color-warning);
+  --badge-wash: var(--color-warning-surface);
+}
+.badge[data-tone="danger"] {
+  --badge-ink: var(--color-error);
+  --badge-fill: var(--color-error);
+  --badge-wash: var(--color-error-surface);
+}
+/* RESERVED. On an ordinary marker it stops meaning anything -- AGENTS.md. */
+.badge[data-tone="emergency"] {
+  --badge-ink: var(--color-emergency);
+  --badge-fill: var(--color-emergency);
+  --badge-wash: var(--color-emergency-light);
+}
+.badge[data-tone="executive"] {
+  --badge-ink: var(--color-executive-text);
+  --badge-fill: var(--color-executive);
+  --badge-wash: var(--color-executive-badge-surface);
+}
+
+/* ─── Variant ────────────────────────────────────────────────────────────── */
+
+.badge[data-variant="solid"] {
+  background-color: var(--badge-fill);
+  color: var(--color-text-inverse);
+}
+.badge[data-variant="soft"] {
+  background-color: var(--badge-wash);
+  color: var(--badge-ink);
+}
+.badge[data-variant="outline"] {
+  background-color: transparent;
+  border-color: currentColor;
+  color: var(--badge-ink);
+}
+
+/* Solid neutral on white is the one combination that needs a lighter ground
+   than its own ink, or it reads as a disabled button. */
+.badge[data-variant="solid"][data-tone="neutral"] {
+  background-color: var(--slate-600);
+}
+
+/* ─── Parts ──────────────────────────────────────────────────────────────── */
+
+.dot {
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+  flex-shrink: 0;
+}
+
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.sm .icon > :global(svg) { width: var(--space-10); height: var(--space-10); }
+.md .icon > :global(svg) { width: var(--space-12); height: var(--space-12); }
+
+/* An alpha ground and a currentColor border both disappear in forced
+   colours, which would leave soft and outline as bare text. */
+@media (forced-colors: active) {
+  .badge { border-color: CanvasText; }
+}

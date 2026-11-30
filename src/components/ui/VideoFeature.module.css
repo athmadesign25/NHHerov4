@@ -1,0 +1,169 @@
+/* VideoFeature. */
+
+.feature { width: 100%; }
+
+.frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--navy-900);
+  box-shadow: var(--elevation-3);
+}
+
+.feature[data-aspect="16/9"] .frame { aspect-ratio: 16 / 9; }
+.feature[data-aspect="4/3"] .frame { aspect-ratio: 4 / 3; }
+.feature[data-aspect="1/1"] .frame { aspect-ratio: 1 / 1; }
+
+/* 21:9 is 390x167 on a phone -- too short to read a caption in, and too
+   short for the poster to show a subject. Cinematic on desktop, 16:9 below.
+   This is the "aspect-ratio: 18/9 on mobile" trap in CLAUDE.md. */
+.feature[data-aspect="21/9"] .frame { aspect-ratio: 21 / 9; }
+@media (max-width: 768px) {
+  .feature[data-aspect="21/9"] .frame { aspect-ratio: 16 / 9; }
+}
+
+.feature[data-radius="none"] .frame { border-radius: 0; }
+.feature[data-radius="md"] .frame { border-radius: var(--radius-md); }
+.feature[data-radius="lg"] .frame { border-radius: var(--radius-lg); }
+.feature[data-radius="xl"] .frame { border-radius: var(--radius-xl); }
+
+/* ─── Poster ─────────────────────────────────────────────────────────────── */
+
+.poster { object-fit: cover; }
+
+/* Bottom-weighted: it protects the caption without greying the whole image. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(var(--black-rgb), 0.64) 0%,
+    rgba(var(--black-rgb), 0.24) 36%,
+    transparent 68%
+  );
+}
+
+/* ─── Player ─────────────────────────────────────────────────────────────── */
+
+.player {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background-color: var(--black);
+}
+
+/* ─── Play ───────────────────────────────────────────────────────────────── */
+
+.play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-80);
+  height: var(--space-80);
+  padding: 0;
+  border: 1px solid rgba(var(--white-rgb), 0.28);
+  border-radius: var(--radius-full);
+  /* Glass earns itself here: the ground is a photograph the button must not
+     hide, which is the one case AGENTS.md keeps the blur for. */
+  background-color: rgba(var(--white-rgb), 0.16);
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
+  color: var(--white);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out);
+}
+
+.play > :global(svg) {
+  width: var(--space-32);
+  height: var(--space-32);
+  /* Optical centring -- see the note in VideoFeature.tsx. */
+  margin-left: var(--space-4);
+}
+
+/* Scales rather than lifting: it is centred on an image, so a translateY
+   would read as drift. */
+.play:hover {
+  background-color: rgba(var(--white-rgb), 0.26);
+  border-color: rgba(var(--white-rgb), 0.44);
+  transform: translate(-50%, -50%) scale(1.06);
+}
+.play:active { transform: translate(-50%, -50%) scale(0.98); }
+
+.play:focus-visible {
+  outline: var(--space-2) solid var(--color-focus-on-dark);
+  outline-offset: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .play { width: var(--space-56); height: var(--space-56); }
+  .play > :global(svg) { width: var(--space-24); height: var(--space-24); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play { transition: none; }
+  .play:hover,
+  .play:active { transform: translate(-50%, -50%); }
+}
+
+@media (forced-colors: active) {
+  .play { border-color: ButtonText; background-color: ButtonFace; color: ButtonText; }
+}
+
+/* ─── Close ──────────────────────────────────────────────────────────────── */
+/* Over a third-party iframe, so it needs its own stacking context and a
+   solid enough ground to stay visible against any frame of the video. */
+
+.close {
+  position: absolute;
+  top: var(--space-12);
+  right: var(--space-12);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-40);
+  height: var(--space-40);
+  padding: 0;
+  border: 1px solid rgba(var(--white-rgb), 0.24);
+  border-radius: var(--radius-full);
+  background-color: rgba(var(--black-rgb), 0.56);
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
+  color: var(--white);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out);
+}
+.close:hover { background-color: rgba(var(--black-rgb), 0.76); }
+.close:focus-visible {
+  outline: var(--space-2) solid var(--color-focus-on-dark);
+  outline-offset: var(--space-2);
+}
+.close > :global(svg) { width: var(--space-20); height: var(--space-20); }
+
+/* ─── Caption ────────────────────────────────────────────────────────────── */
+
+.caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: var(--space-24);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-body);
+  pointer-events: none;
+}
+
+@media (max-width: 640px) {
+  .caption { padding: var(--space-16); font-size: var(--font-size-sm); }
+}

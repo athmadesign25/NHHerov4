@@ -1,0 +1,141 @@
+/* SectionHeader. The eyebrow / title / subtitle block, defined once. */
+
+.header {
+  display: flex;
+  gap: var(--space-24);
+  width: 100%;
+  min-width: 0;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* ─── Align ──────────────────────────────────────────────────────────────── */
+
+.left {
+  flex-direction: row;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+.left .text { align-items: flex-start; }
+
+.center {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.center .text { align-items: center; }
+
+/* The action never earns a column of its own at tablet width -- it is a
+   "View all" link, and putting it under the subtitle reads better than
+   squeezing the title. */
+@media (max-width: 768px) {
+  .left {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ─── Size ───────────────────────────────────────────────────────────────── */
+
+.sm .title { font-size: var(--font-size-2xl); }
+.md .title { font-size: var(--font-size-4xl); }
+.lg .title { font-size: var(--font-size-display); }
+
+.sm .text { gap: var(--space-6); }
+.md .text { gap: var(--space-10); }
+.lg .text { gap: var(--space-12); }
+
+@media (max-width: 768px) {
+  .md .title { font-size: var(--font-size-3xl); }
+  .lg .title { font-size: var(--font-size-3xl); }
+}
+
+/* ─── Parts ──────────────────────────────────────────────────────────────── */
+
+.eyebrow {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: inherit;
+  width: fit-content;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.eyebrow[data-tone="brand"] { color: var(--color-primary); }
+.eyebrow[data-tone="muted"] { color: var(--color-text-muted); }
+.eyebrow[data-tone="emergency"] { color: var(--color-emergency); }
+
+.eyebrow[data-rule="true"]::after {
+  content: "";
+  width: var(--space-40);
+  height: var(--space-2);
+  margin-top: var(--space-8);
+  border-radius: var(--radius-full);
+  background-color: currentColor;
+}
+
+.title {
+  margin: 0;
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--font-size-lg);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.action {
+  flex-shrink: 0;
+  /* Holds the action on the title's baseline rather than the block's. */
+  padding-bottom: var(--space-4);
+}
+
+/* ─── Surface ────────────────────────────────────────────────────────────── */
+
+.header[data-surface="dark"] .title,
+.header[data-surface="media"] .title { color: var(--color-text-inverse); }
+
+.header[data-surface="dark"] .subtitle,
+.header[data-surface="media"] .subtitle {
+  color: rgba(var(--white-rgb), 0.76);
+}
+
+/* Brand blue on a dark ground is unreadable, so the eyebrow goes white and
+   keeps its weight to stay distinct from the subtitle. */
+.header[data-surface="dark"] .eyebrow[data-tone="brand"],
+.header[data-surface="media"] .eyebrow[data-tone="brand"],
+.header[data-surface="dark"] .eyebrow[data-tone="muted"],
+.header[data-surface="media"] .eyebrow[data-tone="muted"] {
+  color: rgba(var(--white-rgb), 0.88);
+}
+
+/* Emergency keeps its red on a dark ground rather than going white -- the
+   colour is the signal. But --color-emergency is a mid-tone built for white
+   backgrounds and falls under 4.5:1 against a dark photograph, so the dark
+   surfaces step to the lighter accent red. Same meaning, readable. */
+.header[data-surface="dark"] .eyebrow[data-tone="emergency"],
+.header[data-surface="media"] .eyebrow[data-tone="emergency"] {
+  color: var(--red-400);
+}
+
+/* On a photograph no colour can be guaranteed to pass, because the ground is
+   unknown -- the shadow is what makes small type hold over an arbitrary
+   frame. The title gets one for the same reason. */
+.header[data-surface="media"] .eyebrow,
+.header[data-surface="media"] .title {
+  text-shadow: 0 1px 3px rgba(var(--black-rgb), 0.35);
+}
