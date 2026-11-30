@@ -61,112 +61,151 @@ const SHEETS: Sheet[] = [
   },
 ];
 
-/** Status of a block-level pattern. Measured, not guessed. */
+/**
+ * A block-level pattern, scored on two axes that are usually conflated.
+ *
+ *   contract  is there ONE content shape? This is the CMS/schema question.
+ *             A doctor is one entity with one card contract -- name,
+ *             speciality, experience, hospital, portrait, action -- no matter
+ *             how many times the markup was retyped.
+ *   code      is there ONE implementation? This is the engineering question.
+ *
+ * They come apart constantly, and only reporting `code` understates what
+ * exists: most of these ARE components at the schema level already, which is
+ * exactly what a CMS binds to. The work remaining is making the code agree.
+ */
 type Block = {
   name: string;
-  state: "shared" | "partial" | "bespoke";
-  count: string;
+  contract: "single" | "diverged" | "control";
+  code: "shared" | "partial" | "none";
+  reach: string;
   where: string;
   note: string;
 };
 
 const BLOCKS: Block[] = [
   {
-    name: "Breadcrumbs",
-    state: "shared",
-    count: "22 importers",
-    where: "ui/Breadcrumbs.tsx",
+    name: "Doctor card",
+    contract: "single",
+    code: "partial",
+    reach: "1 shared + ~6 inlined",
+    where: "search/designs/d20/DoctorCard.tsx",
     note:
-      "The most-reused component in the repo — but 100% inline styles with " +
-      "no CSS module, and hover is a JS colour mutation. Shared, not done.",
-  },
-  {
-    name: "CTA banner",
-    state: "shared",
-    count: "18 importers",
-    where: "blog/BlogCtaBanner.tsx",
-    note:
-      "All six default strings are baked into the signature, then overridden " +
-      "inline at about eight sites. Every CTA headline on the site is a JSX " +
-      "literal.",
+      "One Doctor contract, and d20/DoctorCard is a real prop-driven " +
+      "component -- it is what renders DoctorCard_baseline, and d21 and d3 " +
+      "both import it. The detail pages do not: articles, diseases, " +
+      "symptoms, diagnostics, hospitals and procedures each inline their own " +
+      "refDoctorCard, and BlogMedicalExperts has a seventh copy with a " +
+      "hardcoded doctor list.",
   },
   {
     name: "Hospital card + carousel",
-    state: "shared",
-    count: "7 importers",
+    contract: "single",
+    code: "shared",
+    reach: "7 importers",
     where: "ui/HospitalCarousel.tsx",
     note:
       "HospitalCard is exported and reused by NearbyClinicalCarousels. The " +
-      "closest thing to a real entity card today.",
+      "closest thing to a finished entity card today.",
+  },
+  {
+    name: "Entity card (disease, symptom, diagnostic, treatment)",
+    contract: "single",
+    code: "none",
+    reach: "5 copies",
+    where: "procedureCard, inlined",
+    note:
+      "Four content types sharing one card contract, and the markup and " +
+      "class names are identical across five detail stylesheets -- the CSS " +
+      "differs by a single declaration. One component, retyped five times.",
+  },
+  {
+    name: "Article / blog card",
+    contract: "single",
+    code: "partial",
+    reach: "4 implementations",
+    where: "blog/BlogArticleCard.tsx",
+    note:
+      "BlogArticleCard is the good one -- typed props, media variants, " +
+      "fallbacks. Three other renderings of the same contract exist beside it.",
+  },
+  {
+    name: "CTA banner",
+    contract: "diverged",
+    code: "shared",
+    reach: "18 importers",
+    where: "blog/BlogCtaBanner.tsx",
+    note:
+      "One component, but the contract is not extracted: all six default " +
+      "strings are baked into the signature and overridden inline at about " +
+      "eight sites. Every CTA headline on the site is a JSX literal.",
+  },
+  {
+    name: "Breadcrumbs",
+    contract: "single",
+    code: "shared",
+    reach: "22 importers",
+    where: "ui/Breadcrumbs.tsx",
+    note:
+      "The most-reused component in the repo -- but 100% inline styles with " +
+      "no CSS module, and hover is a JS colour mutation. Shared, not done.",
   },
   {
     name: "FAQ accordion",
-    state: "shared",
-    count: "9 importers",
+    contract: "single",
+    code: "shared",
+    reach: "9 importers",
     where: "ui/SpecialityFAQ.tsx",
     note: "Genuinely reused across speciality, emergency and detail pages.",
   },
   {
-    name: "Chip / tag",
-    state: "shared",
-    count: "12 via composes",
-    where: "ui/search-location/ControlChip.module.css",
-    note:
-      "The most state-complete control in the repo, shared through CSS " +
-      "composes. This is the bar everything else should meet.",
-  },
-  {
     name: "Avatar",
-    state: "partial",
-    count: "10 + 9 importers",
+    contract: "single",
+    code: "partial",
+    reach: "10 + 9 importers",
     where: "features/booking/{design17,shared}/MemberAvatar.tsx",
     note:
       "Two copies of the same 16-line component, imported separately. Size " +
       "is a free number rather than a scale.",
   },
   {
-    name: "Doctor card",
-    state: "bespoke",
-    count: "~24 files",
-    where: "no shared component",
+    name: "Library + detail page templates",
+    contract: "single",
+    code: "none",
+    reach: "5 + 6 copies",
+    where: "app/{diseases,symptoms,...}",
     note:
-      "Seven independent implementations. refDoctorCard is inlined verbatim " +
-      "in five detail pages, plus a sixth copy as BlogMedicalExperts with " +
-      "its own hardcoded doctor list. The densest duplication on the site.",
+      "One listing contract and one detail contract, across about 25,000 " +
+      "lines that are five and six copies of them. Diseases and symptoms " +
+      "were merged; the rest have not been.",
+  },
+  {
+    name: "Chip / tag",
+    contract: "control",
+    code: "shared",
+    reach: "12 via composes",
+    where: "ui/search-location/ControlChip.module.css",
+    note:
+      "A control, not content -- no CMS contract. The most state-complete " +
+      "thing in the repo and the bar everything else should meet.",
   },
   {
     name: "Carousel",
-    state: "bespoke",
-    count: "33 files",
+    contract: "control",
+    code: "none",
+    reach: "33 files",
     where: "no shared base",
     note:
-      "Six independent mechanisms sharing zero code: a 5-slot absolute " +
-      "track, CSS scroll-snap, drag + swipePower, a tab cross-fade and two " +
-      "interval cross-faders. Largest single effort remaining.",
-  },
-  {
-    name: "Entity cards (disease, symptom, diagnostic, treatment)",
-    state: "bespoke",
-    count: "5 copies",
-    where: "procedureCard, inlined",
-    note:
-      "Identical markup and class names inlined across five detail " +
-      "stylesheets. The CSS differs by one declaration.",
-  },
-  {
-    name: "Library + detail page templates",
-    state: "bespoke",
-    count: "5 + 6 copies",
-    where: "app/{diseases,symptoms,…}",
-    note:
-      "About 25,000 lines of CSS that is five copies of one listing template " +
-      "and six of one detail template. Diseases and symptoms were merged; " +
-      "the rest have not been.",
+      "A container, so it carries no contract of its own -- it holds other " +
+      "cards. Six independent mechanisms sharing zero code: a 5-slot " +
+      "absolute track, CSS scroll-snap, drag + swipePower, a tab cross-fade " +
+      "and two interval cross-faders. Largest single effort remaining.",
   },
   {
     name: "Overlay base (dialog, sheet, popover)",
-    state: "partial",
-    count: "4 stacks",
+    contract: "control",
+    code: "partial",
+    reach: "4 stacks",
     where: "ui/HealthDialog + Radix prototype",
     note:
       "Native <dialog>, a hand-rolled portal, CSS popover and the booking " +
@@ -175,10 +214,16 @@ const BLOCKS: Block[] = [
   },
 ];
 
-const STATE_LABEL: Record<Block["state"], { label: string; tone: "success" | "warning" | "danger" }> = {
+const CONTRACT: Record<Block["contract"], { label: string; tone: "success" | "warning" | "neutral" }> = {
+  single: { label: "one shape", tone: "success" },
+  diverged: { label: "not extracted", tone: "warning" },
+  control: { label: "n/a — control", tone: "neutral" },
+};
+
+const CODE: Record<Block["code"], { label: string; tone: "success" | "warning" | "danger" }> = {
   shared: { label: "shared", tone: "success" },
   partial: { label: "partial", tone: "warning" },
-  bespoke: { label: "not yet", tone: "danger" },
+  none: { label: "not yet", tone: "danger" },
 };
 
 export default function DsLabIndex() {
@@ -213,19 +258,56 @@ export default function DsLabIndex() {
       </section>
 
       <section className={styles.section}>
+        <h2 className={styles.sectionTitle}>The catalogue</h2>
+        <p className={styles.sectionNote}>
+          The read-only audit the componentization was planned from, with
+          screenshots of every cluster. These are static captures of the
+          codebase as audited — they do not re-render, which is the point:
+          they are the record of what was there when the decisions were made.
+        </p>
+        <div className={styles.artefacts}>
+          <a className={styles.artefact} href="/design-system/catalogue.html">
+            <span className={styles.sheetName}>Component catalogue</span>
+            <span className={styles.sheetDesc}>
+              45 clusters across atoms, molecules, cards and sections, each
+              with a screenshot and the files that implement it. This is what
+              the merge decisions were taken against.
+            </span>
+            <span className={styles.sheetMeta}>30 captures · opens static</span>
+          </a>
+          <a
+            className={styles.artefact}
+            href="/design-system/structural-sheet.html"
+          >
+            <span className={styles.sheetName}>Structural sheet</span>
+            <span className={styles.sheetDesc}>
+              Every section fingerprinted by its slot signature
+              (media-left·h2·body·cards4·cta3), so blocks that look alike but
+              are coded differently sort next to each other.
+            </span>
+            <span className={styles.sheetMeta}>133 captures · opens static</span>
+          </a>
+        </div>
+      </section>
+
+      <section className={styles.section}>
         <h2 className={styles.sectionTitle}>Blocks &amp; entity components</h2>
         <p className={styles.sectionNote}>
-          The layer above the primitives — doctor cards, carousels, entity
-          cards, page templates. Most of it is <strong>not</strong>{" "}
-          componentized yet: these are measurements from the import graph, not
-          a plan. A few things are genuinely shared; the rest is still copied
-          per page, which is what the primitives are groundwork for.
+          The layer above the primitives. Scored on two axes, because they are
+          usually conflated and the answer differs:{" "}
+          <strong>contract</strong> asks whether there is one content shape —
+          the CMS and schema question — and <strong>code</strong> asks whether
+          there is one implementation. Most of these are already a single
+          component at the schema level, which is what a CMS binds to; the
+          code is what has not caught up. Measured from the import graph, not
+          estimated.
         </p>
 
         <div className={styles.tableWrap}>
           <table className={styles.table}>
             <colgroup>
               <col className={styles.colBlock} />
+              <col className={styles.colStatus} />
               <col className={styles.colStatus} />
               <col className={styles.colReach} />
               <col className={styles.colWhere} />
@@ -234,7 +316,8 @@ export default function DsLabIndex() {
             <thead>
               <tr>
                 <th scope="col">Block</th>
-                <th scope="col">Status</th>
+                <th scope="col">Contract</th>
+                <th scope="col">Code</th>
                 <th scope="col" className={styles.num}>Reach</th>
                 <th scope="col">Lives at</th>
                 <th scope="col">What is actually true</th>
@@ -242,14 +325,20 @@ export default function DsLabIndex() {
             </thead>
             <tbody>
               {BLOCKS.map((b) => {
-                const s = STATE_LABEL[b.state];
+                const contract = CONTRACT[b.contract];
+                const code = CODE[b.code];
                 return (
                   <tr key={b.name}>
                     <td>{b.name}</td>
                     <td>
-                      <Badge tone={s.tone} size="sm">{s.label}</Badge>
+                      <Badge tone={contract.tone} size="sm">
+                        {contract.label}
+                      </Badge>
                     </td>
-                    <td className={styles.num}>{b.count}</td>
+                    <td>
+                      <Badge tone={code.tone} size="sm">{code.label}</Badge>
+                    </td>
+                    <td className={styles.num}>{b.reach}</td>
                     <td className={styles.path}>{b.where}</td>
                     <td>{b.note}</td>
                   </tr>
@@ -260,9 +349,17 @@ export default function DsLabIndex() {
         </div>
 
         <p className={styles.legend}>
-          <span><strong>shared</strong> — one implementation, imported.</span>
-          <span><strong>partial</strong> — shared but duplicated or incomplete.</span>
-          <span><strong>not yet</strong> — copied per page; no component exists.</span>
+          <span>
+            <strong>Contract</strong> — <em>one shape</em>: a single content
+            contract, whatever the code does. <em>not extracted</em>: the
+            shape exists but is hardcoded. <em>n/a</em>: a control or
+            container, so it carries no content.
+          </span>
+          <span>
+            <strong>Code</strong> — <em>shared</em>: one implementation,
+            imported. <em>partial</em>: shared but duplicated or incomplete.{" "}
+            <em>not yet</em>: copied per page.
+          </span>
         </p>
       </section>
     </main>

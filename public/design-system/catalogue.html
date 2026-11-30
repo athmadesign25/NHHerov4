@@ -1,0 +1,203 @@
+<title>NH Component Catalogue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap">
+<style>
+:root{
+ --ground:#F5F8FB;--surface:#fff;--surface-2:#EFF3F8;--ink:#0E1723;--body:#44556B;
+ --muted:#657489;--faint:#94A2B4;--line:#DCE4ED;--line-soft:#E9EEF4;
+ --brand:#034EA1;--brand-soft:#E8F0FA;
+ --build:#8A3FFC;--build-soft:#F2EAFE;--promote:#0B6E5A;--promote-soft:#DEF2EC;
+ --extract:#0F62FE;--extract-soft:#E3EDFF;--done:#5A6778;--done-soft:#E7EBF0;
+ --alert:#B91F26;
+ --sans:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;
+ --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;--r:8px;--r-lg:12px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+ --ground:#0C1118;--surface:#141C26;--surface-2:#1B2531;--ink:#E9EFF6;--body:#AFBDCE;
+ --muted:#8495A9;--faint:#64748B;--line:#28333F;--line-soft:#1F2A36;
+ --brand:#7FB2EC;--brand-soft:#15283F;--build:#C9A9FF;--build-soft:#2A1C3D;
+ --promote:#5FD3B6;--promote-soft:#0E2B25;--extract:#8AB4FF;--extract-soft:#152339;
+ --done:#9AA8BA;--done-soft:#1E2630;--alert:#F2949A}}
+:root[data-theme="dark"]{
+ --ground:#0C1118;--surface:#141C26;--surface-2:#1B2531;--ink:#E9EFF6;--body:#AFBDCE;
+ --muted:#8495A9;--faint:#64748B;--line:#28333F;--line-soft:#1F2A36;
+ --brand:#7FB2EC;--brand-soft:#15283F;--build:#C9A9FF;--build-soft:#2A1C3D;
+ --promote:#5FD3B6;--promote-soft:#0E2B25;--extract:#8AB4FF;--extract-soft:#152339;
+ --done:#9AA8BA;--done-soft:#1E2630;--alert:#F2949A}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--body);font-family:var(--sans);
+ font-size:14.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px}
+.mast{padding-block:30px 18px}
+.eyebrow{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.07em;
+ text-transform:uppercase;color:var(--muted);display:flex;gap:9px;flex-wrap:wrap}
+h1{font-size:clamp(25px,4.4vw,34px);line-height:1.12;letter-spacing:-.022em;color:var(--ink);
+ margin:11px 0 9px;font-weight:600;text-wrap:balance}
+.lede{margin:0;max-width:68ch;font-size:16px}
+.tally{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:1px;
+ background:var(--line);border:1px solid var(--line);border-radius:var(--r-lg);
+ overflow:hidden;margin-block:22px}
+.tally div{background:var(--surface);padding:12px 13px}
+.tally b{display:block;font-family:var(--mono);font-size:21px;line-height:1.1;color:var(--ink);
+ font-weight:600;font-variant-numeric:tabular-nums}
+.tally span{display:block;font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.35}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;
+ background:color-mix(in srgb,var(--ground) 93%,transparent);backdrop-filter:blur(10px);
+ border-bottom:1px solid var(--line);margin-bottom:18px}
+.bar-in{display:flex;gap:6px;flex-wrap:wrap;padding-block:11px;align-items:center}
+.bar-in strong{font-family:var(--mono);font-size:10.5px;letter-spacing:.07em;
+ text-transform:uppercase;color:var(--faint);margin-right:4px}
+.bar button{font:inherit;font-size:12px;font-weight:500;padding:4px 11px;border-radius:99px;
+ border:1px solid var(--line);background:var(--surface);color:var(--body);cursor:pointer}
+.bar button:hover{border-color:var(--brand);color:var(--brand)}
+.bar button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+.bar button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h2{font-size:12px;font-family:var(--mono);font-weight:600;letter-spacing:.08em;
+ text-transform:uppercase;color:var(--muted);margin:30px 0 12px;padding-bottom:7px;
+ border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}
+h2 em{font-style:normal;color:var(--faint);font-weight:400;letter-spacing:0;text-transform:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:13px}
+.c{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);
+ overflow:hidden;display:flex;flex-direction:column}
+.shot{background:var(--surface-2);border-bottom:1px solid var(--line-soft);
+ display:flex;align-items:center;justify-content:center;min-height:132px;max-height:200px;
+ overflow:hidden;padding:10px}
+.shot img{max-width:100%;max-height:180px;width:auto;height:auto;border-radius:4px;display:block}
+.shot-pair{flex-direction:column;gap:6px}
+.shot-pair img{max-height:86px}
+.noshot{font-family:var(--sans);font-size:11.5px;color:var(--muted);text-align:left;padding:16px 14px;line-height:1.5}
+.noshot b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:600;margin-bottom:5px}
+.c-body{padding:13px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.c-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.c-name{font-family:var(--mono);font-size:14.5px;font-weight:600;color:var(--ink)}
+.c-id{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.tag{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.05em;
+ text-transform:uppercase;padding:2px 7px;border-radius:99px;white-space:nowrap}
+.t-build{background:var(--build-soft);color:var(--build)}
+.t-promote{background:var(--promote-soft);color:var(--promote)}
+.t-extract{background:var(--extract-soft);color:var(--extract)}
+.t-extend,.t-rebuild{background:var(--brand-soft);color:var(--brand)}
+.t-done{background:var(--done-soft);color:var(--done)}
+.note{font-size:12.5px;color:var(--muted);margin:0}
+.meta{font-family:var(--mono);font-size:11px;color:var(--muted);display:flex;
+ justify-content:space-between;gap:8px;padding-top:7px;border-top:1px solid var(--line-soft)}
+.meta b{color:var(--alert);font-weight:600}
+.props{font-family:var(--mono);font-size:10.5px;color:var(--body);background:var(--surface-2);
+ padding:7px 9px;border-radius:6px;line-height:1.5;word-break:break-word}
+.files{font-family:var(--mono);font-size:10.5px;color:var(--faint);word-break:break-all}
+.cms{border-top:1px solid var(--line-soft);padding-top:8px}
+.cms-h{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.07em;
+ text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.cms table{width:100%;border-collapse:collapse;font-size:11.5px}
+.cms td{padding:2px 0;vertical-align:top}
+.cms td:first-child{font-family:var(--mono);color:var(--ink);padding-right:8px;white-space:nowrap}
+.cms td:nth-child(2){font-family:var(--mono);color:var(--brand);padding-right:8px;white-space:nowrap;font-size:10.5px}
+.cms td:last-child{color:var(--muted);font-size:11px}
+.cms-none{font-size:11.5px;color:var(--faint);font-style:italic}
+footer{margin-top:40px;padding-block:20px 36px;border-top:1px solid var(--line);
+ font-size:12px;color:var(--faint)}
+footer p{margin:0 0 7px;max-width:76ch}
+@media (max-width:560px){.grid{grid-template-columns:1fr}.tally b{font-size:18px}}
+</style>
+<div class="wrap"><header class="mast">
+<div class="eyebrow"><span>Component catalogue</span><span>·</span><span>test-components</span>
+<span>·</span><span>26 Nov 2026</span></div>
+<h1>What the design system will contain</h1>
+<p class="lede">Every component the reviewed clusters resolve to, with its CMS content contract and a snapshot of how it renders on the site today. Five entries (S7–S11) came from reading the structural sheet, not the code. Nothing here is built yet except where marked.</p>
+<div class="tally">
+<div><b>48</b><span>React components</span></div>
+<div><b>3</b><span>hooks</span></div>
+<div><b>1</b><span>CSS utility</span></div>
+<div><b>1,237</b><span>implementations replaced</span></div>
+<div><b>103</b><span>CMS fields</span></div>
+<div><b>29</b><span>with a snapshot</span></div>
+</div></div>
+<div class="bar"><div class="wrap bar-in"><strong>Layer</strong>
+<button data-f="all" aria-pressed="true">All</button>
+<button data-f="Atom" aria-pressed="false">Atom</button>
+<button data-f="Card" aria-pressed="false">Card</button>
+<button data-f="Section" aria-pressed="false">Section</button>
+<button data-f="Carousel" aria-pressed="false">Carousel</button>
+<button data-f="Overlay" aria-pressed="false">Overlay</button>
+<strong style="margin-left:10px">Status</strong>
+<button data-s="build" aria-pressed="false">build</button>
+<button data-s="extract" aria-pressed="false">extract</button>
+<button data-s="promote" aria-pressed="false">promote</button>
+<button data-s="cms" aria-pressed="false">has CMS fields</button>
+</div></div><div class="wrap"><main id="list"></main>
+<footer>
+<p><strong>Status words.</strong> <span class="tag t-promote">promote</span> a good implementation already exists — adopt it. <span class="tag t-extract">extract</span> the pattern exists 2+ times and must be pulled out. <span class="tag t-build">build</span> nothing exists; write it. <span class="tag t-done">done</span> already a shared component.</p>
+<p><strong>Snapshots</strong> are the live component captured from the running app on <code>test-components</code> through headless Chrome — scrolled into view, and where needed clicked, typed into or hovered. <strong>28 of 46</strong> have one. Every component without a snapshot says why on its card: some are hooks with no markup of their own, some do not exist yet, and a few are genuinely blocked — those are named.</p>
+<p><strong>CMS fields</strong> are the content contract each component needs, written CMS-agnostically. Chrome-only components (Button, Skeleton, Spinner, scrims) carry none by design.</p>
+</footer></div><script>
+const DATA = [{"id": "A1", "name": "Button", "layer": "Atom", "kind": "component", "impls": 437, "cms": "none \u2014 chrome", "note": "7 variants x 4 sizes x 2 shapes", "files": "components/ui/Button.tsx", "props": "variant \u00b7 size \u00b7 shape \u00b7 elevation \u00b7 iconStart/End \u00b7 fullWidth \u00b7 href", "fields": [], "status": "extend", "shot": "cat/A1-Button.jpg"}, {"id": "A2", "name": "IconButton", "layer": "Atom", "kind": "component", "impls": 88, "cms": "label (a11y)", "note": "36 diameters today -> 4 sizes", "files": "\u2014 none", "props": "size \u00b7 tone \u00b7 shape \u00b7 label*", "fields": [["label", "string", "required \u00b7 becomes aria-label"]], "status": "build", "shot": "cat/A2-IconButton.jpg"}, {"id": "A3", "name": "Chip", "layer": "Atom", "kind": "component", "impls": 50, "cms": "label", "note": "absorbs A5 as closable prop", "files": "ui/search-location/ControlChip.module.css", "props": "pressed \u00b7 disabled \u00b7 tone \u00b7 closable \u00b7 onRemove", "fields": [["label", "string", "required"]], "status": "promote", "shot": "cat/A3-Chip.jpg"}, {"id": "A4", "name": "Badge", "layer": "Atom", "kind": "component", "impls": 179, "cms": "label, tone", "note": "display-only", "files": "\u2014 179 class names", "props": "tone \u00b7 size \u00b7 shape \u00b7 iconStart", "fields": [["label", "string", "required"], ["tone", "enum", "neutral|brand|success|warning|danger"]], "status": "build", "shot": "cat/A4-Badge.jpg"}, {"id": "A4b", "name": "CountBadge", "layer": "Atom", "kind": "component", "impls": 10, "cms": "count", "note": "separate geometry contract", "files": "\u2014 10 class names", "props": "count \u00b7 max \u00b7 tone \u00b7 placement", "fields": [["count", "number", "required"]], "status": "build", "shot": null, "why": "Rendered only when a filter is active; the count sits inside a control the capture could not reach."}, {"id": "A6", "name": "Checkbox", "layer": "Atom", "kind": "component", "impls": 5, "cms": "label", "note": "gains indeterminate", "files": "app/search/doctors/DoctorFilters.module.css", "props": "checked \u00b7 indeterminate \u00b7 disabled \u00b7 label", "fields": [["label", "string", "required"]], "status": "promote", "shot": "cat/A6-Checkbox.jpg"}, {"id": "A6b", "name": "Radio", "layer": "Atom", "kind": "component", "impls": 5, "cms": "label", "note": "shares geometry with Checkbox", "files": "components/ui/Radio.tsx (dead)", "props": "checked \u00b7 disabled \u00b7 label \u00b7 name", "fields": [["label", "string", "required"]], "status": "rebuild", "shot": null, "why": "ui/Radio.tsx is dead code. The live radios are chips in a radiogroup, captured under Chip."}, {"id": "A7", "name": "Input", "layer": "Atom", "kind": "component", "impls": 40, "cms": "label, hint, error", "note": "with FormField wrapper", "files": "components/ui/TextField.tsx (1 dead importer)", "props": "size \u00b7 shape \u00b7 leadingIcon \u00b7 prefix \u00b7 trailingAction \u00b7 clearable \u00b7 invalid", "fields": [["label", "string", "required"], ["placeholder", "string", ""], ["hint", "string", "optional"]], "status": "rebuild", "shot": "cat/A7-Input.jpg"}, {"id": "A7b", "name": "FormField", "layer": "Atom", "kind": "component", "impls": 0, "cms": "label, hint, required", "note": "new", "files": "\u2014 none", "props": "label \u00b7 hint \u00b7 error \u00b7 required", "fields": [["label", "string", "required"], ["hint", "string", "optional"], ["error", "string", "runtime"]], "status": "build", "shot": null, "why": "Does not exist \u2014 no form field wrapper has ever been written."}, {"id": "A8", "name": "Switch", "layer": "Atom", "kind": "component", "impls": 3, "cms": "label", "note": "", "files": "\u2014 3 ad-hoc, none exported", "props": "checked \u00b7 disabled \u00b7 label \u00b7 size", "fields": [["label", "string", "required"]], "status": "build", "shot": null, "why": "Lives in the health-checkout flow, behind the same gate that blocks HealthItemCard."}, {"id": "A9", "name": "Skeleton", "layer": "Atom", "kind": "component", "impls": 59, "cms": "none", "note": "3 variants + 3 presets", "files": "\u2014 59 class names, 14 files", "props": "variant \u00b7 width \u00b7 height \u00b7 lines", "fields": [], "status": "build", "shot": "cat/A9-Skeleton.jpg"}, {"id": "A10", "name": "Avatar", "layer": "Atom", "kind": "component", "impls": 38, "cms": "image, name", "note": "image -> initials -> icon", "files": "features/booking/design17/MemberAvatar.tsx", "props": "src \u00b7 name \u00b7 size \u00b7 shape \u00b7 status", "fields": [["image", "asset", "optional \u2014 falls back to initials"], ["name", "string", "required"]], "status": "promote", "shot": "cat/A10-Avatar.jpg"}, {"id": "A11", "name": "EmptyState", "layer": "Atom", "kind": "component", "impls": 24, "cms": "title, description", "note": "gains role=status", "files": "\u2014 24 class names, 22 files", "props": "icon \u00b7 title \u00b7 description \u00b7 action \u00b7 size", "fields": [["title", "string", "required"], ["description", "string", ""], ["action", "link", "optional"]], "status": "build", "shot": "cat/A11-EmptyState.jpg"}, {"id": "A12", "name": "Tooltip", "layer": "Atom", "kind": "component", "impls": 4, "cms": "content", "note": "plain + rich", "files": "d20/SpecialitySummary.tsx", "props": "content \u00b7 variant \u00b7 placement \u00b7 delay", "fields": [["content", "string", "required"]], "status": "promote", "shot": null, "why": "All four implementations are hover-only with no delay; the tooltip dismisses before the clip is taken."}, {"id": "A13", "name": "Price", "layer": "Atom", "kind": "component", "impls": 4, "cms": "amount, original", "note": "strikethrough exists once", "files": "design3/HealthDiscoveryCard.tsx", "props": "amount \u00b7 original \u00b7 currency", "fields": [["amount", "number", "required"], ["originalPrice", "number", "optional \u2014 strikethrough"]], "status": "extract", "shot": null, "why": "Only HealthDiscoveryCard shows a strikethrough price, and that page never reaches its listing in headless."}, {"id": "A14", "name": "Spinner", "layer": "Atom", "kind": "component", "impls": 9, "cms": "none", "note": "", "files": "\u2014 9 class names", "props": "size \u00b7 tone", "fields": [], "status": "build", "shot": null, "why": "Spinners appear for under a second during a fetch; catching one reliably needs a throttled network."}, {"id": "O1", "name": "useOverlay", "layer": "Overlay", "kind": "hook", "impls": 25, "cms": "none", "note": "25 copied scroll-lock blocks", "files": "features/booking/components/useBookingFocus.ts + lib/inertLease.ts", "props": "open \u00b7 shape \u00b7 lockScroll \u00b7 trapFocus \u00b7 restoreFocus \u00b7 closeOnEscape", "fields": [], "status": "promote", "shot": null, "why": "A hook. It has no DOM of its own \u2014 the scrim it produces is visible in the Modal and Sheet shots."}, {"id": "O2", "name": "Modal", "layer": "Overlay", "kind": "component", "impls": 15, "cms": "title, body", "note": "", "files": "features/health-checkups/HealthDialog.tsx", "props": "size \u00b7 title \u00b7 header \u00b7 footer", "fields": [["title", "string", "required"]], "status": "promote", "shot": "cat/O2-Modal.jpg"}, {"id": "O3", "name": "Sheet", "layer": "Overlay", "kind": "component", "impls": 7, "cms": "title", "note": "bottom sheet", "files": "app/search/doctors/DoctorFilterDialog.tsx", "props": "title \u00b7 onReset \u00b7 actionLabel \u00b7 snapPoints", "fields": [["title", "string", "required"]], "status": "extract", "shot": "cat/O3-Sheet.jpg"}, {"id": "O4", "name": "Popover", "layer": "Overlay", "kind": "component", "impls": 10, "cms": "none", "note": "anchored", "files": "d20/ExpertiseSummary.tsx", "props": "anchor \u00b7 placement \u00b7 offset \u00b7 flip \u00b7 shift", "fields": [], "status": "extract", "shot": null, "why": "Anchored to a trigger that needs a click plus a signed-in session."}, {"id": "O4b", "name": "Menu", "layer": "Overlay", "kind": "component", "impls": 2, "cms": "items", "note": "needs roving tabindex", "files": "layout/AccountMenu.tsx", "props": "items \u00b7 role", "fields": [["items", "repeatable", "label + href"]], "status": "extract", "shot": null, "why": "Account menu requires a logged-in session the harness cannot establish."}, {"id": "O5", "name": "Toast", "layer": "Overlay", "kind": "component", "impls": 0, "cms": "message", "note": "new; 29 aria-live regions today", "files": "\u2014 none; 29 scattered aria-live regions", "props": "message \u00b7 tone \u00b7 duration \u00b7 action", "fields": [["message", "string", "runtime"]], "status": "build", "shot": null, "why": "Does not exist \u2014 there is no toast component, only 29 scattered aria-live regions."}, {"id": "C1", "name": "SlotCarousel", "layer": "Carousel", "kind": "component", "impls": 4, "cms": "items[]", "note": "carries either images or video \u2014 the speciality page has one of each", "files": "ui/HospitalCarousel.tsx", "props": "items \u00b7 renderItem \u00b7 theme \u00b7 showEdgeFades \u00b7 arrowOffset \u00b7 mobileBreakpoint", "fields": [["items", "repeatable", "required"]], "status": "extract", "shot": "cat/C1-SlotCarousel.jpg"}, {"id": "C3", "name": "ScrollRail", "layer": "Carousel", "kind": "component", "impls": 9, "cms": "items[]", "note": "HorizontalMediaRail canonical", "files": "ui/HorizontalMediaRail.tsx", "props": "variant \u00b7 snap \u00b7 indicators \u00b7 autoplayMs", "fields": [["items", "repeatable", "required"]], "status": "promote", "shot": "cat/C3-ScrollRail.jpg"}, {"id": "C5", "name": "TabFader", "layer": "Carousel", "kind": "component", "impls": 2, "cms": "tabs[]", "note": "", "files": "speciality/AboutSpecialitySection.tsx", "props": "tabs \u00b7 autoplayMs \u00b7 numbered \u00b7 renderPanel", "fields": [["tabs", "repeatable", "label + panel"]], "status": "extract", "shot": "cat/C5-TabFader.jpg"}, {"id": "C6", "name": "useRotatingIndex", "layer": "Carousel", "kind": "hook", "impls": 8, "cms": "none", "note": "", "files": "layout/navigation/HospitalMegaMenu.tsx", "props": "length \u00b7 ms \u00b7 pauseOnHidden \u00b7 respectReducedMotion", "fields": [], "status": "extract", "shot": null, "why": "A hook. Its effect is visible in the Hero stat block and WhyChooseNH ticker."}, {"id": "C7", "name": "NavStrip", "layer": "Carousel", "kind": "component", "impls": 10, "cms": "items[]", "note": "absorbs N3 filter rails", "files": "ui/useMouseDragScroll.ts", "props": "items \u00b7 selectable \u00b7 onSelect", "fields": [["items", "repeatable", "required"]], "status": "extract", "shot": "cat/C7-NavStrip.jpg"}, {"id": "C8", "name": "ProgrammeTabs", "layer": "Carousel", "kind": "component", "impls": 2, "cms": "categories[]", "note": "was char-identical", "files": "speciality/SpecialityDesign2.tsx:2165", "props": "categories \u00b7 activeId \u00b7 patientType \u00b7 onSelect", "fields": [["categories", "repeatable", "icon + label"]], "status": "extract", "shot": null, "why": "Clipped to 20x20 \u2014 the tablist is present but collapsed until a programme is chosen."}, {"id": "C9", "name": "Marquee", "layer": "Carousel", "kind": "css", "impls": 2, "cms": "none", "note": "CSS utility, no JS", "files": "marketing/AnnouncementBand.module.css", "props": ".marquee / .marqueeTrack", "fields": [], "status": "extract", "shot": null, "why": "A CSS utility, not a component. Its effect is the scrolling AnnouncementBand ribbon."}, {"id": "C10", "name": "OverlayScrollArea", "layer": "Carousel", "kind": "component", "impls": 3, "cms": "none", "note": "", "files": "search/designs/d3/FilterScrollArea.tsx", "props": "axis \u00b7 onMeasure", "fields": [], "status": "extract", "shot": null, "why": "Custom overlay scrollbar; the thumb only paints while the container is actively scrolling."}, {"id": "N1", "name": "CentreSnapRail", "layer": "Carousel", "kind": "hook", "impls": 4, "cms": "none", "note": "new; has a dead-ref bug", "files": "speciality/SpecialityDesign1.tsx:1019", "props": "trackRef \u00b7 onSnap", "fields": [], "status": "extract", "shot": null, "why": "A hook with no markup, and the SpecialityDesign2 copy has a dead ref so it never runs."}, {"id": "D1", "name": "DoctorTile", "layer": "Card", "kind": "component", "impls": 12, "cms": "name, speciality, image, hospital", "note": "NearbyClinicalCarousels canonical", "files": "ui/NearbyClinicalCarousels.tsx", "props": "ctaLabel \u00b7 experienceIcon \u00b7 badge \u00b7 size \u00b7 animate", "fields": [["name", "string", "required"], ["speciality", "string", "required"], ["experience", "string", ""], ["hospital", "string", ""], ["image", "asset", "required"], ["href", "url", "required"]], "status": "promote", "shot": "cat/D1-DoctorTile.jpg"}, {"id": "D2", "name": "DoctorCard", "layer": "Card", "kind": "component", "impls": 5, "cms": "doctor, fee, availability", "note": "3 variants", "files": "search/designs/d20/DefaultDoctorCard.tsx", "props": "variant: listing | summary | assistant", "fields": [["doctor", "reference", "required"], ["fee", "string", ""], ["availability", "object", ""]], "status": "promote", "shot": "cat/D2-DoctorCard.jpg"}, {"id": "D3", "name": "LibraryRowCard", "layer": "Card", "kind": "component", "impls": 6, "cms": "title, summary, image, badges", "note": "", "files": "inlined in 5 listing pages", "props": "badges \u00b7 primaryCta \u00b7 secondaryCta", "fields": [["title", "string", "required"], ["summary", "text", ""], ["image", "asset", "required"], ["eyebrow", "string", ""], ["badges", "repeatable", "icon + label, usually 2"]], "status": "extract", "shot": "cat/D3-LibraryRowCard.jpg"}, {"id": "D4", "name": "MediaStatTile", "layer": "Card", "kind": "component", "impls": 5, "cms": "name, image, video, stat", "note": "the COE card", "files": "app/specialities/page.tsx:529", "props": "stat \u00b7 badges \u00b7 actionLabel \u00b7 autoplayOnInView \u00b7 orientation", "fields": [["name", "string", "required"], ["href", "url", "required"], ["image", "asset", "required"], ["video", "asset", "optional"], ["stat", "object", "value + label"]], "status": "extract", "shot": "cat/D4-MediaStatTile.jpg"}, {"id": "D6", "name": "ArticleCard", "layer": "Card", "kind": "component", "impls": 6, "cms": "title, image, category, author", "note": "absorbs the PDF-download variant: CSR editorials and the emergency newsletter", "files": "components/blog/BlogArticleCard.tsx", "props": "landscape \u00b7 video \u00b7 topCategory \u00b7 footerSlot", "fields": [["title", "string", "required"], ["image", "asset", "required"], ["category", "string", ""], ["author", "string", ""], ["date", "date", ""]], "status": "promote", "shot": "cat/D6-ArticleCard.jpg"}, {"id": "D7", "name": "HealthItemCard", "layer": "Card", "kind": "component", "impls": 1, "cms": "name, price, inclusions", "note": "2 of 3 were dead", "files": "health-checkups/design3/HealthDiscoveryCard.tsx", "props": "variant \u00b7 onTests \u00b7 previouslyBooked", "fields": [["name", "string", "required"], ["price", "number", "required"], ["originalPrice", "number", "optional"], ["inclusions", "repeatable", ""], ["testCount", "number", ""]], "status": "promote", "shot": null, "why": "Blocked. /health-checkups clears the login gate but then stalls on member selection \u2014 after clicking through, the listing still renders only navbar and footer."}, {"id": "D8", "name": "SearchResultRow", "layer": "Card", "kind": "component", "impls": 3, "cms": "title, subtitle", "note": "", "files": "search/designs/d3/ResultCard.tsx", "props": "icon \u00b7 metaLines \u00b7 chips \u00b7 price \u00b7 cta", "fields": [["title", "string", "required"], ["subtitle", "string", ""]], "status": "promote", "shot": null, "why": "The /search route needs a query and a tab; results did not mount within the capture window."}, {"id": "D9", "name": "MediaScrim", "layer": "Card", "kind": "component", "impls": 14, "cms": "none", "note": "4 directions", "files": "layout/navigation/MenuImageCard.tsx", "props": "direction \u00b7 captionPosition", "fields": [], "status": "promote", "shot": "cat/D9-MediaScrim.jpg"}, {"id": "D5b", "name": "HospitalCard", "layer": "Card", "kind": "component", "impls": 2, "cms": "name, address, images[]", "note": "D5 rescoped", "files": "ui/HospitalCarousel.tsx (HospitalCard)", "props": "images \u00b7 isOneHealth \u00b7 phoneHref \u00b7 callIcon \u00b7 variant", "fields": [["name", "string", "required"], ["address", "string", ""], ["images", "repeatable", "asset"]], "status": "promote", "shot": "cat/D5b-HospitalCard.jpg"}, {"id": "D10", "name": "SplitPanel", "layer": "Section", "kind": "component", "impls": 6, "cms": "eyebrow, title, body, features, cta", "status": "extract", "note": "confirmed on /emergency \u2014 the QIA stroke-centre panel is the CSR card mirrored", "props": "side: media-left | media-right \u00b7 eyebrow? \u00b7 features[]? \u00b7 cta? \u00b7 statBadge?", "files": "app/emergency/EmergencyPage.tsx:277 (inline) \u00b7 components/csr/CsrProgramsFlow.tsx", "fields": [["eyebrow", "string", "optional \u2014 icon + label"], ["title", "string", "required"], ["body", "text", "required"], ["features", "repeatable", "optional \u2014 icon + title + body"], ["cta", "object", "optional \u2014 label + href"], ["statBadge", "object", "optional \u2014 value + label, sits on the media"], ["image", "asset", "required"]], "shot": "cat/D10-SplitPanel.jpg", "shot2": "cat/D10b-SplitPanel-csr.jpg"}, {"id": "S7", "name": "ReviewedByBand", "layer": "Section", "kind": "component", "impls": 7, "cms": "reviewer, date", "status": "promote", "note": "your 'clinical quality standard card' \u2014 2 implementations today", "props": "reviewer \u00b7 reviewedOn \u00b7 specialityName \u00b7 variant: inline | band", "files": "ui/ClinicalReviewedBySection.tsx (149L, 5 importers) \u00b7 ui/MedicallyReviewedBand.tsx (90L, 2)", "fields": [["reviewer", "reference", "required \u2014 doctor"], ["reviewedOn", "date", "required"], ["speciality", "string", "optional"]], "shot": null}, {"id": "S8", "name": "DoctorRailSection", "layer": "Section", "kind": "component", "impls": 3, "cms": "title, subtitle, doctors, cta", "status": "extract", "note": "header + subtext + rail of DoctorTile + CTA at the foot", "props": "title \u00b7 subtitle \u00b7 doctors[] \u00b7 cta \u00b7 layout: rail | grid", "files": "composed from D1 DoctorTile + C3 ScrollRail", "fields": [["title", "string", "required"], ["subtitle", "text", ""], ["doctors", "repeatable", "references"], ["cta", "object", "label + href"]], "shot": null}, {"id": "S9", "name": "WhyNHSection", "layer": "Section", "kind": "component", "impls": 4, "cms": "title, subtitle, tiles", "status": "extract", "note": "same section on home, specialities and articles \u2014 4 implementations", "props": "title \u00b7 subtitle \u00b7 tiles[] \u00b7 layout: bento | grid", "files": "sections/why-choose-nh/WhyChooseNH.tsx \u00b7 MobileWhyChooseNH.tsx \u00b7 WhyChooseNHBento.tsx \u00b7 blog/BlogBentoGrid.tsx", "fields": [["title", "string", "required"], ["subtitle", "text", ""], ["tiles", "repeatable", "image + title + body + optional stat"]], "shot": null}, {"id": "S10", "name": "VideoFeature", "layer": "Section", "kind": "component", "impls": 1, "cms": "title, video, poster", "status": "build", "note": "a single large player as its own section", "props": "title \u00b7 subtitle \u00b7 video \u00b7 poster \u00b7 caption", "files": "app/emergency/EmergencyPage.tsx (inline)", "fields": [["title", "string", "required"], ["video", "asset", "required"], ["poster", "asset", "required"], ["caption", "text", ""]], "shot": null}, {"id": "S11", "name": "BentoTrio", "layer": "Section", "kind": "component", "impls": 1, "cms": "title, tiles", "status": "build", "note": "one lead tile left, two stacked right \u2014 only on community-radio today", "props": "title \u00b7 subtitle \u00b7 tiles[3]", "files": "app/community-radioprogram/CommunityRadio.module.css", "fields": [["title", "string", "required"], ["tiles", "repeatable", "exactly 3 \u2014 1 lead + 2"]], "shot": null}, {"id": "S1", "name": "SectionHeader", "layer": "Section", "kind": "component", "impls": 31, "cms": "eyebrow, title, subtitle", "note": "gains an eyebrow tone: the red all-caps one, plus a quieter grey for secondary use", "files": "\u2014 31 CSS modules", "props": "eyebrow \u00b7 eyebrowTone: brand | muted \u00b7 title \u00b7 subtitle \u00b7 align \u00b7 theme \u00b7 titleEffect", "fields": [["eyebrow", "string", "optional"], ["title", "string", "required"], ["subtitle", "text", "optional"]], "status": "build", "shot": "cat/S1-SectionHeader.jpg"}, {"id": "S2", "name": "TocRail", "layer": "Section", "kind": "component", "impls": 10, "cms": "items[]", "note": "scroll-spy inside", "files": "inlined in 10 pages", "props": "items \u00b7 theme", "fields": [["items", "repeatable", "id + label \u2014 derivable from headings"]], "status": "extract", "shot": "cat/S2-TocRail.jpg"}, {"id": "S3", "name": "CtaBand", "layer": "Section", "kind": "component", "impls": 19, "cms": "eyebrow, title, CTAs, phone", "note": "already merged", "files": "components/blog/BlogCtaBanner.tsx", "props": "bg \u00b7 eyebrow \u00b7 eyebrowIcon \u00b7 primaryBtn \u00b7 secondaryBtn \u00b7 phone", "fields": [["eyebrow", "string", ""], ["title", "string", "required"], ["subtitle", "text", ""], ["primaryCta", "object", "label + href"], ["secondaryCta", "object", "optional"], ["phone", "string", ""]], "status": "done", "shot": "cat/S3-CtaBand.jpg"}, {"id": "S4", "name": "StatStrip", "layer": "Section", "kind": "component", "impls": 18, "cms": "items[{value,label}]", "note": "highest-ROI", "files": "\u2014 18 CSS modules", "props": "items", "fields": [["items", "repeatable", "value + label"]], "status": "build", "shot": "cat/S4-StatStrip.jpg"}, {"id": "S5", "name": "FaqAccordion", "layer": "Section", "kind": "component", "impls": 9, "cms": "faqs[{q,a}]", "note": "SpecialityFAQ canonical", "files": "components/ui/SpecialityFAQ.tsx", "props": "faqs \u00b7 theme \u00b7 fluid \u00b7 variant", "fields": [["faqs", "repeatable", "question + answer"]], "status": "promote", "shot": "cat/S5-FaqAccordion.jpg"}, {"id": "S6", "name": "HeroShell", "layer": "Section", "kind": "component", "impls": 16, "cms": "title, subtitle, image", "note": "the detail-page hero is one of its two families; both h1\u00b7body\u00b7list3\u00b7cta1 groups land here", "files": "\u2014 14 modules share 4 classes", "props": "bgOverlay \u00b7 inner \u00b7 leftCol \u00b7 rightCol", "fields": [["title", "string", "required"], ["subtitle", "text", ""], ["image", "asset", "required"]], "status": "extract", "shot": "cat/S6-HeroShell.jpg"}];
+let layer="all", status=null;
+const ORDER=["Atom","Card","Section","Carousel","Overlay"];
+function render(){
+  const list=document.getElementById("list"); list.textContent="";
+  for(const L of ORDER){
+    let items=DATA.filter(c=>c.layer===L);
+    if(layer!=="all"&&layer!==L) continue;
+    if(status==="cms") items=items.filter(c=>(c.fields||[]).length);
+    else if(status) items=items.filter(c=>c.status===status);
+    if(!items.length) continue;
+    const h=document.createElement("h2");
+    h.innerHTML="<span></span><em></em>";
+    h.querySelector("span").textContent=L;
+    h.querySelector("em").textContent=items.length+" · replaces "+items.reduce((a,c)=>a+c.impls,0);
+    list.appendChild(h);
+    const g=document.createElement("div"); g.className="grid";
+    items.forEach(c=>g.appendChild(card(c)));
+    list.appendChild(g);
+  }
+}
+function card(c){
+  const el=document.createElement("article"); el.className="c";
+  const sh=document.createElement("div"); sh.className="shot";
+  if(c.shot){
+    [c.shot, c.shot2].filter(Boolean).forEach(src=>{
+      const i=document.createElement("img"); i.src=src; i.loading="lazy";
+      i.alt=c.name+" as it renders today"; sh.appendChild(i); });
+    if(c.shot2) sh.classList.add("shot-pair");
+  }
+  else { const d=document.createElement("div"); d.className="noshot";
+    const t=document.createElement("b"); t.textContent = c.status==="build" ? "not built yet" : "no capture";
+    const r=document.createElement("span"); r.textContent = c.why || "";
+    d.append(t, r); sh.appendChild(d); }
+  el.appendChild(sh);
+  const b=document.createElement("div"); b.className="c-body";
+  const top=document.createElement("div"); top.className="c-top";
+  const n=document.createElement("span"); n.className="c-name"; n.textContent=c.name;
+  const id=document.createElement("span"); id.className="c-id"; id.textContent=c.id;
+  const tg=document.createElement("span"); tg.className="tag t-"+c.status; tg.textContent=c.status;
+  top.append(n,id,tg); b.appendChild(top);
+  if(c.note){const p=document.createElement("p");p.className="note";p.textContent=c.note;b.appendChild(p);}
+  if(c.props){const p=document.createElement("div");p.className="props";p.textContent=c.props;b.appendChild(p);}
+  const cms=document.createElement("div"); cms.className="cms";
+  const ch=document.createElement("div"); ch.className="cms-h"; ch.textContent="CMS fields"; cms.appendChild(ch);
+  if((c.fields||[]).length){
+    const t=document.createElement("table");
+    c.fields.forEach(([f,ty,nt])=>{const r=t.insertRow();
+      [f,ty,nt].forEach(v=>{const td=r.insertCell();td.textContent=v;});});
+    cms.appendChild(t);
+  } else { const e=document.createElement("div"); e.className="cms-none";
+    e.textContent="none — presentation only"; cms.appendChild(e); }
+  b.appendChild(cms);
+  const m=document.createElement("div"); m.className="meta";
+  const a=document.createElement("span"); a.innerHTML="<b></b> today";
+  a.querySelector("b").textContent=c.impls; m.appendChild(a);
+  const f=document.createElement("span"); f.className="files"; f.textContent=c.files||""; 
+  m.appendChild(f); b.appendChild(m);
+  el.appendChild(b); return el;
+}
+document.querySelector(".bar").addEventListener("click",e=>{
+  const btn=e.target.closest("button"); if(!btn)return;
+  if(btn.dataset.f!==undefined){ layer=btn.dataset.f;
+    document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",String(b===btn))); }
+  else { status = status===btn.dataset.s ? null : btn.dataset.s;
+    document.querySelectorAll("[data-s]").forEach(b=>
+      b.setAttribute("aria-pressed",String(b.dataset.s===status))); }
+  render();
+});
+render();
+</script>

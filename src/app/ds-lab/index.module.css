@@ -120,11 +120,11 @@
 
 /* Below this the columns are too narrow to read and the wrapper scrolls
    instead -- the one element on the page allowed to. */
-@media (min-width: 900px) {
+@media (min-width: 1101px) {
   .table { min-width: 0; }
 }
-@media (max-width: 899px) {
-  .table { min-width: 860px; }
+@media (max-width: 1100px) {
+  .table { min-width: 1040px; }
 }
 
 .table th {
@@ -157,10 +157,11 @@
    share and clip the neighbour. */
 .table td { overflow-wrap: anywhere; }
 
+/* Reach is no longer a bare figure -- entries like "1 shared + ~6 inlined"
+   live here too, so nowrap pushed them straight over the next column. */
 .num {
   font-variant-numeric: tabular-nums;
   text-align: right;
-  white-space: nowrap;
 }
 
 .path {
@@ -170,11 +171,11 @@
 }
 
 /* Column shares. Notes get the most because they carry the finding. */
-.colBlock { width: 17%; }
-.colStatus { width: 8%; }
-.colReach { width: 11%; }
-.colWhere { width: 22%; }
-.colNote { width: 42%; }
+.colBlock { width: 14%; }
+.colStatus { width: 9%; }
+.colReach { width: 12%; }
+.colWhere { width: 17%; }
+.colNote { width: 39%; }
 
 .legend {
   display: flex;
@@ -192,4 +193,34 @@
       var(--space-96);
   }
   .title { font-size: var(--font-size-3xl); }
+}
+
+/* ─── External artefacts ─────────────────────────────────────────────────── */
+
+.artefacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-20);
+}
+
+.artefact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: var(--space-24);
+  text-decoration: none;
+  background-color: var(--color-bg-alt);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+.artefact:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--elevation-2);
+}
+.artefact:focus-visible {
+  outline: var(--space-2) solid var(--color-focus);
+  outline-offset: var(--space-2);
 }
