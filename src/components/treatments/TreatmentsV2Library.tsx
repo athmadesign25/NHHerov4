@@ -559,8 +559,8 @@ export default function TreatmentsV2Library() {
 
               <div className={styles.sheetHeader}>
                 <div className={styles.sheetTitleWrap}>
-                  <h3 className={styles.sheetTitle}>Filter by Organ System</h3>
-                  <span className={styles.sheetSubtitle}>Choose an organ to filter procedures</span>
+                  <h3 className={styles.sheetTitle}>Filter {clinicalType === "treatment" ? "Treatments" : "Procedures"}</h3>
+                  <span className={styles.sheetSubtitle}>Filter by patient age group and organ system</span>
                 </div>
                 <button
                   type="button"
@@ -573,6 +573,49 @@ export default function TreatmentsV2Library() {
               </div>
 
               <div className={styles.sheetBody}>
+                {/* Adult & Paediatric Patient Group Filter */}
+                <div className={styles.sheetSubFilterSection}>
+                  <div className={styles.sheetSectionTitleRow}>
+                    <span className={styles.sheetSectionLabel}>Patient Group</span>
+                  </div>
+                  <div className={styles.sheetPatientGroupRow}>
+                    <button
+                      type="button"
+                      className={`${styles.sheetPatientChip} ${selectedSubFilter === "all" ? styles.sheetPatientChipActive : ""}`}
+                      onClick={() => {
+                        setSelectedSubFilter("all");
+                        setSelectedLetter(null);
+                      }}
+                    >
+                      <span>All</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.sheetPatientChip} ${selectedSubFilter === "adult" ? styles.sheetPatientChipActive : ""}`}
+                      onClick={() => {
+                        setSelectedSubFilter(selectedSubFilter === "adult" ? "all" : "adult");
+                        setSelectedLetter(null);
+                      }}
+                    >
+                      <span>Adult</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.sheetPatientChip} ${selectedSubFilter === "pediatric" ? styles.sheetPatientChipActive : ""}`}
+                      onClick={() => {
+                        setSelectedSubFilter(selectedSubFilter === "pediatric" ? "all" : "pediatric");
+                        setSelectedLetter(null);
+                      }}
+                    >
+                      <span>Paediatric</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div className={styles.sheetSectionTitleRow}>
+                  <span className={styles.sheetSectionLabel}>Organ System</span>
+                </div>
+
                 <button
                   type="button"
                   className={`${styles.sheetOrganCard} ${!selectedOrgan ? styles.sheetOrganCardActive : ""}`}
@@ -624,12 +667,14 @@ export default function TreatmentsV2Library() {
               </div>
 
               <div className={styles.sheetFooter}>
-                {selectedOrgan ? (
+                {selectedOrgan || selectedSubFilter !== "all" ? (
                   <button
                     type="button"
                     className={styles.sheetResetBtn}
                     onClick={() => {
                       setSelectedOrgan(null);
+                      setSelectedSubFilter("all");
+                      setSelectedLetter(null);
                     }}
                   >
                     Reset
@@ -642,7 +687,7 @@ export default function TreatmentsV2Library() {
                   className={styles.sheetApplyBtn}
                   onClick={() => setIsFilterSheetOpen(false)}
                 >
-                  View {displayedItems.length} Procedures
+                  View {displayedItems.length} {clinicalType === "treatment" ? "Treatments" : "Procedures"}
                 </button>
               </div>
             </motion.div>

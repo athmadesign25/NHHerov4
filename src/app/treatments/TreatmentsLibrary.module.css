@@ -3010,6 +3010,67 @@
   gap: 12px;
 }
 
+.sheetSubFilterSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--slate-100);
+}
+
+.sheetSectionTitleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 0;
+}
+
+.sheetSectionLabel {
+  font-family: var(--font-family);
+  font-size: var(--font-size-2xs, 11px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--slate-500);
+}
+
+.sheetPatientGroupRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+
+.sheetPatientChip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--slate-200);
+  background: var(--white);
+  color: var(--slate-800);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: none;
+  transition: border-color var(--duration-fast, 0.15s) ease, background-color var(--duration-fast, 0.15s) ease, color var(--duration-fast, 0.15s) ease;
+}
+
+.sheetPatientChip:hover {
+  border-color: var(--slate-300);
+  background: var(--slate-50);
+}
+
+.sheetPatientChipActive {
+  background: rgba(var(--blue-brand-rgb), 0.08) !important;
+  border-color: var(--blue-brand) !important;
+  color: var(--blue-brand) !important;
+  font-weight: 600 !important;
+}
+
 .sheetOrgansGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

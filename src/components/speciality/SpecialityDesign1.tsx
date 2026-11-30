@@ -11,7 +11,6 @@ import { MetricValueReveal } from "@/components/sections/hero/Hero";
 import styles from "@/app/specialities/[slug]/Speciality.module.css";
 import design2Styles from "./SpecialityDesign2.module.css";
 import { Button } from "@/components/ui/Button";
-import ModernCarousel from "@/components/ui/ModernCarousel";
 import SpecialityPatientStories from "@/components/sections/patient-stories/SpecialityPatientStories";
 import WhyChooseNHBento from "@/components/sections/why-choose-nh/WhyChooseNHBento";
 import FloatingTOC, { TOCItem } from "@/components/ui/FloatingTOC";
@@ -2087,22 +2086,20 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                 scale: proceduresScale,
                 transformOrigin: "center center",
                 margin: "0 auto",
-                padding: "0 16px",
+                maxWidth: "100%",
+                overflow: "hidden",
                 boxSizing: "border-box",
-                display: "flex",
-                justifyContent: "center",
               }}
             >
-              <ModernCarousel 
-                items={(isCardiac ? cardiacProceduresData : proceduresData).map(proc => ({
+              <AdvanceTestsCarousel 
+                tests={(isCardiac ? cardiacProceduresData : proceduresData).map(proc => ({
                   id: proc.id,
-                  title: proc.title,
+                  name: proc.title,
                   desc: proc.desc,
-                  bg: proc.bg,
-                  stat: proc.stat
+                  image: (proc as any).bg || (proc as any).image || "/images/procedures/chemotherapy_hd.jpg",
+                  link: (proc as any).slug ? `/treatments/${(proc as any).slug}` : `/treatments?search=${encodeURIComponent(proc.title)}`
                 }))}
-                activeId={activeProcedure}
-                onActiveChange={setActiveProcedure}
+                theme="light"
               />
             </motion.div>
           </section>
