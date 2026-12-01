@@ -24,13 +24,13 @@ export function design21FilterOptions(doctors: readonly DoctorListingItem[], mat
 export interface FilterSearchOption { id: string; label: string; selected: boolean; nextFilters: DoctorFilters; clearCustomDate?: boolean }
 export interface FilterSearchGroup { key: string; label: string; options: FilterSearchOption[] }
 
-export function design21FilterSearchGroups({ doctors, matchingDoctors, value, mode = "all", availabilityEnabled = true, showAvailability = true, customDateLabel }: {
+export function design21FilterSearchGroups({ doctors, matchingDoctors, value, mode = "all", availabilityEnabled = true, showAvailability = true, customDateLabel, hospitalLabel = "Hospital" }: {
   doctors: readonly DoctorListingItem[]; matchingDoctors?: readonly DoctorListingItem[]; value: DoctorFilters;
-  mode?: ConsultationMode | "all"; availabilityEnabled?: boolean; showAvailability?: boolean; customDateLabel?: string;
+  mode?: ConsultationMode | "all"; availabilityEnabled?: boolean; showAvailability?: boolean; customDateLabel?: string; hospitalLabel?: string;
 }, query: string): FilterSearchGroup[] {
   if (!query.trim()) return [];
   const categories = [
-    ["specialties", "Speciality"], ["expertise", "Expertise"], ["hospitals", "Hospital"],
+    ["specialties", "Speciality"], ["expertise", "Expertise"], ["hospitals", hospitalLabel],
     ["languages", "Language"], ["genders", "Doctor gender"],
   ] as const;
   const groups: FilterSearchGroup[] = categories.map(([key, label]) => ({ key, label,

@@ -179,3 +179,5 @@
   --d3-ui-action-hover: color-mix(in srgb, var(--red-600) 90%, var(--color-text));
   --d3-ui-action-pressed: color-mix(in srgb, var(--red-600) 80%, var(--color-text));
 }
+
+.page.doctorPage[data-discovery-review] { background-image: none; }

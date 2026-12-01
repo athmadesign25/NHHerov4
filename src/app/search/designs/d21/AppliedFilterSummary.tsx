@@ -10,12 +10,13 @@ import styles from "./AppliedFilterSummary.module.css";
 
 interface Props {
   value: DoctorFilters;
+  wrap?: boolean;
   smartLanguage?: string;
   extraChips: readonly AppliedDoctorFilter[];
   onChange: (value: DoctorFilters) => void;
 }
 
-export default function AppliedFilterSummary({ value, extraChips, smartLanguage, onChange }: Props) {
+export default function AppliedFilterSummary({ value, extraChips, smartLanguage, onChange, wrap = false }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const reducedMotion = Boolean(useReducedMotion());
   const chips = design21AppliedFilters(value, onChange, extraChips, [
@@ -41,7 +42,7 @@ export default function AppliedFilterSummary({ value, extraChips, smartLanguage,
   return <div ref={root} className={styles.row} data-d21-applied-filters data-d3-ui>
     <span className={styles.label}>Applied</span>
     <div className={styles.tags}>
-      <DoctorRefinementRow label="Applied filters">
+      <DoctorRefinementRow wrap={wrap} label="Applied filters">
         <AnimatePresence initial={false} mode="popLayout">{chips.map(chip =>
           <AppliedFilterChip key={chip.key} label={chip.label} accessibleLabel={chip.accessibleLabel} tone="neutral" reducedMotion={reducedMotion}
             onRemove={button => remove(button, chip.remove)} />

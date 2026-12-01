@@ -1,2 +1,8 @@
 .header.header { grid-template-columns: minmax(0, 1fr); }
 .header > p { grid-column: 1; }
+/* Only the review toolbar changes tone; dialogs retain their own light theme. */
+:global([data-discovery-review]) .reviewToolbar.reviewToolbar::before { background: var(--review-page-bg); }
+.reviewToolbar input[id="d3-search"] { color: var(--review-search-text); }
+.reviewToolbar input[id="d3-search"]::placeholder { color: var(--review-placeholder); }
+.reviewToolbar [data-doctor-location] { color: var(--d3-ui-text); }
+.reviewToolbar { --search-hint-color: var(--review-placeholder); --search-hint-accent: var(--review-search-text); }

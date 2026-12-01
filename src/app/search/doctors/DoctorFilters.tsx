@@ -21,6 +21,7 @@ interface Props {
   mode?: ConsultationMode | "all";
   smartSearch?: boolean;
   filterQuery?: string;
+  hospitalLabel?: string;
   customDateLabel?: string;
   onClearCustomDate?: () => void;
 }
@@ -33,7 +34,7 @@ const groups = [
   { key: "genders", label: "Doctor gender", plural: "gender options", Icon: UserRound },
 ] as const;
 
-export default function DoctorFilters({ doctors, matchingDoctors, value, onChange, showAvailability = true, showResultCounts = true, availabilityEnabled = true, mode = "hospital", smartSearch = false, filterQuery, customDateLabel, onClearCustomDate }: Props) {
+export default function DoctorFilters({ doctors, matchingDoctors, value, onChange, showAvailability = true, showResultCounts = true, availabilityEnabled = true, mode = "hospital", smartSearch = false, filterQuery, hospitalLabel = "Hospital", customDateLabel, onClearCustomDate }: Props) {
   const id = useId();
   const reducedMotion = useReducedMotion();
   const transition = { duration: reducedMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] as const };
@@ -50,14 +51,16 @@ export default function DoctorFilters({ doctors, matchingDoctors, value, onChang
   const searching = Boolean(filterQuery?.trim());
   const availabilityMatches = matchingAvailabilityOptions(filterQuery ?? "", availabilityEnabled, value.availability, customDateLabel);
   const filterGroups = groups.map(group => {
+    const label = group.key === "hospitals" ? hospitalLabel : group.label;
+    const plural = group.key === "hospitals" && hospitalLabel !== "Hospital" ? hospitalLabel.toLowerCase() : group.plural;
     const counts = !smartSearch && matchingDoctors ? new Map(doctorFilterOptions(matchingDoctors, value, mode, group.key).map(option => [option.value, option.count])) : null;
     const allOptions = smartSearch ? design21FilterOptions(doctors, matchingDoctors, value, mode, group.key)
       : doctorFilterOptions(doctors, value, mode, group.key).map(option => counts ? { ...option, count: counts.get(option.value) ?? 0 } : option);
     const options = smartSearch ? allOptions.filter(option => option.count > 0 || value[group.key].includes(option.value)) : allOptions;
     const search = filterQuery ?? searches[group.key] ?? "";
-    const matching = options.filter(option => combinedSearch ? matchesFilterOption(group.label, option.value, search)
+    const matching = options.filter(option => combinedSearch ? matchesFilterOption(label, option.value, search)
       : smartSearch ? matchesDesign21Filter(option.value, search) : option.value.toLowerCase().includes(search.trim().toLowerCase()));
-    return { ...group, allOptions, options, search, matching };
+    return { ...group, label, plural, allOptions, options, search, matching };
   });
   return (
     <div className={styles.filters}>

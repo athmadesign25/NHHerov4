@@ -11,7 +11,12 @@ interface ScrollEdges {
   next: boolean;
 }
 
-export default function DoctorRefinementRow({ children, label = "Consultation and filters" }: { children: ReactNode; label?: string }) {
+export default function DoctorRefinementRow({ children, label = "Consultation and filters", wrap = false }: { children: ReactNode; label?: string; wrap?: boolean }) {
+  if (wrap) return <div className={styles.wrapped} role="group" aria-label={label} data-d3-refinement-row>{children}</div>;
+  return <ScrollableRefinementRow label={label}>{children}</ScrollableRefinementRow>;
+}
+
+function ScrollableRefinementRow({ children, label }: { children: ReactNode; label: string }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const spacerRef = useRef<HTMLSpanElement>(null);

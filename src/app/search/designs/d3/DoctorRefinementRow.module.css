@@ -119,3 +119,13 @@
   .affordance button:disabled { color: GrayText; }
   .affordance button:disabled::before { background: ButtonFace; border-color: GrayText; }
 }
+
+.wrapped {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-8);
+  min-width: 0;
+  max-width: 100%;
+}

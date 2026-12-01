@@ -5,13 +5,28 @@ import { useEffect, useId, useRef, useState } from "react";
 import styles from "./ListingBackdropPreview.module.css";
 import { LISTING_PREVIEWS, type ListingPreview } from "./listingPreview";
 
-/** Presentation-only comparison: keep the current listing and booking mounted. */
-export default function ListingBackdropPreview({ active }: { active: ListingPreview }) {
+type ListingBackdropPreviewProps = {
+  active: ListingPreview;
+  reviewDiscovery?: boolean;
+};
+
+/** Independent page and slot comparisons keep the listing and booking mounted. */
+export default function ListingBackdropPreview({ active, reviewDiscovery = false }: ListingBackdropPreviewProps) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
   const label = LISTING_PREVIEWS.find(variant => variant.value === active)!.label;
+  const pageLabel = reviewDiscovery ? "Review 1" : "Current";
+
+  const changePreview = (key: "discoveryPreview" | "listingPreview", value: string | null) => {
+    const url = new URL(window.location.href);
+    if (value === null) url.searchParams.delete(key);
+    else url.searchParams.set(key, value);
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -33,21 +48,27 @@ export default function ListingBackdropPreview({ active }: { active: ListingPrev
       setOpen(false);
       trigger.current?.focus({ preventScroll: true });
     }}>
-    <button ref={trigger} type="button" className={styles.trigger} aria-label={`Listing preview: ${label}`}
+    <button ref={trigger} type="button" className={styles.trigger} aria-label={`Listing preview: ${pageLabel}, ${label}`}
       aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(value => !value)}>
-      {label}<ChevronUp aria-hidden className={open ? styles.open : undefined} />
+      Preview · {pageLabel}<ChevronUp aria-hidden className={open ? styles.open : undefined} />
     </button>
-    {open && <div id={id} className={styles.options} role="group" aria-label="Compare listing interactions">
-      {LISTING_PREVIEWS.map(variant => <button key={variant.value} type="button" aria-pressed={active === variant.value}
-        onClick={() => {
-          const url = new URL(window.location.href);
-          url.searchParams.set("listingPreview", variant.value);
-          window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-          setOpen(false);
-          trigger.current?.focus({ preventScroll: true });
-        }}>
-        {variant.label}{active === variant.value && <Check aria-hidden />}
-      </button>)}
+    {open && <div id={id} className={styles.options} role="group" aria-label="Compare listing previews">
+      <div className={styles.group} role="group" aria-labelledby={`${id}-page`}>
+        <p id={`${id}-page`} className={styles.groupLabel}>Page layout</p>
+        <button type="button" aria-pressed={!reviewDiscovery} onClick={() => changePreview("discoveryPreview", null)}>
+          Current{!reviewDiscovery && <Check aria-hidden />}
+        </button>
+        <button type="button" aria-pressed={reviewDiscovery} onClick={() => changePreview("discoveryPreview", "review")}>
+          Review 1{reviewDiscovery && <Check aria-hidden />}
+        </button>
+      </div>
+      <div className={styles.group} role="group" aria-labelledby={`${id}-slots`}>
+        <p id={`${id}-slots`} className={styles.groupLabel}>Slot interaction</p>
+        {LISTING_PREVIEWS.map(variant => <button key={variant.value} type="button" aria-pressed={active === variant.value}
+          onClick={() => changePreview("listingPreview", variant.value)}>
+          {variant.label}{active === variant.value && <Check aria-hidden />}
+        </button>)}
+      </div>
     </div>}
   </nav>;
 }
