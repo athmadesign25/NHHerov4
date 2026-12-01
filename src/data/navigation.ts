@@ -15,7 +15,7 @@ export const footerLinks = {
     { label: "Awards & Recognition", href: "/" },
     { label: "Press & Media", href: "/" },
     { label: "CSR Initiatives", href: "/csr" },
-    { label: "Careers", href: "/" },
+    { label: "Careers", href: "/careers" },
   ],
   "Resources": [
     { label: "Health Blog & Articles", href: "/articles" },

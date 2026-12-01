@@ -42,6 +42,7 @@ export interface ListingHeroSectionProps {
   children?: React.ReactNode;
   id?: string;
   shrinkOnScroll?: boolean;
+  imagePosition?: string;
 }
 
 export default function ListingHeroSection({
@@ -58,6 +59,7 @@ export default function ListingHeroSection({
   children,
   id,
   shrinkOnScroll = true,
+  imagePosition,
 }: ListingHeroSectionProps) {
   const { heroMotionStyle } = useLibraryHeroBlendShrink();
   const heroShrinkStyle = shrinkOnScroll ? heroMotionStyle : undefined;
@@ -160,6 +162,7 @@ export default function ListingHeroSection({
             priority={imagePriority}
             sizes="100vw"
             className={styles.heroBgImage}
+            style={imagePosition ? { objectPosition: imagePosition } : undefined}
           />
           {/* Targeted Glass & Gradient Scrims for text clarity */}
           <div className={styles.heroGlassOverlay} />

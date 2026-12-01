@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import styles from "./BlogCtaBanner.module.css";
 
 export interface BlogCtaBannerProps {
+  children?: React.ReactNode;
   bg?: "white" | "dark" | "transparent";
   noPaddingTop?: boolean;
   eyebrow?: string | null;
@@ -21,7 +22,7 @@ export interface BlogCtaBannerProps {
     href: string;
     text: string;
     icon?: React.ReactNode;
-  };
+  } | null;
   phoneText?: string;
   phoneMobileLabel?: string;
   phoneHref?: string;
@@ -29,6 +30,7 @@ export interface BlogCtaBannerProps {
 }
 
 export default function BlogCtaBanner({
+  children,
   bg = "white",
   noPaddingTop = false,
   eyebrow,
@@ -158,8 +160,8 @@ export default function BlogCtaBanner({
   const resolvedSubtitle = subtitle || defaults.subtitle;
   const resolvedPrimaryBtn: { href: string; text: string; icon?: React.ReactNode } =
     primaryBtn || defaults.primary;
-  const resolvedSecondaryBtn: { href: string; text: string; icon?: React.ReactNode } =
-    secondaryBtn || defaults.secondary;
+  const resolvedSecondaryBtn: { href: string; text: string; icon?: React.ReactNode } | null =
+    secondaryBtn !== undefined ? secondaryBtn : defaults.secondary;
   const resolvedPhoneDesktop = phoneText || defaults.phoneDesktop;
   const resolvedPhoneMobile = phoneMobileLabel || defaults.phoneMobile;
 
@@ -194,19 +196,33 @@ export default function BlogCtaBanner({
 
             <p className={styles.ctaSubtitle}>{resolvedSubtitle}</p>
 
+            {children ?? (
             <div className={styles.actionsRow}>
               {resolvedPrimaryBtn && (
-                <Link href={resolvedPrimaryBtn.href} className={styles.primaryBtn}>
-                  <span>{resolvedPrimaryBtn.text}</span>
-                </Link>
+                /^(mailto:|tel:|https?:)/.test(resolvedPrimaryBtn.href) ? (
+                  <a href={resolvedPrimaryBtn.href} className={styles.primaryBtn}>
+                    <span>{resolvedPrimaryBtn.text}</span>
+                  </a>
+                ) : (
+                  <Link href={resolvedPrimaryBtn.href} className={styles.primaryBtn}>
+                    <span>{resolvedPrimaryBtn.text}</span>
+                  </Link>
+                )
               )}
 
               {resolvedSecondaryBtn && (
-                <Link href={resolvedSecondaryBtn.href} className={styles.secondaryBtn}>
-                  <span>{resolvedSecondaryBtn.text}</span>
-                </Link>
+                /^(mailto:|tel:|https?:)/.test(resolvedSecondaryBtn.href) ? (
+                  <a href={resolvedSecondaryBtn.href} className={styles.secondaryBtn}>
+                    <span>{resolvedSecondaryBtn.text}</span>
+                  </a>
+                ) : (
+                  <Link href={resolvedSecondaryBtn.href} className={styles.secondaryBtn}>
+                    <span>{resolvedSecondaryBtn.text}</span>
+                  </Link>
+                )
               )}
             </div>
+            )}
           </div>
         </div>
       </div>
