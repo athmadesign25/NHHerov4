@@ -102,10 +102,17 @@
   box-sizing: border-box;
   padding-left: calc(max(4vw, 40px) + 184px);
   padding-right: calc(max(4vw, 40px) + 184px);
-  display: grid;
-  grid-template-columns: 1fr 280px;
-  gap: clamp(36px, 6vw, 72px);
-  align-items: center;
+  /* Column, not the 1fr/280px grid toshib_work carried. That grid was
+     written against markup with no .metricsBottomWrap -- the team added that
+     element afterwards and toshib_work has no rule for it at all, so the
+     grid dropped a full-width stats strip into a 280px side column, where it
+     wrapped onto the hero photograph. The wide gutters above are theirs and
+     are kept; only the axis is the team's. */
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  gap: 28px;
 }
 
 @media (max-width: 1100px) {
