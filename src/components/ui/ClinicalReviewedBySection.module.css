@@ -19,7 +19,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: var(--font-size-xs, 12px);
+  font-size: var(--font-size-xs);
   font-weight: 600;
   text-decoration: none;
   padding: 5px 12px;
@@ -33,20 +33,28 @@
 }
 
 .summaryLeadText {
-  font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(15.5px, 1.25vw, 17.5px);
-  line-height: 1.76;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
   margin: 0;
   font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+@media (max-width: 768px) {
+  .summaryLeadText {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-relaxed);
+  }
 }
 
 /* ─── STATIONARY WHITE MODE (V1, V3, Diseases, Articles, Symptoms, Diagnostics, Hospitals) ─── */
 .summaryEditorialSectionWhite .summaryLeadText {
-  color: var(--slate-700, #334155);
+  color: var(--slate-700);
 }
 
 .summaryEditorialSectionWhite .inlineReviewerBadge {
-  color: var(--slate-700, #334155);
+  color: var(--slate-700);
   background: rgba(var(--blue-brand-rgb), 0.06);
   border: 1px solid rgba(var(--blue-brand-rgb), 0.16);
 }
@@ -198,7 +206,7 @@
   margin-top: 6px;
   font-size: var(--font-size-sm);
   font-weight: 600;
-  color: var(--color-primary, var(--blue-brand));
+  color: var(--color-primary);
   text-decoration: none;
   width: fit-content;
   transition: transform var(--duration-base) ease, color var(--duration-base) ease;
@@ -247,12 +255,20 @@
 
 .editorialFigureCaption {
   padding: 10px 14px;
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--slate-600);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
   font-weight: 500;
   background: var(--slate-50);
-  border-top: 1px solid var(--slate-100);
+  border-top: 1px solid var(--border-subtle, var(--slate-100));
+}
+
+@media (max-width: 768px) {
+  .editorialFigureCaption {
+    font-size: var(--font-size-xs);
+    padding: 8px 12px;
+  }
 }
 
 @media (max-width: 640px) {

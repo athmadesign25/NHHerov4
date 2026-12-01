@@ -1,7 +1,7 @@
 .detailPageContainer {
   min-height: 100vh;
   background: #060e1b;
-  color: var(--color-text, var(--navy-ink));
+  color: var(--color-text);
   position: relative;
 }
 
@@ -59,7 +59,7 @@
 @media (max-width: 768px) {
   .detailHero {
     min-height: auto;
-    padding-top: calc(var(--nav-height, 72px) + clamp(36px, 10vh, 72px));
+    padding-top: calc(var(--nav-height) + clamp(36px, 10vh, 72px));
     padding-bottom: 32px;
   }
 }
@@ -180,12 +180,12 @@
 }
 
 .heroPrimaryBtn {
-  background: var(--color-primary, var(--blue-brand));
+  background: var(--color-primary);
   color: var(--white);
   font-size: var(--font-size-sm);
   font-weight: 600;
   padding: 12px 24px;
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-md);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -196,7 +196,7 @@
 }
 
 .heroPrimaryBtn:hover {
-  background: var(--color-primary-dark, var(--blue-900));
+  background: var(--color-primary-dark);
   transform: translateY(-2px);
   box-shadow: none;
   border: none;
@@ -326,7 +326,7 @@
 }
 
 .statLabel {
-  font-size: var(--font-size-xs, 12px);
+  font-size: var(--font-size-xs);
   color: rgba(var(--white-rgb), 0.46);
   font-weight: 500;
   line-height: 1.35;
@@ -354,7 +354,7 @@
 .mainLayoutContainer {
   position: relative;
   z-index: 1;
-  max-width: var(--max-width, 1240px);
+  max-width: var(--max-width);
   margin: 0 auto;
   padding: 48px clamp(16px, 4vw, 32px) 80px;
 }
@@ -376,7 +376,7 @@
 .stickySidebar {
   position: -webkit-sticky;
   position: sticky;
-  top: calc(var(--nav-height, 72px) + 24px);
+  top: calc(var(--nav-height) + 24px);
   align-self: start;
   display: flex;
   flex-direction: column;
@@ -463,7 +463,7 @@
 }
 
 .tocLink:hover {
-  color: var(--color-primary, var(--blue-brand));
+  color: var(--color-primary);
   transform: translateX(3px);
   background: rgba(var(--blue-brand-rgb), 0.05);
 }
@@ -475,13 +475,13 @@
   transform: translateY(-50%);
   width: 3px;
   height: 0;
-  background: var(--color-primary, var(--blue-brand));
+  background: var(--color-primary);
   border-radius: 4px;
   transition: height var(--duration-moderate) var(--ease-spring), box-shadow var(--duration-moderate) ease;
 }
 
 .tocLinkActive {
-  color: var(--color-primary, var(--blue-brand));
+  color: var(--color-primary);
   font-weight: 700;
   background: rgba(var(--blue-brand-rgb), 0.08);
   transform: translateX(3px);
@@ -533,14 +533,14 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all var(--duration-fast, var(--duration-fast)) ease;
+  transition: all var(--duration-fast) ease;
   box-shadow: none;
 }
 
 .shareBtn:hover {
-  background: var(--color-primary, var(--blue-brand));
+  background: var(--color-primary);
   color: var(--white);
-  border-color: var(--color-primary, var(--blue-brand));
+  border-color: var(--color-primary);
   transform: translateY(-1px);
 }
 
@@ -566,7 +566,7 @@
 .helpCardTitle {
   font-size: var(--font-size-sm);
   font-weight: 700;
-  color: var(--color-primary-dark, var(--blue-900));
+  color: var(--color-primary-dark);
 }
 
 .helpCardDesc {
@@ -582,7 +582,7 @@
   gap: 8px;
   font-size: var(--font-size-sm);
   font-weight: 700;
-  color: var(--color-emergency, var(--red-emergency));
+  color: var(--color-emergency);
   text-decoration: none;
   margin-top: 4px;
   transition: transform var(--duration-fast) ease;
@@ -607,7 +607,7 @@
 }
 
 .sectionBlock {
-  scroll-margin-top: calc(var(--nav-height, 72px) + 32px);
+  scroll-margin-top: calc(var(--nav-height) + 32px);
 }
 
 .mainSectionTitle {
@@ -651,9 +651,9 @@
 /* ─── CLINICAL FIGURE MEDIA ─────────────────────────────────────────────── */
 .clinicalFigureContainer {
   margin: 20px 0 28px;
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-lg);
   overflow: hidden;
-  border: 1px solid var(--slate-200, var(--slate-200));
+  border: 1px solid var(--slate-200);
   background: var(--navy-900);
   position: relative;
 }
@@ -669,21 +669,30 @@
 
 .clinicalFigureCaption {
   padding: 10px 18px;
-  background: var(--white);
-  border-top: 1px solid var(--slate-100, var(--slate-100));
-  font-size: 12.5px;
-  color: var(--slate-500, var(--slate-500));
+  background: #ffffff;
+  border-top: 1px solid var(--slate-100);
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
   font-weight: 500;
   display: flex;
   align-items: center;
   gap: 6px;
 }
 
+@media (max-width: 768px) {
+  .clinicalFigureCaption {
+    font-size: var(--font-size-xs);
+    padding: 8px 14px;
+  }
+}
+
 /* ─── KEY POINTS CARD (WHAT IS IT) ───────────────────────────────────────── */
 .keyPointsCard {
   background: var(--slate-50);
-  border: 1px solid var(--slate-200, var(--slate-200));
-  border-radius: var(--radius-lg, 12px);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
   padding: 22px 24px;
   margin-top: 16px;
   box-shadow: 0 1px 3px rgba(var(--black-rgb), 0.02);
@@ -704,8 +713,8 @@
   align-items: center;
   padding: 14px 18px;
   background: var(--slate-50);
-  border: 1px solid var(--slate-200, var(--slate-200));
-  border-radius: var(--radius-md, 10px);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-md);
   text-decoration: none;
   box-shadow: 0 1px 2px rgba(var(--black-rgb), 0.02);
   transition: all var(--duration-base) var(--ease-spring);
@@ -727,7 +736,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--color-primary, var(--blue-brand));
+  background: var(--color-primary);
   box-shadow: 0 0 0 3px rgba(var(--blue-brand-rgb), 0.15);
   display: block;
 }
@@ -758,7 +767,7 @@
 }
 
 .symptomTriageItem:hover .symptomTriageArrow {
-  color: var(--color-primary, var(--blue-brand));
+  color: var(--color-primary);
   transform: translate(2px, -2px);
 }
 
@@ -766,7 +775,7 @@
 .conditionDossierContainer {
   background: var(--slate-50);
   border: 1px solid rgba(var(--slate-200-rgb), 0.9);
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   margin-top: 18px;
   box-shadow: 0 2px 8px -2px rgba(var(--slate-900-rgb), 0.03);
@@ -778,7 +787,7 @@
   gap: 16px;
   padding: 18px 22px;
   align-items: flex-start;
-  border-bottom: 1px solid var(--slate-100, var(--slate-100));
+  border-bottom: 1px solid var(--slate-100);
 }
 
 .conditionDossierRow:last-child {
@@ -803,18 +812,34 @@
 }
 
 .conditionDossierTitle {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
-  font-weight: 600;
-  color: var(--slate-900);
+  font-weight: 700;
+  color: var(--color-text);
   margin: 0 0 4px 0;
+  line-height: var(--leading-snug);
+}
+
+@media (max-width: 768px) {
+  .conditionDossierTitle {
+    font-size: var(--font-size-sm);
+  }
 }
 
 .conditionDossierDesc {
-  font-size: var(--font-size-sm);
-  line-height: 1.55;
-  color: var(--slate-600);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
   margin: 0;
+}
+
+@media (max-width: 768px) {
+  .conditionDossierDesc {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-relaxed);
+  }
 }
 
 /* ─── ELIGIBILITY SIDE-BY-SIDE (CALM & COHESIVE) ─────────────────────────── */
@@ -834,7 +859,7 @@
 .eligibilityCol {
   background: var(--slate-50);
   border: 1px solid rgba(var(--slate-200-rgb), 0.9);
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-lg);
   padding: 22px;
   box-shadow: 0 2px 8px -2px rgba(var(--slate-900-rgb), 0.03);
 }
@@ -845,7 +870,7 @@
   gap: 8px;
   margin-bottom: 16px;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--slate-100, var(--slate-100));
+  border-bottom: 1px solid var(--slate-100);
 }
 
 .eligibilityHeading {
@@ -889,7 +914,7 @@
   gap: 16px;
   background: var(--slate-50);
   border: 1px solid rgba(var(--slate-200-rgb), 0.9);
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-lg);
   padding: 18px 20px;
   box-shadow: 0 2px 8px -2px rgba(var(--slate-900-rgb), 0.03);
   align-items: flex-start;
@@ -905,7 +930,7 @@
   font-family: var(--font-inter, "Inter"), sans-serif;
   font-size: var(--font-size-sm);
   font-weight: 700;
-  color: var(--color-primary, var(--blue-brand));
+  color: var(--color-primary);
   background: rgba(var(--blue-brand-rgb), 0.08);
   width: 34px;
   height: 34px;
@@ -921,26 +946,41 @@
 }
 
 .stepTitle {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
-  font-weight: 600;
-  color: var(--slate-900);
+  font-weight: 700;
+  color: var(--color-text);
   margin: 0 0 4px 0;
-  line-height: 1.35;
+  line-height: var(--leading-snug);
+}
+
+@media (max-width: 768px) {
+  .stepTitle {
+    font-size: var(--font-size-sm);
+  }
 }
 
 .stepDesc {
-  font-size: var(--font-size-sm);
-  line-height: 1.55;
-  color: var(--slate-600);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
   margin: 0;
+}
+
+@media (max-width: 768px) {
+  .stepDesc {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-relaxed);
+  }
 }
 
 /* ─── RECOVERY CARE MILESTONES (LIGHT, COHESIVE TRACK) ───────────────────── */
 .recoveryTrackCard {
   background: var(--slate-50);
-  border: 1px solid var(--slate-200, var(--slate-200));
-  border-radius: var(--radius-lg, 12px);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg);
   padding: 24px;
   margin-top: 20px;
   box-shadow: 0 2px 8px -2px rgba(var(--slate-900-rgb), 0.03);
@@ -953,7 +993,7 @@
   gap: 16px;
   flex-wrap: wrap;
   padding-bottom: 16px;
-  border-bottom: 1px solid var(--slate-100, var(--slate-100));
+  border-bottom: 1px solid var(--slate-100);
   margin-bottom: 20px;
 }
 
@@ -968,10 +1008,10 @@
 .recoveryEstPill {
   font-size: var(--font-size-xs);
   font-weight: 600;
-  color: var(--color-primary, var(--blue-brand));
+  color: var(--color-primary);
   background: rgba(var(--blue-brand-rgb), 0.07);
   padding: 4px 12px;
-  border-radius: var(--radius-full, 9999px);
+  border-radius: var(--radius-full);
 }
 
 .recoveryMilestonesGrid {
@@ -1001,7 +1041,7 @@
   font-family: var(--font-inter, "Inter"), sans-serif;
   font-size: var(--font-size-xs);
   font-weight: 700;
-  color: var(--color-primary, var(--blue-brand));
+  color: var(--color-primary);
   background: rgba(var(--blue-brand-rgb), 0.08);
   width: 26px;
   height: 26px;
@@ -1013,33 +1053,50 @@
 }
 
 .milestoneName {
-  font-family: var(--font-inter, "Inter"), sans-serif;
-  font-size: 14.5px;
-  font-weight: 600;
-  color: var(--slate-900);
-  margin: 0 0 2px 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 4px 0;
+  line-height: var(--leading-snug);
+}
+
+@media (max-width: 768px) {
+  .milestoneName {
+    font-size: var(--font-size-sm);
+  }
 }
 
 .milestoneDays {
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 600;
-  color: var(--color-primary, var(--blue-brand));
+  color: var(--color-primary);
   margin-bottom: 6px;
   display: block;
 }
 
 .milestoneText {
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--slate-500);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
   margin: 0;
+}
+
+@media (max-width: 768px) {
+  .milestoneText {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-relaxed);
+  }
 }
 
 /* ─── COST & INSURANCE (HARMONIOUS LIGHT THEME) ──────────────────────────── */
 .costCard {
   background: var(--slate-50);
   border: 1px solid rgba(var(--slate-200-rgb), 0.9);
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-lg);
   padding: 28px 30px;
   margin-top: 20px;
   box-shadow: 0 2px 8px -2px rgba(var(--slate-900-rgb), 0.03);
@@ -1052,7 +1109,7 @@
   gap: 20px;
   flex-wrap: wrap;
   padding-bottom: 20px;
-  border-bottom: 1px solid var(--slate-100, var(--slate-100));
+  border-bottom: 1px solid var(--slate-100);
   margin-bottom: 20px;
 }
 
@@ -1061,7 +1118,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--color-primary, var(--blue-brand));
+  color: var(--color-primary);
   margin-bottom: 6px;
 }
 
@@ -1075,9 +1132,18 @@
 }
 
 .costInternationalText {
+  font-family: var(--font-family);
   font-size: var(--font-size-sm);
-  color: var(--slate-500);
+  line-height: var(--leading-normal);
+  color: var(--color-text-muted);
+  font-weight: 500;
   margin-top: 4px;
+}
+
+@media (max-width: 768px) {
+  .costInternationalText {
+    font-size: var(--font-size-xs);
+  }
 }
 
 .costInclusionsTitle {
@@ -1106,19 +1172,42 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-  color: var(--slate-700);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 768px) {
+  .costInclusionItem {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-relaxed);
+  }
 }
 
 .costInsuranceNote {
   background: var(--slate-50);
   border: 1px solid var(--slate-200);
-  border-radius: var(--radius-md, 8px);
+  border-radius: var(--radius-md);
   padding: 14px 18px;
-  font-size: var(--font-size-sm);
-  line-height: 1.55;
-  color: var(--slate-600);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+.costInsuranceNote strong {
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+@media (max-width: 768px) {
+  .costInsuranceNote {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-relaxed);
+  }
 }
 
 /* ─── DOCTORS TEAM CARDS (MATCHING PULSE AI & NH SEARCH EXPERIENCE) ───────── */
@@ -1253,11 +1342,11 @@
   align-items: center;
   justify-content: center;
   background: var(--white);
-  color: var(--color-primary, var(--blue-brand));
+  color: var(--color-primary);
   font-size: var(--font-size-xs);
   font-weight: 700;
   padding: 7px 16px;
-  border-radius: var(--radius-full, 9999px);
+  border-radius: var(--radius-full);
   text-decoration: none;
   flex-shrink: 0;
   transition: all var(--duration-base) ease;
@@ -1295,11 +1384,11 @@
 
 .faqItem {
   background: var(--slate-50);
-  border: 1px solid var(--color-border, var(--slate-200));
-  border-radius: var(--radius-lg, 14px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(var(--black-rgb), 0.02);
-  transition: all var(--duration-fast, var(--duration-fast)) ease;
+  transition: all var(--duration-fast) ease;
 }
 
 .faqItemOpen {
@@ -1319,18 +1408,18 @@
   cursor: pointer;
   font-size: var(--font-size-base);
   font-weight: 700;
-  color: var(--color-text, var(--navy-ink));
+  color: var(--color-text);
 }
 
 .faqTrigger:hover {
-  color: var(--color-primary, var(--blue-brand));
+  color: var(--color-primary);
 }
 
 .faqAnswer {
   padding: 0 24px 20px;
   font-size: var(--font-size-base);
   line-height: 1.6;
-  color: var(--color-text-secondary, var(--slate-600));
+  color: var(--color-text-secondary);
 }
 
 /* ─── FLOATING ACTION BOXES (FAB GROUP ON RIGHT MID-HEIGHT) ───────── */
@@ -1490,7 +1579,7 @@
 }
 
 .contentSection {
-  scroll-margin-top: calc(var(--nav-height, 72px) + 32px);
+  scroll-margin-top: calc(var(--nav-height) + 32px);
 }
 
 .sectionHeading {

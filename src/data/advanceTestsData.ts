@@ -1,11 +1,11 @@
 export interface AdvanceTestItem {
   id: string;
   name: string;
-  category: string;
+  category?: string;
   desc: string;
   image: string;
-  sampleType: string;
-  turnaroundTime: string;
+  sampleType?: string;
+  turnaroundTime?: string;
   accuracy?: string;
   badge?: string;
 }

@@ -74,7 +74,7 @@
 
 .navDotActive,
 .navDot.navDotActive {
-  background: var(--color-primary, #034EA2) !important;
+  background: var(--color-primary) !important;
   width: 18px !important;
   height: 6px !important;
   border-radius: 6px !important;
@@ -261,8 +261,8 @@
 /* One Health Clinic Tag Badge */
 .oneHealthTag {
   position: absolute;
-  top: var(--space-16, 16px);
-  right: var(--space-20, 20px);
+  top: var(--space-16);
+  right: var(--space-20);
   z-index: 10;
   display: inline-flex;
   align-items: center;
@@ -272,10 +272,10 @@
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   border: 1px solid rgba(3, 78, 162, 0.16);
-  border-radius: var(--radius-full, 9999px);
+  border-radius: var(--radius-full);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(3, 78, 162, 0.08);
   pointer-events: none;
-  transition: transform var(--duration-fast, 150ms) ease, box-shadow var(--duration-fast, 150ms) ease;
+  transition: transform var(--duration-fast) ease, box-shadow var(--duration-fast) ease;
 }
 
 .card:hover .oneHealthTag {
@@ -292,9 +292,9 @@
 }
 
 .oneHealthText {
-  font-size: var(--font-size-xs, 12px);
+  font-size: var(--font-size-xs);
   font-weight: 700;
-  color: var(--color-primary, #034EA2);
+  color: var(--color-primary);
   letter-spacing: -0.01em;
   white-space: nowrap;
   line-height: 1;
@@ -517,6 +517,23 @@
     font-size: var(--font-size-xs);
     -webkit-line-clamp: 2;
   }
+  .bookBtn {
+    font-size: var(--font-size-sm);
+    height: 44px;
+    padding: 0 16px;
+    white-space: nowrap;
+  }
+  .callBtn {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .bookBtn {
+    font-size: 13.5px;
+    padding: 0 12px;
+  }
 }
 
 /* ─── Light Mode Variant (Design 2) using Design Tokens ─── */
@@ -532,7 +549,7 @@
 .arrowBtnLight {
   background: rgba(var(--white-rgb), 0.92) !important;
   border-color: rgba(var(--black-rgb), 0.12) !important;
-  color: var(--color-primary, var(--navy-ink)) !important;
+  color: var(--color-primary) !important;
   box-shadow: 0 4px 18px rgba(var(--black-rgb), 0.12) !important;
 }
 
@@ -541,7 +558,7 @@
   background: var(--white) !important;
   border-color: rgba(var(--black-rgb), 0.28) !important;
   box-shadow: 0 8px 24px rgba(var(--black-rgb), 0.18) !important;
-  color: var(--color-primary, var(--navy-ink)) !important;
+  color: var(--color-primary) !important;
   transform: translateY(-50%) scale(1.08) !important;
 }
 

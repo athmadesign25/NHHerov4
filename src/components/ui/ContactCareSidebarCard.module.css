@@ -5,7 +5,7 @@
   gap: 5px;
   padding-top: 14px;
   box-sizing: border-box;
-  transition: border-color var(--duration-fast, 0.15s) ease;
+  transition: border-color var(--duration-fast) ease;
 }
 
 .helplineEyebrow {
@@ -15,7 +15,7 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
   margin-bottom: 2px;
-  transition: color var(--duration-fast, 0.15s) ease;
+  transition: color var(--duration-fast) ease;
 }
 
 .helplinePhoneLink {
@@ -27,7 +27,7 @@
   font-weight: 600;
   text-decoration: none;
   letter-spacing: -0.01em;
-  transition: color var(--duration-fast, 0.15s) ease;
+  transition: color var(--duration-fast) ease;
 }
 
 .helplinePhoneLink:hover {
@@ -36,14 +36,15 @@
 
 .phoneIcon {
   flex-shrink: 0;
-  transition: color var(--duration-fast, 0.15s) ease;
+  color: var(--red-emergency);
+  transition: color var(--duration-fast) ease;
 }
 
 .helplineSubtext {
   font-family: Inter, var(--font-sans), sans-serif;
   font-size: 11px;
   line-height: 1.35;
-  transition: color var(--duration-fast, 0.15s) ease;
+  transition: color var(--duration-fast) ease;
 }
 
 /* ─── 1. WHITE THEME (STATIONARY WHITE CANVASES & V1/V3) ─────────────────── */
@@ -52,19 +53,19 @@
 }
 
 .helplineWhite .helplineEyebrow {
-  color: var(--slate-400, #94a3b8);
+  color: var(--slate-400);
 }
 
 .helplineWhite .helplinePhoneLink {
-  color: var(--slate-800, #1e293b);
+  color: var(--slate-800);
 }
 
 .helplineWhite .phoneIcon {
-  color: var(--blue-brand);
+  color: var(--red-emergency);
 }
 
 .helplineWhite .helplineSubtext {
-  color: var(--slate-500, #64748b);
+  color: var(--slate-500);
 }
 
 /* ─── 2. DYNAMIC THEME (V2 & V4 SCROLL-DRIVEN DARK -> WHITE BLEND) ────────── */
@@ -81,7 +82,7 @@
 }
 
 .helplineDynamic .phoneIcon {
-  color: var(--v2-toc-active, var(--v4-eyebrow, var(--blue-brand)));
+  color: var(--red-emergency);
 }
 
 .helplineDynamic .helplineSubtext {
@@ -102,7 +103,7 @@
 }
 
 .helplineDark .phoneIcon {
-  color: var(--sky-400);
+  color: var(--red-400);
 }
 
 .helplineDark .helplineSubtext {

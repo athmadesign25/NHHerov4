@@ -4,10 +4,11 @@ import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useTransform, useMotionValue, MotionValue } from "framer-motion";
-import { ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight, Calendar } from "lucide-react";
+import { ChevronLeft, ChevronRight, ArrowRight, ArrowUpRight, Calendar, Star } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
 import { ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
+import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./MoreFromOurBlogCarousel.module.css";
 
 interface MoreFromOurBlogCarouselProps {
@@ -16,14 +17,18 @@ interface MoreFromOurBlogCarouselProps {
   subtitle?: string;
   scrollYProgress?: MotionValue<number>;
   seamless?: boolean;
+  hideHeader?: boolean;
+  className?: string;
 }
 
 export default function MoreFromOurBlogCarousel({
   articles,
-  title = "More from Our Blog",
-  subtitle = "Doctor-curated guides, symptom breakthroughs, and preventive clinical insights",
+  title,
+  subtitle,
   scrollYProgress,
   seamless = false,
+  hideHeader = false,
+  className,
 }: MoreFromOurBlogCarouselProps) {
   const fallbackProgress = useMotionValue(1);
   const activeProgress = scrollYProgress || fallbackProgress;
@@ -44,11 +49,6 @@ export default function MoreFromOurBlogCarousel({
     [0, 0.44, 0.64, 1],
     ["rgba(255, 255, 255, 0.76)", "rgba(255, 255, 255, 0.82)", "#475569", "#64748b"]
   );
-  const trackScale = useTransform(
-    activeProgress,
-    [0, 1],
-    [0.97, 1.0]
-  );
   const navBtnBg = useTransform(
     activeProgress,
     [0, 0.44, 0.64, 1],
@@ -64,16 +64,22 @@ export default function MoreFromOurBlogCarousel({
     [0, 0.44, 0.64, 1],
     ["#ffffff", "#ffffff", "#0f172a", "#0f172a"]
   );
-  const dotsWrapBg = useTransform(
+  // Indicator dots matching Patient Stories standard: 6px pill expanding to 18px, smooth color handoff
+  const dotInactiveColor = useTransform(
     activeProgress,
     [0, 0.44, 0.64, 1],
-    ["rgba(255, 255, 255, 0.12)", "rgba(255, 255, 255, 0.16)", "#e2e8f0", "#f1f5f9"]
+    ["rgba(255, 255, 255, 0.28)", "rgba(255, 255, 255, 0.32)", "rgba(15, 23, 42, 0.20)", "rgba(15, 23, 42, 0.20)"]
+  );
+  const dotActiveColor = useTransform(
+    activeProgress,
+    [0, 0.44, 0.64, 1],
+    ["rgba(255, 255, 255, 0.95)", "rgba(255, 255, 255, 0.95)", "#034EA2", "#034EA2"]
   );
   const scrollRef = useRef<HTMLDivElement>(null);
+  useCarouselPeekHint(scrollRef, articles?.length ?? 0);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
 
   // Ensure we have at least 6-8 articles so the corridor can continuously rotate
   const displayArticles = React.useMemo(() => {
@@ -113,27 +119,6 @@ export default function MoreFromOurBlogCarousel({
     };
   }, [updateScrollState]);
 
-  // Corridor Auto-Scroll animation: smoothly advances every 3.8s, pauses on hover/touch
-  useEffect(() => {
-    if (isPaused) return;
-
-    const timer = setInterval(() => {
-      const el = scrollRef.current;
-      if (!el) return;
-
-      const card = el.querySelector(`.${styles.cardItem}`) as HTMLElement;
-      const cardWidth = card ? card.offsetWidth + 20 : 360;
-
-      // If at end, smoothly cycle back to start
-      if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 15) {
-        el.scrollTo({ left: 0, behavior: "smooth" });
-      } else {
-        el.scrollBy({ left: cardWidth, behavior: "smooth" });
-      }
-    }, 3800);
-
-    return () => clearInterval(timer);
-  }, [isPaused]);
 
   const scrollByDirection = (dir: "left" | "right") => {
     const el = scrollRef.current;
@@ -167,42 +152,55 @@ export default function MoreFromOurBlogCarousel({
 
   return (
     <section
-      className={`${styles.carouselSection} ${seamless ? styles.carouselSectionSeamless : ""}`}
+      className={`${styles.carouselSection} ${seamless ? styles.carouselSectionSeamless : ""} ${className || ""}`}
       aria-label={title}
       data-nav-theme="light"
     >
       <div className={styles.container}>
-        {/* Section Header (Dynamic TextSweepEffect Settles to Stage) */}
-        <div className={styles.header}>
-          <motion.h2
-            className={styles.title}
-            style={{
-              color: titleColor,
-              ["--featured-title-color" as string]: titleColor,
-            }}
-          >
-            <TextSweepEffect
-              words={[title]}
-              sweepMs={1400}
-              finalColor="var(--featured-title-color, #0f172a)"
-            />
-          </motion.h2>
-          {subtitle && (
-            <motion.p className={styles.subtitle} style={{ color: subtitleColor }}>
-              {subtitle}
-            </motion.p>
-          )}
-        </div>
+        {/* Section Header (Optional) */}
+        {!hideHeader && (title || subtitle) && (
+          <div className={styles.header}>
+            {title && (
+              <motion.h2
+                className={styles.title}
+                style={{
+                  color: titleColor,
+                  ["--featured-title-color" as string]: titleColor,
+                }}
+              >
+                <TextSweepEffect
+                  words={[title]}
+                  sweepMs={1400}
+                  finalColor="var(--featured-title-color, #0f172a)"
+                />
+              </motion.h2>
+            )}
+            {subtitle && (
+              <motion.p className={styles.subtitle} style={{ color: subtitleColor }}>
+                {subtitle}
+              </motion.p>
+            )}
+          </div>
+        )}
 
-        {/* Carousel Scroll Track (Pauses on Hover / Touch) */}
-        <motion.div 
-          className={styles.carouselWrapper}
-          style={{ scale: seamless ? trackScale : 1 }}
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onTouchStart={() => setIsPaused(true)}
-          onTouchEnd={() => setIsPaused(false)}
-        >
+        {/* Carousel Scroll Track with Floating Overlay Arrows */}
+        <div className={styles.carouselWrapper}>
+          {/* Left Arrow Floating Over Cards (Patient Stories style) */}
+          <motion.button
+            type="button"
+            className={`${styles.navBtn} ${styles.navBtnFloating} ${styles.navBtnLeft} ${!canScrollLeft ? styles.navBtnDisabled : ""}`}
+            style={{
+              backgroundColor: navBtnBg,
+              borderColor: navBtnBorder,
+              color: navBtnColor,
+            }}
+            onClick={() => scrollByDirection("left")}
+            disabled={!canScrollLeft}
+            aria-label="Previous articles"
+          >
+            <ChevronLeft size={22} strokeWidth={2} />
+          </motion.button>
+
           <div ref={scrollRef} className={styles.track}>
             {displayArticles.map((item) => {
               const initials = getAuthorInitials(item.author);
@@ -211,9 +209,14 @@ export default function MoreFromOurBlogCarousel({
               return (
                 <div key={item.id} className={styles.cardItem}>
                   <div className={styles.blogCard}>
-                    {/* Top Right Date Badge from Figma 468:624 */}
+                    {/* Top Left Featured Badge */}
+                    <span className={styles.cardCoEBadge}>
+                      <Star size={13} strokeWidth={2} aria-hidden="true" />
+                      <span>Featured</span>
+                    </span>
+
+                    {/* Top Right Date Badge */}
                     <div className={styles.dateBadge}>
-                      <Calendar size={12} className={styles.dateIcon} />
                       <span>{item.publishedDate}</span>
                     </div>
 
@@ -222,7 +225,7 @@ export default function MoreFromOurBlogCarousel({
                       src={item.image || "/images/articles/blog_heart_health.png"}
                       alt={item.title}
                       fill
-                      sizes="(max-width: 640px) 82vw, (max-width: 1024px) 45vw, 360px"
+                      sizes="(max-width: 640px) 82vw, (max-width: 1100px) 340px, 380px"
                       className={styles.cardBgImage}
                     />
 
@@ -272,13 +275,11 @@ export default function MoreFromOurBlogCarousel({
                             </div>
                             <span className={styles.authorName}>{item.author}</span>
                           </div>
-                          <ArrowUpRight size={18} className={styles.restingArrow} />
                         </div>
 
                         <div className={styles.cardActions}>
                           <Link href={`/blog/${item.slug}`} className={styles.cardDetailBtn}>
                             <span>Read more</span>
-                            <ArrowUpRight size={13} className={styles.pillBtnArrow} />
                           </Link>
                         </div>
                       </div>
@@ -288,44 +289,11 @@ export default function MoreFromOurBlogCarousel({
               );
             })}
           </div>
-        </motion.div>
 
-        {/* Carousel Controls: Previous, Dots, Next (Dynamic Scroll-Driven Theme) */}
-        <div className={styles.controlsRow}>
+          {/* Right Arrow Floating Over Cards (Patient Stories style) */}
           <motion.button
             type="button"
-            className={`${styles.navBtn} ${!canScrollLeft ? styles.navBtnDisabled : ""}`}
-            style={{
-              backgroundColor: navBtnBg,
-              borderColor: navBtnBorder,
-              color: navBtnColor,
-            }}
-            onClick={() => scrollByDirection("left")}
-            disabled={!canScrollLeft}
-            aria-label="Previous articles"
-          >
-            <ChevronLeft size={20} />
-          </motion.button>
-
-          {/* Pagination Dots */}
-          <motion.div className={styles.dotsWrap} style={{ backgroundColor: dotsWrapBg }}>
-            {Array.from({ length: Math.min(totalCards, 6) }).map((_, dotIdx) => {
-              const isActive = Math.min(activeIndex, 5) === dotIdx;
-              return (
-                <button
-                  key={dotIdx}
-                  type="button"
-                  onClick={() => scrollToDot(dotIdx)}
-                  className={`${styles.dot} ${isActive ? styles.dotActive : ""}`}
-                  aria-label={`Go to slide ${dotIdx + 1}`}
-                />
-              );
-            })}
-          </motion.div>
-
-          <motion.button
-            type="button"
-            className={`${styles.navBtn} ${!canScrollRight ? styles.navBtnDisabled : ""}`}
+            className={`${styles.navBtn} ${styles.navBtnFloating} ${styles.navBtnRight} ${!canScrollRight ? styles.navBtnDisabled : ""}`}
             style={{
               backgroundColor: navBtnBg,
               borderColor: navBtnBorder,
@@ -335,8 +303,31 @@ export default function MoreFromOurBlogCarousel({
             disabled={!canScrollRight}
             aria-label="Next articles"
           >
-            <ChevronRight size={20} />
+            <ChevronRight size={22} strokeWidth={2} />
           </motion.button>
+        </div>
+
+        {/* Carousel Indicator Dots Row (Centered below cards like in Patient Stories) */}
+        <div className={styles.controlsRow}>
+          {/* Pagination Dots — Exactly matching Patient Stories standard (6px pill, expands to 18px on active, no grey capsule wrapper) */}
+          <div className={styles.dotsWrap}>
+            {Array.from({ length: Math.min(totalCards, 6) }).map((_, dotIdx) => {
+              const isActive = Math.min(activeIndex, 5) === dotIdx;
+              return (
+                <motion.button
+                  key={dotIdx}
+                  type="button"
+                  onClick={() => scrollToDot(dotIdx)}
+                  className={`${styles.dot} ${isActive ? styles.dotActive : ""}`}
+                  style={{
+                    backgroundColor: isActive ? dotActiveColor : dotInactiveColor,
+                  }}
+                  aria-label={`Go to slide ${dotIdx + 1}`}
+                  aria-current={isActive ? "true" : undefined}
+                />
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

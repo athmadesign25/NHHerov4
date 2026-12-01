@@ -14,9 +14,19 @@ interface FloatingTOCProps {
   items: TOCItem[];
   defaultActiveId?: string;
   theme?: "light" | "dark";
+  fixed?: boolean;
+  style?: React.CSSProperties;
+  className?: string;
 }
 
-export default function FloatingTOC({ items, defaultActiveId, theme }: FloatingTOCProps) {
+export default function FloatingTOC({
+  items,
+  defaultActiveId,
+  theme,
+  fixed = false,
+  style,
+  className,
+}: FloatingTOCProps) {
   const [activeId, setActiveId] = useState<string>(defaultActiveId || (items[0]?.id ?? ""));
   const [scrollProgress, setScrollProgress] = useState<number>(0);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
@@ -161,10 +171,15 @@ export default function FloatingTOC({ items, defaultActiveId, theme }: FloatingT
   const activeIndex = Math.max(items.findIndex((item) => item.id === activeId), 0);
   const activeItem = items[activeIndex] || items[0];
 
+  const wrapperStyle: React.CSSProperties = {
+    ...style,
+  };
+
   return (
     <div
-      className={styles.floatingTagWrapper}
+      className={`${styles.floatingTagWrapper} ${fixed ? styles.floatingTagWrapperFixed : ""} ${className || ""}`}
       ref={tagRef}
+      style={wrapperStyle}
       data-theme={isDarkTheme ? "dark" : "light"}
     >
       {/* Sleek Floating Tag */}

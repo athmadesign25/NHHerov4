@@ -570,6 +570,10 @@ body:has([data-design7-shell]) :is([data-site-header], [data-site-footer]) { dis
 body:has([data-design7-shell]) #main-content { margin-bottom: 0 !important; background: var(--d7-bg) !important; }
 body:has([data-design7-shell][data-journey-tone="light"]) { --d7-bg: var(--journey-paper-bg); }
 
+/* Specialities Listing Page: Initial dark blue background at rest matching cards & hero canvas */
+body:has([data-specialities-page]) { background-color: #060c18; }
+body:has([data-specialities-page]) #main-content { background-color: transparent !important; }
+
 /* Section rhythm steps down together, so the relationship between the
    three holds at every width rather than only on desktop. */
 @media (max-width: 1024px) {
@@ -828,6 +832,10 @@ ul, ol {
 }
 
 /* ─── FOCUS RING ─────────────────────────────────────────────────────────── */
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
