@@ -17,7 +17,7 @@ import HealthCatalogueTabs from "./HealthCatalogueTabs";
 import HealthTypeToggle from "./HealthTypeToggle";
 import styles from "./HealthListing3.module.css";
 import HealthFocusRail4 from "../design4/HealthFocusRail4";
-import { BookingFocusGlow } from "@/features/booking/components/BookingFocus";
+import { BookingFocusGlow } from "@/features/booking/shared/BookingFocusGlow";
 import preview from "../design4/HealthListing4.module.css";
 import compactStyles from "../design5/HealthListing5.module.css";
 

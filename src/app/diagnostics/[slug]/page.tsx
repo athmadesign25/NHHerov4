@@ -4,30 +4,39 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
-import { defaultDoctorListingUrl } from "@/features/design-preview/doctorJourney";
 import { motion, AnimatePresence } from "framer-motion";
+import { useHeroShrink } from "@/lib/useHeroShrink";
 import {
-  CheckCircle2,
   Link as LinkIcon,
   PhoneCall,
-  ArrowUpRight,
-  Calendar,
-  Activity,
   Plus,
   Minus,
   Check,
-  Clock,
-  FlaskConical,
-  ShieldCheck,
   Share2
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import RollingNumber from "@/components/ui/RollingNumber";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { getDiagnosticDetailData, DiagnosticDetailData } from "@/data/diagnosticsData";
 import { HospitalCard } from "@/components/ui/HospitalCarousel";
 import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import {
+  ClinicalSummaryBanner,
+  ClinicalEditorialFigures,
+} from "@/components/ui/ClinicalReviewedBySection";
+import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+import {
+  NearbySpecialistsCarousel,
+  NearbyCareCentresCarousel,
+} from "@/components/ui/NearbyClinicalCarousels";
+import ShareWidget from "@/components/ui/ShareWidget";
+import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
+import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
+import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import styles from "./DiagnosticDetail.module.css";
 
 interface PageProps {
@@ -42,31 +51,71 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
   const [copyToast, setCopyToast] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+  // CoE-style sticky hero inset over clean white reading surface
+  const { containerRef: heroShrinkRef, wrapperStyle: heroWrapperStyle, heroMotionStyle, pageMotionStyle } =
+    useHeroShrink("detail");
 
   useEffect(() => {
-    const handleScroll = () => {
+    window.scrollTo(0, 0);
+  }, [slug]);
+
+  useEffect(() => {
+    let ticking = false;
+
+    const syncActiveSection = () => {
       const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
       setIsScrolled(scrollPos > 320);
 
-      const sections = detail.toc.map((item) => document.getElementById(item.id)).filter(Boolean);
-      const scrollPosition = scrollPos + 200;
+      const scrollBottom = window.innerHeight + scrollPos;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 80 && detail.toc.length > 0) {
+        const lastId = detail.toc[detail.toc.length - 1].id;
+        setActiveSection((prev) => (prev !== lastId ? lastId : prev));
+        return;
+      }
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const sec = sections[i];
-        if (sec && sec.offsetTop <= scrollPosition) {
-          setActiveSection(sec.id);
-          break;
+      const triggerY = 160;
+      let matchedId = detail.toc[0]?.id || "overview";
+
+      for (const item of detail.toc) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          matchedId = item.id;
         }
+      }
+
+      setActiveSection((prev) => (prev !== matchedId ? matchedId : prev));
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          syncActiveSection();
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
+    syncActiveSection();
     return () => window.removeEventListener("scroll", handleScroll);
   }, [detail.toc]);
+
+  useEffect(() => {
+    if (!activeSection) return;
+    const navRail = document.querySelector(`.${styles.tocNavRail}`);
+    const activeLink = navRail?.querySelector(`.${styles.tocLinkActive}`) as HTMLElement | null;
+    if (navRail && activeLink) {
+      const railRect = navRail.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      if (linkRect.top < railRect.top) {
+        navRail.scrollTop -= railRect.top - linkRect.top + 10;
+      } else if (linkRect.bottom > railRect.bottom) {
+        navRail.scrollTop += linkRect.bottom - railRect.bottom + 10;
+      }
+    }
+  }, [activeSection]);
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -94,115 +143,184 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
     }
   };
 
+  const statsList = [
+    { value: detail.metrics.turnaround, label: "Report Turnaround" },
+    { value: detail.metrics.preparation, label: "Preparation Requirement" },
+    { value: detail.metrics.sampleType, label: "Modality / Sample" },
+    { value: "NABL & NABH", label: "Quality Accreditation" },
+  ];
+
   return (
-    <div className={styles.detailPageContainer}>
-      {/* ─── STATIONARY ATMOSPHERIC CANVAS ─────────────────────────────────── */}
-      <div className={styles.stationaryCanvas} aria-hidden="true">
-        <motion.div
-          className={styles.stationaryMotionWrapper}
-          initial={{ scale: 1.12, opacity: 0.5 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+    <motion.div
+      className={styles.detailPageContainer}
+      style={pageMotionStyle}
+    >
+      {/* ─── DETAIL HERO (ALIGNED TO PROCEDURE SOURCE OF TRUTH) ────────────── */}
+      <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
+        <motion.section
+          className={`${styles.detailHero} ${styles.detailHeroV2}`}
+          data-nav-theme="dark"
+          style={heroMotionStyle}
         >
-          <Image
-            src={detail.heroImage}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className={styles.stationaryImage}
-          />
-        </motion.div>
-        <div className={styles.stationaryCanvasOverlay} />
+          <div className={styles.heroBg}>
+            <Image
+              src={detail.heroImage}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className={styles.heroBgImage}
+            />
+            <div className={styles.heroBottomFade} />
+          </div>
+
+          <div className={styles.heroInner}>
+            <div className={styles.heroSplitLayout}>
+              <div className={styles.heroContent}>
+                <motion.div
+                  className={styles.heroBreadcrumbs}
+                  style={{ marginBottom: "-8px", opacity: 0.6 }}
+                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+                  animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
+                >
+                  <Breadcrumbs
+                    items={[
+                      { label: "Home", href: "/" },
+                      { label: "Diagnostics", href: "/diagnostics" },
+                      { label: detail.shortTitle },
+                    ]}
+                    theme="dark"
+                  />
+                </motion.div>
+
+                <h1 className={styles.heroTitle}>
+                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                </h1>
+
+                {(detail.leadParagraph || detail.heroSubtitle) && (
+                  <motion.p
+                    className={styles.heroDesc}
+                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
+                  >
+                    {detail.leadParagraph || detail.heroSubtitle}
+                  </motion.p>
+                )}
+
+                <motion.div
+                  initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
+                  style={{ display: "inline-flex" }}
+                >
+                  <Link
+                    href={specialityBookingEntry(detail.specialitySlug)}
+                    className={styles.heroButton}
+                  >
+                    Book Diagnostic Test
+                  </Link>
+                </motion.div>
+
+                {statsList.length > 0 && (
+                  <motion.div
+                    className={styles.desktopStatsContainer}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
+                  >
+                    <div className={styles.desktopStatsGrid}>
+                      {statsList.map((stat, i) => (
+                        <div className={styles.desktopMetricItem} key={i}>
+                          <div className={styles.desktopMetricInner}>
+                            <div className={styles.desktopMetricValue}>
+                              <RollingNumber
+                                value={stat.value}
+                                delay={0.15 + i * 0.08}
+                                duration={1.2}
+                              />
+                            </div>
+                            <div className={styles.desktopMetricLabel}>
+                              {stat.label}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </div>
+
+              {statsList.length > 0 && (
+                <div className={styles.heroSidePanelWrap}>
+                  <motion.div
+                    className={styles.statsGlassContainer}
+                    initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <div className={styles.mobileTickerContainer}>
+                      <div className={styles.mobileTickerTrack}>
+                        {[1, 2].map((setNum) => (
+                          <div
+                            key={setNum}
+                            className={styles.mobileTickerGroup}
+                            aria-hidden={setNum === 2 ? "true" : undefined}
+                          >
+                            {statsList.map((stat, i) => (
+                              <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
+                                <div className={styles.metricItemInner}>
+                                  <div className={styles.metricValue}>
+                                    <RollingNumber
+                                      value={stat.value}
+                                      delay={0.15 + i * 0.08}
+                                      duration={1.2}
+                                    />
+                                  </div>
+                                  <div className={styles.metricLabel}>
+                                    {stat.label}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+              )}
+            </div>
+          </div>
+        </motion.section>
       </div>
 
-      {/* ─── DETAIL HERO ──────────────────────────────────────────────────── */}
-      <section className={styles.detailHero} data-nav-theme="dark">
-        <div className={styles.heroBgOverlay} />
-
-        <div className={styles.heroInner}>
-          <motion.div 
-            className={styles.heroLeftCol}
-            initial={{ opacity: 0, scale: 0.97, y: 14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className={styles.breadcrumbsWrapper}>
-              <Breadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  { label: "Diagnostics", href: "/diagnostics" },
-                  { label: detail.shortTitle },
-                ]}
-                theme="dark"
-              />
-            </div>
-
-            <div className={styles.heroEyebrow}>
-              {detail.modality} &bull; {detail.speciality}
-            </div>
-
-            <h1 className={styles.heroMainTitle}>
-              {detail.heroTitle}
-            </h1>
-
-            <p className={styles.heroSubTitle}>
-              {detail.heroSubtitle}
-            </p>
-
-            <div className={styles.heroActionsRow}>
-              <Link
-                href={`/health-checkups?tab=tests&q=${encodeURIComponent(detail.shortTitle)}`}
-                className={styles.heroPrimaryBtn}
-              >
-                <Calendar size={15} />
-                <span>Book Diagnostic Test</span>
-                <ArrowUpRight size={14} className={styles.btnArrow} />
-              </Link>
-
-              <a href="tel:18003090309" className={styles.heroPhoneText}>
-                <PhoneCall size={14} className={styles.phoneIcon} />
-                <span>Diagnostics Desk: <strong>1800 309 0309</strong></span>
-              </a>
-            </div>
-          </motion.div>
-
-          {/* Right Hero Analytics */}
-          <motion.div 
-            className={styles.heroRightCol}
-            initial={{ opacity: 0, scale: 0.97, x: 14 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className={styles.statBlock}>
-              <span className={styles.statNumber}>{detail.metrics.turnaround}</span>
-              <span className={styles.statLabel}>Report Turnaround</span>
-            </div>
-            <div className={styles.statBlock}>
-              <span className={styles.statNumber}>{detail.metrics.preparation}</span>
-              <span className={styles.statLabel}>Preparation Requirement</span>
-            </div>
-            <div className={styles.statBlock}>
-              <span className={styles.statNumber}>{detail.metrics.sampleType}</span>
-              <span className={styles.statLabel}>Modality / Sample</span>
-            </div>
-            <div className={styles.statBlock}>
-              <span className={styles.statNumber}>NABL &amp; NABH</span>
-              <span className={styles.statLabel}>Quality Accreditation</span>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      <DetailStickyBreadcrumb
+        currentTitle={detail.shortTitle}
+        parentLabel="Diagnostics & Lab Tests"
+        parentHref="/diagnostics"
+        motionKey={`diag-sticky-breadcrumb-${detail.slug}`}
+      />
 
       {/* ─── MAIN CONTENT BODY ────────────────────────────────────────────── */}
-      <div className={styles.readingExperienceWrapper}>
+      <div
+        className={`${styles.readingExperienceWrapper} ${styles.readingExperienceWrapperV2}`}
+        data-nav-theme="light"
+      >
         <main className={styles.mainLayoutContainer}>
+          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index */}
+          <ClinicalAtAGlanceCard
+            bookingHref={`/health-checkups?tab=tests&q=${encodeURIComponent(detail.shortTitle)}`}
+            secondOpinionHref="/book-an-appointment?flow=second-opinion"
+            theme="dynamic"
+          />
+
           <div className={styles.twoColumnGrid}>
             {/* Sticky Table of Contents Sidebar */}
             <aside className={styles.stickySidebar}>
               <div className={styles.tocSectionSelector}>
                 <div className={styles.tocEyebrow}>
-                  <Activity size={13} className={styles.tocEyebrowIcon} />
                   <span>On This Investigation</span>
                 </div>
                 <nav className={styles.tocNavRail} aria-label="Table of contents">
@@ -236,41 +354,41 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                 </nav>
               </div>
 
-              {/* Mobile Persistent Share Pill inside sticky header */}
+              {/* Mobile Persistent Share Icon Pill inside sticky header */}
               <button
                 type="button"
                 className={styles.mobileStickyShareBtn}
                 onClick={handleShare}
                 aria-label="Share this guide"
+                title="Share"
               >
-                <Share2 size={13} />
-                <span>Share</span>
+                <Share2 size={16} />
               </button>
 
-              {/* Share widget */}
-              <div className={styles.shareWidgetBorderless}>
-                <span className={styles.shareTitle}>Share this test guide</span>
-                <div className={styles.shareRow}>
-                  <button
-                    type="button"
-                    onClick={handleCopyLink}
-                    className={styles.shareBtn}
-                    aria-label="Copy page link"
-                    title="Copy Link"
-                  >
-                    {copyToast ? <Check size={14} className={styles.copySuccessIcon} /> : <LinkIcon size={14} />}
-                  </button>
-                </div>
-                {copyToast && <span className={styles.copyToastText}>Link copied to clipboard</span>}
-              </div>
+              {/* Standardized Share widget */}
+              <ShareWidget shareTitle={detail.title} title="Share this test guide" />
+
+              {/* 24×7 Care Helpline Contact Companion (Below Share on Index Side) */}
+              <ContactCareSidebarCard
+                subtitle="Immediate assistance for lab test bookings, home collection & doctor consultations."
+                theme="dynamic"
+              />
+
+              {/* Compact On-Demand Feedback Widget */}
+              <GuideFeedbackWidget guideType="test guide" theme="dynamic" />
             </aside>
 
             {/* Reading Content Focus Canvas */}
             <div className={styles.contentFocusCanvas}>
-              {/* SECTION: Overview */}
+              {/* SECTION: Overview & 4-5 Line Clinical Summary */}
               <section id="overview" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Investigation Overview</h2>
-                <p className={styles.leadParagraph}>{detail.leadParagraph}</p>
+                <ClinicalSummaryBanner
+                  eyebrow={`${detail.modality} · Diagnostic Investigation Summary`}
+                  summary={`${detail.leadParagraph} ${detail.testProcedure}`}
+                  reviewerName={detail.doctors[0]?.name || "Dr. Devi Prasad Shetty"}
+                  theme="dynamic"
+                />
                 <div className={styles.quickFactsGrid}>
                   <div className={styles.factCard}>
                     <span className={styles.factCardLabel}>Modality</span>
@@ -293,14 +411,13 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                 <p className={styles.sectionLeadText}>
                   Your physician or consultant may order a {detail.shortTitle} for screening, diagnosis, or post-treatment monitoring:
                 </p>
-                <div className={styles.symptomsChecklist}>
+                <ul className={styles.symptomsChecklist}>
                   {detail.whyItIsDone.map((reason, idx) => (
-                    <div key={idx} className={styles.symptomCheckRow}>
-                      <CheckCircle2 size={18} className={styles.symptomCheckIcon} />
+                    <li key={idx} className={styles.symptomCheckRow}>
                       <span className={styles.symptomCheckText}>{reason}</span>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </section>
 
               {/* SECTION: Preparation & Fasting */}
@@ -332,68 +449,47 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                 <p className={styles.leadParagraph} style={{ marginTop: 12 }}>
                   {detail.testProcedure}
                 </p>
+
+                <ClinicalEditorialFigures
+                  items={[
+                    {
+                      src: detail.heroImage || "/images/procedures/procedure_mri.png",
+                      alt: `${detail.shortTitle} diagnostic suite`,
+                      caption: `NABL & NABH Accredited Diagnostic Facility · ${detail.shortTitle}`,
+                    },
+                    {
+                      src: "/images/procedures/procedure_mri.png",
+                      alt: `${detail.shortTitle} automated analysis`,
+                      caption: `Automated High-Precision Assay & Specialist Reporting (${detail.speciality})`,
+                    },
+                  ]}
+                />
               </section>
 
-              {/* SECTION: Accredited Centers */}
-              <section id="centers" className={styles.contentSection}>
-                <h2 className={styles.sectionHeading}>Accredited Diagnostics Centers</h2>
-                <p className={styles.sectionLeadText}>
-                  Undergo your diagnostic evaluation at our state-of-the-art imaging suites and accredited central laboratories:
-                </p>
-                <div className={styles.hospitalsGrid}>
-                  {detail.hospitals.map((hosp, idx) => (
-                    <div key={idx} className={styles.hospitalCardWrap}>
-                      <HospitalCard hosp={hosp} className={carouselStyles.cardCompact} />
-                    </div>
-                  ))}
-                </div>
-              </section>
+              {/* SECTION: Accredited Centers Carousel (Multi-unit Bangalore & NH Network) */}
+              <NearbyCareCentresCarousel
+                id="centers"
+                title="Accredited Diagnostics Centers"
+                subtitle="Undergo your diagnostic evaluation across our multiple Bangalore units, state-of-the-art imaging suites, and accredited central laboratories:"
+                hospitals={detail.hospitals}
+              />
 
-              {/* SECTION: Recommended Specialists */}
-              <section id="specialists" className={styles.contentSection}>
-                <h2 className={styles.sectionHeading}>Consult Senior Specialists</h2>
-                <p className={styles.sectionLeadText}>
-                  Discuss your diagnostic findings with expert consultants in {detail.speciality}:
-                </p>
-                <div className={styles.doctorsGrid}>
-                  {detail.doctors.map((doc, idx) => (
-                    <div key={idx} className={styles.refDoctorCard}>
-                      <Image
-                        src={doc.image}
-                        alt={doc.name}
-                        fill
-                        sizes="(max-width: 640px) 100vw, 300px"
-                        className={styles.refDocFullImage}
-                      />
-                      <div className={styles.refDocFullGradient} />
-                      <div className={styles.refDocOverlayContent}>
-                        <div className={styles.refDocBottomFlex}>
-                          <div className={styles.refDocTextCol}>
-                            <h3 className={styles.refDocName} title={doc.name}>
-                              {doc.name}
-                            </h3>
-                            <div className={styles.refDocSpecialty}>
-                              {doc.speciality || detail.speciality}
-                            </div>
-                            <div className={styles.refDocExpRow}>
-                              <span>{doc.experience}</span>
-                            </div>
-                            <div className={styles.refDocHospital} title={doc.hospital}>
-                              {doc.hospital}
-                            </div>
-                          </div>
-                          <Link
-                            href={defaultDoctorListingUrl(new URL(specialityBookingEntry(detail.specialitySlug), "https://nh.local").searchParams)}
-                            className={styles.refBookBtnWhite}
-                          >
-                            Consult
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
+              {/* SECTION: Recommended Specialists Carousel (Modular & Softened Gradient) */}
+              <NearbySpecialistsCarousel
+                id="specialists"
+                title="Consult Senior Specialists"
+                subtitle={`Discuss your diagnostic findings with expert consultants in ${detail.speciality}:`}
+                doctors={detail.doctors}
+                specialityFilter={detail.specialitySlug}
+                actionLabel="Consult"
+              />
+
+              {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}
+              <div className={styles.mobilePreFaqCompanion}>
+                <ShareWidget shareTitle={detail.title} />
+                <div className={styles.mobilePreFaqDivider} aria-hidden />
+                <ContactCareSidebarCard theme="dynamic" />
+              </div>
 
               {/* SECTION: FAQs */}
               <section id="faqs" className={styles.contentSection}>
@@ -402,6 +498,20 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
               </section>
             </div>
           </div>
+
+          <MedicallyReviewedBand
+            id="medically-reviewed-by"
+            theme="light"
+            fluid
+            specialityName={detail.speciality}
+            reviewer={{
+              name: detail.doctors[0]?.name || "Dr. Devi Prasad Shetty",
+              designation: "Senior Consultant & Diagnostic Lead",
+              specialty: detail.doctors[0]?.speciality || detail.speciality,
+              image: detail.doctors[0]?.image || "/doctors/doc_vivek.jpg",
+              reviewDate: "November 2026",
+            }}
+          />
         </main>
       </div>
 
@@ -411,11 +521,11 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
         title="Need Doorstep Home Sample Collection?"
         subtitle="Our trained, vaccinated phlebotomists collect blood and pathology samples directly from your home with barcode verification and automated temperature-controlled transit."
         primaryBtn={{
-          href: `/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`,
+          href: specialityBookingEntry(detail.specialitySlug),
           text: "Schedule Home Collection",
         }}
         secondaryBtn={{
-          href: "/health-packages",
+          href: "/health-checkups",
           text: "Explore Health Packages",
         }}
         phoneText="Diagnostics Helpline: 1800 309 0309"
@@ -425,11 +535,11 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
         consultHref={`/health-checkups?tab=tests&q=${encodeURIComponent(detail.shortTitle)}`}
-        consultLabel={"Book\nTest"}
+        consultLabel={"Book\nConsultation"}
         conditionTitle={detail.shortTitle}
         pulseQuery={`I want to know about ${detail.title}: test preparation, procedure details, and how to get results.`}
         isScrolled={isScrolled}
       />
-    </div>
+    </motion.div>
   );
 }

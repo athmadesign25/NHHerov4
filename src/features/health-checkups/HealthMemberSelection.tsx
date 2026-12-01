@@ -4,8 +4,8 @@ import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ChevronDown } from "lucide-react";
 import BookingMemberPicker from "@/features/booking/shared/BookingMemberPicker";
 import NewPatient from "@/features/booking/shared/NewPatient";
-import MemberAvatar from "@/features/booking/design17/MemberAvatar";
-import { design17PatientAvatar } from "@/features/booking/design17/patients";
+import MemberAvatar from "@/features/booking/shared/MemberAvatar";
+import { patientAvatar } from "@/features/booking/shared/patients";
 import { chooseBookingMember, getBookingMemberSelection, getServerBookingMemberSelection, rememberBookingMembers, subscribeBookingMembers } from "@/features/booking/shared/memberSelection";
 import type { AuthIdentity, SavedPatient } from "@/features/booking/shared/types";
 import { useHealthMember } from "./HealthMemberContext";
@@ -42,7 +42,7 @@ export default function HealthMemberSelection({ hasCart = false }: { hasCart?: b
 
   return <section className={ready ? styles.compact : styles.section} aria-label="Booking member">
     {ready && selected && <button ref={trigger} type="button" className={styles.trigger} aria-expanded={open} aria-haspopup="dialog" aria-label={`Booking for ${selected.patient.name}. Change member`} onClick={() => setExpanded(value => !value)}>
-      <MemberAvatar src={design17PatientAvatar(selected)} name={selected.patient.name} size={32} className={styles.avatar} />
+      <MemberAvatar src={patientAvatar(selected)} name={selected.patient.name} size={32} className={styles.avatar} />
       <span><strong>{selected.patient.name}</strong></span>
       <ChevronDown size={16} aria-hidden className={styles.chevron} data-open={open} />
     </button>}

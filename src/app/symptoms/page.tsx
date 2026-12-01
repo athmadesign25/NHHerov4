@@ -4,39 +4,30 @@ import React, { useState, useMemo, useEffect, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
-import { defaultDoctorListingUrl } from "@/features/design-preview/doctorJourney";
 import { motion, AnimatePresence } from "framer-motion";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import {
   Search,
   X,
-  ArrowUpRight,
-  PhoneCall,
-  Calendar,
   AlertTriangle,
-  Activity,
-  RotateCcw,
-  SlidersHorizontal
+  Activity
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
+import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
+import MobileRollingStats from "@/components/ui/MobileRollingStats";
+import {
+  DEFAULT_ORGAN_FILTER_OPTIONS,
+} from "@/components/ui/OrganSystemChipsCarousel";
 import { MetricValueReveal } from "@/components/sections/hero/Hero";
 import { SYMPTOMS_DATA, SymptomItem } from "@/data/symptomsData";
 import styles from "./SymptomsLibrary.module.css";
 
-// 10 Key Organ Filters
-const ORGAN_FILTER_OPTIONS = [
-  { label: "Heart", value: "heart", image: "/Specialities icons/Cardiology.jpeg" },
-  { label: "Brain & Spine", value: "brain", image: "/Specialities icons/Neurology.jpeg" },
-  { label: "Kidneys", value: "kidney", image: "/Specialities icons/Nephrology.jpeg" },
-  { label: "Liver", value: "liver", image: "/Specialities icons/Liver Transplant.svg" },
-  { label: "Lungs", value: "lungs", image: "/Specialities icons/Pulmonology.jpeg" },
-  { label: "Bones & Joints", value: "bones", image: "/Specialities icons/Orthopedics.jpeg" },
-  { label: "Stomach", value: "stomach", image: "/Specialities icons/General Surgery.jpeg" },
-  { label: "Cancer Care", value: "cancer", image: "/Specialities icons/Cancer Care.jpeg" },
-  { label: "Urinary & Bladder", value: "urinary", image: "/Specialities icons/Urology.jpeg" },
-  { label: "Children & Neonatal", value: "paediatric", image: "/Specialities icons/Paediatrics.jpeg" },
-];
+// 14 Key Organ & Clinical Filters
+const ORGAN_FILTER_OPTIONS = DEFAULT_ORGAN_FILTER_OPTIONS;
 
 // Secondary credentials on right hero column
 const HERO_ANALYTICS_PARAMETERS = [
@@ -49,6 +40,7 @@ const HERO_ANALYTICS_PARAMETERS = [
 export default function SymptomsLibraryPage() {
   const [items, setItems] = useState<SymptomItem[]>(SYMPTOMS_DATA);
   const [selectedOrgan, setSelectedOrgan] = useState<string | null>(null);
+  const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isApiLoading, setIsApiLoading] = useState<boolean>(false);
@@ -121,40 +113,87 @@ export default function SymptomsLibraryPage() {
   const currentOrganLabel = useMemo(() => {
     if (!selectedOrgan) return null;
     const match = ORGAN_FILTER_OPTIONS.find((s) => s.value === selectedOrgan);
-    return match ? match.label : selectedOrgan;
+    return match ? (match.shortLabel || match.label) : selectedOrgan;
   }, [selectedOrgan]);
 
   const handleToggleOrgan = (val: string) => {
     setSelectedOrgan((prev) => (prev === val ? null : val));
   };
 
+  const displayedItems = useMemo(() => {
+    if (!selectedLetter) return items;
+    return items.filter((item) => {
+      const char = (item.letter || item.shortTitle[0] || item.title[0]).toUpperCase();
+      return char === selectedLetter;
+    });
+  }, [items, selectedLetter]);
+
+  const availableLetters = useMemo(() => {
+    const set = new Set<string>();
+    items.forEach((item) => {
+      const char = (item.letter || item.shortTitle[0] || item.title[0]).toUpperCase();
+      if (char >= "A" && char <= "Z") set.add(char);
+    });
+    return set;
+  }, [items]);
+
+  const dynamicHeadingText = useMemo(() => {
+    const base = currentOrganLabel ? `${currentOrganLabel} Symptoms & Triage Guides` : "All Clinical Symptoms";
+    if (searchQuery.trim() && selectedLetter) {
+      return `${base} Matching “${searchQuery.trim()}” (Starting with ‘${selectedLetter}’)`;
+    }
+    if (searchQuery.trim()) return `${base} Matching “${searchQuery.trim()}”`;
+    if (selectedLetter) return `${base} Starting with ‘${selectedLetter}’`;
+    return base;
+  }, [currentOrganLabel, searchQuery, selectedLetter]);
+
   const handleResetFilters = () => {
     setSelectedOrgan(null);
     setSearchQuery("");
+    setSelectedLetter(null);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("organ");
+      url.searchParams.delete("search");
+      url.searchParams.delete("q");
+      url.searchParams.delete("query");
+      window.history.replaceState(null, "", url.toString());
+    }
   };
 
+  // Blended dark landing above the fold -> hero shrinks over white & filters crossfade cleanly on scroll
+  const { pageMotionStyle, heroMotionStyle } = useLibraryHeroBlendShrink();
+
   return (
-    <div className={styles.pageContainer}>
-      {/* ─── TWO-COLUMN HERO SECTION ───────────────────────────────────────── */}
-      <section className={styles.hero} data-nav-theme="dark">
-        <div className={styles.heroBg}>
-          <motion.div
-            className={styles.heroBgMotion}
-            initial={{ opacity: 0, scale: 1.02 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <Image
-              src="/doctor_patient.png"
-              alt="Doctor assessing patient symptoms"
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.heroBgOverlay} />
-          </motion.div>
-        </div>
+    <motion.div
+      className={styles.pageContainer}
+      style={pageMotionStyle}
+    >
+      {/* ─── TWO-COLUMN HERO SECTION (BLENDED DARK AT REST -> INSETS OVER WHITE) ─── */}
+      <div style={{ position: "relative", overflowX: "clip" }}>
+        <motion.section
+          className={styles.hero}
+          data-nav-theme="dark"
+          style={heroMotionStyle}
+        >
+          <div className={styles.heroBg}>
+            <motion.div
+              className={styles.heroBgMotion}
+              initial={{ opacity: 0, scale: 1.02 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <Image
+                src="/images/heroes/symptoms_hero_v3.jpg"
+                alt="Doctor assessing patient symptoms"
+                fill
+                priority
+                sizes="100vw"
+                className={styles.heroBgImage}
+              />
+              <div className={styles.heroBgOverlay} />
+            </motion.div>
+          </div>
 
         <div className={styles.heroInner}>
           {/* Left Column: Breadcrumb, Title, Subtitle & Pulse Search */}
@@ -184,7 +223,7 @@ export default function SymptomsLibraryPage() {
                 words={["Symptoms & Clinical Triage"]}
                 sweepMs={2400}
                 delayMs={80}
-                finalColor="#FFFFFF"
+                finalColor="var(--dyn-heading, #FFFFFF)"
               />
             </motion.h1>
 
@@ -197,243 +236,120 @@ export default function SymptomsLibraryPage() {
               Identify warning signs, understand potential medical causes, and find the right specialist for early diagnosis and treatment across 24×7 Narayana Health care networks.
             </motion.p>
 
-            {/* Pill Search */}
+            <MobileRollingStats items={HERO_ANALYTICS_PARAMETERS} />
+
+            {/* L1 Compact Inline Numerical Credentials */}
             <motion.div
-              className={styles.heroSearchContainer}
-              initial={{ opacity: 0, y: 14, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.5, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className={styles.l1InlineStatsWrap}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className={styles.heroSearchRow}>
-                <div className={styles.searchBoxWrap}>
-                  <div className={styles.searchBox}>
-                    <Search size={16} strokeWidth={2.0} className={styles.searchIcon} />
-                    <input
-                      type="text"
-                      placeholder="Search symptom, sensation or warning sign..."
-                      className={styles.searchInput}
-                      value={searchQuery}
-                      onChange={(e) => {
-                        const val = e.target.value;
-                        startTransition(() => setSearchQuery(val));
-                      }}
-                      aria-label="Search symptom or warning sign"
-                    />
-                    {searchQuery && (
-                      <button
-                        className={styles.clearSearchBtn}
-                        onClick={() => setSearchQuery("")}
-                        aria-label="Clear search input"
-                      >
-                        <X size={14} />
-                      </button>
-                    )}
+              <div className={styles.l1InlineStatsGrid}>
+                {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
+                  <div key={index} className={styles.statBlock}>
+                    <span className={styles.statNumber}>
+                      {item.staticValue ? (
+                        item.staticValue
+                      ) : (
+                        <MetricValueReveal value={item.value!} suffix={item.suffix} />
+                      )}
+                    </span>
+                    <span className={styles.statLabel}>{item.label}</span>
                   </div>
-                </div>
-
-                <button
-                  type="button"
-                  className={`${styles.mobileFilterBtn} ${selectedOrgan ? styles.mobileFilterBtnActive : ""}`}
-                  onClick={() => setIsFilterSheetOpen(true)}
-                  aria-label="Open organ filters"
-                >
-                  <SlidersHorizontal size={15} />
-                  <span className={styles.mobileFilterBtnText}>
-                    {selectedOrgan ? ORGAN_FILTER_OPTIONS.find(o => o.value === selectedOrgan)?.label : "Filters"}
-                  </span>
-                  {selectedOrgan && <span className={styles.mobileFilterDot} />}
-                </button>
+                ))}
               </div>
-
-              {selectedOrgan && (
-                <div className={styles.activeFilterRow}>
-                  <span className={styles.activeFilterPill}>
-                    <span>Filter: {ORGAN_FILTER_OPTIONS.find(o => o.value === selectedOrgan)?.label}</span>
-                    <button
-                      type="button"
-                      className={styles.removeActiveFilterBtn}
-                      onClick={() => handleToggleOrgan(selectedOrgan)}
-                      aria-label="Remove filter"
-                    >
-                      <X size={12} />
-                    </button>
-                  </span>
-                </div>
-              )}
-
-              {searchQuery.trim().length > 0 && (
-                <div className={styles.searchCountFeedback}>
-                  <span>
-                    Showing <strong className={styles.searchCountHighlight}>{items.length}</strong> {items.length === 1 ? "symptom" : "symptoms"} for &ldquo;{searchQuery}&rdquo;
-                  </span>
-                </div>
-              )}
             </motion.div>
           </div>
-
-          {/* Right Column: Secondary Credential Numbers */}
-          <motion.div
-            className={styles.heroRightCol}
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.55, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
-              <div key={index} className={styles.statBlock}>
-                <span className={styles.statNumber}>
-                  {item.staticValue ? (
-                    item.staticValue
-                  ) : (
-                    <MetricValueReveal value={item.value!} suffix={item.suffix} />
-                  )}
-                </span>
-                <span className={styles.statLabel}>{item.label}</span>
-              </div>
-            ))}
-          </motion.div>
         </div>
-      </section>
+        </motion.section>
+      </div>
 
-      {/* ─── 10 ORGAN BUBBLE FILTERS ──────────────────────────────────────── */}
-      <motion.section
-        className={styles.categorySection}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
+      {/* ─── F5 DISCOVERY, SMOOTH REVEAL & BLURRED STICKY BREADCRUMB DOCK ─── */}
+      <LibraryDiscoveryDock
+        id="symptoms-directory"
+        currentTitle="Symptoms Directory"
+        parentLabel="Health Library"
+        searchPlaceholder="Search symptom, sensation or warning sign..."
+        searchAriaLabel="Search symptom or warning sign"
+        searchQuery={searchQuery}
+        onSearchChange={(val) => startTransition(() => setSearchQuery(val))}
+        gradId="nhSearchPillGradSymptoms"
+        organOptions={ORGAN_FILTER_OPTIONS}
+        selectedOrgan={selectedOrgan}
+        onToggleOrgan={handleToggleOrgan}
+        onClearOrgan={() => setSelectedOrgan(null)}
+        onOpenMobileFilters={() => setIsFilterSheetOpen(true)}
+        availableLetters={availableLetters}
+        selectedLetter={selectedLetter}
+        onSelectLetter={setSelectedLetter}
+        headingText={dynamicHeadingText}
+        resultCount={displayedItems.length}
+        isApiLoading={isApiLoading}
+        onResetAll={handleResetFilters}
       >
-        <div className={styles.bubblesRow}>
-          {ORGAN_FILTER_OPTIONS.map((opt) => {
-            const isActive = selectedOrgan === opt.value;
-            return (
-              <button
-                key={opt.value}
-                className={`${styles.bubbleBtn} ${isActive ? styles.bubbleBtnActive : ""}`}
-                onClick={() => handleToggleOrgan(opt.value)}
-                type="button"
-                aria-pressed={isActive}
-              >
-                <div className={styles.bubbleImgWrap}>
-                  <Image
-                    src={opt.image}
-                    alt={opt.label}
-                    fill
-                    sizes="52px"
-                    className={styles.bubbleImg}
-                  />
-                </div>
-                <span className={styles.bubbleLabel}>{opt.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </motion.section>
-
-      {/* ─── DYNAMIC FEEDBACK TEXT ROW ─────────────────────────────────────── */}
-      <motion.div
-        className={styles.feedbackTextRow}
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.45, delay: 0.55 }}
-      >
-        <div className={styles.feedbackTextWrapper}>
-          <p className={styles.feedbackText}>
-            {searchQuery.trim() ? (
-              <>
-                Here based on your search for <strong className={styles.feedbackHighlight}>&ldquo;{searchQuery}&rdquo;</strong> &mdash; <span className={styles.feedbackCount}>{items.length} {items.length === 1 ? "symptom" : "symptoms"} found</span>
-              </>
-            ) : selectedOrgan ? (
-              <>
-                Here based on your selection for symptoms under <strong className={styles.feedbackHighlight}>{currentOrganLabel}</strong> &mdash; <span className={styles.feedbackCount}>{items.length} {items.length === 1 ? "symptom" : "symptoms"} found</span>
-              </>
-            ) : (
-              <>
-                Here based on our clinical symptoms directory &mdash; <span className={styles.feedbackCount}>{items.length} {items.length === 1 ? "symptom" : "symptoms"} available</span>
-              </>
-            )}
-          </p>
-
-          {(selectedOrgan || searchQuery.trim()) && (
-            <button
-              type="button"
-              className={styles.clearFilterChip}
-              onClick={handleResetFilters}
-              aria-label="Clear active filter"
+        {/* ─── 3-COLUMN CARDS GRID ──────────────────────────────────────────── */}
+        <AnimatePresence mode="wait">
+          {isPageOpening ? (
+            <motion.div
+              key="entrance-skeletons"
+              className={styles.cardsGrid}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+              transition={{ duration: 0.45, delay: 0.6 }}
             >
-              <RotateCcw size={12} />
-              <span>Reset filter</span>
-            </button>
-          )}
-        </div>
-
-        {isApiLoading && (
-          <div className={styles.apiPulseBar}>
-            <div className={styles.apiPulseIndicator} />
-          </div>
-        )}
-      </motion.div>
-
-      {/* ─── 3-COLUMN CARDS GRID ──────────────────────────────────────────── */}
-      <AnimatePresence mode="wait">
-        {isPageOpening ? (
-          <motion.div
-            key="entrance-skeletons"
-            className={styles.cardsGrid}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: 0.2 } }}
-            transition={{ duration: 0.45, delay: 0.6 }}
-          >
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className={styles.skeletonCard}>
-                <div className={styles.skeletonImageWrap}>
-                  <div className={styles.skeletonShimmer} />
-                </div>
-                <div className={styles.skeletonContent}>
-                  <div>
-                    <div className={styles.skeletonEyebrow} />
-                    <div className={styles.skeletonTitle} />
-                    <div className={styles.skeletonLine} />
-                    <div className={styles.skeletonLineShort} />
-                    <div className={styles.skeletonBadges}>
-                      <div className={styles.skeletonBadge} />
-                      <div className={styles.skeletonBadge} />
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className={styles.skeletonCard}>
+                  <div className={styles.skeletonImageWrap}>
+                    <div className={styles.skeletonShimmer} />
+                  </div>
+                  <div className={styles.skeletonContent}>
+                    <div>
+                      <div className={styles.skeletonEyebrow} />
+                      <div className={styles.skeletonTitle} />
+                      <div className={styles.skeletonLine} />
+                      <div className={styles.skeletonLineShort} />
+                      <div className={styles.skeletonBadges}>
+                        <div className={styles.skeletonBadge} />
+                        <div className={styles.skeletonBadge} />
+                      </div>
+                    </div>
+                    <div className={styles.skeletonFooter}>
+                      <div className={styles.skeletonPrice} />
+                      <div className={styles.skeletonCta} />
                     </div>
                   </div>
-                  <div className={styles.skeletonFooter}>
-                    <div className={styles.skeletonPrice} />
-                    <div className={styles.skeletonCta} />
+                  <div className={styles.skeletonShimmer} />
+                </div>
+              ))}
+            </motion.div>
+          ) : (
+            <motion.main
+              key="loaded-cards"
+              className={styles.cardsGrid}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: isApiLoading ? 0.78 : 1, y: 0 }}
+              transition={{ duration: 0.35 }}
+            >
+              {displayedItems.length === 0 ? (
+                <div className={styles.emptyState} style={{ gridColumn: "1 / -1" }}>
+                  <div className={styles.emptyIconWrapper}>
+                    <Search size={26} />
                   </div>
+                  <h3 className={styles.emptyTitle}>No matching symptoms found</h3>
+                  <p className={styles.emptyDesc}>
+                    We couldn&apos;t find any symptoms matching your query or organ filter. Try searching for broader terms like &ldquo;pain&rdquo;, &ldquo;fever&rdquo;, or &ldquo;breath&rdquo;.
+                  </p>
+                  <button className={styles.resetFiltersBtn} onClick={handleResetFilters}>
+                    Reset Filters
+                  </button>
                 </div>
-                <div className={styles.skeletonShimmer} />
-              </div>
-            ))}
-          </motion.div>
-        ) : (
-          <motion.main
-            key="loaded-cards"
-            className={styles.cardsGrid}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: isApiLoading ? 0.78 : 1, y: 0 }}
-            transition={{ duration: 0.35 }}
-          >
-            {items.length === 0 ? (
-              <div className={styles.emptyState} style={{ gridColumn: "1 / -1" }}>
-                <div className={styles.emptyIconWrapper}>
-                  <Search size={26} />
-                </div>
-                <h3 className={styles.emptyTitle}>No matching symptoms found</h3>
-                <p className={styles.emptyDesc}>
-                  We couldn't find any symptoms matching your query or organ filter. Try searching for broader terms like &ldquo;pain&rdquo;, &ldquo;fever&rdquo;, or &ldquo;breath&rdquo;.
-                </p>
-                <button className={styles.resetFiltersBtn} onClick={handleResetFilters}>
-                  Reset Filters
-                </button>
-              </div>
-            ) : (
-              <AnimatePresence mode="popLayout">
-                {items.map((item, idx) => {
+              ) : (
+                <AnimatePresence mode="popLayout">
+                  {displayedItems.map((item, idx) => {
                   const detailUrl = `/symptoms/${item.slug}`;
-                  const doctorsUrl = defaultDoctorListingUrl(new URL(specialityBookingEntry(item.specialitySlug), "https://nh.local").searchParams);
+                  const doctorsUrl = specialityBookingEntry(item.specialitySlug);
 
                   return (
                     <motion.article
@@ -449,7 +365,7 @@ export default function SymptomsLibraryPage() {
                           src={item.image}
                           alt={item.title}
                           fill
-                          sizes="(max-width: 640px) 84px, (max-width: 1024px) 50vw, 33vw"
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className={styles.cardBgImage}
                         />
                         <div className={styles.cardGradient} />
@@ -463,23 +379,31 @@ export default function SymptomsLibraryPage() {
 
                           <Link href={detailUrl} className={styles.cardTitleLink}>
                             <h2 className={styles.cardTitle}>
-                              {item.title}
+                              <CardTitleText title={item.title} />
                             </h2>
                           </Link>
 
-                          <p className={styles.cardSub}>
-                            {item.summary}
-                          </p>
+                          <div className={styles.cardSubReveal}>
+                            <div className={styles.cardSubInner}>
+                              <p className={styles.cardSub}>
+                                {buildCardHoverReading([
+                                  item.overview,
+                                  item.summary,
+                                  item.commonCauses?.length ? `Common causes: ${item.commonCauses.slice(0, 3).join(", ")}` : null,
+                                  item.diagnosticTests?.length ? `Diagnostic evaluation: ${item.diagnosticTests.slice(0, 3).join(", ")}` : null,
+                                ])}
+                              </p>
+                            </div>
+                          </div>
                         </div>
 
                         <div className={styles.cardBottomSlot}>
                           <div className={styles.cardRestingMeta}>
                             <span className={styles.metaBadge}>
-                              <AlertTriangle size={11} className={styles.metaIcon} />
                               <span>{item.severity}</span>
                             </span>
+                            <span className={styles.metaDivider} aria-hidden="true" />
                             <span className={styles.metaBadge}>
-                              <Activity size={11} className={styles.metaIcon} />
                               <span>{item.urgencyLevel}</span>
                             </span>
                           </div>
@@ -491,7 +415,6 @@ export default function SymptomsLibraryPage() {
 
                             <Link href={detailUrl} className={styles.cardDetailBtn}>
                               <span>Read more</span>
-                              <ArrowUpRight size={11.5} className={styles.pillBtnArrow} />
                             </Link>
                           </div>
                         </div>
@@ -504,16 +427,17 @@ export default function SymptomsLibraryPage() {
           </motion.main>
         )}
       </AnimatePresence>
+      </LibraryDiscoveryDock>
 
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
-        bg="dark"
+        bg="transparent"
         eyebrow="24×7 EMERGENCY & TRIAGE NETWORK"
         title="Experiencing Severe or Sudden Symptoms?"
         subtitle="Don't ignore critical warning signs. Our emergency care units and rapid triage helpline are available 24×7 with state-of-the-art ambulances, cath labs, and trauma specialists."
         primaryBtn={{
-          href: "/doctors",
-          text: "Consult a Specialist Now",
+          href: "/book-an-appointment",
+          text: "Find a Specialist",
         }}
         secondaryBtn={{
           href: "/treatments",
@@ -522,6 +446,7 @@ export default function SymptomsLibraryPage() {
         phoneText="Emergency Helpline: 1800 309 0309"
         phoneHref="tel:18003090309"
       />
+      <ClinicalFloatingSideActions />
 
       {/* Mobile Filters Drawer */}
       <AnimatePresence>
@@ -602,6 +527,6 @@ export default function SymptomsLibraryPage() {
           </div>
         )}
       </AnimatePresence>
-    </div>
+    </motion.div>
   );
 }

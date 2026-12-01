@@ -1,32 +1,52 @@
 "use client";
 
-import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
-import { buildSearchUrl } from "@/features/search/searchTabs";
-import { procedureDoctorBookingHref } from "../bookingLinks";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
+import { useHeroShrink } from "@/lib/useHeroShrink";
+import { useFeaturedDoctorsCarousel } from "@/lib/useFeaturedDoctorsCarousel";
 import {
-  Check,
-  CheckCircle2,
-  X,
   Link as LinkIcon,
   PhoneCall,
-  ArrowUpRight,
-  Calendar,
-  Activity,
   Plus,
   Minus,
-  Share2
+  Share2,
+  ChevronLeft,
+  ChevronRight,
+  ArrowUpRight,
+  CheckCircle2,
+  Check,
+  XCircle,
+  AlertCircle,
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import RollingNumber from "@/components/ui/RollingNumber";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { getProcedureDetailData, ProcedureDetailData } from "@/data/procedureDetailGenerator";
 import { HospitalCard } from "@/components/ui/HospitalCarousel";
 import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import {
+  ClinicalSummaryBanner,
+  ClinicalEditorialFigures,
+} from "@/components/ui/ClinicalReviewedBySection";
+import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+import {
+  NearbySpecialistsCarousel,
+  NearbyCareCentresCarousel,
+} from "@/components/ui/NearbyClinicalCarousels";
+import ShareWidget from "@/components/ui/ShareWidget";
+import ProfileShare from "@/app/search/designs/d20/ProfileShare";
+import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
+import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
+import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import { duration, ease } from "@/lib/motion";
+import specialityStyles from "@/components/speciality/SpecialityDesign2.module.css";
 import styles from "./ProcedureDetail.module.css";
 
 interface PageProps {
@@ -42,35 +62,92 @@ export default function ProcedureDetailPage({ params }: PageProps) {
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [copyToast, setCopyToast] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const {
+    activeIndex: activeFeaturedDoctorIndex,
+    canScrollLeft: canScrollFeaturedLeft,
+    canScrollRight: canScrollFeaturedRight,
+    trackRef: featuredDoctorTrackRef,
+    cardRefs: featuredDoctorCardRefs,
+    handleScroll: handleFeaturedDoctorScroll,
+    scrollTo: scrollToFeaturedDoctor,
+    scrollPrev: scrollFeaturedDoctorPrev,
+    scrollNext: scrollFeaturedDoctorNext,
+  } = useFeaturedDoctorsCarousel(slug);
+
+  // CoE-style sticky hero inset over clean white reading surface
+  const { containerRef: heroShrinkRef, wrapperStyle: heroWrapperStyle, heroMotionStyle, pageMotionStyle } =
+    useHeroShrink("detail");
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+  }, [slug]);
 
   // Scroll listener for:
   // 1. Sticky active Table of Contents
   // 2. Transforming hero Book Consultation CTA into the bottom-right floating FAB dock
   useEffect(() => {
-    const handleScroll = () => {
+    let ticking = false;
+
+    const syncActiveSection = () => {
       const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
       setIsScrolled(scrollPos > 320);
 
-      const sections = detail.toc.map((item) => document.getElementById(item.id)).filter(Boolean);
-      const scrollPosition = scrollPos + 200;
+      // Check if user has reached or is near bottom of the page (activate last section)
+      const scrollBottom = window.innerHeight + scrollPos;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 80 && detail.toc.length > 0) {
+        const lastId = detail.toc[detail.toc.length - 1].id;
+        setActiveSection((prev) => (prev !== lastId ? lastId : prev));
+        return;
+      }
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const sec = sections[i];
-        if (sec && sec.offsetTop <= scrollPosition) {
-          setActiveSection(sec.id);
-          break;
+      // Viewport reading zone threshold: 160px from top (just below navbar & sticky header)
+      const triggerY = 160;
+      let matchedId = detail.toc[0]?.id || "overview";
+
+      for (const item of detail.toc) {
+        const el = document.getElementById(item.id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= triggerY) {
+            matchedId = item.id;
+          }
         }
+      }
+
+      setActiveSection((prev) => (prev !== matchedId ? matchedId : prev));
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          syncActiveSection();
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll(); // initialize on mount
+    syncActiveSection(); // initialize on mount
     return () => window.removeEventListener("scroll", handleScroll);
   }, [detail.toc]);
+
+  // Keep the active link visible in the TOC rail as user scrolls
+  useEffect(() => {
+    if (!activeSection) return;
+    const navRail = document.querySelector(`.${styles.tocNavRail}`);
+    const activeLink = navRail?.querySelector(`.${styles.tocLinkActive}`) as HTMLElement | null;
+    if (navRail && activeLink) {
+      const railRect = navRail.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      if (linkRect.top < railRect.top) {
+        navRail.scrollTop -= (railRect.top - linkRect.top + 10);
+      } else if (linkRect.bottom > railRect.bottom) {
+        navRail.scrollTop += (linkRect.bottom - railRect.bottom + 10);
+      }
+    }
+  }, [activeSection]);
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -98,128 +175,356 @@ export default function ProcedureDetailPage({ params }: PageProps) {
     }
   };
 
+  const statsList = [
+    detail.metrics.successRate ? { value: detail.metrics.successRate, label: "Success Rate" } : null,
+    detail.metrics.duration ? { value: detail.metrics.duration, label: "Duration" } : null,
+    detail.metrics.hospitalStay ? { value: detail.metrics.hospitalStay, label: "Typical Stay" } : null,
+    detail.metrics.recoveryTime ? { value: detail.metrics.recoveryTime, label: "Recovery Period" } : null,
+  ].filter(Boolean) as { value: string; label: string }[];
+
   return (
-    <div className={styles.detailPageContainer}>
-      {/* ─── STATIONARY ATMOSPHERIC BACKGROUND CANVAS (FIXED IN VIEWPORT) ──── */}
-      <div className={styles.stationaryCanvas} aria-hidden="true">
-        <motion.div
-          className={styles.stationaryMotionWrapper}
-          initial={{ scale: 1.12, opacity: 0.5 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+    <motion.div
+      className={styles.detailPageContainer}
+      style={pageMotionStyle}
+    >
+      {/* ─── DETAIL HERO (MATCHING SPECIALTY HERO ARCHITECTURE WITH IMAGE CANVAS) ───── */}
+      <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
+        <motion.section
+          className={`${styles.detailHero} ${styles.detailHeroV2}`}
+          data-nav-theme="dark"
+          style={heroMotionStyle}
         >
-          <Image
-            src={detail.heroImage}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className={styles.stationaryImage}
-          />
-        </motion.div>
-        <div className={styles.stationaryCanvasOverlay} />
+          <div className={styles.heroBg}>
+            <Image
+              src={detail.heroImage}
+              alt=""
+              fill
+              priority
+              sizes="100vw"
+              className={styles.heroBgImage}
+            />
+            <div className={styles.heroBottomFade} />
+          </div>
+
+          <div className={styles.heroInner}>
+            <div className={styles.heroSplitLayout}>
+              <div className={styles.heroContent}>
+                <motion.div
+                  className={styles.heroBreadcrumbs}
+                  style={{ marginBottom: "-8px", opacity: 0.6 }}
+                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+                  animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
+                >
+                  <Breadcrumbs
+                    items={[
+                      { label: "Home", href: "/" },
+                      { label: "Treatments & Procedures", href: "/treatments" },
+                      { label: detail.shortTitle },
+                    ]}
+                    theme="dark"
+                  />
+                </motion.div>
+
+                {/* Title with TextSweepEffect */}
+                <h1 className={styles.heroTitle}>
+                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                </h1>
+
+                {/* Subtext */}
+                {(detail.leadParagraph || detail.heroSubtitle) && (
+                  <motion.p
+                    className={styles.heroDesc}
+                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
+                  >
+                    {detail.leadParagraph || detail.heroSubtitle}
+                  </motion.p>
+                )}
+
+                {/* Actions: Primary CTA Button */}
+                <motion.div
+                  initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
+                  style={{ display: "inline-flex" }}
+                >
+                  <Link
+                    href={specialityBookingEntry(detail.specialitySlug)}
+                    className={styles.heroButton}
+                  >
+                    Book Consultation
+                  </Link>
+                </motion.div>
+
+                {/* Desktop Horizontal Stats Grid below CTA Button (> 1100px) */}
+                {statsList.length > 0 && (
+                  <motion.div
+                    className={styles.desktopStatsContainer}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
+                  >
+                    <div className={styles.desktopStatsGrid}>
+                      {statsList.map((stat, i) => (
+                        <div className={styles.desktopMetricItem} key={i}>
+                          <div className={styles.desktopMetricInner}>
+                            <div className={styles.desktopMetricValue}>
+                              <RollingNumber
+                                value={stat.value}
+                                delay={0.15 + i * 0.08}
+                                duration={1.2}
+                              />
+                            </div>
+                            <div className={styles.desktopMetricLabel}>
+                              {stat.label}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </div>
+
+              {/* Right side panel adjacent to hero title (Responsive mweb <= 1100px) */}
+              {statsList.length > 0 && (
+                <div className={styles.heroSidePanelWrap}>
+                  <motion.div
+                    className={styles.statsGlassContainer}
+                    initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    {/* Responsive mweb continuous auto-scrolling ticker (<= 1100px) */}
+                    <div className={styles.mobileTickerContainer}>
+                      <div className={styles.mobileTickerTrack}>
+                        {[1, 2].map((setNum) => (
+                          <div
+                            key={setNum}
+                            className={styles.mobileTickerGroup}
+                            aria-hidden={setNum === 2 ? "true" : undefined}
+                          >
+                            {statsList.map((stat, i) => (
+                              <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
+                                <div className={styles.metricItemInner}>
+                                  <div className={styles.metricValue}>
+                                    <RollingNumber
+                                      value={stat.value}
+                                      delay={0.15 + i * 0.08}
+                                      duration={1.2}
+                                    />
+                                  </div>
+                                  <div className={styles.metricLabel}>
+                                    {stat.label}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+              )}
+            </div>
+          </div>
+        </motion.section>
       </div>
 
-      {/* ─── DETAIL HERO (FULL BACKGROUND ATMOSPHERIC GRADIENT & METRICS) ───── */}
-      <section className={styles.detailHero} data-nav-theme="dark">
-        {/* Hero contrast overlay (ensures left-column typography is crisp) */}
-        <div className={styles.heroBgOverlay} />
+      <DetailStickyBreadcrumb
+        currentTitle={detail.shortTitle}
+        parentLabel="Treatments & Procedures"
+        parentHref="/treatments"
+        motionKey={`proc-sticky-breadcrumb-${detail.slug}`}
+      />
 
-        <div className={styles.heroInner}>
-          <motion.div 
-            className={styles.heroLeftCol}
-            initial={{ opacity: 0, scale: 0.97, y: 14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className={styles.breadcrumbsWrapper}>
-              <Breadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  { label: "Treatments & Procedures", href: "/treatments" },
-                  { label: detail.shortTitle },
-                ]}
-                theme="dark"
-              />
-            </div>
-
-            {/* Clean Uppercase Eyebrow with proper breathing room */}
-            <div className={styles.heroEyebrow}>
-              {detail.speciality}
-            </div>
-
-            {/* Refined, Balanced Title */}
-            <h1 className={styles.heroMainTitle}>
-              {detail.heroTitle}
-            </h1>
-
-            {/* Complementary Subtitle */}
-            <p className={styles.heroSubTitle}>
-              {detail.heroSubtitle}
-            </p>
-
-            {/* Actions Row: Primary CTA (NH Blue) + Call Helpline Text */}
-            <div className={styles.heroActionsRow}>
-              <Link
-                href={specialityBookingEntry(detail.specialitySlug)}
-                className={styles.heroPrimaryBtn}
-              >
-                <Calendar size={15} />
-                <span>Book Consultation</span>
-                <ArrowUpRight size={14} className={styles.btnArrow} />
-              </Link>
-
-              <a href="tel:18003090309" className={styles.heroPhoneText}>
-                <PhoneCall size={14} className={styles.phoneIcon} />
-                <span>24×7 Care Helpline: <strong>1800 309 0309</strong></span>
-              </a>
-            </div>
-          </motion.div>
-
-          {/* Right Column: Secondary Credential Metrics matching Treatments Library */}
-          <motion.div 
-            className={styles.heroRightCol}
-            initial={{ opacity: 0, scale: 0.97, x: 14 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          >
-            {detail.metrics.successRate && (
-              <div className={styles.statBlock}>
-                <span className={styles.statNumber}>{detail.metrics.successRate}</span>
-                <span className={styles.statLabel}>Success Rate</span>
-              </div>
-            )}
-            {detail.metrics.duration && (
-              <div className={styles.statBlock}>
-                <span className={styles.statNumber}>{detail.metrics.duration}</span>
-                <span className={styles.statLabel}>Duration</span>
-              </div>
-            )}
-            {detail.metrics.hospitalStay && (
-              <div className={styles.statBlock}>
-                <span className={styles.statNumber}>{detail.metrics.hospitalStay}</span>
-                <span className={styles.statLabel}>Typical Stay</span>
-              </div>
-            )}
-            {detail.metrics.recoveryTime && (
-              <div className={styles.statBlock}>
-                <span className={styles.statNumber}>{detail.metrics.recoveryTime}</span>
-                <span className={styles.statLabel}>Recovery Period</span>
-              </div>
-            )}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ─── MAIN CONTENT BODY OVER STATIONARY ATMOSPHERIC CANVAS ────────── */}
-      <div className={styles.readingExperienceWrapper}>
+      {/* ─── MAIN CONTENT BODY ON PURE WHITE READING SURFACE ────────── */}
+      <div
+        className={`${styles.readingExperienceWrapper} ${styles.readingExperienceWrapperV2}`}
+        data-nav-theme="light"
+      >
         <main className={styles.mainLayoutContainer}>
+          {/* ─── TOP FEATURED DOCTORS SECTION (SHOWN FOR THIS PROCEDURE DIRECTLY BELOW HERO) ─── */}
+          {detail.topDoctors && detail.topDoctors.length > 0 && (() => {
+            const featuredDoctors = detail.topDoctors;
+            const isSingle = featuredDoctors.length === 1;
+            const isMulti = featuredDoctors.length > 2;
+            return (
+              <section className={styles.topDoctorsSection} id="featured-doctors" aria-label="Featured Doctors">
+                <div className={styles.topDoctorsHeader}>
+                  <h2 className={styles.topDoctorsTitle}>
+                    <TextSweepEffect
+                      words={["Featured Doctors"]}
+                      sweepMs={1500}
+                      sweepColor="#034EA2"
+                      sweepHighlightColor="#ED1C24"
+                      finalColor="var(--v2-heading, #0f172a)"
+                    />
+                  </h2>
+                  <motion.p
+                    className={styles.topDoctorsSubtitle}
+                    initial={{ opacity: 0, y: 12 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.6, delay: 0.1 }}
+                  >
+                    Senior Narayana Health clinicians answering patient queries, providing second opinions, and performing advanced {detail.shortTitle.toLowerCase()} procedures.
+                  </motion.p>
+                </div>
+
+                <div className={specialityStyles.featuredDoctorsCarouselWrapper}>
+                  {isMulti && (
+                    <>
+                      <div
+                        className={`${specialityStyles.featuredEdgeFadeLeft} ${canScrollFeaturedLeft ? specialityStyles.featuredEdgeFadeVisible : ""}`}
+                        aria-hidden="true"
+                      />
+                      <button
+                        type="button"
+                        className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnLeft} ${specialityStyles.desktopOnly}`}
+                        onClick={() => scrollFeaturedDoctorPrev()}
+                        disabled={!canScrollFeaturedLeft && activeFeaturedDoctorIndex === 0}
+                        aria-label="Previous featured doctors"
+                      >
+                        <ChevronLeft size={22} strokeWidth={2} />
+                      </button>
+                    </>
+                  )}
+
+                  <div
+                    className={`${specialityStyles.featuredDoctorsContainer} ${isSingle ? specialityStyles.featuredDoctorsContainerSingle : ""} ${isMulti ? specialityStyles.featuredDoctorsContainerCarousel : ""}`}
+                    ref={featuredDoctorTrackRef}
+                    onScroll={handleFeaturedDoctorScroll}
+                    data-fade-left={canScrollFeaturedLeft ? "true" : "false"}
+                    data-fade-right={canScrollFeaturedRight ? "true" : "false"}
+                  >
+                    <div className={`${specialityStyles.topDoctorsGrid} ${isSingle ? specialityStyles.topDoctorsGridSingle : ""} ${isMulti ? specialityStyles.topDoctorsGridCarousel : ""}`}>
+                      {featuredDoctors.map((doc, idx) => (
+                        <motion.div
+                          key={`${doc.name}-${idx}`}
+                          ref={(el) => {
+                            featuredDoctorCardRefs.current[idx] = el;
+                          }}
+                          className={`${specialityStyles.doctorBlendCard} ${isSingle ? specialityStyles.doctorBlendCardSingle : ""}`}
+                          initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
+                          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                          viewport={{ once: true, margin: "-60px" }}
+                          transition={{
+                            duration: 0.6,
+                            delay: 0.1 * idx,
+                            ease: ease.spring,
+                          }}
+                        >
+                          {/* Left: Image Container inside Card */}
+                          <Link
+                            href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                            className={specialityStyles.doctorImageBlendCol}
+                            aria-label={`View profile of ${doc.name}`}
+                          >
+                            <Image
+                              src={doc.image}
+                              alt={doc.name}
+                              fill
+                              sizes="(max-width: 640px) 260px, (max-width: 1024px) 340px, 420px"
+                              className={specialityStyles.doctorBlendImg}
+                            />
+                          </Link>
+
+                          {/* Right: Text Col */}
+                          <div className={specialityStyles.doctorTextCol}>
+                            <div className={specialityStyles.doctorTextTop}>
+                              {doc.bio && (
+                                <div className={specialityStyles.doctorCardBioWrapper}>
+                                  {doc.bio.split("\n\n").map((para, pIdx) => (
+                                    <p key={pIdx} className={specialityStyles.doctorCardBio}>
+                                      {para}
+                                    </p>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className={specialityStyles.identityText}>
+                              <h3 className={specialityStyles.name} aria-label={doc.name}>
+                                <span>{doc.name}</span>
+                              </h3>
+                              <div className={specialityStyles.identityMeta}>
+                                <div className={specialityStyles.specialityGroup}>
+                                  <span className={specialityStyles.speciality}>
+                                    {doc.speciality || doc.designation}
+                                  </span>
+                                </div>
+                              </div>
+                              <Link
+                                href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                                className={specialityStyles.profileLink}
+                                aria-label={`View profile of ${doc.name}`}
+                              >
+                                View profile
+                              </Link>
+                            </div>
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {isMulti && (
+                    <>
+                      <div
+                        className={`${specialityStyles.featuredEdgeFadeRight} ${canScrollFeaturedRight ? specialityStyles.featuredEdgeFadeVisible : ""}`}
+                        aria-hidden="true"
+                      />
+                      <button
+                        type="button"
+                        className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnRight} ${specialityStyles.desktopOnly}`}
+                        onClick={() => scrollFeaturedDoctorNext(featuredDoctors.length)}
+                        disabled={!canScrollFeaturedRight}
+                        aria-label="Next featured doctors"
+                      >
+                        <ChevronRight size={22} strokeWidth={2} />
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                {/* Responsive & Web Carousel Controls */}
+                {featuredDoctors.length > 1 && (
+                  <div className={`${specialityStyles.featuredDoctorCarouselControls} ${isMulti ? specialityStyles.featuredDoctorCarouselControlsWeb : ""}`}>
+                    <div className={specialityStyles.doctorCarouselDots} role="tablist" aria-label="Featured doctors carousel pagination">
+                      {featuredDoctors.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          role="tab"
+                          aria-selected={activeFeaturedDoctorIndex === idx}
+                          aria-label={`Featured Doctor ${idx + 1} of ${featuredDoctors.length}`}
+                          className={`${specialityStyles.doctorCarouselDot} ${activeFeaturedDoctorIndex === idx ? specialityStyles.doctorActiveDot : ""}`}
+                          onClick={() => scrollToFeaturedDoctor(idx)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </section>
+            );
+          })()}
+
+          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index */}
+          <ClinicalAtAGlanceCard
+            bookingHref="/book-an-appointment"
+            secondOpinionHref="/book-an-appointment?flow=second-opinion"
+            theme="dynamic"
+          />
+
           <div className={styles.twoColumnGrid}>
             {/* ─── LEFT COLUMN: UNBOXED SECTION SELECTOR ON GRADIENT ─────── */}
             <aside className={styles.stickySidebar}>
               <div className={styles.tocSectionSelector}>
                 <div className={styles.tocEyebrow}>
-                  <Activity size={13} className={styles.tocEyebrowIcon} />
                   <span>On This Page</span>
                 </div>
                 <nav className={styles.tocNavRail} aria-label="Table of contents">
@@ -253,440 +558,387 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 </nav>
               </div>
 
-              {/* Mobile Persistent Share Pill inside sticky header */}
-              <button
-                type="button"
-                className={styles.mobileStickyShareBtn}
-                onClick={handleShare}
-                aria-label="Share this guide"
-              >
-                <Share2 size={13} />
-                <span>Share</span>
-              </button>
-
-              {/* Share Widget with Twitter, LinkedIn, Facebook, Copy Link */}
-              <div className={styles.shareWidgetBorderless}>
-                <div className={styles.shareWidgetTitle}>Share with your community!</div>
-                <div className={styles.shareIconsRow}>
-                  <button
-                    className={styles.shareBtn}
-                    onClick={() => window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "")}`, "_blank")}
-                    title="Share on Facebook"
-                    aria-label="Share on Facebook"
-                  >
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                    </svg>
-                  </button>
-                  <button
-                    className={styles.shareBtn}
-                    onClick={() => window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "")}`, "_blank")}
-                    title="Share on LinkedIn"
-                    aria-label="Share on LinkedIn"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
-                    </svg>
-                  </button>
-                  <button
-                    className={styles.shareBtn}
-                    onClick={() => window.open(`https://twitter.com/intent/tweet?url=${encodeURIComponent(typeof window !== "undefined" ? window.location.href : "")}`, "_blank")}
-                    title="Share on Twitter"
-                    aria-label="Share on Twitter"
-                  >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"/>
-                    </svg>
-                  </button>
-                  <button
-                    className={styles.shareBtn}
-                    onClick={handleCopyLink}
-                    title="Copy Link to Clipboard"
-                    aria-label="Copy Link"
-                  >
-                    <LinkIcon size={17} />
-                  </button>
-                </div>
-                {copyToast && (
-                  <div className={styles.copyToastNotice}>
-                    ✓ Link copied to clipboard!
-                  </div>
-                )}
+              {/* Mobile Persistent ProfileShare Glass Pill inside sticky header */}
+              <div className={styles.mobileStickyShareWrap}>
+                <ProfileShare
+                  title={detail.title}
+                  profileUrl={`/procedures/${detail.slug}`}
+                />
               </div>
 
-              {/* Medical Guidance Helpline (Unboxed Callout on Gradient) */}
-              <div className={styles.sidebarHelpCallout}>
-                <div className={styles.helpCardTitle}>Need Medical Guidance?</div>
-                <p className={styles.helpCardDesc}>
-                  Speak directly with clinical surgical coordinators for consultations, second opinions, and procedure scheduling.
-                </p>
-                <a href="tel:18003090309" className={styles.helpCardPhoneBtn}>
-                  <PhoneCall size={14} />
-                  <span>1800 309 0309 (24×7)</span>
-                </a>
-              </div>
+              {/* Standardized Share Widget with Twitter, LinkedIn, Facebook, Copy Link */}
+              <ShareWidget shareTitle={detail.title} />
+
+              {/* 24×7 Care Helpline Contact Companion (Below Share on Index Side) */}
+              <ContactCareSidebarCard theme="dynamic" />
+
+              {/* Compact On-Demand Feedback Widget */}
+              <GuideFeedbackWidget guideType="procedure guide" theme="dynamic" />
             </aside>
 
-          {/* ─── RIGHT COLUMN: ARTICLE DETAILS (UNIFIED EDITORIAL LAYOUT) ─── */}
-          <article className={styles.articleContent}>
-            {/* 1. Overview */}
-            <section id="overview" className={styles.sectionBlock}>
-              <h2 className={styles.mainSectionTitle}>
-                {detail.title}
-              </h2>
-              <p className={styles.leadParagraph}>
-                {detail.leadParagraph}
-              </p>
-
-              {/* Clean Clinical Figure (No nested cards or duplicate metrics) */}
-              <div className={styles.clinicalFigureContainer}>
-                <Image
-                  src={detail.heroImage}
-                  alt={`${detail.title} clinical reference`}
-                  fill
-                  sizes="(max-width: 900px) 100vw, 840px"
-                  className={styles.clinicalFigureImage}
+            {/* ─── RIGHT COLUMN: ARTICLE DETAILS (UNIFIED EDITORIAL LAYOUT) ─── */}
+            <article className={styles.articleContent}>
+              {/* 1. Overview & Clinical Executive Summary */}
+              <section id="overview" className={styles.sectionBlock}>
+                <h2 className={styles.mainSectionTitle}>
+                  {detail.title}
+                </h2>
+                <ClinicalSummaryBanner
+                  summary={`${detail.leadParagraph} ${detail.whatIsIt.description}`}
+                  reviewerName={detail.doctors[0]?.name || "Dr. Devi Prasad Shetty"}
+                  theme="dynamic"
                 />
-                <div className={styles.clinicalFigureCaption}>
-                  Clinical Reference &middot; Narayana Health {detail.speciality} Care Protocol
-                </div>
-              </div>
-            </section>
 
-            {/* 2. What Is It? */}
-            <section id="what-is-it" className={styles.sectionBlock}>
-              <h3 className={styles.subSectionTitle}>
-                {detail.whatIsIt.title}
-              </h3>
-              <p className={styles.bodyParagraph}>
-                {detail.whatIsIt.description}
-              </p>
-              <div className={styles.keyPointsCard}>
-                <ul className={styles.bulletList}>
-                  {detail.whatIsIt.keyPoints.map((point, i) => (
+                {/* Clean Clinical Figure (No nested cards or duplicate metrics) */}
+                <div className={styles.clinicalFigureContainer}>
+                  <Image
+                    src={detail.heroImage}
+                    alt={`${detail.title} clinical reference`}
+                    fill
+                    sizes="(max-width: 900px) 100vw, 840px"
+                    className={styles.clinicalFigureImage}
+                  />
+                  <div className={styles.clinicalFigureCaption}>
+                    Clinical Reference &middot; Narayana Health {detail.speciality} Care Protocol
+                  </div>
+                </div>
+              </section>
+
+              {/* 2. What Is It? */}
+              <section id="what-is-it" className={styles.sectionBlock}>
+                <h3 className={styles.subSectionTitle}>
+                  {detail.whatIsIt.title}
+                </h3>
+                <p className={styles.bodyParagraph}>
+                  {detail.whatIsIt.description}
+                </p>
+                <div className={styles.keyPointsCard}>
+                  <ul className={styles.bulletList}>
+                    {detail.whatIsIt.keyPoints.map((point, i) => (
+                      <li key={i} className={styles.bulletItem}>
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+
+              {/* 3. Clickable Symptoms & Warning Signs (Interactive Triage Signal List) */}
+              <section id="symptoms" className={styles.sectionBlock}>
+                <h2 className={styles.mainSectionTitle}>
+                  {detail.symptoms.title}
+                </h2>
+                <p className={styles.bodyParagraph}>
+                  {detail.symptoms.description}
+                </p>
+                <div className={styles.symptomsTriageList}>
+                  {detail.symptoms.items.map((sym, i) => (
+                    <Link
+                      key={i}
+                      href={`/search?q=${encodeURIComponent(sym.name)}`}
+                      className={styles.symptomTriageItem}
+                      title={`Explore clinical guidance for ${sym.name}`}
+                    >
+                      <div className={styles.symptomTriageIndicator}>
+                        <span className={styles.triageSignalDot} />
+                      </div>
+                      <div className={styles.symptomTriageContent}>
+                        <span className={styles.symptomTriageName}>{sym.name}</span>
+                        <span className={styles.symptomTriageDesc}>&mdash; {sym.desc}</span>
+                      </div>
+                      <ArrowUpRight size={15} className={styles.symptomTriageArrow} aria-hidden="true" />
+                    </Link>
+                  ))}
+                </div>
+              </section>
+
+              {/* 4. Indications & Who Needs Care (Structured Clinical Condition Dossier) */}
+              <section id="who-needs-care" className={styles.sectionBlock}>
+                <h2 className={styles.mainSectionTitle}>
+                  {detail.whoNeedsCare.title}
+                </h2>
+                <p className={styles.bodyParagraph}>
+                  {detail.whoNeedsCare.description}
+                </p>
+                <div className={styles.conditionDossierContainer}>
+                  {detail.whoNeedsCare.conditions.map((item, i) => (
+                    <div key={i} className={styles.conditionDossierRow}>
+                      <div className={styles.conditionDossierBody}>
+                        <h4 className={styles.conditionDossierTitle}>{item.name}</h4>
+                        <p className={styles.conditionDossierDesc}>{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+
+              {/* 5. When Is It Recommended? */}
+              <section id="when-recommended" className={styles.sectionBlock}>
+                <h2 className={styles.mainSectionTitle}>
+                  {detail.whenRecommended.title}
+                </h2>
+                <p className={styles.bodyParagraph}>
+                  {detail.whenRecommended.description}
+                </p>
+                <ul className={styles.bulletList} style={{ marginTop: "16px" }}>
+                  {detail.whenRecommended.recommendations.map((rec, i) => (
                     <li key={i} className={styles.bulletItem}>
-                      <CheckCircle2 size={16} color="#034EA2" style={{ flexShrink: 0, marginTop: "2px" }} />
-                      <span>{point}</span>
+                      <span>{rec}</span>
                     </li>
                   ))}
                 </ul>
-              </div>
-            </section>
+              </section>
 
-            {/* 3. Clickable Symptoms & Warning Signs (Interactive Triage Signal List) */}
-            <section id="symptoms" className={styles.sectionBlock}>
-              <h2 className={styles.mainSectionTitle}>
-                {detail.symptoms.title}
-              </h2>
-              <p className={styles.bodyParagraph}>
-                {detail.symptoms.description}
-              </p>
-              <div className={styles.symptomsTriageList}>
-                {detail.symptoms.items.map((sym, i) => (
-                  <Link
-                    key={i}
-                    href={buildSearchUrl({ q: sym.name })}
-                    className={styles.symptomTriageItem}
-                    title={`Explore clinical guidance for ${sym.name}`}
-                  >
-                    <div className={styles.symptomTriageIndicator}>
-                      <span className={styles.triageSignalDot} />
+              {/* 6. Eligibility vs Non-Eligibility */}
+              <section id="eligibility" className={styles.sectionBlock}>
+                <h2 className={styles.mainSectionTitle}>
+                  {detail.eligibility.title}
+                </h2>
+                <div className={styles.eligibilityRow}>
+                  <div className={`${styles.eligibilityCol} ${styles.eligibilityColPositive}`}>
+                    <div className={styles.eligibilityHeader}>
+                      <CheckCircle2
+                        size={17}
+                        className={styles.eligibilityIconPositive}
+                        aria-hidden="true"
+                      />
+                      <h3 className={styles.eligibilityHeading}>General Eligibility Criteria</h3>
                     </div>
-                    <div className={styles.symptomTriageContent}>
-                      <span className={styles.symptomTriageName}>{sym.name}</span>
-                      <span className={styles.symptomTriageDesc}>&mdash; {sym.desc}</span>
+                    <ul className={styles.comparisonList}>
+                      {detail.eligibility.eligiblePoints.map((pt, i) => (
+                        <li key={i} className={styles.comparisonItem}>
+                          <Check
+                            size={15}
+                            className={`${styles.comparisonItemIcon} ${styles.eligibilityIconPositive}`}
+                            aria-hidden="true"
+                          />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div id="who-not-eligible" className={`${styles.eligibilityCol} ${styles.eligibilityColCaution}`}>
+                    <div className={styles.eligibilityHeader}>
+                      <XCircle
+                        size={17}
+                        className={styles.eligibilityIconCaution}
+                        aria-hidden="true"
+                      />
+                      <h3 className={styles.eligibilityHeading}>Contraindications &amp; Precautions</h3>
                     </div>
-                    <ArrowUpRight size={14} className={styles.symptomTriageArrow} />
-                  </Link>
-                ))}
-              </div>
-            </section>
-
-            {/* 4. Indications & Who Needs Care (Structured Clinical Condition Dossier) */}
-            <section id="who-needs-care" className={styles.sectionBlock}>
-              <h2 className={styles.mainSectionTitle}>
-                {detail.whoNeedsCare.title}
-              </h2>
-              <p className={styles.bodyParagraph}>
-                {detail.whoNeedsCare.description}
-              </p>
-              <div className={styles.conditionDossierContainer}>
-                {detail.whoNeedsCare.conditions.map((item, i) => (
-                  <div key={i} className={styles.conditionDossierRow}>
-                    <div className={styles.conditionDossierIconWrap}>
-                      <Activity size={15} color="#034EA2" />
-                    </div>
-                    <div className={styles.conditionDossierBody}>
-                      <h4 className={styles.conditionDossierTitle}>{item.name}</h4>
-                      <p className={styles.conditionDossierDesc}>{item.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* 5. When Is It Recommended? */}
-            <section id="when-recommended" className={styles.sectionBlock}>
-              <h2 className={styles.mainSectionTitle}>
-                {detail.whenRecommended.title}
-              </h2>
-              <p className={styles.bodyParagraph}>
-                {detail.whenRecommended.description}
-              </p>
-              <ul className={styles.bulletList} style={{ marginTop: "16px" }}>
-                {detail.whenRecommended.recommendations.map((rec, i) => (
-                  <li key={i} className={styles.bulletItem}>
-                    <CheckCircle2 size={16} color="#034EA2" style={{ flexShrink: 0, marginTop: "2px" }} />
-                    <span>{rec}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-
-            {/* 6. Eligibility vs Non-Eligibility */}
-            <section id="eligibility" className={styles.sectionBlock}>
-              <h2 className={styles.mainSectionTitle}>
-                {detail.eligibility.title}
-              </h2>
-              <div className={styles.eligibilityRow}>
-                <div className={styles.eligibilityCol}>
-                  <div className={styles.eligibilityHeader}>
-                    <CheckCircle2 size={17} color="#15803d" />
-                    <h3 className={styles.eligibilityHeading}>General Eligibility Criteria</h3>
-                  </div>
-                  <ul className={styles.bulletList}>
-                    {detail.eligibility.eligiblePoints.map((pt, i) => (
-                      <li key={i} className={styles.bulletItem}>
-                        <Check size={14} color="#15803d" style={{ flexShrink: 0, marginTop: "3px" }} />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div id="who-not-eligible" className={styles.eligibilityCol}>
-                  <div className={styles.eligibilityHeader}>
-                    <X size={17} color="#b91c1c" />
-                    <h3 className={styles.eligibilityHeading}>Contraindications &amp; Precautions</h3>
-                  </div>
-                  <ul className={styles.bulletList}>
-                    {detail.eligibility.notEligiblePoints.map((pt, i) => (
-                      <li key={i} className={styles.bulletItem}>
-                        <X size={14} color="#b91c1c" style={{ flexShrink: 0, marginTop: "3px" }} />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </section>
-
-            {/* 7. Surgical Approach & Steps */}
-            <section id="surgical-procedure" className={styles.sectionBlock}>
-              <h2 className={styles.mainSectionTitle}>
-                {detail.approach.title}
-              </h2>
-              <p className={styles.bodyParagraph}>
-                {detail.approach.description}
-              </p>
-
-              {/* Clean Editorial Step Sequence (No label overload) */}
-              <div className={styles.approachSequence}>
-                {detail.approach.steps.map((st, i) => (
-                  <div key={i} className={styles.approachStepItem}>
-                    <div className={styles.stepNumCol}>
-                      <span className={styles.stepBadge}>0{i + 1}</span>
-                    </div>
-                    <div className={styles.stepInfoCol}>
-                      <h3 className={styles.stepTitle}>{st.title}</h3>
-                      <p className={styles.stepDesc}>{st.desc}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* 8. Recovery Care & Milestones */}
-            <section id="recovery-care" className={styles.sectionBlock}>
-              <h2 className={styles.mainSectionTitle}>
-                {detail.recoveryCare.title}
-              </h2>
-              <p className={styles.bodyParagraph}>
-                {detail.recoveryCare.description}
-              </p>
-
-              {/* Clean Unified Recovery Milestones Track */}
-              <div className={styles.recoveryTrackCard}>
-                <div className={styles.recoveryTrackHeader}>
-                  <h3 className={styles.recoveryTrackTitle}>Clinical Recovery Milestones</h3>
-                  {detail.metrics.recoveryTime && (
-                    <span className={styles.recoveryEstPill}>
-                      Expected Duration: {detail.metrics.recoveryTime}
-                    </span>
-                  )}
-                </div>
-
-                <div className={styles.recoveryMilestonesGrid}>
-                  <div className={styles.milestoneBox}>
-                    <span className={styles.milestoneNum}>01</span>
-                    <h4 className={styles.milestoneName}>ICU Protocol</h4>
-                    <span className={styles.milestoneDays}>Days 1 - 3</span>
-                    <p className={styles.milestoneText}>Continuous hemodynamic monitoring, organ perfusion, and vital stability.</p>
-                  </div>
-
-                  <div className={styles.milestoneBox}>
-                    <span className={styles.milestoneNum}>02</span>
-                    <h4 className={styles.milestoneName}>Step-Down Ward</h4>
-                    <span className={styles.milestoneDays}>Days 4 - 10</span>
-                    <p className={styles.milestoneText}>Bedside ambulation, respiratory therapy, and gradual diet reintroduction.</p>
-                  </div>
-
-                  <div className={styles.milestoneBox}>
-                    <span className={styles.milestoneNum}>03</span>
-                    <h4 className={styles.milestoneName}>Home Transition</h4>
-                    <span className={styles.milestoneDays}>Weeks 2 - 4</span>
-                    <p className={styles.milestoneText}>Discharge protocol, scheduled telehealth reviews, and progressive mobility pacing.</p>
-                  </div>
-
-                  <div className={styles.milestoneBox}>
-                    <span className={styles.milestoneNum}>04</span>
-                    <h4 className={styles.milestoneName}>Active Recovery</h4>
-                    <span className={styles.milestoneDays}>Month 3+</span>
-                    <p className={styles.milestoneText}>Resumption of daily work routines, cardiac/physical rehab, and periodic follow-up.</p>
+                    <ul className={styles.comparisonList}>
+                      {detail.eligibility.notEligiblePoints.map((pt, i) => (
+                        <li key={i} className={styles.comparisonItem}>
+                          <AlertCircle
+                            size={15}
+                            className={`${styles.comparisonItemIcon} ${styles.eligibilityIconCaution}`}
+                            aria-hidden="true"
+                          />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
-              </div>
+              </section>
 
-              <ul className={styles.bulletList} style={{ marginTop: "20px" }}>
-                {detail.recoveryCare.highlights.map((item, i) => (
-                  <li key={i} className={styles.bulletItem}>
-                    <CheckCircle2 size={16} color="#034EA2" style={{ flexShrink: 0, marginTop: "2px" }} />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+              {/* 7. Surgical Approach & Steps */}
+              <section id="surgical-procedure" className={styles.sectionBlock}>
+                <h2 className={styles.mainSectionTitle}>
+                  {detail.approach.title}
+                </h2>
+                <p className={styles.bodyParagraph}>
+                  {detail.approach.description}
+                </p>
 
-            {/* 9. Cost & Insurance (Harmonious Light Theme) */}
-            <section id="cost-insurance" className={styles.sectionBlock}>
-              <h2 className={styles.mainSectionTitle}>
-                {detail.cost.title}
-              </h2>
-              <div className={styles.costCard}>
-                <div className={styles.costHeader}>
-                  <div>
-                    <div className={styles.costBadge}>Estimated All-Inclusive Surgery Package</div>
-                    <div className={styles.costEstimateText}>{detail.cost.estimateRange}</div>
-                    <div className={styles.costInternationalText}>
-                      International Patients: {detail.cost.internationalRange}
-                    </div>
-                  </div>
-                  <Link href={specialityBookingEntry(detail.specialitySlug)} className={styles.heroPrimaryBtn}>
-                    <span>Request Detailed Estimate</span>
-                    <ArrowUpRight size={15} />
-                  </Link>
-                </div>
-
-                <div className={styles.costInclusionsTitle}>Package Inclusions:</div>
-                <div className={styles.costInclusionsGrid}>
-                  {detail.cost.inclusions.map((inc, i) => (
-                    <div key={i} className={styles.costInclusionItem}>
-                      <CheckCircle2 size={15} color="#034EA2" style={{ flexShrink: 0, marginTop: "2px" }} />
-                      <span>{inc}</span>
+                {/* Clean Editorial Step Sequence (No label overload) */}
+                <div className={styles.approachSequence}>
+                  {detail.approach.steps.map((st, i) => (
+                    <div key={i} className={styles.approachStepItem}>
+                      <div className={styles.stepNumCol}>
+                        <span className={styles.stepBadge}>0{i + 1}</span>
+                      </div>
+                      <div className={styles.stepInfoCol}>
+                        <h3 className={styles.stepTitle}>{st.title}</h3>
+                        <p className={styles.stepDesc}>{st.desc}</p>
+                      </div>
                     </div>
                   ))}
                 </div>
 
-                <div className={styles.costInsuranceNote}>
-                  <strong>Insurance &amp; Cashless Support: </strong>
-                  {detail.cost.insuranceNote}
-                </div>
-              </div>
-            </section>
+                <ClinicalEditorialFigures
+                  items={[
+                    {
+                      src: "/images/procedures/procedure_surgery.png",
+                      alt: `${detail.shortTitle} surgical suite`,
+                      caption: `Advanced Surgical & Interventional Suite · Precision ${detail.speciality} Care at Narayana Health`,
+                    },
+                    {
+                      src: "/images/procedures/procedure_mri.png",
+                      alt: `${detail.shortTitle} pre-operative imaging`,
+                      caption: "High-Resolution Pre-Procedure Diagnostic Mapping & 3D Navigation",
+                    },
+                  ]}
+                />
+              </section>
 
-            {/* 10. Top Specialists (Matching Pulse AI Doctor Cards) */}
-            <section id="specialists" className={styles.sectionBlock}>
-              <h2 className={styles.mainSectionTitle}>Specialist Surgeons & Consultants</h2>
-              <p className={styles.bodyParagraph}>
-                Our senior surgeons and clinical specialists bring decades of experience, board certifications, and high procedural success rates.
-              </p>
-              <div className={styles.doctorsGrid}>
-                {detail.doctors.map((doc, i) => (
-                  <div key={i} className={styles.refDoctorCard}>
-                    <Image
-                      src={doc.image}
-                      alt={doc.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, 300px"
-                      className={styles.refDocFullImage}
-                    />
-                    <div className={styles.refDocFullGradient} />
-                    <div className={styles.refDocOverlayContent}>
-                      <div className={styles.refDocBottomFlex}>
-                        <div className={styles.refDocTextCol}>
-                          <h3 className={styles.refDocName} title={doc.name}>
-                            {doc.name}
-                          </h3>
-                          <div className={styles.refDocSpecialty}>
-                            {doc.speciality}
-                          </div>
-                          <div className={styles.refDocExpRow}>
-                            <span>{doc.experience}</span>
-                          </div>
-                          <div className={styles.refDocHospital} title={doc.hospital}>
-                            {doc.hospital}
-                          </div>
-                        </div>
+              {/* 8. Recovery Care & Milestones */}
+              <section id="recovery-care" className={styles.sectionBlock}>
+                <h2 className={styles.mainSectionTitle}>
+                  {detail.recoveryCare.title}
+                </h2>
+                <p className={styles.bodyParagraph}>
+                  {detail.recoveryCare.description}
+                </p>
 
-                        <Link href={procedureDoctorBookingHref(doc.name)} className={styles.refBookBtnWhite}>
-                          Book
-                        </Link>
-                      </div>
+                {/* Clean Unified Recovery Milestones Track */}
+                <div className={styles.recoveryTrackCard}>
+                  <div className={styles.recoveryTrackHeader}>
+                    <h3 className={styles.recoveryTrackTitle}>Clinical Recovery Milestones</h3>
+                    {detail.metrics.recoveryTime && (
+                      <span className={styles.recoveryEstPill}>
+                        Expected Duration: {detail.metrics.recoveryTime}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className={styles.recoveryMilestonesGrid}>
+                    <div className={styles.milestoneBox}>
+                      <span className={styles.stepBadge}>01</span>
+                      <h4 className={styles.milestoneName}>ICU Protocol</h4>
+                      <span className={styles.milestoneDays}>Days 1 - 3</span>
+                      <p className={styles.milestoneText}>Continuous hemodynamic monitoring, organ perfusion, and vital stability.</p>
+                    </div>
+
+                    <div className={styles.milestoneBox}>
+                      <span className={styles.stepBadge}>02</span>
+                      <h4 className={styles.milestoneName}>Step-Down Ward</h4>
+                      <span className={styles.milestoneDays}>Days 4 - 10</span>
+                      <p className={styles.milestoneText}>Bedside ambulation, respiratory therapy, and gradual diet reintroduction.</p>
+                    </div>
+
+                    <div className={styles.milestoneBox}>
+                      <span className={styles.stepBadge}>03</span>
+                      <h4 className={styles.milestoneName}>Home Transition</h4>
+                      <span className={styles.milestoneDays}>Weeks 2 - 4</span>
+                      <p className={styles.milestoneText}>Discharge protocol, scheduled telehealth reviews, and progressive mobility pacing.</p>
+                    </div>
+
+                    <div className={styles.milestoneBox}>
+                      <span className={styles.stepBadge}>04</span>
+                      <h4 className={styles.milestoneName}>Active Recovery</h4>
+                      <span className={styles.milestoneDays}>Month 3+</span>
+                      <p className={styles.milestoneText}>Resumption of daily work routines, cardiac/physical rehab, and periodic follow-up.</p>
                     </div>
                   </div>
-                ))}
-              </div>
-            </section>
+                </div>
 
-            {/* 11. Equipped Hospitals & Clinics (Matching Speciality Hospital Cards) */}
-            <section id="hospitals" className={styles.sectionBlock}>
-              <h2 className={styles.mainSectionTitle}>Equipped Surgical Centres &amp; Clinics</h2>
-              <p className={styles.bodyParagraph}>
-                Advanced tertiary hospitals and multispeciality clinical centres equipped with state-of-the-art surgical suites, hybrid cath labs, and 24×7 critical care monitoring.
-              </p>
-              <div className={styles.clinicalHospitalsGrid}>
-                {detail.hospitals.map((hosp, i) => (
-                  <HospitalCard
-                    key={hosp.id || i}
-                    hosp={hosp}
-                    cardIndex={i}
-                    className={carouselStyles.cardCompact}
-                  />
-                ))}
-              </div>
-            </section>
+                <ul className={styles.bulletList} style={{ marginTop: "20px" }}>
+                  {detail.recoveryCare.highlights.map((item, i) => (
+                    <li key={i} className={styles.bulletItem}>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
 
-            {/* 12. FAQs Accordion */}
-            <section id="faqs" className={styles.sectionBlock}>
-              <h2 className={styles.mainSectionTitle}>Frequently Asked Questions</h2>
-              <SpecialityFAQ faqs={detail.faqs} theme="light" fluid />
-            </section>
-          </article>
-        </div>
-      </main>
+              {/* 9. Cost & Insurance (Harmonious Light Theme) */}
+              <section id="cost-insurance" className={styles.sectionBlock}>
+                <h2 className={styles.mainSectionTitle}>
+                  {detail.cost.title}
+                </h2>
+                <div className={styles.costCard}>
+                  <div className={styles.costHeader}>
+                    <div>
+                      <div className={styles.costBadge}>Estimated All-Inclusive Surgery Package</div>
+                      <div className={styles.costEstimateText}>{detail.cost.estimateRange}</div>
+                      <div className={styles.costInternationalText}>
+                        International Patients: {detail.cost.internationalRange}
+                      </div>
+                    </div>
+                    <Link href="/doctors" className={styles.costPrimaryBtn}>
+                      <span>Request Detailed Estimate</span>
+                    </Link>
+                  </div>
+
+                  <div className={styles.costInclusionsTitle}>Package Inclusions:</div>
+                  <ul className={styles.costInclusionsGrid}>
+                    {detail.cost.inclusions.map((inc, i) => (
+                      <li key={i} className={styles.costInclusionItem}>
+                        <span>{inc}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className={styles.costInsuranceNote}>
+                    <strong>Insurance &amp; Cashless Support: </strong>
+                    {detail.cost.insuranceNote}
+                  </div>
+                </div>
+              </section>
+
+              {/* 10. Nearby Specialists Carousel (Modular & Softened Gradient Contrast) */}
+              <NearbySpecialistsCarousel
+                id="specialists"
+                title="Specialist Surgeons & Consultants"
+                subtitle="Our senior surgeons and clinical specialists bring decades of experience, board certifications, and high procedural success rates."
+                doctors={detail.doctors}
+                specialityFilter={detail.speciality}
+                actionLabel="Book"
+              />
+
+              {/* 11. Equipped Hospitals & Care Centres Carousel (Multi-unit Bangalore & NH Network) */}
+              <NearbyCareCentresCarousel
+                id="hospitals"
+                title="Equipped Surgical Centres & Clinics"
+                subtitle="Advanced tertiary hospitals and multispeciality clinical centres across Bangalore and the Narayana Health network equipped with hybrid cath labs and 24×7 critical care."
+                hospitals={detail.hospitals}
+              />
+
+              {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}
+              <div className={styles.mobilePreFaqCompanion}>
+                <ShareWidget shareTitle={detail.title} />
+                <div className={styles.mobilePreFaqDivider} aria-hidden />
+                <ContactCareSidebarCard theme="dynamic" />
+              </div>
+
+              {/* 12. FAQs Accordion */}
+              <section id="faqs" className={styles.sectionBlock}>
+                <h2 className={styles.mainSectionTitle}>Frequently Asked Questions</h2>
+                <SpecialityFAQ faqs={detail.faqs} theme="light" fluid />
+              </section>
+            </article>
+          </div>
+
+          <MedicallyReviewedBand
+            id="medically-reviewed-by"
+            theme="light"
+            fluid
+            specialityName={detail.speciality}
+            reviewer={{
+              name: detail.doctors[0]?.name || "Dr. Devi Prasad Shetty",
+              designation: "Senior Consultant & Clinical Lead",
+              specialty: detail.doctors[0]?.speciality || detail.speciality,
+              image: detail.doctors[0]?.image || "/doctors/doc_vivek.jpg",
+              reviewDate: "November 2026",
+            }}
+          />
+        </main>
       </div>
 
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
+        noPaddingTop
         eyebrow="WORLD-CLASS SURGICAL & CLINICAL EXCELLENCE"
         title="Looking for a Surgical Second Opinion or Cost Estimate?"
         subtitle="Our senior surgical boards review complex diagnoses, imaging reports, and recommend minimally invasive surgical alternatives with transparent, all-inclusive pricing."
         primaryBtn={{
-          href: `/doctors?speciality=${encodeURIComponent(detail.speciality)}`,
+          href: specialityBookingEntry(detail.specialitySlug),
           text: "Book Procedure Consultation",
         }}
         secondaryBtn={{
-          href: "/health-packages",
+          href: "/health-checkups",
           text: "Explore Health Packages",
         }}
         phoneText="Surgical Helpline: 1800 309 0309"
@@ -701,6 +953,6 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         pulseQuery={`I want to know about ${detail.title}: procedure details, eligibility, and expected recovery.`}
         isScrolled={isScrolled}
       />
-    </div>
+    </motion.div>
   );
 }

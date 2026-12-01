@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
-import { ArrowUpRight, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import styles from "./AdvanceTechnology.module.css";
 
 export interface TechnologyItem {
@@ -96,9 +96,8 @@ export default function AdvanceTechnology({
     offset: ["start 92%", "start 25%"],
   });
 
-  const gridScale = useTransform(enterProgress, [0, 1], [0.92, 1.0]);
-  const gridWidth = useTransform(enterProgress, [0, 1], ["92%", "100%"]);
-  const gridBlur = useTransform(enterProgress, [0, 0.4], ["blur(12px)", "blur(0px)"]);
+  const gridScale = useTransform(enterProgress, [0, 1], [0.94, 1.0]);
+  const gridWidth = useTransform(enterProgress, [0, 1], ["94%", "100%"]);
 
   const activeTech = technologies[activeIndex] || technologies[0];
 
@@ -114,7 +113,6 @@ export default function AdvanceTechnology({
         style={{
           scale: gridScale,
           width: gridWidth,
-          filter: gridBlur,
         }}
       >
         {/* Outer Card Shell with soft rounded corners */}
@@ -156,11 +154,7 @@ export default function AdvanceTechnology({
                       }}
                       aria-label={`${item.name} - ${item.ctaText || "Know more"}`}
                     >
-                      {isActive ? (
-                        <ArrowRight size={16} />
-                      ) : (
-                        <ArrowUpRight size={15} />
-                      )}
+                      <ArrowRight size={15} />
                     </Link>
                   </div>
 

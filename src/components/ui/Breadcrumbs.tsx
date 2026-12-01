@@ -1,6 +1,9 @@
-import React from "react";
+"use client";
+
+import React, { useState } from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import styles from "./Breadcrumbs.module.css";
 
 interface BreadcrumbItem {
   label: string;
@@ -10,22 +13,65 @@ interface BreadcrumbItem {
 interface BreadcrumbsProps {
   items: BreadcrumbItem[];
   theme?: "light" | "dark";
+  className?: string;
+  hideOnMobile?: boolean;
 }
 
-export default function Breadcrumbs({ items, theme = "dark" }: BreadcrumbsProps) {
+export default function Breadcrumbs({
+  items,
+  theme = "dark",
+  className = "",
+  hideOnMobile = false,
+}: BreadcrumbsProps) {
+  const [isExpanded, setIsExpanded] = useState(false);
   const isDark = theme === "dark";
-  const inactiveColor = isDark ? "rgba(var(--white-rgb), 0.7)" : "var(--color-text-muted)";
-  const activeColor = isDark ? "#ffffff" : "var(--color-text)";
-  const arrowColor = isDark ? "rgba(var(--white-rgb), 0.4)" : "var(--color-border)";
+  const inactiveColor = isDark ? "var(--dyn-muted, var(--v2-muted, rgba(var(--white-rgb), 0.7)))" : "var(--color-text-muted)";
+  const activeColor = isDark ? "var(--dyn-heading, var(--v2-heading, var(--white)))" : "var(--color-text)";
+  const arrowColor = isDark ? "var(--dyn-muted, var(--v2-muted, rgba(var(--white-rgb), 0.4)))" : "var(--color-border)";
+
+  // On mobile, if there are more than 3 items and not expanded, collapse middle items into '...'
+  const shouldCollapse = items.length > 3 && !isExpanded;
 
   return (
-    <nav aria-label="Breadcrumb" style={{ marginBottom: 16 }}>
-      <ol style={{ display: "flex", alignItems: "center", listStyle: "none", padding: 0, margin: 0, gap: 8 }}>
+    <nav
+      aria-label="Breadcrumb"
+      className={`${styles.nav} ${hideOnMobile ? styles.hideOnMobile : ""} ${className}`}
+    >
+      <ol className={styles.list}>
         {items.map((item, index) => {
+          const isFirst = index === 0;
+          const isSecond = index === 1;
           const isLast = index === items.length - 1;
-          
+          const isMiddle = !isFirst && !isSecond && !isLast;
+
+          // If collapsed, hide intermediate items on mobile
+          if (shouldCollapse && isMiddle) {
+            // Render the ellipsis button right after the 2nd item (index === 2)
+            if (index === 2) {
+              return (
+                <li key="ellipsis" className={styles.item}>
+                  <button
+                    type="button"
+                    className={styles.ellipsisBtn}
+                    style={{ color: inactiveColor }}
+                    onClick={() => setIsExpanded(true)}
+                    aria-label="Expand breadcrumbs"
+                    title="Show full path"
+                  >
+                    ...
+                  </button>
+                  <span className={styles.separatorWrapper}>
+                    <ChevronRight size={14} className={styles.chevron} style={{ color: arrowColor }} />
+                    <span className={styles.slash} style={{ color: arrowColor }}>/</span>
+                  </span>
+                </li>
+              );
+            }
+            return null;
+          }
+
           return (
-            <li key={index} style={{ display: "flex", alignItems: "center", fontSize: 13, fontWeight: 500 }}>
+            <li key={index} className={styles.item}>
               {item.href && !isLast ? (
                 <Link 
                   href={item.href} 
@@ -42,7 +88,10 @@ export default function Breadcrumbs({ items, theme = "dark" }: BreadcrumbsProps)
               )}
               
               {!isLast && (
-                <ChevronRight size={14} style={{ marginLeft: 8, color: arrowColor }} />
+                <span className={styles.separatorWrapper}>
+                  <ChevronRight size={14} className={styles.chevron} style={{ color: arrowColor }} />
+                  <span className={styles.slash} style={{ color: arrowColor }}>/</span>
+                </span>
               )}
             </li>
           );

@@ -26,7 +26,7 @@ import HealthSelectionFeedback, { type SelectionNotice } from "./HealthSelection
 import { healthListingHeading, matchesHealthQuery } from "./healthDiscovery";
 import HealthDialog from "./HealthDialog";
 import HealthCheckout from "./HealthCheckout";
-import { defaultSponsorshipForPatient, design20Pricing } from "@/features/booking/design20/pricing";
+import { defaultSponsorshipForPatient, design20Pricing } from "@/features/booking/shared/pricing";
 import type { HealthBenefitSelection } from "./HealthCheckoutBenefits";
 import type { HealthPricing } from "./HealthPaymentDetails";
 import HealthCartDock from "./HealthCartDock";

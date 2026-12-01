@@ -4,7 +4,7 @@ import { TREATMENTS_PROCEDURES_DATA, TreatmentProcedureItem } from "@/data/treat
 // Helper to determine organ category from procedure metadata
 function getProcedureOrgan(item: TreatmentProcedureItem): string {
   const text = `${item.title} ${item.shortTitle} ${item.speciality} ${item.summary} ${item.overview}`.toLowerCase();
-  
+
   if (/heart|cardiac|coronary|valve|aortic|bypass|angioplasty|arrhythmia|pacemaker|ecmo|cabg|vascular/.test(text)) {
     return "heart";
   }
@@ -43,19 +43,33 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const query = (searchParams.get("query") ?? "").trim().toLowerCase();
     const organ = (searchParams.get("organ") ?? "").trim().toLowerCase();
-    const limit = parseInt(searchParams.get("limit") ?? "40", 10);
+    const type = (searchParams.get("type") ?? "").trim().toLowerCase();
+    const limit = parseInt(searchParams.get("limit") ?? "48", 10);
 
     let results = [...TREATMENTS_PROCEDURES_DATA];
 
+    // Filter by clinical type (treatment vs procedure) if requested
+    if (type && (type === "treatment" || type === "procedure")) {
+      results = results.filter((item) => item.type === type);
+    }
+
     // Filter by organ category if requested
     if (organ && organ !== "all") {
-      results = results.filter((item) => {
+      const aliasMap: Record<string, RegExp> = {
+        urinary: /kidney|renal|urinary|bladder|prostate|urolog|lithotripsy/,
+        gynaecology: /gynaec|obg|uter|ovar|breast|maternity|pelvic|cancer/,
+        endocrine: /thyroid|endocrin|diabet|bariatric|metabolic|adrenal|pancrea/,
+        rheumatology: /joint|bone|arthro|rheuma|knee|hip|ortho|ligament/,
+        surgery: /surg|laparoscop|robotic|hernia|gallbladder|append|gastro|bypass/,
+      };
+      const matched = results.filter((item) => {
         const itemOrgan = getProcedureOrgan(item);
         if (itemOrgan === organ) return true;
-        // Also check if organ keyword is anywhere in the procedure metadata
         const fullContent = `${item.title} ${item.shortTitle} ${item.speciality} ${item.summary} ${item.overview}`.toLowerCase();
+        if (aliasMap[organ] && aliasMap[organ].test(fullContent)) return true;
         return fullContent.includes(organ);
       });
+      if (matched.length > 0) results = matched;
     }
 
     // Filter by search query if requested

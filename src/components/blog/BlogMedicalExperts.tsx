@@ -1,16 +1,13 @@
 "use client";
 
-import { procedureDoctorBookingHref } from "@/app/procedures/bookingLinks";
-import { defaultDoctorListingUrl } from "@/features/design-preview/doctorJourney";
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useTransform, useMotionValue, MotionValue } from "framer-motion";
 import { ArrowRight, Award } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./BlogMedicalExperts.module.css";
-
-const MotionLink = motion.create(Link);
 
 interface ExpertDoctor {
   name: string;
@@ -61,6 +58,8 @@ const EXPERT_DOCTORS: ExpertDoctor[] = [
 ];
 
 export default function BlogMedicalExperts({ scrollYProgress }: BlogMedicalExpertsProps) {
+  const doctorsTrackRef = React.useRef<HTMLDivElement>(null);
+  useCarouselPeekHint(doctorsTrackRef, EXPERT_DOCTORS.length);
   const fallbackProgress = useMotionValue(0);
   const activeProgress = scrollYProgress || fallbackProgress;
 
@@ -91,7 +90,7 @@ export default function BlogMedicalExperts({ scrollYProgress }: BlogMedicalExper
   );
 
   return (
-    <section className={styles.expertsSection} data-nav-theme="light">
+    <section id="doctors" className={styles.expertsSection} data-nav-theme="light">
       <div className={styles.container}>
         {/* Section Header (Centered Consistency) */}
         <div className={styles.sectionHeader}>
@@ -117,7 +116,7 @@ export default function BlogMedicalExperts({ scrollYProgress }: BlogMedicalExper
         </div>
 
         {/* Doctor Cards Grid (Exact refDoctorCard style) */}
-        <div className={styles.doctorsGrid}>
+        <div ref={doctorsTrackRef} className={styles.doctorsGrid}>
           {EXPERT_DOCTORS.map((doc, idx) => (
             <motion.div
               key={doc.name}
@@ -152,7 +151,7 @@ export default function BlogMedicalExperts({ scrollYProgress }: BlogMedicalExper
                     </div>
                   </div>
 
-                  <Link href={procedureDoctorBookingHref(doc.name)} className={styles.refBookBtnWhite}>
+                  <Link href="/doctors" className={styles.refBookBtnWhite}>
                     Consult
                   </Link>
                 </div>
@@ -163,8 +162,8 @@ export default function BlogMedicalExperts({ scrollYProgress }: BlogMedicalExper
 
         {/* Centered Clickable Text CTA (Clean Text Only, No Button Frame) */}
         <div className={styles.centerActionWrap}>
-          <MotionLink
-            href={defaultDoctorListingUrl(new URLSearchParams())}
+          <motion.a
+            href="/doctors"
             className={styles.viewAllTextLink}
             style={{
               color: linkTextColor,
@@ -179,7 +178,7 @@ export default function BlogMedicalExperts({ scrollYProgress }: BlogMedicalExper
             >
               <ArrowRight size={16} className={styles.textLinkArrow} />
             </motion.span>
-          </MotionLink>
+          </motion.a>
         </div>
       </div>
     </section>

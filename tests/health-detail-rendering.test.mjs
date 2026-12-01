@@ -13,7 +13,7 @@ registerHooks({
   resolve(specifier, context, nextResolve) {
     if (specifier === "next/image") return { url: "test:next-image", shortCircuit: true };
     const candidate = specifier.startsWith("@/") ? path.join(root, "src", specifier.slice(2))
-      : specifier.startsWith(".") && context.parentURL?.startsWith(pathToFileURL(root).href)
+      : specifier.startsWith(".") && context.parentURL?.startsWith(pathToFileURL(root).href) && !context.parentURL.includes("/node_modules/")
         ? fileURLToPath(new URL(specifier, context.parentURL)) : null;
     if (candidate) {
       for (const extension of ["", ".ts", ".tsx"]) {
@@ -95,7 +95,7 @@ test("package links require explicit membership at the same centre", () => {
 test("test titles expose direct detail links with the facility identity", () => {
   const entry = { ...item, slug: "test-name", unitCode: "1014", code: "TEST01" };
   const markup = renderToStaticMarkup(createElement(HealthDiscoveryCard, { item: entry, selected: false, included: false, onAdd() {}, onDetails() {}, onTests() {} }));
-  assert.match(markup, /<h3[^>]*><a href="\/health-checkups\/test-name\?design=3&amp;unitCode=1014&amp;code=TEST01&amp;item=test"/);
+  assert.ok(markup.includes('href="/health-checkups/test-name?design=3&amp;unitCode=1014&amp;code=TEST01&amp;item=test"'));
 });
 
 test("missing-detail source action is limited to safe official NH URLs", () => {

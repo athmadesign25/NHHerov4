@@ -11,8 +11,7 @@ import type { SavedPatient } from "@/features/booking/shared/types";
 import { formatBookingDate } from "@/features/booking/shared/dates";
 import useMouseDragScroll from "@/components/ui/useMouseDragScroll";
 import { cartRequiresSlot, getHealthSlots, healthDateKey, healthDates, healthEligibilityMessage, money, type HealthFacility, type HealthItem } from "./catalog";
-import bookingHeaderStyles from "@/features/booking/design20/previous/BookingSummary.module.css";
-import bookingSummaryStyles from "@/features/booking/design20/summary4/BookingSummary4.module.css";
+import { paymentStyles as bookingHeaderStyles, summaryStyles as bookingSummaryStyles } from "@/features/booking/shared/paymentStyles";
 import styles from "./HealthCheckout.module.css";
 import HealthCheckoutBenefits, { type HealthCheckoutBenefitsProps } from "./HealthCheckoutBenefits";
 

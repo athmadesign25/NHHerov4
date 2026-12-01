@@ -30,17 +30,45 @@
 .heroBg::before {
   content: '';
   position: absolute;
-  bottom: 0;
+  bottom: -2px;
   left: 0;
-  width: 100%;
-  height: 70vh;
-  background: linear-gradient(to bottom, transparent 0%, rgba(var(--navy-900-rgb), 0.6) 50%, var(--navy-900) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, black 100%);
-  z-index: 1;
+  right: 0;
+  height: clamp(340px, 48vh, 520px);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(var(--navy-900-rgb), 0.01) 12%,
+    rgba(var(--navy-900-rgb), 0.03) 22%,
+    rgba(var(--navy-900-rgb), 0.08) 32%,
+    rgba(var(--navy-900-rgb), 0.16) 44%,
+    rgba(var(--navy-900-rgb), 0.28) 56%,
+    rgba(var(--navy-900-rgb), 0.44) 66%,
+    rgba(var(--navy-900-rgb), 0.62) 76%,
+    rgba(var(--navy-900-rgb), 0.80) 86%,
+    rgba(var(--navy-900-rgb), 0.93) 93%,
+    rgba(var(--navy-900-rgb), 0.98) 97%,
+    var(--navy-900) 100%
+  );
+  z-index: 2;
   pointer-events: none;
+}
+
+@media (min-width: 1101px) {
+  .heroBg::before {
+    height: clamp(560px, 75vh, 840px);
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(var(--navy-900-rgb), 0.08) 12%,
+      rgba(var(--navy-900-rgb), 0.22) 24%,
+      rgba(var(--navy-900-rgb), 0.40) 38%,
+      rgba(var(--navy-900-rgb), 0.58) 52%,
+      rgba(var(--navy-900-rgb), 0.74) 68%,
+      rgba(var(--navy-900-rgb), 0.88) 82%,
+      rgba(var(--navy-900-rgb), 0.96) 94%,
+      var(--navy-900) 100%
+    );
+  }
 }
 
 .heroBg::after {
@@ -49,14 +77,21 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 20vh;
-  background: linear-gradient(to top, transparent, rgba(var(--navy-900-rgb), 0.6));
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 100%);
-  mask-image: linear-gradient(to top, transparent 0%, black 100%);
+  height: 25vh;
+  background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), 0.75), transparent);
   z-index: 1;
   pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .heroBg::after {
+    height: 10vh;
+    background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), 0.25), transparent);
+  }
+}
+
+.coeHeroBottomOverlay {
+  display: none !important;
 }
 
 
@@ -72,7 +107,7 @@
 }
 
 .subConditionsContainer {
-  padding-bottom: 96px;
+  padding-bottom: 0;
 }
 
 
@@ -154,6 +189,21 @@
 .secondaryButton:hover {
   background: var(--blue-tint-50);
   transform: translateY(-2px);
+}
+
+.doctorsViewMoreWrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--sp-8);
+}
+
+@media (max-width: 768px) {
+  .doctorsViewMoreWrapper {
+    display: flex !important;
+    justify-content: center;
+    margin-top: 24px;
+    width: 100%;
+  }
 }
 
 .metricsBottomWrap {
@@ -607,8 +657,9 @@
   transform: translateY(-120%) !important;
   opacity: 0 !important;
   pointer-events: none !important;
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
-              top 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+  will-change: top;
+  transition: top 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.6s cubic-bezier(0.16, 1, 0.3, 1),
               opacity 0.25s ease,
               padding 0.45s cubic-bezier(0.16, 1, 0.3, 1),
               background 0.4s ease,
@@ -831,30 +882,34 @@
 }
 
 /* When the navbar slides into view on scroll up, the pinned tabs smoothly slide down flush against the navbar */
-:global(html[data-nav-visible="true"]) .programmeTabsWrapperPinned {
-  top: 68px;
+:global(html[data-nav-visible="true"]) .programmeTabsWrapperPinned,
+.programmeTabsWrapperPinned[data-nav-visible="true"] {
+  top: 68px !important;
   transform: translateY(0) !important;
   opacity: 1 !important;
   pointer-events: auto !important;
 }
 
 /* When scrolling down, keep the pinned tabs docked flush at the top */
-:global(html[data-nav-visible="false"]) .programmeTabsWrapperPinned {
-  top: 0;
+:global(html[data-nav-visible="false"]) .programmeTabsWrapperPinned,
+.programmeTabsWrapperPinned[data-nav-visible="false"] {
+  top: 0 !important;
   transform: translateY(0) !important;
   opacity: 1 !important;
   pointer-events: auto !important;
 }
 
 @media (max-width: 1024px) {
-  :global(html[data-nav-visible="true"]) .programmeTabsWrapperPinned {
-    top: 56px;
+  :global(html[data-nav-visible="true"]) .programmeTabsWrapperPinned,
+  .programmeTabsWrapperPinned[data-nav-visible="true"] {
+    top: 56px !important;
     transform: translateY(0) !important;
     opacity: 1 !important;
     pointer-events: auto !important;
   }
-  :global(html[data-nav-visible="false"]) .programmeTabsWrapperPinned {
-    top: 0;
+  :global(html[data-nav-visible="false"]) .programmeTabsWrapperPinned,
+  .programmeTabsWrapperPinned[data-nav-visible="false"] {
+    top: 0 !important;
     transform: translateY(0) !important;
     opacity: 1 !important;
     pointer-events: auto !important;
@@ -871,7 +926,7 @@
 
 .programmeTabsScroll {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 20px;
   overflow-x: auto;
   padding: 4px 12px 6px;
@@ -883,17 +938,19 @@
 
 .programmeTabsRow {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 20px;
   width: max-content;
 }
 
 .programmeTabsWrapperPinned .programmeTabsScroll {
+  align-items: center;
   gap: 12px;
   padding: 2px 12px 3px;
 }
 
 .programmeTabsWrapperPinned .programmeTabsRow {
+  align-items: center;
   gap: 12px;
 }
 
@@ -906,22 +963,34 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 8px;
+  gap: 10px;
   cursor: pointer;
   background: transparent;
   border: 1px solid transparent;
   padding: 4px 6px;
-  width: 110px;
+  min-width: 114px;
+  max-width: 144px;
+  width: auto;
   flex-shrink: 0;
   text-align: center;
   outline: none;
-  border-radius: 9999px;
+  border-radius: var(--radius-md, 12px);
   transform: translate3d(0, 0, 0);
-  transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  opacity: 0.55;
+  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .programmeTab:hover {
   transform: translateY(-2px);
+  opacity: 0.88;
+}
+
+.programmeTabActive {
+  opacity: 1 !important;
+}
+
+.programmeTabActive:hover {
+  opacity: 1 !important;
 }
 
 /* When pinned: horizontal alignment (image left, text right), lesser height, compact width */
@@ -936,30 +1005,33 @@
   background: rgba(var(--white-rgb), 0.05);
   border: 1px solid rgba(var(--white-rgb), 0.10);
   text-align: left;
+  opacity: 0.6;
 }
 
 .programmeTabsWrapperPinned .programmeTab:hover {
   background: rgba(var(--white-rgb), 0.10);
   border-color: rgba(var(--white-rgb), 0.22);
   transform: translateY(-1px);
+  opacity: 0.9;
 }
 
 .programmeTabsWrapperPinned .programmeTabActive {
   background: rgba(var(--blue-brand-rgb), 0.45);
   border-color: rgba(var(--sky-400-rgb), 0.45);
   box-shadow: 0 2px 14px rgba(var(--blue-brand-rgb), 0.35);
+  opacity: 1 !important;
 }
 
 .programmeTabImageWrap {
-  width: 60px;
-  height: 60px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   overflow: hidden;
   flex-shrink: 0;
   contain: layout;
   position: relative;
   border: 2px solid transparent;
-  box-shadow: 0 4px 12px rgba(var(--black-rgb), 0.25);
+  box-shadow: 0 4px 14px rgba(var(--black-rgb), 0.28);
   background: rgba(var(--white-rgb), 0.08);
   transform: translate3d(0, 0, 0);
   transition: width 0.45s cubic-bezier(0.16, 1, 0.3, 1),
@@ -1021,12 +1093,14 @@
   line-height: 1.35;
   color: rgba(var(--white-rgb), 0.75);
   text-align: center;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 108px;
+  display: block;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: break-word;
+  width: 100%;
+  max-width: 136px;
   transition: font-size 0.45s cubic-bezier(0.16, 1, 0.3, 1),
               max-width 0.45s cubic-bezier(0.16, 1, 0.3, 1),
               color 0.25s ease,
@@ -1055,16 +1129,22 @@
 
 @media (max-width: 768px) {
   .programmeTab {
-    width: 86px;
-    gap: 6px;
+    min-width: 90px;
+    max-width: 120px;
+    width: auto;
+    padding: 3px 4px;
+    gap: 7px;
   }
   .programmeTabImageWrap {
-    width: 50px;
-    height: 50px;
+    width: 58px;
+    height: 58px;
   }
   .programmeTabTitle {
-    font-size: var(--font-size-2xs);
-    max-width: 86px;
+    font-size: 11px;
+    max-width: 116px;
+    display: block;
+    overflow: visible;
+    text-overflow: clip;
   }
 }
 
@@ -1270,17 +1350,34 @@
 
 @media (max-width: 768px) {
   .selectedProgrammeHero {
-    min-height: 480px;
-    border-radius: 10px;
+    min-height: 560px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
   }
   .selectedProgrammeContent {
-    padding: 32px 20px;
+    min-height: 320px;
+    padding: 36px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
   }
   .selectedProgrammeBtn,
   .selectedProgrammeSecondaryBtn {
     width: 100%;
     padding: 12px 20px;
     font-size: var(--font-size-sm);
+  }
+}
+
+@media (max-width: 480px) {
+  .selectedProgrammeHero {
+    min-height: 580px;
+  }
+  .selectedProgrammeContent {
+    min-height: 340px;
+    padding: 32px 18px 36px;
   }
 }
 
@@ -1499,33 +1596,86 @@
 
 @media (max-width: 1024px) {
   .statsGrid { grid-template-columns: repeat(2, 1fr); }
-  .subConditionsGrid { grid-template-columns: repeat(2, 1fr); }
+  .subConditionsGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+
+.heroBreadcrumbs {
+  margin-bottom: -8px;
+  opacity: 0.6;
+}
+
+.desktopOnlyBreadcrumb {
+  display: inline-flex;
 }
 
 @media (max-width: 768px) {
+  .sectionTitle {
+    font-size: var(--font-size-3xl, 30px);
+    line-height: var(--leading-tight);
+    margin-bottom: 12px;
+  }
+  .sectionDesc {
+    font-size: var(--font-size-base, 16px);
+    line-height: var(--leading-normal);
+  }
   .statsBanner { position: relative; transform: none; left: 0; width: 100%; margin-top: -40px; border-radius: var(--radius-lg); }
-  .hero { padding-bottom: var(--sp-12); }
+  .hero { padding-bottom: var(--space-32, 32px); }
+  .heroBreadcrumbs,
+  .desktopOnlyBreadcrumb {
+    display: none !important;
+  }
   .accordionContainer { flex-direction: column; height: auto; }
   .accordionItem { height: 80px; }
   .accordionItem.active { height: 400px; }
   .accordionItem:not(.active) .accordionTitle { writing-mode: horizontal-tb; transform: none; }
-  .subConditionsGrid { grid-template-columns: 1fr; }
+  .subConditionsGrid {
+    grid-template-columns: 1fr;
+    gap: var(--space-14, 14px);
+  }
+  .subConditionCard {
+    height: auto !important;
+    min-height: 88px;
+    padding: 22px 18px !important;
+    gap: 14px;
+  }
+  .subConditionTitle {
+    font-size: var(--font-size-base);
+    line-height: var(--leading-snug);
+  }
+  .subConditionDesc {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
+  }
+  .sectionHeader {
+    margin: 0 auto var(--space-20, 20px);
+  }
   .doctorsSection { padding: 80px 0; }
+}
+
+@media (max-width: 480px) {
+  .sectionHeader {
+    margin: 0 auto var(--space-16, 16px);
+  }
+  .subConditionsGrid {
+    gap: var(--space-12, 12px);
+  }
+  .subConditionCard {
+    padding: 20px 16px !important;
+    gap: 12px;
+    min-height: 82px;
+  }
 }
 
 /* Reference Doctor Cards from Search Experience */
 .doctorsGridWrapper {
   width: 100%;
+  max-width: var(--max-width, 1240px);
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 48px);
   box-sizing: border-box;
-  padding-left: calc(max(4vw, 40px) + 184px);
-  padding-right: calc(max(4vw, 40px) + 184px);
-}
-
-@media (max-width: 1100px) {
-  .doctorsGridWrapper {
-    padding-left: clamp(16px, 4vw, 48px);
-    padding-right: clamp(16px, 4vw, 48px);
-  }
 }
 
 .refDoctorsGrid {
@@ -1767,5 +1917,961 @@
     height: auto;
     min-height: auto;
     padding: 80px 0;
+  }
+}
+
+
+/* ─── Featured Doctors Section (Doctor Blend Cards) ─── */
+.featuredDoctorsContainer {
+  width: 100%;
+  box-sizing: border-box;
+  padding-left: calc(max(4vw, 40px) + 184px);
+  padding-right: calc(max(4vw, 40px) + 184px);
+}
+
+@media (max-width: 1180px) {
+  .featuredDoctorsContainer {
+    padding-left: clamp(24px, 4vw, 48px);
+    padding-right: clamp(24px, 4vw, 48px);
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1180px) {
+  .featuredDoctorsContainer {
+    padding-left: clamp(24px, 4vw, 48px);
+    padding-right: clamp(24px, 4vw, 48px);
+  }
+
+  .topDoctorsGrid {
+    gap: clamp(16px, 2vw, 22px);
+  }
+
+  .doctorBlendCard {
+    padding: clamp(14px, 1.5vw, 18px);
+    gap: clamp(14px, 1.5vw, 18px);
+    min-height: 420px;
+    border-radius: 20px;
+  }
+
+  .doctorImageBlendCol {
+    width: 38%;
+    min-width: 155px;
+    max-width: 195px;
+    border-radius: 14px;
+  }
+
+  .doctorCardBio {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .name {
+    font-size: 19px !important;
+  }
+
+  .identityMeta {
+    font-size: 13px;
+    gap: 4px;
+  }
+
+  .speciality {
+    font-size: 13px;
+  }
+
+  .experience {
+    font-size: 13px;
+  }
+
+  .profileLink {
+    font-size: 13.5px;
+  }
+}
+
+.topDoctorsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: clamp(24px, 3vw, 36px);
+  width: 100%;
+}
+
+.featuredDoctorCarouselControls {
+  display: none;
+}
+
+.doctorCarouselDots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.doctorCarouselDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 6px;
+  background: #d2d2d2;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease;
+  flex-shrink: 0;
+}
+
+.doctorCarouselDot:hover:not(.doctorActiveDot) {
+  background: #b0b0b0;
+}
+
+.doctorActiveDot,
+.doctorCarouselDot.doctorActiveDot {
+  background: var(--color-primary, #034EA2);
+  width: 18px;
+  height: 6px;
+  border-radius: 6px;
+}
+
+.doctorBlendCard {
+  display: flex;
+  flex-direction: row;
+  background:
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 10%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 3%, transparent) 40%, transparent 65%) padding-box,
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 5%, transparent), transparent 50%) padding-box,
+    linear-gradient(to right, #f8fafc 0%, rgba(248, 250, 252, 0.86) 35%, #ffffff 70%, #ffffff 100%) padding-box,
+    linear-gradient(135deg, rgba(3, 78, 162, 0.24) 0%, rgba(56, 189, 248, 0.16) 46%, rgba(15, 23, 42, 0.08) 100%) border-box;
+  backdrop-filter: blur(12px) saturate(108%);
+  -webkit-backdrop-filter: blur(12px) saturate(108%);
+  border: 1px solid transparent;
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
+  box-shadow: none !important;
+  outline: none !important;
+  min-height: 480px;
+  padding: clamp(16px, 1.8vw, 24px);
+  gap: clamp(20px, 2.2vw, 32px);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease;
+}
+
+.doctorBlendCard:hover {
+  transform: translateY(-5px);
+  background:
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 12%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 4%, transparent) 40%, transparent 65%) padding-box,
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 6%, transparent), transparent 50%) padding-box,
+    linear-gradient(to right, #f8fafc 0%, rgba(248, 250, 252, 0.88) 35%, #ffffff 70%, #ffffff 100%) padding-box,
+    linear-gradient(135deg, rgba(3, 78, 162, 0.44) 0%, rgba(56, 189, 248, 0.30) 46%, rgba(3, 78, 162, 0.14) 100%) border-box;
+}
+
+.doctorImageBlendCol {
+  position: relative;
+  display: block;
+  cursor: pointer;
+  text-decoration: none;
+  width: 44%;
+  min-width: 220px;
+  max-width: 280px;
+  border-radius: 16px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.doctorImageBlendCol:hover .doctorBlendImg {
+  transform: scale(1.05);
+}
+
+.doctorBlendImg {
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.doctorBlendCard:hover .doctorBlendImg {
+  transform: scale(1.04);
+}
+
+.doctorImageBlendOverlay {
+  display: none;
+}
+
+.doctorTextCol {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 4px 6px 0;
+  flex: 1;
+  min-width: 0;
+}
+
+.doctorTextTop {
+  margin-bottom: 24px;
+}
+
+.doctorCardBio {
+  font-size: clamp(14px, 1.1vw, 15px);
+  line-height: 1.65;
+  color: #334155;
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+/* ─── DefaultDoctorCard Identity Text Layout ─── */
+.identityText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8, 8px);
+  min-width: 0;
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(20px, 1.8vw, 23px);
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.name span {
+  display: block;
+}
+
+.identityMeta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: nowrap;
+  gap: var(--space-6, 6px);
+  min-width: 0;
+  font-size: var(--font-size-sm, 14px);
+  line-height: 1.5;
+  color: #475569;
+}
+
+.specialityGroup {
+  flex: 0 1 auto;
+  min-width: 0;
+  font-size: var(--font-size-sm, 14px);
+  line-height: 1.5;
+}
+
+.speciality {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: #1e293b;
+}
+
+.experience {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: var(--font-size-sm, 14px);
+  color: #475569;
+  line-height: 1.5;
+}
+
+.experience strong {
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.metaSeparator {
+  padding-inline-end: 4px;
+  color: #94a3b8;
+}
+
+.expertise {
+  position: relative;
+  min-width: 0;
+  color: #64748b;
+  font-size: var(--font-size-sm, 13px);
+  line-height: 1.5;
+  margin-top: 2px;
+}
+
+.expertiseMeasure {
+  position: absolute;
+  inset-inline: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.expertiseToggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.expertiseToggle > svg {
+  flex-shrink: 0;
+  color: #94a3b8;
+  margin-top: 3px;
+}
+
+.expertiseText {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: normal;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.profileLink {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: 6px;
+  color: var(--blue-brand, #034EA2);
+  font-size: var(--font-size-sm, 14px);
+  line-height: 1.5;
+  font-weight: 600;
+  letter-spacing: normal;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 0.2s ease;
+  margin-top: 6px;
+  width: fit-content;
+}
+
+.profileLink:hover {
+  color: #022d61;
+}
+
+.profileLink > svg {
+  transition: transform 0.2s ease;
+}
+
+.profileLink:hover > svg {
+  transform: translateX(3px);
+}
+  .doctorCtaDivider {
+    opacity: 1;
+    width: 8px;
+  }
+  .doctorConsultLink {
+    opacity: 1;
+    max-width: 160px;
+    pointer-events: auto;
+  }
+}
+
+
+
+@media (max-width: 1024px) {
+  .featuredDoctorsContainer {
+    width: 100vw;
+    max-width: 100vw;
+    margin: 0;
+    margin-left: calc(-50vw + 50%);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 0 clamp(16px, 4vw, 48px) 8px;
+    scroll-padding: 0 clamp(16px, 4vw, 48px);
+  }
+
+  .featuredDoctorsContainer::-webkit-scrollbar {
+    display: none;
+  }
+
+  .topDoctorsGrid {
+    display: flex;
+    flex-direction: row;
+    width: max-content;
+    gap: clamp(14px, 2vw, 24px);
+    padding-bottom: 4px;
+  }
+
+  .doctorBlendCard {
+    flex: 0 0 clamp(340px, 56vw, 600px);
+    width: clamp(340px, 56vw, 600px);
+    max-width: 600px;
+    min-height: 380px;
+    scroll-snap-align: start;
+    padding: clamp(16px, 2vw, 22px);
+    gap: clamp(14px, 2vw, 24px);
+    border-radius: 20px;
+  }
+
+  .doctorImageBlendCol {
+    width: clamp(140px, 20vw, 220px);
+    min-width: 130px;
+    max-width: 220px;
+    border-radius: 14px;
+  }
+
+  .doctorTextCol {
+    padding: 2px 2px 2px 0;
+  }
+
+  .doctorTextTop {
+    margin-bottom: 12px;
+  }
+
+  .doctorCardBio {
+    font-size: clamp(13px, 1.1vw, 14.5px);
+    line-height: 1.55;
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+
+  .name {
+    font-size: clamp(18px, 1.6vw, 21px) !important;
+    line-height: 1.25 !important;
+  }
+
+  .featuredDoctorCarouselControls {
+    display: flex !important;
+    justify-content: center;
+    align-items: center;
+    margin-top: 14px;
+    margin-bottom: 12px;
+    width: 100%;
+  }
+
+  .doctorCarouselDots {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+  }
+}
+
+@media (max-width: 770px) {
+  .featuredDoctorsContainer {
+    padding: 0 clamp(16px, 4vw, 24px) 8px;
+    scroll-padding: 0 clamp(16px, 4vw, 24px);
+  }
+
+  .topDoctorsGrid {
+    gap: 12px;
+  }
+
+  .doctorBlendCard {
+    display: grid !important;
+    grid-template-columns: auto 1fr !important;
+    grid-template-rows: auto auto !important;
+    grid-template-areas:
+      "photo identity"
+      "bio   bio" !important;
+    align-items: start !important;
+    flex: 0 0 clamp(300px, calc(100vw - 64px), 440px) !important;
+    width: clamp(300px, calc(100vw - 64px), 440px) !important;
+    max-width: 440px !important;
+    min-height: auto !important;
+    padding: 16px 18px !important;
+    gap: 14px 14px !important;
+    border-radius: 20px !important;
+  }
+
+  .doctorImageBlendCol {
+    grid-area: photo !important;
+    position: relative !important;
+    display: block !important;
+    align-self: start !important;
+    width: clamp(100px, 26vw, 124px) !important;
+    height: clamp(106px, 28vw, 132px) !important;
+    min-width: clamp(100px, 26vw, 124px) !important;
+    max-width: 124px !important;
+    border-radius: 18px !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+    background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%) !important;
+    border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  }
+
+  .doctorBlendImg {
+    object-fit: cover !important;
+    object-position: top center !important;
+  }
+
+  .doctorTextCol {
+    display: contents !important;
+  }
+
+  .identityText {
+    grid-area: identity !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-self: start !important;
+    justify-content: flex-start !important;
+    padding-top: 1px !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+  }
+
+  .name {
+    font-size: 17.5px !important;
+    line-height: 1.25 !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.015em !important;
+    margin: 0 !important;
+  }
+
+  .name span {
+    display: block !important;
+  }
+
+  .identityMeta {
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 6px !important;
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
+  }
+
+  .specialityGroup {
+    min-width: 0 !important;
+  }
+
+  .speciality {
+    display: block !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+    font-size: 13.5px !important;
+    color: #475569 !important;
+    font-weight: 500 !important;
+  }
+
+  .experience {
+    display: inline-flex !important;
+    align-items: baseline !important;
+    white-space: nowrap !important;
+    font-size: 13.5px !important;
+    color: #475569 !important;
+    line-height: 1.4 !important;
+    flex-shrink: 0 !important;
+  }
+
+  .experience strong {
+    font-weight: 700 !important;
+    color: #0f172a !important;
+  }
+
+  .metaSeparator {
+    padding-inline-end: 4px !important;
+    color: #94a3b8 !important;
+  }
+
+  .profileLink {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    margin-top: 3px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    color: var(--blue-brand, #034EA2) !important;
+    text-decoration: none !important;
+    width: fit-content !important;
+  }
+
+  .profileLink > svg {
+    transition: transform 0.2s ease;
+  }
+
+  .doctorTextTop {
+    grid-area: bio !important;
+    margin-bottom: 0 !important;
+    padding-top: 14px !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.09) !important;
+    width: 100% !important;
+  }
+
+  .doctorCardBio {
+    font-size: 13.5px !important;
+    line-height: 1.6 !important;
+    color: #334155 !important;
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+    margin: 0 !important;
+  }
+}
+
+.doctorCardBioWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ── Single Featured Doctor Layout (e.g. ENT) ── */
+.topDoctorsGridSingle {
+  display: flex !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+.doctorBlendCardSingle {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 420px !important;
+  margin: 0 !important;
+  padding: clamp(24px, 2.2vw, 36px) clamp(28px, 2.6vw, 44px) !important;
+  gap: clamp(28px, 3vw, 48px) !important;
+  border-radius: 24px !important;
+}
+
+.doctorBlendCardSingle .doctorImageBlendCol {
+  width: clamp(220px, 24%, 320px) !important;
+  min-width: 200px !important;
+  max-width: 320px !important;
+  border-radius: 18px !important;
+}
+
+.doctorBlendCardSingle .doctorCardBio {
+  font-size: clamp(14px, 1.05vw, 15.5px) !important;
+  line-height: 1.7 !important;
+  max-width: 860px !important;
+}
+
+.doctorBlendCardSingle .name {
+  font-size: clamp(22px, 1.8vw, 26px) !important;
+}
+
+@media (max-width: 1024px) {
+  .featuredDoctorsContainerSingle {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    margin-left: 0 !important;
+    overflow-x: visible !important;
+    overflow-y: visible !important;
+    padding: 0 clamp(16px, 4vw, 48px) !important;
+    scroll-padding: 0 !important;
+  }
+
+  .topDoctorsGridSingle {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-bottom: 0 !important;
+    display: block !important;
+  }
+
+  .topDoctorsGridSingle .doctorBlendCard {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    min-height: 360px !important;
+  }
+
+  .doctorBlendCardSingle .doctorImageBlendCol {
+    width: clamp(160px, 22vw, 220px) !important;
+    min-width: 150px !important;
+    max-width: 220px !important;
+  }
+
+  .doctorBlendCardSingle .doctorCardBio {
+    max-width: 100% !important;
+  }
+}
+
+@media (max-width: 770px) {
+  .featuredDoctorsContainerSingle {
+    padding: 0 clamp(16px, 4vw, 24px) !important;
+  }
+
+  .topDoctorsGridSingle .doctorBlendCard {
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
+    padding: 16px 18px !important;
+    gap: 14px 14px !important;
+    min-height: auto !important;
+  }
+
+  .doctorBlendCardSingle .doctorImageBlendCol {
+    width: clamp(100px, 26vw, 124px) !important;
+    height: clamp(106px, 28vw, 132px) !important;
+    min-width: clamp(100px, 26vw, 124px) !important;
+    max-width: 124px !important;
+  }
+
+  .doctorBlendCardSingle .name {
+    font-size: clamp(17px, 4.2vw, 20px) !important;
+  }
+}
+
+/* ── Multi-Doctor Web Carousel (> 2 doctors, e.g. Orthopaedics) ── */
+.featuredDoctorsCarouselWrapper {
+  position: relative;
+  width: 100%;
+}
+
+@media (min-width: 1025px) {
+  .featuredDoctorsContainerCarousel {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    scroll-snap-type: x mandatory !important;
+    -webkit-overflow-scrolling: touch !important;
+    scrollbar-width: none !important;
+    padding-top: 8px !important;
+    padding-left: calc(max(4vw, 40px) + 184px) !important;
+    padding-right: calc(max(4vw, 40px) + 184px) !important;
+    scroll-padding-left: calc(max(4vw, 40px) + 184px) !important;
+    scroll-padding-right: calc(max(4vw, 40px) + 184px) !important;
+    --featured-fade-left: 0px;
+    --featured-fade-right: 0px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 var(--featured-fade-left),
+      #000 calc(100% - var(--featured-fade-right)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 var(--featured-fade-left),
+      #000 calc(100% - var(--featured-fade-right)),
+      transparent 100%
+    );
+  }
+
+  .featuredDoctorsContainerCarousel[data-fade-left="true"] {
+    --featured-fade-left: clamp(56px, 12vw, 200px);
+  }
+
+  .featuredDoctorsContainerCarousel[data-fade-right="true"] {
+    --featured-fade-right: clamp(56px, 12vw, 200px);
+  }
+
+  .featuredDoctorsContainerCarousel::-webkit-scrollbar {
+    display: none !important;
+  }
+
+  .topDoctorsGridCarousel {
+    display: flex !important;
+    flex-direction: row !important;
+    width: max-content !important;
+    gap: clamp(20px, 2.2vw, 28px) !important;
+    padding-bottom: 8px !important;
+  }
+
+  .topDoctorsGridCarousel .doctorBlendCard {
+    flex: 0 0 clamp(480px, 38vw, 590px) !important;
+    width: clamp(480px, 38vw, 590px) !important;
+    max-width: 590px !important;
+    min-height: 440px !important;
+    padding: clamp(16px, 1.6vw, 24px) clamp(18px, 1.8vw, 28px) !important;
+    gap: clamp(16px, 1.8vw, 24px) !important;
+    border-radius: 22px !important;
+    scroll-snap-align: start !important;
+  }
+
+  .topDoctorsGridCarousel .doctorImageBlendCol {
+    width: 38% !important;
+    min-width: 165px !important;
+    max-width: 225px !important;
+    border-radius: 16px !important;
+  }
+
+  .topDoctorsGridCarousel .doctorCardBio {
+    font-size: clamp(13.5px, 1.05vw, 14.5px) !important;
+    line-height: 1.6 !important;
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+  }
+
+  .topDoctorsGridCarousel .name {
+    font-size: clamp(19px, 1.5vw, 22px) !important;
+    line-height: 1.25 !important;
+  }
+
+  .topDoctorsGridCarousel .identityMeta {
+    font-size: 13.5px !important;
+    gap: 6px !important;
+  }
+
+  .topDoctorsGridCarousel .speciality {
+    font-size: 13.5px !important;
+  }
+
+  .topDoctorsGridCarousel .experience {
+    font-size: 13.5px !important;
+  }
+
+  .featuredDoctorCarouselControlsWeb {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 16px !important;
+    margin-top: 24px !important;
+    margin-bottom: 8px !important;
+    width: 100% !important;
+  }
+}
+
+/* Floating Navigation Arrows (matching Speciality Patient Stories) */
+.arrowBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--color-primary, #034EA2);
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.12);
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.arrowBtnLeft {
+  left: 28px;
+}
+
+.arrowBtnRight {
+  right: 28px;
+}
+
+.featuredEdgeFadeLeft,
+.featuredEdgeFadeRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(64px, 13vw, 224px);
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: opacity 0.3s ease;
+}
+
+.featuredEdgeFadeLeft {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.82) 42%,
+    rgba(255, 255, 255, 0.24) 76%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 54%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 54%, transparent 100%);
+}
+
+.featuredEdgeFadeRight {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.82) 42%,
+    rgba(255, 255, 255, 0.24) 76%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 54%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, #000 54%, transparent 100%);
+}
+
+.featuredEdgeFadeVisible {
+  opacity: 1;
+}
+
+.arrowBtn:hover:not(:disabled) {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.28);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+  color: var(--color-primary, #034EA2);
+  transform: translateY(-50%) scale(1.08);
+}
+
+.arrowBtn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: translateY(-50%) !important;
+  box-shadow: none !important;
+}
+
+.desktopOnly {
+  display: flex;
+}
+
+@media (max-width: 1180px) {
+  .featuredDoctorsContainerCarousel[data-fade-left="true"] {
+    --featured-fade-left: 36px;
+  }
+
+  .featuredDoctorsContainerCarousel[data-fade-right="true"] {
+    --featured-fade-right: 44px;
+  }
+
+  .featuredEdgeFadeLeft,
+  .featuredEdgeFadeRight {
+    width: clamp(32px, 5vw, 56px);
+  }
+}
+
+@media (max-width: 1024px) {
+  .desktopOnly {
+    display: none !important;
+  }
+
+  .featuredEdgeFadeLeft,
+  .featuredEdgeFadeRight {
+    display: none;
+  }
+
+  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle) {
+    --featured-fade-left: 0px;
+    --featured-fade-right: 0px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 var(--featured-fade-left),
+      #000 calc(100% - var(--featured-fade-right)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 var(--featured-fade-left),
+      #000 calc(100% - var(--featured-fade-right)),
+      transparent 100%
+    );
+  }
+
+  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle)[data-fade-left="true"] {
+    --featured-fade-left: 16px;
+  }
+
+  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle)[data-fade-right="true"] {
+    --featured-fade-right: 28px;
   }
 }

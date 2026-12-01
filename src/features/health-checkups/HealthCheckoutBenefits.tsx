@@ -2,11 +2,11 @@
 
 import { useId, useState } from "react";
 import { ChevronRight } from "lucide-react";
-import BenefitsDialog from "@/features/booking/design20/BenefitsDialog";
-import BenefitIcon, { SponsorMark } from "@/features/booking/design20/BenefitIcon";
-import { HEALTH_CREDIT_BALANCE, type SponsorshipId } from "@/features/booking/design20/pricing";
+import BenefitsDialog from "@/features/booking/shared/BenefitsDialog";
+import BenefitIcon, { SponsorMark } from "@/features/booking/shared/BenefitIcon";
+import { HEALTH_CREDIT_BALANCE, type SponsorshipId } from "@/features/booking/shared/pricing";
 import HealthPaymentDetails, { type HealthPricing } from "./HealthPaymentDetails";
-import shared from "@/features/booking/design20/previous/BookingSummary.module.css";
+import { paymentStyles as shared } from "@/features/booking/shared/paymentStyles";
 import styles from "./HealthCheckoutBenefits.module.css";
 
 export interface HealthBenefitSelection {

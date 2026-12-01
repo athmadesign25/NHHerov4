@@ -7,7 +7,8 @@ import cardStyles from "./DefaultDoctorCard.module.css";
 import styles from "./ProfileShare.module.css";
 
 interface Props {
-  doctorName: string;
+  doctorName?: string;
+  title?: string;
   profileUrl: string;
   className?: string;
 }
@@ -21,7 +22,8 @@ function cleanProfileUrl(value: string) {
   return clean.href;
 }
 
-export default function ProfileShare({ doctorName, profileUrl, className }: Props) {
+export default function ProfileShare({ doctorName, title, profileUrl, className }: Props) {
+  const displayTitle = title || doctorName || "Page";
   const [open, setOpen] = useState(false);
   const [url, setUrl] = useState("");
   const [nativeAvailable, setNativeAvailable] = useState(false);
@@ -121,7 +123,7 @@ export default function ProfileShare({ doctorName, profileUrl, className }: Prop
   const shareNatively = async (shareUrl: string) => {
     setSharing(true);
     try {
-      await navigator.share({ title: `${doctorName} | Narayana Health`, text: doctorName, url: shareUrl });
+      await navigator.share({ title: `${displayTitle} | Narayana Health`, text: displayTitle, url: shareUrl });
       close(true);
     } catch (error) {
       // Dismissing the system sheet is a normal action, not an error state.
@@ -180,7 +182,7 @@ export default function ProfileShare({ doctorName, profileUrl, className }: Prop
     }
   };
 
-  const shareText = `${doctorName}\n${url}`;
+  const shareText = `${displayTitle}\n${url}`;
   return (
     <div ref={root} className={`${styles.root}${className ? ` ${className}` : ""}`} data-share-open={open || undefined}
       onPointerEnter={cancelClose} onPointerLeave={scheduleClose} onBlur={event => {
@@ -188,11 +190,11 @@ export default function ProfileShare({ doctorName, profileUrl, className }: Prop
     }}>
       <button ref={trigger} type="button" className={styles.trigger} onClick={event => handleShare(event.detail === 0)}
         onPointerEnter={event => openOnHover(event.pointerType)}
-        disabled={sharing} aria-label={`Share ${doctorName}'s profile`}
+        disabled={sharing} aria-label={title ? `Share ${title}` : `Share ${doctorName || "this"}'s profile`}
         aria-expanded={open} aria-controls={open ? panelId : undefined} aria-haspopup="dialog">
         <Share2 size={16} strokeWidth={1.8} aria-hidden />
       </button>
-      {open && <div ref={panel} id={panelId} popover="manual" role="dialog" aria-label="Share profile"
+      {open && <div ref={panel} id={panelId} popover="manual" role="dialog" aria-label="Share"
         className={`${cardStyles.locationsPopover} ${styles.popover}`} style={position} data-lenis-prevent
         onPointerEnter={cancelClose} onPointerLeave={scheduleClose}>
         <a className={styles.option} href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer">
@@ -201,7 +203,7 @@ export default function ProfileShare({ doctorName, profileUrl, className }: Prop
         <button type="button" className={styles.option} onClick={() => void copyLink()}>
           {copied ? <Check size={18} aria-hidden /> : <Copy size={18} aria-hidden />}<span>{copied ? "Link copied" : "Copy link"}</span>
         </button>
-        <a className={styles.option} href={`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(`${doctorName} | Narayana Health`)}&body=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer">
+        <a className={styles.option} href={`https://mail.google.com/mail/?view=cm&fs=1&su=${encodeURIComponent(`${displayTitle} | Narayana Health`)}&body=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer">
           <Image src="/icons/gmail.svg" alt="" width={18} height={18} /><span>Gmail</span>
         </a>
         {nativeAvailable && <button type="button" className={styles.option} disabled={sharing} onClick={() => void shareNatively(url)}>
@@ -209,7 +211,7 @@ export default function ProfileShare({ doctorName, profileUrl, className }: Prop
         </button>}
         {copyError && <div className={styles.copyFallback}>
           <p id={errorId}>Select and copy this link:</p>
-          <input aria-label="Doctor profile link" aria-describedby={errorId} readOnly value={url} onFocus={event => event.currentTarget.select()} />
+          <input aria-label="Share link" aria-describedby={errorId} readOnly value={url} onFocus={event => event.currentTarget.select()} />
         </div>}
       </div>}
       <span className={styles.srOnly} role="status">{status}</span>
