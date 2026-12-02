@@ -4,7 +4,7 @@
   flex: 1;
   min-height: 0;
   padding: var(--space-24);
-  grid-template-columns: calc(var(--navigation-tile-width) * 2 + var(--space-12)) var(--navigation-tile-width) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) calc(var(--navigation-tile-width) * 2 + var(--space-12)) var(--navigation-tile-width);
   gap: var(--space-64);
   align-content: start;
 }
@@ -29,11 +29,11 @@
   overflow-wrap: anywhere;
   transition: color var(--duration-fast) var(--ease-out);
 }
-.textLink:hover, .textLink:focus-visible { color: var(--color-primary); }
+.textLink:hover, .textLink:focus-visible { color: var(--color-text); }
 .brandTiles, .tileList { display: grid; gap: var(--space-12); width: 100%; }
 .serviceTile { composes: tile from "./NavigationTile.module.css"; }
 .tileCopy { position: relative; z-index: 1; width: 100%; max-width: 100%; }
-.textLink .menuIcon, .tileCopy .menuIcon { color: var(--color-text-inverse); }
+.textLink .menuIcon, .tileCopy .menuIcon { color: var(--color-text-secondary); }
 .tileLabel { position: relative; z-index: 1; display: flex; flex-direction: column; max-width: 80%; font-size: var(--font-size-sm); line-height: var(--leading-snug); font-weight: 600; }
 .tileImage { position: absolute; inset: auto 0 0 auto; width: 54%; height: 100%; pointer-events: none; }
 .tileImage img { object-fit: cover; object-position: left center; }
@@ -50,7 +50,7 @@
 .brandLogo { position: relative; z-index: 1; display: block; flex-shrink: 0; width: min(48%, calc(var(--space-96) + var(--space-4))); height: var(--space-40); }
 .portraitLogo { width: var(--space-96); height: var(--space-80); }
 .brandLogo img { object-fit: contain; object-position: left center; }
-.brandTag { position: absolute; top: var(--space-8); right: var(--space-8); z-index: 2; display: inline-flex; align-items: center; padding: var(--space-1) var(--space-6); border: var(--space-1) solid rgba(var(--blue-brand-rgb), 0.16); border-radius: var(--radius-full); background: rgba(var(--white-rgb), 0.6); backdrop-filter: blur(var(--blur-md)); -webkit-backdrop-filter: blur(var(--blur-md)); color: var(--color-primary); font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 500; white-space: nowrap; }
+.brandTag { composes: tag from "./NavigationTag.module.css"; position: absolute; top: var(--space-8); right: var(--space-8); z-index: 2; }
 .insuranceGroup { margin-top: var(--space-16); }
 .subheading { margin: 0 0 var(--space-4); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 500; }
 .groupFooter { padding-top: var(--space-8); }
@@ -76,15 +76,6 @@
   .textLink { transition: none; }
 }
 
-/* A CSS-only four-second cycle gives each tag its own two-second turn. */
-.rotatingTag { position: absolute; top: var(--space-8); right: var(--space-8); z-index: 2; pointer-events: none; }
-.rotatingTag > span { top: 0; right: 0; width: max-content; opacity: 0; animation: membershipTag calc(var(--duration-slower) * 8) var(--ease-standard) infinite; }
-.rotatingTag > span + span { animation-delay: calc(var(--duration-slower) * 4); }
-@keyframes membershipTag { 0%, 50%, 100% { opacity: 0; } 5%, 45% { opacity: 1; } }
-@media (prefers-reduced-motion: reduce) {
-  .rotatingTag > span { animation: none; opacity: 1; }
-  .rotatingTag > span + span { display: none; }
-}
 
 .mobileGroup + .mobileGroup { margin-top: var(--space-8); padding-top: var(--space-8); border-top: var(--space-1) solid var(--color-border); }
 
@@ -95,3 +86,8 @@
 .mobile .tileLabel { font-size: var(--font-size-base); line-height: var(--leading-normal); }
 .mobile .brandLogo { width: min(calc(48% * 1.2), calc((var(--space-96) + var(--space-4)) * 1.2)); height: calc(var(--space-40) * 1.2); }
 .mobile .portraitLogo { width: calc(var(--space-96) * 1.2); height: calc(var(--space-80) * 1.2); }
+
+.stackedTags { position: absolute; top: var(--space-8); right: var(--space-8); z-index: 2; display: flex; flex-direction: column; align-items: flex-end; gap: var(--space-8); }
+.stackedTags .brandTag { position: static; }
+
+.tileLabel > span { align-self: flex-start; }

@@ -102,8 +102,7 @@ function FacilityGroups({ city, onNavigate }: {
         {group.facilities.map(facility => <li key={facility.id}>
           <Link href={facility.href} className={styles.facilityLink} onClick={onNavigate}
             title={facility.suffix ? `${facility.locality} · ${facility.suffix}` : facility.locality}>
-            <span>{facility.locality}</span>
-            {facility.suffix && <span className={styles.suffix}>{" · "}{facility.suffix}</span>}
+            <span data-nav-text>{facility.locality}{facility.suffix && <span className={styles.suffix}>{" · "}{facility.suffix}</span>}</span>
           </Link>
         </li>)}
       </ul>
@@ -120,7 +119,7 @@ function FacilityRows({ city, onNavigate, type, showClinicTag = false }: {
     {facilities.map(facility => <li key={facility.id}>
       <Link href={facility.href} className={`${styles.facilityLink} ${styles.variantLink}`} onClick={onNavigate}
         title={facility.suffix ? `${facility.locality} · ${facility.suffix}` : facility.locality}>
-        <span className={styles.locality}>
+        <span className={styles.locality} data-nav-text>
           {facility.locality}
           {facility.suffix && <span className={styles.suffix}>{" · "}{facility.suffix}</span>}
         </span>
@@ -181,8 +180,8 @@ function FacilityTypeDirectory({ onNavigate, mobile, defaultCity, facilityType }
               {mobile ? <button type="button" className={`${mobilePatterns.toggle} ${styles.mobileCityToggle}`}
                 aria-expanded={expanded === `${type}-${city}`} aria-controls={`${cityId}-content`}
                 onClick={() => setExpanded(expanded === `${type}-${city}` ? null : `${type}-${city}`)}>
-                {city}<ChevronDown aria-hidden="true" />
-              </button> : city}
+                <span className={styles.cityLabel}>{city}</span><ChevronDown aria-hidden="true" />
+              </button> : <span className={styles.cityLabel}>{city}</span>}
             </CityHeading>
             <div id={`${cityId}-content`} hidden={mobile && expanded !== `${type}-${city}`} className={mobile ? styles.mobileContent : undefined}>
               <FacilityRows city={city} type={type} onNavigate={onNavigate} />
@@ -235,7 +234,7 @@ export default function HospitalMegaMenu({ onNavigate, mobile = false, detectedC
       <h3 className={mobilePatterns.heading}><button type="button" className={mobilePatterns.toggle}
         aria-expanded={expanded === city} aria-controls={`${id}-mobile-${index}`}
         onClick={() => setExpanded(expanded === city ? null : city)}>
-        {city}<ChevronDown aria-hidden="true" />
+        <span className={styles.cityLabel}>{city}</span><ChevronDown aria-hidden="true" />
       </button></h3>
       <div id={`${id}-mobile-${index}`} hidden={expanded !== city} className={styles.mobileContent}>
         {inlineClinics ? <FacilityRows city={city} onNavigate={onNavigate} showClinicTag /> : <FacilityGroups city={city} onNavigate={onNavigate} />}
@@ -252,7 +251,7 @@ export default function HospitalMegaMenu({ onNavigate, mobile = false, detectedC
     <div className={styles.directory} role="region" aria-label="Hospitals and clinics by city">
       {columns.map((column, columnIndex) => <div key={columnIndex} className={styles.column}>
         {column.map(city => <section key={city} className={styles.cityGroup} aria-labelledby={`${id}-city-${city}`}>
-          <h3 id={`${id}-city-${city}`} className={styles.cityHeading}>{city}</h3>
+          <h3 id={`${id}-city-${city}`} className={styles.cityHeading}><span className={styles.cityLabel}>{city}</span></h3>
           {inlineClinics ? <FacilityRows city={city} onNavigate={onNavigate} showClinicTag /> : <FacilityGroups city={city} onNavigate={onNavigate} />}
         </section>)}
       </div>)}

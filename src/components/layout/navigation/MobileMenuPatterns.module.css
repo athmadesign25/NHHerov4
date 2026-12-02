@@ -44,7 +44,7 @@
 }
 .toggle svg { flex-shrink: 0; width: var(--space-16); height: var(--space-16); transition: transform var(--duration-fast) var(--ease-out); }
 .toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
-.link:hover, .link:focus-visible { color: var(--color-primary); }
+.link:hover, .link:focus-visible { color: var(--color-text-secondary); }
 .link:focus-visible, .toggle:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); border-radius: var(--radius-sm); }
 @media (prefers-reduced-motion: reduce) { .link, .toggle svg { transition: none; } }
 
