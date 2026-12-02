@@ -36,14 +36,13 @@
 
 .phoneIcon {
   flex-shrink: 0;
-  color: var(--red-emergency, #ED1C24);
   transition: color var(--duration-fast, 0.15s) ease;
 }
 
 .helplineSubtext {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
   transition: color var(--duration-fast, 0.15s) ease;
 }
 
@@ -61,7 +60,7 @@
 }
 
 .helplineWhite .phoneIcon {
-  color: var(--red-emergency, #ED1C24);
+  color: var(--blue-brand);
 }
 
 .helplineWhite .helplineSubtext {
@@ -82,7 +81,7 @@
 }
 
 .helplineDynamic .phoneIcon {
-  color: var(--red-emergency, #ED1C24);
+  color: var(--v4-eyebrow, var(--blue-brand));
 }
 
 .helplineDynamic .helplineSubtext {
@@ -103,7 +102,7 @@
 }
 
 .helplineDark .phoneIcon {
-  color: var(--red-400, #f87171);
+  color: var(--sky-400);
 }
 
 .helplineDark .helplineSubtext {

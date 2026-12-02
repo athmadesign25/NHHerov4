@@ -82,14 +82,24 @@
   border-color: rgba(var(--blue-brand-rgb), 0.40);
 }
 
-/* ─── DEDICATED "REVIEWED BY DR. ___" SECTION (GOOGLE E-E-A-T) ─────────── */
+/* ─── DEDICATED "REVIEWED BY DR. ___" SECTION (GOOGLE E-E-A-T / TOSHIB BAND SYNC) ─── */
 .reviewedSection {
   margin: 36px 0;
-  padding: 24px 26px;
-  border-radius: 16px;
-  background: linear-gradient(135deg, var(--slate-50) 0%, var(--slate-100) 100%);
-  border: 1px solid rgba(var(--blue-brand-rgb), 0.14);
-  box-shadow: 0 6px 20px rgba(var(--blue-brand-rgb), 0.05);
+  padding: 22px 24px;
+  border-radius: var(--radius-lg, 12px);
+  background:
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 6%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 2%, transparent) 45%, transparent 70%),
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 3%, transparent), transparent 50%),
+    linear-gradient(to right, #f6f8fb 0%, rgba(248, 250, 253, 0.92) 45%, rgba(253, 254, 255, 0.94) 80%, #fbfcfd 100%);
+  backdrop-filter: blur(12px) saturate(108%);
+  -webkit-backdrop-filter: blur(12px) saturate(108%);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: none;
+  transition: border-color var(--duration-base) ease;
+}
+
+.reviewedSection:hover {
+  border-color: rgba(var(--blue-brand-rgb), 0.28);
 }
 
 .reviewedInner {
@@ -228,9 +238,9 @@
 .editorialFigureCard {
   border-radius: 12px;
   overflow: hidden;
-  border: 1px solid var(--slate-200);
-  background: var(--white);
-  box-shadow: 0 4px 14px rgba(var(--slate-900-rgb), 0.04);
+  border: none;
+  background: transparent;
+  box-shadow: none;
   display: flex;
   flex-direction: column;
 }
@@ -240,6 +250,7 @@
   width: 100%;
   aspect-ratio: 16 / 10;
   background: var(--slate-900);
+  border-radius: 12px;
   overflow: hidden;
 }
 
@@ -254,20 +265,23 @@
 }
 
 .editorialFigureCaption {
-  padding: 10px 14px;
+  padding: 10px 0 0;
   font-family: var(--font-family);
-  font-size: var(--font-size-sm, 13px);
-  line-height: var(--leading-normal, 1.45);
-  color: var(--color-text-muted, var(--slate-600));
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+  color: var(--slate-500);
   font-weight: 500;
-  background: var(--slate-50);
-  border-top: 1px solid var(--border-subtle, var(--slate-100));
+  background: transparent;
+  border-top: none;
 }
 
 @media (max-width: 768px) {
   .editorialFigureCaption {
-    font-size: var(--font-size-xs, 12px);
-    padding: 8px 12px;
+    font-size: var(--font-size-xs);
+  }
+
+  .reviewerHeading {
+    font-size: var(--font-size-lg);
   }
 }
 

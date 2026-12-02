@@ -1,6 +1,8 @@
 import React from "react";
 import Image from "next/image";
-import { ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { doctorNameSlug } from "@/features/search/doctorProfileUrl";
+import { ChevronRight, ShieldCheck } from "lucide-react";
 import styles from "./MedicallyReviewedBand.module.css";
 
 export interface DoctorReviewer {
@@ -10,6 +12,7 @@ export interface DoctorReviewer {
   qualifications?: string;
   image: string;
   reviewDate?: string;
+  articleSlug?: string;
 }
 
 export interface MedicallyReviewedBandProps {
@@ -39,6 +42,10 @@ export default function MedicallyReviewedBand({
   id,
 }: MedicallyReviewedBandProps) {
   const isLight = theme === "light";
+  const profilePath = `/doctors/${doctorNameSlug(reviewer.name)}`;
+  const profileHref = reviewer.articleSlug
+    ? `${profilePath}?article=${encodeURIComponent(reviewer.articleSlug)}`
+    : profilePath;
 
   return (
     <div
@@ -89,6 +96,10 @@ export default function MedicallyReviewedBand({
                 <span className={styles.bullet} aria-hidden>•</span>
                 <span className={styles.department}>{reviewer.specialty}</span>
               </p>
+              <Link href={profileHref} className={styles.profileLink}
+                aria-label={`View profile of ${reviewer.name}`}>
+                View profile <ChevronRight size={14} aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </div>

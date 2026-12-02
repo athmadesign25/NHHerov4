@@ -1,11 +1,13 @@
 "use client";
 
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { useHeroShrink } from "@/lib/useHeroShrink";
-import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
+import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
+import { useFeaturedDoctorsCarousel } from "@/lib/useFeaturedDoctorsCarousel";
 import {
   Link as LinkIcon,
   PhoneCall,
@@ -14,29 +16,26 @@ import {
   Share2,
   ChevronLeft,
   ChevronRight,
-  ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   Check,
   XCircle,
   AlertCircle,
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { getProcedureDetailData, ProcedureDetailData } from "@/data/procedureDetailGenerator";
-import { HospitalCard } from "@/components/ui/HospitalCarousel";
-import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
+import { getProcedureDetailData, ProcedureDetailData } from "@/features/clinical-library/data/procedureDetailGenerator";
+import { HospitalCard } from "@/features/clinical-library/components/ui/HospitalCarousel";
+import carouselStyles from "@/features/clinical-library/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityMobileBookingFAB from "@/components/speciality/SpecialityMobileBookingFAB";
-import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import SpecialityFAQ from "@/features/clinical-library/components/ui/SpecialityFAQ";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/components/ui/ClinicalReviewedBySection";
-import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
+import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import {
   NearbySpecialistsCarousel,
   NearbyCareCentresCarousel,
@@ -46,7 +45,8 @@ import ProfileShare from "@/app/search/designs/d20/ProfileShare";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
-import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import { DetailBulletList, DetailNumberedSteps, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
+import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
 import { duration, ease } from "@/lib/motion";
 import specialityStyles from "@/components/speciality/SpecialityDesign2.module.css";
 import styles from "./ProcedureDetail.module.css";
@@ -64,57 +64,21 @@ export default function ProcedureDetailPage({ params }: PageProps) {
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [copyToast, setCopyToast] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const [activeFeaturedDoctorIndex, setActiveFeaturedDoctorIndex] = useState(0);
-  const featuredDoctorTrackRef = useRef<HTMLDivElement>(null);
-  const featuredDoctorCardRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  const handleFeaturedDoctorScroll = () => {
-    const track = featuredDoctorTrackRef.current;
-    if (!track) return;
-    const trackRect = track.getBoundingClientRect();
-    const trackPaddingLeft = typeof window !== "undefined" ? (parseFloat(window.getComputedStyle(track).paddingLeft) || 0) : 0;
-    const targetLeft = trackRect.left + trackPaddingLeft;
-    let closestIndex = 0;
-    let minDiff = Infinity;
-    featuredDoctorCardRefs.current.forEach((card, idx) => {
-      if (!card) return;
-      const cardRect = card.getBoundingClientRect();
-      const diff = Math.abs(cardRect.left - targetLeft);
-      if (diff < minDiff) {
-        minDiff = diff;
-        closestIndex = idx;
-      }
-    });
-    setActiveFeaturedDoctorIndex(closestIndex);
-  };
-
-  const scrollToFeaturedDoctor = (index: number) => {
-    setActiveFeaturedDoctorIndex(index);
-    const card = featuredDoctorCardRefs.current[index];
-    if (card) {
-      card.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "start",
-      });
-    }
-  };
-
-  const scrollFeaturedDoctorPrev = () => {
-    const nextIdx = Math.max(0, activeFeaturedDoctorIndex - 1);
-    scrollToFeaturedDoctor(nextIdx);
-  };
-
-  const scrollFeaturedDoctorNext = (total: number) => {
-    const nextIdx = Math.min(total - 1, activeFeaturedDoctorIndex + 1);
-    scrollToFeaturedDoctor(nextIdx);
-  };
+  const {
+    activeIndex: activeFeaturedDoctorIndex,
+    canScrollLeft: canScrollFeaturedLeft,
+    canScrollRight: canScrollFeaturedRight,
+    trackRef: featuredDoctorTrackRef,
+    cardRefs: featuredDoctorCardRefs,
+    handleScroll: handleFeaturedDoctorScroll,
+    scrollTo: scrollToFeaturedDoctor,
+    scrollPrev: scrollFeaturedDoctorPrev,
+    scrollNext: scrollFeaturedDoctorNext,
+  } = useFeaturedDoctorsCarousel(slug);
 
   // CoE-style sticky hero inset over clean white reading surface
   const { containerRef: heroShrinkRef, wrapperStyle: heroWrapperStyle, heroMotionStyle, pageMotionStyle } =
     useHeroShrink("detail");
-
-  useCarouselPeekHint(featuredDoctorTrackRef, slug);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -214,11 +178,23 @@ export default function ProcedureDetailPage({ params }: PageProps) {
   };
 
   const statsList = [
-    detail.metrics.successRate ? { value: detail.metrics.successRate, label: "Success Rate" } : null,
-    detail.metrics.duration ? { value: detail.metrics.duration, label: "Duration" } : null,
-    detail.metrics.hospitalStay ? { value: detail.metrics.hospitalStay, label: "Typical Stay" } : null,
-    detail.metrics.recoveryTime ? { value: detail.metrics.recoveryTime, label: "Recovery Period" } : null,
-  ].filter(Boolean) as { value: string; label: string }[];
+    {
+      value: normalizeHeroMetricValue(detail.metrics.successRate, "rate", "97%"),
+      label: "Success Rate",
+    },
+    {
+      value: normalizeHeroMetricValue(detail.metrics.duration, "duration", "1–3 Hrs"),
+      label: "Duration",
+    },
+    {
+      value: normalizeHeroMetricValue(detail.metrics.hospitalStay, "stay", "2–5 Days"),
+      label: "Typical Stay",
+    },
+    {
+      value: normalizeHeroMetricValue(detail.metrics.recoveryTime, "recovery", "2–4 Wks"),
+      label: "Recovery Period",
+    },
+  ];
 
   return (
     <motion.div
@@ -230,32 +206,20 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         <motion.section
           className={`${styles.detailHero} ${styles.detailHeroV2}`}
           data-nav-theme="dark"
-          style={heroMotionStyle}
+          style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
         >
-          <div className={styles.heroBg}>
-            <Image
-              src={detail.heroImage}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.heroBottomFade} />
-          </div>
+          <ClinicalHeroBackdrop src={detail.heroImage} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
               <div className={styles.heroContent}>
                 <motion.div
                   className={styles.heroBreadcrumbs}
-                  style={{ marginBottom: "-8px", opacity: 0.6 }}
                   initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
+                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
                   transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
                 >
                   <Breadcrumbs
-                    hideOnMobile
                     items={[
                       { label: "Home", href: "/" },
                       { label: "Treatments & Procedures", href: "/treatments" },
@@ -267,7 +231,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
 
                 {/* Title with TextSweepEffect */}
                 <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
                 </h1>
 
                 {/* Subtext */}
@@ -305,7 +269,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
                   >
-                    <div className={styles.desktopStatsGrid}>
+                    <div data-hero-stats className={styles.desktopStatsGrid}>
                       {statsList.map((stat, i) => (
                         <div className={styles.desktopMetricItem} key={i}>
                           <div className={styles.desktopMetricInner}>
@@ -342,6 +306,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                         {[1, 2].map((setNum) => (
                           <div
                             key={setNum}
+                            data-hero-stats
                             className={styles.mobileTickerGroup}
                             aria-hidden={setNum === 2 ? "true" : undefined}
                           >
@@ -376,6 +341,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
       <DetailStickyBreadcrumb
         currentTitle={detail.shortTitle}
         parentLabel="Treatments & Procedures"
+        parentHref="/treatments"
         motionKey={`proc-sticky-breadcrumb-${detail.slug}`}
       />
 
@@ -385,7 +351,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         data-nav-theme="light"
       >
         <main className={styles.mainLayoutContainer}>
-          {/* ─── TOP FEATURED DOCTORS SECTION (SHOWN FOR THIS PROCEDURE DIRECTLY BELOW HERO) ─── */}
+          {/* ─── TOP FEATURED DOCTORS SECTION (DIRECTLY BELOW HERO) ─── */}
           {detail.topDoctors && detail.topDoctors.length > 0 && (() => {
             const featuredDoctors = detail.topDoctors;
             const isSingle = featuredDoctors.length === 1;
@@ -415,21 +381,29 @@ export default function ProcedureDetailPage({ params }: PageProps) {
 
                 <div className={specialityStyles.featuredDoctorsCarouselWrapper}>
                   {isMulti && (
-                    <button
-                      type="button"
-                      className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnLeft} ${specialityStyles.desktopOnly}`}
-                      onClick={() => scrollFeaturedDoctorPrev()}
-                      disabled={activeFeaturedDoctorIndex === 0}
-                      aria-label="Previous featured doctors"
-                    >
-                      <ChevronLeft size={22} strokeWidth={2} />
-                    </button>
+                    <>
+                      <div
+                        className={`${specialityStyles.featuredEdgeFadeLeft} ${canScrollFeaturedLeft ? specialityStyles.featuredEdgeFadeVisible : ""}`}
+                        aria-hidden="true"
+                      />
+                      <button
+                        type="button"
+                        className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnLeft} ${specialityStyles.desktopOnly}`}
+                        onClick={() => scrollFeaturedDoctorPrev()}
+                        disabled={!canScrollFeaturedLeft && activeFeaturedDoctorIndex === 0}
+                        aria-label="Previous featured doctors"
+                      >
+                        <ChevronLeft size={22} strokeWidth={2} />
+                      </button>
+                    </>
                   )}
 
                   <div
                     className={`${specialityStyles.featuredDoctorsContainer} ${isSingle ? specialityStyles.featuredDoctorsContainerSingle : ""} ${isMulti ? specialityStyles.featuredDoctorsContainerCarousel : ""}`}
                     ref={featuredDoctorTrackRef}
                     onScroll={handleFeaturedDoctorScroll}
+                    data-fade-left={canScrollFeaturedLeft ? "true" : "false"}
+                    data-fade-right={canScrollFeaturedRight ? "true" : "false"}
                   >
                     <div className={`${specialityStyles.topDoctorsGrid} ${isSingle ? specialityStyles.topDoctorsGridSingle : ""} ${isMulti ? specialityStyles.topDoctorsGridCarousel : ""}`}>
                       {featuredDoctors.map((doc, idx) => (
@@ -487,24 +461,13 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                                     {doc.speciality || doc.designation}
                                   </span>
                                 </div>
-                                {doc.experience && (() => {
-                                  const years = doc.experience.match(/\d+(?:\.\d+)?/)?.[0];
-                                  const label = years ? `${years}+ yrs` : doc.experience;
-                                  const aria = years ? `${years}+ years experience` : `${doc.experience} experience`;
-                                  return (
-                                    <span className={specialityStyles.experience} aria-label={aria}>
-                                      <span className={specialityStyles.metaSeparator} aria-hidden="true">·</span>
-                                      <strong>{label}</strong>
-                                    </span>
-                                  );
-                                })()}
                               </div>
                               <Link
                                 href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                                 className={specialityStyles.profileLink}
                                 aria-label={`View profile of ${doc.name}`}
                               >
-                                View profile <ArrowRight size={14} aria-hidden="true" />
+                                View profile
                               </Link>
                             </div>
                           </div>
@@ -514,15 +477,21 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                   </div>
 
                   {isMulti && (
-                    <button
-                      type="button"
-                      className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnRight} ${specialityStyles.desktopOnly}`}
-                      onClick={() => scrollFeaturedDoctorNext(featuredDoctors.length)}
-                      disabled={activeFeaturedDoctorIndex >= featuredDoctors.length - 2}
-                      aria-label="Next featured doctors"
-                    >
-                      <ChevronRight size={22} strokeWidth={2} />
-                    </button>
+                    <>
+                      <div
+                        className={`${specialityStyles.featuredEdgeFadeRight} ${canScrollFeaturedRight ? specialityStyles.featuredEdgeFadeVisible : ""}`}
+                        aria-hidden="true"
+                      />
+                      <button
+                        type="button"
+                        className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnRight} ${specialityStyles.desktopOnly}`}
+                        onClick={() => scrollFeaturedDoctorNext(featuredDoctors.length)}
+                        disabled={!canScrollFeaturedRight}
+                        aria-label="Next featured doctors"
+                      >
+                        <ChevronRight size={22} strokeWidth={2} />
+                      </button>
+                    </>
                   )}
                 </div>
 
@@ -548,7 +517,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
             );
           })()}
 
-          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index */}
+          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
           <ClinicalAtAGlanceCard
             bookingHref="/book-an-appointment"
             secondOpinionHref="/book-an-appointment?flow=second-opinion"
@@ -624,6 +593,12 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                   theme="dynamic"
                 />
 
+                <DetailSimpleFactsRow items={[
+                  { label: "Procedure duration", value: detail.metrics.duration },
+                  { label: "Hospital stay", value: detail.metrics.hospitalStay },
+                  { label: "Recovery time", value: detail.metrics.recoveryTime },
+                ]} />
+
                 {/* Clean Clinical Figure (No nested cards or duplicate metrics) */}
                 <div className={styles.clinicalFigureContainer}>
                   <Image
@@ -641,20 +616,14 @@ export default function ProcedureDetailPage({ params }: PageProps) {
 
               {/* 2. What Is It? */}
               <section id="what-is-it" className={styles.sectionBlock}>
-                <h3 className={styles.subSectionTitle}>
+                <h2 className={styles.mainSectionTitle}>
                   {detail.whatIsIt.title}
-                </h3>
+                </h2>
                 <p className={styles.bodyParagraph}>
                   {detail.whatIsIt.description}
                 </p>
                 <div className={styles.keyPointsCard}>
-                  <ul className={styles.bulletList}>
-                    {detail.whatIsIt.keyPoints.map((point, i) => (
-                      <li key={i} className={styles.bulletItem}>
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <DetailBulletList items={detail.whatIsIt.keyPoints} marginTop="none" />
                 </div>
               </section>
 
@@ -715,13 +684,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 <p className={styles.bodyParagraph}>
                   {detail.whenRecommended.description}
                 </p>
-                <ul className={styles.bulletList} style={{ marginTop: "16px" }}>
-                  {detail.whenRecommended.recommendations.map((rec, i) => (
-                    <li key={i} className={styles.bulletItem}>
-                      <span>{rec}</span>
-                    </li>
-                  ))}
-                </ul>
+                <DetailBulletList items={detail.whenRecommended.recommendations} marginTop="md" />
               </section>
 
               {/* 6. Eligibility vs Non-Eligibility */}
@@ -787,20 +750,13 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                   {detail.approach.description}
                 </p>
 
-                {/* Clean Editorial Step Sequence (No label overload) */}
-                <div className={styles.approachSequence}>
-                  {detail.approach.steps.map((st, i) => (
-                    <div key={i} className={styles.approachStepItem}>
-                      <div className={styles.stepNumCol}>
-                        <span className={styles.stepBadge}>0{i + 1}</span>
-                      </div>
-                      <div className={styles.stepInfoCol}>
-                        <h3 className={styles.stepTitle}>{st.title}</h3>
-                        <p className={styles.stepDesc}>{st.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                {/* Clean Editorial Step Sequence (Shared CMS Numbered Steps) */}
+                <DetailNumberedSteps
+                  steps={detail.approach.steps.map((st) => ({
+                    title: st.title,
+                    description: st.desc,
+                  }))}
+                />
 
                 <ClinicalEditorialFigures
                   items={[
@@ -827,55 +783,34 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                   {detail.recoveryCare.description}
                 </p>
 
-                {/* Clean Unified Recovery Milestones Track */}
-                <div className={styles.recoveryTrackCard}>
-                  <div className={styles.recoveryTrackHeader}>
-                    <h3 className={styles.recoveryTrackTitle}>Clinical Recovery Milestones</h3>
-                    {detail.metrics.recoveryTime && (
-                      <span className={styles.recoveryEstPill}>
-                        Expected Duration: {detail.metrics.recoveryTime}
-                      </span>
-                    )}
-                  </div>
+                <DetailBulletList items={detail.recoveryCare.highlights} marginTop="sm" />
 
-                  <div className={styles.recoveryMilestonesGrid}>
-                    <div className={styles.milestoneBox}>
-                      <span className={styles.stepBadge}>01</span>
-                      <h4 className={styles.milestoneName}>ICU Protocol</h4>
-                      <span className={styles.milestoneDays}>Days 1 - 3</span>
-                      <p className={styles.milestoneText}>Continuous hemodynamic monitoring, organ perfusion, and vital stability.</p>
-                    </div>
-
-                    <div className={styles.milestoneBox}>
-                      <span className={styles.stepBadge}>02</span>
-                      <h4 className={styles.milestoneName}>Step-Down Ward</h4>
-                      <span className={styles.milestoneDays}>Days 4 - 10</span>
-                      <p className={styles.milestoneText}>Bedside ambulation, respiratory therapy, and gradual diet reintroduction.</p>
-                    </div>
-
-                    <div className={styles.milestoneBox}>
-                      <span className={styles.stepBadge}>03</span>
-                      <h4 className={styles.milestoneName}>Home Transition</h4>
-                      <span className={styles.milestoneDays}>Weeks 2 - 4</span>
-                      <p className={styles.milestoneText}>Discharge protocol, scheduled telehealth reviews, and progressive mobility pacing.</p>
-                    </div>
-
-                    <div className={styles.milestoneBox}>
-                      <span className={styles.stepBadge}>04</span>
-                      <h4 className={styles.milestoneName}>Active Recovery</h4>
-                      <span className={styles.milestoneDays}>Month 3+</span>
-                      <p className={styles.milestoneText}>Resumption of daily work routines, cardiac/physical rehab, and periodic follow-up.</p>
-                    </div>
-                  </div>
-                </div>
-
-                <ul className={styles.bulletList} style={{ marginTop: "20px" }}>
-                  {detail.recoveryCare.highlights.map((item, i) => (
-                    <li key={i} className={styles.bulletItem}>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                {/* Clean Unified Recovery Milestones Track (Same red 01-04 component as Surgical Approach) */}
+                <DetailNumberedSteps
+                  headerTitle="Clinical Recovery Milestones"
+                  steps={[
+                    {
+                      title: "ICU Protocol",
+                      subtitle: "Days 1 - 3",
+                      description: "Continuous hemodynamic monitoring, organ perfusion, and vital stability.",
+                    },
+                    {
+                      title: "Step-Down Ward",
+                      subtitle: "Days 4 - 10",
+                      description: "Bedside ambulation, respiratory therapy, and gradual diet reintroduction.",
+                    },
+                    {
+                      title: "Home Transition",
+                      subtitle: "Weeks 2 - 4",
+                      description: "Discharge protocol, scheduled telehealth reviews, and progressive mobility pacing.",
+                    },
+                    {
+                      title: "Active Recovery",
+                      subtitle: "Month 3+",
+                      description: "Resumption of daily work routines, cardiac/physical rehab, and periodic follow-up.",
+                    },
+                  ]}
+                />
               </section>
 
               {/* 9. Cost & Insurance (Harmonious Light Theme) */}
@@ -964,7 +899,8 @@ export default function ProcedureDetailPage({ params }: PageProps) {
 
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
-        eyebrow={null}
+        noPaddingTop
+        eyebrow="WORLD-CLASS SURGICAL & CLINICAL EXCELLENCE"
         title="Looking for a Surgical Second Opinion or Cost Estimate?"
         subtitle="Our senior surgical boards review complex diagnoses, imaging reports, and recommend minimally invasive surgical alternatives with transparent, all-inclusive pricing."
         primaryBtn={{
@@ -979,23 +915,13 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         phoneHref="tel:18003090309"
       />
 
-      {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) - Desktop */}
+      {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
         consultHref={`/doctors?speciality=${encodeURIComponent(detail.speciality)}`}
         consultLabel={"Book\nConsultation"}
         conditionTitle={detail.shortTitle}
         pulseQuery={`I want to know about ${detail.title}: procedure details, eligibility, and expected recovery.`}
         isScrolled={isScrolled}
-        hideOnMobile
-      />
-
-      {/* Responsive MWeb Floating Action Dock */}
-      <SpecialityMobileBookingFAB
-        title={detail.shortTitle || detail.title}
-        subtitle={detail.speciality || "Expert clinical care"}
-        phone="08067506836"
-        findSpecialistHref={`/doctors?speciality=${encodeURIComponent(detail.speciality)}`}
-        isVisible={isScrolled}
       />
     </motion.div>
   );

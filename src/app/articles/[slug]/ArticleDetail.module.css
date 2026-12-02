@@ -66,29 +66,36 @@
 }
 
 .heroBg::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  background: linear-gradient(
-    to bottom,
-    rgba(var(--navy-900-rgb, 6, 14, 27), 0.32) 0%,
-    rgba(var(--navy-900-rgb, 6, 14, 27), 0.12) 35%,
-    transparent 65%
-  );
+  background:
+    linear-gradient(
+      90deg,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.90) 0%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.72) 34%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.28) 58%,
+      transparent 78%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.36) 0%,
+      transparent 30%
+    );
   z-index: 1;
   pointer-events: none;
 }
 
 .heroBg::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 25vh;
-  background: linear-gradient(to bottom, rgba(var(--navy-900-rgb, 6, 14, 27), 0.75), transparent);
+  height: 22vh;
+  background: linear-gradient(to bottom, rgba(var(--navy-900-rgb, 6, 14, 27), 0.65), transparent);
   z-index: 1;
   pointer-events: none;
 }
@@ -102,16 +109,9 @@
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    rgba(var(--navy-900-rgb, 6, 14, 27), 0.01) 12%,
-    rgba(var(--navy-900-rgb, 6, 14, 27), 0.03) 22%,
-    rgba(var(--navy-900-rgb, 6, 14, 27), 0.08) 32%,
-    rgba(var(--navy-900-rgb, 6, 14, 27), 0.16) 44%,
-    rgba(var(--navy-900-rgb, 6, 14, 27), 0.28) 56%,
-    rgba(var(--navy-900-rgb, 6, 14, 27), 0.44) 66%,
-    rgba(var(--navy-900-rgb, 6, 14, 27), 0.62) 76%,
-    rgba(var(--navy-900-rgb, 6, 14, 27), 0.80) 86%,
-    rgba(var(--navy-900-rgb, 6, 14, 27), 0.93) 93%,
-    rgba(var(--navy-900-rgb, 6, 14, 27), 0.98) 97%,
+    rgba(var(--navy-900-rgb, 6, 14, 27), 0.14) 24%,
+    rgba(var(--navy-900-rgb, 6, 14, 27), 0.48) 54%,
+    rgba(var(--navy-900-rgb, 6, 14, 27), 0.84) 80%,
     var(--navy-900, #060e1b) 100%
   );
   z-index: 2;
@@ -124,13 +124,10 @@
     background: linear-gradient(
       to bottom,
       transparent 0%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.08) 12%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.22) 24%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.40) 38%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.58) 52%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.74) 68%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.88) 82%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.96) 94%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.12) 18%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.38) 42%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.72) 70%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.94) 90%,
       var(--navy-900, #060e1b) 100%
     );
   }
@@ -138,25 +135,30 @@
 
 @media (max-width: 768px) {
   .heroBg::before {
-    opacity: 0.2;
+    opacity: 0;
   }
 
   .heroBg::after {
-    height: 10vh;
-    background: linear-gradient(to bottom, rgba(var(--navy-900-rgb, 6, 14, 27), 0.25), transparent);
+    height: 16vh;
+    background: linear-gradient(
+      to bottom,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.55) 0%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.16) 55%,
+      transparent 100%
+    );
   }
 
   .heroBottomFade {
-    height: clamp(560px, 78vh, 760px);
+    height: clamp(560px, 76vh, 800px);
     background: linear-gradient(
       to bottom,
       transparent 0%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.12) 10%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.35) 22%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.62) 38%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.82) 54%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.94) 72%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.99) 88%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.18) 12%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.52) 26%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.78) 42%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.90) 58%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.97) 74%,
+      var(--navy-900, #060e1b) 90%,
       var(--navy-900, #060e1b) 100%
     );
   }
@@ -241,13 +243,25 @@
 }
 
 .heroBreadcrumbs {
-  margin-bottom: -8px;
-  opacity: 0.6;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-bottom: 0;
+  opacity: 0.85;
 }
 
 @media (max-width: 768px) {
+  .topUtilityRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
   .heroBreadcrumbs {
-    display: none !important;
+    display: block;
+    width: 100%;
+    margin-bottom: 0;
+    opacity: 0.85;
   }
 }
 
@@ -261,7 +275,7 @@
 }
 
 .heroTitle {
-  font-size: clamp(28px, 3.2vw, 44px);
+  font-size: clamp(30px, 4vw, 44px);
   font-weight: 800;
   color: var(--color-text-inverse, #ffffff);
   line-height: 1.18;
@@ -294,13 +308,13 @@
 }
 
 .heroAuthorName {
-  font-size: 14px;
+  font-size: var(--font-size-sm);
   font-weight: 700;
   color: #ffffff;
 }
 
 .heroAuthorRole {
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   color: rgba(255, 255, 255, 0.7);
 }
 
@@ -315,18 +329,18 @@
 
 @media (max-width: 768px) {
   .heroTitle {
-    font-size: var(--font-size-3xl, 30px);
-    line-height: var(--leading-tight, 1.2);
+    font-size: var(--font-size-3xl);
+    line-height: var(--leading-tight);
     letter-spacing: -0.02em;
-    margin-bottom: 12px;
-    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
+    margin-bottom: var(--space-12);
+    text-shadow: none;
   }
 
   .heroDesc {
-    font-size: var(--font-size-base, 16px);
-    line-height: var(--leading-normal, 1.5);
-    margin-bottom: 24px;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
+    font-size: var(--font-size-base);
+    line-height: var(--leading-normal);
+    margin-bottom: var(--space-24);
+    text-shadow: none;
   }
 }
 
@@ -404,9 +418,7 @@
     min-height: 42px;
   }
   .heroShareBtn {
-    font-size: var(--font-size-sm, 14px);
-    padding: 10px 20px;
-    min-height: 42px;
+    display: none !important;
   }
 }
 
@@ -471,13 +483,13 @@
 
 .desktopMetricValue {
   font-family: var(--font-family, inherit);
-  font-size: var(--font-size-2xl, 24px);
+  font-size: var(--font-size-3xl, 30px);
   font-weight: 700;
   color: var(--color-text-inverse, #ffffff);
   margin-bottom: var(--space-6, 6px);
   letter-spacing: -0.02em;
   line-height: var(--leading-none, 1);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  text-shadow: none;
 }
 
 .desktopMetricLabel {
@@ -486,7 +498,7 @@
   line-height: var(--leading-snug, 1.35);
   color: rgba(var(--white-rgb, 255, 255, 255), 0.75);
   white-space: normal;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+  text-shadow: none;
 }
 
 @media (max-width: 1100px) {
@@ -574,7 +586,7 @@
     -webkit-backdrop-filter: none !important;
     border: none !important;
     border-radius: 0 !important;
-    padding: 4px 24px !important;
+    padding: var(--space-4) var(--space-24) !important;
     box-shadow: none !important;
     display: flex;
     flex-direction: column;
@@ -608,22 +620,22 @@
 
   .metricValue {
     font-family: var(--font-family, inherit);
-    font-size: var(--font-size-2xl, 24px);
-    font-weight: 700;
-    color: var(--color-text-inverse, #ffffff);
-    margin-bottom: var(--space-6, 6px);
-    line-height: var(--leading-tight, 1.2);
-    letter-spacing: -0.02em;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    font-size: var(--font-size-lg);
+    font-weight: 600;
+    color: rgba(var(--white-rgb, 255, 255, 255), 0.9);
+    margin-bottom: var(--space-4);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
   }
 
   .metricLabel {
     font-family: var(--font-family, inherit);
-    font-size: var(--font-size-xs, 12px);
-    color: rgba(var(--white-rgb, 255, 255, 255), 0.85);
-    line-height: var(--leading-snug, 1.35);
+    font-size: var(--font-size-xs);
+    color: rgba(var(--white-rgb, 255, 255, 255), 0.68);
+    line-height: var(--leading-snug);
     font-weight: 400;
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
   }
 }
 
@@ -761,9 +773,10 @@
   align-items: start;
 }
 
-/* Desktop: Hide mobile-only sticky share button */
-.mobileStickyShareBtn {
-  display: none;
+/* Desktop: Hide mobile-only sticky share button and pre-FAQ companion */
+.mobileStickyShareBtn,
+.mobilePreFaqCompanion {
+  display: none !important;
 }
 
 
@@ -977,7 +990,7 @@
 }
 
 .helpCardTitle {
-  font-size: 13.5px;
+  font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-primary-dark, var(--blue-900));
 }
@@ -985,7 +998,7 @@
 .helpCardDesc {
   font-size: var(--font-size-xs);
   color: #4b5563;
-  line-height: 1.45;
+  line-height: var(--leading-normal);
   margin: 0;
 }
 
@@ -993,7 +1006,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-emergency, var(--red-emergency));
   text-decoration: none;
@@ -1041,8 +1054,8 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: var(--font-size-lg, 18px);
-    line-height: var(--leading-snug, 1.3);
+    font-size: var(--font-size-xl);
+    line-height: var(--leading-snug);
     letter-spacing: -0.015em;
     margin-bottom: var(--space-12, 12px);
   }
@@ -1050,9 +1063,9 @@
 
 .subSectionTitle {
   font-family: var(--font-family);
-  font-size: var(--font-size-xl, 20px);
+  font-size: var(--font-size-xl);
   font-weight: 700;
-  line-height: var(--leading-snug, 1.3);
+  line-height: var(--leading-snug);
   letter-spacing: -0.01em;
   color: var(--color-text, var(--slate-900, #0f172a));
   margin: 0 0 var(--space-12, 12px) 0;
@@ -1060,27 +1073,41 @@
 
 @media (max-width: 768px) {
   .subSectionTitle {
-    font-size: var(--font-size-lg, 18px);
-    line-height: var(--leading-snug, 1.3);
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-snug);
   }
 }
 
 .leadParagraph {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: 15px;
-  line-height: 1.65;
-  color: #374151;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary, #374151);
   margin-bottom: 20px;
   font-weight: 400;
 }
 
 .bodyParagraph {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
-  font-size: 15px;
-  line-height: 1.65;
-  color: #374151;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary, #374151);
   margin-bottom: 16px;
   font-weight: 400;
+}
+
+@media (max-width: 768px) {
+  .leadParagraph {
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
+    margin-bottom: 16px;
+  }
+
+  .bodyParagraph {
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
+    margin-bottom: 14px;
+  }
 }
 
 /* ─── CLINICAL FIGURE MEDIA ─────────────────────────────────────────────── */
@@ -1107,8 +1134,8 @@
   background: var(--white);
   border-top: 1px solid var(--border-subtle, var(--slate-100));
   font-family: var(--font-family);
-  font-size: var(--font-size-sm, 13px);
-  line-height: var(--leading-normal, 1.45);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
   color: var(--color-text-muted, var(--slate-500));
   font-weight: 500;
   display: flex;
@@ -1118,7 +1145,7 @@
 
 @media (max-width: 768px) {
   .clinicalFigureCaption {
-    font-size: var(--font-size-xs, 12px);
+    font-size: var(--font-size-xs);
     padding: 8px 14px;
   }
 }
@@ -1205,12 +1232,12 @@
 
 @media (max-width: 768px) {
   .symptomTriageName {
-    font-size: var(--font-size-sm, 14px);
+    font-size: var(--font-size-base);
   }
 
   .symptomTriageDesc {
-    font-size: var(--font-size-sm, 14px);
-    line-height: var(--leading-relaxed, 1.6);
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
   }
 }
 
@@ -1275,23 +1302,23 @@
 
 @media (max-width: 768px) {
   .conditionDossierTitle {
-    font-size: var(--font-size-sm, 14px);
+    font-size: var(--font-size-base);
   }
 }
 
 .conditionDossierDesc {
   font-family: var(--font-family);
-  font-size: var(--font-size-base, 16px);
+  font-size: var(--font-size-base);
   font-weight: 400;
-  line-height: var(--leading-relaxed, 1.6);
+  line-height: var(--leading-relaxed);
   color: var(--color-text-secondary, var(--slate-600));
   margin: 0;
 }
 
 @media (max-width: 768px) {
   .conditionDossierDesc {
-    font-size: var(--font-size-sm, 14px);
-    line-height: var(--leading-relaxed, 1.6);
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
   }
 }
 
@@ -1328,7 +1355,7 @@
 
 .eligibilityHeading {
   font-family: var(--font-inter, "Inter"), sans-serif;
-  font-size: 15.5px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
   margin: 0;
@@ -1348,15 +1375,15 @@
   align-items: flex-start;
   gap: 8px;
   font-family: var(--font-family);
-  font-size: var(--font-size-base, 16px);
-  line-height: var(--leading-relaxed, 1.6);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
   color: var(--color-text-secondary, var(--slate-700));
 }
 
 @media (max-width: 768px) {
   .bulletItem {
-    font-size: var(--font-size-sm, 14px);
-    line-height: var(--leading-relaxed, 1.6);
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
   }
 }
 
@@ -1388,7 +1415,7 @@
 
 .stepBadge {
   font-family: var(--font-family, var(--font-inter, "Inter"), sans-serif);
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--red-600);
   background: var(--red-50, rgba(var(--red-600-rgb), 0.08));
@@ -1408,32 +1435,32 @@
 
 .stepTitle {
   font-family: var(--font-family);
-  font-size: var(--font-size-base, 16px);
+  font-size: var(--font-size-base);
   font-weight: 700;
   color: var(--color-text, var(--slate-900));
   margin: 0 0 4px 0;
-  line-height: var(--leading-snug, 1.3);
+  line-height: var(--leading-snug);
 }
 
 @media (max-width: 768px) {
   .stepTitle {
-    font-size: var(--font-size-sm, 14px);
+    font-size: var(--font-size-base);
   }
 }
 
 .stepDesc {
   font-family: var(--font-family);
-  font-size: var(--font-size-base, 16px);
+  font-size: var(--font-size-base);
   font-weight: 400;
-  line-height: var(--leading-relaxed, 1.6);
+  line-height: var(--leading-relaxed);
   color: var(--color-text-secondary, var(--slate-600));
   margin: 0;
 }
 
 @media (max-width: 768px) {
   .stepDesc {
-    font-size: var(--font-size-sm, 14px);
-    line-height: var(--leading-relaxed, 1.6);
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
   }
 }
 
@@ -1481,7 +1508,7 @@
   gap: 16px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1024px) {
   .recoveryMilestonesGrid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1500,7 +1527,7 @@
 
 .milestoneNum {
   font-family: var(--font-inter, "Inter"), sans-serif;
-  font-size: 11.5px;
+  font-size: var(--font-size-xs);
   font-weight: 700;
   color: var(--color-primary, var(--blue-brand));
   background: rgba(var(--blue-brand-rgb), 0.08);
@@ -1515,22 +1542,22 @@
 
 .milestoneName {
   font-family: var(--font-family);
-  font-size: var(--font-size-base, 16px);
+  font-size: var(--font-size-base);
   font-weight: 700;
   color: var(--color-text, var(--slate-900));
   margin: 0 0 4px 0;
-  line-height: var(--leading-snug, 1.3);
+  line-height: var(--leading-snug);
 }
 
 @media (max-width: 768px) {
   .milestoneName {
-    font-size: var(--font-size-sm, 14px);
+    font-size: var(--font-size-base);
   }
 }
 
 .milestoneDays {
   font-family: var(--font-family);
-  font-size: var(--font-size-xs, 12px);
+  font-size: var(--font-size-xs);
   font-weight: 600;
   color: var(--color-primary, var(--blue-brand));
   margin-bottom: 6px;
@@ -1539,17 +1566,17 @@
 
 .milestoneText {
   font-family: var(--font-family);
-  font-size: var(--font-size-base, 16px);
+  font-size: var(--font-size-base);
   font-weight: 400;
-  line-height: var(--leading-relaxed, 1.6);
+  line-height: var(--leading-relaxed);
   color: var(--color-text-secondary, var(--slate-600));
   margin: 0;
 }
 
 @media (max-width: 768px) {
   .milestoneText {
-    font-size: var(--font-size-sm, 14px);
-    line-height: var(--leading-relaxed, 1.6);
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
   }
 }
 
@@ -1575,7 +1602,7 @@
 }
 
 .costBadge {
-  font-size: 11.5px;
+  font-size: var(--font-size-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1585,7 +1612,7 @@
 
 .costEstimateText {
   font-family: var(--font-inter, "Inter"), sans-serif;
-  font-size: clamp(24px, 3vw, 34px);
+  font-size: clamp(24px, 3.4vw, 34px);
   font-weight: 700;
   color: var(--slate-900);
   margin: 0;
@@ -1594,8 +1621,8 @@
 
 .costInternationalText {
   font-family: var(--font-family);
-  font-size: var(--font-size-sm, 14px);
-  line-height: var(--leading-normal, 1.4);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
   color: var(--color-text-muted, var(--slate-500));
   font-weight: 500;
   margin-top: 4px;
@@ -1603,12 +1630,12 @@
 
 @media (max-width: 768px) {
   .costInternationalText {
-    font-size: var(--font-size-xs, 12px);
+    font-size: var(--font-size-sm);
   }
 }
 
 .costInclusionsTitle {
-  font-size: 12.5px;
+  font-size: var(--font-size-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -1634,16 +1661,16 @@
   align-items: flex-start;
   gap: 8px;
   font-family: var(--font-family);
-  font-size: var(--font-size-base, 16px);
+  font-size: var(--font-size-base);
   font-weight: 400;
-  line-height: var(--leading-relaxed, 1.6);
+  line-height: var(--leading-relaxed);
   color: var(--color-text-secondary, var(--slate-700));
 }
 
 @media (max-width: 768px) {
   .costInclusionItem {
-    font-size: var(--font-size-sm, 14px);
-    line-height: var(--leading-relaxed, 1.6);
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
   }
 }
 
@@ -1653,9 +1680,9 @@
   border-radius: var(--radius-md, 8px);
   padding: 14px 18px;
   font-family: var(--font-family);
-  font-size: var(--font-size-base, 16px);
+  font-size: var(--font-size-base);
   font-weight: 400;
-  line-height: var(--leading-relaxed, 1.6);
+  line-height: var(--leading-relaxed);
   color: var(--color-text-secondary, var(--slate-600));
 }
 
@@ -1666,8 +1693,8 @@
 
 @media (max-width: 768px) {
   .costInsuranceNote {
-    font-size: var(--font-size-sm, 14px);
-    line-height: var(--leading-relaxed, 1.6);
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
   }
 }
 
@@ -1679,7 +1706,7 @@
   margin-top: 20px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1024px) {
   .doctorsGrid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1759,7 +1786,7 @@
 }
 
 .refDocName {
-  font-size: 15px;
+  font-size: var(--font-size-base);
   font-weight: 700;
   color: var(--white);
   margin: 0 0 3px 0;
@@ -1876,8 +1903,8 @@
 
 .faqAnswer {
   padding: 0 24px 20px;
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
   color: var(--color-text-secondary, #4a5568);
 }
 
@@ -2005,7 +2032,7 @@
 }
 
 /* Tablet & Mobile adjustments */
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
   .floatingSideBoxes {
     right: 8px;
     padding: 6px 4px;
@@ -2055,6 +2082,11 @@
   scroll-margin-top: calc(var(--nav-height, 72px) + 32px);
 }
 
+.sectionBlock > *:last-child,
+.contentSection > *:last-child {
+  margin-bottom: 0;
+}
+
 .mainSectionTitle,
 .sectionHeading {
   display: flex;
@@ -2075,8 +2107,8 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: var(--font-size-lg, 18px);
-    line-height: var(--leading-snug, 1.3);
+    font-size: var(--font-size-xl);
+    line-height: var(--leading-snug);
     letter-spacing: -0.015em;
     margin-bottom: var(--space-12, 12px);
   }
@@ -2084,9 +2116,9 @@
 
 .subSectionTitle {
   font-family: var(--font-family);
-  font-size: var(--font-size-xl, 20px);
+  font-size: var(--font-size-xl);
   font-weight: 700;
-  line-height: var(--leading-snug, 1.3);
+  line-height: var(--leading-snug);
   letter-spacing: -0.01em;
   color: var(--color-text, var(--slate-900, #0f172a));
   margin: 0 0 var(--space-12, 12px) 0;
@@ -2094,8 +2126,8 @@
 
 @media (max-width: 768px) {
   .subSectionTitle {
-    font-size: var(--font-size-base, 16px);
-    line-height: var(--leading-snug, 1.3);
+    font-size: var(--font-size-lg);
+    line-height: var(--leading-snug);
   }
 }
 
@@ -2103,8 +2135,8 @@
 .sectionLeadText,
 .editorialLeadParagraph {
   font-family: var(--font-family);
-  font-size: var(--font-size-base, 16px);
-  line-height: var(--leading-relaxed, 1.6);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
   color: var(--color-text-secondary, var(--slate-700));
   margin-bottom: var(--space-20, 20px);
   font-weight: 400;
@@ -2114,8 +2146,8 @@
   .leadParagraph,
   .sectionLeadText,
   .editorialLeadParagraph {
-    font-size: var(--font-size-sm, 14px);
-    line-height: var(--leading-relaxed, 1.6);
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
     margin-bottom: var(--space-16, 16px);
   }
 }
@@ -2123,18 +2155,23 @@
 .bodyParagraph,
 .editorialBodyParagraph {
   font-family: var(--font-family);
-  font-size: var(--font-size-base, 16px);
-  line-height: var(--leading-relaxed, 1.6);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
   color: var(--color-text-secondary, var(--slate-700));
   margin-bottom: var(--space-16, 16px);
   font-weight: 400;
 }
 
+.sectionBlock > .bodyParagraph:last-child,
+.contentSection > .bodyParagraph:last-child {
+  margin-bottom: 0;
+}
+
 @media (max-width: 768px) {
   .bodyParagraph,
   .editorialBodyParagraph {
-    font-size: var(--font-size-sm, 14px);
-    line-height: var(--leading-relaxed, 1.6);
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
     margin-bottom: var(--space-12, 12px);
   }
 }
@@ -2232,7 +2269,7 @@
 }
 
 .factCardVal {
-  font-size: 15px;
+  font-size: var(--font-size-base);
   font-weight: 700;
   color: var(--slate-900);
 }
@@ -2283,16 +2320,16 @@
 }
 
 .causeDesc {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   color: var(--slate-600);
-  line-height: 1.6;
+  line-height: var(--leading-relaxed);
   margin: 0;
 }
 
 .editorialLeadParagraph {
   font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, sans-serif);
-  font-size: 16.5px;
-  line-height: 1.8;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
   color: var(--slate-800);
   margin: 0 0 20px 0;
   font-weight: 400;
@@ -2391,7 +2428,7 @@
 }
 
 .authorBadgeText {
-  font-size: 11.5px;
+  font-size: var(--font-size-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -2399,22 +2436,22 @@
 }
 
 .authorName {
-  font-size: 17px;
+  font-size: var(--font-size-lg);
   font-weight: 700;
   color: var(--slate-900);
   margin: 0 0 2px 0;
-  line-height: 1.3;
+  line-height: var(--leading-snug);
 }
 
 .authorRoleText {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   color: var(--slate-500);
   margin: 0 0 8px 0;
 }
 
 .authorEditorialNote {
-  font-size: 13.5px;
-  line-height: 1.6;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-relaxed);
   color: var(--slate-600);
   margin: 0;
 }
@@ -2425,7 +2462,7 @@
   gap: 16px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .doctorsGrid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -2474,7 +2511,7 @@
 }
 
 .docName {
-  font-size: 15px;
+  font-size: var(--font-size-base);
   font-weight: 700;
   color: var(--slate-900);
   margin: 0 0 4px 0;
@@ -2561,7 +2598,7 @@
 }
 
 .faqQuestion {
-  font-size: 15px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
   line-height: 1.4;
@@ -2583,7 +2620,7 @@
   margin: 0;
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .mainLayoutContainer {
     padding: 0 clamp(16px, 4vw, 24px) 96px !important;
     width: 100% !important;
@@ -2608,13 +2645,43 @@
     display: none !important;
   }
 
-  /* Hide Desktop side widgets on mobile to prevent overlapping */
+  /* Hide Desktop side widgets inside sticky sidebar on mobile */
   .stickySidebar .shareWidgetBorderless,
   .stickySidebar .sidebarHelpCallout,
-  .stickySidebar .helplineSection,
-  .shareWidgetBorderless,
-  .sidebarHelpCallout {
+  .stickySidebar .helplineSection {
     display: none !important;
+  }
+
+  /* Mobile-Only Share & 24×7 Care Helpline Companion */
+  .mobilePreFaqCompanion {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: stretch !important;
+    gap: clamp(14px, 3.5vw, 24px) !important;
+    margin: 36px 0 28px !important;
+  }
+
+  .mobilePreFaqCompanion :global([class*="shareWidgetBorderless"]),
+  .mobilePreFaqCompanion :global([class*="helplineSection"]),
+  .mobilePreFaqCompanion .shareWidgetBorderless,
+  .mobilePreFaqCompanion .helplineSection {
+    display: flex !important;
+    flex: 1 1 0% !important;
+    border-top: none !important;
+    padding-top: 0 !important;
+    min-width: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  .mobilePreFaqDivider {
+    width: 1px !important;
+    background: var(--v2-border, rgba(15, 23, 42, 0.10)) !important;
+    align-self: stretch !important;
+    flex-shrink: 0 !important;
+  }
+
+  .mobilePreFaqCompanion :global([class*="shareIconsRow"]) {
+    gap: 8px !important;
   }
 
   /* Reading Content Focus Canvas spans full width without squeezing */
@@ -2627,67 +2694,6 @@
 }
 
 @media (max-width: 640px) {
-
-  /* Title truncation to max 2 lines with comfortable breathing line-height */
-  .heroTitle,
-  .heroMainTitle {
-    font-size: clamp(20px, 5.5vw, 24px) !important;
-    line-height: 1.25 !important;
-    margin-bottom: 10px !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
-
-  .heroSubTitle {
-    font-size: 13.5px !important;
-    line-height: 1.5 !important;
-    margin-bottom: 20px !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-  }
-
-  .breadcrumbsWrapper {
-    margin-bottom: 14px;
-    max-width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  /* Right column credential stats on mobile: matching library page typography */
-  .heroRightCol {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 12px 18px !important;
-    border-left: none !important;
-    border-top: 1px solid rgba(var(--white-rgb), 0.12) !important;
-    padding-left: 0 !important;
-    padding-top: 18px !important;
-    margin-top: 20px !important;
-  }
-
-  .statNumber {
-    font-size: var(--font-size-lg) !important;
-    font-weight: 500 !important;
-    color: rgba(var(--white-rgb), 0.76) !important;
-    line-height: 1.15 !important;
-    letter-spacing: -0.01em !important;
-  }
-
-  .statLabel {
-    font-size: 11px !important;
-    color: rgba(var(--white-rgb), 0.46) !important;
-    font-weight: 500 !important;
-    margin-top: 5px !important;
-    line-height: 1.25 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.05em !important;
-  }
-
   /* Horizontal swipeable rail for hospital & doctor cards on mobile */
   .clinicalHospitalsGrid,
   .hospitalsGrid,
@@ -2719,8 +2725,7 @@
   }
 
   .mainLayoutContainer {
-    padding-bottom: 96px !important;
-    /* Cushion for floating dock */
+    padding-bottom: 32px !important;
   }
 
   /* Reading text comfortable padding, line-height, and full width */
@@ -2728,8 +2733,8 @@
   .editorialBodyParagraph,
   .leadParagraph,
   .bodyParagraph {
-    font-size: var(--font-size-sm, 14px) !important;
-    line-height: var(--leading-relaxed, 1.6) !important;
+    font-size: var(--font-size-base) !important;
+    line-height: var(--leading-relaxed) !important;
     max-width: 100% !important;
     margin-bottom: 12px !important;
   }
@@ -2739,8 +2744,8 @@
     display: flex !important;
     align-items: center !important;
     gap: 10px !important;
-    font-size: var(--font-size-lg, 18px) !important;
-    line-height: var(--leading-snug, 1.3) !important;
+    font-size: var(--font-size-xl) !important;
+    line-height: var(--leading-snug) !important;
     margin: 0 0 12px 0 !important;
   }
 
@@ -2750,14 +2755,14 @@
   }
 
   .takeawayText {
-    font-size: var(--font-size-sm, 14px) !important;
-    line-height: var(--leading-relaxed, 1.6) !important;
+    font-size: var(--font-size-base) !important;
+    line-height: var(--leading-relaxed) !important;
   }
 }
 
 /* ─── IN-ARTICLE "MORE FROM NARAYANA HEALTH" SECTION (OUR SIGNATURE VISUAL LANGUAGE) ─── */
 .moreFromNhSection {
-  margin-top: 44px;
+  margin-top: 0;
   padding-top: 32px;
   border-top: 1px solid var(--color-border-light, var(--slate-200));
 }
@@ -2823,24 +2828,24 @@
 
 @media (max-width: 768px) {
   .moreFromNhTitle {
-    font-size: var(--font-size-lg, 18px);
-    line-height: var(--leading-snug, 1.3);
+    font-size: var(--font-size-xl);
+    line-height: var(--leading-snug);
     margin-bottom: 6px;
   }
 }
 
 .moreFromNhSubtitle {
   font-family: var(--font-family);
-  font-size: var(--font-size-base, 16px);
-  line-height: var(--leading-relaxed, 1.6);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
   color: var(--v2-body, var(--color-text-secondary, #475569));
   margin: 0;
 }
 
 @media (max-width: 768px) {
   .moreFromNhSubtitle {
-    font-size: var(--font-size-sm, 14px);
-    line-height: var(--leading-relaxed, 1.6);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-relaxed);
   }
 }
 
@@ -2886,7 +2891,7 @@
   transition: transform var(--duration-base) var(--ease-spring);
 }
 
-@media (max-width: 960px) {
+@media (max-width: 1024px) {
   .moreFromNhHeaderRow {
     align-items: center;
     margin-bottom: 16px;
@@ -2962,7 +2967,7 @@
 }
 
 .moreFromNhCategory {
-  font-size: 11.5px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   color: rgba(var(--white-rgb), 0.92);
   text-transform: uppercase;
@@ -2979,7 +2984,7 @@
 
 .moreFromNhItemTitle {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: 15.5px;
+  font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--white);
   line-height: 1.35;
@@ -3047,7 +3052,7 @@
 }
 
 .moreFromNhDate {
-  font-size: 11.5px;
+  font-size: var(--font-size-xs);
   color: rgba(var(--white-rgb), 0.72);
   font-weight: 400;
   white-space: nowrap;

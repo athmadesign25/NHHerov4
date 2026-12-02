@@ -1,5 +1,5 @@
 import { doctorsData, DoctorData } from "./doctors";
-import { HOSPITALS_DATA, HospitalItem } from "./hospitalsData";
+import { HOSPITALS_DATA, HospitalItem } from "@/features/clinical-library/data/hospitalsData";
 
 export interface DoctorDetailItem {
   name: string;
@@ -46,7 +46,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Immediate Attention",
     summary: "Tightness, squeezing, or burning in the central chest radiating to jaw, neck, shoulder, or left arm.",
     overview: "Chest pain is one of the most critical symptoms requiring immediate clinical evaluation to distinguish between life-threatening coronary syndromes, aortic emergencies, and non-cardiac causes such as GERD or musculoskeletal strain.",
-    image: "/Specialities icons/Cardiology.jpeg",
+    image: "/images/clinical-library/nh-palette/chest.webp",
     commonCauses: [
       "Coronary Artery Disease & Acute Coronary Syndrome",
       "Myocardial Infarction (Heart Attack)",
@@ -78,7 +78,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Evaluate within 2-4 hrs",
     summary: "Air hunger, difficulty drawing a full breath, or chest tightness during rest or minimal daily exertion.",
     overview: "Dyspnoea or breathlessness may stem from cardiopulmonary disorders, acute airway obstruction, pulmonary arterial hypertension, or metabolic acidosis. Clinical oxygenation checks and spirometry are essential.",
-    image: "/Specialities icons/Pulmonology.jpeg",
+    image: "/images/clinical-library/nh-palette/lungs.webp",
     commonCauses: [
       "Congestive Heart Failure & Left Ventricular Failure",
       "Chronic Obstructive Pulmonary Disease (COPD) & Emphysema",
@@ -110,7 +110,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Consult Specialist",
     summary: "Persistent dry or productive cough lasting longer than 8 weeks with throat clearing or nocturnal spasms.",
     overview: "A cough lasting over 8 weeks in adults is considered chronic. Common etiologies include cough-variant asthma, upper airway cough syndrome (post-nasal drip), gastroesophageal reflux, and pulmonary tuberculosis.",
-    image: "/Specialities icons/Pulmonology.jpeg",
+    image: "/images/clinical-library/nh-palette/cough.webp",
     commonCauses: [
       "Cough-Variant Asthma & Environmental Allergies",
       "Gastroesophageal Reflux Disease (Silent Reflux)",
@@ -142,7 +142,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Evaluate within 24 hrs",
     summary: "Sensation of racing, fluttering, pounding, or skipped heartbeats while resting or under mild stress.",
     overview: "Cardiac palpitations range from benign premature ventricular contractions to serious arrhythmias like Atrial Fibrillation or Supraventricular Tachycardia (SVT) that elevate stroke risk.",
-    image: "/nurse-holding-tablet-with-heart-figure-cardiology-diagnosis 1.png",
+    image: "/images/clinical-library/nh-palette/heart.webp",
     commonCauses: [
       "Atrial Fibrillation (AFib) & Atrial Flutter",
       "Supraventricular Tachycardia (SVT)",
@@ -174,7 +174,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Emergency if Sudden",
     summary: "Sudden thunderclap pain, throbbing unilateral temple headache, or pain accompanied by visual aura and nausea.",
     overview: "While many headaches are migraines or tension headaches, a 'thunderclap' headache reaching maximum intensity within 60 seconds is a red-flag symptom for intracranial aneurysmal subarachnoid hemorrhage.",
-    image: "/Specialities icons/Neurology.jpeg",
+    image: "/images/clinical-library/nh-palette/headache.webp",
     commonCauses: [
       "Migraine with or without Neurological Aura",
       "Intracranial Aneurysm Rupture / Subarachnoid Hemorrhage",
@@ -206,7 +206,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Immediate Care",
     summary: "Uncontrolled jerking movements, temporary loss of consciousness, staring spells, or sudden confusion.",
     overview: "Seizures occur when there is an abnormal burst of electrical impulses in the brain. They can be focal or generalized. Prompt video-EEG monitoring and neuro-imaging identify the epileptogenic focus.",
-    image: "/Specialities icons/Neurology.jpeg",
+    image: "/images/clinical-library/nh-palette/neuro.webp",
     commonCauses: [
       "Epilepsy & Inherited Seizure Disorders",
       "Acute Ischemic or Hemorrhagic Stroke",
@@ -238,7 +238,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Urgent Urological Review",
     summary: "Pink, red, or cola-colored urine visible to the eye, or microscopic blood detected on routine urinalysis.",
     overview: "Hematuria can originate from anywhere along the urinary tract—kidneys, ureters, bladder, or prostate. Painless gross hematuria in adults over 40 must be urgently investigated to rule out urothelial malignancy.",
-    image: "/Specialities icons/Urology.jpeg",
+    image: "/images/clinical-library/nh-palette/renal.webp",
     commonCauses: [
       "Urinary Tract Infections (UTI) & Pyelonephritis",
       "Kidney or Ureteral Calculus (Stones)",
@@ -270,7 +270,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Evaluate within 24-48 hrs",
     summary: "Yellowish discoloration of whites of eyes (sclera) and skin, accompanied by dark tea-colored urine and pale stools.",
     overview: "Jaundice occurs when bilirubin levels build up in the blood. It indicates pre-hepatic hemolysis, hepatic parenchyma dysfunction (hepatitis, cirrhosis), or post-hepatic biliary duct obstruction by stones or tumors.",
-    image: "/Specialities icons/Gastroenterology.jpeg",
+    image: "/images/clinical-library/nh-palette/eyes.webp",
     commonCauses: [
       "Acute Viral Hepatitis (A, B, C, or E)",
       "Gallstones Obstructing Common Bile Duct (Choledocholithiasis)",
@@ -302,7 +302,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Consult GI Specialist",
     summary: "Cramping, burning, dull, or sharp pain in the abdomen that recurs frequently or interferes with digestion.",
     overview: "Abdominal pain may arise from gastric ulcers, gallbladder inflammation, irritable bowel syndrome, inflammatory bowel disease, or appendicitis. Localizing the quadrant guides accurate diagnosis.",
-    image: "/Specialities icons/Gastroenterology.jpeg",
+    image: "/images/clinical-library/nh-palette/abdomen.webp",
     commonCauses: [
       "Peptic Ulcer Disease & Helicobacter Pylori Infection",
       "Irritable Bowel Syndrome (IBS) & Food Intolerances",
@@ -334,7 +334,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Consult Specialist",
     summary: "Aching, burning, or throbbing pain in knees, hips, or shoulders with morning stiffness and restricted motion.",
     overview: "Joint pain affects millions and can be degenerative (Osteoarthritis), autoimmune (Rheumatoid Arthritis, Psoriatic Arthritis), or metabolic (Gout). Early diagnosis prevents irreversible cartilage erosion.",
-    image: "/Specialities icons/Orthopedics.jpeg",
+    image: "/images/clinical-library/nh-palette/joint.webp",
     commonCauses: [
       "Osteoarthritis (Wear-and-Tear Cartilage Loss)",
       "Rheumatoid Arthritis & Autoimmune Synovitis",
@@ -366,7 +366,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Comprehensive Workup",
     summary: "Losing more than 5% of body weight within 6 to 12 months without dieting, exercise, or intentional lifestyle changes.",
     overview: "Involuntary weight loss is a key systemic symptom that warrants systematic evaluation to exclude occult malignancy, endocrine disorders like hyperthyroidism or Type 1 diabetes, and chronic malabsorption syndromes.",
-    image: "/Specialities icons/Cancer Care.jpeg",
+    image: "/images/clinical-library/nh-palette/weight.webp",
     commonCauses: [
       "Occult Malignancies (GI, Lymphoma, Lung, Pancreas)",
       "Hyperthyroidism & Accelerated Metabolism",
@@ -398,7 +398,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Evaluate within 48 hrs",
     summary: "Puffy swelling in feet, ankles, or shins where pressing with a finger leaves an indentation (pitting edema).",
     overview: "Fluid accumulation in lower extremities can indicate impaired renal salt excretion, congestive heart failure, chronic liver cirrhosis with low albumin, or deep venous insufficiency.",
-    image: "/Specialities icons/Nephrology.jpeg",
+    image: "/images/clinical-library/nh-palette/legs.webp",
     commonCauses: [
       "Chronic Kidney Disease & Nephrotic Syndrome",
       "Congestive Heart Failure (Right Heart Failure)",
@@ -430,7 +430,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Early Evaluation",
     summary: "Feeling that food or liquid is sticking, hanging up, or refusing to go down into the stomach comfortably.",
     overview: "Dysphagia can be mechanical (esophageal stricture, ring, or cancer) or motility-related (achalasia, scleroderma, stroke). Any progressive dysphagia requires prompt endoscopic evaluation.",
-    image: "/Specialities icons/Gastroenterology.jpeg",
+    image: "/images/clinical-library/nh-palette/swallowing.webp",
     commonCauses: [
       "Esophageal Stricture from Acid Reflux",
       "Esophageal Carcinoma (Adenocarcinoma or Squamous Cell)",
@@ -462,7 +462,7 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     urgencyLevel: "Consult Paediatrician",
     summary: "Repeated spikes of fever in infants or children accompanied by shivering, irritability, or poor feeding.",
     overview: "Fever is the immune system's response to infection. Recurrent or prolonged fever in children requires careful clinical assessment to prevent dehydration, febrile seizures, and to identify hidden bacterial foci.",
-    image: "/Specialities icons/Paediatrics.jpeg",
+    image: "/images/clinical-library/nh-palette/fever.webp",
     commonCauses: [
       "Viral Upper Respiratory Tract Infections & Flu",
       "Urinary Tract Infection in Young Children",
@@ -557,6 +557,7 @@ export function getSymptomDetailData(slug: string): SymptomDetailData {
       { id: "when-to-consult", label: "When to See a Doctor" },
       { id: "diagnostic-pathway", label: "Diagnostic Pathway" },
       { id: "specialists", label: "Consult Specialists" },
+      { id: "hospitals", label: "Care Centres" },
       { id: "faqs", label: "Frequently Asked Questions" },
     ],
     emergencySigns: match.whenToSeekCare,

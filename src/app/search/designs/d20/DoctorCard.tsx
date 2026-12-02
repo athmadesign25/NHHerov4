@@ -7,7 +7,7 @@ import { ArrowLeft } from "lucide-react";
 import { AnimatePresence, LayoutGroup, motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { BookingBackdrop, BookingFocusGlow } from "@/features/booking/components/BookingFocus";
 import useBookingFocus from "@/features/booking/components/useBookingFocus";
-import { getDesign20BookingDoctor, getDesign20ProfileDoctor } from "@/features/search/design20Directory";
+import { getDesign20BookingDoctor, getDesign20ProfileDoctor } from "@/features/clinical-library/features/search/design20Directory";
 import { formatBookingDate } from "@/features/booking/format";
 import type { BookingDoctorSummary } from "@/features/booking/types";
 import type { AppointmentSelection } from "@/features/booking/design7/model";

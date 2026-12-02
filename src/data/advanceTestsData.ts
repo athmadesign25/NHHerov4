@@ -8,6 +8,7 @@ export interface AdvanceTestItem {
   turnaroundTime?: string;
   accuracy?: string;
   badge?: string;
+  link?: string;
 }
 
 export const ADVANCE_TESTS_DATA: AdvanceTestItem[] = [

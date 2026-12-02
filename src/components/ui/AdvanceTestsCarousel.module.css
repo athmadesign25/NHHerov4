@@ -159,6 +159,19 @@
   }
 }
 
+.cardLink {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--radius-md);
+  outline: none;
+}
+
+.cardLink:focus-visible {
+  outline: 2px solid var(--blue-brand);
+  outline-offset: 4px;
+}
+
 /* Card Shell matching Hospital & Clinics Card aesthetic (528px x 676px) */
 .card {
   position: relative;

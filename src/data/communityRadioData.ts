@@ -40,7 +40,7 @@ export const COMMUNITY_RADIO_HERO = {
   title: "Community Waves Broadcasting Initiatives",
   subtitle:
     "Explore doctor-curated radio broadcasts, clinical wellness masterclasses, and community health explainers on Namma Naadi 90.4 FM and leading podcast networks.",
-  image: "/images/csr/community_radio_hero_v4.jpg",
+  image: "/images/clinical-library/nh-palette/radio.webp",
   stats: [
     { value: "90.4 FM", label: "Broadcast Frequency" },
     { value: "400K+", label: "Active Daily Listeners" },
@@ -50,14 +50,14 @@ export const COMMUNITY_RADIO_HERO = {
 };
 
 export const RADIO_CATEGORIES: RadioCategoryItem[] = [
-  { id: "all", name: "All Topics", icon: "/Specialities icons/General Surgery.jpeg", slugMatch: [] },
-  { id: "cardiology", name: "Cardiology", icon: "/Specialities icons/Cardiology.jpeg", slugMatch: ["cardiology", "heart"] },
-  { id: "paediatrics", name: "Paediatrics", icon: "/Specialities icons/Paediatrics.jpeg", slugMatch: ["paediatrics", "pediatric", "child"] },
-  { id: "oncology", name: "Oncology", icon: "/Specialities icons/Cancer Care.jpeg", slugMatch: ["oncology", "cancer"] },
-  { id: "neurology", name: "Neurology", icon: "/Specialities icons/Neurology.jpeg", slugMatch: ["neurology", "mental", "brain"] },
-  { id: "orthopaedics", name: "Orthopaedics", icon: "/Specialities icons/Orthopedics.jpeg", slugMatch: ["orthopaedics", "orthopedics", "bones"] },
-  { id: "diabetes", name: "Diabetes & Diet", icon: "/Specialities icons/Endocrinology.jpeg", slugMatch: ["endocrinology", "diabetes", "diet"] },
-  { id: "community", name: "Community Health", icon: "/Specialities icons/General Medicine.jpeg", slugMatch: ["community", "sanitation", "rural"] },
+  { id: "all", name: "All", icon: "/Specialities icons/General Surgery.svg", slugMatch: [] },
+  { id: "cardiology", name: "Cardiology", icon: "/Specialities icons/Cardiology.svg", slugMatch: ["cardiology", "heart"] },
+  { id: "paediatrics", name: "Paediatrics", icon: "/Specialities icons/Paedratic.svg", slugMatch: ["paediatrics", "pediatric", "child"] },
+  { id: "oncology", name: "Oncology", icon: "/Specialities icons/Cancercare.svg", slugMatch: ["oncology", "cancer"] },
+  { id: "neurology", name: "Neurology", icon: "/Specialities icons/Neurology.svg", slugMatch: ["neurology", "mental", "brain"] },
+  { id: "orthopaedics", name: "Orthopaedics", icon: "/Specialities icons/Orthopaedics.svg", slugMatch: ["orthopaedics", "orthopedics", "bones"] },
+  { id: "diabetes", name: "Diabetes", icon: "/Specialities icons/Diabetology.svg", slugMatch: ["endocrinology", "diabetes", "diet"] },
+  { id: "community", name: "Community", icon: "/Specialities icons/General Medicine.svg", slugMatch: ["community", "sanitation", "rural"] },
 ];
 
 export const RADIO_EPISODES: RadioEpisode[] = [
@@ -73,7 +73,7 @@ export const RADIO_EPISODES: RadioEpisode[] = [
     language: "Kannada & English",
     summary:
       "Recognizing subtle chest tightness, the golden hour in acute cardiac emergencies, and everyday diet habits to prevent early-onset heart attacks in working populations.",
-    image: "/images/articles/blog_heart_health.png",
+    image: "/images/clinical-library/nh-palette/heart.webp",
     spotifyUrl: "https://open.spotify.com",
     appleUrl: "https://podcasts.apple.com",
     isFeatured: true,
@@ -91,7 +91,7 @@ export const RADIO_EPISODES: RadioEpisode[] = [
     language: "Kannada",
     summary:
       "Essential iron, calcium, and protein requirements for expectant mothers in rural communities, tracking infant growth milestones, and dispelling neonatal feeding myths.",
-    image: "/images/csr/csr-pediatric-cardiac.jpg",
+    image: "/images/clinical-library/nh-palette/pediatric.webp",
     spotifyUrl: "https://open.spotify.com",
     appleUrl: "https://podcasts.apple.com",
     isFeatured: true,
@@ -109,7 +109,7 @@ export const RADIO_EPISODES: RadioEpisode[] = [
     language: "Kannada & English",
     summary:
       "Practical coping strategies for students in high schools and colleges facing academic stress, overcoming social stigma, and building emotional resilience.",
-    image: "/images/csr/csr-education.jpg",
+    image: "/images/clinical-library/nh-palette/school.webp",
     spotifyUrl: "https://open.spotify.com",
     appleUrl: "https://podcasts.apple.com",
     isFeatured: true,
@@ -127,7 +127,7 @@ export const RADIO_EPISODES: RadioEpisode[] = [
     language: "Kannada & English",
     summary:
       "Dispelling cancer fears, identifying non-healing ulcers or abnormal lumps early, and how rural communities can access free digital mammography screening vans.",
-    image: "/images/articles/blog_cancer_care.png",
+    image: "/images/clinical-library/nh-palette/infusion.webp",
     spotifyUrl: "https://open.spotify.com",
     appleUrl: "https://podcasts.apple.com",
     isFeatured: true,
@@ -145,7 +145,7 @@ export const RADIO_EPISODES: RadioEpisode[] = [
     language: "Kannada",
     summary:
       "Practical lifestyle adjustments for farmers and factory workers in Bommasandra to control blood sugar, manage blood pressure, and avoid silent kidney damage.",
-    image: "/images/articles/sugar_free_sweets_diwali.jpg",
+    image: "/images/clinical-library/nh-palette/diabetes.webp",
     spotifyUrl: "https://open.spotify.com",
     appleUrl: "https://podcasts.apple.com",
     isFeatured: false,
@@ -163,7 +163,7 @@ export const RADIO_EPISODES: RadioEpisode[] = [
     language: "Kannada & English",
     summary:
       "Demystifying childhood vaccinations, home management of high fever in toddlers, recognizing dengue warning signs, and when to seek emergency hospital triage.",
-    image: "/images/csr/csr-health-camps.jpg",
+    image: "/images/clinical-library/nh-palette/fever.webp",
     spotifyUrl: "https://open.spotify.com",
     appleUrl: "https://podcasts.apple.com",
     isFeatured: false,
@@ -181,7 +181,7 @@ export const RADIO_EPISODES: RadioEpisode[] = [
     language: "Kannada",
     summary:
       "Preventing chronic lower back pain, knee osteoarthritis, and posture strain among workers in Bommasandra factories and rural farming families.",
-    image: "/images/articles/blog_joints_bones.png",
+    image: "/images/clinical-library/nh-palette/joint.webp",
     spotifyUrl: "https://open.spotify.com",
     appleUrl: "https://podcasts.apple.com",
     isFeatured: false,
@@ -199,7 +199,7 @@ export const RADIO_EPISODES: RadioEpisode[] = [
     language: "Kannada",
     summary:
       "Community-level water chlorination practices, identifying stagnant mosquito breeding sites around village wells, and coordinated seasonal epidemic preparedness.",
-    image: "/images/csr/community_radio_hero_v4.jpg",
+    image: "/images/clinical-library/nh-palette/community.webp",
     spotifyUrl: "https://open.spotify.com",
     appleUrl: "https://podcasts.apple.com",
     isFeatured: false,

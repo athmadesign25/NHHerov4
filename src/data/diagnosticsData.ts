@@ -1,5 +1,5 @@
 import { doctorsData, DoctorData } from "./doctors";
-import { HOSPITALS_DATA, HospitalItem } from "./hospitalsData";
+import { HOSPITALS_DATA, HospitalItem } from "@/features/clinical-library/data/hospitalsData";
 
 export interface DoctorDetailItem {
   name: string;
@@ -48,7 +48,7 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     sampleType: "Low-Dose Digital X-Ray",
     summary: "Instant high-definition radiographic imaging of lungs, heart silhouette, mediastinum, ribs, and diaphragm.",
     overview: "A digital chest X-ray is the fundamental frontline imaging test used to evaluate respiratory symptoms, rule out pneumonia, identify pleural effusion, assess cardiomegaly (enlarged heart), and screen for pulmonary tuberculosis.",
-    image: "/Specialities icons/Pulmonology.jpeg",
+    image: "/images/clinical-library/nh-palette/xray.webp",
     whyItIsDone: [
       "Investigating persistent cough, shortness of breath, or chest pain",
       "Screening for pneumonia, bronchitis, and lung infections",
@@ -79,7 +79,7 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     sampleType: "3.0T Magnetic Resonance",
     summary: "Ultra-high-definition non-radiation magnetic resonance imaging for neuro, spine, musculo-skeletal, and soft tissue anatomy.",
     overview: "Using a 3.0 Tesla magnetic field with zero ionizing radiation, this scan produces sub-millimeter anatomical cross-sections of the brain, spinal cord, soft tissue tumors, and joint cartilage with unmatched diagnostic clarity.",
-    image: "/images/procedures/procedure_mri.png",
+    image: "/images/clinical-library/nh-palette/mri.webp",
     whyItIsDone: [
       "Diagnosing acute and old strokes, brain aneurysms, and tumors",
       "Detailed imaging of spinal disc herniations, cord compression, and sciatica",
@@ -110,7 +110,7 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     sampleType: "Sub-Millimeter Dual Source CT",
     summary: "Non-invasive coronary artery imaging detecting arterial stenosis, soft plaque, and Agatston calcium score in 5 heartbeats.",
     overview: "Cardiac CT Angiography visualizes the coronary arteries non-invasively using ECG-gated ultrafast multi-slice scanning. It accurately rules out coronary blockages in low-to-intermediate risk chest pain patients without invasive catheterization.",
-    image: "/Specialities icons/Cardiology.jpeg",
+    image: "/images/clinical-library/nh-palette/chest-imaging.webp",
     whyItIsDone: [
       "Evaluating atypical chest pain or unexplained shortness of breath",
       "Calculating Agatston coronary calcium score for preventive risk assessment",
@@ -141,7 +141,7 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     sampleType: "18F-FDG / Ga-68 Tracer",
     summary: "Sub-millimeter metabolic molecular PET combined with high-resolution anatomical CT for cancer detection and staging.",
     overview: "Digital PET-CT combines functional metabolic uptake of radiotracers like Fluorodeoxyglucose (18F-FDG) with cross-sectional anatomical CT to pinpoint active cellular malignancy, evaluate treatment response, and detect recurrent tumors.",
-    image: "/images/procedures/petct_hd.jpg",
+    image: "/images/clinical-library/nh-palette/pet-ct.webp",
     whyItIsDone: [
       "Accurate staging of known cancers before surgery or chemotherapy",
       "Assessing early metabolic response during chemotherapy or immunotherapy",
@@ -172,7 +172,7 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     sampleType: "Ultrasound Soundwaves",
     summary: "Real-time ultrasound evaluation of heart chambers, ejection fraction (EF), cardiac valves, and blood flow velocity.",
     overview: "A 2D Echo uses harmless high-frequency ultrasound waves to measure left ventricular ejection fraction, detect valve regurgitation or stenosis, evaluate wall motion abnormalities, and detect pericardial effusion.",
-    image: "/nurse-holding-tablet-with-heart-figure-cardiology-diagnosis 1.png",
+    image: "/images/clinical-library/nh-palette/echo.webp",
     whyItIsDone: [
       "Assessing heart pumping efficiency and ejection fraction (normal 55-65%)",
       "Diagnosing heart valve diseases (mitral/aortic stenosis or regurgitation)",
@@ -203,7 +203,7 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     sampleType: "High-Definition Video Endoscope",
     summary: "Direct visual examination of esophagus, stomach lining, and duodenum with optical zoom and targeted biopsy.",
     overview: "An upper endoscopy uses a slender, flexible tube with a high-definition camera to examine the upper digestive tract. It detects acid reflux damage, gastritis, peptic ulcers, H. pylori, and early tumors, with rapid tissue biopsy.",
-    image: "/Specialities icons/Gastroenterology.jpeg",
+    image: "/images/clinical-library/nh-palette/endoscopy.webp",
     whyItIsDone: [
       "Investigating persistent acidity, chronic heartburn, or indigestion",
       "Evaluating difficulty or pain during swallowing (dysphagia/odynophagia)",
@@ -234,7 +234,7 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     sampleType: "Serum Blood & Spot Urine",
     summary: "Precision serum creatinine, BUN, electrolytes (Na, K, Cl), and urine albumin-to-creatinine ratio (UACR).",
     overview: "This comprehensive biochemical profile calculates your exact estimated Glomerular Filtration Rate (eGFR) and detects microscopic kidney damage years before irreversible symptoms manifest.",
-    image: "/Specialities icons/Nephrology.jpeg",
+    image: "/images/clinical-library/nh-palette/kidney-panel.webp",
     whyItIsDone: [
       "Routine screening for all individuals with diabetes or hypertension",
       "Evaluating leg puffiness, facial edema, or dark frothy urine",
@@ -265,7 +265,7 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     sampleType: "Venous Blood (3 ml)",
     summary: "Measurement of Total & Direct Bilirubin, SGOT/AST, SGPT/ALT, Alkaline Phosphatase (ALP), Total Protein, and Albumin.",
     overview: "The liver function test assesses hepatocyte integrity, biliary excretion, and synthetic capability. Elevated transaminases indicate liver inflammation or fatty liver, while elevated alkaline phosphatase suggests biliary tract obstruction.",
-    image: "/Specialities icons/Gastroenterology.jpeg",
+    image: "/images/clinical-library/nh-palette/liver-panel.webp",
     whyItIsDone: [
       "Investigating jaundice, dark urine, pale stools, or right upper belly pain",
       "Screening for Fatty Liver Disease (NAFLD / NASH) and metabolic syndrome",
@@ -296,7 +296,7 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     sampleType: "0.5mm Ultra-Thin CT Slices",
     summary: "Ultra-thin 0.5mm to 1mm volumetric CT slices of lung parenchyma detecting early interstitial lung disease, COVID sequelae, and bronchiectasis.",
     overview: "HRCT Chest is the gold-standard modality for visualizing the fine architecture of lung tissue. It identifies ground-glass opacities, honeycombing, emphysematous bullae, and airway remodeling far beyond the sensitivity of standard X-rays.",
-    image: "/Specialities icons/Pulmonology.jpeg",
+    image: "/images/clinical-library/nh-palette/chest-ct.webp",
     whyItIsDone: [
       "Diagnosing Interstitial Lung Disease (ILD) and Idiopathic Pulmonary Fibrosis",
       "Evaluating unexplained chronic dry cough or exertional oxygen desaturation",
@@ -327,7 +327,7 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     sampleType: "Dual-Energy X-Ray",
     summary: "Precise T-score and Z-score bone mineral density measurement of lumbar spine, hip, and femoral neck for osteoporosis screening.",
     overview: "DEXA scanning is the globally accepted standard for quantifying bone mineral density. It classifies bone health into Normal, Osteopenia, or Osteoporosis, allowing early intervention to prevent catastrophic fragility fractures.",
-    image: "/Specialities icons/Orthopedics.jpeg",
+    image: "/images/clinical-library/nh-palette/dexa.webp",
     whyItIsDone: [
       "Screening for osteoporosis in postmenopausal women and men over 60",
       "Evaluating fracture risk in patients with prior low-trauma fractures",
@@ -358,7 +358,7 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     sampleType: "Tumor Tissue Block / Peripheral Blood",
     summary: "Massively parallel high-throughput DNA and RNA sequencing detecting actionable cancer driver mutations and biomarker matches.",
     overview: "NGS comprehensive genomic profiling analyzes over 500 genes simultaneously to identify driver mutations (EGFR, ALK, KRAS, BRAF, BRCA1/2, NTRK), Tumor Mutational Burden (TMB), and Microsatellite Instability (MSI) to guide targeted therapies.",
-    image: "/Specialities icons/Cancer Care.jpeg",
+    image: "/images/clinical-library/nh-palette/gene-sequencing.webp",
     whyItIsDone: [
       "Selecting FDA-approved targeted therapies for solid tumors and lymphomas",
       "Determining patient eligibility for novel immunotherapy checkpoint inhibitors",
@@ -389,7 +389,7 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     sampleType: "HD Colonoscope Video",
     summary: "High-definition endoscopic visualization of the entire large intestine and terminal ileum with on-table polyp removal.",
     overview: "Colonoscopy is both diagnostic and preventive. By identifying and removing precancerous adenomatous polyps in real-time, colonoscopy reduces the risk of colorectal cancer by up to 90%.",
-    image: "/Specialities icons/Gastroenterology.jpeg",
+    image: "/images/clinical-library/nh-palette/colonoscopy.webp",
     whyItIsDone: [
       "Routine colorectal cancer screening starting at age 45 or earlier with family risk",
       "Investigating unexplained rectal bleeding, chronic diarrhea, or constipation",
@@ -443,9 +443,9 @@ export function getDiagnosticDetailData(slug: string): DiagnosticDetailData {
   const matched = doctorsData.filter((d: DoctorData) =>
     d.speciality.toLowerCase().includes(match.specialitySlug) ||
     d.keywords.some((k) => k.toLowerCase().includes(match.organ) || k.toLowerCase().includes(match.specialitySlug))
-  ).slice(0, 3);
+  ).slice(0, 6);
 
-  const fallback = matched.length > 0 ? matched : doctorsData.slice(0, 3);
+  const fallback = matched.length >= 6 ? matched : [...matched, ...doctorsData].slice(0, 6);
 
   const doctors: DoctorDetailItem[] = fallback.map((d: DoctorData) => ({
     name: d.name,
@@ -482,15 +482,15 @@ export function getDiagnosticDetailData(slug: string): DiagnosticDetailData {
       { id: "why-done", label: "Clinical Indications" },
       { id: "preparation", label: "Preparation & Fasting" },
       { id: "procedure", label: "Procedure & Experience" },
-      { id: "centers", label: "Accredited Centers" },
       { id: "specialists", label: "Consult Specialists" },
+      { id: "centers", label: "Accredited Centers" },
       { id: "faqs", label: "Frequently Asked Questions" },
     ],
     whyItIsDone: match.whyItIsDone,
     preparationInstructions: match.preparationInstructions,
     testProcedure: match.testProcedure,
     doctors: doctors,
-    hospitals: HOSPITALS_DATA.slice(0, 3),
+    hospitals: HOSPITALS_DATA.slice(0, 8),
     faqs: [
       {
         q: `Do I need a doctor's prescription to undergo a ${match.shortTitle.toLowerCase()}?`,

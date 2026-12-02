@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useRef } from "react";
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { Download, Calendar, FileText } from "lucide-react";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { motion, AnimatePresence } from "framer-motion";
+import { Download, Calendar, FileText, CheckCircle2 } from "lucide-react";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { CardTitleText } from "@/components/ui/CardTitleText";
 import { CsrEditorialItem } from "@/data/csrData";
 import styles from "./CsrEditorialsGrid.module.css";
@@ -14,35 +15,29 @@ interface CsrEditorialsGridProps {
 }
 
 export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
+  const [downloadToast, setDownloadToast] = useState<string | null>(null);
 
-  const ambientY = useTransform(scrollYProgress, [0, 1], [-40, 60]);
-  const ambientOpacity = useTransform(scrollYProgress, [0, 0.5, 1], [0.4, 0.8, 0.3]);
+  useEffect(() => {
+    if (!downloadToast) return;
+    const timer = setTimeout(() => setDownloadToast(null), 2800);
+    return () => clearTimeout(timer);
+  }, [downloadToast]);
 
-  const handleDownload = (e: React.MouseEvent<HTMLAnchorElement>, title: string) => {
-    // Graceful download trigger for PDF / Advisory
-    e.preventDefault();
-    alert(`Downloading ${title} (PDF)...`);
+  const handleDownload = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    item: CsrEditorialItem
+  ) => {
+    if (item.downloadUrl === "#download" || !item.downloadUrl) {
+      e.preventDefault();
+      setDownloadToast(`Preparing ${item.title} (${item.fileSize} PDF)…`);
+    }
   };
 
   return (
-    <section ref={sectionRef} className={styles.sectionWrapper} data-nav-theme="dark">
-      {/* Dynamic Ambient Atmosphere connecting from Hero */}
-      <motion.div 
-        className={styles.topAtmosphere}
-        style={{
-          y: ambientY,
-          opacity: ambientOpacity,
-        }}
-      />
-
+    <section className={styles.sectionWrapper} data-nav-theme="light">
       <div className={styles.container}>
-        {/* Section Header (Centered with TextSweepEffect Settling to Dark Stage) */}
-        <motion.div 
+        {/* Section Header (Centered with TextSweepEffect Settling to Stage) */}
+        <motion.div
           className={styles.headerBlock}
           initial={{ opacity: 0, y: 32 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -57,47 +52,46 @@ export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
             />
           </h2>
           <p className={styles.sectionSubtitle}>
-            Access our quarterly community impact newsletters, pandemic clinical advisories, and certified statutory governance charters.
+            Access our quarterly community impact newsletters, pandemic clinical
+            advisories, and certified statutory governance charters.
           </p>
         </motion.div>
 
         {/* 3-Column Editorial Cards Grid with Staggered Scroll-In Reveal */}
         <div className={styles.editorialsGrid}>
           {items.map((item, index) => (
-            <motion.article 
-              key={item.id} 
+            <motion.article
+              key={item.id}
               className={styles.editorialCard}
               initial={{ opacity: 0, y: 36 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
-              transition={{ 
-                duration: 0.6, 
-                delay: index * 0.12, 
-                ease: [0.16, 1, 0.3, 1] 
+              transition={{
+                duration: 0.6,
+                delay: index * 0.12,
+                ease: [0.16, 1, 0.3, 1],
               }}
-              whileHover={{ 
-                y: -6, 
-                transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] } 
+              whileHover={{
+                y: -6,
+                transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] },
               }}
             >
               {/* Full Background Image */}
               <Image
-                src={item.image}
+                src={clinicalCardImage(item.image)}
                 alt={item.title}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
                 className={styles.cardBgImage}
               />
 
-              {/* Atmospheric Gradient Scrim (Exact Figma "Image fade") */}
+              {/* Atmospheric Gradient Scrim */}
               <div className={styles.cardGradient} />
 
               {/* Content Overlaid on Scrim */}
               <div className={styles.cardContent}>
                 <div className={styles.cardTextGroup}>
-                  <div className={styles.cardEyebrow}>
-                    {item.category}
-                  </div>
+                  <div className={styles.cardEyebrow}>{item.category}</div>
 
                   <h3 className={styles.cardTitle} title={item.title}>
                     <CardTitleText title={item.title} />
@@ -105,9 +99,7 @@ export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
 
                   <div className={styles.cardSubReveal}>
                     <div className={styles.cardSubInner}>
-                      <p className={styles.cardDesc}>
-                        {item.description}
-                      </p>
+                      <p className={styles.cardDesc}>{item.description}</p>
                     </div>
                   </div>
                 </div>
@@ -129,7 +121,7 @@ export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
                   <div className={styles.cardActions}>
                     <a
                       href={item.downloadUrl}
-                      onClick={(e) => handleDownload(e, item.title)}
+                      onClick={(e) => handleDownload(e, item)}
                       className={styles.downloadBtn}
                       aria-label={`Download ${item.title}`}
                     >
@@ -144,9 +136,24 @@ export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
         </div>
       </div>
 
-      {/* Bottom Transition Zone: Gradient blend leading seamlessly into Flagship Programs */}
-      <div className={styles.bottomTransitionGlow} />
+      {/* Non-blocking Download Toast Notification */}
+      <AnimatePresence>
+        {downloadToast && (
+          <motion.div
+            key="csr-download-toast"
+            role="status"
+            aria-live="polite"
+            className={styles.toastNotification}
+            initial={{ opacity: 0, y: 18, x: "-50%" }}
+            animate={{ opacity: 1, y: 0, x: "-50%" }}
+            exit={{ opacity: 0, y: 14, x: "-50%" }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <CheckCircle2 size={15} className={styles.toastIcon} />
+            <span>{downloadToast}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
-

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import AdvanceTestsCarousel from "@/components/ui/AdvanceTestsCarousel";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import styles from "./AdvanceTechnology.module.css";
@@ -68,11 +69,39 @@ export const ADVANCE_TECHNOLOGY_ITEMS: TechnologyItem[] = [
 
 interface AdvanceTechnologyProps {
   technologies?: TechnologyItem[];
+  mobileCarousel?: boolean;
 }
 
 export default function AdvanceTechnology({
   technologies = ADVANCE_TECHNOLOGY_ITEMS,
+  mobileCarousel = false,
 }: AdvanceTechnologyProps) {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    if (!mobileCarousel) return;
+    const query = window.matchMedia("(max-width: 768px)");
+    const sync = () => setIsMobile(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, [mobileCarousel]);
+
+  if (!technologies.length) return null;
+  if (mobileCarousel && isMobile) {
+    return (
+      <AdvanceTestsCarousel
+        tests={technologies.map(item => ({
+          ...item,
+          link: item.ctaLink || "#overview",
+        }))}
+      />
+    );
+  }
+  return <TechnologyShowcase technologies={technologies} mobileCarousel={mobileCarousel} />;
+}
+
+function TechnologyShowcase({ technologies, mobileCarousel }: { technologies: TechnologyItem[]; mobileCarousel: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -104,6 +133,7 @@ export default function AdvanceTechnology({
   return (
     <div
       className={styles.wrapper}
+      data-mobile-carousel={mobileCarousel || undefined}
       ref={containerRef}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}

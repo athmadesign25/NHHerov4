@@ -13,6 +13,13 @@ import {
 } from "lucide-react";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import CareersHorizontalShowcase from "@/components/careers/CareersHorizontalShowcase";
+import SearchDialog from "@/app/search/designs/d3/SearchDialog";
+import chip from "@/app/search/doctors/DoctorControlChip.module.css";
+import doctor from "@/app/search/doctors/DoctorFilters.module.css";
+import drawer from "@/app/search/designs/d21/Design21Filters.module.css";
+import searchStyle from "@/app/search/designs/d21/FilterSearch.module.css";
+import results from "@/app/search/designs/d3/Design3SearchResults.module.css";
+import { Check, ChevronDown, BriefcaseBusiness, Building2, Filter } from "lucide-react";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import RewriteHeadingText from "@/components/ui/RewriteHeadingText";
@@ -27,12 +34,21 @@ import {
 } from "@/data/careersData";
 import styles from "./Careers.module.css";
 
+type FilterKey = "experience" | "department" | "city";
+type Filters = Record<FilterKey, string[]>;
+const emptyFilters: Filters = { experience: [], department: [], city: [] };
+const departments: Record<string, string> = {
+  medical: "Doctors & Specialists", nursing: "Nursing & Critical Care",
+  allied: "Allied Health & Diagnostics", tech: "Digital Health & IT",
+  operations: "Hospital Operations", research: "Clinical Research",
+};
+const experience = { fresher: "Freshers & Fellowships", experienced: "Experienced Professionals" };
+
 export default function CareersPage() {
   const { pageMotionStyle } = useLibraryHeroBlendShrink();
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedDept, setSelectedDept] = useState("all");
-  const [selectedCity, setSelectedCity] = useState("all");
-  const [selectedExperience, setSelectedExperience] = useState<"all" | "fresher" | "experienced">("all");
+  const [filters, setFilters] = useState<Filters>(emptyFilters);
+  const [draft, setDraft] = useState<Filters | null>(null);
   const [activeApplyRole, setActiveApplyRole] = useState<CareerRoleItem | null>(null);
   const [applySubmitted, setApplySubmitted] = useState(false);
 
@@ -43,9 +59,11 @@ export default function CareersPage() {
     const dept = params.get("dept");
     const level = params.get("level");
     const city = params.get("city");
-    if (dept) setSelectedDept(dept);
-    if (level === "fresher" || level === "experienced") setSelectedExperience(level);
-    if (city) setSelectedCity(city);
+    setFilters({
+      department: dept ? [dept] : [],
+      experience: level === "fresher" || level === "experienced" ? [level] : [],
+      city: city ? [city] : [],
+    });
   }, []);
   const [applicantName, setApplicantName] = useState("");
   const [applicantEmail, setApplicantEmail] = useState("");
@@ -53,13 +71,15 @@ export default function CareersPage() {
   const [applicantExp, setApplicantExp] = useState("");
 
   // Cities extracted dynamically from open roles
-  const cities = useMemo(() => {
-    const list = Array.from(new Set(OPEN_ROLES.map((r) => r.city)));
-    return ["all", ...list];
-  }, []);
+  const groups: { key: FilterKey; title: string; all: string; label: string; options: [string, string][] }[] = [
+    { key: "experience", title: "Experience level", all: "All Experience Levels", label: "Filter by experience level", options: Object.entries(experience) },
+    { key: "department", title: "Departments", all: "All Departments", label: "Filter by department", options: Object.entries(departments) },
+    { key: "city", title: "Location", all: "Location", label: "Filter by city", options: Array.from(new Set(OPEN_ROLES.map(role => role.city)), city => [city, city]) },
+  ];
+  const filterCount = Object.values(filters).reduce((count, values) => count + values.length, 0);
 
   // Filtered roles
-  const filteredRoles = useMemo(() => {
+  function matchingRoles(filters: Filters) {
     return OPEN_ROLES.filter((role) => {
       const matchSearch =
         searchQuery === "" ||
@@ -68,44 +88,45 @@ export default function CareersPage() {
         role.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
         role.overview.toLowerCase().includes(searchQuery.toLowerCase());
 
-      const matchDept = selectedDept === "all" || role.departmentSlug === selectedDept;
-      const matchCity = selectedCity === "all" || role.city === selectedCity;
-      const matchExp = selectedExperience === "all" || role.experienceLevel === selectedExperience;
+      const matchDept = !filters.department.length || filters.department.includes(role.departmentSlug);
+      const matchCity = !filters.city.length || filters.city.includes(role.city);
+      const matchExp = !filters.experience.length || filters.experience.includes(role.experienceLevel);
 
       return matchSearch && matchDept && matchCity && matchExp;
     });
-  }, [searchQuery, selectedDept, selectedCity, selectedExperience]);
+  }
+  const filteredRoles = matchingRoles(filters);
+  const draftCount = draft ? matchingRoles(draft).length : 0;
+  const [optionSearch, setOptionSearch] = useState("");
+  const [openGroup, setOpenGroup] = useState<FilterKey | null>("experience");
+  const [showMore, setShowMore] = useState(false);
+  const query = optionSearch.trim().toLowerCase();
+  const visibleGroups = groups.map(group => ({
+    ...group, options: group.options.filter(([, label]) => group.title.toLowerCase().includes(query) || label.toLowerCase().includes(query)),
+  })).filter(group => group.options.length);
+
 
   const resultsHeadingText = useMemo(() => {
-    const deptLabels: Record<string, string> = {
-      medical: "Doctors & Specialists",
-      nursing: "Nursing & Critical Care",
-      allied: "Allied Health & Diagnostics",
-      tech: "Digital Health & IT",
-      operations: "Hospital Operations",
-      research: "Clinical Research",
-    };
-
+    const selectedDept = filters.department.length === 1 ? filters.department[0] : "all";
+    const selectedExperience = filters.experience.length === 1 ? filters.experience[0] : "all";
     const base =
       selectedDept !== "all"
-        ? `${deptLabels[selectedDept] || "Department"} Openings`
+        ? `${departments[selectedDept] || "Department"} Openings`
         : selectedExperience === "fresher"
         ? "Freshers & Fellowships"
         : selectedExperience === "experienced"
         ? "Experienced Openings"
         : "All Open Positions";
 
-    if (selectedCity !== "all") {
-      return `${base} in ${selectedCity}`;
+    if (filters.city.length) {
+      return `${base} in ${filters.city.join(", ")}`;
     }
     return base;
-  }, [selectedDept, selectedExperience, selectedCity]);
+  }, [filters]);
 
   const handleShowcaseCardSelect = (card: CareerShowcaseCardItem) => {
     if (card.experienceFilter) {
-      setSelectedExperience(card.experienceFilter);
-      setSelectedDept("all");
-      setSelectedCity("all");
+      setFilters({ ...emptyFilters, experience: [card.experienceFilter] });
       setSearchQuery("");
     }
     const targetEl = document.getElementById(card.targetSectionId);
@@ -222,47 +243,69 @@ export default function CareersPage() {
               </div>
             </div>
 
-            <select
-              value={selectedExperience}
-              onChange={(e) => setSelectedExperience(e.target.value as "all" | "fresher" | "experienced")}
-              className={styles.filterSelect}
-              aria-label="Filter by experience level"
-            >
-              <option value="all">All Experience Levels</option>
-              <option value="fresher">Freshers &amp; Fellowships</option>
-              <option value="experienced">Experienced Professionals</option>
-            </select>
-
-            <select
-              value={selectedDept}
-              onChange={(e) => setSelectedDept(e.target.value)}
-              className={styles.filterSelect}
-              aria-label="Filter by department"
-            >
-              <option value="all">All Departments</option>
-              <option value="medical">Doctors &amp; Specialists</option>
-              <option value="nursing">Nursing &amp; Critical Care</option>
-              <option value="allied">Allied Health &amp; Diagnostics</option>
-              <option value="tech">Digital Health &amp; IT</option>
-              <option value="operations">Hospital Operations</option>
-              <option value="research">Clinical Research</option>
-            </select>
-
-            <select
-              value={selectedCity}
-              onChange={(e) => setSelectedCity(e.target.value)}
-              className={styles.filterSelect}
-              aria-label="Filter by city"
-            >
-              <option value="all">All Hospital Locations</option>
-              {cities
-                .filter((c) => c !== "all")
-                .map((city) => (
-                  <option key={city} value={city}>
-                    {city}
-                  </option>
-                ))}
-            </select>
+            {groups.map(group => (
+              <select key={group.key} className={styles.filterSelect} aria-label={group.label}
+                value={filters[group.key].length > 1 ? "multiple" : filters[group.key][0] || "all"}
+                onChange={event => setFilters({ ...filters, [group.key]: event.target.value === "all" ? [] : [event.target.value] })}>
+                <option value="all">{group.all}</option>
+                {filters[group.key].length > 1 && <option value="multiple" disabled>{group.title} ({filters[group.key].length})</option>}
+                {group.options.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              </select>
+            ))}
+            <button type="button" className={`${chip.chip} ${styles.mobileFilters}`} aria-label={filterCount ? `Filters, ${filterCount} applied` : "Filters"} aria-haspopup="dialog" onClick={() => { setDraft(filters); setOptionSearch(""); setOpenGroup("experience"); setShowMore(false); }}>
+              <Filter size={16} aria-hidden /><span>Filters</span>{filterCount > 0 && <span>{filterCount}</span>}
+            </button>
+            {draft && (
+              <SearchDialog title="Filters" mobileOnly doctorPreview onClose={() => setDraft(null)}
+                headerAction={Object.values(draft).some(values => values.length > 0) && <button type="button" className={drawer.drawerClear} aria-label="Clear all filters"
+                  onClick={() => { setDraft(emptyFilters); setOptionSearch(""); }}>Clear all</button>}
+                footer={<button type="button" className={results.primaryButton} disabled={!draftCount}
+                  onClick={() => { setFilters(draft); setDraft(null); }}>Show {draftCount} {draftCount === 1 ? "job" : "jobs"}</button>}>
+                <div className={drawer.scrollSearch}>
+                  <label className={searchStyle.search} data-filter-search>
+                    <Search size={16} aria-hidden />
+                    <input type="search" aria-label="Search filter options" placeholder="Search filter options"
+                      value={optionSearch} onChange={event => setOptionSearch(event.target.value)} />
+                  </label>
+                </div>
+                <div className={doctor.filters}>
+                  {!visibleGroups.length && <p className={doctor.hint} role="status">No matching filter options.</p>}
+                  {visibleGroups.map(group => {
+                    const expanded = Boolean(query) || openGroup === group.key;
+                    const Icon = { experience: BriefcaseBusiness, department: Building2, city: MapPin }[group.key];
+                    const selected = draft[group.key];
+                    const options = group.options.filter(([value], index) => query || showMore || index < 5 || selected.includes(value));
+                    return <section key={group.key} className={doctor.group} data-expanded={expanded}>
+                      <div className={doctor.groupHeader}><h3 className={doctor.groupHeading}>
+                        <button type="button" className={`${doctor.groupToggle} ${doctor.unclutteredToggle}`} aria-expanded={expanded}
+                          onClick={() => { if (!query) setOpenGroup(expanded ? null : group.key); }}>
+                          <Icon size={17} className={doctor.groupIcon} aria-hidden />
+                          <span className={doctor.groupLabel}>{group.title}</span>
+                          {selected.length > 0 && <span className={doctor.count}>{selected.length}</span>}
+                          <ChevronDown size={16} className={doctor.chevron} aria-hidden />
+                        </button>
+                      </h3></div>
+                      {expanded && <div className={doctor.panel}>
+                        <fieldset className={doctor.options}><legend className={doctor.srOnly}>{group.title}</legend>
+                          {options.map(([value, label]) => <label key={value} className={doctor.option}>
+                            <span className={doctor.checkControl}>
+                              <input type="checkbox" checked={selected.includes(value)} onChange={event =>
+                                setDraft({ ...draft, [group.key]: event.target.checked ? [...selected, value] : selected.filter(item => item !== value) })} />
+                              <Check size={14} className={doctor.checkIcon} aria-hidden />
+                            </span>
+                            <span className={doctor.optionLabel}>{label}</span>
+                          </label>)}
+                        </fieldset>
+                        {!query && group.options.length > 5 && (showMore || options.length < group.options.length) &&
+                          <button type="button" className={doctor.showMore} onClick={() => setShowMore(!showMore)}>
+                            {showMore ? "Show less" : `Show ${group.options.length - options.length} more`}
+                          </button>}
+                      </div>}
+                    </section>;
+                  })}
+                </div>
+              </SearchDialog>
+            )}
           </div>
 
           {/* Dynamic Results Heading below Search & Filters */}
@@ -326,9 +369,7 @@ export default function CareersPage() {
                 type="button"
                 onClick={() => {
                   setSearchQuery("");
-                  setSelectedDept("all");
-                  setSelectedCity("all");
-                  setSelectedExperience("all");
+                  setFilters(emptyFilters);
                 }}
                 style={{
                   color: "var(--blue-brand)",

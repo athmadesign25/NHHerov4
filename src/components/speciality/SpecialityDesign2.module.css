@@ -2478,6 +2478,8 @@
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   cursor: pointer;
   overflow: hidden;
+  text-decoration: none;
+  color: inherit;
 }
 
 .subConditionCard:hover {
@@ -4034,3 +4036,17 @@
 
 
 
+
+@media (max-width: 768px) {
+  /* Anchor the menu to the pinned bar, outside the scrolling breadcrumb row. */
+  .programmeTabsContainerPinned .programmeDropdownWrapper {
+    position: static;
+  }
+
+  .programmeTabsContainerPinned .programmeDropdownMenu {
+    inset-inline: var(--space-12);
+    width: auto;
+    max-height: calc(100dvh - var(--nav-height) - var(--space-64));
+    white-space: normal;
+  }
+}

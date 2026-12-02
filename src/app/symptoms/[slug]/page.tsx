@@ -1,35 +1,33 @@
 "use client";
 
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
 import {
   AlertTriangle,
-  CheckCircle2,
   Link as LinkIcon,
   PhoneCall,
-  ArrowUpRight,
   Calendar,
   Plus,
   Minus,
   Check,
   ShieldAlert,
   Stethoscope,
-  Share2
+  Share2,
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
 import { getSymptomDetailData, SymptomDetailData } from "@/data/symptomsData";
-import { HospitalCard } from "@/components/ui/HospitalCarousel";
-import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
+import { HospitalCard } from "@/features/clinical-library/components/ui/HospitalCarousel";
+import carouselStyles from "@/features/clinical-library/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import SpecialityFAQ from "@/features/clinical-library/components/ui/SpecialityFAQ";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/components/ui/ClinicalReviewedBySection";
+} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
 import {
   NearbySpecialistsCarousel,
   NearbyCareCentresCarousel,
@@ -37,12 +35,17 @@ import {
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
-import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { useHeroShrink } from "@/lib/useHeroShrink";
+import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import MedicallyReviewedBand, {
   DoctorReviewer,
-} from "@/components/ui/MedicallyReviewedBand";
+} from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
+import {
+  DetailBulletList,
+  DetailNumberedSteps,
+  DetailSimpleFactsRow,
+} from "@/components/ui/DetailReadingBlocks";
 import styles from "./SymptomDetail.module.css";
 
 interface PageProps {
@@ -55,10 +58,10 @@ export default function SymptomDetailPage({ params }: PageProps) {
 
   const primaryDoc = detail.doctors[0];
   const reviewerDoctor: DoctorReviewer = {
-    name: "Dr. Ravi Prakash",
-    designation: "Consultant Neurologist",
-    specialty: "Neurology & Brain Health",
-    image: "/assets/doctor_1.png",
+    name: primaryDoc?.name || "Dr. Devi Prasad Shetty",
+    designation: primaryDoc?.designation || "Senior Consultant & Clinical Lead",
+    specialty: primaryDoc?.speciality || detail.speciality,
+    image: primaryDoc?.image || "/doctors/doc_vivek.jpg",
     reviewDate: "November 2026",
   };
 
@@ -71,37 +74,74 @@ export default function SymptomDetailPage({ params }: PageProps) {
     useHeroShrink("detail");
 
   const statsList = [
-    { label: "Clinical Urgency", value: detail.metrics.urgency },
-    { label: "Recommended Specialist", value: detail.metrics.specialist },
-    { label: "Triaging Speed", value: detail.metrics.diagnosticTurnaround },
-    { label: "Emergency Centers", value: detail.metrics.hospitalNetwork },
-  ].filter((s) => Boolean(s.value));
+    { label: "Emergency Triage", value: "24×7" },
+    { label: "Triage Speed", value: "< 15 Min" },
+    { label: "Specialities", value: "30+" },
+    { label: "Doctor Reviewed", value: "100%" },
+  ];
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+  }, [slug]);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let ticking = false;
+
+    const syncActiveSection = () => {
       const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
       setIsScrolled(scrollPos > 320);
 
-      const sections = detail.toc.map((item) => document.getElementById(item.id)).filter(Boolean);
-      const scrollPosition = scrollPos + 200;
+      const scrollBottom = window.innerHeight + scrollPos;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 80 && detail.toc.length > 0) {
+        const lastId = detail.toc[detail.toc.length - 1].id;
+        setActiveSection((prev) => (prev !== lastId ? lastId : prev));
+        return;
+      }
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const sec = sections[i];
-        if (sec && sec.offsetTop <= scrollPosition) {
-          setActiveSection(sec.id);
-          break;
+      const triggerY = 160;
+      let matchedId = detail.toc[0]?.id || "overview";
+
+      for (const item of detail.toc) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          matchedId = item.id;
         }
+      }
+
+      setActiveSection((prev) => (prev !== matchedId ? matchedId : prev));
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          syncActiveSection();
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
+    syncActiveSection();
     return () => window.removeEventListener("scroll", handleScroll);
   }, [detail.toc]);
+
+  // Keep the active link visible in the TOC rail as user scrolls
+  useEffect(() => {
+    if (!activeSection) return;
+    const navRail = document.querySelector(`.${styles.tocNavRail}`);
+    const activeLink = navRail?.querySelector(`.${styles.tocLinkActive}`) as HTMLElement | null;
+    if (navRail && activeLink) {
+      const railRect = navRail.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      if (linkRect.top < railRect.top) {
+        navRail.scrollTop -= railRect.top - linkRect.top + 10;
+      } else if (linkRect.bottom > railRect.bottom) {
+        navRail.scrollTop += linkRect.bottom - railRect.bottom + 10;
+      }
+    }
+  }, [activeSection]);
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -130,37 +170,25 @@ export default function SymptomDetailPage({ params }: PageProps) {
   };
 
   return (
-    <div className={styles.detailPageContainer}>
-      <div ref={heroShrinkRef} style={heroWrapperStyle}>
+    <motion.div className={styles.detailPageContainer} style={pageMotionStyle}>
+      <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
         <motion.section
           className={`${styles.detailHero} ${styles.detailHeroV2}`}
           data-nav-theme="dark"
-          style={heroMotionStyle}
+          style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
         >
-          <div className={styles.heroBg}>
-            <Image
-              src={detail.heroImage}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.heroBottomFade} />
-          </div>
+          <ClinicalHeroBackdrop src={detail.heroImage} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
               <div className={styles.heroContent}>
                 <motion.div
                   className={styles.heroBreadcrumbs}
-                  style={{ marginBottom: "-8px", opacity: 0.6 }}
                   initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
+                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
                   transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
                 >
                   <Breadcrumbs
-                    hideOnMobile
                     items={[
                       { label: "Home", href: "/" },
                       { label: "Symptoms", href: "/symptoms" },
@@ -172,7 +200,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
 
                 {/* Title with TextSweepEffect */}
                 <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
                 </h1>
 
                 {/* Subtext */}
@@ -210,7 +238,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
                   >
-                    <div className={styles.desktopStatsGrid}>
+                    <div data-hero-stats className={styles.desktopStatsGrid}>
                       {statsList.map((stat, i) => (
                         <div className={styles.desktopMetricItem} key={i}>
                           <div className={styles.desktopMetricInner}>
@@ -247,6 +275,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                         {[1, 2].map((setNum) => (
                           <div
                             key={setNum}
+                            data-hero-stats
                             className={styles.mobileTickerGroup}
                             aria-hidden={setNum === 2 ? "true" : undefined}
                           >
@@ -291,6 +320,13 @@ export default function SymptomDetailPage({ params }: PageProps) {
         data-nav-theme="light"
       >
         <main className={styles.mainLayoutContainer}>
+          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
+          <ClinicalAtAGlanceCard
+            bookingHref="/book-an-appointment"
+            secondOpinionHref="/book-an-appointment?flow=second-opinion"
+            theme="dynamic"
+          />
+
           <div className={styles.twoColumnGrid}>
             {/* Sticky Table of Contents Sidebar */}
             <aside className={styles.stickySidebar}>
@@ -352,13 +388,6 @@ export default function SymptomDetailPage({ params }: PageProps) {
 
             {/* Reading Content Focus Canvas */}
             <div className={styles.contentFocusCanvas}>
-              {/* Minimal Non-Intrusive Clinical Action Pathway Strip */}
-              <ClinicalAtAGlanceCard
-                bookingHref="/book-an-appointment"
-                secondOpinionHref="/book-an-appointment?flow=second-opinion"
-                theme="dynamic"
-              />
-
               {/* SECTION: Overview & 4-5 Line Clinical Summary */}
               <section id="overview" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Clinical Overview</h2>
@@ -368,20 +397,13 @@ export default function SymptomDetailPage({ params }: PageProps) {
                   reviewerName={detail.doctors[0]?.name || "Dr. Devi Prasad Shetty"}
                   theme="dynamic"
                 />
-                <div className={styles.quickFactsGrid}>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Affected System</span>
-                    <span className={styles.factCardVal}>{detail.speciality}</span>
-                  </div>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Clinical Priority</span>
-                    <span className={styles.factCardVal}>{detail.urgencyLevel}</span>
-                  </div>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Consultation</span>
-                    <span className={styles.factCardVal}>{detail.metrics.specialist}</span>
-                  </div>
-                </div>
+                <DetailSimpleFactsRow
+                  items={[
+                    { label: "Affected System", value: detail.speciality },
+                    { label: "Clinical Priority", value: detail.urgencyLevel },
+                    { label: "Consultation", value: detail.metrics.specialist },
+                  ]}
+                />
               </section>
 
               {/* SECTION: Red-Flag Emergency Signs */}
@@ -405,7 +427,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                         borderRadius: "8px",
                         background: "#dc2626",
                         color: "#ffffff",
-                        fontSize: "13px",
+                        fontSize: "var(--font-size-sm)",
                         fontWeight: 700,
                         textDecoration: "none",
                       }}
@@ -447,14 +469,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 <p className={styles.sectionLeadText}>
                   Even in the absence of acute emergency red flags, early specialist consultation prevents disease progression. Schedule an outpatient appointment if:
                 </p>
-                <div className={styles.symptomsChecklist}>
-                  {detail.whenToSeekCare.map((item, idx) => (
-                    <div key={idx} className={styles.symptomCheckRow}>
-                      <CheckCircle2 size={18} className={styles.symptomCheckIcon} />
-                      <span className={styles.symptomCheckText}>{item}</span>
-                    </div>
-                  ))}
-                </div>
+                <DetailBulletList items={detail.whenToSeekCare} marginTop="sm" />
               </section>
 
               {/* SECTION: Diagnostic Pathway */}
@@ -463,17 +478,12 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 <p className={styles.sectionLeadText}>
                   At Narayana Health, precision diagnostics rapidly differentiate etiologies to establish targeted treatment plans without unnecessary delays:
                 </p>
-                <div className={styles.protocolsList}>
-                  {detail.diagnosticPath.map((step, idx) => (
-                    <div key={idx} className={styles.protocolRow}>
-                      <span className={styles.protocolNum}>{String(idx + 1).padStart(2, "0")}</span>
-                      <div className={styles.protocolContent}>
-                        <h3 className={styles.protocolTitle}>{step.title}</h3>
-                        <p className={styles.protocolDesc}>{step.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <DetailNumberedSteps
+                  steps={detail.diagnosticPath.map((step) => ({
+                    title: step.title,
+                    description: step.desc,
+                  }))}
+                />
 
                 <ClinicalEditorialFigures
                   items={[
@@ -501,12 +511,6 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 actionLabel="Book"
               />
 
-              {/* SECTION: FAQs */}
-              <section id="faqs" className={styles.contentSection}>
-                <h2 className={styles.sectionHeading}>Frequently Asked Questions</h2>
-                <SpecialityFAQ faqs={detail.faqs} theme="light" fluid />
-              </section>
-
               {/* Hospital Centers Carousel (Multi-unit Bangalore & NH Network) */}
               <NearbyCareCentresCarousel
                 id="hospitals"
@@ -514,6 +518,20 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 subtitle="Receive multidisciplinary emergency and clinical care across our multiple Bangalore units and tertiary centers:"
                 hospitals={detail.hospitals}
               />
+
+              {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}
+              <div className={styles.mobilePreFaqCompanion}>
+                <ShareWidget shareTitle={detail.title} />
+                <div className={styles.mobilePreFaqDivider} aria-hidden />
+                <ContactCareSidebarCard theme="dynamic" />
+              </div>
+
+              {/* SECTION: FAQs */}
+              <section id="faqs" className={styles.contentSection}>
+                <h2 className={styles.sectionHeading}>Frequently Asked Questions</h2>
+                <SpecialityFAQ faqs={detail.faqs} theme="light" fluid />
+              </section>
+
             </div>
           </div>
 
@@ -522,7 +540,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
             id="medically-reviewed-by"
             theme="light"
             fluid
-            specialityName="Neurology & Brain Health"
+            specialityName={detail.speciality}
             reviewer={reviewerDoctor}
           />
         </main>
@@ -531,7 +549,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         noPaddingTop
-        eyebrow={null}
+        eyebrow="24×7 EMERGENCY & TRIAGE NETWORK"
         title="Experiencing Severe or Sudden Symptoms?"
         subtitle="Don't ignore critical warning signs. Our emergency care units and rapid triage helpline are available 24×7 with state-of-the-art ambulances, cath labs, and trauma specialists."
         primaryBtn={{
@@ -554,6 +572,6 @@ export default function SymptomDetailPage({ params }: PageProps) {
         pulseQuery={`I want to know about symptoms of ${detail.heroTitle}: possible causes, emergency signs, and consultation options.`}
         isScrolled={isScrolled}
       />
-    </div>
+    </motion.div>
   );
 }

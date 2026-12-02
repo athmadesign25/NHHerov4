@@ -387,3 +387,18 @@
   color: var(--color-text-secondary);
   opacity: 0.6;
 }
+
+.profileLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: fit-content;
+  color: var(--white);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  font-weight: 600;
+}
+
+.bandWrapperLight .profileLink { color: var(--color-primary); }
+.profileLink:hover { text-decoration: underline; }
+.profileLink:focus-visible { outline: var(--space-2) solid currentColor; }

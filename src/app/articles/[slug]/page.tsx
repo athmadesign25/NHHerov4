@@ -1,42 +1,43 @@
 "use client";
 
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import Link from "next/link";
 import { motion, useMotionValue, useTransform } from "framer-motion";
-import { 
-  CheckCircle2, 
-  Link as LinkIcon, 
-  ArrowUpRight, 
+import {
+  Link as LinkIcon,
   Check,
   UserCheck,
   Share2,
   Video,
   HeartPulse,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
+import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
 import RollingNumber from "@/components/ui/RollingNumber";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { useHeroShrink } from "@/lib/useHeroShrink";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
+import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import { getArticleDetailData, ArticleDetailData, ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityMobileBookingFAB from "@/components/speciality/SpecialityMobileBookingFAB";
 import MoreFromOurBlogCarousel from "@/components/blog/MoreFromOurBlogCarousel";
 import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/components/ui/ClinicalReviewedBySection";
+} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
 import { NearbySpecialistsCarousel } from "@/components/ui/NearbyClinicalCarousels";
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
-import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
+import { DetailBulletList, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
 import styles from "./ArticleDetail.module.css";
 
 interface PageProps {
@@ -51,6 +52,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
   const reviewerDoctor = isDoctorAuthor
     ? {
         name: detail.author,
+        articleSlug: detail.slug,
         designation: detail.authorRole || "Senior Consultant & Clinical Specialist",
         specialty: detail.category,
         image: detail.author === "Dr. Devi Prasad Shetty"
@@ -78,24 +80,14 @@ export default function ArticleDetailPage({ params }: PageProps) {
 
   const statsList = [
     { value: "100%", label: "Doctor Authored" },
-    { value: "Peer Reviewed", label: "Medical Advisory" },
-    { value: detail.readTime || "5 min read", label: "Estimated Reading" },
-    { value: detail.publishedDate || "October 2026", label: "Last Medical Review" },
+    { value: "40+", label: "Specialities" },
+    { value: normalizeHeroMetricValue(detail.readTime, "time", "5 Min"), label: "Estimated Reading" },
+    { value: normalizeHeroMetricValue(detail.publishedDate, "year", "2026"), label: "Medical Review" },
   ];
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [slug]);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      const sy = window.scrollY || 0;
-      setIsScrolled(sy > 300);
-    };
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   const moreNhTrackRef = React.useRef<HTMLDivElement>(null);
 
@@ -129,29 +121,63 @@ export default function ArticleDetailPage({ params }: PageProps) {
   }, [detail.slug]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+    let ticking = false;
 
-  useEffect(() => {
-    const handleScroll = () => {
+    const syncActiveSection = () => {
       const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      setIsScrolled(scrollPos > 300);
 
-      const sections = detail.toc.map((item) => document.getElementById(item.id)).filter(Boolean);
-      const scrollPosition = scrollPos + 220;
+      const scrollBottom = window.innerHeight + scrollPos;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 80 && detail.toc.length > 0) {
+        const lastId = detail.toc[detail.toc.length - 1].id;
+        setActiveSection((prev) => (prev !== lastId ? lastId : prev));
+        return;
+      }
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const sec = sections[i];
-        if (sec && sec.offsetTop <= scrollPosition) {
-          setActiveSection(sec.id);
-          break;
+      const triggerY = 160;
+      let matchedId = detail.toc[0]?.id || "overview";
+
+      for (const item of detail.toc) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          matchedId = item.id;
         }
+      }
+
+      setActiveSection((prev) => (prev !== matchedId ? matchedId : prev));
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          syncActiveSection();
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
+    syncActiveSection();
     return () => window.removeEventListener("scroll", handleScroll);
   }, [detail.toc]);
+
+  // Keep the active link visible in the TOC rail as user scrolls
+  useEffect(() => {
+    if (!activeSection) return;
+    const navRail = document.querySelector(`.${styles.tocNavRail}`);
+    const activeLink = navRail?.querySelector(`.${styles.tocLinkActive}`) as HTMLElement | null;
+    if (navRail && activeLink) {
+      const railRect = navRail.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      if (linkRect.top < railRect.top) {
+        navRail.scrollTop -= railRect.top - linkRect.top + 10;
+      } else if (linkRect.bottom > railRect.bottom) {
+        navRail.scrollTop += linkRect.bottom - railRect.bottom + 10;
+      }
+    }
+  }, [activeSection]);
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -191,17 +217,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <div className={styles.heroBg}>
-            <Image
-              src={detail.heroImage}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.heroBottomFade} />
-          </div>
+          <ClinicalHeroBackdrop src={detail.heroImage} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
@@ -223,7 +239,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                 </div>
 
                 <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.title]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                  <TextSweepEffect words={[detail.title]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
                 </h1>
 
                 {/* Author Attribution */}
@@ -271,7 +287,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
 
                 {/* Desktop Horizontal Stats Grid (> 1100px) */}
                 <div className={styles.desktopStatsContainer}>
-                  <div className={styles.desktopStatsGrid}>
+                  <div data-hero-stats className={styles.desktopStatsGrid}>
                     {statsList.map((stat, i) => (
                       <div className={styles.desktopMetricItem} key={i}>
                         <div className={styles.desktopMetricInner}>
@@ -296,6 +312,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                       {[1, 2].map((setNum) => (
                         <div
                           key={setNum}
+                          data-hero-stats
                           className={styles.mobileTickerGroup}
                           aria-hidden={setNum === 2 ? "true" : undefined}
                         >
@@ -334,7 +351,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
         className={`${styles.readingExperienceWrapper} ${styles.readingExperienceWrapperV2}`}
       >
         <main className={styles.mainLayoutContainer}>
-          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index */}
+          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
           <ClinicalAtAGlanceCard
             bookingHref="/book-an-appointment"
             theme="dynamic"
@@ -410,25 +427,37 @@ export default function ArticleDetailPage({ params }: PageProps) {
                   reviewerName={reviewerDoctor.name}
                   theme="dynamic"
                 />
+                <DetailSimpleFactsRow items={[
+                  { label: "Topic", value: detail.category },
+                  { label: "Published", value: detail.publishedDate },
+                  { label: "Reading time", value: detail.readTime },
+                ]} />
+                <ClinicalEditorialFigures
+                  items={[
+                    {
+                      src: detail.heroImage || "/images/procedures/procedure_surgery.png",
+                      alt: `${detail.title} clinical illustration`,
+                      caption: `Clinical Perspective · ${detail.category} Care at Narayana Health`,
+                    },
+                    {
+                      src: "/images/procedures/procedure_mri.png",
+                      alt: `${detail.category} diagnostic screening`,
+                      caption: `Evidence-Based Screening & Early Preventive Diagnostics`,
+                    },
+                  ]}
+                />
               </section>
 
-              {/* SECTION: Key Takeaways (Clean cohesive checklist box) */}
+              {/* SECTION: Key Takeaways (Clean unboxed editorial bullet points) */}
               <section id="key-takeaways" className={styles.sectionBlock}>
                 <h2 className={styles.mainSectionTitle}>Doctor&apos;s Key Takeaways</h2>
                 <p className={styles.leadParagraph}>
                   Essential medical advice summarized by our clinical panel for everyday health management:
                 </p>
-                <div className={styles.takeawaysBox}>
-                  {detail.keyTakeaways.map((point, idx) => (
-                    <div key={idx} className={styles.takeawayItem}>
-                      <CheckCircle2 size={18} className={styles.takeawayIcon} />
-                      <span className={styles.takeawayText}>{point}</span>
-                    </div>
-                  ))}
-                </div>
+                <DetailBulletList items={detail.keyTakeaways} marginTop="sm" />
               </section>
 
-              {/* SECTION: In-Depth Sections (Natural reading typography + rich clinical demo images) */}
+              {/* SECTION: In-Depth Sections (Continuous numbered editorial blocks) */}
               {detail.sections.map((sec, idx) => (
                 <section key={idx} id={`section-${idx + 1}`} className={styles.sectionBlock}>
                   <h2 className={styles.mainSectionTitle}>
@@ -438,22 +467,6 @@ export default function ArticleDetailPage({ params }: PageProps) {
                   <p className={styles.bodyParagraph}>
                     {sec.body}
                   </p>
-                  {idx === 0 && (
-                    <ClinicalEditorialFigures
-                      items={[
-                        {
-                          src: detail.heroImage || "/images/procedures/procedure_surgery.png",
-                          alt: `${detail.title} clinical illustration`,
-                          caption: `Clinical Perspective · ${detail.category} Care at Narayana Health`,
-                        },
-                        {
-                          src: "/images/procedures/procedure_mri.png",
-                          alt: `${detail.category} diagnostic screening`,
-                          caption: `Evidence-Based Screening & Early Preventive Diagnostics`,
-                        },
-                      ]}
-                    />
-                  )}
                 </section>
               ))}
 
@@ -466,6 +479,13 @@ export default function ArticleDetailPage({ params }: PageProps) {
                 specialityFilter={detail.categorySlug}
                 actionLabel="Book"
               />
+
+              {/* Mobile-Only Community Share & 24×7 Care Helpline Companion */}
+              <div className={styles.mobilePreFaqCompanion}>
+                <ShareWidget shareTitle={detail.title} />
+                <div className={styles.mobilePreFaqDivider} aria-hidden />
+                <ContactCareSidebarCard theme="dynamic" />
+              </div>
 
               {/* SECTION: More from Narayana Health (Signature NH Cards: Full Image + Scrim + Text Overlay) */}
               <section id="more-from-nh" className={styles.moreFromNhSection}>
@@ -504,7 +524,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                       className={styles.moreFromNhCard}
                     >
                       <Image
-                        src={art.image || "/images/articles/sugar_free_sweets_diwali.jpg"}
+                        src={clinicalCardImage(art.image || "/images/articles/sugar_free_sweets_diwali.jpg")}
                         alt={art.title}
                         fill
                         sizes="(max-width: 640px) 80vw, (max-width: 960px) 45vw, 300px"
@@ -515,7 +535,6 @@ export default function ArticleDetailPage({ params }: PageProps) {
                         <span className={styles.moreFromNhCategory}>{art.category}</span>
                         <div className={styles.moreFromNhTitleRow}>
                           <h3 className={styles.moreFromNhItemTitle}>{art.title}</h3>
-                          <ArrowUpRight size={17} className={styles.moreFromNhArrow} />
                         </div>
                         <div className={styles.moreFromNhMetaRow}>
                           <div className={styles.moreFromNhAuthorRow}>
@@ -546,9 +565,6 @@ export default function ArticleDetailPage({ params }: PageProps) {
         </main>
       </div>
 
-      {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
-      <BlogCtaBanner noPaddingTop />
-
       {/* FULL-WIDTH SECTION: More from Our Blog (Cards in Our Procedure Style + Controls) */}
       <MoreFromOurBlogCarousel
         articles={detail.relatedArticles}
@@ -556,24 +572,16 @@ export default function ArticleDetailPage({ params }: PageProps) {
         subtitle="Explore more doctor-curated guides, symptom breakthroughs, and evidence-based clinical insights"
       />
 
-      {/* Unified Clinical FAB (Desktop: Book Consultation, Contact Support, Ask Pulse) */}
+      {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
+      <BlogCtaBanner noPaddingTop />
+
+      {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
-        consultHref={`/doctors?speciality=${encodeURIComponent(detail.category)}`}
+        consultHref={`/doctors?speciality=${encodeURIComponent(detail.categorySlug || detail.category)}`}
         consultLabel={"Book\nOPD"}
         conditionTitle={detail.title}
         pulseQuery={`I want to learn more about "${detail.title}": clinical advice, diagnosis, and treatment options.`}
         isScrolled={isScrolled}
-        hideOnMobile
-      />
-
-      {/* Responsive Mobile Web Booking FAB (Bottom dock with Article info, Pulse AI, Call, Find a specialist) */}
-      <SpecialityMobileBookingFAB
-        title={detail.title}
-        subtitle={detail.category}
-        phone="08067506836"
-        findSpecialistHref={`/doctors?speciality=${encodeURIComponent(detail.category)}`}
-        isVisible={isScrolled}
-        pulseQuery={`I want to learn more about "${detail.title}": clinical advice, diagnosis, and treatment options.`}
       />
     </motion.div>
   );

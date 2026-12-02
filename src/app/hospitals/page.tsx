@@ -2,13 +2,12 @@
 
 import React, { useState, useMemo, useEffect, useTransition } from "react";
 import Image from "next/image";
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import Link from "next/link";
-import { defaultDoctorListingUrl } from "@/features/design-preview/doctorJourney";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Search,
   X,
-  ArrowUpRight,
   PhoneCall,
   Calendar,
   Building,
@@ -17,28 +16,31 @@ import {
   SlidersHorizontal,
   MapPin
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import { MetricValueReveal } from "@/components/sections/hero/Hero";
-import { HOSPITALS_DIRECTORY_DATA, HospitalDirectoryItem } from "@/data/hospitalsDirectoryData";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
+import MobileRollingStats from "@/components/ui/MobileRollingStats";
+import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
+import { MetricValueReveal } from "@/features/clinical-library/components/sections/hero/Hero";
+import { HOSPITALS_DIRECTORY_DATA, HospitalDirectoryItem } from "@/features/clinical-library/data/hospitalsDirectoryData";
 import styles from "./HospitalsLibrary.module.css";
 
 // Key City / Regional Hub Filters
 const CITY_FILTER_OPTIONS = [
-  { label: "Bangalore", value: "bangalore", image: "/speciality-media/KztpC4GYDq70ncLAFLSv.webp" },
-  { label: "Kolkata", value: "kolkata", image: "/speciality-media/IZDfHNBQPDDr8xXnifex.webp" },
-  { label: "Mumbai", value: "mumbai", image: "/images/procedures/pediatric_abdomen.jpg" },
-  { label: "Delhi-NCR", value: "delhi-ncr", image: "/assets/hospital_exterior_2.jpg" },
-  { label: "Jaipur", value: "jaipur", image: "/assets/hospital_exterior_1.jpg" },
-  { label: "Mysore", value: "mysore", image: "/speciality-media/X9LPjGaxsejoIT5Aracu.webp" },
+  { label: "Bangalore", value: "bangalore", image: "/images/hospitals/cards/mazumdar-shaw-medical-centre-bangalore.webp" },
+  { label: "Kolkata", value: "kolkata", image: "/images/hospitals/cards/rabindranath-tagore-international-institute-kolkata.webp" },
+  { label: "Mumbai", value: "mumbai", image: "/images/hospitals/cards/srcc-childrens-hospital-mumbai.webp" },
+  { label: "Delhi-NCR", value: "delhi-ncr", image: "/images/hospitals/cards/dharamshila-narayana-superspeciality-hospital-delhi.webp" },
+  { label: "Jaipur", value: "jaipur", image: "/images/hospitals/cards/narayana-multispeciality-hospital-jaipur.webp" },
+  { label: "Mysore", value: "mysore", image: "/images/hospitals/cards/narayana-multispeciality-hospital-mysore.webp" },
 ];
 
 const HERO_ANALYTICS_PARAMETERS = [
   { value: 25, suffix: "+", label: "Hospitals & Clinics" },
   { staticValue: "6,000+", label: "Operational Beds" },
   { staticValue: "24×7", label: "Emergency & Trauma" },
-  { staticValue: "JCI / NABH", label: "Accredited Centers" },
+  { staticValue: "100%", label: "JCI & NABH Accredited" },
 ];
 
 export default function HospitalsLibraryPage() {
@@ -132,24 +134,7 @@ export default function HospitalsLibraryPage() {
     <div className={styles.pageContainer}>
       {/* ─── TWO-COLUMN HERO SECTION ───────────────────────────────────────── */}
       <section className={styles.hero} data-nav-theme="dark">
-        <div className={styles.heroBg}>
-          <motion.div
-            className={styles.heroBgMotion}
-            initial={{ opacity: 0, scale: 1.02 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <Image
-              src="/assets/hospital_exterior_1.jpg"
-              alt="Narayana Health hospital campus"
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.heroBgOverlay} />
-          </motion.div>
-        </div>
+        <ClinicalHeroBackdrop src="/assets/hospital_exterior_1.jpg" alt="Narayana Health hospital campus" rightFocal={false} />
 
         <div className={styles.heroInner}>
           {/* Left Column */}
@@ -263,28 +248,32 @@ export default function HospitalsLibraryPage() {
                   </span>
                 </div>
               )}
+
+              <MobileRollingStats items={HERO_ANALYTICS_PARAMETERS} />
             </motion.div>
           </div>
 
-          {/* Right Column: Secondary Credential Numbers */}
+          {/* Bottom Column: Horizontal Metrics Row (Matching CSR Hero) */}
           <motion.div
-            className={styles.heroRightCol}
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
+            className={styles.metricsBottomWrap}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
           >
-            {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
-              <div key={index} className={styles.statBlock}>
-                <span className={styles.statNumber}>
-                  {item.staticValue ? (
-                    item.staticValue
-                  ) : (
-                    <MetricValueReveal value={item.value!} suffix={item.suffix} />
-                  )}
-                </span>
-                <span className={styles.statLabel}>{item.label}</span>
-              </div>
-            ))}
+            <div className={styles.statsGrid}>
+              {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
+                <div key={index} className={styles.statBlock}>
+                  <span className={styles.statNumber}>
+                    {item.staticValue ? (
+                      item.staticValue
+                    ) : (
+                      <MetricValueReveal value={item.value!} suffix={item.suffix} />
+                    )}
+                  </span>
+                  <span className={styles.statLabel}>{item.label}</span>
+                </div>
+              ))}
+            </div>
           </motion.div>
         </div>
       </section>
@@ -428,7 +417,7 @@ export default function HospitalsLibraryPage() {
               <AnimatePresence mode="popLayout">
                 {items.map((item, idx) => {
                   const detailUrl = `/hospitals/${item.slug}`;
-                  const doctorsUrl = defaultDoctorListingUrl(new URLSearchParams({ location: item.city }));
+                  const doctorsUrl = `/doctors?location=${encodeURIComponent(item.city)}`;
 
                   return (
                     <motion.article
@@ -441,7 +430,7 @@ export default function HospitalsLibraryPage() {
                     >
                       <div className={styles.cardImageWrap}>
                         <Image
-                          src={item.image}
+                          src={item.cardImage || item.image}
                           alt={item.name}
                           fill
                           sizes="(max-width: 640px) 84px, (max-width: 1024px) 50vw, 33vw"
@@ -458,23 +447,30 @@ export default function HospitalsLibraryPage() {
 
                           <Link href={detailUrl} className={styles.cardTitleLink}>
                             <h2 className={styles.cardTitle}>
-                              {item.name}
+                              <CardTitleText title={item.name} />
                             </h2>
                           </Link>
 
-                          <p className={styles.cardSub}>
-                            {item.summary}
-                          </p>
+                          <div className={styles.cardSubReveal}>
+                            <div className={styles.cardSubInner}>
+                              <p className={styles.cardSub}>
+                                {buildCardHoverReading([
+                                  item.overview,
+                                  item.summary,
+                                  item.keySpecialities?.length ? `Centres of excellence: ${item.keySpecialities.slice(0, 4).join(", ")}` : null,
+                                  item.accreditations?.length ? `Accreditations: ${item.accreditations.join(", ")}` : null,
+                                ])}
+                              </p>
+                            </div>
+                          </div>
                         </div>
 
                         <div className={styles.cardBottomSlot}>
                           <div className={styles.cardRestingMeta}>
                             <span className={styles.metaBadge}>
-                              <Building size={11} className={styles.metaIcon} />
                               <span>{item.beds}</span>
                             </span>
                             <span className={styles.metaBadge}>
-                              <Activity size={11} className={styles.metaIcon} />
                               <span>{item.emergency}</span>
                             </span>
                           </div>
@@ -486,7 +482,6 @@ export default function HospitalsLibraryPage() {
 
                             <Link href={detailUrl} className={styles.cardDetailBtn}>
                               <span>Hospital info</span>
-                              <ArrowUpRight size={11.5} className={styles.pillBtnArrow} />
                             </Link>
                           </div>
                         </div>
@@ -507,8 +502,8 @@ export default function HospitalsLibraryPage() {
         title="Emergency Admission or Ambulance Dispatch?"
         subtitle="Our central emergency control dispatch coordinates directly with the nearest Narayana Health hospital trauma team, stroke units, and cath labs."
         primaryBtn={{
-          href: "/doctors",
-          text: "Book Doctor Appointment",
+          href: "/book-an-appointment",
+          text: "Find a Specialist",
         }}
         secondaryBtn={{
           href: "/health-packages",
@@ -517,6 +512,7 @@ export default function HospitalsLibraryPage() {
         phoneText="Emergency Helpline: 1800 309 0309"
         phoneHref="tel:18003090309"
       />
+      <ClinicalFloatingSideActions />
 
       {/* Mobile Filters Drawer */}
       <AnimatePresence>

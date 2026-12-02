@@ -16,7 +16,7 @@
 
 .pageContainer {
   min-height: 100vh;
-  background-color: #060c18;
+  background-color: var(--color-library-hero-base);
   color: var(--white);
   position: relative;
   padding-bottom: 0;
@@ -224,12 +224,14 @@
 }
 
 .heroTitle {
-  font-size: clamp(34px, 3.8vw, 48px);
-  font-weight: 600;
+  font-family: var(--font-family, inherit);
+  font-size: clamp(30px, 4vw, 44px);
+  font-weight: 800;
   line-height: 1.18;
-  letter-spacing: -0.02em;
-  color: var(--dyn-heading, var(--white));
+  letter-spacing: -0.025em;
+  color: var(--dyn-heading, var(--color-text-inverse, #ffffff));
   margin: 0 0 16px 0;
+  max-width: 820px;
   text-shadow: none;
 }
 
@@ -242,11 +244,12 @@
 }
 
 .heroSubtitle {
-  font-size: clamp(15px, 1.3vw, 17px);
-  color: var(--dyn-subtitle, rgba(var(--white-rgb), 0.84));
-  line-height: 1.6;
+  font-family: var(--font-family, inherit);
+  font-size: var(--font-size-lg, 18px);
+  color: var(--dyn-subtitle, var(--slate-50, #f8fafc));
+  line-height: 1.45;
   margin: 0 0 28px 0;
-  max-width: 600px;
+  max-width: 680px;
   text-shadow: none;
 }
 
@@ -574,7 +577,7 @@
   top: 12%;
   height: 76%;
   width: 1px;
-  background: var(--stat-divider-color, rgba(var(--white-rgb), 0.14));
+  background: var(--stat-divider-color, rgba(var(--white-rgb, 255, 255, 255), 0.18));
 }
 
 @media (max-width: 1024px) {
@@ -584,21 +587,24 @@
 }
 
 .statNumber {
-  font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(22px, 2vw, 28px);
-  font-weight: 500;
-  color: var(--stat-num-color, rgba(var(--white-rgb), 0.76));
-  line-height: 1.15;
-  letter-spacing: -0.01em;
+  font-family: var(--font-family, inherit);
+  font-size: var(--font-size-3xl, 30px);
+  font-weight: 700;
+  color: var(--stat-num-color, var(--color-text-inverse, #ffffff));
+  line-height: var(--leading-none, 1);
+  letter-spacing: -0.02em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
 .statLabel {
+  font-family: var(--font-family, inherit);
   font-size: var(--font-size-xs, 12px);
-  color: var(--stat-label-color, rgba(var(--white-rgb), 0.46));
-  font-weight: 500;
-  line-height: 1.35;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  color: var(--stat-label-color, rgba(var(--white-rgb, 255, 255, 255), 0.75));
+  font-weight: 400;
+  line-height: var(--leading-snug, 1.35);
+  text-transform: none;
+  letter-spacing: normal;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
   margin: 0;
 }
 
@@ -711,7 +717,7 @@
 
 .compactStatNumber {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(20px, 1.8vw, 24px);
+  font-size: clamp(20px, 2.6vw, 24px);
   font-weight: 500;
   color: rgba(var(--white-rgb), 0.78);
   line-height: 1.15;
@@ -795,7 +801,7 @@
 
 .glassDeckNumber {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(20px, 1.8vw, 24px);
+  font-size: clamp(20px, 2.6vw, 24px);
   font-weight: 500;
   color: rgba(var(--white-rgb), 0.82);
   line-height: 1.15;
@@ -1622,7 +1628,7 @@
 
 .dynamicResultsTitle {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(22px, 2.3vw, 28px);
+  font-size: clamp(22px, 2.9vw, 28px);
   font-weight: 700;
   line-height: 1.22;
   letter-spacing: -0.02em;
@@ -1633,7 +1639,7 @@
 
 .dynamicResultsCount {
   font-weight: 500;
-  font-size: clamp(18px, 1.8vw, 22px);
+  font-size: clamp(18px, 2.4vw, 22px);
   color: var(--dyn-subtitle, rgba(var(--white-rgb), 0.72));
 }
 
@@ -2011,7 +2017,7 @@
 
 .cardBgImage {
   object-fit: cover;
-  object-position: center 20%;
+  object-position: 78% 20%;
   filter: brightness(0.96) saturate(1.08) contrast(1.02);
   transition: transform var(--duration-slower) var(--ease-spring), filter var(--duration-moderate) ease;
 }
@@ -2499,7 +2505,7 @@
 }
 
 .trustTitle {
-  font-size: clamp(21px, 2.3vw, 27px);
+  font-size: clamp(21px, 2.8vw, 27px);
   font-weight: 700;
   line-height: 1.25;
   margin: 0 0 12px 0;
@@ -2689,7 +2695,7 @@
 
   .cardBgImage {
     object-fit: cover;
-    object-position: center 25%;
+    object-position: 78% 25%;
     filter: brightness(0.96) saturate(1.04);
   }
 
@@ -2850,7 +2856,7 @@
     box-sizing: border-box;
   }
 
-  /* Decision Button 2 (Primary): Read more ↗ - Pure NH Brand Blue */
+  /* Decision Button 2 (Primary): Solid White CTA on Dark Card Scrim */
   .cardDetailBtn {
     display: inline-flex !important;
     align-items: center;
@@ -2862,10 +2868,10 @@
     border-radius: 8px;
     font-size: var(--font-size-xs);
     font-weight: 600;
-    border: 1px solid var(--blue-brand);
-    color: var(--white);
-    background: var(--blue-brand);
-    box-shadow: 0 2px 8px rgba(3, 78, 162, 0.40);
+    border: 1px solid var(--white);
+    color: var(--color-primary, var(--blue-brand));
+    background: var(--white);
+    box-shadow: 0 2px 8px rgba(var(--black-rgb), 0.20);
     text-decoration: none;
     pointer-events: auto;
     position: relative;
@@ -2876,7 +2882,7 @@
   .cardDetailBtn span {
     display: inline-block;
     position: relative;
-    color: var(--white);
+    color: var(--color-primary, var(--blue-brand));
     font-size: var(--font-size-xs);
     font-weight: 600;
   }
@@ -3008,67 +3014,6 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-}
-
-.sheetSubFilterSection {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--slate-100);
-}
-
-.sheetSectionTitleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 2px 2px 0;
-}
-
-.sheetSectionLabel {
-  font-family: var(--font-family);
-  font-size: var(--font-size-2xs, 11px);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--slate-500);
-}
-
-.sheetPatientGroupRow {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  width: 100%;
-}
-
-.sheetPatientChip {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 38px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--slate-200);
-  background: var(--white);
-  color: var(--slate-800);
-  font-family: var(--font-family);
-  font-size: var(--font-size-sm, 14px);
-  font-weight: 500;
-  cursor: pointer;
-  box-shadow: none;
-  transition: border-color var(--duration-fast, 0.15s) ease, background-color var(--duration-fast, 0.15s) ease, color var(--duration-fast, 0.15s) ease;
-}
-
-.sheetPatientChip:hover {
-  border-color: var(--slate-300);
-  background: var(--slate-50);
-}
-
-.sheetPatientChipActive {
-  background: rgba(var(--blue-brand-rgb), 0.08) !important;
-  border-color: var(--blue-brand) !important;
-  color: var(--blue-brand) !important;
-  font-weight: 600 !important;
 }
 
 .sheetOrgansGrid {
@@ -3250,35 +3195,40 @@
 
   .mobileTitleText {
     display: block !important;
-    font-size: clamp(26px, 7.5vw, 30px) !important;
-    font-weight: 600 !important;
-    line-height: 1.15 !important;
-    letter-spacing: -0.6px !important;
+    font-size: clamp(25px, 6.8vw, 30px) !important;
+    font-weight: 800 !important;
+    line-height: var(--leading-tight, 1.18) !important;
+    letter-spacing: -0.02em !important;
     color: #ffffff !important;
     margin: 0 !important;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
   }
 
-  /* Title starts from 50% height of screen with 2-line break */
+  /* Title aligns cleanly with ProcedureDetail on MWeb */
   .heroTitle {
-    font-size: clamp(26px, 7.5vw, 30px) !important;
-    line-height: 1.15 !important;
+    font-size: clamp(25px, 6.8vw, 30px) !important;
+    font-weight: 800 !important;
+    line-height: var(--leading-tight, 1.18) !important;
+    letter-spacing: -0.02em !important;
     margin: 0 0 10px 0 !important;
     color: #ffffff !important;
-    max-width: 280px !important;
+    max-width: 100% !important;
     width: 100% !important;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
   }
 
-  /* 2-line optimized subtitle */
+  /* Optimized mobile subtitle */
   .heroSubtitle {
-    font-size: 13.5px !important;
-    line-height: 1.45 !important;
-    margin: 0 0 16px 0 !important;
+    font-size: var(--font-size-sm, 14px) !important;
+    line-height: 1.5 !important;
+    margin: 0 0 18px 0 !important;
     max-width: 100% !important;
     display: -webkit-box !important;
-    -webkit-line-clamp: 2 !important;
+    -webkit-line-clamp: 3 !important;
     -webkit-box-orient: vertical !important;
     overflow: hidden !important;
-    color: rgba(var(--white-rgb), 0.82) !important;
+    color: rgba(var(--white-rgb, 255, 255, 255), 0.86) !important;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
   }
 
   .heroSearchContainer {

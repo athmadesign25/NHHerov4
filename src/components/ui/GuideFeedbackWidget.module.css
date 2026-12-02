@@ -79,7 +79,7 @@
   border: none;
   padding: 4px 2px;
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: 11.5px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   color: var(--blue-brand);
   cursor: pointer;
@@ -97,7 +97,7 @@
   align-items: flex-start;
   gap: 6px;
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: 11.5px;
+  font-size: var(--font-size-xs);
   line-height: 1.4;
   color: var(--slate-500);
   margin-top: 2px;
@@ -124,7 +124,7 @@
   background: rgba(var(--white-rgb), 0.92);
   color: var(--slate-800);
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: 12.5px;
+  font-size: var(--font-size-sm);
   line-height: 1.45;
   padding: 9px 11px;
   resize: vertical;
@@ -175,7 +175,7 @@
   background: var(--blue-brand);
   color: var(--white);
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: 11.5px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   cursor: pointer;
   transition: background-color var(--duration-fast, 0.15s) ease, opacity var(--duration-fast, 0.15s) ease;

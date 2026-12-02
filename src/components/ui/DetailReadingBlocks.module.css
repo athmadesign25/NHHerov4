@@ -1,0 +1,231 @@
+/* ─── SHARED CMS DETAIL READING BLOCKS (SOURCED FROM PROCEDUREDETAIL DNA) ─── */
+
+/* 1. Clean Unboxed Bullet List (No outline card, no green check icons) */
+.bulletList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-10);
+  list-style: none;
+  padding: var(--space-0);
+  margin: var(--space-0);
+}
+
+.bulletMarginSm {
+  margin-top: var(--space-12);
+}
+
+.bulletMarginMd {
+  margin-top: var(--space-16);
+}
+
+.bulletItem {
+  position: relative;
+  padding-left: var(--space-16);
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
+  color: var(--v2-body, var(--color-text-secondary));
+}
+
+.bulletItem::before {
+  content: "";
+  position: absolute;
+  left: var(--space-2);
+  top: var(--space-10);
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--v2-heading, var(--color-text));
+}
+
+@media (max-width: 768px) {
+  .bulletItem {
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
+  }
+
+  .bulletItem::before {
+    top: var(--space-10);
+  }
+}
+
+/* 2. Clean 3-Column Simple Typographic Facts Row (No boxed cards) */
+.simpleFactsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-20);
+  margin-top: var(--space-20);
+}
+
+@media (max-width: 640px) {
+  .simpleFactsGrid {
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+    margin-top: var(--space-14);
+  }
+}
+
+.simpleFactItem {
+  background: transparent;
+  border: none;
+  border-left: var(--space-2) solid rgba(var(--blue-brand-rgb), 0.25);
+  border-radius: var(--space-0);
+  padding: var(--space-4) var(--space-0) var(--space-4) var(--space-14);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.simpleFactLabel {
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--v2-muted, var(--slate-500));
+}
+
+.simpleFactVal {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  color: var(--v2-heading, var(--slate-900));
+}
+
+@media (max-width: 768px) {
+  .simpleFactVal {
+    font-size: var(--font-size-base);
+  }
+}
+
+/* 3. Numbered Red-Badge Steps (Surgical Approach & Recovery Milestones Pattern) */
+.stepsContainer {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-20);
+}
+
+.stepsHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  flex-wrap: wrap;
+  padding-bottom: var(--space-12);
+  border-bottom: var(--space-1) solid var(--v2-border, var(--slate-100));
+}
+
+.stepsHeaderTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--v2-heading, var(--slate-900));
+  margin: var(--space-0);
+}
+
+.stepsHeaderBadge {
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--color-primary);
+  background: rgba(var(--blue-brand-rgb), 0.08);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-full);
+}
+
+.approachSequence {
+  display: flex;
+  flex-direction: column;
+}
+
+.approachStepItem {
+  display: grid;
+  grid-template-columns: calc(var(--space-32) + var(--space-2)) 1fr;
+  gap: var(--space-16);
+  padding: var(--space-16) var(--space-0);
+  border-bottom: var(--space-1) solid var(--v2-border, var(--slate-100));
+  align-items: flex-start;
+}
+
+.approachStepItem:last-child {
+  border-bottom: none;
+  padding-bottom: var(--space-0);
+}
+
+.stepNumCol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stepBadge {
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--red-600);
+  background: var(--red-50);
+  width: calc(var(--space-32) + var(--space-2));
+  height: calc(var(--space-32) + var(--space-2));
+  border-radius: var(--space-8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stepInfoCol {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.stepTitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  color: var(--v2-heading, var(--slate-900));
+  margin: var(--space-0) var(--space-0) var(--space-4) var(--space-0);
+  line-height: var(--leading-snug);
+}
+
+.stepSubtitle {
+  font-weight: 500;
+  font-size: var(--font-size-sm);
+  color: var(--color-primary);
+  margin-left: var(--space-4);
+}
+
+.stepDesc {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: var(--leading-relaxed);
+  color: var(--v2-body, var(--slate-600));
+  margin: var(--space-0);
+}
+
+@media (max-width: 768px) {
+  .approachStepItem {
+    grid-template-columns: var(--space-32) 1fr;
+    gap: var(--space-12);
+    padding: var(--space-14) var(--space-0);
+  }
+
+  .stepBadge {
+    width: var(--space-32);
+    height: var(--space-32);
+    font-size: var(--font-size-xs);
+  }
+
+  .stepTitle,
+  .stepDesc,
+  .stepsHeaderTitle {
+    font-size: var(--font-size-base);
+  }
+
+  .stepSubtitle {
+    font-size: var(--font-size-sm);
+  }
+}

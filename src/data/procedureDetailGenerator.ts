@@ -526,7 +526,61 @@ export function getProcedureDetailData(slug: string): ProcedureDetailData {
   }
 
   // Find procedure from TREATMENTS_PROCEDURES_DATA or fallback
-  const proc = TREATMENTS_PROCEDURES_DATA.find((p) => p.slug === slug) || TREATMENTS_PROCEDURES_DATA[0];
+  const normalizedSlug = slug.toLowerCase();
+  const existingProc =
+    TREATMENTS_PROCEDURES_DATA.find((p) => p.slug === normalizedSlug) ||
+    TREATMENTS_PROCEDURES_DATA.find((p) => p.slug.includes(normalizedSlug) || normalizedSlug.includes(p.slug) || p.id === normalizedSlug) ||
+    TREATMENTS_PROCEDURES_DATA.find((p) => p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").includes(normalizedSlug));
+
+  let proc: TreatmentProcedureItem;
+
+  if (existingProc) {
+    proc = existingProc;
+  } else {
+    const words = normalizedSlug.split("-").filter(Boolean);
+    const formattedTitle = words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    const isCardiac = normalizedSlug.includes("heart") || normalizedSlug.includes("cardiac") || normalizedSlug.includes("bypass") || normalizedSlug.includes("cabg") || normalizedSlug.includes("tavi") || normalizedSlug.includes("angioplasty") || normalizedSlug.includes("pte") || normalizedSlug.includes("valve");
+    const isCancer = normalizedSlug.includes("chemo") || normalizedSlug.includes("radiation") || normalizedSlug.includes("immuno") || normalizedSlug.includes("targeted") || normalizedSlug.includes("cancer") || normalizedSlug.includes("oncology") || normalizedSlug.includes("ttf");
+
+    let speciality = "Advanced Surgical & Clinical Care";
+    let specialitySlug = "general-surgery";
+    let image = "/images/procedures/procedure_surgery.png";
+
+    if (isCardiac) {
+      speciality = "Cardiology & Cardiac Surgery";
+      specialitySlug = "cardiology";
+      image = "/images/procedures/procedure_cardiology.png";
+    } else if (isCancer) {
+      speciality = "Oncology & Surgical Oncology";
+      specialitySlug = "oncology";
+      image = normalizedSlug.includes("chemo")
+        ? "/images/procedures/chemotherapy_hd.jpg"
+        : normalizedSlug.includes("radiation")
+        ? "/images/procedures/radiation_oncology_hd.jpg"
+        : "/images/procedures/procedure_surgery.png";
+    }
+
+    proc = {
+      id: normalizedSlug,
+      slug: normalizedSlug,
+      type: "procedure",
+      letter: formattedTitle.charAt(0).toUpperCase() || "A",
+      title: formattedTitle.includes("Procedure") || formattedTitle.includes("Surgery") || formattedTitle.includes("Therapy") || formattedTitle.includes("Chemotherapy") || formattedTitle.includes("Grafting") || formattedTitle.includes("Replacement")
+        ? formattedTitle
+        : `${formattedTitle} Procedure`,
+      shortTitle: formattedTitle,
+      speciality,
+      specialitySlug,
+      summary: `Advanced clinical protocols, multidisciplinary specialist surgical teams, and world-class care pathways for ${formattedTitle}.`,
+      overview: `At Narayana Health, ${formattedTitle} is performed by senior specialist consultants utilizing cutting-edge operative technologies, precision diagnostics, and dedicated critical-care ICUs. Our comprehensive clinical pathways ensure optimal therapeutic outcomes with accelerated patient recovery.`,
+      image,
+      successRate: isCardiac ? "98.5%+" : "97%+",
+      duration: "2 - 4 Hours",
+      hospitalStay: "2 - 5 Days",
+      recoveryTime: "2 - 4 Weeks",
+      anesthesia: "General / Regional Anesthesia",
+    };
+  }
   const symptomsList = SYMPTOMS_DICTIONARY[slug] || SYMPTOMS_DICTIONARY.default;
   const baseDocsList = SPECIALTY_DOCTORS_MAP[proc.specialitySlug] || SPECIALTY_DOCTORS_MAP.default;
   const docsList =

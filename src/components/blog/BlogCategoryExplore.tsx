@@ -1,14 +1,15 @@
 "use client";
 
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { X, RotateCcw } from "lucide-react";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
-import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
-import { LIBRARY_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
+import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
+import { LIBRARY_WHITE_PAGE_VARS } from "@/features/clinical-library/lib/useHeroShrink";
 import { ArticleItem } from "@/data/articlesDirectoryData";
 import styles from "./BlogCategoryExplore.module.css";
 
@@ -247,6 +248,16 @@ export default function BlogCategoryExplore({
                 </button>
               );
             })}
+            {(selectedCategory !== "all" || Boolean(searchQuery.trim()) || Boolean(selectedLetter) || sortBy !== "latest") && (
+              <button
+                type="button"
+                className={styles.resetHeaderBtn}
+                onClick={handleResetFilters}
+              >
+                <RotateCcw size={13} aria-hidden="true" />
+                <span>Reset filters</span>
+              </button>
+            )}
           </div>
         }
         onResetAll={handleResetFilters}
@@ -274,7 +285,7 @@ export default function BlogCategoryExplore({
 
                       {/* Full Card Image Background */}
                       <Image
-                        src={article.image || "/images/articles/blog_heart_health.png"}
+                        src={clinicalCardImage(article.image || "/images/articles/blog_heart_health.png")}
                         alt={article.title}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

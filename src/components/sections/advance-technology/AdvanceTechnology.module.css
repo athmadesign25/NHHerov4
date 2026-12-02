@@ -356,7 +356,7 @@
 
 /* ─── Responsive Breakdown ─── */
 @media (max-width: 1024px) {
-  .cardShell {
+  :where(.wrapper:not([data-mobile-carousel])) .cardShell {
     grid-template-columns: 1fr;
     padding: var(--space-24);
     gap: var(--space-24);
@@ -366,43 +366,47 @@
     overflow: visible;
   }
 
-  .leftCol {
+  :where(.wrapper:not([data-mobile-carousel])) .leftCol {
     padding: 0;
     min-height: unset;
   }
 
-  .itemsList {
+  :where(.wrapper:not([data-mobile-carousel])) .itemsList {
     min-height: unset;
   }
 
-  .rightCol {
+  :where(.wrapper:not([data-mobile-carousel])) .rightCol {
     min-height: 480px;
     height: 480px;
     order: -1; /* Display image on top on mobile/tablet */
   }
 
-  .imageFrame {
+  :where(.wrapper:not([data-mobile-carousel])) .imageFrame {
     min-height: 480px;
     height: 480px;
     border-radius: var(--radius-md);
   }
 
-  .imageBottomBar {
+  :where(.wrapper:not([data-mobile-carousel])) .imageBottomBar {
     padding: 24px 28px;
   }
 
-  .imageBigTitle {
+  :where(.wrapper:not([data-mobile-carousel])) .imageBigTitle {
     font-size: var(--font-size-3xl);
     margin-bottom: 12px;
   }
 
-  .imageDesc {
+  :where(.wrapper:not([data-mobile-carousel])) .imageDesc {
     font-size: var(--font-size-sm);
     line-height: var(--leading-normal);
   }
 }
 
 @media (max-width: 768px) {
+  .wrapper[data-mobile-carousel] {
+    display: none;
+  }
+
   .wrapper {
     padding: 0 0 32px 0;
   }

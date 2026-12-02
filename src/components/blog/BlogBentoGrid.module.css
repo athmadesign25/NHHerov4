@@ -1,66 +1,524 @@
-/* ─── BLOG BENTO GRID SECTION (EXACT SPECIALITY DESIGN 2 ARCHITECTURE) ─── */
+/* ─── BLOG BENTO GRID SECTION (Exact Homepage WhyChooseNH Architecture) ─── */
 
-.doctorsSection {
+.bentoSection {
   position: relative;
   width: 100%;
-  padding: 100px 0 120px;
-  background: var(--white);
+  padding-block: 84px 96px;
+  background-color: transparent;
+  color: var(--white);
   overflow: hidden;
-  border: none;
-  outline: none;
-}
-
-@media (max-width: 1024px) {
-  .doctorsSection {
-    padding: 80px 0 96px;
-  }
+  box-sizing: border-box;
 }
 
 @media (max-width: 768px) {
-  .doctorsSection {
-    padding: 60px 0 72px;
+  .bentoSection {
+    padding-block: 56px 64px;
   }
 }
 
 .container {
-  width: calc(100% - max(4vw, 40px) * 2);
-  max-width: 1240px;
-  margin-inline: auto;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
+  padding-left: calc(max(4vw, 40px) + 184px);
+  padding-right: calc(max(4vw, 40px) + 184px);
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 36px;
+}
+
+@media (max-width: 1100px) {
+  .container {
+    padding-left: clamp(16px, 4vw, 32px);
+    padding-right: clamp(16px, 4vw, 32px);
+  }
 }
 
 @media (max-width: 768px) {
   .container {
     width: calc(100% - 32px);
+    margin-inline: auto;
+    padding-left: 0;
+    padding-right: 0;
   }
 }
 
-/* ── Section Header (Centered Consistency) ── */
+/* ── Section Header (Centered with TextSweepEffect & Clean Eyebrow) ── */
 .sectionHeader {
   text-align: center;
-  max-width: 840px;
-  margin: 0 auto 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.cleanEyebrow {
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: rgba(var(--white-rgb), 0.72);
+  margin-bottom: 2px;
 }
 
 .sectionTitle {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(28px, 3.8vw, 42px);
+  font-size: clamp(30px, 4.1vw, 44px);
   font-weight: 800;
   letter-spacing: -0.025em;
-  color: var(--color-text, #0f172a);
+  color: var(--white);
   margin: 0;
   line-height: 1.18;
 }
 
-.sectionDesc {
-  font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(14px, 1.4vw, 16px);
-  color: var(--color-text-secondary, #64748b);
-  line-height: 1.6;
+.sectionSubtitle {
+  font-size: clamp(15px, 1.9vw, 16px);
+  color: rgba(var(--slate-200-rgb), 0.85);
   margin: 0;
-  max-width: 740px;
+  max-width: 680px;
+  line-height: 1.6;
+}
+
+/* ── Scroll-Linked Expansion Wrapper ── */
+.bentoExpandWrapper {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  transform-origin: center center;
+}
+
+/* ── 12-Column Bento Grid ── */
+.bentoGrid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: 390px 390px;
+  gap: 12px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Right to Left Fleeting Red Shimmer Sweep Keyframes */
+@keyframes redFleetingShimmerRightToLeft {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+/* ── CARD 1: Hero Column 1 (Clinical Rigour - Spans 4 cols, 2 rows) ── */
+.heroCard {
+  grid-column: 1 / span 4;
+  grid-row: 1 / span 2;
+  position: relative;
+  height: 100%;
+  min-height: 788px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-shadow: 0 12px 36px rgba(var(--black-rgb), 0.4);
+  background: #19100E;
+  box-sizing: border-box;
+  border: 1px solid rgba(var(--white-rgb), 0.1);
+}
+
+
+.heroBgImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform var(--duration-slowest) var(--ease-spring);
+}
+
+.heroCard:hover .heroBgImage {
+  transform: scale(1.04);
+}
+
+.heroTopOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 300px;
+  background: linear-gradient(180deg, rgba(26, 17, 11, 0.92) 0%, rgba(26, 17, 11, 0.50) 45%, rgba(19, 16, 14, 0.00) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.heroBottomOverlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 260px;
+  background: linear-gradient(0deg, rgba(19, 16, 14, 0.95) 0%, rgba(19, 16, 14, 0.55) 45%, rgba(19, 16, 14, 0.00) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.heroHeaderUnit {
+  position: relative;
+  z-index: 10;
+  padding: 32px 32px 0 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.heroTitle {
+  color: var(--grey-100);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+  background: linear-gradient(
+    90deg,
+    var(--grey-100) 0%,
+    var(--grey-100) 35%,
+    var(--red-emergency) 50%,
+    #FFA8AB 55%,
+    var(--grey-100) 65%,
+    var(--grey-100) 100%
+  );
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.heroCard:hover .heroTitle {
+  animation: redFleetingShimmerRightToLeft 0.75s ease-in-out 1 forwards;
+}
+
+.heroSubtitle {
+  color: #D1D1D1;
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.heroStatUnit {
+  position: relative;
+  z-index: 10;
+  padding: 0 32px 40px 32px;
+}
+
+.heroStatInner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  border-left: 2px solid rgba(var(--white-rgb), 0.45);
+  padding: 0 0 0 16px;
+  height: 64px;
+  min-height: 64px;
+  box-sizing: border-box;
+}
+
+.heroStatValue {
+  color: var(--white);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.heroStatLabel {
+  color: #E1E1E1;
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  line-height: 1.35;
+}
+
+/* ── STANDARD BENTO CARDS (Height: 390px) ── */
+.cardRow1Equal {
+  position: relative;
+  height: 390px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 28px rgba(var(--black-rgb), 0.3);
+  background: var(--slate-900);
+  box-sizing: border-box;
+  border: 1px solid rgba(var(--white-rgb), 0.08);
+}
+
+.cardRow1Col2 {
+  grid-column: 5 / span 4;
+  grid-row: 1;
+}
+
+.cardRow1Col3 {
+  grid-column: 9 / span 4;
+  grid-row: 1;
+}
+
+.cardRow2Wider {
+  grid-column: 5 / span 3;
+  grid-row: 2;
+  position: relative;
+  height: 390px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 28px rgba(var(--black-rgb), 0.3);
+  background: var(--slate-900);
+  box-sizing: border-box;
+  border: 1px solid rgba(var(--white-rgb), 0.08);
+}
+
+
+.cardBgImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform var(--duration-slowest) var(--ease-spring);
+}
+
+.cardRow1Equal:hover .cardBgImage,
+.cardRow2Wider:hover .cardBgImage {
+  transform: scale(1.05);
+}
+
+.topBlurOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--black-rgb), 0.82) 0%,
+    rgba(var(--black-rgb), 0.42) 48%,
+    rgba(var(--black-rgb), 0.12) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+.cardHeaderUnit {
+  position: relative;
+  z-index: 10;
+  padding: 28px 28px 0 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.cardTitle {
+  color: var(--grey-100);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+  background: linear-gradient(
+    90deg,
+    var(--grey-100) 0%,
+    var(--grey-100) 35%,
+    var(--red-emergency) 50%,
+    #FFA8AB 55%,
+    var(--grey-100) 65%,
+    var(--grey-100) 100%
+  );
+  background-size: 300% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cardRow1Equal:hover .cardTitle,
+.cardRow2Wider:hover .cardTitle,
+.accreditationsCard:hover .cardTitle {
+  animation: redFleetingShimmerRightToLeft 0.75s ease-in-out 1 forwards;
+}
+
+.cardSubtitle {
+  color: #D1D1D1;
+  font-size: 14.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  margin: 0;
+}
+
+/* ── CARD 5: Comprehensive Care (Wider 5 cols in row 2) ── */
+.accreditationsCard {
+  grid-column: 8 / span 5;
+  grid-row: 2;
+  position: relative;
+  height: 390px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 28px rgba(var(--black-rgb), 0.3);
+  background: var(--slate-900);
+  box-sizing: border-box;
+  border: 1px solid rgba(var(--white-rgb), 0.08);
+}
+
+.accreditationsCard:hover .cardBgImage {
+  transform: scale(1.05);
+}
+
+.accreditationsDarkOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(var(--black-rgb), 0.85) 0%,
+    rgba(var(--black-rgb), 0.45) 48%,
+    rgba(var(--black-rgb), 0.15) 100%
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* ─── Responsive Tablet + Mobile Bento Grid ───────────────────────────── */
+@media (max-width: 1024px) {
+  .container {
+    padding: 0 !important;
+  }
+
+  .bentoGrid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-rows: 460px 250px 250px !important;
+    gap: 16px !important;
+    padding: 0 clamp(20px, 4vw, 32px) !important;
+  }
+
+  .heroCard {
+    grid-column: 1 / span 2 !important;
+    grid-row: 1 !important;
+    height: 100% !important;
+    min-height: 0 !important;
+  }
+
+  .cardRow1Equal,
+  .cardRow2Wider,
+  .accreditationsCard {
+    grid-column: span 1 !important;
+    grid-row: auto !important;
+    height: 100% !important;
+  }
+
+  .heroCard,
+  .cardRow1Equal,
+  .cardRow2Wider,
+  .accreditationsCard {
+    border-radius: 10px !important;
+  }
+
+  .heroHeaderUnit {
+    padding: 24px 24px 0 24px !important;
+    gap: 6px !important;
+  }
+
+  .heroTitle {
+    font-size: var(--font-size-3xl) !important;
+  }
+
+  .heroSubtitle {
+    font-size: var(--font-size-sm) !important;
+    line-height: 1.4 !important;
+  }
+
+  .heroStatUnit {
+    padding: 0 24px 24px 24px !important;
+  }
+
+  .heroStatInner {
+    height: auto !important;
+    min-height: 54px !important;
+  }
+
+  .heroStatValue {
+    font-size: 28px !important;
+  }
+
+  .cardHeaderUnit {
+    padding: 20px 20px 0 20px !important;
+    gap: 6px !important;
+  }
+
+  .cardTitle {
+    font-size: var(--font-size-xl) !important;
+    line-height: 1.25 !important;
+    text-shadow: 0 2px 4px rgba(var(--black-rgb), 0.4);
+  }
+
+  .cardSubtitle {
+    font-size: var(--font-size-sm) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .bentoGrid {
+    grid-template-rows: 400px 170px 170px !important;
+    gap: 8px !important;
+    padding: 0 16px !important;
+  }
+
+  .heroTitle {
+    font-size: var(--font-size-2xl) !important;
+  }
+
+  .cardHeaderUnit {
+    padding: 16px 16px 0 16px !important;
+    gap: 4px !important;
+  }
+
+  .cardTitle {
+    font-size: var(--font-size-lg) !important;
+  }
+
+  .cardSubtitle {
+    display: none !important;
+  }
+
+  .topBlurOverlay {
+    height: 80px !important;
+  }
+
+  .accreditationsDarkOverlay {
+    height: 100px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .bentoGrid {
+    grid-template-rows: 360px 160px 160px !important;
+    gap: 6px !important;
+    padding: 0 12px !important;
+  }
+
+  .heroTitle {
+    font-size: 21px !important;
+  }
+
+  .cardTitle {
+    font-size: var(--font-size-base) !important;
+  }
+
+  .heroStatValue {
+    font-size: var(--font-size-2xl) !important;
+  }
 }

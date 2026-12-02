@@ -23,13 +23,12 @@ import {
   Activity,
   Check,
 } from "lucide-react";
-import { 
-  TREATMENTS_PROCEDURES_DATA, 
-  TreatmentProcedureItem 
-} from "@/data/treatmentsProceduresData";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import {
+  TREATMENTS_PROCEDURES_DATA,
+  TreatmentProcedureItem
+} from "@/features/clinical-library/data/treatmentsProceduresData";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityMobileBookingFAB from "@/components/speciality/SpecialityMobileBookingFAB";
 import { NH_CITIES } from "@/lib/searchService";
 import styles from "./TreatmentsV1SpecialityStyle.module.css";
 
@@ -439,10 +438,10 @@ export default function TreatmentsV1SpecialityStyle({
                   tag.id === "all"
                     ? appliedChips.length === 0
                     : tag.id === "minimally-invasive"
-                    ? selectedClassification === "Minimally Invasive"
-                    : tag.id === "day-care"
-                    ? selectedClassification === "Day Care"
-                    : selectedSpeciality.toLowerCase().includes(tag.id);
+                      ? selectedClassification === "Minimally Invasive"
+                      : tag.id === "day-care"
+                        ? selectedClassification === "Day Care"
+                        : selectedSpeciality.toLowerCase().includes(tag.id);
 
                 return (
                   <button
@@ -750,7 +749,7 @@ export default function TreatmentsV1SpecialityStyle({
 
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
-        eyebrow={null}
+        eyebrow="WORLD-CLASS SURGICAL & CLINICAL EXCELLENCE"
         title="Looking for a Surgical Second Opinion or Cost Estimate?"
         subtitle="Our senior surgical boards review complex diagnoses, imaging reports, and recommend minimally invasive surgical alternatives with transparent, all-inclusive pricing."
         primaryBtn={{
@@ -764,13 +763,7 @@ export default function TreatmentsV1SpecialityStyle({
         phoneText="Surgical Helpline: 1800 309 0309"
         phoneHref="tel:18003090309"
       />
-      <ClinicalFloatingSideActions hideOnMobile />
-      <SpecialityMobileBookingFAB
-        title="Treatments & Procedures"
-        subtitle="Expert clinical care"
-        phone="08067506836"
-        findSpecialistHref="/doctors"
-      />
+      <ClinicalFloatingSideActions />
 
       {/* ── 4. MOBILE FILTER DRAWER MODAL ── */}
       {mobileFilterOpen && (

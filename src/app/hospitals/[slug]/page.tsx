@@ -2,80 +2,128 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import Link from "next/link";
-import { defaultDoctorListingUrl } from "@/features/design-preview/doctorJourney";
-import { design20Directory } from "@/features/search/design20Directory";
-import { procedureDoctorBookingHref } from "@/app/procedures/bookingLinks";
 import { motion, AnimatePresence } from "framer-motion";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
+import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import {
-  Building,
-  CheckCircle2,
   Link as LinkIcon,
   PhoneCall,
-  ArrowUpRight,
-  Calendar,
-  Activity,
   Plus,
   Minus,
   Check,
-  MapPin,
-  ShieldCheck,
-  Clock,
   Share2
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { getHospitalDetailData, HospitalDetailData } from "@/data/hospitalsDirectoryData";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
+import RollingNumber from "@/components/ui/RollingNumber";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
+import { getHospitalDetailData, HospitalDetailData } from "@/features/clinical-library/data/hospitalsDirectoryData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import SpecialityFAQ from "@/features/clinical-library/components/ui/SpecialityFAQ";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
+import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
+import ShareWidget from "@/components/ui/ShareWidget";
+import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
+import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
+import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
+import {
+  DetailBulletList,
+  DetailSimpleFactsRow,
+} from "@/components/ui/DetailReadingBlocks";
+import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
+import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/features/clinical-library/components/ui/StickyBreadcrumbBar";
 import styles from "./HospitalDetail.module.css";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
-const knownHospitalFacets = new Set(
-  design20Directory.flatMap((doctor) => [doctor.hospital, ...(doctor.hospitals ?? [])]),
-);
-
 export default function HospitalDetailPage({ params }: PageProps) {
   const { slug } = React.use(params);
   const detail: HospitalDetailData = getHospitalDetailData(slug);
-  const hospitalBookingParams = new URLSearchParams({ location: detail.city });
-  if (knownHospitalFacets.has(detail.name)) {
-    hospitalBookingParams.set("hospitals", detail.name);
-  }
-  const hospitalBookingHref = defaultDoctorListingUrl(hospitalBookingParams);
 
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [copyToast, setCopyToast] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+  const { containerRef: heroShrinkRef, wrapperStyle: heroWrapperStyle, heroMotionStyle, pageMotionStyle } =
+    useHeroShrink("detail");
+
+  const statsList = [
+    {
+      value: normalizeHeroMetricValue(detail.metrics.beds, "count", "250+"),
+      label: "Total Beds",
+    },
+    {
+      value: normalizeHeroMetricValue(detail.metrics.icu, "count", "60+"),
+      label: "ICU Beds",
+    },
+    { value: "24×7", label: "Emergency Care" },
+    { value: "100%", label: "JCI & NABH" },
+  ];
 
   useEffect(() => {
-    const handleScroll = () => {
+    window.scrollTo(0, 0);
+  }, [slug]);
+
+  useEffect(() => {
+    let ticking = false;
+
+    const syncActiveSection = () => {
       const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
       setIsScrolled(scrollPos > 320);
 
-      const sections = detail.toc.map((item) => document.getElementById(item.id)).filter(Boolean);
-      const scrollPosition = scrollPos + 200;
+      const scrollBottom = window.innerHeight + scrollPos;
+      const docHeight = document.documentElement.scrollHeight;
+      if (scrollBottom >= docHeight - 80 && detail.toc.length > 0) {
+        const lastId = detail.toc[detail.toc.length - 1].id;
+        setActiveSection((prev) => (prev !== lastId ? lastId : prev));
+        return;
+      }
 
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const sec = sections[i];
-        if (sec && sec.offsetTop <= scrollPosition) {
-          setActiveSection(sec.id);
-          break;
+      const triggerY = 160;
+      let matchedId = detail.toc[0]?.id || "overview";
+
+      for (const item of detail.toc) {
+        const el = document.getElementById(item.id);
+        if (el && el.getBoundingClientRect().top <= triggerY) {
+          matchedId = item.id;
         }
+      }
+
+      setActiveSection((prev) => (prev !== matchedId ? matchedId : prev));
+    };
+
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          syncActiveSection();
+          ticking = false;
+        });
+        ticking = true;
       }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
+    syncActiveSection();
     return () => window.removeEventListener("scroll", handleScroll);
   }, [detail.toc]);
+
+  useEffect(() => {
+    if (!activeSection) return;
+    const navRail = document.querySelector(`.${styles.tocNavRail}`);
+    const activeLink = navRail?.querySelector(`.${styles.tocLinkActive}`) as HTMLElement | null;
+    if (navRail && activeLink) {
+      const railRect = navRail.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      if (linkRect.top < railRect.top) {
+        navRail.scrollTop -= railRect.top - linkRect.top + 10;
+      } else if (linkRect.bottom > railRect.bottom) {
+        navRail.scrollTop += linkRect.bottom - railRect.bottom + 10;
+      }
+    }
+  }, [activeSection]);
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -104,114 +152,179 @@ export default function HospitalDetailPage({ params }: PageProps) {
   };
 
   return (
-    <div className={styles.detailPageContainer}>
-      {/* ─── STATIONARY ATMOSPHERIC CANVAS ─────────────────────────────────── */}
-      <div className={styles.stationaryCanvas} aria-hidden="true">
-        <motion.div
-          className={styles.stationaryMotionWrapper}
-          initial={{ scale: 1.12, opacity: 0.5 }}
-          animate={{ scale: 1, opacity: 1 }}
-          transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+    <motion.div
+      className={styles.detailPageContainer}
+      style={pageMotionStyle}
+    >
+      {/* ─── DETAIL HERO (ALIGNED TO PROCEDURE SOURCE OF TRUTH) ────────────── */}
+      <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
+        <motion.section
+          className={`${styles.detailHero} ${styles.detailHeroV2}`}
+          data-nav-theme="dark"
+          style={heroMotionStyle}
         >
-          <Image
-            src={detail.heroImage}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className={styles.stationaryImage}
-          />
-        </motion.div>
-        <div className={styles.stationaryCanvasOverlay} />
+          <ClinicalHeroBackdrop src={detail.heroImage} rightFocal={false} />
+
+          <div className={styles.heroInner}>
+            <div className={styles.heroSplitLayout}>
+              <div className={styles.heroContent}>
+                <motion.div
+                  className={styles.heroBreadcrumbs}
+                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
+                >
+                  <Breadcrumbs
+                    items={[
+                      { label: "Home", href: "/" },
+                      { label: "Hospitals & Clinics", href: "/hospitals" },
+                      { label: detail.name },
+                    ]}
+                    theme="dark"
+                  />
+                </motion.div>
+
+                <h1 className={styles.heroTitle}>
+                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                </h1>
+
+                <motion.p
+                  className={styles.heroDesc}
+                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
+                >
+                  {detail.address}
+                </motion.p>
+
+                <motion.div
+                  className={styles.heroActionsRow}
+                  initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
+                >
+                  <Link
+                    href={`/doctors?location=${encodeURIComponent(detail.city)}`}
+                    className={styles.heroButton}
+                  >
+                    Book Hospital OPD
+                  </Link>
+
+                  <a
+                    href={`tel:${detail.emergencyPhone ? detail.emergencyPhone.replace(/\s+/g, "") : "18003090309"}`}
+                    className={styles.heroPhoneText}
+                  >
+                    <PhoneCall size={14} className={styles.phoneIcon} />
+                    <span className={styles.phoneDesktopSpan}>24×7 Emergency: <strong>{detail.emergencyPhone}</strong></span>
+                    <span className={styles.phoneMobileSpan}>Call Emergency 24×7</span>
+                  </a>
+                </motion.div>
+
+                {statsList.length > 0 && (
+                  <motion.div
+                    className={styles.desktopStatsContainer}
+                    initial={{ opacity: 0, y: 16 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
+                  >
+                    <div className={styles.desktopStatsGrid}>
+                      {statsList.map((stat, i) => (
+                        <div className={styles.desktopMetricItem} key={i}>
+                          <div className={styles.desktopMetricInner}>
+                            <div className={styles.desktopMetricValue}>
+                              <RollingNumber
+                                value={stat.value}
+                                delay={0.15 + i * 0.08}
+                                duration={1.2}
+                              />
+                            </div>
+                            <div className={styles.desktopMetricLabel}>
+                              {stat.label}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </div>
+
+              {statsList.length > 0 && (
+                <div className={styles.heroSidePanelWrap}>
+                  <motion.div
+                    className={styles.statsGlassContainer}
+                    initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <div className={styles.mobileTickerContainer}>
+                      <div className={styles.mobileTickerTrack}>
+                        {[1, 2].map((setNum) => (
+                          <div
+                            key={setNum}
+                            className={styles.mobileTickerGroup}
+                            aria-hidden={setNum === 2 ? "true" : undefined}
+                          >
+                            {statsList.map((stat, i) => (
+                              <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
+                                <div className={styles.metricItemInner}>
+                                  <div className={styles.metricValue}>
+                                    <RollingNumber
+                                      value={stat.value}
+                                      delay={0.15 + i * 0.08}
+                                      duration={1.2}
+                                    />
+                                  </div>
+                                  <div className={styles.metricLabel}>
+                                    {stat.label}
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </motion.div>
+                </div>
+              )}
+            </div>
+          </div>
+        </motion.section>
       </div>
 
-      {/* ─── DETAIL HERO ──────────────────────────────────────────────────── */}
-      <section className={styles.detailHero} data-nav-theme="dark">
-        <div className={styles.heroBgOverlay} />
-
-        <div className={styles.heroInner}>
-          <motion.div 
-            className={styles.heroLeftCol}
-            initial={{ opacity: 0, scale: 0.97, y: 14 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className={styles.breadcrumbsWrapper}>
-              <Breadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  { label: "Hospitals & Clinics", href: "/hospitals" },
-                  { label: detail.name },
-                ]}
-                theme="dark"
-              />
-            </div>
-
-            <div className={styles.heroEyebrow}>
-              {detail.city}, {detail.state} &bull; {detail.type}
-            </div>
-
-            <h1 className={styles.heroMainTitle}>
-              {detail.heroTitle}
-            </h1>
-
-            <p className={styles.heroSubTitle}>
-              {detail.address}
-            </p>
-
-            <div className={styles.heroActionsRow}>
-              <Link
-                href={hospitalBookingHref}
-                className={styles.heroPrimaryBtn}
-              >
-                <Calendar size={15} />
-                <span>Book Hospital OPD</span>
-                <ArrowUpRight size={14} className={styles.btnArrow} />
-              </Link>
-
-              <a href={`tel:${detail.emergencyPhone}`} className={styles.heroPhoneText}>
-                <PhoneCall size={14} className={styles.phoneIcon} />
-                <span>24×7 Emergency: <strong>{detail.emergencyPhone}</strong></span>
-              </a>
-            </div>
-          </motion.div>
-
-          {/* Right Hero Analytics */}
-          <motion.div 
-            className={styles.heroRightCol}
-            initial={{ opacity: 0, scale: 0.97, x: 14 }}
-            animate={{ opacity: 1, scale: 1, x: 0 }}
-            transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className={styles.statBlock}>
-              <span className={styles.statNumber}>{detail.metrics.beds}</span>
-              <span className={styles.statLabel}>Total Bed Capacity</span>
-            </div>
-            <div className={styles.statBlock}>
-              <span className={styles.statNumber}>{detail.metrics.icu}</span>
-              <span className={styles.statLabel}>ICU / Critical Care</span>
-            </div>
-            <div className={styles.statBlock}>
-              <span className={styles.statNumber}>{detail.metrics.emergency}</span>
-              <span className={styles.statLabel}>Emergency Triage</span>
-            </div>
-            <div className={styles.statBlock}>
-              <span className={styles.statNumber}>{detail.metrics.accreditation}</span>
-              <span className={styles.statLabel}>Accreditation</span>
-            </div>
-          </motion.div>
-        </div>
-      </section>
+      <DetailStickyBreadcrumb
+        currentTitle={detail.name}
+        parentLabel="Hospitals & Centres"
+        parentHref="/hospitals"
+        siblingPages={[
+          {
+            label: "Hospitals & Care Centres",
+            href: "/hospitals",
+            description: "All Narayana Health units",
+          },
+          ...HEALTH_LIBRARY_SIBLING_PAGES,
+        ]}
+        motionKey={`hospital-sticky-breadcrumb-${detail.slug}`}
+      />
 
       {/* ─── MAIN CONTENT BODY ────────────────────────────────────────────── */}
-      <div className={styles.readingExperienceWrapper}>
+      <div
+        className={`${styles.readingExperienceWrapper} ${styles.readingExperienceWrapperV2}`}
+        data-nav-theme="light"
+      >
         <main className={styles.mainLayoutContainer}>
+          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
+          <ClinicalAtAGlanceCard
+            bookingHref="/book-an-appointment"
+            theme="white"
+          />
+
           <div className={styles.twoColumnGrid}>
             {/* Sticky Table of Contents Sidebar */}
             <aside className={styles.stickySidebar}>
               <div className={styles.tocSectionSelector}>
                 <div className={styles.tocEyebrow}>
-                  <Building size={13} className={styles.tocEyebrowIcon} />
                   <span>On This Center</span>
                 </div>
                 <nav className={styles.tocNavRail} aria-label="Table of contents">
@@ -245,15 +358,15 @@ export default function HospitalDetailPage({ params }: PageProps) {
                 </nav>
               </div>
 
-              {/* Mobile Persistent Share Pill inside sticky header */}
+              {/* Mobile Persistent Share Icon Pill inside sticky header */}
               <button
                 type="button"
                 className={styles.mobileStickyShareBtn}
                 onClick={handleShare}
                 aria-label="Share this hospital"
+                title="Share"
               >
-                <Share2 size={13} />
-                <span>Share</span>
+                <Share2 size={16} />
               </button>
 
               {/* Share widget */}
@@ -272,6 +385,15 @@ export default function HospitalDetailPage({ params }: PageProps) {
                 </div>
                 {copyToast && <span className={styles.copyToastText}>Link copied to clipboard</span>}
               </div>
+
+              {/* 24×7 Care Helpline Contact Companion (Below Share on Index Side) */}
+              <ContactCareSidebarCard
+                title={`${detail.city} Care Helpline`}
+                subtitle="Direct contact with unit patient coordinators for OPD slots, admissions & emergency transfers."
+              />
+
+              {/* Compact On-Demand Feedback Widget */}
+              <GuideFeedbackWidget guideType="hospital guide" theme="white" />
             </aside>
 
             {/* Reading Content Focus Canvas */}
@@ -280,20 +402,13 @@ export default function HospitalDetailPage({ params }: PageProps) {
               <section id="overview" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Hospital Overview</h2>
                 <p className={styles.leadParagraph}>{detail.leadParagraph}</p>
-                <div className={styles.quickFactsGrid}>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Location</span>
-                    <span className={styles.factCardVal}>{detail.city}, {detail.state}</span>
-                  </div>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Total Capacity</span>
-                    <span className={styles.factCardVal}>{detail.beds}</span>
-                  </div>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Emergency Contact</span>
-                    <span className={styles.factCardVal}>{detail.emergencyPhone}</span>
-                  </div>
-                </div>
+                <DetailSimpleFactsRow
+                  items={[
+                    { label: "Location", value: `${detail.city}, ${detail.state}` },
+                    { label: "Total Capacity", value: detail.beds },
+                    { label: "Emergency Contact", value: detail.emergencyPhone },
+                  ]}
+                />
               </section>
 
               {/* SECTION: Centers of Excellence */}
@@ -302,14 +417,14 @@ export default function HospitalDetailPage({ params }: PageProps) {
                 <p className={styles.sectionLeadText}>
                   {detail.name} houses advanced medical institutes offering multidisciplinary inpatient and surgical care:
                 </p>
-                <div className={styles.checklistContainer}>
-                  {detail.keySpecialities.map((spec, idx) => (
-                    <div key={idx} className={styles.checklistItem}>
-                      <CheckCircle2 size={16} className={styles.checkIcon} />
-                      <span className={styles.checkText}><strong>{spec}</strong> &mdash; Comprehensive clinical departments and specialist suites</span>
-                    </div>
+                <DetailBulletList
+                  marginTop="sm"
+                  items={detail.keySpecialities.map((spec) => (
+                    <>
+                      <strong>{spec}</strong> &mdash; Comprehensive clinical departments and specialist suites
+                    </>
                   ))}
-                </div>
+                />
               </section>
 
               {/* SECTION: Infrastructure & Amenities */}
@@ -330,6 +445,23 @@ export default function HospitalDetailPage({ params }: PageProps) {
                       </p>
                     </div>
                   ))}
+                </div>
+              </section>
+
+              {/* SECTION: Contact & Location */}
+              <section id="contact-location" className={styles.contentSection}>
+                <h2 className={styles.sectionHeading}>Address &amp; Emergency Location</h2>
+                <div className={styles.causeCard} style={{ borderColor: "#034EA2" }}>
+                  <div className={styles.causeCardHeader}>
+                    <h3 className={styles.causeTitle}>{detail.name}</h3>
+                    <span className={styles.causeTag}>{detail.city}</span>
+                  </div>
+                  <p className={styles.leadParagraph} style={{ marginBottom: "14px" }}>
+                    {detail.address}
+                  </p>
+                  <p className={styles.causeDesc}>
+                    Central Desk: <strong>{detail.phone}</strong> &bull; Emergency Dispatch: <strong>{detail.emergencyPhone}</strong>
+                  </p>
                 </div>
               </section>
 
@@ -356,11 +488,10 @@ export default function HospitalDetailPage({ params }: PageProps) {
                         <p className={styles.docDesig}>{doc.designation}</p>
                         <p className={styles.docExp}>{doc.experience} &bull; {detail.city}</p>
                         <Link
-                          href={procedureDoctorBookingHref(doc.name)}
+                          href={`/doctors?location=${encodeURIComponent(detail.city)}`}
                           className={styles.docBookBtn}
                         >
                           <span>Consult Doctor</span>
-                          <ArrowUpRight size={12} />
                         </Link>
                       </div>
                     </div>
@@ -368,23 +499,15 @@ export default function HospitalDetailPage({ params }: PageProps) {
                 </div>
               </section>
 
-              {/* SECTION: Contact & Location */}
-              <section id="contact-location" className={styles.contentSection}>
-                <h2 className={styles.sectionHeading}>Address &amp; Emergency Location</h2>
-                <div className={styles.causeCard} style={{ borderColor: "#034EA2" }}>
-                  <div className={styles.causeCardHeader}>
-                    <h3 className={styles.causeTitle}>{detail.name}</h3>
-                    <span className={styles.causeTag}>{detail.city}</span>
-                  </div>
-                  <p className={styles.leadParagraph} style={{ marginBottom: "14px" }}>
-                    <MapPin size={15} style={{ display: "inline", verticalAlign: "middle", marginRight: "6px", color: "#034EA2" }} />
-                    {detail.address}
-                  </p>
-                  <p className={styles.causeDesc}>
-                    Central Desk: <strong>{detail.phone}</strong> &bull; Emergency Dispatch: <strong>{detail.emergencyPhone}</strong>
-                  </p>
-                </div>
-              </section>
+              {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}
+              <div className={styles.mobilePreFaqCompanion}>
+                <ShareWidget shareTitle={detail.name} />
+                <div className={styles.mobilePreFaqDivider} aria-hidden />
+                <ContactCareSidebarCard
+                  title={`${detail.city} Care Helpline`}
+                  subtitle="Direct contact with unit patient coordinators for OPD slots, admissions & emergency transfers."
+                />
+              </div>
 
               {/* SECTION: FAQs */}
               <section id="faqs" className={styles.contentSection}>
@@ -393,6 +516,22 @@ export default function HospitalDetailPage({ params }: PageProps) {
               </section>
             </div>
           </div>
+
+          {detail.doctors?.[0] && (
+            <MedicallyReviewedBand
+              id="medically-reviewed-by"
+              theme="light"
+              fluid
+              specialityName={detail.doctors[0].speciality || detail.name}
+              reviewer={{
+                name: detail.doctors[0].name,
+                designation: detail.doctors[0].designation,
+                specialty: detail.doctors[0].speciality,
+                image: detail.doctors[0].image,
+                reviewDate: "November 2026",
+              }}
+            />
+          )}
         </main>
       </div>
 
@@ -415,12 +554,12 @@ export default function HospitalDetailPage({ params }: PageProps) {
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
-        consultHref={hospitalBookingHref}
+        consultHref={`/doctors?location=${encodeURIComponent(detail.city)}`}
         consultLabel={"Book\nOPD Now"}
         conditionTitle={detail.name}
         pulseQuery={`I want to know about facilities, specialists, and appointments at ${detail.name}, ${detail.city}.`}
         isScrolled={isScrolled}
       />
-    </div>
+    </motion.div>
   );
 }

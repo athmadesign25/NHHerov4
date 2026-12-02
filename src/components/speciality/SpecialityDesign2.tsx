@@ -375,6 +375,7 @@ const proceduresData = [
   {
     id: "chemo",
     title: "Chemotherapy",
+    slug: "chemotherapy-medical-oncology",
     bg: "/images/procedures/chemotherapy_hd.jpg",
     desc: "Systemic anti-cancer drug treatment in planned cycles. Helps shrink tumours, control spread, and support surgery/radiation plans.",
     stat: {
@@ -385,6 +386,7 @@ const proceduresData = [
   {
     id: "radiation",
     title: "Radiation Oncology",
+    slug: "radiation-therapy-imrt",
     bg: "/images/procedures/radiation_oncology_hd.jpg",
     desc: "Advanced targeted radiation therapies including IMRT, IGRT, and stereotactic radiosurgery for precise tumor targeting.",
     stat: {
@@ -395,6 +397,7 @@ const proceduresData = [
   {
     id: "immuno",
     title: "Immunotherapy",
+    slug: "immunotherapy",
     bg: "/images/procedures/immunotherapy_hd.jpg",
     desc: "Utilizing the body's immune system to identify and fight cancer cells effectively.",
     stat: {
@@ -405,6 +408,7 @@ const proceduresData = [
   {
     id: "targeted",
     title: "Targeted Therapy",
+    slug: "targeted-therapy",
     bg: "/advanced-technology.png",
     desc: "Drugs designed to specifically target cancer cells while minimizing damage to normal cells.",
     stat: {
@@ -415,6 +419,7 @@ const proceduresData = [
   {
     id: "surgery",
     title: "Cancer Surgeries",
+    slug: "cancer-surgeries",
     bg: "/images/procedures/procedure_surgery.png",
     desc: "Surgical removal of tumors and surrounding tissues with precision and advanced techniques.",
     stat: {
@@ -425,6 +430,7 @@ const proceduresData = [
   {
     id: "intra-arterial",
     title: "Intra-Arterial Chemotherapy: Targeted Cancer Treatment",
+    slug: "intra-arterial-chemotherapy",
     bg: "/images/procedures/procedure_mri.png",
     desc: "Delivering chemotherapy directly into the tumor's blood supply for maximum effect while minimizing systemic toxicity.",
     stat: {
@@ -435,6 +441,7 @@ const proceduresData = [
   {
     id: "ttf",
     title: "Tumor Treating Fields (TTF): A Non-Invasive Cancer Therapy Using Electric Fields",
+    slug: "tumor-treating-fields-ttf",
     bg: "/bento-advanced-technology.jpg",
     desc: "Using electric fields to disrupt cancer cell division and slow tumor growth in a completely non-invasive manner.",
     stat: {
@@ -2391,47 +2398,56 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 }}
                 exit={{ opacity: 0, y: -16, filter: "blur(6px)", transition: { duration: 0.25 } }}
               >
-                {currentCategories.find(c => c.id === activeCategory)?.subConditions?.map((cond, i) => (
-                  <motion.div 
-                    key={i} 
-                    className={styles.subConditionCard}
-                    style={{
-                      backgroundColor: subCardBg,
-                      borderColor: subCardBorder,
-                      boxShadow: subCardShadow,
-                    }}
-                    variants={{
-                      hidden: { opacity: 0, y: 28, filter: "blur(10px)", scale: 0.96 },
-                      visible: {
-                        opacity: 1,
-                        y: 0,
-                        filter: "blur(0px)",
-                        scale: 1,
-                        transition: {
-                          duration: 0.55,
-                          ease: [0.16, 1, 0.3, 1],
-                        }
-                      }
-                    }}
-                    whileHover={{ y: -6, scale: 1.015, transition: { duration: 0.2 } }}
-                    whileTap={{ scale: 0.98 }}
-                  >
-                    <div className={styles.subConditionIcon}>
-                      <Stethoscope size={14} color="#ffffff" stroke="#ffffff" aria-hidden="true" />
-                    </div>
-                    <div className={styles.subConditionContent}>
-                      <motion.div className={styles.subConditionTitle} style={{ color: subTitleColor }}>
-                        {cond.title}
+                {currentCategories.find(c => c.id === activeCategory)?.subConditions?.map((cond, i) => {
+                  const condSlug = (cond as any).slug || cond.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+                  const diseaseUrl = `/diseases/${condSlug}`;
+                  return (
+                    <Link
+                      key={i}
+                      href={diseaseUrl}
+                      style={{ textDecoration: "none", display: "block" }}
+                    >
+                      <motion.div 
+                        className={styles.subConditionCard}
+                        style={{
+                          backgroundColor: subCardBg,
+                          borderColor: subCardBorder,
+                          boxShadow: subCardShadow,
+                        }}
+                        variants={{
+                          hidden: { opacity: 0, y: 28, filter: "blur(10px)", scale: 0.96 },
+                          visible: {
+                            opacity: 1,
+                            y: 0,
+                            filter: "blur(0px)",
+                            scale: 1,
+                            transition: {
+                              duration: 0.55,
+                              ease: [0.16, 1, 0.3, 1],
+                            }
+                          }
+                        }}
+                        whileHover={{ y: -6, scale: 1.015, transition: { duration: 0.2 } }}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        <div className={styles.subConditionIcon}>
+                          <Stethoscope size={14} color="#ffffff" stroke="#ffffff" aria-hidden="true" />
+                        </div>
+                        <div className={styles.subConditionContent}>
+                          <motion.div className={styles.subConditionTitle} style={{ color: subTitleColor }}>
+                            {cond.title}
+                          </motion.div>
+                          <motion.div className={styles.subConditionDesc} style={{ color: subDescColor }}>
+                            {cond.desc}
+                          </motion.div>
+                        </div>
+                        <motion.div className={styles.subConditionArrowWrap} style={{ color: subArrowColor }}>
+                          <ChevronRight size={14} className={styles.subConditionArrow} />
+                        </motion.div>
                       </motion.div>
-                      <motion.div className={styles.subConditionDesc} style={{ color: subDescColor }}>
-                        {cond.desc}
-                      </motion.div>
-                    </div>
-                    <motion.div className={styles.subConditionArrowWrap} style={{ color: subArrowColor }}>
-                      <ChevronRight size={14} className={styles.subConditionArrow} />
-                    </motion.div>
-                  </motion.div>
-                ))}
+                    </Link>
+                  );
+                })}
               </motion.div>
             ) : null}
           </AnimatePresence>
@@ -2480,13 +2496,16 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
               }}
             >
               <AdvanceTestsCarousel 
-                tests={(isCardiac ? cardiacProceduresData : proceduresData).map(proc => ({
-                  id: proc.id,
-                  name: proc.title,
-                  desc: proc.desc,
-                  image: (proc as any).bg || (proc as any).image || "/images/procedures/chemotherapy_hd.jpg",
-                  link: (proc as any).slug ? `/treatments/${(proc as any).slug}` : `/treatments?search=${encodeURIComponent(proc.title)}`
-                }))}
+                tests={(isCardiac ? cardiacProceduresData : proceduresData).map(proc => {
+                  const procSlug = (proc as any).slug || (proc as any).id;
+                  return {
+                    id: proc.id,
+                    name: proc.title,
+                    desc: proc.desc,
+                    image: (proc as any).bg || (proc as any).image || "/images/procedures/chemotherapy_hd.jpg",
+                    link: `/procedures/${procSlug}`,
+                  };
+                })}
                 theme="light"
               />
             </div>
@@ -2751,46 +2770,55 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
           ) : section.id === "related-treatments" ? (
             <div className={styles.subConditionsContainer} data-nav-theme="light">
               <div className={styles.subConditionsGrid}>
-                {relatedTreatments.map((treatment, i) => (
-                  <motion.div
-                    key={i}
-                    className={styles.subConditionCard}
-                    tabIndex={0}
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: "-50px" }}
-                    transition={{ duration: 0.4, delay: 0.72 + i * 0.05 }}
-                    style={{
-                      boxSizing: "border-box",
-                      backgroundColor: "rgba(255, 255, 255, 0.953)",
-                      borderColor: "rgba(60, 62, 71, 0.082)",
-                      boxShadow: "0px 3.79518px 15.1807px rgba(0, 0, 0, 0.06)",
-                      opacity: 1,
-                      filter: "blur(0px)",
-                      transform: "none",
-                    }}
-                  >
-                    <div className={styles.subConditionIcon}>
-                      <Stethoscope size={14} color="#ffffff" stroke="#ffffff" aria-hidden="true" />
-                    </div>
-                    <div className={styles.subConditionContent}>
-                      <div className={styles.subConditionTitle} style={{ color: "rgb(63, 63, 73)" }}>
-                        {treatment.title}
-                      </div>
-                      <div className={styles.subConditionDesc} style={{ color: "var(--color-text-secondary)" }}>
-                        {treatment.desc}
-                      </div>
-                    </div>
-                    <div className={styles.subConditionArrowWrap} style={{ color: "rgb(58, 95, 168)" }}>
-                      <ChevronRight size={14} className={styles.subConditionArrow} />
-                    </div>
-                  </motion.div>
-                ))}
+                {relatedTreatments.map((treatment, i) => {
+                  const treatSlug = (treatment as any).slug || treatment.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+                  const diseaseUrl = `/diseases/${treatSlug}`;
+                  return (
+                    <Link
+                      key={i}
+                      href={diseaseUrl}
+                      style={{ textDecoration: "none", display: "block" }}
+                    >
+                      <motion.div
+                        className={styles.subConditionCard}
+                        tabIndex={0}
+                        initial={{ opacity: 0, y: 20 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: "-50px" }}
+                        transition={{ duration: 0.4, delay: 0.72 + i * 0.05 }}
+                        style={{
+                          boxSizing: "border-box",
+                          backgroundColor: "rgba(255, 255, 255, 0.953)",
+                          borderColor: "rgba(60, 62, 71, 0.082)",
+                          boxShadow: "0px 3.79518px 15.1807px rgba(0, 0, 0, 0.06)",
+                          opacity: 1,
+                          filter: "blur(0px)",
+                          transform: "none",
+                        }}
+                      >
+                        <div className={styles.subConditionIcon}>
+                          <Stethoscope size={14} color="#ffffff" stroke="#ffffff" aria-hidden="true" />
+                        </div>
+                        <div className={styles.subConditionContent}>
+                          <div className={styles.subConditionTitle} style={{ color: "rgb(63, 63, 73)" }}>
+                            {treatment.title}
+                          </div>
+                          <div className={styles.subConditionDesc} style={{ color: "var(--color-text-secondary)" }}>
+                            {treatment.desc}
+                          </div>
+                        </div>
+                        <div className={styles.subConditionArrowWrap} style={{ color: "rgb(58, 95, 168)" }}>
+                          <ChevronRight size={14} className={styles.subConditionArrow} />
+                        </div>
+                      </motion.div>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           ) : section.id === "technology" ? (
             <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
-              <AdvanceTechnology />
+              <AdvanceTechnology mobileCarousel={isCoE} />
             </div>
           ) : section.id === "tests" || section.id === "related-tests" ? (
             <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
