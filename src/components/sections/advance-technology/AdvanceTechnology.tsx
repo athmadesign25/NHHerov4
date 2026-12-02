@@ -100,10 +100,10 @@ export default function AdvanceTechnology({
       />
     );
   }
-  return <TechnologyShowcase technologies={technologies} mobileCarousel={mobileCarousel} />;
+  return <TechnologyShowcase technologies={technologies} mobileCarousel={mobileCarousel} contained={contained} />;
 }
 
-function TechnologyShowcase({ technologies, mobileCarousel }: { technologies: TechnologyItem[]; mobileCarousel: boolean }) {
+function TechnologyShowcase({ technologies, mobileCarousel, contained }: { technologies: TechnologyItem[]; mobileCarousel: boolean; contained: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);

@@ -650,7 +650,7 @@
   }
   /* One visible location row for hospitals, clinics and multiple locations.
      Extend the hit area without changing the space before availability. */
-  :global([data-design="d21"]) .hospitalRow { --hospital-text-inset: 0; --hospital-first-line: calc(var(--font-size-xs) * var(--leading-body)); min-height: var(--space-24); align-items: center; gap: var(--space-8); }
+  :global([data-design="d21"]) .hospitalRow { min-width: 0; --hospital-text-inset: 0; --hospital-first-line: calc(var(--font-size-xs) * var(--leading-body)); min-height: var(--space-24); align-items: center; gap: var(--space-8); }
   :global([data-design="d21"]) .hospital { min-height: var(--space-24); align-items: center; gap: var(--space-8); padding-block: 0; font-size: var(--font-size-xs); line-height: var(--leading-body); }
   :global([data-design="d21"]) .hospital > .locationIcon { margin-top: 0; }
   :global([data-design="d21"]) .hospitalSelector { position: relative; align-content: center; margin-block: 0; }
