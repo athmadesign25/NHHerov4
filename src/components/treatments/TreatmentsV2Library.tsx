@@ -471,7 +471,7 @@ export default function TreatmentsV2Library() {
 
               <div className={styles.sheetHeader}>
                 <div className={styles.sheetTitleWrap}>
-                  <h3 className={styles.sheetTitle}>Filter {clinicalType === "treatment" ? "Treatments" : "Procedures"}</h3>
+                  <h3 className={styles.sheetTitle}>Filter by Organ System</h3>
                   <span className={styles.sheetSubtitle}>Filter by patient age group and organ system</span>
                 </div>
                 <button
@@ -599,7 +599,7 @@ export default function TreatmentsV2Library() {
                   className={styles.sheetApplyBtn}
                   onClick={() => setIsFilterSheetOpen(false)}
                 >
-                  View {displayedItems.length} {clinicalType === "treatment" ? "Treatments" : "Procedures"}
+                  View {displayedItems.length} Procedures
                 </button>
               </div>
             </motion.div>

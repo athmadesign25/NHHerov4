@@ -4031,3 +4031,96 @@
   }
 }
 
+/* ── Carousel Outer Margin Gradient Edge Fades (Featured Doctors) ── */
+.featuredEdgeFadeLeft,
+.featuredEdgeFadeRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(64px, 13vw, 224px);
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: opacity 0.3s ease;
+}
+
+.featuredEdgeFadeLeft {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.82) 42%,
+    rgba(255, 255, 255, 0.24) 76%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 54%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 54%, transparent 100%);
+}
+
+.featuredEdgeFadeRight {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.82) 42%,
+    rgba(255, 255, 255, 0.24) 76%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 54%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, #000 54%, transparent 100%);
+}
+
+.featuredEdgeFadeVisible {
+  opacity: 1;
+}
+
+@media (max-width: 1180px) {
+  .featuredDoctorsContainerCarousel[data-fade-left="true"] {
+    --featured-fade-left: 36px;
+  }
+
+  .featuredDoctorsContainerCarousel[data-fade-right="true"] {
+    --featured-fade-right: 44px;
+  }
+
+  .featuredEdgeFadeLeft,
+  .featuredEdgeFadeRight {
+    width: clamp(32px, 5vw, 56px);
+  }
+}
+
+@media (max-width: 1024px) {
+  .featuredEdgeFadeLeft,
+  .featuredEdgeFadeRight {
+    display: none;
+  }
+
+  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle) {
+    --featured-fade-left: 0px;
+    --featured-fade-right: 0px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 var(--featured-fade-left),
+      #000 calc(100% - var(--featured-fade-right)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 var(--featured-fade-left),
+      #000 calc(100% - var(--featured-fade-right)),
+      transparent 100%
+    );
+  }
+
+  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle)[data-fade-left="true"] {
+    --featured-fade-left: 16px;
+  }
+
+  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle)[data-fade-right="true"] {
+    --featured-fade-right: 28px;
+  }
+}

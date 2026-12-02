@@ -1006,7 +1006,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
   const tocItems = isCoE ? COE_TOC_ITEMS : NON_COE_TOC_ITEMS;
   const title = isCardiac ? "Cardiology & Cardiac Surgery" : (currentSpec?.name || 'Cancer Care');
   const videoSrc = isCardiac ? "/Specialities icons/Cardiology.mp4" : (currentSpec?.detailVideo || currentSpec?.video || "/videos/Hero-Video-New.mp4");
-  
+
   const adultCategories: SpecialityCategoryItem[] = isCardiac ? cardiacAdultCategories : adultCancerCategories;
   const paediatricCategories: SpecialityCategoryItem[] = isCardiac ? cardiacPaediatricCategories : paediatricCancerCategories;
 
@@ -1382,6 +1382,10 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
     return `${progress * maxRadius}px`;
   });
 
+  const registerFeaturedDoctorCard = (index: number, element: HTMLDivElement | null) => {
+    featuredDoctorCardRefs.current[index] = element;
+  };
+
   return (
     <div className={styles.pageContainer}>
 
@@ -1411,7 +1415,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
           }}
         >
         <div className={styles.heroBg}>
-          <video 
+          <video
             src={videoSrc}
             autoPlay
             loop
@@ -1420,17 +1424,17 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
           />
           {isCoE && <div className={styles.coeHeroBottomOverlay} aria-hidden="true" />}
         </div>
-        
+
         <div className={styles.heroInner}>
           <div className={styles.heroContent}>
-            <motion.div 
+            <motion.div
               className={styles.heroBreadcrumbs}
               style={{ marginBottom: "-8px", opacity: 0.6 }}
               initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
               animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
               transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
             >
-              <Breadcrumbs 
+              <Breadcrumbs
                 hideOnMobile
                 items={[
                   { label: "Home", href: "/" },
@@ -1438,7 +1442,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                     ? { label: "Centres of Excellence", href: "/centre-of-excellence" }
                     : { label: "Specialities", href: "/specialities" },
                   { label: title }
-                ]} 
+                ]}
               />
             </motion.div>
             <h1 className={styles.heroTitle}>
@@ -1519,7 +1523,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
 
             <div className={styles.statsDivider} />
 
-            <motion.div 
+            <motion.div
               className={styles.milestoneSection}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1552,7 +1556,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
         <section id="treatments" className={styles.treatmentsSection} data-nav-theme="dark">
         <div className="container">
           <div className={styles.sectionHeader}>
-            <motion.h2 
+            <motion.h2
               className={styles.sectionTitle}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -1561,7 +1565,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
             >
               <TextSweepEffect words={[isCardiac ? "Conditions & Heart Care Programmes" : "Cancer We Treat"]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
             </motion.h2>
-            <motion.p 
+            <motion.p
               className={styles.sectionDesc}
               initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
               whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -1574,7 +1578,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
             </motion.p>
           </div>
 
-          <motion.div 
+          <motion.div
             className={styles.toggleContainer}
             initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
             whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -1609,7 +1613,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
         {/* Pinned breadcrumb & dropdown bar from Design 2 (when isTabsPinned is true) */}
         <AnimatePresence>
           {isTabsPinned && (
-            <motion.div 
+            <motion.div
               key="pinned-programme-bar"
               data-theme={navTheme}
               data-nav-visible={navVisible ? "true" : "false"}
@@ -1839,7 +1843,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
         </AnimatePresence>
 
         {/* Circular Programme Navigation Tabs - Visible in page flow; smoothly hides when top bar appears */}
-        <motion.div 
+        <motion.div
           className={styles.programmeTabsWrapper}
           animate={{
             opacity: isTabsPinned ? 0 : 1,
@@ -1869,9 +1873,9 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                       onClick={() => handleCategorySelect(cat.id)}
                     >
                       <span className={styles.programmeTabImageWrap}>
-                        <img 
-                          src={cat.icon} 
-                          alt={cat.programmeTitle || cat.title} 
+                        <img
+                          src={cat.icon}
+                          alt={cat.programmeTitle || cat.title}
                           className={styles.programmeTabImage}
                           loading="lazy"
                           width={72}
@@ -1897,7 +1901,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
           const selectedCat = currentCategories.find(c => c.id === activeCategory) || currentCategories[0];
           const prevCat = currentCategories.find(c => c.id === prevCategory) || selectedCat;
           return (
-            <motion.div 
+            <motion.div
               className={styles.accordionContainerFullWidth}
               initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
               whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -1906,7 +1910,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
             >
               <div className={styles.selectedProgrammeHero}>
                 {/* HeroWipeSlideshow mask-wipe transition between background images */}
-                <div 
+                <div
                   className={styles.selectedProgrammeBgImage}
                   style={{ backgroundImage: `url("${prevCat.bg}")`, zIndex: 1 }}
                 />
@@ -1914,7 +1918,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                   <motion.div
                     key={`${prevCategory}->${activeCategory}`}
                     className={styles.selectedProgrammeBgImage}
-                    style={{ 
+                    style={{
                       backgroundImage: `url("${selectedCat.bg}")`,
                       zIndex: 2,
                       transformOrigin: "50% 50%",
@@ -1922,8 +1926,8 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                       backfaceVisibility: "hidden"
                     }}
                     initial={{
-                      clipPath: wipeDirection === "rightToLeft" 
-                        ? "inset(0% 0% 0% 100%)" 
+                      clipPath: wipeDirection === "rightToLeft"
+                        ? "inset(0% 0% 0% 100%)"
                         : "inset(0% 100% 0% 0%)",
                       scale: 1.025
                     }}
@@ -1945,7 +1949,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                 <div className={styles.selectedProgrammeOverlay} />
 
                 <AnimatePresence initial={false}>
-                  <motion.div 
+                  <motion.div
                     key={selectedCat.id}
                     className={styles.selectedProgrammeContent}
                     initial={{ opacity: 0, y: 10 }}
@@ -1983,7 +1987,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
         <div className={styles.subConditionsContainer} data-nav-theme="light">
           <AnimatePresence mode="wait">
             {currentCategories.find(c => c.id === activeCategory)?.subConditions?.length ? (
-              <motion.div 
+              <motion.div
                 key={activeCategory}
                 className={styles.subConditionsGrid}
                 initial="hidden"
@@ -2002,8 +2006,8 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                 exit={{ opacity: 0, y: -16, filter: "blur(6px)", transition: { duration: 0.25 } }}
               >
                 {currentCategories.find(c => c.id === activeCategory)?.subConditions?.map((cond, i) => (
-                  <motion.div 
-                    key={i} 
+                  <motion.div
+                    key={i}
                     className={styles.subConditionCard}
                     style={{
                       backgroundColor: subCardBg,
@@ -2042,3 +2046,528 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                     </motion.div>
                   </motion.div>
                 ))}
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
+      </section>
+      )}
+
+      {/* Pinned Procedures & Surgeries Section - Only on Centre of Excellence */}
+      {isCoE && (
+        <div id="procedures" ref={setProceduresRef} className={styles.pinnedProceduresTrack} data-nav-theme="light">
+          <section className={styles.pinnedProceduresSticky}>
+            <div className="container">
+              <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle} style={{ color: "var(--color-text)" }}>
+                  <TextSweepEffect
+                    key={activeCategory}
+                    words={[activeProcedureInfo.title]}
+                    sweepMs={1200}
+                    delayMs={80}
+                    finalColor="var(--color-text)"
+                  />
+                </h2>
+                <AnimatePresence mode="wait">
+                  <motion.p
+                    key={activeCategory}
+                    className={styles.sectionDesc}
+                    style={{ color: "var(--color-text-secondary)" }}
+                    initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                    transition={{ duration: 0.4, delay: 0.5, ease: "easeOut" }}
+                  >
+                    {activeProcedureInfo.desc}
+                  </motion.p>
+                </AnimatePresence>
+              </div>
+            </div>
+
+            <motion.div
+              style={{
+                width: proceduresWidth,
+                scale: proceduresScale,
+                transformOrigin: "center center",
+                margin: "0 auto",
+                maxWidth: "100%",
+                overflow: "hidden",
+                boxSizing: "border-box",
+              }}
+            >
+              <AdvanceTestsCarousel
+                tests={(isCardiac ? cardiacProceduresData : proceduresData).map(proc => ({
+                  id: proc.id,
+                  name: proc.title,
+                  desc: proc.desc,
+                  image: (proc as any).bg || (proc as any).image || "/images/procedures/chemotherapy_hd.jpg",
+                  link: (proc as any).slug ? `/treatments/${(proc as any).slug}` : `/treatments?search=${encodeURIComponent(proc.title)}`
+                }))}
+                theme="light"
+              />
+            </motion.div>
+          </section>
+        </div>
+      )}
+
+      {/* Dynamic Sections as per design sequence & CoE logic */}
+      {(isCoE
+        ? [
+            { id: "technology", title: activeTechnologyInfo.title, desc: activeTechnologyInfo.desc },
+            { id: "tests", title: activeTestsInfo.title, desc: activeTestsInfo.desc },
+            { id: "patient-stories", title: activePatientStoriesInfo.title, desc: activePatientStoriesInfo.desc },
+            { id: "hospitals", title: activeHospitalsInfo.title, desc: activeHospitalsInfo.desc },
+          ]
+        : [
+            {
+              id: "featured-doctors",
+              title: "Featured Doctors",
+              desc: `Meet our renowned clinical directors, department chairs, and senior pioneer specialists for ${title.toLowerCase()}.`
+            },
+            { id: "about-speciality", title: "About Speciality", desc: `Comprehensive guide to clinical conditions, modern treatment indications, and patient pathways for ${title}.` },
+            {
+              id: "related-treatments",
+              title: "Related Treatments",
+              desc: `Specialized treatment procedures, medical therapies, and targeted interventions available for ${title.toLowerCase()}.`
+            },
+            { id: "doctors", title: `Our Doctors & Specialists for ${title}`, desc: `Consult our multidisciplinary team of senior specialists delivering advanced, personalized care for ${title.toLowerCase()}.` },
+            { id: "doctor-overview", title: activeDoctorVideosInfo.title, desc: activeDoctorVideosInfo.desc },
+            {
+              id: "related-tests",
+              title: `Related Tests for ${title}`,
+              desc: `Comprehensive diagnostic evaluations, specialized laboratory assays, and advanced imaging protocols for accurate assessment and targeted management of ${title.toLowerCase()}.`
+            },
+            { id: "why-us", title: activeWhyUsInfo.title, desc: activeWhyUsInfo.desc },
+            { id: "patient-stories", title: activePatientStoriesInfo.title, desc: activePatientStoriesInfo.desc },
+            { id: "hospitals", title: activeHospitalsInfo.title, desc: activeHospitalsInfo.desc },
+            { id: "faqs", title: "FAQs", desc: "Find answers to common questions about our specialities, treatments, and patient care processes." }
+          ]
+      ).map((section, idx) => {
+        if (section.id === "patient-stories") {
+          return (
+            <div id={section.id} key={idx} data-nav-theme="dark" style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
+              <SpecialityPatientStories
+                title={section.title}
+                subtitle={section.desc}
+                activeCategory={activeCategory}
+              />
+            </div>
+          );
+        }
+        const isWhyUs = section.id === "why-us";
+        const isHospitals = section.id === "hospitals";
+        const isFaqs = section.id === "faqs";
+        const isDarkTheme = isWhyUs || section.id === "patient-stories" || isHospitals || isFaqs;
+
+        let sectionBg = "var(--white)";
+        if (section.id === "about-speciality") {
+          sectionBg = "transparent";
+        } else if (isHospitals) {
+          // Seamless transition from dark blue (#031224) into a subtle, deep navy (#072242)
+          sectionBg = "linear-gradient(180deg, #031224 0%, #04172f 35%, #051d3b 70%, #072242 100%)";
+        } else if (isFaqs) {
+          // Seamless continuous blend: starts from deep navy (#072242) and smoothly deepens into #061120
+          sectionBg = "linear-gradient(180deg, #072242 0%, #051b36 30%, #04162c 60%, #051325 80%, #061120 100%)";
+        }
+
+        const isDarkSection = isHospitals || isFaqs;
+        const titleColor = isDarkSection ? "var(--white)" : "var(--color-text)";
+        const descColor = isDarkSection ? "rgba(var(--white-rgb), 0.75)" : "var(--color-text-secondary)";
+
+        return (
+        <section
+          key={idx}
+          id={section.id}
+          className={styles.doctorsSection}
+          data-nav-theme={isDarkTheme ? "dark" : "light"}
+          style={{
+            background: sectionBg,
+            marginTop: (isHospitals || isFaqs) ? "-2px" : undefined,
+            marginBottom: isFaqs ? "-4px" : undefined,
+            paddingTop: isFaqs ? "48px" : undefined,
+            paddingBottom: isFaqs ? "32px" : undefined,
+            position: "relative",
+            zIndex: isFaqs ? 2 : undefined
+          }}
+        >
+          <div className="container">
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle} style={{ color: titleColor }}>
+                <TextSweepEffect
+                  key={
+                    section.id === "technology" || section.id === "tests" || section.id === "related-tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals"
+                      ? `${section.id}-${activeCategory}`
+                      : section.title
+                  }
+                  words={[section.title]}
+                  sweepMs={1200}
+                  delayMs={80}
+                  finalColor={titleColor}
+                />
+              </h2>
+              {section.id === "technology" || section.id === "tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals" ? (
+                <AnimatePresence mode="wait">
+                  <motion.p
+                    key={activeCategory}
+                    className={styles.sectionDesc}
+                    style={{ color: descColor }}
+                    initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                    transition={{ duration: 0.4, delay: 0.5, ease: "easeOut" }}
+                  >
+                    {section.desc}
+                  </motion.p>
+                </AnimatePresence>
+              ) : (
+                <motion.p
+                  className={styles.sectionDesc}
+                  style={{ color: descColor }}
+                  initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+                  whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  viewport={{ once: true, margin: "-100px" }}
+                  transition={{ duration: 0.6, delay: 0.6, ease: "easeOut" }}
+                >
+                  {section.desc}
+                </motion.p>
+              )}
+            </div>
+          </div>
+          {section.id === "featured-doctors" ? (
+            (() => {
+              const featuredDoctors = getSpecialityFeaturedDoctors(slug, isCardiac);
+              const isSingle = featuredDoctors.length === 1;
+              const isMulti = featuredDoctors.length > 2;
+              return (
+                <>
+                  <div className={styles.featuredDoctorsCarouselWrapper}>
+                    {isMulti && (
+                      <button
+                        type="button"
+                        className={`${styles.arrowBtn} ${styles.arrowBtnLeft} ${styles.desktopOnly}`}
+                        onClick={() => scrollFeaturedDoctorPrev()}
+                        disabled={activeFeaturedDoctorIndex === 0}
+                        aria-label="Previous featured doctors"
+                      >
+                        <ChevronLeft size={22} strokeWidth={2} />
+                      </button>
+                    )}
+
+                    <div
+                      className={`${styles.featuredDoctorsContainer} ${isSingle ? styles.featuredDoctorsContainerSingle : ""} ${isMulti ? styles.featuredDoctorsContainerCarousel : ""}`}
+                      ref={featuredDoctorTrackRef}
+                      onScroll={handleFeaturedDoctorScroll}
+                    >
+                      <div className={`${styles.topDoctorsGrid} ${isSingle ? styles.topDoctorsGridSingle : ""} ${isMulti ? styles.topDoctorsGridCarousel : ""}`}>
+                        {featuredDoctors.map((doc, idx) => (
+                          <motion.div
+                            key={idx}
+                            ref={(element) => registerFeaturedDoctorCard(idx, element)}
+                            className={`${styles.doctorBlendCard} ${isSingle ? styles.doctorBlendCardSingle : ""}`}
+                            initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
+                            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                            viewport={{ once: true, margin: "-60px" }}
+                            transition={{
+                              duration: duration.slower,
+                              delay: 0.72 + idx * 0.1,
+                              ease: ease.spring,
+                            }}
+                          >
+                            {/* Left: Image Container inside Card */}
+                            <Link
+                              href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                              className={styles.doctorImageBlendCol}
+                              aria-label={`View profile of ${doc.name}`}
+                            >
+                              <Image
+                                src={doc.image}
+                                alt={doc.name}
+                                fill
+                                sizes="(max-width: 640px) 260px, (max-width: 1024px) 340px, 420px"
+                                className={styles.doctorBlendImg}
+                              />
+                            </Link>
+
+                            {/* Right: Text Col */}
+                            <div className={styles.doctorTextCol}>
+                              <div className={styles.doctorTextTop}>
+                                {doc.bio && (
+                                  <div className={styles.doctorCardBioWrapper}>
+                                    {doc.bio.split("\n\n").map((para, pIdx) => (
+                                      <p key={pIdx} className={styles.doctorCardBio}>
+                                        {para}
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className={styles.identityText}>
+                                <h2 className={styles.name} aria-label={doc.name}>
+                                  <span>{doc.name}</span>
+                                </h2>
+                                <div className={styles.identityMeta}>
+                                  <div className={styles.specialityGroup}>
+                                    <span className={styles.speciality}>{doc.speciality || doc.designation}</span>
+                                  </div>
+                                  {doc.experience && (() => {
+                                    const years = doc.experience.match(/\d+(?:\.\d+)?/)?.[0];
+                                    const label = years ? `${years}+ yrs` : doc.experience;
+                                    const aria = years ? `${years}+ years experience` : `${doc.experience} experience`;
+                                    return (
+                                      <span className={styles.experience} aria-label={aria}>
+                                        <span className={styles.metaSeparator} aria-hidden="true">·</span>
+                                        <strong>{label}</strong>
+                                      </span>
+                                    );
+                                  })()}
+                                </div>
+                                <Link
+                                  href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                                  className={styles.profileLink}
+                                  aria-label={`View profile of ${doc.name}`}
+                                >
+                                  View profile <ArrowRight size={14} aria-hidden="true" />
+                                </Link>
+                              </div>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {isMulti && (
+                      <button
+                        type="button"
+                        className={`${styles.arrowBtn} ${styles.arrowBtnRight} ${styles.desktopOnly}`}
+                        onClick={() => scrollFeaturedDoctorNext(featuredDoctors.length)}
+                        disabled={activeFeaturedDoctorIndex >= featuredDoctors.length - 2}
+                        aria-label="Next featured doctors"
+                      >
+                        <ChevronRight size={22} strokeWidth={2} />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Responsive & Web Carousel Controls */}
+                  {featuredDoctors.length > 1 && (
+                    <div className={`${styles.featuredDoctorCarouselControls} ${isMulti ? styles.featuredDoctorCarouselControlsWeb : ""}`}>
+                      <div className={styles.doctorCarouselDots} role="tablist" aria-label="Featured doctors carousel pagination">
+                        {featuredDoctors.map((_, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            role="tab"
+                            aria-selected={activeFeaturedDoctorIndex === idx}
+                            aria-label={`Featured Doctor ${idx + 1} of ${featuredDoctors.length}`}
+                            className={`${styles.doctorCarouselDot} ${activeFeaturedDoctorIndex === idx ? styles.doctorActiveDot : ""}`}
+                            onClick={() => scrollToFeaturedDoctor(idx)}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              );
+            })()
+          ) : section.id === "related-treatments" ? (
+            <div className={styles.subConditionsContainer} data-nav-theme="light">
+              <div className={styles.subConditionsGrid}>
+                {relatedTreatments.map((treatment, i) => (
+                  <motion.div
+                    key={i}
+                    className={styles.subConditionCard}
+                    tabIndex={0}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-50px" }}
+                    transition={{ duration: 0.4, delay: 0.72 + i * 0.05 }}
+                    style={{
+                      boxSizing: "border-box",
+                      backgroundColor: "rgba(255, 255, 255, 0.953)",
+                      borderColor: "rgba(60, 62, 71, 0.082)",
+                      boxShadow: "0px 3.79518px 15.1807px rgba(0, 0, 0, 0.06)",
+                      opacity: 1,
+                      filter: "blur(0px)",
+                      transform: "none",
+                    }}
+                  >
+                    <div className={styles.subConditionIcon}>
+                      <Stethoscope size={14} color="#ffffff" stroke="#ffffff" aria-hidden="true" />
+                    </div>
+                    <div className={styles.subConditionContent}>
+                      <div className={styles.subConditionTitle} style={{ color: "rgb(63, 63, 73)" }}>
+                        {treatment.title}
+                      </div>
+                      <div className={styles.subConditionDesc} style={{ color: "var(--color-text-secondary)" }}>
+                        {treatment.desc}
+                      </div>
+                    </div>
+                    <div className={styles.subConditionArrowWrap} style={{ color: "rgb(58, 95, 168)" }}>
+                      <ChevronRight size={14} className={styles.subConditionArrow} />
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          ) : section.id === "technology" ? (
+            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
+              <AdvanceTechnology />
+            </div>
+          ) : section.id === "tests" || section.id === "related-tests" ? (
+            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
+              <motion.div
+                initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <AdvanceTestsCarousel tests={isCardiac ? cardiacTestsData : undefined} theme={isDarkSection ? "dark" : "light"} />
+              </motion.div>
+            </div>
+          ) : section.id === "about-speciality" ? (
+            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
+              <AboutSpecialitySection
+                specialitySlug={slug}
+                specialityTitle={title}
+              />
+            </div>
+          ) : section.id === "doctors" ? (
+            <>
+              <div className={styles.doctorsGridWrapper}>
+                <div className={styles.refDoctorsGrid}>
+                  {(isCardiac ? cardiacDoctorsData : doctors).map((doc, i) => (
+                    <motion.div
+                      key={i}
+                      className={styles.refDoctorCard}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: "-50px" }}
+                      transition={{ duration: 0.5, delay: 0.72 + i * 0.1 }}
+                    >
+                      <Image
+                        src={doc.img}
+                        alt={doc.name}
+                        fill
+                        className={styles.refDocFullImage}
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1440px) 33vw, 25vw"
+                      />
+                      <div className={styles.refDocFullGradient} />
+
+                      <div className={styles.refDocOverlayContent}>
+                        <div className={styles.refDocBottomFlex}>
+                          <div className={styles.refDocTextCol}>
+                            <h3 className={`${styles.refDocName} ${styles.refDocNameMultiLine}`} title={doc.name}>
+                              {doc.name}
+                            </h3>
+                            <div className={styles.refDocSpecialty} title={isCardiac ? doc.spec : `${title} Specialist`}>
+                              {isCardiac ? doc.spec : `${title} Specialist`}
+                            </div>
+                            <div className={styles.refDocExpRow}>
+                              <Clock size={12} className={styles.refDocExpIcon} />
+                              <span>{doc.exp}</span>
+                            </div>
+                            <div className={`${styles.refDocHospital} ${styles.refDocHospitalSingleLine}`} title={doc.loc}>
+                              {doc.loc}
+                            </div>
+                          </div>
+
+                          <Link href={`/doctors/${doc.id}`} className={styles.refBookBtnWhite}>
+                            Book
+                          </Link>
+                        </div>
+                      </div>
+                    </motion.div>
+                  ))}
+                </div>
+              </div>
+
+              <motion.div
+                className={styles.doctorsViewMoreWrapper}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Link href="/doctors" className={styles.secondaryButton}>
+                    View all
+                  </Link>
+                </motion.div>
+              </motion.div>
+            </>
+          ) : section.id === "doctor-overview" ? (
+            <div style={{ width: "100%", maxWidth: "100%", overflowX: "clip", overflowY: "visible" }}>
+              <motion.div
+                initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <DoctorOverviewCarousel videos={isCardiac ? cardiacDoctorVideosList : undefined} />
+              </motion.div>
+            </div>
+          ) : section.id === "why-us" ? (
+            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
+              <WhyChooseNHBento />
+            </div>
+          ) : section.title === "FAQs" ? (
+            <SpecialityFAQ faqs={isCardiac ? cardiacFaqs : faqData} />
+          ) : section.id === "hospitals" ? (
+            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
+              <motion.div
+                initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <HospitalCarousel hospitals={HOSPITALS_DATA} />
+              </motion.div>
+            </div>
+          ) : (
+            <div className="container">
+              <motion.div
+                style={{
+                  width: "100%",
+                  height: "280px",
+                  borderRadius: "var(--radius-xl)",
+                  background: "var(--color-border-light)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "var(--color-text-muted)",
+                  fontSize: "var(--font-size-lg)",
+                  fontWeight: 500,
+                  border: "2px dashed var(--color-border)"
+                }}
+                initial={{ opacity: 0, y: 40, filter: "blur(10px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                [ Content Module: {section.title} ]
+              </motion.div>
+            </div>
+          )}
+        </section>
+        );
+      })}
+
+      {/* Sleek Medically Reviewed Band above footer */}
+      <MedicallyReviewedBand specialityName={currentSpec?.name || "Cancer Care / Oncology"} theme="light" />
+
+      {/* Footer Sentinel to detect when bottom of page content reaches footer */}
+      <div ref={footerSentinelRef} style={{ height: "0px", width: "100%", pointerEvents: "none", opacity: 0 }} />
+      </motion.div>
+
+      {/* Mobile / MWeb Floating Action Dock */}
+      <SpecialityMobileBookingFAB
+        title={title}
+        subtitle="Expert clinical care"
+        phone="08067506836"
+        findSpecialistHref="/doctors"
+        isVisible={isFabVisible}
+      />
+    </div>
+  );
+}

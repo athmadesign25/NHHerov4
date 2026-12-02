@@ -151,3 +151,141 @@ export default function ListingHeroSection({
       >
         {/* ── 1. BACKGROUND LAYERS & PARALLAX IMAGE ── */}
       <ClinicalHeroBackdrop src={backgroundImage} alt={imageAlt} priority={imagePriority} rightFocal={rightFocal} imagePosition={imagePosition} />
+
+      {/* ── 2. FOREGROUND CONTENT (265.92PX GUTTERS ON DESKTOP) ── */}
+      <div className={styles.heroInner}>
+        <div className={styles.heroContent}>
+          {/* Breadcrumbs */}
+          {breadcrumbs && breadcrumbs.length > 0 && (
+            <motion.div
+              className={styles.breadcrumbsContainer}
+              initial={{ opacity: 0, y: -6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: duration.slow, delay: 0.08, ease: ease.out }}
+            >
+              <Breadcrumbs items={breadcrumbs} theme="dark" />
+            </motion.div>
+          )}
+
+          {/* Title */}
+          <h1
+            id={id ? `${id}-title` : "listing-hero-title"}
+            tabIndex={-1}
+            className={styles.heroTitle}
+          >
+            <TextSweepEffect
+              words={titleWords}
+              sweepMs={titleSweepMs}
+              delayMs={80}
+              finalColor="var(--dyn-heading, #FFFFFF)"
+            />
+          </h1>
+
+          {/* Subtext */}
+          {subtext && (
+            <motion.p
+              className={styles.heroSubtitle}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.6, ease: ease.spring }}
+            >
+              {subtext}
+            </motion.p>
+          )}
+
+          {/* Button - CTA */}
+          {cta && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.72, ease: ease.spring }}
+            >
+              {renderCta()}
+            </motion.div>
+          )}
+
+          {/* And then below it - Stats */}
+          {stats && stats.length > 0 && (
+            <motion.div
+              className={styles.statsContainer}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.8, ease: ease.spring }}
+            >
+              {/* Desktop Grid Layout (hidden on mweb) */}
+              <div data-hero-stats={rightFocal && stats.length === 4 ? "compact" : ""} className={styles.statsGrid}>
+                {stats.map((stat, idx) => (
+                  <div key={idx} className={styles.metricItem}>
+                    <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
+                      <div className={styles.metricValue}>
+                        <RollingNumber
+                          value={`${stat.value}${stat.suffix || ""}`}
+                          delay={0.15 + idx * 0.08}
+                          duration={1.2}
+                        />
+                      </div>
+                      <div className={styles.metricLabel}>
+                        {stat.label.split("\n").map((line, lIdx, arr) => (
+                          <React.Fragment key={lIdx}>
+                            {line}
+                            {lIdx !== arr.length - 1 && (
+                              <>
+                                <br className={styles.metricBreak} />
+                                <span className={styles.metricSpace}> </span>
+                              </>
+                            )}
+                          </React.Fragment>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Responsive Mweb Continuous Auto-Scrolling Ticker (<= 900px) */}
+              <div className={styles.mobileTickerContainer}>
+                <div className={styles.mobileTickerTrack}>
+                  {[1, 2].map((setNum) => (
+                    <div
+                      key={setNum}
+                      data-hero-stats
+                      className={styles.mobileTickerGroup}
+                      aria-hidden={setNum === 2 ? "true" : undefined}
+                    >
+                      {stats.map((stat, i) => (
+                        <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
+                          <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
+                            <div className={styles.metricValue}>
+                              <span>{`${stat.value}${stat.suffix || ""}`}</span>
+                            </div>
+                            <div className={styles.metricLabel}>
+                              {stat.label.split("\n").map((line, lIdx, arr) => (
+                                <React.Fragment key={lIdx}>
+                                  {line}
+                                  {lIdx !== arr.length - 1 && (
+                                    <>
+                                      <br className={styles.metricBreak} />
+                                      <span className={styles.metricSpace}> </span>
+                                    </>
+                                  )}
+                                </React.Fragment>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* Optional Extra Children */}
+          {children}
+        </div>
+      </div>
+    </motion.section>
+  </div>
+);
+}

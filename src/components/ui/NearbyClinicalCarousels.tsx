@@ -33,8 +33,8 @@ function useCarouselShowingCount(total: number, trackRef: React.RefObject<HTMLDi
     const visibleSlots = Math.max(1, Math.floor((track.clientWidth + 18) / Math.max(step, 1)));
     const scrolledSlides = step > 0 ? Math.round(track.scrollLeft / step) : 0;
     const nextShown = Math.min(total, Math.max(visibleSlots, scrolledSlides + visibleSlots));
-    setActiveIndex(Math.min(Math.max(scrolledSlides, 0), Math.max(0, total - 1)));
     setShownCount(nextShown);
+    setActiveIndex(Math.min(Math.max(scrolledSlides, 0), Math.max(0, total - 1)));
     setAtStart(track.scrollLeft <= 1);
     setAtEnd(track.scrollLeft >= track.scrollWidth - track.clientWidth - 1);
   }, [total, trackRef]);
@@ -45,7 +45,13 @@ function useCarouselShowingCount(total: number, trackRef: React.RefObject<HTMLDi
     return () => window.removeEventListener("resize", syncVisibleCount);
   }, [syncVisibleCount]);
 
-  return { shownCount, syncVisibleCount, atStart, atEnd };
+  const scrollToSlide = (index: number) => {
+    const track = trackRef.current;
+    const target = track?.children[index] as HTMLElement | undefined;
+    if (track && target) track.scrollTo({ left: target.offsetLeft - (track.firstElementChild as HTMLElement).offsetLeft, behavior: "smooth" });
+    setActiveIndex(index);
+  };
+  return { shownCount, syncVisibleCount, atStart, atEnd, activeIndex, scrollToSlide };
 }
 
 export interface SpecialistCarouselItem {
@@ -83,7 +89,7 @@ export function NearbySpecialistsCarousel({
 }: NearbySpecialistsCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
-  const { shownCount, syncVisibleCount, atStart, atEnd } = useCarouselShowingCount(doctors.length, trackRef);
+  const { shownCount, syncVisibleCount, atStart, atEnd, activeIndex, scrollToSlide } = useCarouselShowingCount(doctors.length, trackRef);
   useCarouselPeekHint(trackRef, doctors.length);
 
   const handleScroll = (direction: -1 | 1) => {
@@ -177,6 +183,9 @@ export function NearbySpecialistsCarousel({
         {doctorCards}
       </div>}
 
+      {!sideControls && doctors.length > 1 && <div className={styles.mobileDotsRow} role="tablist" aria-label="Specialists pagination">
+        {doctors.map((doctor, index) => <button key={`${doctor.name}-${index}`} type="button" role="tab" aria-selected={activeIndex === index} aria-label={`Doctor ${index + 1} of ${doctors.length}`} className={`${styles.mobileDot} ${activeIndex === index ? styles.mobileDotActive : ""}`} onClick={() => scrollToSlide(index)} />)}
+      </div>}
       <div className={styles.footerLinkRow}>
         <Link
           href={
@@ -213,7 +222,7 @@ export function NearbyCareCentresCarousel({
   controlsPosition = "header",
 }: NearbyCareCentresCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const { shownCount, syncVisibleCount } = useCarouselShowingCount(hospitals.length, trackRef);
+  const { syncVisibleCount, activeIndex, scrollToSlide } = useCarouselShowingCount(hospitals.length, trackRef);
   useCarouselPeekHint(trackRef, hospitals.length);
 
   const handleScroll = (direction: -1 | 1) => {
@@ -271,6 +280,9 @@ export function NearbyCareCentresCarousel({
         ))}
       </div>
 
+      {hospitals.length > 1 && <div className={styles.mobileDotsRow} role="tablist" aria-label="Care centres pagination">
+        {hospitals.map((hospital, index) => <button key={hospital.id || index} type="button" role="tab" aria-selected={activeIndex === index} aria-label={`Care centre ${index + 1} of ${hospitals.length}`} className={`${styles.mobileDot} ${activeIndex === index ? styles.mobileDotActive : ""}`} onClick={() => scrollToSlide(index)} />)}
+      </div>}
       <div className={`${styles.footerLinkRow} ${controlsPosition === "footer" ? styles.footerWithControls : ""}`}>
         <Link href={viewAllHref} className={styles.viewAllTextLink}>
           <span>Explore All Care Centres</span>

@@ -1635,6 +1635,16 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
     return `${progress * maxRadius}px`;
   });
 
+  const registerFeaturedDoctorCard = (index: number, element: HTMLDivElement | null) => {
+    featuredDoctorCardRefs.current[index] = element;
+  };
+  const registerDoctorCard = (index: number, element: HTMLDivElement | null) => {
+    doctorCardRefs.current[index] = element;
+  };
+  const preventDraggedDoctorClick = (event: React.MouseEvent) => {
+    if (hasDraggedRef.current) event.preventDefault();
+  };
+
   return (
     <div className={styles.pageContainer} style={{ backgroundColor: isCoE ? "#031224" : undefined }}>
 
@@ -2479,4 +2489,510 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 boxSizing: "border-box",
               }}
             >
-              <AdvanceTestsCarousel 
+              <AdvanceTestsCarousel
+                tests={(isCardiac ? cardiacProceduresData : proceduresData).map(proc => ({
+                  id: proc.id,
+                  name: proc.title,
+                  desc: proc.desc,
+                  image: (proc as any).bg || (proc as any).image || "/images/procedures/chemotherapy_hd.jpg",
+                  link: (proc as any).slug ? `/treatments/${(proc as any).slug}` : `/treatments?search=${encodeURIComponent(proc.title)}`
+                }))}
+                theme="light"
+              />
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* Dynamic Sections as per design sequence & CoE logic */}
+      {(isCoE
+        ? [
+            { id: "technology", title: activeTechnologyInfo.title, desc: activeTechnologyInfo.desc },
+            { id: "tests", title: activeTestsInfo.title, desc: activeTestsInfo.desc },
+            { id: "patient-stories", title: activePatientStoriesInfo.title, desc: activePatientStoriesInfo.desc },
+            { id: "hospitals", title: activeHospitalsInfo.title, desc: activeHospitalsInfo.desc },
+          ]
+        : [
+            {
+              id: "featured-doctors",
+              title: "Featured Doctors",
+              desc: `Meet our renowned clinical directors, department chairs, and senior pioneer specialists for ${title.toLowerCase()}.`
+            },
+            { id: "about-speciality", title: "About Speciality", desc: `Comprehensive guide to clinical conditions, modern treatment indications, and patient pathways for ${title}.` },
+            {
+              id: "related-treatments",
+              title: "Related Treatments",
+              desc: `Specialized treatment procedures, medical therapies, and targeted interventions available for ${title.toLowerCase()}.`
+            },
+            { id: "doctors", title: `Our Doctors & Specialists for ${title}`, desc: `Consult our multidisciplinary team of senior specialists delivering advanced, personalized care for ${title.toLowerCase()}.` },
+            { id: "doctor-overview", title: activeDoctorVideosInfo.title, desc: activeDoctorVideosInfo.desc },
+            {
+              id: "related-tests",
+              title: `Related Tests for ${title}`,
+              desc: `Comprehensive diagnostic evaluations, specialized laboratory assays, and advanced imaging protocols for accurate assessment and targeted management of ${title.toLowerCase()}.`
+            },
+            { id: "why-us", title: activeWhyUsInfo.title, desc: activeWhyUsInfo.desc },
+            { id: "patient-stories", title: activePatientStoriesInfo.title, desc: activePatientStoriesInfo.desc },
+            { id: "hospitals", title: activeHospitalsInfo.title, desc: activeHospitalsInfo.desc },
+            { id: "faqs", title: "FAQs", desc: "Find answers to common questions about our specialities, treatments, and patient care processes." }
+          ]
+      ).map((section, idx) => {
+        if (section.id === "patient-stories") {
+          return (
+            <div id={section.id} key={idx} data-nav-theme="light" style={{ width: "100%", maxWidth: "100%", overflow: "hidden", background: "var(--white)" }}>
+              <SpecialityPatientStories
+                title={section.title}
+                subtitle={section.desc}
+                activeCategory={activeCategory}
+                theme="light"
+              />
+            </div>
+          );
+        }
+        const isWhyUs = section.id === "why-us";
+        const isHospitals = section.id === "hospitals";
+        const isFaqs = section.id === "faqs";
+        const isDarkTheme = isWhyUs;
+
+        let sectionBg = "var(--white)";
+        if (section.id === "about-speciality") {
+          sectionBg = "transparent";
+        } else if (isHospitals || isFaqs) {
+          sectionBg = "var(--white)";
+        }
+
+        const isDarkSection = false;
+        const titleColor = isDarkSection ? "var(--white)" : "var(--color-text)";
+        const descColor = isDarkSection ? "rgba(var(--white-rgb), 0.75)" : "var(--color-text-secondary)";
+
+        return (
+        <section
+          key={idx}
+          id={section.id}
+          className={`${styles.doctorsSection} ${isFaqs ? styles.faqSection : ""} ${isHospitals ? styles.hospitalsSection : ""}`}
+          data-nav-theme={isDarkTheme ? "dark" : "light"}
+          style={{
+            background: sectionBg,
+            position: "relative"
+          }}
+        >
+          <div className="container">
+            <div className={styles.sectionHeader}>
+              <h2 className={styles.sectionTitle} style={{ color: titleColor }}>
+                <TextSweepEffect
+                  key={
+                    section.id === "technology" || section.id === "tests" || section.id === "related-tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals"
+                      ? `${section.id}-${activeCategory}`
+                      : section.title
+                  }
+                  words={[section.title]}
+                  sweepMs={1200}
+                  delayMs={80}
+                  finalColor={titleColor}
+                />
+              </h2>
+              {section.id === "technology" || section.id === "tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals" ? (
+                <AnimatePresence mode="wait">
+                  <motion.p
+                    key={activeCategory}
+                    className={styles.sectionDesc}
+                    style={{ color: descColor }}
+                    initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                    transition={{ duration: 0.4, delay: 0.5, ease: "easeOut" }}
+                  >
+                    {section.desc}
+                  </motion.p>
+                </AnimatePresence>
+              ) : (
+                <motion.p
+                  className={styles.sectionDesc}
+                  style={{ color: descColor }}
+                  initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
+                  whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  viewport={{ once: true, margin: "-100px" }}
+                  transition={{ duration: 0.6, delay: 0.6, ease: "easeOut" }}
+                >
+                  {section.desc}
+                </motion.p>
+              )}
+            </div>
+          </div>
+          {section.id === "featured-doctors" ? (
+            (() => {
+              const featuredDoctors = getSpecialityFeaturedDoctors(slug, isCardiac);
+              const isSingle = featuredDoctors.length === 1;
+              const isMulti = featuredDoctors.length > 2;
+              return (
+                <>
+                  <div className={styles.featuredDoctorsCarouselWrapper}>
+                    {isMulti && (
+                      <button
+                        type="button"
+                        className={`${styles.arrowBtn} ${styles.arrowBtnLeft} ${styles.desktopOnly}`}
+                        onClick={() => scrollFeaturedDoctorPrev()}
+                        disabled={activeFeaturedDoctorIndex === 0}
+                        aria-label="Previous featured doctors"
+                      >
+                        <ChevronLeft size={22} strokeWidth={2} />
+                      </button>
+                    )}
+
+                    <div
+                      className={`${styles.featuredDoctorsContainer} ${isSingle ? styles.featuredDoctorsContainerSingle : ""} ${isMulti ? styles.featuredDoctorsContainerCarousel : ""}`}
+                      ref={featuredDoctorTrackRef}
+                      onScroll={handleFeaturedDoctorScroll}
+                    >
+                      <div className={`${styles.topDoctorsGrid} ${isSingle ? styles.topDoctorsGridSingle : ""} ${isMulti ? styles.topDoctorsGridCarousel : ""}`}>
+                        {featuredDoctors.map((doc, idx) => (
+                          <motion.div
+                            key={idx}
+                            ref={(element) => registerFeaturedDoctorCard(idx, element)}
+                            className={`${styles.doctorBlendCard} ${isSingle ? styles.doctorBlendCardSingle : ""}`}
+                            initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
+                            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                            viewport={{ once: true, margin: "-60px" }}
+                            transition={{
+                              duration: duration.slower,
+                              delay: 0.72 + idx * 0.1,
+                              ease: ease.spring,
+                            }}
+                          >
+                            {/* Left: Image Container inside Card */}
+                            <Link
+                              href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                              className={styles.doctorImageBlendCol}
+                              aria-label={`View profile of ${doc.name}`}
+                            >
+                              <Image
+                                src={doc.image}
+                                alt={doc.name}
+                                fill
+                                sizes="(max-width: 640px) 260px, (max-width: 1024px) 340px, 420px"
+                                className={styles.doctorBlendImg}
+                              />
+                            </Link>
+
+                            {/* Right: Text Col */}
+                            <div className={styles.doctorTextCol}>
+                              <div className={styles.doctorTextTop}>
+                                {doc.bio && (
+                                  <div className={styles.doctorCardBioWrapper}>
+                                    {doc.bio.split("\n\n").map((para, pIdx) => (
+                                      <p key={pIdx} className={styles.doctorCardBio}>
+                                        {para}
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className={styles.identityText}>
+                                <h2 className={styles.name} aria-label={doc.name}>
+                                  <span>{doc.name}</span>
+                                </h2>
+                                <div className={styles.identityMeta}>
+                                  <div className={styles.specialityGroup}>
+                                    <span className={styles.speciality}>{doc.speciality || doc.designation}</span>
+                                  </div>
+                                  {doc.experience && (() => {
+                                    const years = doc.experience.match(/\d+(?:\.\d+)?/)?.[0];
+                                    const label = years ? `${years}+ yrs` : doc.experience;
+                                    const aria = years ? `${years}+ years experience` : `${doc.experience} experience`;
+                                    return (
+                                      <span className={styles.experience} aria-label={aria}>
+                                        <span className={styles.metaSeparator} aria-hidden="true">·</span>
+                                        <strong>{label}</strong>
+                                      </span>
+                                    );
+                                  })()}
+                                </div>
+                                <Link
+                                  href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                                  className={styles.profileLink}
+                                  aria-label={`View profile of ${doc.name}`}
+                                >
+                                  View profile <ArrowRight size={14} aria-hidden="true" />
+                                </Link>
+                              </div>
+                            </div>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </div>
+
+                    {isMulti && (
+                      <button
+                        type="button"
+                        className={`${styles.arrowBtn} ${styles.arrowBtnRight} ${styles.desktopOnly}`}
+                        onClick={() => scrollFeaturedDoctorNext(featuredDoctors.length)}
+                        disabled={activeFeaturedDoctorIndex >= featuredDoctors.length - 2}
+                        aria-label="Next featured doctors"
+                      >
+                        <ChevronRight size={22} strokeWidth={2} />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Responsive & Web Carousel Controls */}
+                  {featuredDoctors.length > 1 && (
+                    <div className={`${styles.featuredDoctorCarouselControls} ${isMulti ? styles.featuredDoctorCarouselControlsWeb : ""}`}>
+                      <div className={styles.doctorCarouselDots} role="tablist" aria-label="Featured doctors carousel pagination">
+                        {featuredDoctors.map((_, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            role="tab"
+                            aria-selected={activeFeaturedDoctorIndex === idx}
+                            aria-label={`Featured Doctor ${idx + 1} of ${featuredDoctors.length}`}
+                            className={`${styles.doctorCarouselDot} ${activeFeaturedDoctorIndex === idx ? styles.doctorActiveDot : ""}`}
+                            onClick={() => scrollToFeaturedDoctor(idx)}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              );
+            })()
+          ) : section.id === "related-treatments" ? (
+            <div className={styles.subConditionsContainer} data-nav-theme="light">
+              <div className={styles.subConditionsGrid}>
+                {relatedTreatments.map((treatment, i) => (
+                  <motion.div
+                    key={i}
+                    className={styles.subConditionCard}
+                    tabIndex={0}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: "-50px" }}
+                    transition={{ duration: 0.4, delay: 0.72 + i * 0.05 }}
+                    style={{
+                      boxSizing: "border-box",
+                      backgroundColor: "rgba(255, 255, 255, 0.953)",
+                      borderColor: "rgba(60, 62, 71, 0.082)",
+                      boxShadow: "0px 3.79518px 15.1807px rgba(0, 0, 0, 0.06)",
+                      opacity: 1,
+                      filter: "blur(0px)",
+                      transform: "none",
+                    }}
+                  >
+                    <div className={styles.subConditionIcon}>
+                      <Stethoscope size={14} color="#ffffff" stroke="#ffffff" aria-hidden="true" />
+                    </div>
+                    <div className={styles.subConditionContent}>
+                      <div className={styles.subConditionTitle} style={{ color: "rgb(63, 63, 73)" }}>
+                        {treatment.title}
+                      </div>
+                      <div className={styles.subConditionDesc} style={{ color: "var(--color-text-secondary)" }}>
+                        {treatment.desc}
+                      </div>
+                    </div>
+                    <div className={styles.subConditionArrowWrap} style={{ color: "rgb(58, 95, 168)" }}>
+                      <ChevronRight size={14} className={styles.subConditionArrow} />
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+          ) : section.id === "technology" ? (
+            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
+              <AdvanceTechnology />
+            </div>
+          ) : section.id === "tests" || section.id === "related-tests" ? (
+            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
+              <motion.div
+                initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <AdvanceTestsCarousel tests={isCardiac ? cardiacTestsData : undefined} theme={isDarkSection ? "dark" : "light"} />
+              </motion.div>
+            </div>
+          ) : section.id === "about-speciality" ? (
+            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
+              <AboutSpecialitySection
+                specialitySlug={slug}
+                specialityTitle={title}
+              />
+            </div>
+          ) : section.id === "doctors" ? (
+            <>
+              {(() => {
+                const doctorList = isCardiac ? cardiacDoctorsData : doctors;
+                return (
+                  <>
+                    <motion.div
+                      ref={doctorsTrackRef}
+                      className={styles.doctorsGridWrapper}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, margin: "-50px" }}
+                      transition={{ duration: 0.5, delay: 0.72 }}
+                      onScroll={handleDoctorScroll}
+                      onMouseDown={handleMouseDown}
+                      onMouseMove={handleMouseMove}
+                      onMouseUp={handleMouseUpOrLeave}
+                      onMouseLeave={handleMouseUpOrLeave}
+                      onTouchStart={handleTouchStart}
+                      onTouchEnd={handleTouchEnd}
+                    >
+                      <div className={styles.refDoctorsGrid}>
+                        {doctorList.map((doc, i) => (
+                          <div
+                            key={i}
+                            ref={(element) => registerDoctorCard(i, element)}
+                            className={styles.refDoctorCard}
+                          >
+                            <Image
+                              src={doc.img}
+                              alt={doc.name}
+                              fill
+                              className={styles.refDocFullImage}
+                              sizes="(max-width: 640px) 85vw, (max-width: 1024px) 50vw, (max-width: 1440px) 33vw, 25vw"
+                            />
+                            <div className={styles.refDocFullGradient} />
+
+                            <div className={styles.refDocOverlayContent}>
+                              <div className={styles.refDocBottomFlex}>
+                                <div className={styles.refDocTextCol}>
+                                  <h3 className={`${styles.refDocName} ${styles.refDocNameMultiLine}`} title={doc.name}>
+                                    {doc.name}
+                                  </h3>
+                                  <div className={styles.refDocSpecialty} title={isCardiac ? doc.spec : `${title} Specialist`}>
+                                    {isCardiac ? doc.spec : `${title} Specialist`}
+                                  </div>
+                                  <div className={styles.refDocExpRow}>
+                                    <Clock size={12} className={styles.refDocExpIcon} />
+                                    <span>{doc.exp}</span>
+                                  </div>
+                                  <div className={`${styles.refDocHospital} ${styles.refDocHospitalSingleLine}`} title={doc.loc}>
+                                    {doc.loc}
+                                  </div>
+                                </div>
+
+                                <Link
+                                  href={`/doctors/${doc.id}`}
+                                  className={styles.refBookBtnWhite}
+                                  onClick={preventDraggedDoctorClick}
+                                >
+                                  Book
+                                </Link>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </motion.div>
+
+                    {/* Responsive Carousel Controls (< 768px) - Patient Stories Nav Dots style */}
+                    <div className={styles.doctorCarouselControls}>
+                      <div className={styles.doctorCarouselDots} role="tablist" aria-label="Doctors carousel pagination">
+                        {doctorList.map((_, idx) => (
+                          <button
+                            key={idx}
+                            type="button"
+                            role="tab"
+                            aria-selected={activeDoctorIndex === idx}
+                            aria-label={`Doctor ${idx + 1} of ${doctorList.length}`}
+                            className={`${styles.doctorCarouselDot} ${activeDoctorIndex === idx ? styles.doctorActiveDot : ""}`}
+                            onClick={() => scrollToDoctor(idx)}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+
+              <motion.div
+                className={styles.doctorsViewMoreWrapper}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "-50px" }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+              >
+                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
+                  <Link href="/doctors" className={styles.secondaryButton}>
+                    View all
+                  </Link>
+                </motion.div>
+              </motion.div>
+            </>
+          ) : section.id === "doctor-overview" ? (
+            <div style={{ width: "100%", maxWidth: "100%", overflowX: "clip", overflowY: "visible" }}>
+              <motion.div
+                initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <DoctorOverviewCarousel videos={isCardiac ? cardiacDoctorVideosList : undefined} />
+              </motion.div>
+            </div>
+          ) : section.id === "why-us" ? (
+            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
+              <WhyChooseNHBento />
+            </div>
+          ) : section.title === "FAQs" || section.id === "faqs" ? (
+            <SpecialityFAQ faqs={isCardiac ? cardiacFaqs : faqData} theme="light" />
+          ) : section.id === "hospitals" ? (
+            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
+              <motion.div
+                initial={{ opacity: 0, y: 30, filter: "blur(8px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, margin: "-80px" }}
+                transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <HospitalCarousel hospitals={HOSPITALS_DATA} theme="light" />
+              </motion.div>
+            </div>
+          ) : (
+            <div className="container">
+              <motion.div
+                style={{
+                  width: "100%",
+                  height: "280px",
+                  borderRadius: "var(--radius-xl)",
+                  background: "var(--color-border-light)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  color: "var(--color-text-muted)",
+                  fontSize: "var(--font-size-lg)",
+                  fontWeight: 500,
+                  border: "2px dashed var(--color-border)"
+                }}
+                initial={{ opacity: 0, y: 40, filter: "blur(10px)" }}
+                whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                viewport={{ once: true, margin: "-100px" }}
+                transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              >
+                [ Content Module: {section.title} ]
+              </motion.div>
+            </div>
+          )}
+        </section>
+        );
+      })}
+
+      {/* Sleek Medically Reviewed Band above footer */}
+      <MedicallyReviewedBand specialityName={currentSpec?.name || "Cancer Care / Oncology"} theme="light" />
+
+      {/* Footer sentinel for hiding pinned bar */}
+      <div ref={footerSentinelRef} style={{ height: "0px", width: "100%", pointerEvents: "none", opacity: 0 }} />
+      </motion.div>
+
+      {/* Mobile / MWeb Floating Action Dock */}
+      <SpecialityMobileBookingFAB
+        title={title}
+        subtitle="Expert clinical care"
+        phone="08067506836"
+        findSpecialistHref="/doctors"
+        isVisible={isFabVisible}
+      />
+    </div>
+  );
+}
