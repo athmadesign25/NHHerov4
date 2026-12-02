@@ -9,6 +9,7 @@ import { doctorProfilePath, doctorProfileQuery, doctorProfileSlug } from "@/feat
 import { getDoctorProfileMetadata } from "@/features/search/doctorProfileMetadata";
 import { capturedProfileToDoctor, getCapturedDoctorProfile, getCapturedDoctorProfileBySlug } from "@/features/search/doctorProfileSource";
 import ReviewerProfile, { getReviewerProfile } from "./ReviewerProfile";
+import DoctorProfileView from "./DoctorProfileView";
 import DoctorProfileDesign2 from "./design2/DoctorProfileDesign2";
 import styles from "@/features/booking/design17/Booking.module.css";
 
@@ -49,8 +50,9 @@ export default async function DoctorPage({ params, searchParams }: Props) {
     const search = values.toString();
     permanentRedirect(`${doctorProfilePath(doctor)}${search ? `?${search}` : ""}`);
   }
+  const Profile = values.get("profileDesign") === "1" ? DoctorProfileView : DoctorProfileDesign2;
   return <Suspense fallback={<main className={styles.page} role="status">Loading doctor…</main>}>
-    <DoctorProfileDesign2 key={`${doctor.id}-${doctor.hospital}-${values.get("mode")}`} doctor={doctor} source={captured ?? getCapturedDoctorProfile(doctor)}
+    <Profile key={`${doctor.id}-${doctor.hospital}-${values.get("mode")}`} doctor={doctor} source={captured ?? getCapturedDoctorProfile(doctor)}
       returnTo={design20ListingReturnTo(values.get("returnTo") ?? "")}
       initialMode={values.get("mode") === "video" ? "video" : "hospital"} date={values.get("date") ?? ""} />
   </Suspense>;

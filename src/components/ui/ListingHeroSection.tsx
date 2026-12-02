@@ -3,8 +3,7 @@
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { motion, type MotionStyle } from "framer-motion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import RollingNumber from "@/components/ui/RollingNumber";
@@ -44,9 +43,20 @@ export interface ListingHeroSectionProps {
   id?: string;
   shrinkOnScroll?: boolean;
   imagePosition?: string;
+  heroMotionStyle?: MotionStyle;
 }
 
-export default function ListingHeroSection({
+export default function ListingHeroSection(props: ListingHeroSectionProps) {
+  if (props.heroMotionStyle || props.shrinkOnScroll === false) return <ListingHeroContent {...props} />;
+  return <ShrinkingListingHero {...props} />;
+}
+
+function ShrinkingListingHero(props: ListingHeroSectionProps) {
+  const { heroMotionStyle } = useLibraryHeroBlendShrink();
+  return <ListingHeroContent {...props} heroMotionStyle={heroMotionStyle} />;
+}
+
+function ListingHeroContent({
   breadcrumbs,
   title,
   titleSweepMs = 1200,
@@ -60,11 +70,9 @@ export default function ListingHeroSection({
   className = "",
   children,
   id,
-  shrinkOnScroll = true,
   imagePosition,
+  heroMotionStyle,
 }: ListingHeroSectionProps) {
-  const { heroMotionStyle } = useLibraryHeroBlendShrink();
-  const heroShrinkStyle = shrinkOnScroll ? heroMotionStyle : undefined;
   // Title content helper (TextSweepEffect or plain text)
   const titleWords = Array.isArray(title) ? title : [title];
 
@@ -147,13 +155,13 @@ export default function ListingHeroSection({
         className={`${styles.hero} ${className}`}
         data-nav-theme="dark"
         id={id}
-        style={heroShrinkStyle}
+        style={heroMotionStyle}
       >
         {/* ── 1. BACKGROUND LAYERS & PARALLAX IMAGE ── */}
       <ClinicalHeroBackdrop src={backgroundImage} alt={imageAlt} priority={imagePriority} rightFocal={rightFocal} imagePosition={imagePosition} />
 
-      {/* ── 2. FOREGROUND CONTENT (265.92PX GUTTERS ON DESKTOP) ── */}
-      <div className={styles.heroInner}>
+      {/* ── 2. FOREGROUND CONTENT ── */}
+      <div className={styles.heroInner} data-listing-hero-content>
         <div className={styles.heroContent}>
           {/* Breadcrumbs */}
           {breadcrumbs && breadcrumbs.length > 0 && (

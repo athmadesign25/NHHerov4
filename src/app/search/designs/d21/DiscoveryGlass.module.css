@@ -1,0 +1,52 @@
+/* Transparent surfaces borrow the canvas. Only ink follows its contrast;
+   there is no separate glass theme, scroll listener or background crossfade. */
+.glass {
+  --color-text: var(--review-ink);
+  --color-text-secondary: var(--review-ink);
+  --color-text-muted: var(--review-ink);
+  --color-border: color-mix(in srgb, var(--review-ink) 20%, transparent);
+  --color-border-light: color-mix(in srgb, var(--review-ink) 12%, transparent);
+  --color-menu-hover: color-mix(in srgb, var(--review-ink) 8%, transparent);
+  --d3-ui-text: var(--review-ink);
+  --d3-ui-neutral-ink: var(--review-ink);
+  --d3-ui-ink-hover: var(--review-ink);
+  --d3-ui-ink-pressed: var(--review-ink);
+  --d3-ui-accent: var(--review-ink);
+  --d3-ui-focus: var(--review-ink);
+  --d3-ui-border: var(--color-border);
+  --d3-ui-neutral-border: var(--color-border);
+  --d3-ui-hover: var(--color-menu-hover);
+  --d3-ui-selection: var(--red-600);
+  --d3-ui-selection-label: var(--review-selection-ink);
+  --d3-ui-selection-surface: rgba(var(--red-500-rgb), 0.08);
+  --d3-ui-selection-surface-hover: rgba(var(--red-500-rgb), 0.12);
+  --d3-control-surface: transparent;
+  --d3-control-muted: transparent;
+  --search-hint-color: var(--review-ink);
+  /* Illuminate only the letters over the dark hero, using its existing scroll signal. */
+  --search-hint-accent: color-mix(in srgb, var(--color-primary), var(--blue-tint-100) calc(var(--review-keyword-glow, 0) * 65%));
+  --search-hint-glow: 0 0 var(--space-4) rgba(var(--sky-400-rgb), calc(var(--review-keyword-glow, 0) * 0.3)),
+    0 0 var(--space-12) rgba(var(--blue-500-rgb), calc(var(--review-keyword-glow, 0) * 0.2));
+  color: var(--review-ink);
+}
+
+.glass [data-filter-search] { background: transparent; }
+.glass [data-filter-search]:focus-within { border-color: var(--review-ink); outline-color: var(--review-ink); }
+
+/* Native popovers sit above the glass and keep their own opaque light palette. */
+.glass [data-filter-search-results] {
+  --color-text: var(--slate-900);
+  --color-text-secondary: var(--slate-600);
+  --color-text-muted: var(--slate-500);
+  --color-border: var(--slate-200);
+  --color-menu-hover: rgba(var(--black-rgb), 0.05);
+  --d3-ui-selection-label: var(--red-600);
+}
+
+@media (max-width: 768px), (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .glass {
+    --review-ink: var(--slate-900);
+    --review-selection-ink: var(--red-600);
+    --review-keyword-glow: 0;
+  }
+}

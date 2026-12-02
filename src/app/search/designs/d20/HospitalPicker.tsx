@@ -5,6 +5,7 @@ import { Check, ChevronDown, MapPin } from "lucide-react";
 import { getDesign16HospitalPreview } from "@/features/search/design16HospitalPreview";
 import cardStyles from "./DefaultDoctorCard.module.css";
 import HospitalLocationMenu from "./HospitalLocationMenu";
+import ClinicBadge from "./ClinicBadge";
 import styles from "./HospitalPicker.module.css";
 
 interface Props {
@@ -36,7 +37,7 @@ export default function HospitalPicker({ doctorName, locations, value, onChange,
 
   if (names.length <= 1) return (
     <div className={showDirections ? styles.hospitalRow : undefined}>
-      <p className={styles.hospital} data-appointment-hospital-control><span>{hospital || "Contact NH for hospital details"}</span></p>
+      <p className={styles.hospital} data-appointment-hospital-control><span>{hospital || "Contact NH for hospital details"}<ClinicBadge location={hospital} /></span></p>
       {directions}
     </div>
   );
@@ -48,13 +49,13 @@ export default function HospitalPicker({ doctorName, locations, value, onChange,
       <div className={showDirections ? styles.hospitalRow : undefined}>
       <button ref={trigger} type="button" data-appointment-hospital-control className={`${styles.hospital} ${styles.trigger}`}
         aria-expanded={open} aria-controls={panelId}
-        aria-label={`${hospital}. Change hospital for ${doctorName}`}
+        aria-label={`${hospital}. Change hospital or clinic for ${doctorName}`}
         onClick={() => setOpen(previous => !previous)}>
-          <span>{hospital.slice(0, lastSpace + 1)}<span className={styles.nameEnd}>{hospital.slice(lastSpace + 1)}<ChevronDown className={styles.chevron} size={14} aria-hidden /></span></span>
+          <span>{hospital.slice(0, lastSpace + 1)}<span className={styles.nameEnd}>{hospital.slice(lastSpace + 1)}<ClinicBadge location={hospital} /><ChevronDown className={styles.chevron} size={14} aria-hidden /></span></span>
       </button>
       {directions}
       </div>
-      {open && <HospitalLocationMenu id={panelId} label={`Hospitals for ${doctorName}`}
+      {open && <HospitalLocationMenu id={panelId} label={`Hospitals and clinics for ${doctorName}`}
         anchorRef={root} triggerRef={trigger} onClose={close}>
         {names.map(name => {
           const distance = getDesign16HospitalPreview(name)?.distanceKm;
@@ -64,7 +65,7 @@ export default function HospitalPicker({ doctorName, locations, value, onChange,
             setOpen(false);
             trigger.current?.focus({ preventScroll: true });
           }}>
-            <MapPin size={16} aria-hidden /><span>{name}{distance !== undefined && <span className={cardStyles.locationHint}>{distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km</span>}</span>
+            <MapPin size={16} aria-hidden /><span>{name}<ClinicBadge location={name} />{distance !== undefined && <span className={cardStyles.locationHint}>{distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km</span>}</span>
             <span className={cardStyles.locationCheck} aria-hidden>{name === hospital && <Check size={12} strokeWidth={3} />}</span>
           </button>
         </li>;

@@ -15,7 +15,8 @@ import type { BookingDoctorSummary } from "@/features/booking/types";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { duration, ease } from "@/lib/motion";
 import { expandedBookingPlacement } from "./placement";
-import { bookingPanelHeight } from "./sizing";
+import { bookingPanelHeight, mobileBookingPanelHeight } from "./sizing";
+import { useMobileSheetExpansion } from "./useMobileSheetExpansion";
 import { readBookingSourceSafeTop } from "./sourceReveal";
 import { acquireBookingHistoryLease } from "./bookingHistoryLease";
 import styles from "./ExpandingDoctorBooking.module.css";
@@ -65,8 +66,8 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
   useLayoutEffect(() => acquireBookingHistoryLease(), []);
   useEffect(() => { if (flow.loaded) onSelectionChange(draft.selection); }, [flow.loaded, draft.selection, onSelectionChange]);
 
-  // Desktop expands within the grid; mobile docks to the viewport bottom.
-  // Both keep the source card height as their initial baseline.
+  // Desktop expands within the grid; mobile opens at full safe height, docked
+  // to the bottom. Keep the source height for desktop and deliberate collapse.
   useLayoutEffect(() => {
     if (!present) return;
     const panel = surface.current;
@@ -119,7 +120,7 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
     if (!dialog || !header || !scroll || !intrinsic || !summary) return;
     const measure = () => {
       const computed = getComputedStyle(scroll);
-      const fixed = header.offsetHeight + summary.offsetHeight
+      const fixed = (dialog.querySelector<HTMLElement>(`button[aria-controls="${id}"]`)?.offsetHeight ?? 0) + header.offsetHeight + summary.offsetHeight
         + parseFloat(computed.paddingTop) + parseFloat(computed.paddingBottom);
       const next = { fixed, natural: fixed + intrinsic.offsetHeight };
       setContentSize(previous => previous?.natural === next.natural && previous.fixed === next.fixed ? previous : next);
@@ -128,9 +129,12 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
     const observer = new ResizeObserver(measure);
     [header, intrinsic, summary].forEach(element => observer.observe(element));
     return () => observer.disconnect();
-  }, [present, draft.selection.mode, draft.selection.hospital, flow.notice, flow.loaded, placement?.width]);
+  }, [present, draft.selection.mode, draft.selection.hospital, flow.notice, flow.loaded, placement?.width, placement?.bottomAnchored, id]);
 
-  const height = placement ? bookingPanelHeight(placement.height, placement.availableHeight) : 0;
+  const mobileSheet = useMobileSheetExpansion(surface, Boolean(placement?.bottomAnchored && present && !signingIn));
+  const height = placement ? placement.bottomAnchored
+    ? mobileBookingPanelHeight(placement.height, placement.availableHeight, mobileSheet.expanded)
+    : bookingPanelHeight(placement.height, placement.availableHeight) : 0;
   // Text never scales with the FLIP surface. During the brief morph, clip it
   // to that surface's actual transformed bounds so controls cannot float
   // outside the expanding card. Stop sampling at rest; native popovers remain
@@ -204,6 +208,11 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
               event.preventDefault(); onClose();
             }
           }}>
+            {placement?.bottomAnchored && <button type="button" className={styles.sheetHandle}
+              aria-label={mobileSheet.expanded ? "Reduce appointment sheet" : "Expand appointment sheet"}
+              aria-expanded={mobileSheet.expanded} aria-controls={id} onClick={mobileSheet.toggle}>
+              <span aria-hidden />
+            </button>}
             <AppointmentBookingPanel id={id} headingRef={heading} actionRef={continueButton}
               showDoctorImage doctor={doctor} selection={draft.selection} now={flow.now} loaded={flow.loaded} notice={flow.notice}
               autoSelectFirst={flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired}

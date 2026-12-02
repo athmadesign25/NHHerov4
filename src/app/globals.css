@@ -171,6 +171,9 @@
 
   /* ── SEMANTIC ────────────────────────────────────────────────────────── */
 
+  /* Supplied clinic identity fill, shared by browsing and booking selectors. */
+  --color-clinic-badge: #FFE4F3;
+
   --color-primary: var(--blue-brand);
   --color-primary-dark: var(--blue-900);
   --color-primary-light: #EEF3FA;

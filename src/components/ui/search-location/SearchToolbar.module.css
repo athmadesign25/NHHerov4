@@ -56,6 +56,8 @@
 .searchField input::placeholder { color: var(--color-text-secondary); }
 .searchField input:placeholder-shown { padding-right: 0; }
 .searchField input::-webkit-search-cancel-button { appearance: none; }
+.leadingSearchForm { gap: 0; }
+.leadingSearchForm .searchField { --search-hint-inset: 0; padding-inline-start: 0; }
 .clear { position: absolute; inset-inline-end: 0; display: grid; place-items: center; width: calc(var(--sp-6) - var(--sp-1) / 2); height: calc(var(--sp-6) - var(--sp-1) / 2); border-radius: var(--radius-full); color: var(--color-text-secondary); transition: opacity var(--d3-ui-fast, var(--transition-fast)), background-color var(--d3-ui-fast, var(--transition-fast)), color var(--d3-ui-fast, var(--transition-fast)); }
 .clear:disabled { opacity: 0; pointer-events: none; }
 .submit { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); flex-shrink: 0; min-width: calc(var(--sp-6) - var(--sp-1) / 2); min-height: calc(var(--sp-6) - var(--sp-1) / 2); border-radius: var(--radius-full); background: transparent; color: var(--d3-ui-text, var(--color-text-secondary)); font-size: var(--font-size-sm); font-weight: 600; transition: color var(--d3-ui-fast, var(--transition-fast)), background-color var(--d3-ui-fast, var(--transition-fast)); }
@@ -133,6 +135,18 @@
   .compactMobile .leadingLocation select { overflow: hidden; text-overflow: ellipsis; }
   .compactMobile .form { border: 0; background: transparent; }
   .compactMobile .form:has(input:focus-visible), .compactMobile .leadingLocation:has(select:focus) { outline: none; }
+  /* Reserve enough width for the longest search keyword on small phones. */
+  :global([data-design="d21"]) .compactMobile .leadingLocation { flex-basis: 34%; padding-inline: var(--space-6); }
+  :global([data-design="d21"]) .compactMobile .form { gap: 0; }
+  :global([data-design="d21"]) .compactMobile .searchField { --search-hint-inset: var(--space-4); padding-inline-start: var(--space-4); }
+  :global([data-design="d21"]) .compactMobile [data-doctor-location] { gap: var(--space-4); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
+  :global([data-design="d21"]) .compactMobile [data-doctor-location] > svg { width: var(--space-12); height: var(--space-12); padding: 0; }
+}
+@media (max-width: 374px) {
+  :global([data-design="d21"]) .compactMobile [data-doctor-location] { gap: var(--space-2); }
+}
+@media (max-width: 768px) {
+  :global([data-design="d21"]) .compactMobile [data-doctor-location] { font-size: var(--font-size-xs); line-height: var(--leading-normal); }
 }
 @media (min-width: 640px) {
   .locationFirst { display: flex; }

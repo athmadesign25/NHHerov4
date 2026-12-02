@@ -96,6 +96,43 @@
 .times { --d3-control-surface: color-mix(in srgb, var(--color-bg-card) 50%, transparent); --slot-target: var(--space-48); --time-rows: 2; position: relative; display: grid; grid-template-rows: repeat(var(--time-rows), var(--slot-target)); grid-auto-flow: column; grid-auto-columns: minmax(calc(var(--space-96) + var(--space-8)), max-content); gap: 0 var(--space-8); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding: var(--space-4); margin-inline: calc(var(--space-4) * -1); scroll-padding-inline: var(--space-24); --fade-start: 0px; --fade-end: 0px; --fade-clear-start: 0px; --fade-clear-end: 0px; mask-image: linear-gradient(to right, transparent var(--fade-clear-start), black var(--fade-start), black calc(100% - var(--fade-end)), transparent calc(100% - var(--fade-clear-end))); }
 .times::-webkit-scrollbar { display: none; }
 
+/* Dates stay swipeable; mobile time groups flow down the expanding sheet. */
+.timePeriod { display: none; }
+@media (max-width: 768px) {
+  :global([data-design-a-booking]) .times {
+    grid-template-rows: none;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--space-80) + var(--space-8))), 1fr));
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-auto-rows: auto;
+    gap: var(--space-4) var(--space-8);
+    overflow: visible;
+    mask-image: none;
+    -webkit-mask-image: none;
+    margin-inline: 0;
+  }
+  :global([data-design-a-booking]) .times button {
+    min-height: var(--slot-target);
+    gap: var(--space-4);
+    padding-inline: var(--space-4);
+  }
+  :global([data-design-a-booking]) .timePeriod {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    line-height: var(--leading-normal);
+    text-transform: capitalize;
+  }
+  :global([data-design-a-booking]) .timePeriod:not(:first-child) { margin-block-start: var(--space-16); }
+  :global([data-design-a-booking]) .timePeriod svg { flex-shrink: 0; color: var(--amber-500); }
+  :global([data-design-a-booking]) [data-appointment-time-body] > .scrollControls { display: none; }
+}
+
 /* In-card booking uses one horizontal rail; the full-page editor can use two rows. */
 .card .times { --time-rows: 1; }
 .times[data-rows="1"] { --time-rows: 1; }
