@@ -251,3 +251,6 @@
     font-size: var(--font-size-xs);
   }
 }
+
+.floatingBoxItem .emergencyIcon { --shadow-rgb: var(--red-emergency-rgb); background: var(--red-emergency-dark); color: var(--color-text-inverse); box-shadow: var(--elevation-2); }
+.floatingBoxItem:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }

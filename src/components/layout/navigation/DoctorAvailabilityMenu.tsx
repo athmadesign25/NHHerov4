@@ -41,9 +41,11 @@ export default function DoctorAvailabilityMenu({ availability, onNavigate }: { a
     const element = directory.current;
     if (!element) return;
     const measure = () => {
+      // A resize can arrive while the outgoing menu is being unmounted.
+      if (!element.isConnected || element.clientHeight <= 0) return;
       const heights = new Map<string, number>();
       element.querySelectorAll<HTMLElement>("[data-availability-city]").forEach(group => {
-        heights.set(group.dataset.availabilityCity!, group.getBoundingClientRect().height + parseFloat(getComputedStyle(group).marginBottom));
+        heights.set(group.dataset.availabilityCity!, group.getBoundingClientRect().height + (parseFloat(getComputedStyle(group).marginBottom) || 0));
       });
       const next = packCities(element.clientHeight, heights);
       setColumns(current => current.every((column, index) => column.map(city => city.slug).join() === next[index].map(city => city.slug).join()) ? current : next);

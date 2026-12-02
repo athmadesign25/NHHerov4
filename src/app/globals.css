@@ -343,7 +343,7 @@
   --booking-dock-width: min(calc(100% - var(--booking-dock-gutter) * 2), var(--booking-dock-max-width));
   --doctor-listing-max-width: 1600px;
   --doctor-listing-card-min-width: 360px;
-  --nav-height: 72px;
+  --nav-height: var(--space-80);
 
   /* Radius */
   --radius-sm: 6px;
@@ -943,4 +943,9 @@ body.pulse-maximized nav { display: none !important; opacity: 0; pointer-events:
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
+}
+
+/* Mobile navigation leaves breathing room around the enlarged brand lockup. */
+@media (max-width: 1099px) {
+  :root { --nav-height: calc(var(--space-64) + var(--space-8)); }
 }

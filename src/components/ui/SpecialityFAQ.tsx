@@ -16,11 +16,12 @@ export interface SpecialityFAQProps {
   faqs: FAQItem[];
   theme?: "light" | "dark";
   fluid?: boolean;
+  accent?: "blue" | "red";
   className?: string;
   defaultOpenIndex?: number | null;
 }
 
-export function SpecialityFAQ({ faqs, theme = "dark", fluid = false, className = "", defaultOpenIndex = 0 }: SpecialityFAQProps) {
+export function SpecialityFAQ({ faqs, theme = "dark", fluid = false, accent = "blue", className = "", defaultOpenIndex = 0 }: SpecialityFAQProps) {
   const [openIndex, setOpenIndex] = useState<number | null>(defaultOpenIndex);
 
   const toggle = (i: number) => setOpenIndex(openIndex === i ? null : i);
@@ -29,7 +30,7 @@ export function SpecialityFAQ({ faqs, theme = "dark", fluid = false, className =
 
   return (
     <motion.div
-      className={`${styles.faqList} ${fluid ? styles.faqListFluid : ""} ${theme === "dark" ? styles.themeDark : ""} ${className}`}
+      className={`${styles.faqList} ${fluid ? styles.faqListFluid : ""} ${theme === "dark" ? styles.themeDark : ""} ${accent === "red" ? styles.accentRed : ""} ${className}`}
       role="list"
       initial="hidden"
       whileInView="visible"

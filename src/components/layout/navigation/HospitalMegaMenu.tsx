@@ -160,15 +160,16 @@ function HospitalAccreditationCard() {
   </MenuImageCard>;
 }
 
-function FacilityTypeDirectory({ onNavigate, mobile, defaultCity }: {
-  onNavigate: () => void; mobile: boolean; defaultCity: string;
+function FacilityTypeDirectory({ onNavigate, mobile, defaultCity, facilityType }: {
+  onNavigate: () => void; mobile: boolean; defaultCity: string; facilityType?: Facility["type"];
 }) {
   const id = useId();
-  const [expanded, setExpanded] = useState<string | null>(`hospital-${defaultCity}`);
+  const [expanded, setExpanded] = useState<string | null>(`${facilityType ?? "hospital"}-${defaultCity}`);
+  const CityHeading = mobile && facilityType ? "h3" : "h4";
   return <div className={mobile ? styles.mobile : `${styles.menu} ${styles.withImage} ${styles.typeDirectoryMenu}`} data-hospital-menu data-hospital-variant="by-type">
     {!mobile && <HospitalAccreditationCard />}
     <div className={styles.typeDirectory} role="region" aria-label="Hospitals and clinics grouped by type">
-      {(["hospital", "clinic"] as const).map(type => {
+      {(["hospital", "clinic"] as const).filter(type => !mobile || !facilityType || facilityType === type).map(type => {
         const cities = [defaultCity, ...FACILITY_CITIES.filter(city => city !== defaultCity)]
           .filter(city => getFacilitiesForCity(city).some(facility => facility.type === type));
         const columns = balanceColumns(cities, type === "hospital" ? 3 : 1,
@@ -176,20 +177,20 @@ function FacilityTypeDirectory({ onNavigate, mobile, defaultCity }: {
         const cityBlock = (city: string) => {
           const cityId = `${id}-${type}-${city.replaceAll(" ", "-")}`;
           return <section key={city} className={mobile ? styles.mobileCity : styles.cityGroup} aria-labelledby={`${cityId}-title`}>
-            <h4 id={`${cityId}-title`} className={mobile ? mobilePatterns.heading : styles.cityHeading}>
-              {mobile ? <button type="button" className={mobilePatterns.toggle}
+            <CityHeading id={`${cityId}-title`} className={mobile ? mobilePatterns.heading : styles.cityHeading}>
+              {mobile ? <button type="button" className={`${mobilePatterns.toggle} ${styles.mobileCityToggle}`}
                 aria-expanded={expanded === `${type}-${city}`} aria-controls={`${cityId}-content`}
                 onClick={() => setExpanded(expanded === `${type}-${city}` ? null : `${type}-${city}`)}>
                 {city}<ChevronDown aria-hidden="true" />
               </button> : city}
-            </h4>
+            </CityHeading>
             <div id={`${cityId}-content`} hidden={mobile && expanded !== `${type}-${city}`} className={mobile ? styles.mobileContent : undefined}>
               <FacilityRows city={city} type={type} onNavigate={onNavigate} />
             </div>
           </section>;
         };
-        return <section key={type} className={styles.typeSection} aria-labelledby={`${id}-${type}-title`}>
-          <h3 id={`${id}-${type}-title`} className={styles.sectionEyebrow}>{type === "hospital" ? "Hospital" : "Clinics"}</h3>
+        return <section key={type} className={styles.typeSection} aria-labelledby={mobile && facilityType ? undefined : `${id}-${type}-title`} aria-label={mobile && facilityType ? `${type === "hospital" ? "Hospitals" : "Clinics"} by city` : undefined}>
+          {(!mobile || !facilityType) && <h3 id={`${id}-${type}-title`} className={styles.sectionEyebrow}>{type === "hospital" ? "Hospital" : "Clinics"}</h3>}
           {mobile ? cities.map(cityBlock) : <div className={type === "hospital" ? styles.hospitalColumns : styles.clinicColumns}>
             {columns.map((column, index) => <div key={index} className={styles.column}>{column.map(cityBlock)}</div>)}
           </div>}
@@ -215,8 +216,8 @@ function HospitalAccreditationBand() {
   </section>;
 }
 
-export default function HospitalMegaMenu({ onNavigate, mobile = false, detectedCity }: {
-  onNavigate: () => void; mobile?: boolean; detectedCity?: string;
+export default function HospitalMegaMenu({ onNavigate, mobile = false, detectedCity, facilityType }: {
+  onNavigate: () => void; mobile?: boolean; detectedCity?: string; facilityType?: Facility["type"];
 }) {
   const id = useId();
   const pathname = usePathname();
@@ -227,7 +228,7 @@ export default function HospitalMegaMenu({ onNavigate, mobile = false, detectedC
   const [expanded, setExpanded] = useState<string | null>(defaultCity);
   const mobileCities = [defaultCity, ...FACILITY_CITIES.filter(city => city !== defaultCity)];
 
-  if (byType) return <FacilityTypeDirectory onNavigate={onNavigate} mobile={mobile} defaultCity={defaultCity} />;
+  if (byType || (mobile && facilityType)) return <FacilityTypeDirectory onNavigate={onNavigate} mobile={mobile} defaultCity={defaultCity} facilityType={facilityType} />;
 
   if (mobile) return <div className={styles.mobile} data-hospital-menu data-hospital-variant={inlineClinics ? "inline-clinics" : "default"}>
     {mobileCities.map((city, index) => <section key={city} className={styles.mobileCity}>

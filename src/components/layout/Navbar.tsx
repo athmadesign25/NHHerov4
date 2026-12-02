@@ -41,7 +41,7 @@ export default function Navbar() {
   useLayoutEffect(() => {
     const measure = () => {
       const nav = navRef.current;
-      const firstLink = nav?.querySelector<HTMLElement>("[data-desktop-links] > li > a");
+      const firstLink = nav?.querySelector<HTMLElement>("[data-desktop-links] > li > [data-menu-trigger]");
       if (!nav || !firstLink) return;
       const inset = firstLink.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(firstLink).paddingLeft);
       nav.style.setProperty("--desktop-menu-inset", `${inset}px`);
@@ -57,7 +57,7 @@ export default function Navbar() {
     const dismiss = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
-      const trigger = navRef.current?.querySelector<HTMLAnchorElement>('[data-desktop-links] > li > a[aria-expanded="true"]');
+      const trigger = navRef.current?.querySelector<HTMLButtonElement>('[data-desktop-links] > li > [data-menu-trigger][aria-expanded="true"]');
       trigger?.focus();
       setActiveDropdown(null);
     };
@@ -67,7 +67,6 @@ export default function Navbar() {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), [setIsMobileMenuOpen]);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-  const [loginAfterMobileClose, setLoginAfterMobileClose] = useState(false);
 
   // Search theme state ("dark" | "white") for stakeholder simulation
   useEffect(() => {
@@ -92,51 +91,27 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
   const [isOverLightBackground, setIsOverLightBackground] = useState(false);
-  const isOverLightRef = useRef(false);
   const lastScrollY = useRef(0);
 
   useEffect(() => {
-    // Real-time theme probe directly under the navbar's center (y = 35px).
-    // Deliberately unconditional — it used to live inside the show/hide
-    // logic below and only ran once a scroll had traveled past a 120px
-    // threshold AND cleared a 12px dead-zone (both tuned for the hide-on-
-    // scroll-down behavior, not for theme accuracy). That meant the very
-    // first ~120px of scroll, and any small/slow scroll movement anywhere
-    // on the page, never re-checked the theme at all — so the navbar could
-    // sit on a dark section still showing dark (low-contrast) text, or
-    // vice versa, until a big enough scroll happened to also pass the
-    // unrelated hide/show gate. Running it on every scroll tick (plus once
-    // on mount) keeps it in sync with whatever is actually under it.
     const probeTheme = () => {
-      if (typeof document === "undefined") return;
-      const probeX = window.innerWidth / 2;
-      const probeY = 35;
-      const elements = document.elementsFromPoint(probeX, probeY);
-      let detectedTheme = "light";
-
-      for (const el of elements) {
-        if (el.closest("nav")) continue;
-        const themeEl = el.closest("[data-nav-theme]");
-        if (themeEl) {
-          detectedTheme = themeEl.getAttribute("data-nav-theme") || "light";
+      const rect = navRef.current?.getBoundingClientRect();
+      const probeY = Math.max(0, rect ? rect.top + rect.height / 2 : 0);
+      const elements = document.elementsFromPoint(window.innerWidth / 2, probeY);
+      let theme = "light";
+      for (const element of elements) {
+        if (element.closest("[data-site-nav]")) continue;
+        const section = element.closest("[data-nav-theme]");
+        if (section) {
+          theme = section.getAttribute("data-nav-theme") ?? "light";
           break;
         }
       }
-
-      const isLight = detectedTheme !== "dark";
-      if (isLight !== isOverLightRef.current) {
-        isOverLightRef.current = isLight;
-        setIsOverLightBackground(isLight);
-        if (typeof document !== "undefined") {
-          document.documentElement.setAttribute("data-nav-theme-active", isLight ? "light" : "dark");
-        }
-      } else if (typeof document !== "undefined" && !document.documentElement.hasAttribute("data-nav-theme-active")) {
-        document.documentElement.setAttribute("data-nav-theme-active", isLight ? "light" : "dark");
-      }
+      setIsOverLightBackground(theme !== "dark");
     };
-
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
+      probeTheme();
 
       if (currentScrollY > 20) {
         setScrolled(true);
@@ -144,7 +119,6 @@ export default function Navbar() {
         setScrolled(false);
       }
 
-      probeTheme();
 
       // Always show navbar near the top
       if (currentScrollY < 120) {
@@ -182,6 +156,7 @@ export default function Navbar() {
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("resize", probeTheme);
     const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
     if (lenis && typeof lenis.on === "function") {
       lenis.on("scroll", handleScroll);
@@ -189,6 +164,7 @@ export default function Navbar() {
     handleScroll();
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("resize", probeTheme);
       if (lenis && typeof lenis.off === "function") {
         lenis.off("scroll", handleScroll);
       }
@@ -196,7 +172,7 @@ export default function Navbar() {
   }, []);
 
   // Sync navbar visibility to <html> so child elements (like pinned breadcrumb bars)
-  // know whether to dock directly below the navbar (top: 56px / 68px) on scroll-up
+  // know whether to dock directly below the navbar using --nav-height on scroll-up
   // or at the top of the viewport (top: 0) on scroll-down.
   const isNavActuallyVisible = isVisible || activeDropdown !== null || isMobileMenuOpen;
   useEffect(() => {
@@ -205,14 +181,11 @@ export default function Navbar() {
     }
   }, [isNavActuallyVisible]);
 
-  // Every route uses the same scroll, section-theme and menu behavior.
+  // The closed header follows the section beneath it on every screen size.
   const isNavbarActive = scrolled || isMobileMenuOpen || activeDropdown !== null;
-  const isNavbarLight = isOverLightBackground || activeDropdown !== null;
-
+  const isNavbarLight = isOverLightBackground || isMobileMenuOpen || activeDropdown !== null;
   useEffect(() => {
-    if (typeof document !== "undefined") {
-      document.documentElement.setAttribute("data-nav-theme-active", isNavbarLight ? "light" : "dark");
-    }
+    document.documentElement.setAttribute("data-nav-theme-active", isNavbarLight ? "light" : "dark");
   }, [isNavbarLight]);
 
   return (
@@ -223,11 +196,15 @@ export default function Navbar() {
       role={isMobileMenuOpen ? "dialog" : undefined}
       aria-modal={isMobileMenuOpen || undefined}
       aria-labelledby={isMobileMenuOpen ? "mobile-menu-title" : undefined}
-      className={activeDropdown ? styles.menuOpen : undefined}
+      className={`${styles.siteNav} ${activeDropdown ? styles.menuOpen : ""}`}
+      data-mobile-menu-open={isMobileMenuOpen || undefined}
+      data-scrolled={scrolled || undefined}
+      data-nav-tone={isNavbarLight ? "light" : "dark"}
+      data-nav-active={isNavbarActive || undefined}
       onMouseLeave={() => setActiveDropdown(null)}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setActiveDropdown(null); }}
       onKeyDown={(event) => {
-        const trigger = (event.target as HTMLElement).closest<HTMLAnchorElement>("[data-menu-trigger]");
+        const trigger = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-menu-trigger]");
         if (event.key !== "ArrowDown" || !trigger) return;
         event.preventDefault();
         const key = trigger.dataset.menuTrigger ?? null;
@@ -247,37 +224,16 @@ export default function Navbar() {
         top: "var(--band-height, 0px)",
         zIndex: isMobileMenuOpen ? 10000000 : 1000,
         width: "100%",
-        transform: isVisible || activeDropdown ? "translateY(0)" : "translateY(-100%)",
+        transform: isNavActuallyVisible ? "translateY(0)" : "translateY(-100%)",
         // `top` transitions too, so when the announcement band scrolls away
         // the navbar rides up with it instead of snapping the instant the
         // band's height drops to 0.
         transition:
           "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), top 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
-        "--nav-fg-color": (!isMobileMenuOpen && isNavbarLight) ? "var(--color-text, var(--slate-900))" : "var(--white)"
+        "--nav-fg-color": isNavbarLight ? "var(--color-text)" : "var(--color-text-inverse)"
       } as React.CSSProperties}
     >
-      <div
-        className={styles.navBackdrop}
-        style={{
-          position: "absolute",
-          inset: 0,
-          zIndex: -1,
-          backgroundColor: activeDropdown ? "var(--color-surface)" : isMobileMenuOpen
-            ? "rgba(var(--slate-900-rgb), 0.95)"
-            : (isNavbarActive
-                ? (isNavbarLight ? "rgba(var(--white-rgb), 0.8)" : "rgba(8, 15, 28, 0.55)")
-                : "transparent"),
-          backdropFilter: (isNavbarActive || isMobileMenuOpen) ? "blur(24px) saturate(180%)" : "none",
-          WebkitBackdropFilter: (isNavbarActive || isMobileMenuOpen) ? "blur(24px) saturate(180%)" : "none",
-          borderBottom: isMobileMenuOpen
-            ? "1px solid rgba(var(--white-rgb), 0.1)"
-            : (isNavbarActive
-                ? (isNavbarLight ? "1px solid rgba(var(--black-rgb), 0.08)" : "1px solid rgba(var(--white-rgb), 0.2)")
-                : "1px solid rgba(var(--white-rgb), 0)"),
-          transition: "background-color 0.4s ease, backdrop-filter 0.4s ease, border-color 0.4s ease",
-          pointerEvents: "none"
-        }}
-      />
+      <div className={styles.navBackdrop} aria-hidden="true" />
       {activeDropdown && <>
         <button type="button" className={styles.navMenuOverlay} aria-label="Close navigation menu"
           tabIndex={-1} onMouseEnter={() => setActiveDropdown(null)} onClick={() => setActiveDropdown(null)} />
@@ -285,19 +241,17 @@ export default function Navbar() {
       </>}
       <div className={`container ${styles.navContainer}`}>
         <div className={`${styles.desktopOnly} ${styles.desktopBrandNav}`}>
-          <Link aria-label="Narayana Health Home" style={{ flexShrink: 0 }} href="/">
-            <div style={{ position: "relative", width: "140px", height: "44px", display: "flex", alignItems: "center" }}>
-              <Image alt="Narayana Health" width={140} height={44} style={{ position: "absolute", inset: 0, width: "70%", height: "100%", objectFit: "contain", opacity: (!isNavbarActive || isNavbarLight) ? 1 : 0, transition: "opacity 0.4s ease" }} src="/NH-logo.svg" priority />
-              <Image alt="Narayana Health" width={140} height={44} style={{ position: "absolute", inset: 0, width: "70%", height: "100%", objectFit: "contain", opacity: (!isNavbarActive || isNavbarLight) ? 0 : 1, transition: "opacity 0.4s ease" }} src="/NH-logo-white.svg" priority />
-            </div>
+          <Link aria-label="Narayana Health Home" href="/" className={styles.desktopLogoLink} data-logo-tone={!isNavbarActive || isNavbarLight ? "colour" : "white"}>
+            <Image alt="Narayana Health" width={140} height={44} className={`${styles.desktopLogoImg} ${styles.desktopLogoColour}`} src="/NH-logo.svg" priority />
+            <Image alt="" aria-hidden="true" width={140} height={44} className={`${styles.desktopLogoImg} ${styles.desktopLogoWhite}`} src="/NH-logo-white.svg" priority />
           </Link>
           <ul className={styles.desktopNav} data-desktop-links>
             {DESKTOP_NAV_ITEMS.map((item) => (
               <li key={item.id} className={styles.navItem} onMouseEnter={() => openDropdown(item.id)} onFocus={() => openDropdown(item.id)}>
-                <Link className={styles.navLink} href={item.href} data-menu-trigger={item.id}
+                <button type="button" className={styles.navLink} data-menu-trigger={item.id}
                   aria-expanded={activeDropdown === item.id} aria-controls="desktop-navigation-panel">
-                  {item.label}<ChevronDown size={14} />
-                </Link>
+                  {item.label}<ChevronDown size={14} aria-hidden="true" />
+                </button>
               </li>
             ))}
           </ul>
@@ -336,29 +290,11 @@ export default function Navbar() {
         {/* Mobile navbar: logo, contact shortcuts and menu toggle. */}
         <div className={styles.mobileNav}>
           <Link aria-label="Narayana Health Home" href="/" className={styles.mobileLogoLink}>
-            <div
-              className={styles.mobileLogoContainer}
-              data-theme={!isMobileMenuOpen && (!isNavbarActive || isNavbarLight) ? "light" : "dark"}
-            >
-              <Image
-                alt="Narayana Health"
-                src="/NH-logo.svg"
-                width={84}
-                height={40}
-                sizes="96px"
-                className={`${styles.mobileLogoImg} ${styles.mobileLogoDefault}`}
-                priority
-              />
-              <Image
-                alt=""
-                aria-hidden="true"
-                src="/NH-logo-white.svg"
-                width={84}
-                height={40}
-                sizes="96px"
-                className={`${styles.mobileLogoImg} ${styles.mobileLogoWhite}`}
-                priority
-              />
+            <div className={styles.mobileLogoContainer} data-theme={!isNavbarActive || isNavbarLight ? "light" : "dark"}>
+              <Image alt="Narayana Health" src="/NH-logo.svg" width={84} height={40}
+                sizes="116px" className={`${styles.mobileLogoImg} ${styles.mobileLogoDefault}`} priority />
+              <Image alt="" aria-hidden="true" src="/NH-logo-white.svg" width={84} height={40}
+                sizes="116px" className={`${styles.mobileLogoImg} ${styles.mobileLogoWhite}`} priority />
             </div>
           </Link>
 
@@ -394,10 +330,8 @@ export default function Navbar() {
       {activeDropdown && <DesktopMegaMenu activeMenu={activeDropdown} direction={menuDirection} onNavigate={() => setActiveDropdown(null)} />}
 
       {/* Local mobile-menu exploration; the closed navbar stays unchanged. */}
-      <AnimatePresence onExitComplete={() => {
-        if (loginAfterMobileClose) { setLoginAfterMobileClose(false); setIsLoginModalOpen(true); }
-      }}>
-        {isMobileMenuOpen && <MobileMegaMenu isLoggedIn={isLoggedIn} memberId={activeUserId} members={bookingMembers.members} memberLocked={!!bookingMembers.confirmed} onMemberChange={chooseBookingMember} onLogout={signOut} onClose={closeMobileMenu} onLogin={() => { setLoginAfterMobileClose(true); closeMobileMenu(); }} />}
+      <AnimatePresence>
+        {isMobileMenuOpen && <MobileMegaMenu loginOpen={isLoginModalOpen} isLoggedIn={isLoggedIn} memberId={activeUserId} members={bookingMembers.members} memberLocked={!!bookingMembers.confirmed} onMemberChange={chooseBookingMember} onLogout={signOut} onClose={closeMobileMenu} onLogin={() => setIsLoginModalOpen(true)} />}
       </AnimatePresence>
 
       {isSearchOpen && (

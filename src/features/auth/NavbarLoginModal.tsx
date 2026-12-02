@@ -69,7 +69,10 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess }: LoginMod
       document.documentElement.style.overflow = previousHtml;
       playing.forEach(video => video.play().catch(() => {}));
       if (trigger?.isConnected) trigger.focus({ preventScroll: true });
-      else document.querySelector<HTMLButtonElement>(window.innerWidth >= 1100 ? '[data-account-trigger]' : '[aria-controls="mobile-navigation-menu"]')?.focus({ preventScroll: true });
+      else {
+        const account = document.querySelector<HTMLButtonElement>(window.innerWidth >= 1100 ? '[data-account-trigger]' : '#mobile-navigation-menu [data-account-trigger]');
+        (account ?? document.querySelector<HTMLButtonElement>('[aria-controls="mobile-navigation-menu"]'))?.focus({ preventScroll: true });
+      }
     };
   }, [isOpen, mounted]);
 

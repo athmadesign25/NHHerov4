@@ -4,18 +4,22 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import Image, { getImageProps } from "next/image";
 import type Lenis from "lenis";
 import { motion, useReducedMotion } from "framer-motion";
-import { Activity, ArrowUpRight, Award, Brain, ChevronDown, Clock3, Download, HeartPulse, MapPin, Play, ShieldCheck, Stethoscope, Users, X } from "lucide-react";
+import { Activity, ArrowUpRight, Award, Brain, Clock3, HeartPulse, LayoutList, MapPin, Play, ShieldCheck, Stethoscope, Users, X } from "lucide-react";
 import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import EmergencyCareExplorer from "./EmergencyCareExplorer";
+import EmergencyLocationContent from "./EmergencyLocationContent";
+import EmergencyLocationPicker from "./EmergencyLocationPicker";
+import type { EmergencyCityLink, EmergencyLocation } from "./location-data";
 import EmergencyGuideCarousel from "./EmergencyGuideCarousel";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import HospitalCarousel from "@/components/ui/HospitalCarousel";
 import Link from "next/link";
-import buttonStyles from "@/components/ui/Button.module.css";
+import actionStyles from "@/components/layout/navigation/MenuAction.module.css";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import csrStyles from "@/components/csr/CsrEditorialsGrid.module.css";
-import HorizontalMediaRail from "@/components/ui/HorizontalMediaRail";
+import BlogArticleCard from "@/components/blog/BlogArticleCard";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
+import WholeCardCarousel from "@/components/ui/WholeCardCarousel";
 import { ChevronDown as AnimatedChevronDown } from "@/components/animate-ui/icons/lucide/chevron-down";
 import MenuAction from "@/components/layout/navigation/MenuAction";
 import navStyles from "@/components/layout/Navbar.module.css";
@@ -28,6 +32,7 @@ import styles from "./EmergencyPage.module.css";
 // The live banner's underlying 0308 link disagrees with its printed 0309 number.
 const CALL = "tel:18003090309";
 const PHONE = "1800 309 0309";
+const hospitalCities = content.cities.map(city => ({ ...city, hospitals: city.hospitals.filter(hospital => !/clinic|aarogyam|arogyam|one[- ]?health/i.test(hospital.name)) })).filter(city => city.hospitals.length > 0);
 const sections = [
   { id: "overview", label: "Overview" },
   { id: "conditions", label: "Conditions We Treat" },
@@ -65,7 +70,7 @@ const compactSnapshot = () => window.matchMedia(compactQuery).matches;
 // Match the existing desktop entrance on the server; mobile settles without motion.
 const serverCompactSnapshot = () => false;
 
-export default function EmergencyPage() {
+export default function EmergencyPage({ locationPage, locationLinks = [] }: { locationPage?: EmergencyLocation; locationLinks?: EmergencyCityLink[] } = {}) {
   const reduced = useReducedMotion();
   const compact = useSyncExternalStore(subscribeCompact, compactSnapshot, serverCompactSnapshot);
   const calm = Boolean(reduced) || compact;
@@ -83,7 +88,7 @@ export default function EmergencyPage() {
   const videoPlay = useRef<HTMLButtonElement>(null);
   const videoClose = useRef<HTMLButtonElement>(null);
   const [showCall, setShowCall] = useState(false);
-  const hospitals = (content.cities.find(item => item.label === city)?.hospitals ?? []).map(hospital => ({
+  const hospitals = (hospitalCities.find(item => item.label === city)?.hospitals ?? []).map(hospital => ({
     id: String(hospital.id), name: hospital.name, address: hospital.address || hospital.city,
     image: hospital.id === 38 ? "/emergency/mazumdar-shaw.webp" : hospital.id === 32 ? "/emergency/hsr-hospital.webp" : `/emergency/hospital-${hospital.id}.webp`,
     href: `https://www.narayanahealth.org/${hospital.slug}`,
@@ -123,6 +128,7 @@ export default function EmergencyPage() {
     const observer = new MutationObserver(schedule);
     if (nav) observer.observe(nav, { attributes: true, attributeFilter: ["style"] });
     const resize = new ResizeObserver(schedule);
+    if (root.current) resize.observe(root.current);
     if (panel.current) resize.observe(panel.current);
     if (chapter.current) resize.observe(chapter.current);
     if (tabs.current) resize.observe(tabs.current);
@@ -202,15 +208,18 @@ export default function EmergencyPage() {
     scrollToTabContent();
   };
 
+  const exploreEmergencyCare = () => {
+    if (!locationPage) { changeTab("overview"); return; }
+    const target = document.getElementById("emergency-location-overview");
+    if (!target) return;
+    const lenis = (window as unknown as { lenis?: Lenis }).lenis;
+    if (lenis) lenis.scrollTo(target, { immediate: calm, offset: -(document.querySelector("nav")?.getBoundingClientRect().height ?? 0) });
+    else target.scrollIntoView({ behavior: calm ? "instant" : "smooth" });
+  };
+
   const renderTabs = () => <><div role="tablist" aria-label={"Emergency care sections"} className={`${styles.tabList} ${styles.desktopTabs}`}>{sections.map((item, index) => <button key={item.id} id={`emergency-tab-${item.id}`} type="button" role="tab" aria-selected={active === item.id} aria-controls="emergency-tab-panel" tabIndex={active === item.id ? 0 : -1} onClick={() => changeTab(item.id)} onKeyDown={event => { const next = event.key === "ArrowRight" ? (index + 1) % sections.length : event.key === "ArrowLeft" ? (index - 1 + sections.length) % sections.length : event.key === "Home" ? 0 : event.key === "End" ? sections.length - 1 : null; if (next !== null) { event.preventDefault(); changeTab(sections[next].id); document.getElementById(`emergency-tab-${sections[next].id}`)?.focus({ preventScroll: true }); } }}><span className={styles.tabLabel}>{item.label}</span></button>)}</div>
     <div className={styles.mobileTabs}>
-      <label className={styles.srOnly} htmlFor={"emergency-section"}>Emergency care section</label>
-      <div className={styles.sectionPicker}>
-        <select id={"emergency-section"} value={active} aria-controls="emergency-tab-panel" onChange={event => changeTab(event.target.value)}>
-          {sections.map(item => <option key={item.id} value={item.id}>{item.id === "hospitals" ? "24/7 emergency hospitals" : item.label}</option>)}
-        </select>
-        <ChevronDown aria-hidden="true" />
-      </div>
+      <EmergencyLocationPicker value={active} options={sections.map(item => ({ value: item.id, label: item.id === "hospitals" ? "24/7 emergency hospitals" : item.label }))} onChange={changeTab} prompt="Explore emergency care" icon={LayoutList} fullWidth />
     </div>
   </>;
 
@@ -223,16 +232,17 @@ export default function EmergencyPage() {
         <h1 id="emergency-title" className={styles.nearTitle}><Image src="/emergency/near-campaign-v2.webp" alt="With you. NEAR you. Narayana Emergency Ambulance Response." fill sizes="(max-width: 768px) 384px, 576px" preload className={styles.nearArtwork} /></h1>
         <div className={styles.heroPhone}><p>One number for every medical need</p><a className={styles.phoneNumber} href={CALL} aria-label={`Call ${PHONE}`}>{PHONE}</a><motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${styles.callButton}`} initial="initial" whileHover="animate" whileFocus="animate"><PhoneCall animateOnHover aria-hidden="true" /><span>Call Now</span><ArrowUpRight aria-hidden="true" /></motion.a></div>
       </div></div>
-      <a className={styles.scrollCue} href="#overview" onClick={event => { event.preventDefault(); changeTab("overview"); }}><span>Explore our emergency care</span><AnimatedChevronDown /></a>
+      <a className={styles.scrollCue} href={locationPage ? "#emergency-location-overview" : "#overview"} onClick={event => { event.preventDefault(); exploreEmergencyCare(); }}><span>Explore our emergency care</span><AnimatedChevronDown /></a>
     </motion.section>
     </motion.div>
 
+    {locationPage ? <EmergencyLocationContent location={locationPage} cities={locationLinks} /> : <>
     <div ref={tabs} className={`${styles.mainTabs} ${tabsPinned ? styles.tabsPinned : ""}`} data-emergency-tabs data-nav-theme="light">{renderTabs()}</div>
     <div ref={chapter} className={styles.tabExperience} data-nav-theme="light">
     <div ref={panel} id="emergency-tab-panel" role={compact ? "region" : "tabpanel"} aria-label={compact ? sections.find(item => item.id === active)?.label : undefined} aria-labelledby={compact ? undefined : `emergency-tab-${active}`} tabIndex={-1}>
-    {active === "overview" && <section id="overview" className={`${styles.container} ${styles.overviewHero}`} data-nav-theme="dark" aria-labelledby="overview-title">
+    {active === "overview" && <section id="overview" className={`${styles.container} ${styles.overviewHero} ${styles.overviewIntro}`} data-nav-theme="light" aria-labelledby="overview-title">
       <div className={styles.overviewMedia}>
-        <Image src="/assets/doctor_team.png" alt="Narayana Health's multidisciplinary emergency care team" fill sizes="100vw" preload className={styles.overviewPhoto} />
+        <Image src="/emergency/emergency-team-restored.webp" alt="Narayana Health's multidisciplinary emergency care team" fill sizes="(max-width: 768px) 100vw, 50vw" className={styles.overviewPhoto} />
         <div className={styles.overviewShade} aria-hidden="true" />
       </div>
       <div className={styles.overviewLayout}>
@@ -254,18 +264,22 @@ export default function EmergencyPage() {
 
     {active === "expertise" && <>
       <section className={styles.section} aria-labelledby="protocol-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="protocol-title" className={styles.sectionTitle}>{content.protocols.title}</h2><p className={styles.subtitle}>{content.protocols.subtitle}</p></motion.div>
-        <div className={`${styles.container} ${styles.photoRail}`}><HorizontalMediaRail id="emergency-protocols" labelledBy="protocol-title" itemLabel="emergency protocols" heading={null} variant="gallery">
+        <div className={`${styles.container} ${styles.photoRail}`}><WholeCardCarousel label="Emergency protocols" labelledBy="protocol-title" staticMotion={calm}>
           {content.protocols.items.map((item, index) => <motion.article {...reveal} key={item.title} className={styles.photoCard}><Image src={`/emergency/protocol-${index}.webp`} alt="" fill sizes="(max-width: 768px) 85vw, 512px" /><div className={styles.photoCardShade} aria-hidden="true" /><div className={styles.photoCardCopy}><h3>{item.title}</h3><p className={styles.protocolHeading}>{item.heading}</p><p>{item.description}</p></div></motion.article>)}
-        </HorizontalMediaRail></div>
+        </WholeCardCarousel></div>
       </section>
-      <section className={`${styles.performanceSection} ${styles.container}`} aria-labelledby="performance-title"><div className={styles.performance}>
-        <motion.div className={styles.performanceBackground} initial={{ opacity: calm ? 1 : 0, filter: calm ? "blur(0px)" : "blur(16px)" }} whileInView={{ opacity: 1, filter: "blur(0px)" }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: calm ? 0 : duration.slowest, ease: ease.out }}><Image src="/bento-advanced-technology.jpg" alt="" fill sizes="100vw" className={styles.performancePhoto} /></motion.div><div className={styles.performanceShade} aria-hidden="true" />
-        <div className={styles.performanceContent}><motion.div {...reveal} className={styles.sectionHeader}><h2 id="performance-title" className={styles.sectionTitle}>{content.performance.title}</h2><p className={styles.subtitle}>{content.performance.subtitle}</p></motion.div>
-          <motion.dl className={styles.performanceGrid} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={{ hidden: {}, visible: { transition: { staggerChildren: calm ? 0 : duration.fast } } }}>
-            {content.performance.items.map(item => <motion.div key={item.title} variants={{ hidden: { opacity: calm ? 1 : 0, filter: calm ? "blur(0px)" : "blur(8px)" }, visible: { opacity: 1, filter: "blur(0px)", transition: { duration: calm ? 0 : duration.slowest, ease: ease.out } } }}><dt>{item.title}</dt><dd>{item.subtitle}</dd><dd className={styles.benchmark}>{item.head.replace("Benchmark1-", "Benchmark¹ · ")}</dd></motion.div>)}
-          </motion.dl><p className={styles.sourceNote}>{content.performance.note}</p>
+      <section className={`${styles.performanceSection} ${styles.container}`} aria-labelledby="performance-title">
+        <div className={`${styles.overviewHero} ${styles.performance}`}>
+          <div className={styles.overviewMedia}><Image src="/bento-advanced-technology.jpg" alt="Emergency care technology at Narayana Health" fill sizes="(max-width: 1100px) 100vw, 75vw" className={styles.overviewPhoto} /><div className={styles.overviewShade} aria-hidden="true" /></div>
+          <div className={styles.overviewLayout}>
+            <motion.div {...reveal} className={styles.overviewCopy}><h2 id="performance-title" className={styles.sectionTitle}>{content.performance.title}</h2><p>{content.performance.subtitle}</p></motion.div>
+            <motion.dl className={`${styles.overviewMetrics} ${styles.performanceMetrics}`} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }} variants={{ hidden: {}, visible: { transition: { staggerChildren: calm ? 0 : duration.fast } } }}>
+              {content.performance.items.map(item => <motion.div key={item.title} variants={{ hidden: { opacity: calm ? 1 : 0, filter: calm ? "blur(0px)" : "blur(8px)" }, visible: { opacity: 1, filter: "blur(0px)", transition: { duration: calm ? 0 : duration.slowest, ease: ease.out } } }}><dt>{item.title}</dt><dd>{item.subtitle}</dd><dd className={styles.benchmark}>{item.head.replace("Benchmark1-", "Benchmark¹ · ")}</dd></motion.div>)}
+            </motion.dl>
+            <p className={styles.sourceNote}>{content.performance.note}</p>
+          </div>
         </div>
-      </div></section>
+      </section>
     </>}
 
     {active === "procedures" && <section id="procedures" className={styles.section} aria-labelledby="procedures-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="procedures-title" className={styles.sectionTitle}>Emergency Procedures We Perform</h2></motion.div>
@@ -277,10 +291,10 @@ export default function EmergencyPage() {
         <motion.div {...reveal} className={styles.hospitalHeader}>
           <h2 id="hospitals-title" className={styles.sectionTitle}>Hospitals with 24/7 Emergency</h2>
           <p className={styles.subtitle}>Round-the-clock emergency care across our hospitals.</p>
-          <div className={styles.citySwitcher}><label className={styles.srOnly} htmlFor="emergency-city">Choose your location</label><div className={styles.selectWrap}><MapPin aria-hidden="true" /><select id="emergency-city" value={city} onChange={event => setCity(event.target.value)}>{content.cities.map(item => <option value={item.label} key={item.label}>{item.label}</option>)}</select><ChevronDown aria-hidden="true" /></div></div>
+          <EmergencyLocationPicker value={city} options={hospitalCities.map(item => ({ value: item.label, label: item.label }))} onChange={setCity} />
         </motion.div>
         <HospitalCarousel key={city} hospitals={hospitals} theme="light" compact />
-        <div className={styles.centerAction}><Link href="/hospitals-clinics" className={`${buttonStyles.button} ${buttonStyles.secondary} ${buttonStyles.md} ${styles.hospitalViewAll}`}>Explore all care centres</Link></div>
+        <div className={styles.centerAction}><Link href="/hospitals-clinics" className={actionStyles.action}><span className={actionStyles.label}>Explore all care centres</span></Link></div>
         {hospitals.length === 0 && <p className={styles.empty}>No locations are listed for this city on the current directory. <a href={CALL}>Call {PHONE}</a> for assistance.</p>}
       </div>
     </section>}
@@ -297,7 +311,7 @@ export default function EmergencyPage() {
           transition={{ duration: reduced ? 0 : duration.slowest, ease: ease.out }}
           className={styles.certificationIntro}
         >
-          <div className={styles.certificationImage}><Image src="/emergency/mazumdar-shaw.webp" alt="Mazumdar Shaw Medical Centre, Bangalore" fill sizes="(max-width: 900px) 100vw, 600px" /></div>
+          <div className={styles.certificationImage}><Image src="/emergency/mazumdar-shaw-restored.webp" alt="Mazumdar Shaw Medical Centre, Bangalore" fill sizes="(max-width: 768px) 150vw, 100vw" /></div>
           <div className={styles.certificationText}>
             <span className={styles.certificationSeal}><Award aria-hidden="true" /></span>
             <h2 id="stroke-centre-title" className={styles.sectionTitle}>{content.certification.title}</h2>
@@ -341,24 +355,15 @@ export default function EmergencyPage() {
     </section>
 
 <section className={styles.section} aria-labelledby="newsletter-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="newsletter-title" className={styles.sectionTitle}>{content.newsletters.title}</h2><p className={styles.subtitle}>{content.newsletters.subtitle}</p></motion.div>
-      <motion.div {...appear} className={`${styles.container} ${styles.newsletterRail}`}>
-        <HorizontalMediaRail id="emergency-newsletters" labelledBy="newsletter-title" itemLabel="emergency newsletters" heading={null} variant="gallery">
-          {content.newsletters.items.map((item, index) => <motion.article {...cardBlur(index)} key={item.title} className={`${csrStyles.editorialCard} ${styles.newsletterCard}`}>
-            <Image src={item.image} alt="" fill sizes="(max-width: 768px) 85vw, 420px" className={csrStyles.cardBgImage} />
-            <div className={csrStyles.cardGradient} aria-hidden="true" />
-            <div className={csrStyles.cardContent}>
-              <div className={csrStyles.cardTextGroup}><span className={csrStyles.cardEyebrow}>Emergency newsletter</span><h3 className={csrStyles.cardTitle}>{item.title}</h3></div>
-              <div className={csrStyles.cardBottomSlot}>
-                <div className={csrStyles.cardRestingMeta}><span className={csrStyles.metaBadge}>frontlinER</span><span className={csrStyles.metaBadge}>PDF</span></div>
-                <div className={csrStyles.cardActions}><a href={item.cta_link} target="_blank" rel="noopener noreferrer" className={csrStyles.downloadBtn} aria-label={`Download ${item.title}`}><Download aria-hidden="true" />{item.cta_name}</a></div>
-              </div>
-            </div>
-          </motion.article>)}
-        </HorizontalMediaRail>
+      <motion.div {...appear} className={`${styles.container} ${styles.newsletterGrid}`}>
+          {content.newsletters.items.map((item, index) => <motion.div {...cardBlur(index)} key={item.title}>
+            <BlogArticleCard title={item.title} href={item.cta_link} image={item.image} external readingPreview className={styles.newsletterReading}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
+          </motion.div>)}
       </motion.div>
     </section>
 
-<section className={styles.section} data-nav-theme="light" aria-labelledby="faq-title"><div className={styles.container}><motion.div {...reveal} className={styles.sectionHeader}><h2 id="faq-title" className={styles.sectionTitle}>{content.faqs.title}</h2><p className={styles.subtitle}>{content.faqs.subtitle}</p></motion.div><SpecialityFAQ fluid className={styles.mobileFaq} faqs={content.faqs.items} theme="light" defaultOpenIndex={null} /></div></section>
+<section className={styles.section} data-nav-theme="light" aria-labelledby="faq-title"><div className={styles.container}><motion.div {...reveal} className={styles.sectionHeader}><h2 id="faq-title" className={styles.sectionTitle}>{content.faqs.title}</h2><p className={styles.subtitle}>{content.faqs.subtitle}</p></motion.div><SpecialityFAQ fluid className={styles.mobileFaq} faqs={content.faqs.items} theme="light" accent="red" defaultOpenIndex={null} /></div></section>
 
 <div onClickCapture={event => {
       if (event.target instanceof Element && event.target.closest('a[href="#hospitals"]')) {
@@ -375,7 +380,9 @@ export default function EmergencyPage() {
 
     </div>
 
-    {showCall && <aside className={styles.mobileCall} aria-label="Emergency call shortcut"><span><strong>24/7 Emergency</strong><small>{PHONE}</small></span><a href={CALL} aria-label={`Call emergency care on ${PHONE}`}><PhoneCall aria-hidden="true" /><span>Call now</span></a></aside>}
+    </>}
+
+    <ClinicalFloatingSideActions emergency isScrolled={showCall} consultHref="/book-an-appointment" consultLabel={"Find a\nSpecialist"} />
 
   </div>;
 }
