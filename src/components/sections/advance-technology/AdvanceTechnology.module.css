@@ -484,3 +484,7 @@
     height: 440px;
   }
 }
+
+.wrapper[data-contained], .wrapper[data-contained] .bentoExpandWrapper { padding: 0; }
+.wrapper[data-contained] .leftCol { min-height: 0; overflow-y: auto; }
+.wrapper[data-contained] .cardShell { border-radius: var(--radius-xl); }

@@ -303,6 +303,8 @@
   }
 }
 
+.metricContent { display: flex; flex-direction: column; min-width: 0; width: 100%; overflow: hidden; }
+
 .metricItem:first-child {
   padding-left: 0;
 }

@@ -20,6 +20,8 @@ export interface BlogArticleCardProps {
   mediaType?: "article" | "video";
   landscape?: boolean;
   readingPreview?: boolean;
+  showArrow?: boolean;
+  spotlight?: boolean;
   onPlay?: () => void;
   previewVideoId?: string;
 }
@@ -47,6 +49,8 @@ export default function BlogArticleCard({
   mediaType = "article",
   landscape = false,
   readingPreview = false,
+  showArrow = true,
+  spotlight = false,
   onPlay,
   previewVideoId,
 }: BlogArticleCardProps) {
@@ -126,7 +130,7 @@ export default function BlogArticleCard({
         )}
         <div className={styles.titleRow}>
           <Heading className={styles.title} title={title}>{title}</Heading>
-          {href && !isVideo && !readingPreview && <ArrowRight className={styles.arrow} strokeWidth={2.5} aria-hidden="true" />}
+          {showArrow && href && !isVideo && !readingPreview && <ArrowRight className={styles.arrow} strokeWidth={2.5} aria-hidden="true" />}
         </div>
         {readingPreview && href && <span className={styles.readMore}>Read more</span>}
         {!readingPreview && authorName && (
@@ -150,7 +154,7 @@ export default function BlogArticleCard({
     >
       {href ? (
         external ? (
-          <a href={href} className={surfaceClass} target="_blank" rel="noopener noreferrer" draggable={false} aria-label={play ? actionLabel : `${actionLabel} (opens in a new tab)`} aria-haspopup={play ? "dialog" : undefined} onClick={event => {
+          <a href={href} className={surfaceClass} data-spotlight={spotlight || undefined} target="_blank" rel="noopener noreferrer" draggable={false} aria-label={play ? actionLabel : `${actionLabel} (opens in a new tab)`} aria-haspopup={play ? "dialog" : undefined} onClick={event => {
             if (!play || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             play();
@@ -158,14 +162,14 @@ export default function BlogArticleCard({
             {content}
           </a>
         ) : (
-          <Link href={href} className={surfaceClass} draggable={false} aria-label={isVideo ? actionLabel : undefined} aria-haspopup={play ? "dialog" : undefined} onClick={event => {
+          <Link href={href} className={surfaceClass} data-spotlight={spotlight || undefined} draggable={false} aria-label={isVideo ? actionLabel : undefined} aria-haspopup={play ? "dialog" : undefined} onClick={event => {
             if (!play || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             play();
           }}>{content}</Link>
         )
       ) : (
-        <div className={surfaceClass}>
+        <div className={surfaceClass} data-spotlight={spotlight || undefined}>
           {content}
           {play && <button type="button" className={styles.playAction} onClick={play} aria-label={actionLabel} aria-haspopup="dialog" />}
         </div>

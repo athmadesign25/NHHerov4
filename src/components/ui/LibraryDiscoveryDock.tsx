@@ -392,7 +392,7 @@ export default function LibraryDiscoveryDock({
           </div>
 
           {/* Secondary Filters: Slow, calm entrance on scroll over white canvas */}
-          {(showOrgans || (subFilterChips.length > 0 && onSelectSubFilter)) && (
+          {(showOrgans || (!subFiltersBelowOrgans && subFilterChips.length > 0 && onSelectSubFilter)) && (
             <motion.div
               initial={false}
               animate={{
@@ -489,7 +489,7 @@ export default function LibraryDiscoveryDock({
               </div>
 
               {/* Line 2: Segmented Adult / Pediatric toggle + Mini-Circle Organ Pills (Desktop) */}
-              {(showOrgans || subFilterChips.length > 0) && (
+              {(showOrgans || (!subFiltersBelowOrgans && subFilterChips.length > 0)) && (
                 <div className={styles.stickyLine2Wrapper}>
                   {!subFiltersBelowOrgans && subFilterChips.length > 0 && onSelectSubFilter && (
                     <div

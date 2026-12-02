@@ -70,11 +70,13 @@ export const ADVANCE_TECHNOLOGY_ITEMS: TechnologyItem[] = [
 interface AdvanceTechnologyProps {
   technologies?: TechnologyItem[];
   mobileCarousel?: boolean;
+  contained?: boolean;
 }
 
 export default function AdvanceTechnology({
   technologies = ADVANCE_TECHNOLOGY_ITEMS,
   mobileCarousel = false,
+  contained = false,
 }: AdvanceTechnologyProps) {
   const [isMobile, setIsMobile] = useState(false);
 
@@ -110,14 +112,14 @@ function TechnologyShowcase({ technologies, mobileCarousel }: { technologies: Te
 
   // Auto-advance timer: moves to next card every 5 seconds unless hovered
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || contained) return;
 
     const interval = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % technologies.length);
     }, DURATION_SECONDS * 1000);
 
     return () => clearInterval(interval);
-  }, [isPaused, activeIndex, technologies.length]);
+  }, [isPaused, activeIndex, technologies.length, contained]);
 
   // Scroll-linked expansion to fill full screen width with Why Choose Us margins
   const { scrollYProgress: enterProgress } = useScroll({
@@ -134,13 +136,14 @@ function TechnologyShowcase({ technologies, mobileCarousel }: { technologies: Te
     <div
       className={styles.wrapper}
       data-mobile-carousel={mobileCarousel || undefined}
+      data-contained={contained || undefined}
       ref={containerRef}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
       <motion.div
         className={styles.bentoExpandWrapper}
-        style={{
+        style={contained ? undefined : {
           scale: gridScale,
           width: gridWidth,
         }}
@@ -175,7 +178,7 @@ function TechnologyShowcase({ technologies, mobileCarousel }: { technologies: Te
                     </div>
 
                     {/* Button icon: circular arrow, dark filled with right arrow when active */}
-                    <Link
+                    {!contained || item.ctaLink ? <Link
                       href={item.ctaLink || "#overview"}
                       className={`${styles.actionBtn} ${isActive ? styles.actionBtnActive : ""}`}
                       onClick={(e) => {
@@ -185,7 +188,7 @@ function TechnologyShowcase({ technologies, mobileCarousel }: { technologies: Te
                       aria-label={`${item.name} - ${item.ctaText || "Know more"}`}
                     >
                       <ArrowRight size={15} />
-                    </Link>
+                    </Link> : null}
                   </div>
 
                   {/* No per-row expanded block — description lives in descPanel below */}

@@ -50,7 +50,7 @@ function PickerPanel({ options, counts, selected, organs, organ, organPatterns, 
   const [draft, setDraft] = useState(selected);
   const [draftOrgan, setDraftOrgan] = useState(organ);
   const terms = searchText(query).split(" ");
-  const visible = options.filter(name => (!draftOrgan || organPatterns[draftOrgan]?.test(name))
+  const visible = options.filter(name => (!organs.length || !draftOrgan || organPatterns[draftOrgan]?.test(name))
     && terms.every(term => searchText(name).includes(term)));
 
   useLayoutEffect(() => {
@@ -139,7 +139,7 @@ function PickerPanel({ options, counts, selected, organs, organ, organPatterns, 
         value={query} onChange={e => { setQuery(e.target.value); list.current?.scrollTo(0, 0); }} />
     </label>
     <div className={styles.listHeader}>
-      <label className={styles.organ}>
+      {organs.length > 0 && <label className={styles.organ}>
         <select aria-label="Organ system" value={draftOrgan ?? ""} onChange={e => {
           setQuery(""); setDraftOrgan(e.target.value || null); list.current?.scrollTo(0, 0);
         }}>
@@ -147,7 +147,7 @@ function PickerPanel({ options, counts, selected, organs, organ, organPatterns, 
           {organs.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <ChevronDown size={13} aria-hidden />
-      </label>
+      </label>}
       <span>Facilities</span>
     </div>
     <div className={styles.list} ref={list}>
@@ -159,7 +159,7 @@ function PickerPanel({ options, counts, selected, organs, organ, organPatterns, 
           <span className={styles.count}>{counts.get(value) ?? 0}</span>
         </button>
       ))}
-      {!visible.length && <p role="status" className={styles.empty}>No matching specialities. Try another search or organ system.</p>}
+      {!visible.length && <p role="status" className={styles.empty}>No matching specialities. {organs.length ? "Try another search or organ system." : "Try another search."}</p>}
     </div>
     <PickerActions label={draft.length ? `Apply specialities (${draft.length})` : "Apply specialities"}
       onClear={draft.length ? () => setDraft([]) : undefined}

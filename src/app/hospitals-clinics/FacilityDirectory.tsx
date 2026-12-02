@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import ListingHeroSection from "@/features/clinical-library/components/ui/ListingHeroSection";
 import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
+import useFacilityOrganFilter from "@/components/facility/useFacilityOrganFilter";
 import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/components/ui/OrganSystemChipsCarousel";
 import SearchCityPicker from "@/components/ui/search-location/SearchCityPicker";
 import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
@@ -17,12 +18,8 @@ import FacilityCard from "./FacilityCard";
 import SpecialityPicker from "./SpecialityPicker";
 import styles from "./Directory.module.css";
 
-const organs: Record<string, RegExp> = {
-  heart: /cardiac|cardiology|heart|CABG/i, brain: /neuro|brain/i, lungs: /pulmon/i,
-  kidney: /renal|nephro/i, stomach: /gastro/i, bones: /orthop|rheumat/i, spine: /spine/i,
-  urinary: /urology/i, gynaecology: /gynae|obstetric/i, endocrine: /endocrin|diabet/i,
-  vascular: /vascular/i,
-};
+import { organs } from "./organPatterns";
+
 const facilityTypes = [
   { id: "hospital", label: "Hospitals" },
   { id: "clinic", label: "Clinics" },
@@ -36,7 +33,7 @@ export default function FacilityDirectory({ facilities }: { facilities: Director
   const [kind, setKind] = useState("all");
   const [selectedSpecialities, setSelectedSpecialities] = useState<string[]>([]);
   const reducedMotion = useReducedMotion();
-  const [organ, setOrgan] = useState<string | null>(null);
+  const { showOrganFilters, organ, setOrgan } = useFacilityOrganFilter();
   const [letter, setLetter] = useState<string | null>(null);
   const [position, setPosition] = useState<DoctorPosition>();
   const [notice, setNotice] = useState("");
@@ -136,7 +133,7 @@ export default function FacilityDirectory({ facilities }: { facilities: Director
         <SpecialityPicker
           options={specialities.filter(name => specialityCounts.has(name) || selectedSpecialities.includes(name))}
           counts={specialityCounts} selected={selectedSpecialities}
-          organs={organOptions} organ={organ} organPatterns={organs}
+          organs={showOrganFilters ? organOptions : []} organ={organ} organPatterns={organs}
           onApply={(values, nextOrgan) => { setSelectedSpecialities(values); setOrgan(nextOrgan); setLetter(null); }}
         />
       }
@@ -153,7 +150,7 @@ export default function FacilityDirectory({ facilities }: { facilities: Director
       )}
       subFilterChips={facilityTypes} subFiltersBelowOrgans subFilterLabel="Facility type"
       selectedSubFilter={kind} onSelectSubFilter={value => { setKind(value); setLetter(null); }}
-      organOptions={organOptions} selectedOrgan={organ} onClearOrgan={() => { setOrgan(null); setLetter(null); }}
+      showOrgans={showOrganFilters} organOptions={organOptions} selectedOrgan={organ} onClearOrgan={() => { setOrgan(null); setLetter(null); }}
       onToggleOrgan={v => { setOrgan(v === organ ? null : v); setLetter(null); }}
       availableLetters={letters} selectedLetter={letter} onSelectLetter={setLetter}
       hasAdditionalFilters={city !== "All" || selectedSpecialities.length > 0 || kind !== "all"}

@@ -288,3 +288,8 @@
 @media (prefers-reduced-motion: reduce) { .readingPreview .content, .readingPreview .readMore, .readingPreview .overlay, .readingPreview .overlay::after { transition: none; } }
 
 @media (max-width: 768px) { .readingPreview { min-height: calc(var(--space-128) * 3 + var(--space-48)); } }
+.surface[data-spotlight] { padding: clamp(var(--space-16), 3vw, var(--space-40)); }
+.surface[data-spotlight] .title { font-size: clamp(var(--font-size-lg), 2.3vw, var(--font-size-3xl)); line-height: var(--leading-snug); }
+.surface[data-spotlight] .play { width: clamp(var(--space-48), 6vw, var(--space-80)); height: auto; aspect-ratio: 1; background: var(--red-600); }
+.surface[data-spotlight]:hover .play { background: var(--red-500); }
+.surface[data-spotlight] .meta { text-shadow: var(--shadow-text, 0 var(--space-1) var(--space-4) var(--navy-900)); }
