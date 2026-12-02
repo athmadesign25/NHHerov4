@@ -71,11 +71,11 @@ export default function DoctorMegaMenu({ onNavigate }: { onNavigate: () => void 
         ) : <>
           <MenuImageCard title="Find a Doctor" description={isCondition ? "By disease or condition" : "By specialty"} image={isCondition ? "/patient-first-support.png" : "/navigation/portraits/specialty-doctor-v4.webp"} imageSizes="(min-width: 1100px) 1000px, 100vw" alt={isCondition ? "A heart-care specialist explaining an anatomical heart to a patient" : "Woman specialist doctor in a naturally lit hospital consultation room"} portrait className={styles.imageCard} />
           <ul className={styles.columns}>
-            {section.columns.flat().map(label => <li key={label}><Link href={itemHref(label)} title={label} className={styles.item} onClick={onNavigate}><span><strong>{label.charAt(0)}</strong>{label.slice(1)}</span></Link></li>)}
+            {section.columns.flat().map(label => <li key={label}><Link href={itemHref(label)} title={label} className={styles.item} onClick={onNavigate}><span data-nav-text><strong>{label.charAt(0)}</strong>{label.slice(1)}</span></Link></li>)}
           </ul>
           <div className={styles.footer}>
             {isCondition
-              ? <MenuAction label={section.viewAll} context={section.viewAll} icon={<Search aria-hidden="true" />} onClick={openConditionSearch} />
+              ? <MenuAction label={section.viewAll} context={section.viewAll} icon={<Search strokeWidth={1.5} aria-hidden="true" />} onClick={openConditionSearch} />
               : <MenuAction label={section.viewAll} href={doctorNavUrl()} context={section.viewAll} onClick={onNavigate} />}
           </div>
         </>}

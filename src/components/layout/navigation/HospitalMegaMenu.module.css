@@ -7,11 +7,11 @@
 .cityHeading { margin: 0 0 var(--space-8); color: var(--color-text); font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 600; }
 .typeGroups { display: grid; gap: var(--space-12); }
 .typeGroups > section { min-width: 0; }
-.typeHeading { display: table; width: fit-content; margin: 0 0 var(--space-4); padding: var(--space-1) var(--space-6); border: var(--space-1) solid rgba(var(--slate-900-rgb), 0.08); border-radius: var(--radius-sm); background: var(--grey-100); color: var(--grey-500); font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 500; }
+.typeHeading { composes: tag from "./NavigationTag.module.css"; margin: 0 0 var(--space-4); }
 .facilityList { margin: 0; padding: 0; list-style: none; }
 /* Facility names stay on one line; the title attribute covers the rare clip. */
 .facilityLink { display: block; padding-block: var(--space-1); border-radius: var(--radius-sm); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 400; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color var(--duration-fast) var(--ease-out); }
-.facilityLink:hover, .facilityLink:focus-visible { color: var(--color-primary); }
+.facilityLink:hover, .facilityLink:focus-visible { color: var(--color-text-secondary); }
 .facilityLink:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 .suffix { color: var(--color-text-secondary); }
 
@@ -28,7 +28,7 @@
 .mobileContent { padding: 0 0 var(--space-16); }
 .mobile .typeHeading { background: var(--grey-100); color: var(--grey-500); }
 .mobile .facilityLink { min-height: var(--space-48); padding-block: var(--space-12); color: var(--color-text-secondary); white-space: normal; overflow: visible; }
-.mobile .facilityLink:hover, .mobile .facilityLink:focus-visible { color: var(--color-primary); }
+.mobile .facilityLink:hover, .mobile .facilityLink:focus-visible { color: var(--color-text-secondary); }
 .mobile .facilityLink:focus-visible { outline-color: var(--color-primary); }
 .mobile .suffix { color: var(--color-text-secondary); }
 
@@ -45,12 +45,12 @@
 /* Local route variations keep the original panel, row type and bottom band. */
 .variantLink { display: flex; align-items: center; gap: var(--space-6); white-space: normal; overflow: visible; }
 .locality { min-width: 0; }
-.clinicTag { flex-shrink: 0; padding: 0 var(--space-4); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-sm); background: var(--grey-100); color: var(--grey-500); font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 500; }
+.clinicTag { composes: tag from "./NavigationTag.module.css"; flex-shrink: 0; }
 .typeDirectory { display: grid; grid-template-columns: 3fr 2fr; gap: var(--space-32); align-content: start; min-height: 0; padding: var(--space-24) var(--space-32) var(--space-12) var(--space-24); overflow-y: auto; overscroll-behavior: contain; }
 .typeSection { min-width: 0; }
 .typeSection .cityGroup { margin-bottom: var(--space-12); }
 .typeSection .cityGroup:last-child { margin-bottom: 0; }
-.sectionEyebrow { margin: 0 0 var(--space-16); color: color-mix(in srgb, var(--red-600) 75%, var(--color-text-secondary)); font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 600; text-transform: uppercase; }
+.sectionEyebrow { margin: 0 0 var(--space-16); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 600; text-transform: uppercase; }
 .hospitalColumns { display: grid; grid-template-columns: 1.35fr repeat(2, minmax(0, 1fr)); gap: var(--space-20); }
 .clinicColumns { display: grid; grid-template-columns: 1.15fr minmax(0, 1fr); gap: var(--space-20); }
 .mobile .typeDirectory { display: block; padding: 0; overflow: visible; }
@@ -138,3 +138,5 @@
 
 .mobileCityToggle { border-radius: 0; border-bottom: var(--space-1) solid var(--color-border); }
 .mobileCityToggle[aria-expanded="true"] { border-bottom-color: transparent; }
+
+.cityLabel { display: flex; align-items: center; gap: var(--space-4); min-width: 0; font-weight: 600; }

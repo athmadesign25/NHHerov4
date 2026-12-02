@@ -95,3 +95,6 @@
 
 .row[aria-expanded="true"], .row[aria-expanded="true"]:hover { color: var(--color-text); font-weight: 600; border-bottom-color: transparent; }
 .facilityHeading { padding-bottom: var(--space-16); }
+
+.doctorDirectoryLink { margin-top: var(--space-32); }
+.cityLabel { display: inline-flex; align-items: center; gap: var(--space-6); min-width: 0; font-weight: 600; }

@@ -59,7 +59,7 @@ export default function Navbar() {
     const dismiss = (event: globalThis.KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
-      const trigger = navRef.current?.querySelector<HTMLButtonElement>('[data-desktop-links] > li > [data-menu-trigger][aria-expanded="true"]');
+      const trigger = navRef.current?.querySelector<HTMLElement>('[data-desktop-links] > li > [data-menu-trigger][aria-expanded="true"]');
       trigger?.focus();
       setActiveDropdown(null);
     };
@@ -207,7 +207,7 @@ export default function Navbar() {
       onMouseLeave={() => setActiveDropdown(null)}
       onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setActiveDropdown(null); }}
       onKeyDown={(event) => {
-        const trigger = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-menu-trigger]");
+        const trigger = (event.target as HTMLElement).closest<HTMLElement>("[data-menu-trigger]");
         if (event.key !== "ArrowDown" || !trigger) return;
         event.preventDefault();
         const key = trigger.dataset.menuTrigger ?? null;
@@ -251,10 +251,13 @@ export default function Navbar() {
           <ul className={styles.desktopNav} data-desktop-links>
             {DESKTOP_NAV_ITEMS.map((item) => (
               <li key={item.id} className={styles.navItem} onMouseEnter={() => openDropdown(item.id)} onFocus={() => openDropdown(item.id)}>
-                <button type="button" className={styles.navLink} data-menu-trigger={item.id}
+                {item.id === "find-a-doctor" ? <Link href={item.href} className={styles.navLink} data-menu-trigger={item.id}
                   aria-expanded={activeDropdown === item.id} aria-controls="desktop-navigation-panel">
-                  {item.label}<ChevronDown size={14} aria-hidden="true" />
-                </button>
+                  <span>{item.label}</span><ChevronDown size={14} aria-hidden="true" />
+                </Link> : <button type="button" className={styles.navLink} data-menu-trigger={item.id}
+                  aria-expanded={activeDropdown === item.id} aria-controls="desktop-navigation-panel">
+                  <span>{item.label}</span><ChevronDown size={14} aria-hidden="true" />
+                </button>}
               </li>
             ))}
           </ul>
@@ -303,8 +306,8 @@ export default function Navbar() {
 
           <div className={styles.mobileActionGroup}>
             {!isMobileMenuOpen && <>
-              <motion.a href="tel:18003090309" className={`${styles.callUs} ${styles.mobileCallUs}`} initial="initial" whileHover="animate" whileFocus="animate">
-                <PhoneCall animateOnHover /><span>Call Us</span>
+              <motion.a href="tel:18003090309" className={`${styles.callUs} ${styles.mobileCallUs}`} aria-label="Call us" initial="initial" whileHover="animate" whileFocus="animate">
+                <PhoneCall animateOnHover />
               </motion.a>
               <Link href="/emergency" className={styles.mobileEmergency} aria-label="Emergency">
                 <TriangleAlert size={16} /><span>Emergency</span>

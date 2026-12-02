@@ -113,9 +113,9 @@ export default function MobileMegaMenu({ onClose, onLogin, loginOpen, isLoggedIn
           {page === "main" && <ul className={`${styles.list} ${styles.rootList}`}>
             {DESKTOP_NAV_ITEMS.map((item, index) => <li key={item.id}><button className={styles.mainRow} onClick={() => go(item.id)}><span><strong>{titles[item.id]}</strong><small>{descriptions[index]}</small></span><ArrowRight aria-hidden="true" /></button></li>)}
           </ul>}
-          {page === "find-a-doctor" && <ul className={`${styles.list} ${patterns.surface}`}>
+          {page === "find-a-doctor" && <><ul className={`${styles.list} ${patterns.surface}`}>
             {doctorChoices.map(item => <li key={item.page}><button className={styles.row} onClick={() => go(item.page)}>{item.label}<ArrowRight aria-hidden="true" /></button></li>)}
-          </ul>}
+          </ul><Link href={doctorNavUrl()} onClick={onClose} className={`${styles.viewAll} ${styles.doctorDirectoryLink}`}>View all doctors</Link></>}
           {(page === "specialty" || page === "city" || page === "condition") && <>
             {labels.some(matches) ? <ul className={patterns.surface}>
               {labels.filter(matches).map(label => <li key={label}><Link className={patterns.link} href={doctorNavUrl(page === "specialty" ? "specialty" : page === "city" ? "location" : "condition", label)} onClick={onClose}>{page === "city" ? label : mobileMenuLabel(label)}</Link></li>)}
@@ -127,7 +127,7 @@ export default function MobileMegaMenu({ onClose, onLogin, loginOpen, isLoggedIn
               {cities.map(c => {
                 const expanded = city === c.slug || !!query.trim();
                 return <li key={c.slug}>
-                  <button className={styles.row} aria-expanded={expanded} aria-controls={`mobile-${page}-${c.slug}`} onClick={() => setCity(city === c.slug ? null : c.slug)}>{c.city}<ChevronDown className={expanded ? styles.rotated : undefined} aria-hidden="true" /></button>
+                  <button className={styles.row} aria-expanded={expanded} aria-controls={`mobile-${page}-${c.slug}`} onClick={() => setCity(city === c.slug ? null : c.slug)}><span className={styles.cityLabel}>{c.city}</span><ChevronDown className={expanded ? styles.rotated : undefined} aria-hidden="true" /></button>
                   {expanded && <ul className={patterns.surface} id={`mobile-${page}-${c.slug}`}>
                     {c.hospitals.filter(h => matches(c.city) || matches(h.label)).map(h => <li key={h.label}><Link className={patterns.link} href={availability ? availabilityHref(c.city) : h.href} onClick={onClose}>{h.label}</Link></li>)}
                   </ul>}

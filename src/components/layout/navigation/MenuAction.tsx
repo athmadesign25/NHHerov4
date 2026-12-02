@@ -9,7 +9,7 @@ type MenuActionProps = {
 } & ({ href: string; onClick: () => void } | { href?: never; onClick: () => void });
 
 export default function MenuAction({ label = "View all", context, icon, href, onClick }: MenuActionProps) {
-  const content = <>{icon}<span className={styles.label}>{label}</span></>;
+  const content = <>{icon}<span className={styles.label} data-nav-text>{label}</span></>;
   return href
     ? <Link href={href} onClick={onClick} aria-label={context} className={styles.action}>{content}</Link>
     : <button type="button" onClick={onClick} aria-label={context} className={styles.action}>{content}</button>;

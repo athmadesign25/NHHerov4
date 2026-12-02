@@ -69,8 +69,8 @@ export default function DoctorAvailabilityMenu({ availability, onNavigate }: { a
       <MenuImageCard title={title} image={sunday ? "/navigation/portraits/sunday-doctor-v2.webp" : "/navigation/portraits/today-doctor-v2.webp"} alt={sunday ? "Doctor in a white coat in an empty hospital consultation room" : "Indian woman doctor centered in an empty hospital corridor"} portrait className={`${styles.banner} ${sunday ? styles.sunday : styles.today}`} />
       <div ref={directory} className={styles.directory} aria-label={`${title} by city and locality`}>
         {columns.map((column, index) => <div key={index} className={styles.cityColumn}>{column.map(city => <section className={styles.cityGroup} key={city.slug} data-availability-city={city.slug} aria-labelledby={`${availability}-city-${city.slug}`}>
-            <h3 id={`${availability}-city-${city.slug}`}><Link href={href(city.city)} title={city.city} className={styles.cityButton} onClick={onNavigate}>{city.city}</Link></h3>
-            <ul>{city.hospitals.map(locality => <li key={locality.label}><Link href={href(city.city)} title={locality.label} className={styles.localityButton} onClick={onNavigate}>{locality.label}</Link></li>)}</ul>
+            <h3 id={`${availability}-city-${city.slug}`}><Link href={href(city.city)} title={city.city} className={styles.cityButton} onClick={onNavigate}><span data-nav-text>{city.city}</span></Link></h3>
+            <ul>{city.hospitals.map(locality => <li key={locality.label}><Link href={href(city.city)} title={locality.label} className={styles.localityButton} onClick={onNavigate}><span data-nav-text>{locality.label}</span></Link></li>)}</ul>
           </section>)}</div>)}
       </div>
       <div className={styles.footer}><MenuAction label={sunday ? "View All Doctors Available on Sunday" : "View All Doctors Available Today"} href={href()} context={`View all ${query.toLowerCase()}`} onClick={onNavigate} /></div>
