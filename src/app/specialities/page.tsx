@@ -335,6 +335,7 @@ function SpecialitiesContent() {
       <section aria-label="Medical specialities results">
         <LibraryDiscoveryDock
             id="specialities-directory"
+            defaultAlphaOpen
             currentTitle="Medical Specialties"
             parentLabel="Medical Specialties"
             searchPlaceholder="Search medical specialties..."

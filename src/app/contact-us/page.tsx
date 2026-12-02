@@ -1,0 +1,42 @@
+import type { Metadata } from "next";
+import { Mail, PhoneCall } from "lucide-react";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import ContactEnquiry from "./ContactEnquiry";
+import styles from "./Contact.module.css";
+
+export const metadata: Metadata = {
+  title: "Contact Us | Narayana Health",
+  description: "Contact Narayana Health by phone or email, or prepare an enquiry for our hospital team.",
+};
+
+const email = "info.msmc@narayanahealth.org";
+
+function ContactLinks() {
+  return (
+    <>
+      <a href="tel:18003090309"><PhoneCall aria-hidden="true" />1800 309 0309</a>
+      <a href={`mailto:${email}`}><Mail aria-hidden="true" />{email}</a>
+    </>
+  );
+}
+
+export default function ContactPage() {
+  return (
+    <ContactEnquiry recipient={email}>
+      <ListingHeroSection
+        id="contact-hero"
+        className={styles.contactHero}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact Us" }]}
+        title="Contact Us"
+        subtext="If you have a question, need medical support, or want to connect with one of our hospitals, we’re here. Reach out anytime."
+        backgroundImage="/images/contact/patient-support.webp"
+        imageAlt="Patient support coordinator wearing a headset at a hospital reception desk"
+        imagePosition="78% center"
+      >
+        <div className={styles.heroContacts}><ContactLinks /></div>
+      </ListingHeroSection>
+      <DetailStickyBreadcrumb currentTitle="Contact Us" parentLabel="" />
+    </ContactEnquiry>
+  );
+}

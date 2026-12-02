@@ -16,6 +16,7 @@ export const footerLinks = {
     { label: "Press & Media", href: "/" },
     { label: "CSR Initiatives", href: "/csr" },
     { label: "Careers", href: "/careers" },
+    { label: "Contact us", href: "/contact-us" },
   ],
   "Resources": [
     { label: "Health Blog & Articles", href: "/articles" },
