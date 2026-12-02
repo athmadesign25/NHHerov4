@@ -1,0 +1,288 @@
+.page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--white);
+  color: var(--slate-900);
+  font-family: var(--font-family);
+  overflow-x: clip;
+}
+
+/* First section after the hero is transparent so the page's dark-to-white scroll blend shows through,
+   and its heading colours follow the same scroll-driven tokens as the Careers page. */
+.dynSection {
+  background: transparent;
+}
+/* Tighter top padding; the element selector outranks .section so load order can't undo it. */
+section.dynSection { padding-top: var(--space-32); }
+.dynHeader h2 { color: var(--dyn-heading, var(--slate-900)); }
+.dynHeader p { color: var(--dyn-subtitle, var(--color-text-secondary)); }
+.programmesHeader { gap: var(--space-16); }
+
+/* ── Medical Services carousel: hospital-style cards, text over the photo ── */
+.msCarousel { position: relative; width: 100%; max-width: 100%; overflow: hidden; /* Same left inset as .container, so the first card lines up with the heading. */
+  --ms-gutter: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56)); }
+@media (max-width: 1100px) { .msCarousel { --ms-gutter: clamp(var(--space-16), 4vw, var(--space-32)); } }
+@media (max-width: 640px) { .msCarousel { --ms-gutter: var(--space-16); } }
+
+.msTrack {
+  display: flex;
+  gap: var(--space-24);
+  margin: 0;
+  padding: var(--space-4) var(--ms-gutter) var(--space-24);
+  scroll-padding-inline: var(--ms-gutter);
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.msTrack::-webkit-scrollbar { display: none; }
+
+.msSlide { flex: 0 0 min(528px, 100%); min-width: 0; scroll-snap-align: start; }
+
+.msCard {
+  position: relative;
+  display: flex;
+  height: 460px;
+  font-family: var(--font-family);
+  background: var(--navy-900);
+  border: 0;
+  outline: 0;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--elevation-2, var(--elevation-1));
+  box-sizing: border-box;
+  transition: transform var(--duration-slow) var(--ease-spring), filter var(--duration-slow) var(--ease-spring);
+}
+.msCard:hover { filter: brightness(1.06); transform: translateY(-4px); }
+
+.msImage { object-fit: cover; z-index: 1; transition: transform 0.7s var(--ease-spring); }
+.msCard:hover .msImage { transform: scale(1.05); }
+
+.msFallback {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    radial-gradient(120% 90% at 85% 10%, rgba(var(--sky-400-rgb), 0.28) 0%, transparent 55%),
+    radial-gradient(90% 80% at 10% 0%, rgba(var(--red-emergency-rgb), 0.16) 0%, transparent 60%),
+    var(--navy-900);
+}
+
+.msOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(var(--navy-900-rgb), 0.06) 0%, rgba(var(--navy-900-rgb), 0.26) 35%, rgba(var(--navy-900-rgb), 0.64) 62%, rgba(var(--navy-900-rgb), 0.84) 100%);
+}
+
+.msBody {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-16);
+  width: 100%;
+  padding: var(--space-24) var(--space-28, 28px) var(--space-28, 28px);
+  box-sizing: border-box;
+}
+
+.msInfo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); min-width: 0; text-align: left; }
+
+.msHeading {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: var(--leading-snug, var(--leading-tight));
+  letter-spacing: -0.015em;
+  color: var(--white);
+  text-shadow: 0 1px 4px rgba(var(--black-rgb), 0.7);
+}
+
+.msDetails { margin: 0; font-size: var(--font-size-sm); color: rgba(var(--white-rgb), 0.86); text-shadow: 0 1px 3px rgba(var(--black-rgb), 0.6); }
+.msDetails a, .msContacts a { color: var(--sky-400); font-weight: 600; text-decoration: underline; text-underline-offset: var(--space-2); }
+.msDetails a:hover, .msContacts a:hover { color: var(--white); }
+.msDetails a:focus-visible, .msContacts a:focus-visible { outline: var(--space-2) solid var(--sky-400); outline-offset: var(--space-2); }
+
+.msSubheading { margin: var(--space-8) 0 0; font-size: var(--font-size-base); font-weight: 700; color: var(--white); text-shadow: 0 1px 3px rgba(var(--black-rgb), 0.6); }
+
+.msContacts { display: grid; gap: var(--space-6, 6px); margin: 0; padding: 0; list-style: none; }
+.msContacts a { display: inline-flex; align-items: center; gap: var(--space-8); font-size: var(--font-size-sm); overflow-wrap: anywhere; }
+.msContacts svg { flex: none; width: 16px; height: 16px; color: var(--sky-400); }
+
+.msContactRow { display: flex; align-items: stretch; gap: var(--space-16); margin-top: var(--space-8); }
+.msContactBlock { display: flex; flex-direction: column; justify-content: center; gap: var(--space-8); min-width: 0; }
+.msContactBlock .msSubheading { margin: 0; }
+
+.msQr {
+  flex: none;
+  display: flex;
+  align-self: center;
+  width: var(--space-80);
+  aspect-ratio: 1;
+  padding: var(--space-4);
+  background: var(--white);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--elevation-2, var(--elevation-1));
+  box-sizing: border-box;
+  line-height: 0;
+}
+.msQr img { display: block; width: 100%; height: 100%; }
+
+.msAddress { display: flex; align-items: flex-start; gap: var(--space-8); margin: 0; font-size: var(--font-size-sm); line-height: var(--leading-normal); color: rgba(var(--white-rgb), 0.86); text-shadow: 0 1px 3px rgba(var(--black-rgb), 0.6); }
+.msAddress svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--sky-400); }
+
+.msArrow {
+  position: absolute;
+  top: calc(50% - var(--space-12));
+  transform: translateY(-50%);
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(var(--black-rgb), 0.12);
+  border-radius: var(--radius-full);
+  background: rgba(var(--white-rgb), 0.95);
+  color: var(--navy-ink);
+  box-shadow: 0 4px 18px rgba(var(--black-rgb), 0.18);
+  cursor: pointer;
+}
+.msArrow:disabled { opacity: 0.4; cursor: default; }
+.msArrowLeft { left: var(--space-8); }
+.msArrowRight { right: var(--space-8); }
+
+
+@media (max-width: 768px) {
+  .msTrack { gap: var(--space-16); }
+  .msSlide { flex-basis: 82%; }
+  .msCard { height: 440px; }
+  .msBody { padding: var(--space-20) var(--space-20) var(--space-20); }
+  .msHeading { font-size: var(--font-size-lg); }
+  .msArrow { display: none; }
+}
+
+
+.academicsControlBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+  margin-bottom: var(--space-32);
+}
+
+.academicsControlBar .locationSelect { width: auto; flex: none; }
+.academicsControlBar .mobileFilters { display: none; }
+
+@media (width < 1024px) {
+  .academicsControlBar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .academicsControlBar .locationSelect { display: none; }
+  .academicsControlBar .mobileFilters {
+    display: inline-flex;
+    align-self: stretch;
+    height: var(--space-48);
+    min-height: var(--space-48);
+  }
+
+  .academicsControlBar .mobileFilters::before {
+    inset-block: 0;
+  }
+}
+
+.programList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: var(--space-20);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.programCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-24);
+  background: var(--color-surface);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-lg, var(--radius-md));
+  box-shadow: var(--elevation-1);
+  min-width: 0;
+}
+
+.programHead { display: grid; gap: var(--space-12); }
+
+.levelBadge {
+  --badge-rgb: var(--blue-brand-rgb);
+  justify-self: start;
+  padding: var(--space-2) var(--space-10);
+  border: 1px solid rgba(var(--badge-rgb), 0.16);
+  border-radius: var(--radius-full);
+  background: rgba(var(--badge-rgb), 0.08);
+  color: color-mix(in srgb, rgb(var(--badge-rgb)) 72%, var(--slate-900));
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.levelBadge[data-level="DrNB"] { --badge-rgb: var(--violet-600-rgb); }
+.levelBadge[data-level="Fellowship"] { --badge-rgb: var(--teal-600-rgb); }
+.levelBadge[data-level="Nursing"] { --badge-rgb: var(--green-500-rgb); }
+.levelBadge[data-level="Allied Health"] { --badge-rgb: var(--amber-500-rgb); }
+.levelBadge[data-level="Short-term"] { --badge-rgb: var(--red-600-rgb); }
+
+.programTitle {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+  color: var(--navy-ink);
+}
+
+.programSummary {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.programMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-16);
+  font-size: var(--font-size-xs);
+  color: var(--slate-600);
+}
+
+.programMeta span { display: inline-flex; align-items: center; gap: var(--space-6, 6px); }
+.programMeta svg { width: 14px; height: 14px; color: var(--slate-500); }
+
+.programLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6, 6px);
+  margin-top: auto;
+  padding-top: var(--space-8);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.programLink svg { width: 15px; height: 15px; transition: transform var(--duration-base) var(--ease-out); }
+.programLink:hover svg { transform: translateX(3px); }
+.programLink:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
+
+@media (max-width: 640px) {
+  .programCard { padding: var(--space-16); }
+}

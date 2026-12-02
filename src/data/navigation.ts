@@ -29,5 +29,6 @@ export const footerLinks = {
     { label: "NH App", href: "/" },
     { label: "Quality & Accreditations", href: "/" },
     { label: "Feedback", href: "/" },
+    { label: "Academics", href: "/academics" },
   ],
 };
