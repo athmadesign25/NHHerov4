@@ -6,11 +6,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useTransform, useMotionValue, MotionValue } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
 import { ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
-import styles from "./MoreFromOurBlogCarousel.module.css";
+import styles from "@/features/clinical-library/components/blog/MoreFromOurBlogCarousel.module.css";
 
 interface MoreFromOurBlogCarouselProps {
   articles: ArticleItem[];

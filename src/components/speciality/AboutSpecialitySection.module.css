@@ -280,9 +280,10 @@
 
   .mobileTopicIntro {
     font-family: var(--font-family);
-    font-size: var(--font-size-sm, 14px);
+    font-size: var(--font-size-base);
+    font-weight: 400;
     color: var(--color-text-secondary, #64748b);
-    line-height: var(--leading-relaxed, 1.6);
+    line-height: var(--leading-relaxed);
     margin: 0 0 var(--space-16, 16px) 0;
   }
 
@@ -306,8 +307,10 @@
   }
 
   .bulletItem {
-    font-size: var(--font-size-sm, 14px);
-    line-height: 1.55;
+    font-size: var(--font-size-base);
+    font-weight: 400;
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-secondary, var(--slate-600));
   }
 }
 

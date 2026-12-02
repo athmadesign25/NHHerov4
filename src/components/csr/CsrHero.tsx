@@ -3,13 +3,13 @@
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
 import MobileRollingStats from "@/components/ui/MobileRollingStats";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { Award } from "lucide-react";
 import { CsrHeroData } from "@/data/csrData";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import styles from "./CsrHero.module.css";
 
 interface CsrHeroProps {

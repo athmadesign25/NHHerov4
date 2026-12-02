@@ -6,7 +6,7 @@ import React, { useState, useRef, useEffect, useMemo, useCallback } from "react"
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLibraryHeroBlendShrink, LIBRARY_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
+import { useLibraryHeroBlendShrink, LIBRARY_WHITE_PAGE_VARS } from "@/features/clinical-library/lib/useHeroShrink";
 import {
   X,
   RotateCcw,
@@ -19,14 +19,14 @@ import {
   PhoneCall,
   ShieldCheck,
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
 import MobileRollingStats from "@/components/ui/MobileRollingStats";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
-import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
-import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
+import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/features/clinical-library/components/ui/StickyBreadcrumbBar";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import {
   COMMUNITY_RADIO_HERO,

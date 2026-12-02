@@ -16,14 +16,14 @@ import {
   SlidersHorizontal,
   MapPin
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import MobileRollingStats from "@/components/ui/MobileRollingStats";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import { MetricValueReveal } from "@/components/sections/hero/Hero";
-import { HOSPITALS_DIRECTORY_DATA, HospitalDirectoryItem } from "@/data/hospitalsDirectoryData";
+import { MetricValueReveal } from "@/features/clinical-library/components/sections/hero/Hero";
+import { HOSPITALS_DIRECTORY_DATA, HospitalDirectoryItem } from "@/features/clinical-library/data/hospitalsDirectoryData";
 import styles from "./HospitalsLibrary.module.css";
 
 // Key City / Regional Hub Filters

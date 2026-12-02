@@ -1,5 +1,5 @@
 import { DEFAULT_DOCTOR_DESIGN } from "@/features/design-preview/doctorJourney";
-import { getDesign20DirectoryDoctor } from "@/features/search/design20Directory";
+import { getDesign20DirectoryDoctor } from "@/features/clinical-library/features/search/design20Directory";
 import { doctorProfilePath } from "@/features/search/doctorProfileUrl";
 import { buildSearchUrl } from "@/features/search/searchTabs";
 

@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { Mail, PhoneCall } from "lucide-react";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import ContactEnquiry from "./ContactEnquiry";
+import LocationFilters from "./LocationFilters";
 import styles from "./Contact.module.css";
 
 export const metadata: Metadata = {
@@ -23,20 +25,34 @@ function ContactLinks() {
 
 export default function ContactPage() {
   return (
-    <ContactEnquiry recipient={email}>
-      <ListingHeroSection
-        id="contact-hero"
-        className={styles.contactHero}
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact Us" }]}
-        title="Contact Us"
-        subtext="If you have a question, need medical support, or want to connect with one of our hospitals, we’re here. Reach out anytime."
-        backgroundImage="/images/contact/patient-support.webp"
-        imageAlt="Patient support coordinator wearing a headset at a hospital reception desk"
-        imagePosition="78% center"
-      >
-        <div className={styles.heroContacts}><ContactLinks /></div>
-      </ListingHeroSection>
-      <DetailStickyBreadcrumb currentTitle="Contact Us" parentLabel="" />
-    </ContactEnquiry>
+    <>
+      <ContactEnquiry recipient={email}>
+        <ListingHeroSection
+          id="contact-hero"
+          className={styles.contactHero}
+          breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact Us" }]}
+          title="Contact Us"
+          subtext="If you have a question, need medical support, or want to connect with one of our hospitals, we’re here. Reach out anytime."
+          backgroundImage="/images/contact/patient-support.webp"
+          imageAlt="Patient support coordinator wearing a headset at a hospital reception desk"
+          imagePosition="78% center"
+        >
+          <div className={styles.heroContacts}><ContactLinks /></div>
+        </ListingHeroSection>
+        <DetailStickyBreadcrumb currentTitle="Contact Us" parentLabel="" />
+      </ContactEnquiry>
+      <section id="our-location" className={styles.locationSection} aria-labelledby="our-location-heading" data-nav-theme="light">
+        <div className={styles.locationInner}><LocationFilters email={email} /></div>
+      </section>
+      <BlogCtaBanner
+        bg="white"
+        noPaddingTop
+        eyebrow={null}
+        title="Looking for Expert Medical Care?"
+        subtitle="Your health matters. That’s why we make finding and booking the right doctor easy."
+        primaryBtn={{ href: "/book-an-appointment", text: "Find a Specialist" }}
+        secondaryBtn={{ href: "tel:18003090309", text: "Call 1800 309 0309" }}
+      />
+    </>
   );
 }

@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import ListingHeroSection from "@/components/ui/ListingHeroSection";
-import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
+import ListingHeroSection from "@/features/clinical-library/components/ui/ListingHeroSection";
+import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
 import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/components/ui/OrganSystemChipsCarousel";
 import SearchCityPicker from "@/components/ui/search-location/SearchCityPicker";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
+import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import { requestDoctorPosition, type DoctorPosition } from "@/features/search/doctorPosition";
 import { calculateHaversineKm } from "@/components/search/NHSearchExperience/searchData";
 import type { DirectoryFacility } from "./facilities";

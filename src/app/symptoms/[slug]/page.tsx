@@ -17,18 +17,18 @@ import {
   Stethoscope,
   Share2,
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
 import { getSymptomDetailData, SymptomDetailData } from "@/data/symptomsData";
-import { HospitalCard } from "@/components/ui/HospitalCarousel";
-import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
+import { HospitalCard } from "@/features/clinical-library/components/ui/HospitalCarousel";
+import carouselStyles from "@/features/clinical-library/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import SpecialityFAQ from "@/features/clinical-library/components/ui/SpecialityFAQ";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/components/ui/ClinicalReviewedBySection";
+} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
 import {
   NearbySpecialistsCarousel,
   NearbyCareCentresCarousel,
@@ -36,12 +36,12 @@ import {
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
-import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { useHeroShrink } from "@/lib/useHeroShrink";
+import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import MedicallyReviewedBand, {
   DoctorReviewer,
-} from "@/components/ui/MedicallyReviewedBand";
+} from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import {
   DetailBulletList,
   DetailNumberedSteps,

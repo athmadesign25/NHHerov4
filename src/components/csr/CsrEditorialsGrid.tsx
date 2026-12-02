@@ -5,7 +5,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Download, Calendar, FileText, CheckCircle2 } from "lucide-react";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { CardTitleText } from "@/components/ui/CardTitleText";
 import { CsrEditorialItem } from "@/data/csrData";
 import styles from "./CsrEditorialsGrid.module.css";

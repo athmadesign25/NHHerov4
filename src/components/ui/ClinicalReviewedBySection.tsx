@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import { doctorNameSlug } from "@/features/search/doctorProfileUrl";
+import Image from "next/image";
 import Link from "next/link";
 import { ShieldCheck, CheckCircle2, ChevronRight } from "lucide-react";
 import styles from "./ClinicalReviewedBySection.module.css";

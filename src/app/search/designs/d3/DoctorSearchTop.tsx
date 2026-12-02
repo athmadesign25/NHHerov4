@@ -7,7 +7,7 @@ import type Lenis from "lenis";
 import { NH_CITIES } from "@/lib/searchService";
 import type { ConsultationMode } from "@/features/search/doctorListing";
 import { requestDoctorCity } from "@/features/search/doctorLocation";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import SearchLocationUnit from "@/components/ui/search-location/SearchLocationUnit";
 import SearchCityPicker from "@/components/ui/search-location/SearchCityPicker";
 import ui from "@/components/ui/search-location/SearchTheme.module.css";

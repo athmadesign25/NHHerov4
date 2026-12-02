@@ -6,7 +6,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
-import { useHeroShrink } from "@/lib/useHeroShrink";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import { useFeaturedDoctorsCarousel } from "@/lib/useFeaturedDoctorsCarousel";
 import {
@@ -23,20 +23,20 @@ import {
   XCircle,
   AlertCircle,
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { getProcedureDetailData, ProcedureDetailData } from "@/data/procedureDetailGenerator";
-import { HospitalCard } from "@/components/ui/HospitalCarousel";
-import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
+import { getProcedureDetailData, ProcedureDetailData } from "@/features/clinical-library/data/procedureDetailGenerator";
+import { HospitalCard } from "@/features/clinical-library/components/ui/HospitalCarousel";
+import carouselStyles from "@/features/clinical-library/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import SpecialityFAQ from "@/features/clinical-library/components/ui/SpecialityFAQ";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/components/ui/ClinicalReviewedBySection";
-import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
+import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import {
   NearbySpecialistsCarousel,
   NearbyCareCentresCarousel,
@@ -47,7 +47,7 @@ import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import { DetailBulletList, DetailNumberedSteps, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
-import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
 import { duration, ease } from "@/lib/motion";
 import specialityStyles from "@/components/speciality/SpecialityDesign2.module.css";
 import styles from "./ProcedureDetail.module.css";

@@ -10,9 +10,9 @@ export const footerLinks = {
     { label: "International Patients", href: "/" },
   ],
   "About": [
-    { label: "About Narayana Health", href: "/" },
+    { label: "About Narayana Health", href: "/about-us" },
     { label: "Leadership", href: "/" },
-    { label: "Awards & Recognition", href: "/" },
+    { label: "Awards & Recognition", href: "/about-us" },
     { label: "Press & Media", href: "/" },
     { label: "CSR Initiatives", href: "/csr" },
     { label: "Community Radio (90.4 FM)", href: "/community-radioprogram" },
@@ -29,5 +29,6 @@ export const footerLinks = {
     { label: "NH App", href: "/" },
     { label: "Quality & Accreditations", href: "/" },
     { label: "Feedback", href: "/" },
+    { label: "Academics", href: "/academics" },
   ],
 };

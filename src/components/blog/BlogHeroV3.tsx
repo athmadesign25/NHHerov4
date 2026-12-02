@@ -3,13 +3,13 @@
 import React, { useRef } from "react";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import { motion } from "framer-motion";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
 import MobileRollingStats from "@/components/ui/MobileRollingStats";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import MoreFromOurBlogCarousel from "@/components/blog/MoreFromOurBlogCarousel";
 import { ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import styles from "./BlogHeroV3.module.css";
 
 const BLOG_HERO_STATS = [

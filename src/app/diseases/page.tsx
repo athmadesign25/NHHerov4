@@ -2,30 +2,30 @@
 
 import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import React, { useState, useMemo, useEffect, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import {
-  Search,
-  X,
+import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
+import { 
+  Search, 
+  X, 
   Activity,
   Layers
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
+import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
 import MobileRollingStats from "@/components/ui/MobileRollingStats";
 import {
   DEFAULT_ORGAN_FILTER_OPTIONS,
 } from "@/components/ui/OrganSystemChipsCarousel";
-import { MetricValueReveal } from "@/components/sections/hero/Hero";
-import { DISEASES_DATA, DiseaseItem } from "@/data/diseasesData";
+import { MetricValueReveal } from "@/features/clinical-library/components/sections/hero/Hero";
+import { DISEASES_DATA, DiseaseItem } from "@/features/clinical-library/data/diseasesData";
 import styles from "./DiseasesLibrary.module.css";
 
 // 14 Key Organ & Clinical Filters

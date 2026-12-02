@@ -12,7 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import {
   Search,
   X,
@@ -20,19 +20,18 @@ import {
   Activity,
   Layers,
 } from "lucide-react";
-import ListingHeroSection from "@/components/ui/ListingHeroSection";
-import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
+import ListingHeroSection from "@/features/clinical-library/components/ui/ListingHeroSection";
+import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityMobileBookingFAB from "@/components/speciality/SpecialityMobileBookingFAB";
 import {
   DEFAULT_ORGAN_FILTER_OPTIONS,
 } from "@/components/ui/OrganSystemChipsCarousel";
 import {
   TREATMENTS_PROCEDURES_DATA,
   TreatmentProcedureItem
-} from "@/data/treatmentsProceduresData";
+} from "@/features/clinical-library/data/treatmentsProceduresData";
 import styles from "@/app/treatments/TreatmentsLibrary.module.css";
 
 // Pure Organ-Only Circular Filters (Red, Blue & White 3D/Clean SVG Icons)
@@ -430,7 +429,7 @@ export default function TreatmentsV2Library() {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         bg="transparent"
-        eyebrow={null}
+        eyebrow="MULTI-DISCIPLINARY SURGICAL BOARD"
         title="Looking for a Surgical Second Opinion or Cost Estimate?"
         subtitle="Our senior surgical boards review complex diagnoses, imaging reports, and recommend minimally invasive surgical alternatives with transparent, all-inclusive pricing."
         primaryBtn={{
@@ -472,7 +471,7 @@ export default function TreatmentsV2Library() {
               <div className={styles.sheetHeader}>
                 <div className={styles.sheetTitleWrap}>
                   <h3 className={styles.sheetTitle}>Filter by Organ System</h3>
-                  <span className={styles.sheetSubtitle}>Filter by patient age group and organ system</span>
+                  <span className={styles.sheetSubtitle}>Choose an organ to filter procedures</span>
                 </div>
                 <button
                   type="button"
@@ -485,49 +484,6 @@ export default function TreatmentsV2Library() {
               </div>
 
               <div className={styles.sheetBody}>
-                {/* Adult & Paediatric Patient Group Filter */}
-                <div className={styles.sheetSubFilterSection}>
-                  <div className={styles.sheetSectionTitleRow}>
-                    <span className={styles.sheetSectionLabel}>Patient Group</span>
-                  </div>
-                  <div className={styles.sheetPatientGroupRow}>
-                    <button
-                      type="button"
-                      className={`${styles.sheetPatientChip} ${selectedSubFilter === "all" ? styles.sheetPatientChipActive : ""}`}
-                      onClick={() => {
-                        setSelectedSubFilter("all");
-                        setSelectedLetter(null);
-                      }}
-                    >
-                      <span>All</span>
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.sheetPatientChip} ${selectedSubFilter === "adult" ? styles.sheetPatientChipActive : ""}`}
-                      onClick={() => {
-                        setSelectedSubFilter(selectedSubFilter === "adult" ? "all" : "adult");
-                        setSelectedLetter(null);
-                      }}
-                    >
-                      <span>Adult</span>
-                    </button>
-                    <button
-                      type="button"
-                      className={`${styles.sheetPatientChip} ${selectedSubFilter === "pediatric" ? styles.sheetPatientChipActive : ""}`}
-                      onClick={() => {
-                        setSelectedSubFilter(selectedSubFilter === "pediatric" ? "all" : "pediatric");
-                        setSelectedLetter(null);
-                      }}
-                    >
-                      <span>Paediatric</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className={styles.sheetSectionTitleRow}>
-                  <span className={styles.sheetSectionLabel}>Organ System</span>
-                </div>
-
                 <button
                   type="button"
                   className={`${styles.sheetOrganCard} ${!selectedOrgan ? styles.sheetOrganCardActive : ""}`}
@@ -579,14 +535,12 @@ export default function TreatmentsV2Library() {
               </div>
 
               <div className={styles.sheetFooter}>
-                {selectedOrgan || selectedSubFilter !== "all" ? (
+                {selectedOrgan ? (
                   <button
                     type="button"
                     className={styles.sheetResetBtn}
                     onClick={() => {
                       setSelectedOrgan(null);
-                      setSelectedSubFilter("all");
-                      setSelectedLetter(null);
                     }}
                   >
                     Reset

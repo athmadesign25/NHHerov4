@@ -11,7 +11,7 @@ import { design16DoctorsInLocation,hasDesign16Availability,readDesign16Date } fr
 import { design17BookingUrl } from "@/features/search/design17Booking";
 import { design17ConsultationHistory } from "@/features/search/design17ConsultationHistory";
 import { searchDesign17Directory } from "@/features/search/design17DirectorySearch";
-import { design20Directory,design20SearchableIds,getDesign20BookingDoctor,getDesign20ProfileDoctor } from "@/features/search/design20Directory";
+import { design20Directory,design20SearchableIds,getDesign20BookingDoctor,getDesign20ProfileDoctor } from "@/features/clinical-library/features/search/design20Directory";
 import { design21CardMode,design21FilterRecovery,findDesign21NextAvailability,incompatibleHospitalFilters,refineDesign21Doctors } from "@/features/search/design21Filters";
 import { catalogResults,emptyCatalogFilters,filterCatalog,readCatalogFilters,readSearchLocation,type CatalogFilters as CatalogFilterValues,type SearchCatalogs,type SearchResultItem } from "@/features/search/design3Data";
 import { DOCTOR_LANDING_CITIES,getDoctorLandingContext,getDoctorListingCopy } from "@/features/search/doctorLandingPages";

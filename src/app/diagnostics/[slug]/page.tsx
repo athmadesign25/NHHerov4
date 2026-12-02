@@ -1,11 +1,11 @@
 "use client";
 
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
-import { useHeroShrink } from "@/lib/useHeroShrink";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import {
   Link as LinkIcon,
@@ -15,20 +15,20 @@ import {
   Check,
   Share2
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { getDiagnosticDetailData, DiagnosticDetailData } from "@/data/diagnosticsData";
-import { HospitalCard } from "@/components/ui/HospitalCarousel";
-import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
+import { HospitalCard } from "@/features/clinical-library/components/ui/HospitalCarousel";
+import carouselStyles from "@/features/clinical-library/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import SpecialityFAQ from "@/features/clinical-library/components/ui/SpecialityFAQ";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/components/ui/ClinicalReviewedBySection";
-import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
+import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import {
   NearbySpecialistsCarousel,
   NearbyCareCentresCarousel,
@@ -37,7 +37,7 @@ import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
-import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
 import {
   DetailBulletList,
   DetailNumberedSteps,
@@ -214,7 +214,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                   style={{ display: "inline-flex" }}
                 >
                   <Link
-                    href={specialityBookingEntry(detail.specialitySlug)}
+                    href={`/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`}
                     className={styles.heroButton}
                   >
                     Book Diagnostic Test
@@ -310,7 +310,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
         <main className={styles.mainLayoutContainer}>
           {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
           <ClinicalAtAGlanceCard
-            bookingHref={`/health-checkups?tab=tests&q=${encodeURIComponent(detail.shortTitle)}`}
+            bookingHref="/diagnostics"
             secondOpinionHref="/book-an-appointment?flow=second-opinion"
             theme="dynamic"
           />
@@ -514,7 +514,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
-        consultHref={`/health-checkups?tab=tests&q=${encodeURIComponent(detail.shortTitle)}`}
+        consultHref={`/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`}
         consultLabel={"Book\nConsultation"}
         conditionTitle={detail.shortTitle}
         pulseQuery={`I want to know about ${detail.title}: test preparation, procedure details, and how to get results.`}

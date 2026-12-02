@@ -1,5 +1,5 @@
 import { doctorsData, DoctorData } from "./doctors";
-import { HOSPITALS_DATA, HospitalItem } from "./hospitalsData";
+import { HOSPITALS_DATA, HospitalItem } from "@/features/clinical-library/data/hospitalsData";
 
 export interface DoctorDetailItem {
   name: string;

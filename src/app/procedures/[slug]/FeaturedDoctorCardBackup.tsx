@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { procedureDoctorBookingHref } from "@/app/procedures/bookingLinks";
-import type { DoctorItem } from "@/data/procedureDetailGenerator";
+import type { DoctorItem } from "@/features/clinical-library/data/procedureDetailGenerator";
 import styles from "./FeaturedDoctorCardBackup.module.css";
 
 interface FeaturedDoctorCardBackupProps {

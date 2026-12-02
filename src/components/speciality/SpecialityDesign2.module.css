@@ -4124,3 +4124,17 @@
     --featured-fade-right: 28px;
   }
 }
+
+@media (max-width: 768px) {
+  /* Anchor the menu to the pinned bar, outside the scrolling breadcrumb row. */
+  .programmeTabsContainerPinned .programmeDropdownWrapper {
+    position: static;
+  }
+
+  .programmeTabsContainerPinned .programmeDropdownMenu {
+    inset-inline: var(--space-12);
+    width: auto;
+    max-height: calc(100dvh - var(--nav-height) - var(--space-64));
+    white-space: normal;
+  }
+}

@@ -4,7 +4,7 @@ import { useAboutReducedMotion } from "./useAboutReducedMotion";
 import Image from "next/image";
 import { Fragment, useRef, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import { Pause, Play } from "lucide-react";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { useMedalOrbit } from "./useMedalOrbit";
 import { useInView } from "framer-motion";
 import { ABOUT_HONOURS_ITEMS as honours, type AboutHonourItem } from "@/data/aboutUsData";

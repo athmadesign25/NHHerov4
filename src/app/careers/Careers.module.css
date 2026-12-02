@@ -1053,6 +1053,10 @@
     margin-bottom: var(--space-24);
   }
 
+  .searchBoxWrap {
+    flex: none;
+  }
+
   .resultsHeaderRow {
     margin-bottom: var(--space-16);
   }
@@ -1126,5 +1130,23 @@
   .signupForm input {
     flex: auto;
     min-height: var(--space-48);
+  }
+}
+
+.rolesControlBar .mobileFilters { display: none; }
+
+@media (width < 1024px) {
+  .rolesControlBar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .rolesControlBar .filterSelect { display: none; }
+  .rolesControlBar .mobileFilters {
+    display: inline-flex;
+    align-self: stretch;
+  }
+  .rolesControlBar .mobileFilters::before {
+    inset-block: 0;
   }
 }

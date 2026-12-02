@@ -9,7 +9,7 @@ import {
 import styles from "./NHSearchExperience.module.css";
 import { TreatmentItemData, ArticleItemData } from "./searchData";
 
-import { TREATMENTS_PROCEDURES_DATA } from "@/data/treatmentsProceduresData";
+import { TREATMENTS_PROCEDURES_DATA } from "@/features/clinical-library/data/treatmentsProceduresData";
 
 import PulseAIAvatar from "./PulseAIAvatar";
 

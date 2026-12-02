@@ -290,7 +290,93 @@ export interface DiseaseDetailData {
 }
 
 export function getDiseaseDetailData(slug: string): DiseaseDetailData {
-  const match = DISEASES_DATA.find((d) => d.slug === slug) || DISEASES_DATA[0];
+  const normalizedSlug = slug.toLowerCase();
+  const existingMatch =
+    DISEASES_DATA.find((d) => d.slug === normalizedSlug) ||
+    DISEASES_DATA.find((d) => d.slug.includes(normalizedSlug) || normalizedSlug.includes(d.slug)) ||
+    DISEASES_DATA.find((d) => d.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") === normalizedSlug);
+
+  let match: DiseaseItem;
+
+  if (existingMatch) {
+    match = existingMatch;
+  } else {
+    const words = normalizedSlug.split("-").filter(Boolean);
+    const formattedTitle = words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+    const isCancer = normalizedSlug.includes("cancer") || normalizedSlug.includes("tumour") || normalizedSlug.includes("sarcoma") || normalizedSlug.includes("leukaemia") || normalizedSlug.includes("lymphoma") || normalizedSlug.includes("melanoma");
+    const isCardiac = normalizedSlug.includes("heart") || normalizedSlug.includes("cardiac") || normalizedSlug.includes("artery") || normalizedSlug.includes("valve") || normalizedSlug.includes("arrhythmia") || normalizedSlug.includes("angina") || normalizedSlug.includes("cad");
+    const isNeuro = normalizedSlug.includes("brain") || normalizedSlug.includes("spine") || normalizedSlug.includes("stroke") || normalizedSlug.includes("neuro") || normalizedSlug.includes("epilepsy");
+    const isGI = normalizedSlug.includes("stomach") || normalizedSlug.includes("oesophagus") || normalizedSlug.includes("colon") || normalizedSlug.includes("pancrea") || normalizedSlug.includes("bowel") || normalizedSlug.includes("liver") || normalizedSlug.includes("gall") || normalizedSlug.includes("gastro");
+
+    let speciality = "Multidisciplinary Clinical Care";
+    let specialitySlug = "oncology";
+    let organ: DiseaseItem["organ"] = "other";
+
+    if (isCancer) {
+      speciality = "Oncology & Surgical Oncology";
+      specialitySlug = "oncology";
+      organ = "cancer";
+    } else if (isCardiac) {
+      speciality = "Cardiology & Cardiac Surgery";
+      specialitySlug = "cardiology";
+      organ = "heart";
+    } else if (isNeuro) {
+      speciality = "Neurology & Neurosurgery";
+      specialitySlug = "neurology";
+      organ = "brain";
+    } else if (isGI) {
+      speciality = "Gastroenterology & GI Surgery";
+      specialitySlug = "gastroenterology";
+      organ = "stomach";
+    }
+
+    if (normalizedSlug.includes("stomach")) organ = "stomach";
+    else if (normalizedSlug.includes("lung") || normalizedSlug.includes("thoracic")) organ = "lungs";
+    else if (normalizedSlug.includes("liver")) organ = "liver";
+    else if (normalizedSlug.includes("kidney") || normalizedSlug.includes("renal")) organ = "kidney";
+    else if (normalizedSlug.includes("brain")) organ = "brain";
+    else if (normalizedSlug.includes("heart")) organ = "heart";
+    else if (normalizedSlug.includes("bone")) organ = "bones";
+
+    match = {
+      id: normalizedSlug,
+      slug: normalizedSlug,
+      letter: formattedTitle.charAt(0).toUpperCase() || "A",
+      title: formattedTitle.includes("Cancer") || formattedTitle.includes("Disease") || formattedTitle.includes("Disorder") || formattedTitle.includes("Tumour")
+        ? formattedTitle
+        : `${formattedTitle} Disorder`,
+      shortTitle: formattedTitle,
+      speciality,
+      specialitySlug,
+      organ,
+      stageOrType: isCancer ? "Stage I - IV Staging" : "Primary Clinical Staging",
+      image: isCancer ? "/assets/patient_in_1.png" : "/assets/hospital_1.png",
+      summary: `Comprehensive multidisciplinary diagnosis, surgical precision, and evidence-based protocols for ${formattedTitle}.`,
+      overview: `${formattedTitle} is treated with high-precision diagnostics and organ-specific specialist boards at Narayana Health. Our clinical teams collaborate across medical, surgical, and supportive disciplines to formulate individualised care pathways delivering high clinical outcomes and long-term quality of life.`,
+      symptoms: [
+        "Persistent localized discomfort or unexplained pain",
+        "Unexplained weight changes, weakness, or systemic fatigue",
+        "Functional limitations impacting daily activities",
+        "Observable metabolic, physiological, or anatomical changes",
+      ],
+      riskFactors: [
+        "Genetic predispositions and family clinical history",
+        "Environmental exposures, chronic inflammation, or lifestyle risk factors",
+        "Age-associated physiological changes and comorbidities",
+        "Delayed early clinical screening or unmonitored symptoms",
+      ],
+      diagnosticProcedures: [
+        "High-definition cross-sectional imaging (CT / MRI / Ultrasound)",
+        "Advanced laboratory biomarker profiling and histopathology",
+        "Functional organ assessments and minimally invasive evaluations",
+      ],
+      treatments: [
+        "Minimally invasive and robotic-assisted surgical interventions",
+        "Targeted medical therapies and evidence-based pharmacological protocols",
+        "Structured multidisciplinary post-treatment rehabilitation and surveillance",
+      ],
+    };
+  }
 
   const matched = doctorsData.filter((d: DoctorData) =>
     d.speciality.toLowerCase().includes(match.specialitySlug) ||

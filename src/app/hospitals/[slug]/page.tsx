@@ -7,7 +7,7 @@ import Link from "next/link";
 import { defaultDoctorListingUrl } from "@/features/design-preview/doctorJourney";
 import { design20Directory } from "@/features/search/design20Directory";
 import { motion, AnimatePresence } from "framer-motion";
-import { useHeroShrink } from "@/lib/useHeroShrink";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import {
   Link as LinkIcon,
@@ -17,24 +17,24 @@ import {
   Check,
   Share2
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { getHospitalDetailData, HospitalDetailData } from "@/data/hospitalsDirectoryData";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
+import { getHospitalDetailData, HospitalDetailData } from "@/features/clinical-library/data/hospitalsDirectoryData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import SpecialityFAQ from "@/features/clinical-library/components/ui/SpecialityFAQ";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import ShareWidget from "@/components/ui/ShareWidget";
-import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import {
   DetailBulletList,
   DetailSimpleFactsRow,
 } from "@/components/ui/DetailReadingBlocks";
-import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
-import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
+import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
+import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/features/clinical-library/components/ui/StickyBreadcrumbBar";
 import styles from "./HospitalDetail.module.css";
 
 interface PageProps {
@@ -210,7 +210,7 @@ export default function HospitalDetailPage({ params }: PageProps) {
                   transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
                 >
                   <Link
-                    href={hospitalBookingHref}
+                    href={`/doctors?location=${encodeURIComponent(detail.city)}`}
                     className={styles.heroButton}
                   >
                     Book Hospital OPD
@@ -494,7 +494,7 @@ export default function HospitalDetailPage({ params }: PageProps) {
                         <p className={styles.docDesig}>{doc.designation}</p>
                         <p className={styles.docExp}>{doc.experience} &bull; {detail.city}</p>
                         <Link
-                          href={hospitalBookingHref}
+                          href={`/doctors?location=${encodeURIComponent(detail.city)}`}
                           className={styles.docBookBtn}
                         >
                           <span>Consult Doctor</span>
@@ -560,7 +560,7 @@ export default function HospitalDetailPage({ params }: PageProps) {
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
-        consultHref={hospitalBookingHref}
+        consultHref={`/doctors?location=${encodeURIComponent(detail.city)}`}
         consultLabel={"Book\nOPD Now"}
         conditionTitle={detail.name}
         pulseQuery={`I want to know about facilities, specialists, and appointments at ${detail.name}, ${detail.city}.`}

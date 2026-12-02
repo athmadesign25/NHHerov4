@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowUpRight, CheckCircle2, ChevronLeft, ChevronRight, X } from "lucide-react";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { ABOUT_OVERVIEW_STORIES, AboutOverviewStory } from "@/data/aboutUsData";
 import { duration, ease } from "@/lib/motion";
 import styles from "./AboutOverviewCarousel.module.css";

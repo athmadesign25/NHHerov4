@@ -6,10 +6,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, RotateCcw } from "lucide-react";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
-import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
-import { LIBRARY_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
+import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
+import { LIBRARY_WHITE_PAGE_VARS } from "@/features/clinical-library/lib/useHeroShrink";
 import { ArticleItem } from "@/data/articlesDirectoryData";
 import styles from "./BlogCategoryExplore.module.css";
 

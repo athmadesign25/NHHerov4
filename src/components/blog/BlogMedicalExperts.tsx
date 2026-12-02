@@ -4,7 +4,7 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useTransform, useMotionValue, MotionValue } from "framer-motion";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./BlogMedicalExperts.module.css";
 

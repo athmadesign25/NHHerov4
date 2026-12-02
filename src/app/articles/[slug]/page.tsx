@@ -17,27 +17,27 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
+import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
 import RollingNumber from "@/components/ui/RollingNumber";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { useHeroShrink } from "@/lib/useHeroShrink";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import { getArticleDetailData, ArticleDetailData, ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import MoreFromOurBlogCarousel from "@/components/blog/MoreFromOurBlogCarousel";
 import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/components/ui/ClinicalReviewedBySection";
+} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
 import { NearbySpecialistsCarousel } from "@/components/ui/NearbyClinicalCarousels";
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
-import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import { DetailBulletList, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
 import styles from "./ArticleDetail.module.css";
 
@@ -578,7 +578,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
-        consultHref={specialityBookingEntry(detail.categorySlug)}
+        consultHref={`/doctors?speciality=${encodeURIComponent(detail.categorySlug || detail.category)}`}
         consultLabel={"Book\nOPD"}
         conditionTitle={detail.title}
         pulseQuery={`I want to learn more about "${detail.title}": clinical advice, diagnosis, and treatment options.`}

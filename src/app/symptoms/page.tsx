@@ -7,24 +7,24 @@ import Image from "next/image";
 import Link from "next/link";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import {
   Search,
   X,
   AlertTriangle,
   Activity
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
+import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
 import MobileRollingStats from "@/components/ui/MobileRollingStats";
 import {
   DEFAULT_ORGAN_FILTER_OPTIONS,
 } from "@/components/ui/OrganSystemChipsCarousel";
-import { MetricValueReveal } from "@/components/sections/hero/Hero";
+import { MetricValueReveal } from "@/features/clinical-library/components/sections/hero/Hero";
 import { SYMPTOMS_DATA, SymptomItem } from "@/data/symptomsData";
 import styles from "./SymptomsLibrary.module.css";
 
@@ -335,7 +335,7 @@ export default function SymptomsLibraryPage() {
                 <AnimatePresence mode="popLayout">
                   {displayedItems.map((item, idx) => {
                   const detailUrl = `/symptoms/${item.slug}`;
-                  const doctorsUrl = specialityBookingEntry(item.specialitySlug);
+                  const doctorsUrl = `/doctors?speciality=${encodeURIComponent(item.specialitySlug)}`;
 
                   return (
                     <motion.article

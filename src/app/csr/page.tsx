@@ -2,15 +2,15 @@
 
 import React, { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import CsrHero from "@/components/csr/CsrHero";
 import CsrEditorialsGrid from "@/components/csr/CsrEditorialsGrid";
 import CsrTransitionBridge from "@/components/csr/CsrTransitionBridge";
 import CsrProgramsFlow from "@/components/csr/CsrProgramsFlow";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import PinnedStickyShell from "@/components/ui/PinnedStickyShell";
-import StickyBreadcrumbBar, { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
+import StickyBreadcrumbBar, { HEALTH_LIBRARY_SIBLING_PAGES } from "@/features/clinical-library/components/ui/StickyBreadcrumbBar";
 import { CSR_HERO_DATA, CSR_EDITORIALS_DATA, CSR_PROGRAMS_DATA } from "@/data/csrData";
 
 const CSR_SIBLING_PAGES = [
