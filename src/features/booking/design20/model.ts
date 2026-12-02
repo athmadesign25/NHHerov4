@@ -217,7 +217,7 @@ export function design20BackUrl(draft: Design15Draft, returnTo: string, bookingE
   return `${url.pathname}?${url.searchParams}`;
 }
 
-export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingEntry?: string | null): string {
+export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingEntry?: string | null, summaryDesign?: string | null): string {
   const params = new URLSearchParams({ design: "d20", returnTo: design20ListingReturnTo(returnTo),
     mode: draft.selection.mode, hospital: draft.selection.hospital, date: draft.selection.date });
   const entry = design20ProfileEntryUrl(bookingEntry, draft.doctorId);
@@ -227,6 +227,7 @@ export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingE
     return `/doctors/${encodeURIComponent(draft.doctorId)}/book/confirmation?${params}`;
   }
   params.set("step", draft.stage);
+  if (summaryDesign && /^[1-5]$/.test(summaryDesign)) params.set("summaryDesign", summaryDesign);
   if ((draft as Design20Draft).reservationSkipped) params.set("reservation", "1");
   return `/doctors/${encodeURIComponent(draft.doctorId)}/book?${params}`;
 }

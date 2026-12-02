@@ -25,3 +25,5 @@
   .label { min-height: calc(var(--space-40) + var(--space-4)); }
 }
 @media (forced-colors: active) { .label { color: CanvasText; } }
+/* Mobile selections and their reset actions live in the filter sheet. */
+@media (max-width: 768px) { .row { display: none; } }

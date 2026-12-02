@@ -68,13 +68,36 @@
 .content[data-compact] [data-appointment-options] { flex: none; }
 .content[data-compact] [data-appointment-scroll] { overflow: visible; }
 
-@media (max-width: 639px) {
+.sheetHandle {
+  display: none;
+}
+
+@media (max-width: 768px) {
   .positioner {
     --expanded-booking-anchor: bottom;
     top: auto;
     bottom: calc(var(--booking-dock-gutter) + env(safe-area-inset-bottom));
     max-height: calc(100dvh - var(--booking-dock-gutter) * 2 - env(safe-area-inset-bottom));
   }
+  .sheetHandle {
+    display: grid;
+    place-items: center;
+    flex: 0 0 calc(var(--space-48) - var(--space-4));
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .sheetHandle span { width: var(--space-40); height: var(--space-4); border-radius: var(--radius-full); background: var(--color-text-muted); }
+  .sheetHandle:hover span { background: var(--color-text); }
+  .sheetHandle:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(var(--space-2) * -1); }
+  .content [data-appointment-booking-panel] { flex: 1; height: auto; min-height: 0; }
+  .content [data-appointment-scroll] { overflow-x: hidden; overflow-y: auto; touch-action: pan-x pan-y pinch-zoom; overflow-anchor: none; }
+  .content[data-compact] [data-appointment-booking-panel] { flex: none; }
+  .content[data-compact] [data-appointment-scroll] { overflow: visible; }
+  .content [data-appointment-hospital][data-reserved="true"] { display: none; }
 }
 
 @media (prefers-reduced-transparency: reduce) {

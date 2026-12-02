@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, Sun, Sunrise, Sunset } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { appointmentDates, DESIGN16_BOOKING_DAYS, indiaDate } from "@/features/booking/appointmentTime";
@@ -132,13 +132,16 @@ export default function AppointmentSelector({ doctor, selection, now, onChange, 
       <div className={styles.timeHeading} data-appointment-field-heading><h3 id={`${id}-time-title`}>Select time</h3>{firstExecutiveTime && <ExecutiveSlotTag discovery selection={{ ...selection, time: firstExecutiveTime }} />}</div>
       {slots.length ? <div className={styles.scrollRow} data-appointment-time-body data-lenis-prevent-horizontal>
         <div className={styles.times} ref={times} id={`${id}-times`} data-d20-times data-rows={slots.length > 4 ? 2 : 1} data-fade-start={timeEdges.start} data-fade-end={timeEdges.end} onScroll={updateTimeEdges} data-lenis-prevent-horizontal role="group" aria-labelledby={`${id}-time-title`}>
-          {slots.map(slot => {
+          {slots.map((slot, index) => {
+            const PeriodIcon = slot.period === "morning" ? Sunrise : slot.period === "afternoon" ? Sun : Sunset;
             const selected = selection.time === slot.time;
-            return <button key={slot.time} className={`${chip.chip} ${slot.isExecutive ? executiveStyles.slot : ""}`} type="button" data-executive={slot.isExecutive || undefined} aria-pressed={selected} aria-label={`Choose ${slot.time}${slot.isExecutive ? ", executive slot" : ""} on ${formatBookingDate(selection.date)}`} onClick={() => onChange({ ...selection, time: slot.time })}>
+            return <Fragment key={slot.time}>
+              {(index === 0 || slots[index - 1].period !== slot.period) && <h4 className={styles.timePeriod}><PeriodIcon size={18} aria-hidden />{slot.period}</h4>}
+              <button className={`${chip.chip} ${slot.isExecutive ? executiveStyles.slot : ""}`} type="button" data-executive={slot.isExecutive || undefined} aria-pressed={selected} aria-label={`Choose ${slot.time}${slot.isExecutive ? ", executive slot" : ""} on ${formatBookingDate(selection.date)}`} onClick={() => onChange({ ...selection, time: slot.time })}>
               {slot.isExecutive && <ExecutiveIcon selected={selected} />}
               <span className={executiveStyles.slotLabel}>{slot.time}</span>
               {slot.isExecutive && selected && <span key={`${selection.date}:${selection.hospital}:${slot.time}`} className={executiveStyles.shimmer} aria-hidden />}
-            </button>;
+            </button></Fragment>;
           })}
         </div>
         {scrollControls("times", timeEdges)}

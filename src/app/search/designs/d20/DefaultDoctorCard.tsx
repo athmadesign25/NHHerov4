@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, ChevronDown, History, UserRound } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ChevronRight, History, UserRound } from "lucide-react";
 import ExecutiveIcon from "@/features/booking/components/ExecutiveIcon";
 import { indiaDate } from "@/features/booking/appointmentTime";
 import { doctorHospitals, readListingParams, withSelectedDoctorHospital, type ConsultationMode, type DoctorListingItem } from "@/features/search/doctorListing";
@@ -14,6 +14,7 @@ import { design17BookingUrl } from "@/features/search/design17Booking";
 import { design17ProfileUrl } from "@/features/search/design17Profile";
 import ProfileShare from "./ProfileShare";
 import HospitalLocationMenu from "./HospitalLocationMenu";
+import ClinicBadge from "./ClinicBadge";
 import ExpertiseSummary from "./ExpertiseSummary";
 import SpecialitySummary from "./SpecialitySummary";
 import { getDesign20Availability } from "@/features/search/design20Availability";
@@ -107,15 +108,27 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   };
 
   const closeLocations = useCallback(() => setLocOpen(false), []);
+  const mobileHospitalName = <span className={styles.mobileHospitalName}>
+    <span className={styles.mobileHospitalLabel}>{activeHospital || "Contact NH for hospital details"}</span>
+    <span className={styles.mobileHospitalMeta}>
+      <ClinicBadge location={activeHospital} />
+      {locations.length > 1 && <span className={styles.moreLocations} aria-hidden>+{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span>}
+    </span>
+  </span>;
 
   return <motion.article aria-labelledby={nameId} className={styles.card} data-doctor-card data-locations-open={locOpen || undefined} data-expanding-preview={expandFromSurface || undefined}
     layoutId={cardDesign === "d20" && !reduced && !expandFromSurface ? `d20-card-${doc.id}` : undefined}
     initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25, ease: [.22, 1, .36, 1] }}>
+    <div className={styles.overview}>
+    <div className={styles.portraitStack}>
     <div className={`${styles.portrait} ${officialPortrait ? styles.officialPortrait : ""} ${thumbnailPortrait ? styles.thumbnailPortrait : ""}`}>
       {doc.img && failedImage !== doc.img
-        ? <><div className={styles.photoFrame}><Image src={doc.img} alt="" fill sizes="(max-width: 639px) calc(100vw - 32px), (max-width: 1199px) 48vw, (max-width: 1519px) 36vw, 408px" loading={priority ? "eager" : "lazy"} className={styles.photo} onError={() => setFailedImage(doc.img)} /></div>
-          {thumbnailPortrait && <Image src={doc.img} alt="" fill sizes="(max-width: 639px) 100vw, 408px" className={styles.photoAmbient} aria-hidden />}</>
+        ? <><div className={styles.photoFrame}><Image src={doc.img} alt="" fill sizes={isDesign21 ? "(max-width: 767px) 60vw, (max-width: 1199px) 48vw, (max-width: 1519px) 36vw, 408px" : "(max-width: 639px) calc(100vw - 32px), (max-width: 1199px) 48vw, (max-width: 1519px) 36vw, 408px"} loading={priority ? "eager" : "lazy"} className={styles.photo} onError={() => setFailedImage(doc.img)} /></div>
+          {thumbnailPortrait && <Image src={doc.img} alt="" fill sizes={isDesign21 ? "(max-width: 767px) 100vw, 408px" : "(max-width: 639px) 100vw, 408px"} className={styles.photoAmbient} aria-hidden />}</>
         : <div className={styles.portraitFallback}><UserRound size={64} strokeWidth={1} aria-hidden /><span>Photo unavailable</span></div>}
+      {doc.isExecutive && <span className={`${styles.tag} ${styles.tagExecutive} ${styles.imageExecutive}`}><ExecutiveIcon />Executive</span>}
+    </div>
+    <Link href={profileUrl} className={styles.mobileProfileLink} aria-label={`View profile of ${doc.name}`}><span>View profile</span><ChevronRight size={14} aria-hidden /></Link>
     </div>
     <span className={styles.scrim} aria-hidden />
     <ProfileShare className={styles.share} doctorName={doc.name} profileUrl={profileUrl} />
@@ -126,21 +139,23 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
       </div>}
       <div className={styles.identityText}>
         <h2 id={nameId} className={styles.name} aria-label={doc.name}>
-          <motion.span layout={reduced ? false : "position"} layoutId={cardDesign === "d20" && !reduced ? `d20-name-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>{doc.name}</motion.span>
+          <motion.span layout={reduced ? false : "position"} layoutId={cardDesign === "d20" && !reduced ? `d20-name-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}><Link href={profileUrl} className={styles.nameLink} aria-label={`View profile of ${doc.name}`}><span>{doc.name}</span><ArrowRight size={14} className={styles.nameCue} aria-hidden /></Link><span className={styles.mobileName}>{doc.name}</span></motion.span>
         </h2>
         {(content.speciality || content.experienceValue) && <div className={styles.identityMeta}>
           {content.speciality && <SpecialitySummary text={content.speciality}
             layoutId={cardDesign === "d20" && !reduced ? `d20-speciality-${doc.id}` : undefined} />}
           {experienceYears && <span className={styles.experience} aria-label={`${experienceYears}+ years ${content.experienceLabel}`}>
             {content.speciality && <span className={styles.metaSeparator} aria-hidden>·</span>}
-            <strong>{experienceYears}+ yrs</strong>
+            <span>{experienceYears}+ yrs</span>
           </span>}
         </div>}
+        {doc.degrees && <p className={styles.mobileQualifications} title={doc.degrees}>{doc.degrees}</p>}
         <ExpertiseSummary terms={content.fullExpertise} />
         {content.language && <p className={styles.languageMatch}>Speaks {content.language}</p>}
         <Link href={profileUrl} className={styles.profileLink} aria-label={`View profile of ${doc.name}`}>View profile <ArrowRight size={14} aria-hidden /></Link>
       </div>
     </header>
+    </div>
     <motion.div className={styles.body} layoutId={cardDesign === "d20" && !reduced && !expandFromSurface ? `d20-summary-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>
       {/* The booking container grows into the slot panel; the portrait and
           identity stay stationary beneath the backdrop throughout the morph. */}
@@ -151,9 +166,10 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
         <div className={styles.hospitalRow}>
           {locations.length > 1 ? <button ref={locationButtonRef} type="button" className={`${styles.hospital} ${styles.hospitalSelector}`}
             aria-expanded={locOpen} aria-controls={popId}
-            aria-label={`${activeHospital}. Change hospital for ${doc.name}, ${locations.length} locations`} onClick={() => setLocOpen(previous => !previous)}>
-            <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span>{activeHospital.slice(0, hospitalNameSplit + 1)}<span className={styles.hospitalNameEnd}>{activeHospital.slice(hospitalNameSplit + 1)}{" "}<span className={styles.moreLocations} aria-hidden>· +{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span></span></span>
-          </button> : <p className={styles.hospital}><Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span>{activeHospital || "Contact NH for hospital details"}</span></p>}
+            aria-label={`${activeHospital}. Change hospital or clinic for ${doc.name}, ${locations.length} locations`} onClick={() => setLocOpen(previous => !previous)}>
+            <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}>{activeHospital.slice(0, hospitalNameSplit + 1)}<span className={styles.hospitalNameEnd}>{activeHospital.slice(hospitalNameSplit + 1)}<ClinicBadge location={activeHospital} />{" "}<span className={styles.moreLocations} aria-hidden>· +{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span></span></span>
+            {mobileHospitalName}
+          </button> : <p className={styles.hospital} title={activeHospital}><Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}>{activeHospital || "Contact NH for hospital details"}<ClinicBadge location={activeHospital} /></span>{mobileHospitalName}</p>}
           {travelInfo?.directionsUrl ? <a className={styles.directions} href={travelInfo.directionsUrl} target="_blank" rel="noopener noreferrer" title="Get directions" aria-label={`${distanceLabel ? `${distanceLabel}. ` : ""}${directionsLabel}`}>
             {distanceLabel && <span>{distanceLabel}</span>}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -167,7 +183,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
             const practice = doc.practiceLocations?.find(location => location.hospital === hospital);
             const distance = mode === "hospital" ? practice?.distanceKm ?? (!live ? getDesign16HospitalPreview(hospital)?.distanceKm : undefined) : undefined;
             return <li key={hospital}><button type="button" className={styles.locationOption} aria-pressed={hospital === activeHospital} onClick={() => chooseLocation(hospital)}>
-              <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span>{hospital}{distance !== undefined && <span className={styles.locationHint}>{distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km</span>}</span>
+              <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span>{hospital}<ClinicBadge location={hospital} />{distance !== undefined && <span className={styles.locationHint}>{distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km</span>}</span>
               <span className={styles.locationCheck} aria-hidden>{hospital === activeHospital && <Check size={12} strokeWidth={3} />}</span>
             </button></li>;
           })}

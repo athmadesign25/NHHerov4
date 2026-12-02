@@ -1,8 +1,55 @@
 .header.header { grid-template-columns: minmax(0, 1fr); }
 .header > p { grid-column: 1; }
-/* Only the review toolbar changes tone; dialogs retain their own light theme. */
-:global([data-discovery-review]) .reviewToolbar.reviewToolbar::before { background: var(--review-page-bg); }
-.reviewToolbar input[id="d3-search"] { color: var(--review-search-text); }
-.reviewToolbar input[id="d3-search"]::placeholder { color: var(--review-placeholder); }
+.header.compactHeading { padding-block: var(--space-16) var(--space-8); row-gap: var(--space-8); }
+.compactHeading .breadcrumbs { --color-border: var(--slate-500); margin: 0; }
+/* Keep moving portraits from reducing search contrast beneath the sticky glass. */
+:global([data-discovery-review]) .reviewToolbar.reviewToolbar::before { background: color-mix(in srgb, var(--review-page-bg) 85%, transparent); }
+.reviewToolbar input[id="d3-search"] { color: var(--review-ink); }
+.reviewToolbar input[id="d3-search"]::placeholder { color: var(--review-ink); }
 .reviewToolbar [data-doctor-location] { color: var(--d3-ui-text); }
-.reviewToolbar { --search-hint-color: var(--review-placeholder); --search-hint-accent: var(--review-search-text); }
+.reviewToolbar.reviewToolbar { --d3-control-surface: transparent; --d3-control-muted: transparent; }
+/* Treatments search fill and outline, sharing the booking hero's scroll signal. */
+.reviewToolbar .searchOutlineSurface.searchOutlineSurface {
+  --review-ink: var(--review-search-ink);
+  --color-text: var(--review-search-ink);
+  --color-text-secondary: var(--review-search-ink);
+  --d3-ui-text: var(--review-search-ink);
+  --d3-ui-ink-hover: var(--review-search-ink);
+  --d3-ui-ink-pressed: var(--review-search-ink);
+  --d3-ui-border: color-mix(in srgb, var(--review-search-ink) 20%, transparent);
+  --d3-ui-focus: var(--review-search-ink);
+  --search-hint-color: var(--review-search-ink);
+  position: relative;
+  border-color: transparent;
+  background: var(--review-search-fill, rgba(var(--white-rgb), 0.08));
+  backdrop-filter: blur(var(--space-20)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--space-20)) saturate(140%);
+}
+@media (max-width: 768px), (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
+  .reviewToolbar .searchOutlineSurface.searchOutlineSurface {
+    --review-search-ink: var(--slate-900);
+    --review-keyword-glow: 0;
+    --search-hint-accent: var(--color-primary);
+    --search-hint-glow: none;
+    --dyn-search-grad-1: var(--slate-600);
+    --dyn-search-grad-2: var(--slate-600);
+    --dyn-search-grad-3: var(--slate-600);
+    background: var(--white);
+  }
+}
+.searchOutline.searchOutline { inset: calc(var(--space-1) * -1); box-sizing: border-box; }
+.searchOutlineSurface:is(:hover, :focus-within) > .searchOutline { opacity: 0.6; }
+@media (prefers-reduced-motion: reduce) {
+  .searchOutline.searchOutline { animation: none; transition: none; }
+}
+@media (forced-colors: active) {
+  .searchOutline { display: none; }
+  .reviewToolbar .searchOutlineSurface.searchOutlineSurface { border-color: CanvasText; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :global([data-discovery-review]) .reviewToolbar.reviewToolbar::before { background: var(--review-page-bg); }
+}
+
+/* The compact listing keeps its filter entry point in the smart-chip row. */
+:global([data-d3-search-bar]) .mobileFilterButton.mobileFilterButton { display: none; }
+.desktopRefinements { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }

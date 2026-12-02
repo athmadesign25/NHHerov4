@@ -18,8 +18,30 @@ registerHooks({
 });
 
 const { expandedBookingPlacement } = await import(placementUrl.href);
-const { bookingPanelHeight } = await import(sizingUrl.href);
+const { bookingPanelHeight, mobileBookingPanelHeight } = await import(sizingUrl.href);
 const gutter = 16;
+
+test("mobile sheets open fully and can deliberately collapse without exceeding the viewport", () => {
+  for (const available of [280, 536, 780]) {
+    assert.equal(mobileBookingPanelHeight(240, available), available);
+    const collapsed = mobileBookingPanelHeight(240, available, false);
+    assert.ok(collapsed >= Math.min(240, available));
+    assert.ok(collapsed >= available * 0.7);
+    assert.ok(collapsed <= available);
+    assert.equal(mobileBookingPanelHeight(240, available, true), available);
+  }
+  assert.equal(mobileBookingPanelHeight(240, 0), 0);
+});
+
+test("an expanded mobile sheet fills safe viewport space and survives viewport shrinking", () => {
+  for (const viewport of [360, 568, 812, 900]) {
+    const available = viewport - gutter * 2 - 34;
+    const expanded = bookingPanelHeight(560, available, true);
+    assert.equal(expanded + gutter * 2 + 34, viewport);
+    assert.ok(expanded >= bookingPanelHeight(560, available));
+  }
+  assert.equal(bookingPanelHeight(560, 0, true), 0);
+});
 
 test("a revealed desktop card respects the sticky toolbar clearance", () => {
   const result = expandedBookingPlacement({ left: 384, top: 80, width: 320, height: 560 },

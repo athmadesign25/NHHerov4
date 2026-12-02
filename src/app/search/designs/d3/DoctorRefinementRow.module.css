@@ -129,3 +129,15 @@
   min-width: 0;
   max-width: 100%;
 }
+
+/* Native swiping exposes every mobile shortcut without arrow overlays. */
+@media (max-width: 768px) {
+  :global([data-d21-smart-filters]) .affordance,
+  :global([data-d21-smart-filters]) .root[data-overflow="true"] .endSpace { display: none; }
+  :global([data-d21-smart-filters]) .viewport {
+    scroll-padding-inline: var(--space-4);
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  :global([data-d21-smart-filters]) .content { gap: var(--space-8); }
+}

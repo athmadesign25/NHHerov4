@@ -164,7 +164,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     if (stage === "appointment" || stage === "patient") {
       next = { ...next, reservationSkipped: undefined, stage: authenticated.current && next.selectedPatientId ? "appointment" : "patient" };
       update(next); changePhase("slots"); setNotice("");
-      if (!options.inline) window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
+      if (!options.inline) window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current, params.get("summaryDesign")));
       return;
     }
     if (!authenticated.current) { changePhase("auth"); return; }
@@ -172,7 +172,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     if (stage === "payment" && !validSlot()) return;
     update(next); setNotice("");
     // These are states of one summary page, including its payment overlay.
-    window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
+    window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current, params.get("summaryDesign")));
   };
 
   const selectPatient = (id: string) => {
@@ -188,12 +188,13 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
   };
   const addPatient = (patient: PatientDraft) => {
     const current = latest.current;
-    if (busy || committing.current || reviewing.current || current.receipt || !authenticated.current || !current.identity || current.patients.length >= 10 || Object.keys(patientErrors(patient, current.identity)).length) return;
+    if (busy || committing.current || reviewing.current || current.receipt || !authenticated.current || !current.identity || current.patients.length >= 10 || Object.keys(patientErrors(patient, current.identity)).length) return null;
     const id = crypto.randomUUID();
     const next = reconcileCoupon({ ...current, patients: [...current.patients, { id, patient }], selectedPatientId: id, stage: "appointment" as const, sponsorshipId: null });
     update(next);
     rememberBookingMembers(next.patients, id);
     setNotice("");
+    return id;
   };
   const selectTime = (incoming: AppointmentSelection) => {
     if (!loaded || busy || committing.current || reviewing.current || incoming.doctorId !== doctor.id) return;
@@ -205,7 +206,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     const next: Design20Draft = { ...current, stage: authenticated.current && current.selectedPatientId ? "appointment" : "patient", selection, failureHold, paymentRecovery: failureHold ? current.paymentRecovery : undefined, reservationSkipped: undefined,
       receipt: null, payment: selection.mode === "video" ? "online" : current.payment };
     update(reconcileCoupon(next));
-    if (!options.inline) window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
+    if (!options.inline) window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current, params.get("summaryDesign")));
     // Keep the listing URL and scroll position stable while the visitor explores slots.
     if (currentPhase.current === "auth") changePhase("slots");
     setNotice(""); setNow(Date.now());
@@ -216,7 +217,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     if (!next) { setNotice("That time is no longer available. Choose another time; your other selections are kept."); return false; }
     const reconciled = reconcileCoupon(next);
     update(reconciled); setNotice(next.discountCode && !reconciled.discountCode ? "The coupon no longer meets its minimum amount. Choose another coupon." : ""); setNow(Date.now());
-    if (!options.inline) window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
+    if (!options.inline) window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current, params.get("summaryDesign")));
     return true;
   };
   const validSlot = () => {
@@ -224,7 +225,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     if (design20ContinuePhase(current, authenticated.current) === "slots") {
       const next = design20SummaryDraft(current);
       update(next);
-      if (!options.inline) window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
+      if (!options.inline) window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current, params.get("summaryDesign")));
       changePhase("slots"); setNotice("Choose an available time to continue. Your other selections are kept."); return false;
     }
     return true;
@@ -254,9 +255,9 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
         bookingEntry.current = design20ProfileEntryUrl(`${window.location.pathname}${window.location.search}`, doctor.id);
         window.history.replaceState(null, "", design20BackUrl(next, returnTo, bookingEntry.current));
       } else window.history.replaceState(null, "", design20InlineUrl(next, returnTo));
-      router.push(design20FlowUrl(next, returnTo, bookingEntry.current));
+      router.push(design20FlowUrl(next, returnTo, bookingEntry.current, params.get("summaryDesign")));
     }
-    else if (authenticated.current && sameAccount && !options.inline) window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
+    else if (authenticated.current && sameAccount && !options.inline) window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current, params.get("summaryDesign")));
     setBusy(false); reviewing.current = false;
   };
   useEffect(() => {
@@ -295,13 +296,14 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     const next: Design20Draft = { ...current, receipt, failureHold: null, paymentRecovery: undefined, reservationSkipped: undefined, stage: "confirmation" };
     const saved = await saveDesign20Draft(next);
     setRecoveryUnavailable(!saved); update(next); setNotice("");
-    if (saved) router.replace(design20FlowUrl(next, returnTo, bookingEntry.current));
+    if (saved) router.replace(design20FlowUrl(next, returnTo, bookingEntry.current, params.get("summaryDesign")));
     setBusy(false);
   };
   const submitReview = async (payment: PaymentChoice = latest.current.payment) => {
     if (busy || committing.current || reviewing.current || !ready()) return;
     const intent = design20PaymentIntent(latest.current, payment, currentFee(latest.current), authenticated.current);
     if (!intent) return;
+    if (intent.destination !== "covered" && doctor.paymentMethods && !doctor.paymentMethods.includes(payment)) return;
     const next = intent.draft;
     if (intent.destination !== "gateway") {
       await finish(intent.destination === "covered" && payment === "online", next);
@@ -313,7 +315,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     const sameAccount = latest.current.identity?.method === next.identity?.method && latest.current.identity?.value === next.identity?.value;
     if (authenticated.current && sameAccount && sameSelection(latest.current.selection, next.selection) && validSlot()) {
       update(next); setNotice("");
-      window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
+      window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current, params.get("summaryDesign")));
     }
     setBusy(false); reviewing.current = false;
   };
@@ -321,14 +323,14 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     if (busy || committing.current || reviewing.current || latest.current.receipt || latest.current.stage !== "payment") return;
     const next = interruptDesign20Payment(latest.current, "cancelled");
     update(next); changePhase("member"); setNotice(""); setNow(Date.now());
-    window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
+    window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current, params.get("summaryDesign")));
   };
   const skipPayment = () => {
     if (busy || committing.current || reviewing.current || !authenticated.current) return;
     const next = skipDesign20Payment(latest.current);
     if (next === latest.current) return;
     update(next); setNotice(""); setNow(Date.now());
-    window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
+    window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current, params.get("summaryDesign")));
   };
   const applyDiscount = (code: string): boolean => {
     if (!authenticated.current || busy || committing.current || reviewing.current || latest.current.receipt || latest.current.stage === "payment") return false;

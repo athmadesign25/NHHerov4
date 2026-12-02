@@ -1,29 +1,31 @@
 "use client";
 
 import { Check, ChevronUp } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import styles from "./ListingBackdropPreview.module.css";
-import { LISTING_PREVIEWS, type ListingPreview } from "./listingPreview";
+import { LISTING_PREVIEWS, LISTING_PAGE_PREVIEWS, type ListingPreview, type ListingPagePreview } from "./listingPreview";
 
 type ListingBackdropPreviewProps = {
   active: ListingPreview;
-  reviewDiscovery?: boolean;
+  pagePreview: ListingPagePreview;
 };
 
 /** Independent page and slot comparisons keep the listing and booking mounted. */
-export default function ListingBackdropPreview({ active, reviewDiscovery = false }: ListingBackdropPreviewProps) {
+export default function ListingBackdropPreview({ active, pagePreview }: ListingBackdropPreviewProps) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
   const label = LISTING_PREVIEWS.find(variant => variant.value === active)!.label;
-  const pageLabel = reviewDiscovery ? "Review 1" : "Current";
+  const pageLabel = LISTING_PAGE_PREVIEWS.find(variant => variant.value === pagePreview)!.label;
 
   const changePreview = (key: "discoveryPreview" | "listingPreview", value: string | null) => {
     const url = new URL(window.location.href);
     if (value === null) url.searchParams.delete(key);
     else url.searchParams.set(key, value);
-    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+    router.replace(`${url.pathname}${url.search}${url.hash}`, { scroll: false });
     setOpen(false);
     trigger.current?.focus({ preventScroll: true });
   };
@@ -55,12 +57,10 @@ export default function ListingBackdropPreview({ active, reviewDiscovery = false
     {open && <div id={id} className={styles.options} role="group" aria-label="Compare listing previews">
       <div className={styles.group} role="group" aria-labelledby={`${id}-page`}>
         <p id={`${id}-page`} className={styles.groupLabel}>Page layout</p>
-        <button type="button" aria-pressed={!reviewDiscovery} onClick={() => changePreview("discoveryPreview", null)}>
-          Current{!reviewDiscovery && <Check aria-hidden />}
-        </button>
-        <button type="button" aria-pressed={reviewDiscovery} onClick={() => changePreview("discoveryPreview", "review")}>
-          Review 1{reviewDiscovery && <Check aria-hidden />}
-        </button>
+        {LISTING_PAGE_PREVIEWS.map(variant => <button key={variant.value} type="button" aria-pressed={pagePreview === variant.value}
+          onClick={() => changePreview("discoveryPreview", variant.value)}>
+          {variant.label}{pagePreview === variant.value && <Check aria-hidden />}
+        </button>)}
       </div>
       <div className={styles.group} role="group" aria-labelledby={`${id}-slots`}>
         <p id={`${id}-slots`} className={styles.groupLabel}>Slot interaction</p>

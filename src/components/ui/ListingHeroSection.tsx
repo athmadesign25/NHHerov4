@@ -3,8 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { motion, type MotionStyle } from "framer-motion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import RollingNumber from "@/components/ui/RollingNumber";
@@ -42,9 +41,20 @@ export interface ListingHeroSectionProps {
   children?: React.ReactNode;
   id?: string;
   shrinkOnScroll?: boolean;
+  heroMotionStyle?: MotionStyle;
 }
 
-export default function ListingHeroSection({
+export default function ListingHeroSection(props: ListingHeroSectionProps) {
+  if (props.heroMotionStyle || props.shrinkOnScroll === false) return <ListingHeroContent {...props} />;
+  return <ShrinkingListingHero {...props} />;
+}
+
+function ShrinkingListingHero(props: ListingHeroSectionProps) {
+  const { heroMotionStyle } = useLibraryHeroBlendShrink();
+  return <ListingHeroContent {...props} heroMotionStyle={heroMotionStyle} />;
+}
+
+function ListingHeroContent({
   breadcrumbs,
   title,
   titleSweepMs = 1200,
@@ -57,10 +67,8 @@ export default function ListingHeroSection({
   className = "",
   children,
   id,
-  shrinkOnScroll = true,
+  heroMotionStyle,
 }: ListingHeroSectionProps) {
-  const { heroMotionStyle } = useLibraryHeroBlendShrink();
-  const heroShrinkStyle = shrinkOnScroll ? heroMotionStyle : undefined;
   // Title content helper (TextSweepEffect or plain text)
   const titleWords = Array.isArray(title) ? title : [title];
 
@@ -143,7 +151,7 @@ export default function ListingHeroSection({
         className={`${styles.hero} ${className}`}
         data-nav-theme="dark"
         id={id}
-        style={heroShrinkStyle}
+        style={heroMotionStyle}
       >
         {/* ── 1. BACKGROUND LAYERS & PARALLAX IMAGE ── */}
       <div className={styles.heroBg}>
@@ -162,15 +170,15 @@ export default function ListingHeroSection({
             className={styles.heroBgImage}
           />
           {/* Targeted Glass & Gradient Scrims for text clarity */}
-          <div className={styles.heroGlassOverlay} />
+          <div className={styles.heroGlassOverlay} data-hero-glass />
           <div className={styles.heroLeftScrim} />
           <div className={styles.heroBgOverlay} />
           <div className={styles.heroBottomOverlay} aria-hidden="true" />
         </motion.div>
       </div>
 
-      {/* ── 2. FOREGROUND CONTENT (265.92PX GUTTERS ON DESKTOP) ── */}
-      <div className={styles.heroInner}>
+      {/* ── 2. FOREGROUND CONTENT ── */}
+      <div className={styles.heroInner} data-listing-hero-content>
         <div className={styles.heroContent}>
           {/* Breadcrumbs */}
           {breadcrumbs && breadcrumbs.length > 0 && (

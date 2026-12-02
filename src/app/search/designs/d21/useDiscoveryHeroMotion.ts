@@ -1,75 +1,80 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useMotionValue, useReducedMotion, useSpring, useTransform, type MotionStyle } from "framer-motion";
+import { useEffect } from "react";
+import { useMotionValue, useTransform, type MotionStyle } from "framer-motion";
 
-/** Same scroll range, spring and colour stops as the shared listing heroes. */
-export function useDiscoveryHeroMotion(enabled: boolean) {
-  const reducedMotion = useReducedMotion();
-  const [desktop, setDesktop] = useState(false);
-  const rawProgress = useMotionValue(0);
-  const smoothProgress = useSpring(rawProgress, {
-    stiffness: 220, damping: 32, mass: .45, restDelta: .001,
-  });
+// Numeric counterparts of --journey-ink-bg and --white. Motion cannot mix var().
+const darkCanvas = [10, 16, 28];
+const canvasChannels = (progress: number) => darkCanvas.map(channel => Math.round(channel + (255 - channel) * progress));
+const luminance = (channels: number[]) => channels.map(channel => {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+}).reduce((sum, channel, index) => sum + channel * [0.2126, 0.7152, 0.0722][index], 0);
+
+/** One scroll signal for the canvas, hero and glass. Lenis already smooths scroll;
+ * a second spring makes the palette lag behind a reversal towards the hero. */
+export function useDiscoveryHeroMotion(active: boolean) {
+  const progress = useMotionValue(0);
+  const heroProgress = useMotionValue(0);
+
   useEffect(() => {
-    if (!enabled) return;
-    const media = window.matchMedia("(min-width: 901px)");
-    const sync = () => {
-      setDesktop(media.matches);
-      const next = Math.min(1, Math.max(0, (window.scrollY - 8) / 272));
-      rawProgress.set(next);
-      if (reducedMotion) smoothProgress.jump(next);
+    if (!active) return;
+    const staticLayout = window.matchMedia("(max-width: 768px), (prefers-reduced-motion: reduce)");
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const position = Math.max(0, Math.min(1, (window.scrollY - 16) / 404));
+      // Smooth endpoints without a time-based animation chasing the scrollbar.
+      const eased = position * position * (3 - 2 * position);
+      progress.set(staticLayout.matches ? 1 : eased);
+      heroProgress.set(staticLayout.matches ? 0 : eased);
     };
-    sync();
-    // Restored routes must start at their actual colour, without a dark flash.
-    smoothProgress.jump(rawProgress.get());
-    window.addEventListener("scroll", sync, { passive: true });
-    media.addEventListener("change", sync);
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    staticLayout.addEventListener("change", update);
     return () => {
-      window.removeEventListener("scroll", sync);
-      media.removeEventListener("change", sync);
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      staticLayout.removeEventListener("change", update);
     };
-  }, [enabled, rawProgress, reducedMotion, smoothProgress]);
+  }, [active, progress, heroProgress]);
 
-  const backgroundColor = useTransform(smoothProgress, [0, .22, .65, 1], ["#060c18", "#0b1426", "#eef3f9", "#ffffff"]);
-  const heroBackground = useTransform(smoothProgress, [0, .16, .55, 1], ["rgba(6,14,27,0)", "#060e1b", "#060e1b", "#060e1b"]);
-  const scale = useTransform(smoothProgress, [0, .9], [1, .92]);
-  const borderRadius = useTransform(smoothProgress, [0, .9], [0, 22]);
-  const boxShadow = useTransform(smoothProgress, [0, .25, .9], [
-    "0 0px 0px 0px rgba(3,18,36,0), 0 0px 0px 0px rgba(3,18,36,0)",
-    "0 10px 28px -8px rgba(3,18,36,.20), 0 0px 0px 0px rgba(3,18,36,0)",
-    "0 20px 50px -10px rgba(3,18,36,.30), 0 10px 20px -5px rgba(3,18,36,.16)",
-  ]);
-  const text = useTransform(smoothProgress, [0, .2, .52, 1], ["rgba(255,255,255,.88)", "rgba(255,255,255,.88)", "#334155", "#334155"]);
-  const border = useTransform(smoothProgress, [0, .2, .52, 1], ["rgba(255,255,255,.22)", "rgba(255,255,255,.22)", "#cbd5e1", "#cbd5e1"]);
-  const surface = useTransform(smoothProgress, [0, .2, .52, 1], ["rgba(255,255,255,.08)", "rgba(255,255,255,.08)", "#ffffff", "#ffffff"]);
-  const hover = useTransform(smoothProgress, [0, .2, .52, 1], ["rgba(255,255,255,.12)", "rgba(255,255,255,.12)", "#f8fafc", "#f8fafc"]);
-  const ink = useTransform(smoothProgress, [0, .2, .52, 1], ["#ffffff", "#ffffff", "#0f172a", "#0f172a"]);
-  const placeholder = useTransform(smoothProgress, [0, .2, .52, 1], ["rgba(255,255,255,.78)", "rgba(255,255,255,.78)", "#475569", "#475569"]);
-  const selectedText = useTransform(smoothProgress, [0, .2, .52, 1], ["#ff8a90", "#ff8a90", "#b91c1c", "#b91c1c"]);
-  const selectedSurface = useTransform(smoothProgress, [0, .2, .52, 1], ["rgba(248,113,113,.16)", "rgba(248,113,113,.16)", "#fef2f2", "#fef2f2"]);
+  const pageColor = useTransform(progress, value => `rgb(${canvasChannels(value).join(", ")})`);
+  const glassLuminance = useTransform(progress, value => luminance(canvasChannels(value).map(channel => channel * 0.92 + 255 * 0.08)));
+  // Match the Treatments search fill using the existing scroll signal.
+  const searchAlpha = useTransform(progress, [0, 0.2, 0.52, 1], [0.08, 0.16, 1, 1]);
+  const searchFill = useTransform(searchAlpha, value => `rgba(255, 255, 255, ${value})`);
+  const searchLuminance = useTransform(() => luminance(canvasChannels(progress.get())
+    .map(channel => channel * (1 - searchAlpha.get()) + 255 * searchAlpha.get())));
+  const searchInk = useTransform(searchLuminance, value => value < 0.179 ? "var(--white)" : "var(--slate-900)");
+  const searchGrad1 = useTransform(progress, [0, 0.2, 0.52, 1], ["#ED1C24", "#ED1C24", "#475569", "#475569"]);
+  const searchGrad2 = useTransform(progress, [0, 0.2, 0.52, 1], ["#8B5CF6", "#8B5CF6", "#475569", "#475569"]);
+  const searchGrad3 = useTransform(progress, [0, 0.2, 0.52, 1], ["#00C4FF", "#00C4FF", "#475569", "#475569"]);
+  // Crossfading white text into dark text produces unreadable grey mid-scroll.
+  // Choose a contrasting ink from the same canvas signal, with no theme observer.
+  const ink = useTransform(glassLuminance, value => value < 0.179 ? "var(--white)"
+    : value >= 0.272 ? "var(--slate-900)" : "var(--black)");
+  const selectionInk = useTransform(glassLuminance, value => value < 0.1 ? "var(--red-400)"
+    : value > 0.6 ? "var(--red-600)" : value < 0.179 ? "var(--white)" : "var(--black)");
+  const keywordGlow = useTransform(searchLuminance, value => Math.max(0, 1 - value / 0.179));
+  const opacity = useTransform(progress, value => 1 - value);
+  const scale = useTransform(heroProgress, [0, 1], [1, 0.94]);
+  const radius = useTransform(heroProgress, [0, 1], ["0px", "24px"]);
 
   return {
-    pageStyle: { backgroundColor } as MotionStyle,
-    heroStyle: {
-      backgroundColor: heroBackground,
-      ...(desktop && !reducedMotion ? { scale, borderRadius, boxShadow } : {}),
+    pageStyle: {
+      "--review-page-bg": active ? pageColor : "",
+      "--review-ink": active ? ink : "",
+      "--review-selection-ink": active ? selectionInk : "",
+      "--review-keyword-glow": active ? keywordGlow : "",
+      "--review-search-fill": active ? searchFill : "",
+      "--review-search-ink": active ? searchInk : "",
+      "--dyn-search-grad-1": active ? searchGrad1 : "",
+      "--dyn-search-grad-2": active ? searchGrad2 : "",
+      "--dyn-search-grad-3": active ? searchGrad3 : "",
     } as MotionStyle,
-    toolbarStyle: {
-      "--review-page-bg": backgroundColor,
-      "--review-search-text": ink,
-      "--review-placeholder": placeholder,
-      "--d3-ui-text": text,
-      "--d3-ui-neutral-ink": text,
-      "--d3-ui-ink-hover": ink,
-      "--d3-ui-border": border,
-      "--d3-ui-neutral-border": border,
-      "--d3-control-surface": surface,
-      "--d3-control-muted": hover,
-      "--d3-ui-hover": hover,
-      "--d3-ui-selection-label": selectedText,
-      "--d3-ui-selection": selectedText,
-      "--d3-ui-selection-surface": selectedSurface,
-    } as MotionStyle,
+    backdropStyle: { opacity } as MotionStyle,
+    heroStyle: { scale, borderRadius: radius, transformOrigin: "center top" } as MotionStyle,
   };
 }

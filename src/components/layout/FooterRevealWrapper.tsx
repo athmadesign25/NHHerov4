@@ -1,9 +1,17 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { isBookingJourney } from "@/features/booking/bookingJourneyRoutes";
 import Footer from "./Footer";
 import SeoLinksBand from "./SeoLinksBand";
+
+function WebsiteFooter() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  if (isBookingJourney(pathname, params.get("tab"))) return null;
+  return <><Footer /><SeoLinksBand /></>;
+}
 
 /**
  * Homepage-only curtain-reveal footer. Inner pages use normal document flow.
@@ -123,8 +131,7 @@ export default function FooterRevealWrapper({ children }: { children: React.Reac
             : undefined
         }
       >
-        <Footer />
-        <SeoLinksBand />
+        <Suspense fallback={null}><WebsiteFooter /></Suspense>
       </div>
     </>
   );

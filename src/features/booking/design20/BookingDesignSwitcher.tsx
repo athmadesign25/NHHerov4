@@ -4,7 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronUp } from "lucide-react";
 import styles from "./BookingDesignSwitcher.module.css";
 
-export type BookingSummaryDesign = 1 | 2 | 3 | 4;
+export type BookingSummaryDesign = 1 | 2 | 3 | 4 | 5;
 
 export default function BookingDesignSwitcher({ active, disabled, onChange }: {
   active: BookingSummaryDesign;
@@ -55,9 +55,9 @@ export default function BookingDesignSwitcher({ active, disabled, onChange }: {
     if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
   }}>
     {open && <div id={id} className={styles.options} role="group" aria-label="Booking summary design">
-      {([1, 2, 3, 4] as const).map(design => <button key={design} type="button" aria-pressed={active === design} disabled={disabled} onClick={() => {
+      {([1, 2, 3, 4, 5] as const).map(design => <button key={design} type="button" aria-pressed={active === design} disabled={disabled} onClick={() => {
         onChange(design); setOpen(false); trigger.current?.focus();
-      }}><span><strong>Design {design}</strong><small>{design === 1 ? "Original" : design === 2 ? "Member-first" : design === 3 ? "Refined original" : "Consistent journey"}</small></span>{active === design && <Check size={16} aria-hidden />}</button>)}
+      }}><span><strong>Design {design}</strong><small>{design === 1 ? "Original" : design === 2 ? "Member-first" : design === 3 ? "Refined original" : design === 4 ? "Consistent journey" : "Guided booking"}</small></span>{active === design && <Check size={16} aria-hidden />}</button>)}
     </div>}
     <button ref={trigger} type="button" className={styles.trigger} aria-label={`Switch booking design. Design ${active} selected`} aria-expanded={open} aria-controls={open ? id : undefined} disabled={disabled} title={disabled ? "Finish editing to switch designs" : "Compare booking designs"} onClick={() => setOpen(value => !value)}>
       <span>Design {active}</span><ChevronUp size={14} aria-hidden className={open ? styles.expanded : undefined} />

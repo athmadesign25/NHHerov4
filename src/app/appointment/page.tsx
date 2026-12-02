@@ -1,2 +1,6 @@
 import { redirect } from "next/navigation";
-export default function AppointmentPage() { redirect("/search/doctors?design=d20"); }
+import { defaultDoctorListingUrl } from "@/features/design-preview/doctorJourney";
+
+export default function AppointmentPage() {
+  redirect(defaultDoctorListingUrl(new URLSearchParams()));
+}
