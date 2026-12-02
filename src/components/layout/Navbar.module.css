@@ -1355,3 +1355,22 @@
   .mobileActionGroup { gap: var(--space-4); }
   .mobileEmergency > svg { display: none; }
 }
+
+/* The header follows page contrast; expanded menus use a light surface. */
+.siteNav .navContainer { height: var(--nav-height); }
+.siteNav .navBackdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: transparent; border-bottom: var(--space-1) solid transparent; transition: background var(--duration-slow) var(--ease-out), border-color var(--duration-slow) var(--ease-out), backdrop-filter var(--duration-slow) var(--ease-out); }
+.siteNav[data-nav-active] .navBackdrop { backdrop-filter: blur(var(--blur-lg)) saturate(180%); -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(180%); }
+.siteNav[data-nav-active][data-nav-tone="light"] .navBackdrop { background: rgba(var(--white-rgb), 0.8); border-bottom-color: rgba(var(--black-rgb), 0.08); }
+.siteNav[data-nav-active][data-nav-tone="dark"] .navBackdrop { background: rgba(var(--navy-900-rgb), 0.6); border-bottom-color: rgba(var(--white-rgb), 0.2); }
+.siteNav[data-nav-active]:is(.menuOpen, [data-mobile-menu-open]) .navBackdrop { background: var(--color-surface); }
+.desktopLogoLink { position: relative; height: calc(var(--space-40) * 1.2); display: flex; flex-shrink: 0; align-items: center; width: calc((var(--space-96) + var(--space-2)) * 1.2); }
+.desktopLogoImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity var(--duration-slow) var(--ease-out); }
+.desktopLogoColour, .desktopLogoLink[data-logo-tone="colour"] .desktopLogoWhite { opacity: 0; }
+.desktopLogoWhite, .desktopLogoLink[data-logo-tone="colour"] .desktopLogoColour { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .desktopLogoImg, .siteNav .navBackdrop { transition: none; } }
+.siteNav .navLink { border: 0; font-family: inherit; line-height: var(--leading-normal); cursor: default; }
+.siteNav .navLink:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); border-radius: var(--radius-sm); }
+.siteNav .mobileLogoContainer { width: calc(var(--space-96) * 1.2); height: calc(var(--space-40) * 1.2); }
+@media (max-width: 360px) { .siteNav .mobileLogoContainer { width: calc(var(--space-96) + var(--space-8)); } }
+
+@media (max-width: 1099px) { .siteNav[data-mobile-menu-open][data-nav-active] .navBackdrop { border-bottom: var(--space-1) solid color-mix(in srgb, var(--red-500) 30%, var(--color-surface)); } }

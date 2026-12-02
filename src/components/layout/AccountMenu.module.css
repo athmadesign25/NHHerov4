@@ -20,8 +20,9 @@
 .actions { margin-top: var(--space-8); padding-top: var(--space-8); border-top: var(--space-1) solid var(--color-border); }
 .logout, .logout svg { color: var(--red-600); }
 .logout:hover { color: var(--red-600); background: var(--red-50); }
-.mobile { display: flex; justify-content: center; flex-shrink: 0; padding: var(--space-12) var(--space-20) max(var(--space-16), env(safe-area-inset-bottom)); border-top: var(--space-1) solid rgba(var(--white-rgb), 0.12); color: var(--color-text-inverse); }
-.mobile .trigger { min-height: var(--space-48); min-width: 60%; }
+.mobile { width: 100%; display: flex; justify-content: center; flex-shrink: 0; color: var(--color-text); }
+.mobile .trigger { border-radius: var(--radius-md); width: 100%; min-height: var(--space-48); padding: var(--space-6) var(--space-12); gap: var(--space-12); }
+.mobile .name { flex: 1; max-width: none; text-align: left; }
 @keyframes reveal { from { opacity: 0; transform: translateY(var(--space-4)); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 1100px) { .popup { max-height: calc(100dvh - var(--space-96)); } }
 @media (prefers-reduced-motion: reduce) { .popup { animation: none; } .trigger, .chevron, .row { transition: none; } }

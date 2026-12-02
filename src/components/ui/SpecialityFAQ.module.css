@@ -167,3 +167,6 @@
 .faqListFluid {
   padding-inline: 0;
 }
+
+.accentRed .icon { color: var(--red-600); background: var(--red-50); }
+.accentRed .faqItemOpen .icon, .accentRed .faqQuestion:hover .icon { color: var(--red-600); background: rgba(var(--red-500-rgb), 0.16); }

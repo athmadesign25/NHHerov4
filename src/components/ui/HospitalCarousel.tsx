@@ -1,11 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useId } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Phone, ChevronLeft, ChevronRight } from "lucide-react";
 import { HospitalItem } from "@/data/hospitalsData";
+import WholeCardCarousel from "./WholeCardCarousel";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./HospitalCarousel.module.css";
 
@@ -148,65 +149,10 @@ export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = 
 
 /** Native, compact variation of the specialty hospital carousel. */
 function CompactHospitalCarousel({ hospitals, theme }: HospitalCarouselProps) {
-  const id = useId();
-  const track = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  const [visibleCount, setVisibleCount] = useState(3);
-  const [activePage, setActivePage] = useState(0);
-  const pageCount = Math.ceil(hospitals.length / visibleCount);
-
-  useEffect(() => {
-    const element = track.current;
-    if (!element || !element.firstElementChild) return;
-    const measure = () => {
-      const gap = parseFloat(getComputedStyle(element).columnGap) || 0;
-      const step = (element.firstElementChild as HTMLElement).offsetWidth + gap;
-      const padding = parseFloat(getComputedStyle(element).paddingLeft) || 0;
-      const visible = Math.max(1, Math.round((element.clientWidth - padding * 2 + gap) / step));
-      const pages = Math.ceil(hospitals.length / visible);
-      const atEnd = element.scrollLeft >= element.scrollWidth - element.clientWidth - 1;
-      setVisibleCount(visible);
-      setActivePage(atEnd ? Math.max(0, pages - 1) : Math.min(pages - 1, Math.round(element.scrollLeft / (step * visible))));
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    observer.observe(element.firstElementChild);
-    element.addEventListener("scroll", measure, { passive: true });
-    measure();
-    return () => { observer.disconnect(); element.removeEventListener("scroll", measure); };
-  }, [hospitals.length]);
-
-  const goToPage = (page: number) => {
-    const element = track.current;
-    if (!element || !element.firstElementChild) return;
-    const gap = parseFloat(getComputedStyle(element).columnGap) || 0;
-    const step = (element.firstElementChild as HTMLElement).offsetWidth + gap;
-    const index = Math.min(page * visibleCount, Math.max(0, hospitals.length - visibleCount));
-    element.scrollTo({ left: index * step, behavior: reduced ? "instant" : "smooth" });
-  };
-  const firstDot = Math.max(0, Math.min(activePage - 2, pageCount - 5));
-  const dots = Array.from({ length: Math.min(5, pageCount) }, (_, index) => firstDot + index);
-
   if (!hospitals.length) return null;
-  return <div className={styles.compactCarousel} role="region" aria-label="Hospital carousel" aria-roledescription="carousel">
-    <div className={styles.compactViewport}>
-      <div ref={track} id={id} className={styles.compactTrack} tabIndex={pageCount > 1 ? 0 : undefined}
-        aria-label="Hospital cards" data-lenis-prevent-horizontal onKeyDown={event => {
-          if (event.target !== event.currentTarget) return;
-          const next = event.key === "ArrowRight" ? Math.min(pageCount - 1, activePage + 1) : event.key === "ArrowLeft" ? Math.max(0, activePage - 1) : event.key === "Home" ? 0 : event.key === "End" ? pageCount - 1 : null;
-          if (next !== null) { event.preventDefault(); goToPage(next); }
-        }}>
-        {hospitals.map(hospital => <div key={hospital.id} className={styles.compactSlide}><HospitalCard hosp={hospital} isLight={theme === "light"} className={styles.cardCompact} /></div>)}
-      </div>
-      {pageCount > 1 && <>
-        <button type="button" className={`${styles.compactArrow} ${styles.compactPrevious}`} aria-label="Previous hospitals" aria-controls={id} disabled={activePage === 0} onClick={() => goToPage(Math.max(0, activePage - 1))}><ChevronLeft aria-hidden="true" /></button>
-        <button type="button" className={`${styles.compactArrow} ${styles.compactNext}`} aria-label="Next hospitals" aria-controls={id} disabled={activePage === pageCount - 1} onClick={() => goToPage(Math.min(pageCount - 1, activePage + 1))}><ChevronRight aria-hidden="true" /></button>
-      </>}
-    </div>
-    {pageCount > 1 && <div className={styles.compactPagination} aria-label="Hospital carousel pages">
-      {dots.map(page => <button key={page} type="button" aria-label={`Hospital page ${page + 1} of ${pageCount}`} aria-current={activePage === page ? "true" : undefined} aria-controls={id} onClick={() => goToPage(page)}><span /></button>)}
-    </div>}
-  </div>;
+  return <WholeCardCarousel label="Hospitals">
+    {hospitals.map(hospital => <HospitalCard key={hospital.id} hosp={hospital} isLight={theme === "light"} className={styles.cardCompact} />)}
+  </WholeCardCarousel>;
 }
 
 export default function HospitalCarousel(props: HospitalCarouselProps) {

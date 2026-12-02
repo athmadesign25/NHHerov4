@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, useIsPresent } from "framer-motion";
-import { ArrowLeft, ChevronRight, ChevronDown, MapPin, User, TriangleAlert, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronDown, User, TriangleAlert, Search } from "lucide-react";
 import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import { duration, ease } from "@/lib/motion";
 import { DESKTOP_NAV_ITEMS } from "./menu-data";
@@ -17,14 +17,15 @@ import { doctorNavUrl } from "@/features/search/navigationEntries";
 import { mobileMenuLabel } from "./mobile-menu-label";
 import patterns from "./MobileMenuPatterns.module.css";
 import styles from "./MobileMegaMenu.module.css";
-import BookingMemberMenu from "../BookingMemberMenu";
+import AccountMenu, { type AccountMember } from "../AccountMenu";
 
-type Page = "main" | "find-a-doctor" | "hospitals" | "specialities" | "health-library" | "about-us" | "specialty" | "city" | "condition" | "sunday" | "today";
+type Page = "main" | "find-a-doctor" | "hospitals" | "specialities" | "health-library" | "about-us" | "specialty" | "city" | "condition" | "sunday" | "today" | "facility-hospitals" | "facility-clinics";
 const titles: Record<Page, string> = {
-  main: "How can we help?", "find-a-doctor": "Find a doctor", hospitals: "Hospitals & clinics", specialities: "Services",
+  main: "Navigation menu", "find-a-doctor": "Find a doctor", hospitals: "Hospitals & clinics", specialities: "Services",
   "health-library": "Health library", "about-us": "About us",
   specialty: "Find a doctor by specialty", city: "Find a doctor by location", condition: "Find a doctor by disease / condition",
   sunday: "Find a doctor available on Sunday", today: "Find a doctor available today",
+  "facility-hospitals": "Hospitals by location", "facility-clinics": "Clinics by location",
 };
 const descriptions = ["By specialty, city or condition", "Explore hospitals and clinics by city", "Specialist care, tests and more", "Articles, stories and videos", "Our people and our purpose"];
 const doctorChoices: { page: Page; label: string }[] = [
@@ -36,11 +37,16 @@ const doctorChoices: { page: Page; label: string }[] = [
 interface MobileMegaMenuProps {
   onClose: () => void;
   onLogin: () => void;
+  loginOpen: boolean;
   isLoggedIn: boolean;
+  memberId: string;
+  members?: AccountMember[];
+  memberLocked?: boolean;
+  onMemberChange: (id: string) => void;
   onLogout: () => void;
 }
 
-export default function MobileMegaMenu({ onClose, onLogin, isLoggedIn, onLogout }: MobileMegaMenuProps) {
+export default function MobileMegaMenu({ onClose, onLogin, loginOpen, isLoggedIn, memberId, members, memberLocked, onMemberChange, onLogout }: MobileMegaMenuProps) {
   const [history, setHistory] = useState<Page[]>(["main"]);
   const [query, setQuery] = useState("");
   const [city, setCity] = useState<string | null>(null);
@@ -50,6 +56,8 @@ export default function MobileMegaMenu({ onClose, onLogin, isLoggedIn, onLogout 
   const present = useIsPresent();
   const panel = useRef<HTMLDivElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
+  const loginOpenRef = useRef(loginOpen);
+  useEffect(() => { loginOpenRef.current = loginOpen; }, [loginOpen]);
   const go = (next: Page) => { setDirection(1); setQuery(""); setCity(null); setHistory([...history, next]); };
   const back = () => { setDirection(-1); setQuery(""); setCity(null); setHistory(history.slice(0, -1)); };
 
@@ -59,6 +67,7 @@ export default function MobileMegaMenu({ onClose, onLogin, isLoggedIn, onLogout 
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const keydown = (event: KeyboardEvent) => {
+      if (loginOpenRef.current) return;
       if (event.key === "Escape") { event.preventDefault(); onClose(); return; }
       if (event.key !== "Tab" || !nav) return;
       const elements = [...nav.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),input,[tabindex="0"]')].filter(e => e.getClientRects().length && !e.closest('[inert]'));
@@ -87,26 +96,25 @@ export default function MobileMegaMenu({ onClose, onLogin, isLoggedIn, onLogout 
   const searchPlaceholder = directory ? "Search city or locality" : `Search ${page === "specialty" ? "specialties" : page === "condition" ? "conditions" : "cities"}`;
 
   return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }} className={styles.menu} inert={!present} id="mobile-navigation-menu" data-lenis-prevent>
-    <div className={styles.location}><MapPin aria-hidden="true" /><span>Bangalore</span></div>
     <div className={styles.actions}>
       <div className={styles.contactActions}>
         <a href="tel:18003090309" className={styles.callUs}><PhoneCall animate aria-hidden="true" />Call us</a>
         <Link href="/emergency" onClick={onClose} className={styles.emergency}><TriangleAlert aria-hidden="true" />Emergency</Link>
       </div>
     </div>
-    <div className={styles.heading}>
-      {page !== "main" && <button type="button" className={styles.back} onClick={back} aria-label="Back to previous menu"><ArrowLeft aria-hidden="true" /></button>}
+    {page !== "main" ? <div className={`${styles.heading} ${page === "hospitals" || page.startsWith("facility-") ? styles.facilityHeading : ""}`}>
+      <button type="button" className={styles.back} onClick={back} aria-label="Back to previous menu"><ArrowLeft aria-hidden="true" /></button>
       <h2 ref={title} tabIndex={-1} id="mobile-menu-title">{titles[page]}</h2>
-    </div>
+    </div> : <h2 ref={title} tabIndex={-1} id="mobile-menu-title" className={styles.visuallyHidden}>{titles.main}</h2>}
     {searchable && <label className={styles.search}><Search aria-hidden="true" /><input aria-label={searchPlaceholder} placeholder={searchPlaceholder} value={query} onChange={e => setQuery(e.target.value)} /></label>}
     <div className={styles.scroll} ref={panel}>
       <AnimatePresence initial={false} mode="wait" custom={direction}>
         <motion.div key={page} custom={direction} variants={{ enter: (d: number) => ({ opacity: 0, x: reduced ? 0 : d * 20 }), show: { opacity: 1, x: 0 }, exit: (d: number) => ({ opacity: 0, x: reduced ? 0 : d * -20 }) }} initial="enter" animate="show" exit="exit" transition={{ duration: reduced ? 0 : duration.base, ease: ease.out }}>
           {page === "main" && <ul className={`${styles.list} ${styles.rootList}`}>
-            {DESKTOP_NAV_ITEMS.map((item, index) => <li key={item.id}><button className={styles.mainRow} onClick={() => go(item.id)}><span><strong>{titles[item.id]}</strong><small>{descriptions[index]}</small></span><ChevronRight aria-hidden="true" /></button></li>)}
+            {DESKTOP_NAV_ITEMS.map((item, index) => <li key={item.id}><button className={styles.mainRow} onClick={() => go(item.id)}><span><strong>{titles[item.id]}</strong><small>{descriptions[index]}</small></span><ArrowRight aria-hidden="true" /></button></li>)}
           </ul>}
           {page === "find-a-doctor" && <ul className={`${styles.list} ${patterns.surface}`}>
-            {doctorChoices.map(item => <li key={item.page}><button className={styles.row} onClick={() => go(item.page)}>{item.label}<ChevronRight aria-hidden="true" /></button></li>)}
+            {doctorChoices.map(item => <li key={item.page}><button className={styles.row} onClick={() => go(item.page)}>{item.label}<ArrowRight aria-hidden="true" /></button></li>)}
           </ul>}
           {(page === "specialty" || page === "city" || page === "condition") && <>
             {labels.some(matches) ? <ul className={patterns.surface}>
@@ -127,14 +135,18 @@ export default function MobileMegaMenu({ onClose, onLogin, isLoggedIn, onLogout 
               })}
             </ul>
             {!cities.length && <p className={styles.empty}>No matches. Try another city or locality.</p>}
-            <Link className={styles.viewAll} href={availability ? availabilityHref() : "/hospitals-clinics"} onClick={onClose}>{availability ? (page === "sunday" ? "View all doctors available on Sunday" : "View all doctors available today") : "View all hospitals & clinics"}</Link>
+            <Link className={styles.viewAll} href={availability ? availabilityHref() : "https://www.narayanahealth.org/hospitals-clinics"} onClick={onClose}>{availability ? (page === "sunday" ? "View all doctors available on Sunday" : "View all doctors available today") : "View all hospitals & clinics"}</Link>
           </>}
-          {page === "hospitals" && <HospitalMegaMenu onNavigate={onClose} mobile />}
+          {page === "hospitals" && <ul className={styles.list} aria-label="Choose a facility type">
+            <li><button type="button" className={styles.row} onClick={() => go("facility-hospitals")}>Hospitals<ArrowRight aria-hidden="true" /></button></li>
+            <li><button type="button" className={styles.row} onClick={() => go("facility-clinics")}>Clinics<ArrowRight aria-hidden="true" /></button></li>
+          </ul>}
+          {(page === "facility-hospitals" || page === "facility-clinics") && <HospitalMegaMenu onNavigate={onClose} mobile facilityType={page === "facility-hospitals" ? "hospital" : "clinic"} />}
           {page === "specialities" && <ServicesMegaMenu onNavigate={onClose} mobile />}
           {(page === "health-library" || page === "about-us") && <EditorialMegaMenu kind={page} onNavigate={onClose} mobile />}
         </motion.div>
       </AnimatePresence>
     </div>
-    {isLoggedIn ? <BookingMemberMenu onLogout={() => { onLogout(); onClose(); }} onNavigate={onClose} /> : <button type="button" onClick={onLogin} className={styles.login}><User aria-hidden="true" />Login</button>}
+    <div className={styles.accountDock}>{isLoggedIn ? <AccountMenu mobile tone="light" memberId={memberId} members={members} memberLocked={memberLocked} onMemberChange={onMemberChange} onLogout={onLogout} onNavigate={onClose} /> : <button type="button" onClick={onLogin} className={styles.login}><User aria-hidden="true" />Login</button>}</div>
   </motion.div>;
 }

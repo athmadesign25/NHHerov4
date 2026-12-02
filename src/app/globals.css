@@ -350,7 +350,7 @@
   --doctor-listing-max-width: 1600px;
   --doctor-listing-card-min-width: 360px;
   --search-doctor-card-height: 275px;
-  --nav-height: 72px;
+  --nav-height: var(--space-80);
 
   /* Radius */
   --radius-sm: 6px;
@@ -561,3 +561,5 @@ body:has([data-design7-shell][data-journey-tone="light"]) { --d7-bg: var(--journ
 
 /* Specialities Listing Page: Initial dark blue background at rest matching cards & hero canvas */
 body:has([data-specialities-page]) { background-color: var(--color-library-hero-base); }
+
+@media (max-width: 1099px) { :root { --nav-height: calc(var(--space-64) + var(--space-8)); } }
