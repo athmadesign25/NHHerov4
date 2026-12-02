@@ -100,3 +100,21 @@
   }
 
 }
+
+@media (max-width: 900px) {
+  .bottomOnlyMobile .heroGlass {
+    mask-image: linear-gradient(0deg, var(--black), rgba(var(--black-rgb), .85) 30%, rgba(var(--black-rgb), .3) 55%, transparent 75%);
+  }
+
+  .bottomOnlyMobile.speciality .heroLeftScrim {
+    background: linear-gradient(0deg,
+      rgb(var(--scrim-foot-rgb, var(--scrim-rgb))),
+      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .88) 30%,
+      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .5) 55%,
+      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .12) 75%, transparent 90%);
+  }
+
+  .bottomOnlyMobile .heroEdges {
+    background: linear-gradient(0deg, rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .92), rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .45) 20%, transparent 45%);
+  }
+}

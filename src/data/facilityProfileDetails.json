@@ -285,7 +285,7 @@
     "longitude": 75.5496434
   },
   "89": {
-    "specialities": [],
+    "specialities": ["General Medicine", "Pediatrics", "Gynaecology", "Orthopedics", "Dermatology"],
     "latitude": 12.7264019,
     "longitude": 77.824313
   },

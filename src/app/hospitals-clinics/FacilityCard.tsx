@@ -11,7 +11,6 @@ export default function FacilityCard({ facility, nearby, selectedSpecialities }:
   const [expanded, setExpanded] = useState(false);
   const detailsId = useId();
   const params = new URLSearchParams({ hospitals: facility.name, location: facility.city });
-  const hasAddress = facility.address !== facility.place;
   const services = [
     ...facility.specialities.filter(name => selectedSpecialities.includes(name)),
     ...facility.specialities.filter(name => !selectedSpecialities.includes(name)),
@@ -27,22 +26,23 @@ export default function FacilityCard({ facility, nearby, selectedSpecialities }:
         {nearby && <span className={styles.nearby}><MapPin size={14} /> Nearby</span>}
       </div>
       <div className={styles.content}>
-        <h3>{facility.name}</h3>
-        <p className={styles.place}>{facility.place}</p>
-        <div id={detailsId} className={styles.details}><div>
-          {hasAddress && <p>{facility.address}</p>}
-          {facility.specialities.length > 0 && <ul>{services.slice(0, 3).map(s => <li key={s}>{s}</li>)}</ul>}
-        </div></div>
-        <div className={styles.cardFoot}>
-          <Link className={styles.action} href={`/book-an-appointment?${params}`} prefetch={false}
-            aria-label={`Find a doctor at ${facility.name}`}>
-            <span className={styles.restingAction} aria-hidden>Find a doctor</span>
-            <span className={styles.bookingAction}>Find a doctor</span>
-          </Link>
-          {(hasAddress || facility.specialities.length > 0) &&
-            <button className={styles.more} aria-controls={detailsId} aria-expanded={expanded}
-              onClick={() => setExpanded(!expanded)}>{expanded ? "Hide details" : "Details"}</button>}
+        <h3><Link href={facility.profilePath} prefetch={false}>{facility.name}</Link></h3>
+        <div className={styles.placeRow}>
+          <p>{facility.place}</p>
+          {services.length > 0 && <button type="button" className={styles.more} aria-controls={detailsId} aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}>{expanded ? "Hide details" : "Details"}</button>}
         </div>
+        <div className={styles.reveal}><div>
+          <div id={detailsId} className={styles.details}>
+            {services.length > 0 && <ul>{services.slice(0, 3).map(s => <li key={s}>{s}</li>)}</ul>}
+          </div>
+          <div className={styles.cardFoot}>
+            <Link className={styles.doctorLink} href={`/book-an-appointment?${params}`} prefetch={false}
+              aria-label={`Find a doctor at ${facility.name}`}>Find a doctor</Link>
+            <Link className={styles.profileLink} href={facility.profilePath} prefetch={false}
+              aria-label={`View about ${facility.type}: ${facility.name}`}>View about {facility.type}</Link>
+          </div>
+        </div></div>
       </div>
     </article>
   );

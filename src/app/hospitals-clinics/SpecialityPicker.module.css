@@ -53,6 +53,7 @@
   font-size: var(--font-size-xs);
   line-height: var(--leading-normal);
 }
+.listHeader > span:only-child { margin-inline-start: auto; }
 .organ { position: relative; min-width: 0; }
 .organ select {
   appearance: none;

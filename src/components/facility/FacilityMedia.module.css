@@ -1,0 +1,41 @@
+.edition {
+  display: grid; gap: var(--space-12);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "lead" "second" "third";
+  grid-template-rows: minmax(calc(var(--space-128) * 2), 65vw) repeat(2, calc(var(--space-96) * 2));
+}
+.edition[data-count="2"] { grid-template-areas: "lead" "second"; grid-template-rows: minmax(calc(var(--space-128) * 2), 65vw) calc(var(--space-96) * 2); }
+.edition[data-count="1"] { grid-template: "lead" auto / minmax(0,1fr); }
+.tile { min-width: 0; min-height: 0; }
+.tile[data-slot="0"] { grid-area: lead; z-index: 1; }
+.tile[data-slot="1"] { grid-area: second; }
+.tile[data-slot="2"] { grid-area: third; }
+.card > a { border-radius: var(--radius-xl); box-shadow: none; }
+.tile .card > a { height: 100%; }
+.tile a[aria-haspopup="dialog"]::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), .65), transparent var(--space-64));
+}
+@media (min-width: 640px) {
+  .edition, .edition[data-count="2"] {
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    grid-template-rows: repeat(2, clamp(calc(var(--space-96) * 2), 16vw, calc(var(--space-128) * 2)));
+    grid-template-areas: "lead second" "lead third";
+    gap: var(--space-16);
+  }
+  .edition[data-count="2"] { grid-template-areas: "lead second" "lead second"; }
+}
+.player button {
+  display: grid; place-items: center; width: var(--space-48); height: var(--space-48); flex: none; border: none; border-radius: var(--radius-md);
+  color: var(--blue-brand); background: var(--slate-100); cursor: pointer;
+}
+.player button:hover { background: var(--slate-200); }
+.player {
+  width: min(calc(100% - var(--space-32)), 70rem); max-height: 90dvh; margin: auto; padding: var(--space-20);
+  border: 0; border-radius: var(--radius-xl); background: var(--color-surface); color: var(--color-text);
+}
+.player::backdrop { background: rgba(var(--navy-900-rgb), .8); }
+.player header { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); margin-bottom: var(--space-16); }
+.player h3 { margin: 0; font-size: var(--font-size-xl); line-height: var(--leading-snug); }
+.player iframe { display: block; width: 100%; aspect-ratio: 16/9; border: 0; background: var(--navy-900); }
+.player a { display: inline-block; padding-block: var(--space-12); color: var(--blue-brand); }

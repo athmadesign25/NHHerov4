@@ -11,6 +11,7 @@ interface ProfileDetails {
 
 export interface DirectoryFacility extends ProfileDetails {
   id: number;
+  profilePath: string;
   name: string;
   city: string;
   place: string;
@@ -29,6 +30,7 @@ const states: Record<string, string> = {
 
 // This clinic joined the published Bangalore directory after the shared snapshot.
 const banashankariClinic = {
+  profileUrl: "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-clinic-banashankari",
   cmsId: 2041, name: "Narayana Clinic - Banashankari, Bangalore", city: "Bangalore",
   address: "No. 947, 21st Main Road, 2nd Phase, Hosakerehalli Layout, Banashankari 2nd Stage, Bengaluru, Karnataka",
 };
@@ -48,6 +50,7 @@ export const facilities: DirectoryFacility[] = [...snapshot.facilities, banashan
   const place = [...new Set([entry?.locality, f.city, states[f.city]].filter(Boolean))].join(", ");
   const profile = details[f.cmsId];
   return [{
+    profilePath: f.cmsId === 89 ? "/hospitals-clinics/hosur/narayana-clinic-hosur" : new URL(f.profileUrl).pathname,
     ...profile, id: f.cmsId, name: f.name.trim().replace(/\s+/g, " "), city: f.city, place,
     address: f.address?.trim() || place, type: entry?.type ?? (/clinic|aarogyam/i.test(f.name) ? "clinic" : "hospital"),
     image: getDoctorProfileHospitalImage(f.name)?.src ?? `/images/hospitals/directory/${f.cmsId}.webp`,
