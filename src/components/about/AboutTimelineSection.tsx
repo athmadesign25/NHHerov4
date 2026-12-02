@@ -3,7 +3,7 @@
 import { useRef, type KeyboardEvent } from "react";
 import { useInView } from "framer-motion";
 import { ABOUT_TIMELINE_MILESTONES as milestones } from "@/data/aboutUsData";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import TimelineBackdrop from "./TimelineBackdrop";
 import TimelineYear from "./TimelineYear";
 import { useTimelineDial } from "./useTimelineDial";

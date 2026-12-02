@@ -19,11 +19,7 @@ export interface FacilityHeroProps {
 
 export default function FacilityHero({ name, city, subtitle, gallery, stats, booking, motionStyle }: FacilityHeroProps & { motionStyle: MotionStyle }) {
   return <motion.section style={motionStyle} className={styles.hero} data-nav-theme="dark" aria-labelledby="facility-title">
-    <ClinicalHeroBackdrop
-      src={gallery[0]}
-      videoSrc="/Specialities icons/Pulmonology.mp4"
-      bottomOnlyMobile
-    />
+    <ClinicalHeroBackdrop src={gallery[0]} />
     <div className={styles.heroInner}>
       <Breadcrumbs theme="dark" items={[{ label: "Home", href: "/" }, { label: "Hospitals & Clinics", href: "/hospitals-clinics" }, { label: city }]} />
       <h1 id="facility-title">{name}</h1>
