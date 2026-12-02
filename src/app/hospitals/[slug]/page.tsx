@@ -2,11 +2,13 @@
 
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import Link from "next/link";
 import { defaultDoctorListingUrl } from "@/features/design-preview/doctorJourney";
 import { design20Directory } from "@/features/search/design20Directory";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHeroShrink } from "@/lib/useHeroShrink";
+import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import {
   Link as LinkIcon,
   PhoneCall,
@@ -26,6 +28,11 @@ import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import ShareWidget from "@/components/ui/ShareWidget";
 import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
+import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
+import {
+  DetailBulletList,
+  DetailSimpleFactsRow,
+} from "@/components/ui/DetailReadingBlocks";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
 import styles from "./HospitalDetail.module.css";
@@ -50,10 +57,16 @@ export default function HospitalDetailPage({ params }: PageProps) {
     useHeroShrink("detail");
 
   const statsList = [
-    { value: detail.metrics.beds, label: "Total Bed Capacity" },
-    { value: detail.metrics.icu, label: "ICU / Critical Care" },
-    { value: detail.metrics.emergency, label: "Emergency Triage" },
-    { value: detail.metrics.accreditation, label: "Accreditation" },
+    {
+      value: normalizeHeroMetricValue(detail.metrics.beds, "count", "250+"),
+      label: "Total Beds",
+    },
+    {
+      value: normalizeHeroMetricValue(detail.metrics.icu, "count", "60+"),
+      label: "ICU Beds",
+    },
+    { value: "24×7", label: "Emergency Care" },
+    { value: "100%", label: "JCI & NABH" },
   ];
 
   useEffect(() => {
@@ -156,26 +169,15 @@ export default function HospitalDetailPage({ params }: PageProps) {
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <div className={styles.heroBg}>
-            <Image
-              src={detail.heroImage}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.heroBottomFade} />
-          </div>
+          <ClinicalHeroBackdrop src={detail.heroImage} rightFocal={false} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
               <div className={styles.heroContent}>
                 <motion.div
                   className={styles.heroBreadcrumbs}
-                  style={{ marginBottom: "-8px", opacity: 0.6 }}
                   initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
+                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
                   transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
                 >
                   <Breadcrumbs
@@ -318,6 +320,12 @@ export default function HospitalDetailPage({ params }: PageProps) {
         data-nav-theme="light"
       >
         <main className={styles.mainLayoutContainer}>
+          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
+          <ClinicalAtAGlanceCard
+            bookingHref="/book-an-appointment"
+            theme="white"
+          />
+
           <div className={styles.twoColumnGrid}>
             {/* Sticky Table of Contents Sidebar */}
             <aside className={styles.stickySidebar}>
@@ -400,20 +408,13 @@ export default function HospitalDetailPage({ params }: PageProps) {
               <section id="overview" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Hospital Overview</h2>
                 <p className={styles.leadParagraph}>{detail.leadParagraph}</p>
-                <div className={styles.quickFactsGrid}>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Location</span>
-                    <span className={styles.factCardVal}>{detail.city}, {detail.state}</span>
-                  </div>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Total Capacity</span>
-                    <span className={styles.factCardVal}>{detail.beds}</span>
-                  </div>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Emergency Contact</span>
-                    <span className={styles.factCardVal}>{detail.emergencyPhone}</span>
-                  </div>
-                </div>
+                <DetailSimpleFactsRow
+                  items={[
+                    { label: "Location", value: `${detail.city}, ${detail.state}` },
+                    { label: "Total Capacity", value: detail.beds },
+                    { label: "Emergency Contact", value: detail.emergencyPhone },
+                  ]}
+                />
               </section>
 
               {/* SECTION: Centers of Excellence */}
@@ -422,13 +423,14 @@ export default function HospitalDetailPage({ params }: PageProps) {
                 <p className={styles.sectionLeadText}>
                   {detail.name} houses advanced medical institutes offering multidisciplinary inpatient and surgical care:
                 </p>
-                <ul className={styles.checklistContainer}>
-                  {detail.keySpecialities.map((spec, idx) => (
-                    <li key={idx} className={styles.checklistItem}>
-                      <span className={styles.checkText}><strong>{spec}</strong> &mdash; Comprehensive clinical departments and specialist suites</span>
-                    </li>
+                <DetailBulletList
+                  marginTop="sm"
+                  items={detail.keySpecialities.map((spec) => (
+                    <>
+                      <strong>{spec}</strong> &mdash; Comprehensive clinical departments and specialist suites
+                    </>
                   ))}
-                </ul>
+                />
               </section>
 
               {/* SECTION: Infrastructure & Amenities */}
@@ -449,6 +451,23 @@ export default function HospitalDetailPage({ params }: PageProps) {
                       </p>
                     </div>
                   ))}
+                </div>
+              </section>
+
+              {/* SECTION: Contact & Location */}
+              <section id="contact-location" className={styles.contentSection}>
+                <h2 className={styles.sectionHeading}>Address &amp; Emergency Location</h2>
+                <div className={styles.causeCard} style={{ borderColor: "#034EA2" }}>
+                  <div className={styles.causeCardHeader}>
+                    <h3 className={styles.causeTitle}>{detail.name}</h3>
+                    <span className={styles.causeTag}>{detail.city}</span>
+                  </div>
+                  <p className={styles.leadParagraph} style={{ marginBottom: "14px" }}>
+                    {detail.address}
+                  </p>
+                  <p className={styles.causeDesc}>
+                    Central Desk: <strong>{detail.phone}</strong> &bull; Emergency Dispatch: <strong>{detail.emergencyPhone}</strong>
+                  </p>
                 </div>
               </section>
 
@@ -483,23 +502,6 @@ export default function HospitalDetailPage({ params }: PageProps) {
                       </div>
                     </div>
                   ))}
-                </div>
-              </section>
-
-              {/* SECTION: Contact & Location */}
-              <section id="contact-location" className={styles.contentSection}>
-                <h2 className={styles.sectionHeading}>Address &amp; Emergency Location</h2>
-                <div className={styles.causeCard} style={{ borderColor: "#034EA2" }}>
-                  <div className={styles.causeCardHeader}>
-                    <h3 className={styles.causeTitle}>{detail.name}</h3>
-                    <span className={styles.causeTag}>{detail.city}</span>
-                  </div>
-                  <p className={styles.leadParagraph} style={{ marginBottom: "14px" }}>
-                    {detail.address}
-                  </p>
-                  <p className={styles.causeDesc}>
-                    Central Desk: <strong>{detail.phone}</strong> &bull; Emergency Dispatch: <strong>{detail.emergencyPhone}</strong>
-                  </p>
                 </div>
               </section>
 

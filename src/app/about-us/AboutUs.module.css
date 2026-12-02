@@ -1,0 +1,160 @@
+/* ─── ABOUT US PAGE HERO & LAYOUT (ALIGNED TO PROCEDURE HERO DNA) ──────────── */
+
+.pageContainer {
+  min-height: 100vh;
+  background: color-mix(in srgb, var(--about-landing, var(--color-speciality-fold)) var(--about-landing-weight, 100%), color-mix(in srgb, var(--white) var(--about-paper, 0%), var(--navy-900)));
+  color: var(--color-text);
+  position: relative;
+  overflow-x: clip;
+}
+
+.detailHero {
+  position: relative;
+  isolation: isolate;
+  min-height: 84svh;
+  display: grid;
+  align-items: end;
+  padding-block: max(35svh, calc(var(--nav-height) + var(--space-48))) var(--section-y-sm);
+  color: var(--color-text-inverse);
+  background: var(--navy-900);
+  overflow: hidden;
+}
+
+/* ── Hero Inner Gutter ── */
+.heroInner {
+  position: relative;
+  z-index: 3;
+  width: calc(100% - max(4vw, var(--space-40)) * 2);
+  max-width: 1320px;
+  margin-inline: auto;
+}
+
+.heroBreadcrumbs {
+  margin-bottom: var(--space-12);
+}
+
+@media (max-width: 768px) {
+  .heroInner { width: calc(100% - var(--space-32)); }
+}
+
+/* ── Hero Typography (Exact ProcedureDetail Scale) ── */
+.heroTitle {
+  font-family: var(--font-family);
+  font-size: clamp(calc(var(--font-size-3xl) - var(--space-2)), 4vw, calc(var(--font-size-display) + var(--space-2)));
+  font-weight: 800;
+  color: var(--color-text-inverse);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  margin-bottom: var(--space-16);
+  max-width: calc(var(--space-128) * 6 + var(--space-48));
+}
+
+.heroDesc {
+  font-family: var(--font-family);
+  font-size: var(--font-size-lg);
+  color: var(--slate-50);
+  line-height: 1.45;
+  margin-top: var(--space-0);
+  margin-bottom: var(--space-24);
+  max-width: calc(var(--space-128) * 5 + var(--space-40));
+}
+
+@media (max-width: 768px) {
+  .heroTitle {
+    font-size: var(--font-size-3xl);
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-12);
+  }
+
+  .heroDesc {
+    font-size: var(--font-size-base);
+    line-height: var(--leading-normal);
+    color: rgba(var(--white-rgb), 0.9);
+    margin-bottom: var(--space-24);
+  }
+}
+
+.desktopStatsContainer {
+  margin-top: var(--space-24);
+  width: 100%;
+  max-width: calc(var(--space-128) * 8 + var(--space-56));
+}
+
+.desktopStatsGrid {
+  display: flex;
+  align-items: stretch;
+  flex-wrap: wrap;
+  row-gap: var(--space-24);
+  padding-top: var(--space-32);
+}
+
+.desktopMetricItem {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: calc(var(--space-128) + var(--space-32));
+  padding-inline: var(--space-24);
+}
+
+.desktopMetricItem:first-child {
+  padding-left: var(--space-0);
+}
+
+.desktopMetricItem:last-child {
+  padding-right: var(--space-0);
+}
+
+.desktopMetricItem:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  right: var(--space-0);
+  top: var(--space-2);
+  bottom: var(--space-4);
+  width: var(--space-1);
+  background: rgba(var(--white-rgb), 0.16);
+}
+
+.desktopMetricInner {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+
+.desktopMetricValue {
+  font-family: var(--font-family);
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  color: var(--color-text-inverse);
+  margin-bottom: var(--space-6);
+  letter-spacing: -0.02em;
+  line-height: var(--leading-none);
+}
+
+.desktopMetricLabel {
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  color: rgba(var(--white-rgb), 0.75);
+}
+
+@media (max-width: 768px) {
+  .desktopStatsContainer { display: none; }
+}
+
+/* ── Main Reading Surface Transition ── */
+.mainFlowWrapper {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  background: transparent;
+}
+
+.footerBlend {
+  background-image: linear-gradient(to bottom, transparent, var(--journey-ink-bg));
+}

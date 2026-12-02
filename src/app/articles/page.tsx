@@ -24,17 +24,11 @@ function ArticlesLibraryInner() {
   const [isScrolled, setIsScrolled] = useState(false);
   const bentoTransitionRef = useRef<HTMLDivElement>(null);
 
-  // Smoothly transition page canvas: Dark Hero -> Pure White (Categories & Experts) -> Dark (#060c18) for Bento
+  // The editorial canvas follows the hero, then darkens independently as the bento enters.
   const bentoDarkProgress = useMotionValue(0);
-  const { progress: heroBlendProgress, pageMotionStyle } = useLibraryHeroBlendShrink();
-  const combinedCanvasProgress = useTransform(
-    [heroBlendProgress, bentoDarkProgress],
-    ([topWhite, bottomDark]: number[]) => Math.max(0, Math.min(topWhite, 1 - bottomDark))
-  );
-  const dynamicPageBg = useTransform(
-    combinedCanvasProgress,
-    [0, 0.22, 0.65, 1],
-    ["#060c18", "#0b1426", "#eef3f9", "#ffffff"]
+  const { pageBgColor, pageMotionStyle } = useLibraryHeroBlendShrink();
+  const dynamicPageBg = useTransform(() =>
+    `color-mix(in srgb, ${pageBgColor.get()}, var(--navy-900) ${bentoDarkProgress.get() * 100}%)`
   );
 
   useEffect(() => {
@@ -129,7 +123,7 @@ function ArticlesLibraryInner() {
 
 export default function ArticlesLibraryPage() {
   return (
-    <Suspense fallback={<div style={{ minHeight: "100vh", background: "#060c18" }} />}>
+    <Suspense fallback={<div style={{ minHeight: "100vh", background: "var(--color-library-hero-base)" }} />}>
       <ArticlesLibraryInner />
     </Suspense>
   );

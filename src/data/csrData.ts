@@ -2,8 +2,7 @@ export interface CsrHeroData {
   eyebrow: string;
   title: string;
   subtitle: string;
-  videoUrl: string;
-  posterUrl: string;
+  image: string;
   stats: {
     label: string;
     value: string;
@@ -52,8 +51,7 @@ export const CSR_HERO_DATA: CsrHeroData = {
   eyebrow: "NARAYANA HEALTH CORPORATE SOCIAL RESPONSIBILITY",
   title: "Transforming Communities by Inspiring Hope",
   subtitle: "Healthcare is an unconditional human right. Through proactive rural health camps, grassroots health education, neighborhood broadcasting, and life-saving pediatric cardiac surgery funds, our CSR initiatives empower India's most vulnerable populations.",
-  videoUrl: "/5808902_Coll_wavebreak_Hospital_1280x720.mp4",
-  posterUrl: "/images/csr/csr-health-camps.jpg",
+  image: "/images/clinical-library/nh-palette/community.webp",
   stats: [
     {
       value: "1.2M+",
@@ -86,7 +84,7 @@ export const CSR_EDITORIALS_DATA: CsrEditorialItem[] = [
     date: "November 2026",
     fileSize: "3.4 MB",
     downloadUrl: "#download",
-    image: "/Advance Heart Care.jpg",
+    image: "/images/clinical-library/nh-palette/community.webp",
     description: "Milestones in rural oncology screening under Program H.O.P.E., mobile dental clinics, and nutrition support.",
   },
   {
@@ -96,7 +94,7 @@ export const CSR_EDITORIALS_DATA: CsrEditorialItem[] = [
     date: "October 2026",
     fileSize: "4.2 MB",
     downloadUrl: "#download",
-    image: "/Bone & Joint.jpg",
+    image: "/images/clinical-library/nh-palette/remote.webp",
     description: "Post-pandemic community healthcare framework focusing on decentralized triage and remote tele-consultations.",
   },
   {
@@ -106,7 +104,7 @@ export const CSR_EDITORIALS_DATA: CsrEditorialItem[] = [
     date: "September 2026",
     fileSize: "2.1 MB",
     downloadUrl: "#download",
-    image: "/Brain and Spine.jpg",
+    image: "/images/clinical-library/nh-palette/mask.webp",
     description: "Evidence-based 6-month safety and occupational health recommendations by the NH CSR Advisory Council.",
   },
   {
@@ -116,7 +114,7 @@ export const CSR_EDITORIALS_DATA: CsrEditorialItem[] = [
     date: "June 2026",
     fileSize: "2.9 MB",
     downloadUrl: "#download",
-    image: "/Digestive Health.png",
+    image: "/images/clinical-library/nh-palette/school.webp",
     description: "Special report on Maternal & Obstetric Monitoring (MOM) in rural taluks and school hygiene drives.",
   },
   {
@@ -126,7 +124,7 @@ export const CSR_EDITORIALS_DATA: CsrEditorialItem[] = [
     date: "March 2026",
     fileSize: "2.7 MB",
     downloadUrl: "#download",
-    image: "/Oncology Institute.jpg",
+    image: "/images/clinical-library/nh-palette/radio.webp",
     description: "Inaugural newsletter detailing grassroot healthcare partnerships and community broadcasting milestones.",
   },
   {
@@ -136,7 +134,7 @@ export const CSR_EDITORIALS_DATA: CsrEditorialItem[] = [
     date: "Annual FY 2026",
     fileSize: "5.6 MB",
     downloadUrl: "#download",
-    image: "/why-nh-comprehensive-care.jpg",
+    image: "/images/clinical-library/nh-palette/report.webp",
     description: "Audited social return on investment (SROI), Schedule VII compliance, and community development roadmaps.",
   },
 ];
@@ -148,8 +146,8 @@ export const CSR_PROGRAMS_DATA: CsrProgramItem[] = [
     eyebrow: "PRIMARY HEALTHCARE & SCREENING",
     title: "Transforming Lives through Health and Wellness",
     description: "Accessible quality care is a fundamental human right. Our primary healthcare drives take world-class clinical capabilities directly into remote villages, urban settlements, and underserved agrarian belts to diagnose illnesses before they turn critical.",
-    image: "/images/csr/csr-health-camps.jpg",
-    imageAlt: "Female doctor examining young girl with mother in rural health clinic",
+    image: "/images/clinical-library/nh-palette/community.webp",
+    imageAlt: "A nurse talking with a resident at a rural clinic",
     imagePosition: "left",
     statBadge: {
       number: "120K+",
@@ -192,8 +190,8 @@ export const CSR_PROGRAMS_DATA: CsrProgramItem[] = [
     eyebrow: "EDUCATION & ALLIED HEALTHCARE",
     title: "Building Bridges of Support through Education",
     description: "Socio-economic well-being is inseparable from educational empowerment. Narayana Health collaborates with government institutions to modernize rural school ecosystems, champion girl child education, and sponsor youth into specialized allied healthcare careers.",
-    image: "/images/csr/csr-education.jpg",
-    imageAlt: "Indian schoolgirls in clean blue uniforms reading and learning in classroom",
+    image: "/images/clinical-library/nh-palette/school.webp",
+    imageAlt: "A schoolgirl reading with her teacher",
     imagePosition: "right",
     statBadge: {
       number: "450+",
@@ -236,8 +234,8 @@ export const CSR_PROGRAMS_DATA: CsrProgramItem[] = [
     eyebrow: "COMMUNITY RADIO & TELEHEALTH",
     title: "Neighborhood Broadcasting Initiative — Namma Naadi (90.4 FM)",
     description: "Established in January 2017, Namma Naadi (90.4 FM) is a community radio programme by Narayana Hrudayalaya Foundation, in collaboration with Narayana Health. Serving communities in and around Anekal Taluk, Bengaluru Rural, Namma Naadi delivers reliable public health knowledge directly into homes and farmsteads.",
-    image: "/images/csr/csr-community-radio.jpg",
-    imageAlt: "Two Indian healthcare broadcasters with headphones in Namma Naadi radio studio",
+    image: "/images/clinical-library/nh-palette/radio.webp",
+    imageAlt: "A community radio presenter at the studio microphone",
     imagePosition: "left",
     statBadge: {
       number: "400K+",
@@ -280,8 +278,8 @@ export const CSR_PROGRAMS_DATA: CsrProgramItem[] = [
     eyebrow: "CRITICAL CHARITABLE INTERVENTIONS",
     title: "Saving Little Hearts & Specialized Charitable Surgeries",
     description: "Dr. Devi Shetty established Narayana Health on the foundational belief that no child should ever be denied cardiac surgery due to lack of family financial resources. Our dedicated CSR surgery corpus provides world-class pediatric interventions completely free of charge.",
-    image: "/images/csr/csr-pediatric-cardiac.jpg",
-    imageAlt: "Pediatric heart doctor checking a smiling recovered toddler with parents",
+    image: "/images/clinical-library/nh-palette/pediatric.webp",
+    imageAlt: "A child having a checkup with a parent present",
     imagePosition: "right",
     statBadge: {
       number: "15,000+",

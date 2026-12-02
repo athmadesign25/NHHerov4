@@ -172,7 +172,7 @@
 
 /* Subtitle */
 .heroSubtitle {
-  font-size: clamp(14.5px, 1.25vw, 17px);
+  font-size: clamp(15px, 1.9vw, 17px);
   line-height: 1.6;
   color: rgba(var(--white-rgb), 0.82);
   margin: 2px 0 6px 0;

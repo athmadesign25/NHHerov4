@@ -1,0 +1,504 @@
+{
+  "38": {
+    "specialities": [
+      "Cancer Care",
+      "Cardiac sciences",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Image Guided Therapy",
+      "Robotic Surgery",
+      "Solid-Organ & Bone Marrow Transplant",
+      "Renal Sciences"
+    ],
+    "latitude": 12.8065639,
+    "longitude": 77.6947958
+  },
+  "121": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Peripheral Vascular & Endovascular Intervention",
+      "Robot-Assisted Cardiac Surgery"
+    ],
+    "latitude": 12.8095069,
+    "longitude": 77.6953293
+  },
+  "1974": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Renal Sciences"
+    ],
+    "latitude": 12.9315401,
+    "longitude": 77.542872
+  },
+  "32": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Cancer Care",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Image Guided Therapy",
+      "Robotic Surgery",
+      "Solid-Organ & Bone Marrow Transplant",
+      "Renal Sciences"
+    ],
+    "latitude": 12.9081024,
+    "longitude": 77.6435134
+  },
+  "55": {
+    "specialities": [
+      "Cardiac sciences",
+      "Cancer Care",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Image Guided Therapy",
+      "Robotic Surgery",
+      "Solid-Organ & Bone Marrow Transplant",
+      "Renal Sciences"
+    ],
+    "latitude": 12.8093547,
+    "longitude": 77.6951014
+  },
+  "1537": {
+    "specialities": [
+      "General Medicine/ Family Medicine",
+      "Paediatric Medicine",
+      "Obstetrics & Gynaecology",
+      "Dermatology & Cosmetology",
+      "Adult Cardiology",
+      "Endocrinology, Diabetes & Metabolic Medicine",
+      "Orthopedic Surgery",
+      "Spine Surgery",
+      "Medical Gastroenterology",
+      "Physiotherapy & Physical Rehabilitation",
+      "Clinical Nutrition & Dietetics"
+    ]
+  },
+  "181": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Cancer Care",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Image Guided Therapy",
+      "Robotic Surgery",
+      "Solid-Organ & Bone Marrow Transplant",
+      "Renal Sciences"
+    ],
+    "latitude": 22.8483007,
+    "longitude": 86.1921513
+  },
+  "254": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Cancer Care",
+      "Neuro Sciences",
+      "Orthopaedics",
+      "Image Guided Therapy",
+      "Robotic Surgery",
+      "Solid-Organ & Bone Marrow Transplant"
+    ],
+    "latitude": 28.6025901,
+    "longitude": 77.3141381
+  },
+  "23": {
+    "specialities": [
+      "Cardiac sciences",
+      "Cancer Care",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Image Guided Therapy",
+      "Robotic Surgery",
+      "Solid-Organ & Bone Marrow Transplant"
+    ],
+    "latitude": 21.2131653,
+    "longitude": 81.6579148
+  },
+  "1518": {
+    "specialities": [
+      "General Medicine",
+      "Pediatrics",
+      "Gynecology",
+      "Orthopedics",
+      "Dermatology",
+      "ENT",
+      "Gastroenterology",
+      "General Surgery",
+      "Urology",
+      "Nephrology",
+      "Neurology",
+      "Cardiology",
+      "Vascular Surgery",
+      "Endocrinology"
+    ]
+  },
+  "1134": {
+    "specialities": [
+      "General Medicine",
+      "Pediatrics",
+      "Gynecology",
+      "Orthopedics",
+      "Dermatology",
+      "ENT",
+      "Cardiology"
+    ],
+    "latitude": 12.8418283,
+    "longitude": 77.6450045
+  },
+  "1350": {
+    "specialities": [
+      "General Medicine",
+      "Pediatrics",
+      "Gynaecology",
+      "Orthopedics",
+      "Dermatology",
+      "ENT",
+      "Cardiology"
+    ],
+    "latitude": 12.8965207,
+    "longitude": 77.6581257
+  },
+  "1413": {
+    "specialities": [
+      "Family Medicine",
+      "General Medicine",
+      "Pediatrics",
+      "Gynaecology",
+      "Orthopedics",
+      "Dermatology",
+      "ENT",
+      "Cardiology"
+    ],
+    "latitude": 12.9124348,
+    "longitude": 77.6405404
+  },
+  "1139": {
+    "specialities": [
+      "General Medicine",
+      "Pediatrics",
+      "Gynaecology",
+      "Orthopedics",
+      "Dermatology",
+      "ENT",
+      "Cardiology"
+    ],
+    "latitude": 12.9287656,
+    "longitude": 77.5829196
+  },
+  "1729": {
+    "specialities": [
+      "General Medicine",
+      "Pediatrics",
+      "Orthopedics",
+      "Dermatology",
+      "Gynaecology"
+    ],
+    "latitude": 12.9097591,
+    "longitude": 77.5953179
+  },
+  "1810": {
+    "specialities": [
+      "General Medicine",
+      "Pediatrics",
+      "Gynecology",
+      "Orthopedics",
+      "Dermatology",
+      "ENT",
+      "Gastroenterology",
+      "General Surgery",
+      "Pulmonology",
+      "Oncology",
+      "Cardiology",
+      "Vascular Surgery",
+      "Rheumatology"
+    ],
+    "latitude": 12.8829249,
+    "longitude": 77.5483995
+  },
+  "1272": {
+    "specialities": [
+      "General Medicine",
+      "Pediatrics",
+      "Gynaecology",
+      "Orthopedics",
+      "Dermatology",
+      "ENT",
+      "Gastroenterology",
+      "General Surgery",
+      "Cardiology",
+      "Urology",
+      "Nephrology",
+      "Neurology",
+      "Vascular Surgery",
+      "Endocrinology"
+    ],
+    "latitude": 12.8765879,
+    "longitude": 77.6395287
+  },
+  "1999": {
+    "specialities": [
+      "Cardiology - Adult",
+      "Dermatology",
+      "Diabetology & Endocrinology",
+      "ENT",
+      "Orthopaedics",
+      "Physical Rehabilitation"
+    ],
+    "latitude": 12.9830251,
+    "longitude": 77.5112626
+  },
+  "1137": {
+    "specialities": [
+      "General Medicine",
+      "Pediatrics",
+      "Gynaecology",
+      "Orthopedics",
+      "Dermatology",
+      "ENT",
+      "Gastroenterology",
+      "General Surgery",
+      "Cardiology"
+    ],
+    "latitude": 12.9104536,
+    "longitude": 77.6862211
+  },
+  "1048": {
+    "specialities": [],
+    "latitude": 22.5135277,
+    "longitude": 88.3986748
+  },
+  "1807": {
+    "specialities": [
+      "Nephrology",
+      "Urology",
+      "Orthopedic",
+      "OBG",
+      "Medical Oncology"
+    ],
+    "latitude": 13.9330548,
+    "longitude": 75.5496434
+  },
+  "89": {
+    "specialities": [],
+    "latitude": 12.7264019,
+    "longitude": 77.824313
+  },
+  "145": {
+    "specialities": [
+      "Nephrology",
+      "Urology",
+      "Orthopaedics",
+      "OBG",
+      "Medical Oncology"
+    ],
+    "latitude": 13.9396633,
+    "longitude": 75.5736508
+  },
+  "233": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Neuro Sciences",
+      "Orthopaedics",
+      "Renal Sciences",
+      "Cancer Care",
+      "Solid-Organ & Bone Marrow Transplant",
+      "Gastro Sciences"
+    ],
+    "latitude": 23.0226551,
+    "longitude": 72.6236515
+  },
+  "246": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Renal Sciences",
+      "Orthopaedics",
+      "Cancer Care"
+    ],
+    "latitude": 22.7052749,
+    "longitude": 88.4721733
+  },
+  "188": {
+    "specialities": [
+      "Cardiac sciences",
+      "Cancer Care",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Image Guided Therapy",
+      "Robotic Surgery",
+      "Solid-Organ & Bone Marrow Transplant",
+      "Renal Sciences"
+    ],
+    "latitude": 22.5673769,
+    "longitude": 88.270388
+  },
+  "1": {
+    "specialities": [
+      "Cardiac sciences",
+      "Cancer Care",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Solid-Organ & Bone Marrow Transplant",
+      "Renal Sciences",
+      "Neuro Sciences",
+      "Image Guided Therapy",
+      "Robotic Surgery"
+    ],
+    "latitude": 12.3452462,
+    "longitude": 76.6730436
+  },
+  "199": {
+    "specialities": [
+      "Cardiac sciences",
+      "24/7 Emergency Services and Trauma Care",
+      "Neuro Sciences",
+      "Orthopaedics",
+      "Image Guided Therapy",
+      "Robotic Surgery",
+      "Renal Sciences",
+      "Gastro Sciences",
+      "Solid-Organ & Bone Marrow Transplant"
+    ],
+    "latitude": 22.5624552,
+    "longitude": 88.308073
+  },
+  "436": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Cancer Care",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Image Guided Therapy",
+      "Robotic Surgery",
+      "Solid-Organ & Bone Marrow Transplant",
+      "Renal Sciences"
+    ],
+    "latitude": 28.4978455,
+    "longitude": 77.101681
+  },
+  "177": {
+    "specialities": [
+      "Cardiac sciences",
+      "Cancer Care",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Image Guided Therapy",
+      "Robotic Surgery",
+      "Solid-Organ & Bone Marrow Transplant",
+      "Renal Sciences"
+    ],
+    "latitude": 26.2077161,
+    "longitude": 91.6776602
+  },
+  "378": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Cancer Care",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Image Guided Therapy",
+      "Robotic Surgery",
+      "Solid-Organ & Bone Marrow Transplant",
+      "Renal Sciences"
+    ],
+    "latitude": 26.7949476,
+    "longitude": 75.8253632
+  },
+  "267": {
+    "specialities": [
+      "Cardiac sciences",
+      "Cancer Care",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Image Guided Therapy",
+      "Robotic Surgery",
+      "Solid-Organ & Bone Marrow Transplant",
+      "Renal Sciences"
+    ],
+    "latitude": 22.4912281,
+    "longitude": 88.4024062
+  },
+  "617": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Peripheral Vascular & Endovascular Intervention",
+      "Robot-Assisted Cardiac Surgery",
+      "Robot-Assisted Surgery for CABG & MVR"
+    ],
+    "latitude": 13.1319444,
+    "longitude": 78.173709
+  },
+  "402": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Cancer Care",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Orthopaedics",
+      "Renal Sciences"
+    ],
+    "latitude": 13.9007265,
+    "longitude": 75.5583661
+  },
+  "132": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Adult Cardiology",
+      "Peripheral Vascular & Endovascular Intervention",
+      "Robot-Assisted Cardiac Surgery"
+    ],
+    "latitude": 15.4186213,
+    "longitude": 75.0471687
+  },
+  "223": {
+    "specialities": [
+      "Paediatric Cardiac Surgery",
+      "Robot-assisted Paediatric Cardiac Surgery",
+      "Paediatric Blood Disorders",
+      "Paediatric Blood Cancers",
+      "Paediatric Brain Tumours",
+      "Paediatric Solid Tumours",
+      "Paediatric Neurology",
+      "Paediatric Neuro Onco Surgery"
+    ],
+    "latitude": 18.9791956,
+    "longitude": 72.8128105
+  },
+  "147": {
+    "specialities": [
+      "Cardiac Sciences",
+      "Neuro Sciences",
+      "Gastro Sciences",
+      "Renal Sciences"
+    ],
+    "latitude": 14.4319929,
+    "longitude": 75.9413317
+  },
+  "2041": {
+    "latitude": 12.93173,
+    "longitude": 77.54256,
+    "specialities": [
+      "General Medicine",
+      "Pediatric",
+      "Gastroenterology",
+      "Cardiology - Adult",
+      "Dermatology",
+      "Diabetology & Endocrinology",
+      "ENT",
+      "Orthopaedics",
+      "Physical Rehabilitation"
+    ]
+  }
+}

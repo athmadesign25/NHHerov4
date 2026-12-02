@@ -1,5 +1,6 @@
 "use client";
 
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useInView } from "framer-motion";
@@ -21,7 +22,7 @@ function AdvanceTestCard({ test }: { test: AdvanceTestItem }) {
       {/* Full Photographic Image with Zoom */}
       <div className={styles.imageWrap}>
         <Image
-          src={test.image}
+          src={clinicalCardImage(test.image)}
           alt={test.name}
           fill
           sizes="(max-width: 768px) 85vw, 528px"

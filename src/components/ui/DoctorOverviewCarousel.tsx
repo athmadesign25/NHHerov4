@@ -35,7 +35,7 @@ const DOCTOR_VIDEOS: DoctorVideoItem[] = [
     duration: "4:32",
     youtubeId: "qL2XhH-K3m4",
     videoSrc: "/NH YT Vid 01.mp4",
-    thumbnail: "/images/procedures/immunotherapy_hd.jpg",
+    thumbnail: "/images/clinical-library/nh-palette/infusion.webp",
     doctor: {
       name: "Dr. Anthony Pais",
       role: "Senior Consultant — Surgical Oncology",
@@ -51,7 +51,7 @@ const DOCTOR_VIDEOS: DoctorVideoItem[] = [
     duration: "5:18",
     youtubeId: "vB_O5q_7h2w",
     videoSrc: "/NH YT Vid 02.mp4",
-    thumbnail: "/images/procedures/cyberknife_hd.jpg",
+    thumbnail: "/images/clinical-library/nh-palette/robotics.webp",
     doctor: {
       name: "Dr. Usha Lokesh",
       role: "Lead Consultant — Gynaecologic & Robotic Oncology",
@@ -67,7 +67,7 @@ const DOCTOR_VIDEOS: DoctorVideoItem[] = [
     duration: "3:45",
     youtubeId: "S3j_6yAELXg",
     videoSrc: "/NH YT Vid 03.mp4",
-    thumbnail: "/images/procedures/radiation_oncology_hd.jpg",
+    thumbnail: "/images/clinical-library/nh-palette/radiation.webp",
     doctor: {
       name: "Dr. Ramesh S. Bilimagga",
       role: "Senior Director — Radiation Oncology",
@@ -83,7 +83,7 @@ const DOCTOR_VIDEOS: DoctorVideoItem[] = [
     duration: "6:10",
     youtubeId: "f8ZJ2zYv-3I",
     videoSrc: "/Doctor patient.mp4",
-    thumbnail: "/images/procedures/chemotherapy_hd.jpg",
+    thumbnail: "/images/clinical-library/nh-palette/diseases.webp",
     doctor: {
       name: "Dr. Devi Prasad Shetty",
       role: "Founder & Chairman — Cardiac & Multi-Organ Care",

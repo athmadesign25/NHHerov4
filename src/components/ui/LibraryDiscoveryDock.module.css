@@ -16,7 +16,7 @@
 .directoryStickyScope {
   position: relative;
   width: 100%;
-  margin-top: 44px;
+  margin-top: var(--directory-gap, 44px);
   display: flex;
   flex-direction: column;
 }
@@ -71,7 +71,7 @@
 
 @media (max-width: 768px) {
   .directoryStickyScope {
-    margin-top: 14px;
+    margin-top: var(--directory-gap, 14px);
   }
   .inFlowFilterHeader {
     padding: 8px 0 4px;
@@ -217,6 +217,10 @@
 .clearSearchBtn:hover {
   color: var(--dyn-search-clear-hover-text, #ffffff);
   background: var(--dyn-search-clear-hover-bg, rgba(255, 255, 255, 0.15));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animatedBorderOutline { animation: none; }
 }
 
 .mobileFilterBtn {
@@ -802,7 +806,7 @@
 
 .dynamicResultsTitle {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(22px, 2.3vw, 28px);
+  font-size: clamp(22px, 2.9vw, 28px);
   font-weight: 700;
   line-height: 1.22;
   letter-spacing: -0.02em;
@@ -813,7 +817,7 @@
 
 .dynamicResultsCount {
   font-weight: 500;
-  font-size: clamp(18px, 1.8vw, 22px);
+  font-size: clamp(18px, 2.4vw, 22px);
   color: var(--dyn-subtitle, rgba(var(--white-rgb), 0.72));
 }
 
@@ -1147,4 +1151,85 @@
 
 :global(html[data-nav-theme-active="dark"]) .stickyLine2Divider {
   background: rgba(255, 255, 255, 0.18);
+}
+
+
+/* Keep an embedded location menu above the results while it is open. */
+.inFlowFilterHeader:has([data-doctor-location][aria-expanded="true"]) {
+  z-index: 5;
+}
+
+.topUnifiedBar[data-with-search-filter] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(var(--space-128), 23%, calc(var(--space-128) * 2)) auto;
+  align-items: stretch;
+  gap: var(--space-8);
+}
+.topUnifiedBar[data-with-search-filter] .rightUtilityGroup {
+  width: auto;
+  overflow: visible;
+  align-items: center;
+}
+.topUnifiedBar[data-with-search-filter] .alphaTriggerBtn {
+  height: 100%;
+  min-width: var(--space-56);
+  padding-inline: var(--space-12);
+  border-radius: var(--radius-full);
+  justify-content: center;
+}
+.topUnifiedBar[data-with-search-filter] :is(.alphaSolidBadge, .alphaBtnDesktopText, .mobileAlphaIcon) { display: none; }
+.topUnifiedBar[data-with-search-filter] .alphaBtnMobileText { display: inline; }
+@media (max-width: 640px) {
+  .topUnifiedBar[data-with-search-filter] { grid-template-columns: minmax(0, 1fr) auto; }
+  .topUnifiedBar[data-with-search-filter] .searchContainer { grid-column: 1 / -1; }
+
+}
+
+/* Keep the organ rail and its lower chip row on the same vertical rhythm. */
+.stickyFilterHeaderInner:has(> .lowerSubFilters) {
+  gap: var(--space-8);
+}
+.stickyFilterHeaderInner:has(> .lowerSubFilters) .secondaryFiltersSmoothWrap {
+  padding-block: 0;
+}
+.facilityTypeChip {
+  composes: chip from "./search-location/ControlChip.module.css";
+  --d3-control-surface: var(--dyn-filter-bg);
+  --d3-ui-border: var(--dyn-filter-border);
+  --d3-ui-text: var(--dyn-filter-text);
+  --d3-ui-selection-label: var(--dyn-red-sel-text);
+  --d3-ui-selection: var(--dyn-red-sel-border);
+  --d3-ui-selection-surface: var(--dyn-red-sel-bg);
+  --d3-ui-ink-hover: var(--dyn-filter-text-hover);
+  font-family: var(--font-family);
+  line-height: var(--leading-normal);
+  padding-inline: var(--space-12);
+  cursor: pointer;
+}
+@media (max-width: 768px) {
+  .topUnifiedBar[data-with-search-filter] {
+    --directory-control-height: var(--space-48);
+    row-gap: var(--space-12);
+  }
+  .topUnifiedBar[data-with-search-filter] :is(.searchBoxWrap, .alphaTriggerBtn) {
+    box-sizing: border-box;
+    height: var(--directory-control-height);
+    min-height: var(--directory-control-height);
+  }
+  .topUnifiedBar[data-with-search-filter] .alphaTriggerBtn {
+    border-radius: var(--radius-full);
+    font: 500 var(--font-size-sm) / var(--leading-normal) var(--font-family);
+    letter-spacing: normal;
+  }
+  .topUnifiedBar[data-with-search-filter] .searchInput {
+    font: 400 var(--font-size-base) / var(--leading-body) var(--font-family);
+    letter-spacing: normal;
+  }
+  .stickyFilterHeaderInner:has(> .lowerSubFilters),
+  .stickyPanelInner:has(> .lowerSubFilters) { gap: var(--space-16); }
+  .stickyFilterHeaderInner[data-secondary-revealed="false"] .lowerSubFilters { display: none; }
+  .lowerSubFilters .chipsRow { overflow: visible; padding: 0; }
+  .stickyFilterHeaderInner:has(> .lowerSubFilters) > :has(> .secondaryFiltersSmoothWrap) {
+    display: none;
+  }
 }

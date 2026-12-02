@@ -103,28 +103,21 @@
 .viewAllTextLink {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   font-family: Inter, var(--font-sans), sans-serif;
   font-size: var(--font-size-base);
   font-weight: 600;
+  color: var(--color-primary);
   text-decoration: none;
-  padding: 8px 16px;
-  border-radius: var(--radius-sm, 8px);
-  border: 1px solid transparent;
-  transition: transform var(--transition-fast, var(--duration-fast) ease), gap var(--transition-fast, var(--duration-fast) ease), box-shadow var(--transition-fast, var(--duration-fast) ease);
-}
-
-.textLinkArrow {
-  transition: transform var(--transition-fast, var(--duration-fast) ease);
+  padding: 4px 0;
+  background: transparent;
+  border: none;
+  transition: opacity var(--transition-fast, var(--duration-fast) ease), color var(--transition-fast, var(--duration-fast) ease);
 }
 
 .viewAllTextLink:hover {
-  gap: 12px;
-  transform: translateY(-1px);
-}
-
-.viewAllTextLink:hover .textLinkArrow {
-  transform: translateX(3px);
+  opacity: 0.85;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* ── Doctor Cards Grid (Exact refDoctorCard style) ── */
@@ -295,7 +288,7 @@
 .refDocSpecialty {
   font-size: var(--font-size-xs);
   font-weight: 500;
-  color: #93c5fd;
+  color: rgba(var(--white-rgb), 0.92);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -303,18 +296,10 @@
 }
 
 .refDocExpRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
   font-size: var(--font-size-xs);
   font-weight: 400;
-  color: rgba(var(--white-rgb), 0.85);
+  color: rgba(var(--white-rgb), 0.80);
   margin-top: 2px;
-}
-
-.refDocExpIcon {
-  color: #fbbf24;
-  flex-shrink: 0;
 }
 
 .refDocHospital {

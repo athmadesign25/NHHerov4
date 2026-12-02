@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import LoginModal from "@/features/auth/LoginModal";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import BookingMemberMenu from "./BookingMemberMenu";
@@ -20,6 +21,7 @@ import { DESKTOP_NAV_ITEMS } from "./navigation/menu-data";
 const MotionLink = motion.create(Link);
 
 export default function Navbar() {
+  const pathname = usePathname();
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -116,7 +118,8 @@ export default function Navbar() {
         if (el.closest("nav")) continue;
         const themeEl = el.closest("[data-nav-theme]");
         if (themeEl) {
-          detectedTheme = themeEl.getAttribute("data-nav-theme") || "light";
+          detectedTheme = getComputedStyle(themeEl).getPropertyValue("--section-nav-theme").trim()
+            || themeEl.getAttribute("data-nav-theme") || "light";
           break;
         }
       }
@@ -179,6 +182,7 @@ export default function Navbar() {
       lastScrollY.current = currentScrollY;
     };
 
+    window.addEventListener("resize", probeTheme, { passive: true });
     window.addEventListener("scroll", handleScroll, { passive: true });
     const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
     if (lenis && typeof lenis.on === "function") {
@@ -186,12 +190,13 @@ export default function Navbar() {
     }
     handleScroll();
     return () => {
+      window.removeEventListener("resize", probeTheme);
       window.removeEventListener("scroll", handleScroll);
       if (lenis && typeof lenis.off === "function") {
         lenis.off("scroll", handleScroll);
       }
     };
-  }, []);
+  }, [pathname]);
 
   // Sync navbar visibility to <html> so child elements (like pinned breadcrumb bars)
   // know whether to dock directly below the navbar (top: 56px / 68px) on scroll-up

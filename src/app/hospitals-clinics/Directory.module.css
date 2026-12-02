@@ -1,0 +1,226 @@
+.grid {
+  composes: cardsGrid from "../hospitals/HospitalsLibrary.module.css";
+}
+.city {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 45%;
+  padding-right: var(--space-12);
+  margin-right: var(--space-12);
+  border-right: thin solid var(--color-border);
+}
+.city > button { color: var(--dyn-search-text, var(--color-text)); }
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  border: thin solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-8) var(--space-12);
+  min-height: var(--space-40);
+  background: var(--white);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  cursor: pointer;
+}
+.control:hover { color: var(--blue-brand); }
+
+.specialityField {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  border: thin solid var(--dyn-search-border, var(--color-border));
+  border-radius: var(--radius-full);
+  background: var(--dyn-search-bg, var(--color-surface));
+  color: var(--dyn-heading, var(--color-text));
+}
+.specialityField:hover, .specialityField:focus-within {
+  border-color: var(--dyn-search-border-hover, var(--color-primary));
+}
+.specialityField[data-active] {
+  border-color: var(--dyn-red-sel-border);
+  color: var(--dyn-red-sel-text);
+  background: var(--dyn-red-sel-bg);
+}
+
+.specialityTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: var(--space-32);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.specialityTrigger { flex: 1; min-width: 0; justify-content: space-between; padding-inline: var(--space-16); font-weight: 600; border-radius: inherit; }
+.specialityTrigger:hover span { text-decoration: underline; text-underline-offset: var(--space-4); }
+.specialityTrigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.specialityTrigger[aria-expanded="true"] svg { transform: rotate(180deg); }
+.specialityTrigger svg { flex-shrink: 0; }
+.specialityField button:focus-visible {
+  outline: solid var(--space-2) var(--blue-500);
+  outline-offset: var(--space-2);
+}
+
+.message { grid-column: 1 / -1; color: var(--dyn-heading, var(--color-text)); padding-block: var(--space-16); }
+
+.card {
+  composes: procedureCard from "../hospitals/HospitalsLibrary.module.css";
+  --card-ink: var(--navy-900);
+  --tag-start: var(--blue-900);
+  --tag-end: var(--blue-700);
+  isolation: isolate;
+  color: var(--white);
+  text-decoration: none;
+}
+.card:has(.action:focus-visible) { outline: solid var(--space-4) var(--blue-brand) !important; outline-offset: var(--space-4); }
+.card > img { object-fit: cover; z-index: -2; transition: transform var(--duration-slow) var(--ease-out); }
+.card:is(:hover,:has(.action:focus-visible)) > img { transform: scale(1.05); }
+.card[data-kind="clinic"] {
+  --card-ink: color-mix(in srgb, var(--pink-500) 9%, var(--navy-900));
+  --tag-start: color-mix(in srgb, var(--pink-500) 42%, var(--navy-900));
+  --tag-end: color-mix(in srgb, var(--pink-500) 72%, var(--black));
+}
+.tags {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.kindTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-10) var(--space-16);
+  background: linear-gradient(110deg, var(--tag-start), var(--tag-end));
+  border-end-end-radius: var(--radius-lg);
+  font-size: var(--font-size-2xs);
+  line-height: var(--leading-normal);
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.nearby { display: inline-flex; align-items: center; gap: var(--space-4); margin: var(--space-12); padding: var(--space-4) var(--space-8); color: var(--blue-brand); background: var(--white); border-radius: var(--radius-sm); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
+.content {
+  padding: var(--space-80) var(--space-24) var(--space-24);
+  background: linear-gradient(to bottom, transparent,
+    color-mix(in srgb, var(--card-ink) 80%, transparent) var(--space-64),
+    color-mix(in srgb, var(--card-ink) 90%, transparent) 65%,
+    var(--card-ink));
+}
+.content h3 { margin: 0; font-size: var(--font-size-xl); line-height: var(--leading-snug); }
+.content p, .content ul { margin: var(--space-8) 0 0; font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.content ul { list-style: disc; padding-inline-start: var(--space-16); }
+.details { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--duration-base) var(--ease-out), opacity var(--duration-base) var(--ease-out); }
+.details > div { overflow: hidden; }
+.card:has(.action:focus-visible) .details { grid-template-rows: 1fr; opacity: 1; }
+.cardFoot { display: flex; align-items: center; justify-content: space-between; margin-top: var(--space-12); }
+.action::after { content: ""; position: absolute; inset: 0; }
+.more { display: none; }
+.action {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+.restingAction, .bookingAction { grid-area: 1 / 1; }
+.restingAction {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  font-weight: 600;
+}
+.bookingAction {
+  composes: cardDetailBtn from "../hospitals/HospitalsLibrary.module.css";
+  line-height: var(--leading-normal);
+}
+@media (max-width: 768px) {
+  .control { min-height: calc(var(--space-40) + var(--space-4)); }
+  .specialityField { box-sizing: border-box; height: var(--directory-control-height); border-radius: var(--radius-full); }
+  .specialityTrigger, .city > button {
+    min-height: 0;
+    height: 100%;
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
+    font-weight: 500;
+  }
+  .specialityTrigger { padding-inline: var(--space-12); }
+  .city { width: max-content; align-self: stretch; max-width: 45%; padding-right: var(--space-8); margin-right: var(--space-8); }
+}
+@media (max-width: 640px) {
+  .card { width: 100%; min-width: 0; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (hover: hover) and (min-width: 769px) {
+  .restingAction, .bookingAction {
+    transition: opacity var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
+  }
+  .bookingAction { opacity: 0; transform: translateY(var(--space-4)); }
+  .card:is(:hover, :focus-within) .bookingAction { opacity: 1; transform: none; }
+  .card:is(:hover, :focus-within) .restingAction { opacity: 0; transform: translateY(calc(-1 * var(--space-4))); }
+  .card:hover .details { grid-template-rows: 1fr; opacity: 1; }
+}
+@media (max-width: 768px), (hover: none) {
+  .cardFoot { gap: var(--space-8); }
+  .restingAction { display: none; }
+  .action, .more { min-height: calc(var(--space-40) + var(--space-4)); }
+  .more {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-inline: var(--space-8);
+    background: transparent;
+    color: var(--white);
+    border: 0;
+    font: inherit;
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-normal);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .more:hover { text-decoration: underline; }
+  .card[data-expanded] .details { grid-template-rows: 1fr; opacity: 1; }
+  .card[data-expanded] { aspect-ratio: auto; padding-top: var(--space-64); }
+}
+@media (max-width: 640px) {
+  .content { padding-inline: var(--space-16); padding-bottom: var(--space-16); }
+  .content h3 { font-size: var(--font-size-lg); }
+  .cardFoot { margin-top: var(--space-8); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card, .card > img, .details, .restingAction, .bookingAction { transition: none; }
+  .card:hover, .card:is(:hover,:has(.action:focus-visible)) > img { transform: none; }
+}
+
+.appliedFilters {
+  --d3-ui-selection-label: var(--dyn-red-sel-text, var(--red-600));
+  --d3-ui-selection-hover: var(--d3-ui-selection-label);
+  --d3-ui-selection-pressed: var(--d3-ui-selection-label);
+  --d3-control-surface: var(--dyn-filter-bg, var(--color-bg-card));
+  --applied-tag-max: min(80vw, calc(var(--space-128) * 2));
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}

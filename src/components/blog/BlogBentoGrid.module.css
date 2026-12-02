@@ -67,7 +67,7 @@
 
 .sectionTitle {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(30px, 3.4vw, 44px);
+  font-size: clamp(30px, 4.1vw, 44px);
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--white);
@@ -76,7 +76,7 @@
 }
 
 .sectionSubtitle {
-  font-size: clamp(14px, 1.4vw, 16px);
+  font-size: clamp(15px, 1.9vw, 16px);
   color: rgba(var(--slate-200-rgb), 0.85);
   margin: 0;
   max-width: 680px;
@@ -391,8 +391,8 @@
   z-index: 2;
 }
 
-/* ─── True Mobile Bento Grid (Exact Landing Page WhyChooseNH Technique) ─── */
-@media (max-width: 992px) {
+/* ─── Responsive Tablet + Mobile Bento Grid ───────────────────────────── */
+@media (max-width: 1024px) {
   .container {
     padding: 0 !important;
   }
@@ -400,9 +400,9 @@
   .bentoGrid {
     display: grid !important;
     grid-template-columns: repeat(2, 1fr) !important;
-    grid-template-rows: 400px 170px 170px !important;
-    gap: 8px !important;
-    padding: 0 16px !important;
+    grid-template-rows: 460px 250px 250px !important;
+    gap: 16px !important;
+    padding: 0 clamp(20px, 4vw, 32px) !important;
   }
 
   .heroCard {
@@ -433,7 +433,7 @@
   }
 
   .heroTitle {
-    font-size: var(--font-size-2xl) !important;
+    font-size: var(--font-size-3xl) !important;
   }
 
   .heroSubtitle {
@@ -455,14 +455,39 @@
   }
 
   .cardHeaderUnit {
+    padding: 20px 20px 0 20px !important;
+    gap: 6px !important;
+  }
+
+  .cardTitle {
+    font-size: var(--font-size-xl) !important;
+    line-height: 1.25 !important;
+    text-shadow: 0 2px 4px rgba(var(--black-rgb), 0.4);
+  }
+
+  .cardSubtitle {
+    font-size: var(--font-size-sm) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .bentoGrid {
+    grid-template-rows: 400px 170px 170px !important;
+    gap: 8px !important;
+    padding: 0 16px !important;
+  }
+
+  .heroTitle {
+    font-size: var(--font-size-2xl) !important;
+  }
+
+  .cardHeaderUnit {
     padding: 16px 16px 0 16px !important;
     gap: 4px !important;
   }
 
   .cardTitle {
     font-size: var(--font-size-lg) !important;
-    line-height: 1.25 !important;
-    text-shadow: 0 2px 4px rgba(var(--black-rgb), 0.4);
   }
 
   .cardSubtitle {

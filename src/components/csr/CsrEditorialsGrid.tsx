@@ -1,5 +1,6 @@
 "use client";
 
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -77,7 +78,7 @@ export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
             >
               {/* Full Background Image */}
               <Image
-                src={item.image}
+                src={clinicalCardImage(item.image)}
                 alt={item.title}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"

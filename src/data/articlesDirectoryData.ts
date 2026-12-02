@@ -31,7 +31,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/doctor_patient.png",
     readTime: "5 min read",
     publishedDate: "October 2026",
-    image: "/images/articles/blog_heart_health.png",
+    image: "/images/clinical-library/nh-palette/heart.webp",
     summary: "Discover essential lifestyle habits, dietary strategies, and preventive cardiovascular screening guidelines.",
     overview: "Cardiovascular diseases remain the leading cause of mortality worldwide. Yet, over 80% of premature heart attacks and strokes are preventable through proactive lifestyle interventions, blood pressure regulation, and timely lipid management.",
     keyTakeaways: [
@@ -72,7 +72,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/assets/doctor_1.png",
     readTime: "6 min read",
     publishedDate: "October 2026",
-    image: "/Specialities icons/Neurology.jpeg",
+    image: "/images/clinical-library/nh-palette/headache.webp",
     summary: "Comprehensive guide to tracking neurological triggers, sensory aura, and modern CGRP antagonist treatments.",
     overview: "Migraine is not just a severe headache; it is a complex neurological disorder involving trigeminovascular system activation, cortical spreading depression, and neurogenic inflammation.",
     keyTakeaways: [
@@ -108,7 +108,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/images/procedures/genomics_hd.jpg",
     readTime: "7 min read",
     publishedDate: "September 2026",
-    image: "/Specialities icons/Cancer Care.jpeg",
+    image: "/images/clinical-library/nh-palette/mammography.webp",
     summary: "Why early detection saves lives: recommended screening timelines for breast, cervical, colorectal, and lung cancer.",
     overview: "When detected at Stage 1, five-year survival rates for cancers like breast, cervix, and colon exceed 90%. Modern digital imaging, molecular liquid biopsies, and genetic panels allow oncologists to intercept disease before metastatic spread.",
     keyTakeaways: [
@@ -140,7 +140,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/assets/doctor_2.png",
     readTime: "5 min read",
     publishedDate: "September 2026",
-    image: "/Specialities icons/Orthopedics.jpeg",
+    image: "/images/clinical-library/nh-palette/joint.webp",
     summary: "Practical guidance on nutrition, weight management, strength training, and preventing fragility fractures.",
     overview: "Osteoarthritis and osteoporosis are two distinct skeletal conditions often coexisting with age. Combining weight-bearing exercise, adequate vitamin D3/calcium, and muscle balance protects joints for life.",
     keyTakeaways: [
@@ -172,7 +172,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/doctor_patient.png",
     readTime: "6 min read",
     publishedDate: "August 2026",
-    image: "/Specialities icons/Endocrinology.jpeg",
+    image: "/images/clinical-library/nh-palette/diabetes.webp",
     summary: "How modern SGLT2 inhibitors and continuous glucose monitoring protect your kidneys, heart, and retinas.",
     overview: "Diabetes management is no longer merely about maintaining a normal HbA1c; modern evidence emphasizes preserving the vascular endothelial lining against microvascular and macrovascular complications.",
     keyTakeaways: [
@@ -200,7 +200,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/assets/doctor_1.png",
     readTime: "4 min read",
     publishedDate: "Nov 2, 2026",
-    image: "/images/articles/sugar_free_sweets_diwali.jpg",
+    image: "/images/clinical-library/nh-palette/nutrition.webp",
     summary: "Doctor-backed festive dietary guide on natural low-glycemic sweeteners, portion control, and fiber pairing.",
     overview: "Festivals often pose a unique dietary challenge for individuals living with Type 1 or Type 2 diabetes. Choosing natural low-glycemic alternatives and pairing sweets with protein and fiber helps prevent acute post-prandial glycemic excursions.",
     keyTakeaways: [
@@ -232,7 +232,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/assets/doctor_1.png",
     readTime: "5 min read",
     publishedDate: "Oct 30, 2026",
-    image: "/Specialities icons/Cardiology.jpeg",
+    image: "/images/clinical-library/nh-palette/mask.webp",
     summary: "How fine particulate matter (PM2.5) induces systemic vascular inflammation and triggers acute cardiac events.",
     overview: "Airborne pollution isn't just a respiratory concern; PM2.5 particles directly cross the pulmonary alveolar-capillary barrier into the bloodstream, triggering vascular oxidative stress and coronary plaque destabilization.",
     keyTakeaways: [
@@ -260,7 +260,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/assets/doctor_1.png",
     readTime: "5 min read",
     publishedDate: "Oct 30, 2026",
-    image: "/Specialities icons/Neurology.jpeg",
+    image: "/images/clinical-library/nh-palette/neuro.webp",
     summary: "Recognize Transient Ischemic Attacks (mini-strokes), the BE-FAST rule, and urgent emergency neuro-triage protocols.",
     overview: "A Transient Ischemic Attack (TIA) is a temporary blockage of blood flow to the brain that resolves spontaneously within minutes or hours. However, a TIA is a major medical warning sign: nearly 1 in 3 people who experience a TIA go on to suffer a full stroke within 48 hours without immediate intervention.",
     keyTakeaways: [
@@ -292,7 +292,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/doctor_patient.png",
     readTime: "5 min read",
     publishedDate: "Oct 30, 2026",
-    image: "/Specialities icons/Rheumatology.jpeg",
+    image: "/images/clinical-library/nh-palette/legs.webp",
     summary: "Comprehensive guide to post-viral chronic arthritis, inflammatory cytokines, and targeted physical rehabilitation.",
     overview: "While fever from the mosquito-borne Chikungunya virus typically subsides within 7 to 10 days, the debilitating polyarthralgia and stiffness in small and large joints can persist for months or even years due to persistent viral RNA remnants and autoimmune synovial inflammation.",
     keyTakeaways: [
@@ -324,7 +324,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/assets/doctor_1.png",
     readTime: "4 min read",
     publishedDate: "Oct 28, 2026",
-    image: "/Specialities icons/General Surgery.jpeg",
+    image: "/images/clinical-library/nh-palette/diagnostics.webp",
     summary: "Clear medical protocols for monitoring hematocrit, safe oral hydration, and recognizing critical plasma leak phases.",
     overview: "In dengue fever, the critical phase often begins as the fever drops between Day 3 and Day 7. Understanding plasma leakage and hematocrit concentration is far more clinically crucial than focusing solely on the platelet count number.",
     keyTakeaways: [
@@ -352,7 +352,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/assets/doctor_1.png",
     readTime: "4 min read",
     publishedDate: "Oct 26, 2026",
-    image: "/Specialities icons/Pulmonology.jpeg",
+    image: "/images/clinical-library/nh-palette/plants.webp",
     summary: "NASA-studied houseplants that absorb indoor volatile organic compounds (VOCs) and enhance respiratory wellness.",
     overview: "Indoor air pollutants such as benzene, formaldehyde, and particulate matter (PM2.5) can exacerbate asthma, allergic rhinitis, and chronic obstructive pulmonary disease (COPD). Certain hardy indoor plants actively metabolize these airborne toxins through their leaves and root microflora.",
     keyTakeaways: [
@@ -380,7 +380,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/assets/doctor_1.png",
     readTime: "6 min read",
     publishedDate: "Oct 24, 2026",
-    image: "/Specialities icons/Nephrology.jpeg",
+    image: "/images/clinical-library/nh-palette/robotics.webp",
     summary: "How da Vinci robotic surgical systems minimize surgical incision size, blood loss, and recovery time in renal transplants.",
     overview: "Robotic-assisted kidney transplantation (RAKT) represents the pinnacle of minimally invasive transplant surgery, particularly benefiting patients with higher body mass index or prior abdominal surgeries by drastically lowering wound complication rates.",
     keyTakeaways: [
@@ -408,7 +408,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/assets/doctor_1.png",
     readTime: "4 min read",
     publishedDate: "August 2026",
-    image: "/Specialities icons/Paediatrics.jpeg",
+    image: "/images/clinical-library/nh-palette/fever.webp",
     summary: "Clear medical guidelines for parents: hydration, safe antipyretic dosing, and detecting red-flag symptoms.",
     overview: "Fever in children often causes parental anxiety. Fever itself is a physiological defense mechanism against viral and bacterial invaders; recognizing the child's activity level and hydration status is paramount.",
     keyTakeaways: [
@@ -436,7 +436,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/assets/doctor_1.png",
     readTime: "4 min read",
     publishedDate: "November 04, 2026",
-    image: "/Specialities icons/Paediatrics.jpeg",
+    image: "/images/clinical-library/nh-palette/pediatric.webp",
     summary: "Essential pediatric safety guide on over-the-counter cough syrups, active ingredients, age-appropriate dosages, and doctor-approved soothing remedies.",
     overview: "Cough in young children is a frequent reason for pediatric visits. While cough syrups are ubiquitous, pediatric clinical guidelines advise careful scrutiny of active ingredients, especially in children under 6 years of age.",
     keyTakeaways: [
@@ -468,7 +468,7 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     authorAvatar: "/assets/doctor_1.png",
     readTime: "5 min read",
     publishedDate: "November 03, 2026",
-    image: "/images/articles/sugar_free_sweets_diwali.jpg",
+    image: "/images/clinical-library/nh-palette/community.webp",
     summary: "Clinical insights from the National Family Health Survey-6: understanding the surge in abdominal adiposity, early metabolic syndrome, and proactive prevention.",
     overview: "The National Family Health Survey highlights shifting epidemiological patterns across urban and semi-urban India. While undernutrition remains a challenge, abdominal obesity and pre-diabetes are rising across younger age cohorts.",
     keyTakeaways: [

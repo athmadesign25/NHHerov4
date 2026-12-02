@@ -41,8 +41,8 @@
 
 .helplineSubtext {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
   transition: color var(--duration-fast, 0.15s) ease;
 }
 

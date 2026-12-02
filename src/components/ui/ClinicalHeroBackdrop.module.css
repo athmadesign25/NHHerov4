@@ -1,0 +1,102 @@
+.heroBg,
+.heroBgMotion,
+.heroLeftScrim,
+.heroBottomOverlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.heroBg {
+  overflow: hidden;
+  background: var(--color-library-hero-base);
+}
+
+.heroBgImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+}
+
+.rightFocal .heroBgImage {
+  object-position: 78% 35%;
+}
+
+@media (min-width: 901px) {
+  .speciality.rightFocal ~ div [data-hero-stats="compact"] {
+    max-inline-size: min(100%, 36vw);
+    column-gap: var(--space-12);
+  }
+
+  .rightFocal ~ div :is(h1, h1 + p) {
+    max-inline-size: min(39vw, 64ch);
+  }
+}
+
+/* The glass, directional tint and edge lighting used by toshib_work /specialities. */
+.speciality {
+  --scrim-rgb: var(--color-speciality-scrim-rgb);
+  --fold: var(--clinical-fold-edge, var(--color-speciality-fold));
+}
+
+.speciality .heroBgImage {
+  filter: brightness(.96) saturate(1.08);
+}
+
+.heroGlass,
+.heroEdges {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.heroGlass {
+  backdrop-filter: blur(var(--scrim-blur, var(--space-12))) saturate(130%);
+  -webkit-backdrop-filter: blur(var(--scrim-blur, var(--space-12))) saturate(130%);
+  mask-image: linear-gradient(90deg, var(--black), rgba(var(--black-rgb), .85) 24%, rgba(var(--black-rgb), .35) 42%, transparent 58%);
+}
+
+.speciality .heroLeftScrim {
+  background: linear-gradient(90deg,
+    rgba(var(--scrim-rgb), .90),
+    rgba(var(--scrim-rgb), .76) 24%,
+    rgba(var(--scrim-rgb), .38) 44%,
+    rgba(var(--scrim-rgb), .10) 56%, transparent 65%);
+}
+
+.heroEdges {
+  opacity: .6;
+  background:
+    linear-gradient(0deg, rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .92), rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .45) 20%, transparent 45%),
+    linear-gradient(180deg, rgba(var(--scrim-rgb), .65), transparent 32%);
+}
+
+.speciality .heroBottomOverlay {
+  inset-block-start: auto;
+  height: var(--speciality-fold-height);
+  background: linear-gradient(to bottom, transparent,
+    color-mix(in srgb, var(--fold) 4%, transparent) 20%,
+    color-mix(in srgb, var(--fold) 22%, transparent) 42%,
+    color-mix(in srgb, var(--fold) 58%, transparent) 68%,
+    color-mix(in srgb, var(--fold) 88%, transparent) 86%, var(--fold));
+}
+
+@media (max-width: 900px) {
+  .heroGlass {
+    mask-image: linear-gradient(180deg, var(--black), rgba(var(--black-rgb), .95) 55%, rgba(var(--black-rgb), .3) 80%, transparent);
+  }
+
+  .speciality .heroLeftScrim {
+    background: linear-gradient(180deg,
+      rgba(var(--scrim-rgb), .88),
+      rgba(var(--scrim-rgb), .65) 60%,
+      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .88) 90%, rgb(var(--scrim-foot-rgb, var(--scrim-rgb))));
+  }
+
+  .speciality .heroBottomOverlay {
+    height: var(--space-24);
+    background: linear-gradient(to bottom, transparent, var(--clinical-fold-edge, transparent));
+  }
+
+}

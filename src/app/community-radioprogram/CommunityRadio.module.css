@@ -11,7 +11,7 @@
 .pageMain {
   position: relative;
   min-height: 100vh;
-  background-color: #060c18;
+  background-color: var(--color-library-hero-base);
   color: var(--white);
   overflow-x: clip;
 }
@@ -142,7 +142,9 @@
 @media (max-width: 768px) {
   .heroSection {
     min-height: auto !important;
-    padding-top: 44dvh !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    padding-top: calc(var(--nav-height, 56px) + 176px) !important;
     padding-bottom: 40px !important;
     box-sizing: border-box !important;
   }
@@ -175,13 +177,10 @@
   }
 
   .breadcrumbsWrapper {
-    position: absolute !important;
-    top: calc(var(--nav-height, 56px) + 12px) !important;
-    left: 16px !important;
-    right: 16px !important;
-    width: calc(100% - 32px) !important;
-    margin: 0 !important;
-    z-index: 10 !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 0 10px 0 !important;
+    z-index: 2 !important;
     box-sizing: border-box !important;
   }
 
@@ -231,7 +230,7 @@
 
 .heroTitle {
   font-family: var(--font-family, inherit);
-  font-size: clamp(28px, 3.2vw, 44px);
+  font-size: clamp(30px, 4vw, 44px);
   font-weight: 800;
   line-height: 1.18;
   letter-spacing: -0.025em;
@@ -420,7 +419,7 @@
 
 .carouselTitle {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(30px, 3.4vw, 44px);
+  font-size: clamp(30px, 4.1vw, 44px);
   font-weight: 800;
   letter-spacing: -0.025em;
   margin: 0;
@@ -429,7 +428,7 @@
 }
 
 .carouselSubtitle {
-  font-size: clamp(14px, 1.4vw, 16px);
+  font-size: clamp(15px, 1.9vw, 16px);
   margin: 0;
   max-width: 680px;
   line-height: 1.6;
@@ -451,21 +450,7 @@
   scroll-behavior: smooth;
   scrollbar-width: none;
   padding-block: 8px 16px;
-  padding-inline: 2px;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 0.96) 0%,
-    #000 3%,
-    #000 94%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 0.96) 0%,
-    #000 3%,
-    #000 94%,
-    transparent 100%
-  );
+  padding-inline: 0;
 }
 
 .carouselTrack::-webkit-scrollbar {
@@ -474,8 +459,8 @@
 
 .carouselCardItem {
   flex: 0 0 calc((100% - 40px) / 3);
-  min-width: 290px;
-  max-width: 420px;
+  min-width: 0;
+  max-width: none;
   scroll-snap-align: start;
 }
 
@@ -529,7 +514,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: 78% 20%;
   filter: brightness(0.96) saturate(1.08) contrast(1.02);
   transition: transform var(--duration-slower) var(--ease-spring), filter var(--duration-moderate) ease;
   z-index: 1;
@@ -876,7 +861,7 @@
 }
 
 .mobileDotsRow {
-  display: none;
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -989,7 +974,7 @@
 
 .sectionTitle {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(28px, 3.2vw, 42px);
+  font-size: clamp(30px, 4vw, 42px);
   font-weight: 800;
   letter-spacing: -0.025em;
   margin: 0;
@@ -997,7 +982,7 @@
 }
 
 .sectionSubtitle {
-  font-size: clamp(14px, 1.4vw, 16px);
+  font-size: clamp(15px, 1.9vw, 16px);
   color: var(--slate-500);
   margin: 0;
   line-height: 1.6;
@@ -1180,7 +1165,7 @@
 
 .dynamicResultsTitle {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(22px, 2.3vw, 28px);
+  font-size: clamp(22px, 2.9vw, 28px);
   font-weight: 700;
   line-height: 1.22;
   letter-spacing: -0.02em;
@@ -1190,7 +1175,7 @@
 
 .dynamicResultsCount {
   font-weight: 500;
-  font-size: clamp(18px, 1.8vw, 22px);
+  font-size: clamp(18px, 2.4vw, 22px);
   color: var(--slate-500);
 }
 
@@ -1599,7 +1584,7 @@
 .refDocSpecialty {
   font-size: var(--font-size-xs, 12px);
   font-weight: 500;
-  color: #93c5fd;
+  color: rgba(var(--white-rgb), 0.92);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1607,18 +1592,10 @@
 }
 
 .refDocExpRow {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
   font-size: var(--font-size-xs, 12px);
   font-weight: 400;
-  color: rgba(var(--white-rgb), 0.85);
+  color: rgba(var(--white-rgb), 0.80);
   margin-top: 2px;
-}
-
-.refDocExpIcon {
-  color: #fbbf24;
-  flex-shrink: 0;
 }
 
 .refDocHospital {
@@ -1777,7 +1754,7 @@
 
 .bentoLargeHeading {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(24px, 2.6vw, 34px);
+  font-size: clamp(24px, 3.2vw, 34px);
   font-weight: 700;
   line-height: 1.25;
   margin: 0;

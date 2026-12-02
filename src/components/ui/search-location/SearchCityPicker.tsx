@@ -5,17 +5,20 @@ import { createPortal } from "react-dom";
 import { Check, ChevronDown, Loader2, MapPin, Navigation, Search, X } from "lucide-react";
 import type Lenis from "lenis";
 import styles from "./SearchCityPicker.module.css";
+import PickerActions from "./PickerActions";
 import CityPickerScrollbar from "./CityPickerScrollbar";
 
 interface Props {
   cities: readonly { value: string; label: string }[];
   value: string;
   onChange: (value: string) => void;
+  placeholder?: string;
   className?: string;
   panelClassName?: string;
   describedBy?: string;
   busy?: boolean;
   showDeviceLocation?: boolean;
+  applyOnMobile?: boolean;
 }
 
 const mobileQuery = "(max-width: 639px)";
@@ -29,7 +32,7 @@ function serverSnapshot() { return false; }
 
 /** Shared city picker with immediate, URL-backed multiple selection. */
 export default function SearchCityPicker(props: Props) {
-  const { cities, value, className = "", describedBy, busy } = props;
+  const { cities, value, className = "", placeholder = "All locations", describedBy, busy } = props;
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
   const mobile = useSyncExternalStore(subscribeViewport, mobileSnapshot, serverSnapshot);
@@ -38,7 +41,7 @@ export default function SearchCityPicker(props: Props) {
   const id = useId();
   const selected = value === "All" ? [] : value.split(",");
   const firstLabel = cities.find(city => city.value === selected[0])?.label ?? selected[0];
-  const label = !selected.length ? "All locations" : selected.length === 1 ? firstLabel : `${firstLabel} +${selected.length - 1}`;
+  const label = !selected.length ? placeholder : selected.length === 1 ? firstLabel : `${firstLabel} +${selected.length - 1}`;
   const panel = open ? <CityPanel {...props} key={mobile ? "sheet" : "popover"} mobile={mobile} id={id} trigger={trigger} root={root} onClose={close} /> : null;
 
   return <div ref={root} className={`${styles.location} ${className}`} data-active={value !== "All" || undefined}>
@@ -54,7 +57,7 @@ export default function SearchCityPicker(props: Props) {
   </div>;
 }
 
-function CityPanel({ cities, value, busy, showDeviceLocation, panelClassName = "", onChange, onClose, mobile, id, trigger, root }: Props & {
+function CityPanel({ cities, value, busy, showDeviceLocation, applyOnMobile, panelClassName = "", onChange, onClose, mobile, id, trigger, root }: Props & {
   mobile: boolean;
   id: string;
   trigger: RefObject<HTMLButtonElement | null>;
@@ -62,6 +65,8 @@ function CityPanel({ cities, value, busy, showDeviceLocation, panelClassName = "
   onClose: () => void;
 }) {
   const [query, setQuery] = useState("");
+  const [draft, setDraft] = useState(value);
+  const staged = mobile && applyOnMobile;
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const scrollViewport = useRef<HTMLDivElement>(null);
@@ -118,12 +123,14 @@ function CityPanel({ cities, value, busy, showDeviceLocation, panelClassName = "
     };
   }, [mobile, onClose, root]);
 
-  const selected = value === "All" ? [] : value.split(",");
+  const selection = staged ? draft : value;
+  const selected = selection === "All" ? [] : selection.split(",");
+  const update = staged ? setDraft : onChange;
   function choose(city: string) {
     if (city === "__device") { onClose(); onChange(city); return; }
-    if (city === "All") { onChange("All"); return; }
+    if (city === "All") { update("All"); return; }
     const next = selected.includes(city) ? selected.filter(item => item !== city) : [...selected, city];
-    onChange(next.length ? next.join(",") : "All");
+    update(next.length ? next.join(",") : "All");
   }
   const isSelected = (city: string) => city === "All" ? !selected.length : selected.includes(city);
   function navigateOptions(event: KeyboardEvent<HTMLElement>) {
@@ -139,7 +146,7 @@ function CityPanel({ cities, value, busy, showDeviceLocation, panelClassName = "
   }
 
   return <dialog ref={dialog} id={id} open={mobile ? undefined : true} className={`${styles.panel} ${mobile ? styles.sheet : styles.popover} ${panelClassName}`}
-    aria-labelledby={`${id}-title`} aria-modal={mobile || undefined} data-lenis-prevent onKeyDown={navigateOptions}
+    aria-labelledby={`${id}-title`} data-has-actions={staged || undefined} aria-modal={mobile || undefined} data-lenis-prevent onKeyDown={navigateOptions}
     onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => { if (mobile && event.target === event.currentTarget) onClose(); }}>
       <header className={styles.header}>
         <h2 id={`${id}-title`}>Choose cities</h2>
@@ -162,5 +169,7 @@ function CityPanel({ cities, value, busy, showDeviceLocation, panelClassName = "
         {!visibleCities.length && <div className={styles.empty} role="status"><p>No matching cities</p><button type="button" onClick={() => { setQuery(""); input.current?.focus(); }}>Clear search</button></div>}
       </div>
     </div>
-  <CityPickerScrollbar viewport={scrollViewport} /></dialog>;
+    <CityPickerScrollbar viewport={scrollViewport} />
+    {staged && <PickerActions label="Apply locations" onApply={() => { onChange(draft); onClose(); }} />}
+  </dialog>;
 }

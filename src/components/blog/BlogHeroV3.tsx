@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useRef } from "react";
-import Image from "next/image";
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import { motion } from "framer-motion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import RollingNumber from "@/components/ui/RollingNumber";
@@ -21,7 +21,7 @@ const BLOG_HERO_STATS = [
 
 export default function BlogHeroV3() {
   const featuredRef = useRef<HTMLDivElement>(null);
-  const { progress, heroMotionStyle } = useLibraryHeroBlendShrink();
+  const { heroMotionStyle } = useLibraryHeroBlendShrink();
 
   const featuredArticles = React.useMemo(() => {
     const popular = ARTICLES_DIRECTORY_DATA.filter((a) => a.isPopular);
@@ -47,18 +47,7 @@ export default function BlogHeroV3() {
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <div className={styles.heroBg}>
-            <Image
-              src="/images/specialities/Advance Heart Care.jpg"
-              alt="Narayana Health Blogs & Medical Insights"
-              fill
-              priority
-              loading="eager"
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.scrimOverlay} />
-          </div>
+          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/report.webp" alt="" />
 
         <div className={styles.heroInner}>
           <motion.div
@@ -82,7 +71,7 @@ export default function BlogHeroV3() {
                 words={["Health Blogs, Medical Guides & Clinical Insights"]}
                 sweepMs={2400}
                 delayMs={80}
-                finalColor="#FFFFFF"
+                finalColor="var(--dyn-heading, #FFFFFF)"
               />
             </h1>
 
@@ -110,7 +99,7 @@ export default function BlogHeroV3() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
           >
-            <div className={styles.statsGrid}>
+            <div data-hero-stats className={styles.statsGrid}>
               <div className={styles.statBlock}>
                 <span className={styles.statNumber}>
                   <RollingNumber value="400+" />
@@ -147,7 +136,6 @@ export default function BlogHeroV3() {
           articles={featuredArticles}
           title="Featured & Suggested Blogs"
           subtitle="Doctor-curated guides, symptom breakthroughs, and preventive clinical insights"
-          scrollYProgress={progress}
           seamless
         />
       </div>

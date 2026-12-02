@@ -99,12 +99,6 @@ export function NearbySpecialistsCarousel({
         </div>
 
         <div className={styles.controlsCol}>
-          {doctors.length > 0 && (
-            <span className={styles.resultsCountText}>
-              Showing <strong>{shownCount}</strong> of <strong>{doctors.length}</strong>
-            </span>
-          )}
-
           <div className={styles.arrowsGroup}>
             <button
               type="button"
@@ -230,81 +224,4 @@ export function NearbyCareCentresCarousel({
     track.scrollBy({ left: direction * scrollAmount, behavior: "smooth" });
   };
 
-  const controls = (
-    <div className={styles.controlsCol}>
-          {hospitals.length > 0 && (
-            <span className={styles.resultsCountText}>
-              Showing <strong>{shownCount}</strong> of <strong>{hospitals.length}</strong>
-            </span>
-          )}
-          <div className={styles.arrowsGroup}>
-            <button
-              type="button"
-              className={styles.navArrowBtn}
-              onClick={() => handleScroll(-1)}
-              aria-label="Previous care centres"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              className={styles.navArrowBtn}
-              onClick={() => handleScroll(1)}
-              aria-label="Next care centres"
-            >
-              <ChevronRight size={18} />
-            </button>
-          </div>
-        </div>
-  );
 
-  return (
-    <section id={id} className={`${styles.carouselSection} ${controlsPosition === "footer" ? styles.footerControlsLayout : ""}`}>
-      <div className={styles.headerRow}>
-        <div className={styles.headerTextCol}>
-          <h2 className={styles.sectionTitle}>{title}</h2>
-          <p className={styles.sectionSubtitle}>{subtitle}</p>
-        </div>
-
-        {headerAction}
-        {controlsPosition === "header" && controls}
-      </div>
-
-      <div ref={trackRef} className={styles.carouselTrack} onScroll={syncVisibleCount}>
-        {hospitals.map((hosp, idx) => (
-          <div key={hosp.id || idx} className={styles.carouselSlide}>
-            <HospitalCard
-              hosp={hosp}
-              cardIndex={idx}
-              isLight
-              className={carouselStyles.cardCompact}
-            />
-          </div>
-        ))}
-      </div>
-
-      {hospitals.length > 1 && (
-        <div className={styles.mobileDotsRow} role="tablist" aria-label="Care centres pagination">
-          {hospitals.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              role="tab"
-              aria-selected={activeIndex === idx}
-              aria-label={`Care centre ${idx + 1} of ${hospitals.length}`}
-              className={`${styles.mobileDot} ${activeIndex === idx ? styles.mobileDotActive : ""}`}
-              onClick={() => scrollToSlide(idx)}
-            />
-          ))}
-        </div>
-      )}
-
-      <div className={`${styles.footerLinkRow} ${controlsPosition === "footer" ? styles.footerWithControls : ""}`}>
-        <Link href={viewAllHref} className={styles.viewAllTextLink}>
-          <span>Explore All Care Centres</span>
-        </Link>
-        {controlsPosition === "footer" && controls}
-      </div>
-    </section>
-  );
-}

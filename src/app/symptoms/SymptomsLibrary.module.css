@@ -16,7 +16,7 @@
 
 .pageContainer {
     min-height: 100vh;
-    background-color: #060c18;
+    background-color: var(--color-library-hero-base);
     color: var(--white);
     position: relative;
     padding-bottom: 0;
@@ -153,7 +153,7 @@
 
 .heroTitle {
     font-family: var(--font-family, inherit);
-    font-size: clamp(28px, 3.2vw, 44px);
+    font-size: clamp(30px, 4vw, 44px);
     font-weight: 800;
     line-height: 1.18;
     letter-spacing: -0.025em;
@@ -970,7 +970,7 @@
 
 .cardBgImage {
     object-fit: cover;
-    object-position: center 20%;
+    object-position: 78% 20%;
     filter: brightness(0.96) saturate(1.08) contrast(1.02);
     transition: transform var(--duration-slower) var(--ease-spring), filter var(--duration-moderate) ease;
 }
@@ -1458,7 +1458,7 @@
 }
 
 .trustTitle {
-    font-size: clamp(21px, 2.3vw, 27px);
+    font-size: clamp(21px, 2.8vw, 27px);
     font-weight: 700;
     line-height: 1.25;
     margin: 0 0 12px 0;
@@ -1647,7 +1647,7 @@
 
     .cardBgImage {
         object-fit: cover;
-        object-position: center 25%;
+        object-position: 78% 25%;
         filter: brightness(0.96) saturate(1.04);
     }
 

@@ -37,154 +37,27 @@
 @media (max-width: 900px) {
   .hero {
     min-height: auto;
-    padding-top: calc(var(--nav-height, 72px) + 24px);
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding-top: calc(var(--nav-height, 56px) + 176px);
     padding-bottom: 36px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    min-height: auto !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    padding-top: calc(var(--nav-height, 56px) + 176px) !important;
+    padding-bottom: 32px !important;
   }
 }
 
 @media (max-width: 640px) {
   .hero {
-    padding-top: calc(var(--nav-height, 72px) + 16px);
+    padding-top: calc(var(--nav-height, 56px) + 176px) !important;
     padding-bottom: 24px;
-  }
-}
-
-/* ─── BACKGROUND LAYERS ──────────────────────────────────────────────────────── */
-.heroBg {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  overflow: hidden;
-}
-
-@media (min-width: 901px) {
-  .heroBg {
-    -webkit-mask-image: linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 52%,
-      rgba(0, 0, 0, 0.72) 68%,
-      rgba(0, 0, 0, 0.32) 82%,
-      rgba(0, 0, 0, 0.07) 93%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to bottom,
-      #000 0%,
-      #000 52%,
-      rgba(0, 0, 0, 0.72) 68%,
-      rgba(0, 0, 0, 0.32) 82%,
-      rgba(0, 0, 0, 0.07) 93%,
-      transparent 100%
-    );
-  }
-}
-
-.heroBgMotion {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.heroBgImage {
-  object-fit: cover;
-  object-position: center 25%;
-  filter: brightness(0.96) saturate(1.08);
-  opacity: 1;
-}
-
-@media (max-width: 700px) {
-  .heroBgImage {
-    object-position: 65% 20%;
-  }
-}
-
-/* Left glass blur */
-.heroGlassOverlay {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  backdrop-filter: blur(12px) saturate(130%);
-  -webkit-backdrop-filter: blur(12px) saturate(130%);
-  mask-image: linear-gradient(90deg, #000000 0%, rgba(0, 0, 0, 0.85) 24%, rgba(0, 0, 0, 0.35) 42%, transparent 58%);
-  -webkit-mask-image: linear-gradient(90deg, #000000 0%, rgba(0, 0, 0, 0.85) 24%, rgba(0, 0, 0, 0.35) 42%, transparent 58%);
-}
-
-/* Left side highlight scrim for high-contrast typography */
-.heroLeftScrim {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-  background: linear-gradient(
-    90deg,
-    rgba(6, 14, 27, 0.90) 0%,
-    rgba(6, 14, 27, 0.76) 24%,
-    rgba(6, 14, 27, 0.38) 44%,
-    rgba(6, 14, 27, 0.10) 56%,
-    transparent 65%
-  );
-}
-
-/* Edge blend overlay */
-.heroBgOverlay {
-  position: absolute;
-  inset: 0;
-  opacity: 0.60;
-  background:
-    linear-gradient(0deg, rgba(6, 14, 27, 0.92) 0%, rgba(6, 14, 27, 0.45) 20%, transparent 45%),
-    linear-gradient(180deg, rgba(6, 14, 27, 0.65) 0%, transparent 32%);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Subtle bottom overlay on web to blend hero section with page background */
-.heroBottomOverlay {
-  display: none;
-}
-
-@media (min-width: 901px) {
-  .heroBottomOverlay {
-    display: block;
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: clamp(140px, 24vh, 240px);
-    pointer-events: none;
-    z-index: 1;
-    background: linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgba(6, 12, 24, 0.04) 20%,
-      rgba(6, 12, 24, 0.22) 42%,
-      rgba(6, 12, 24, 0.58) 68%,
-      rgba(6, 12, 24, 0.88) 86%,
-      #060c18 100%
-    );
-  }
-}
-
-@media (max-width: 900px) {
-  .heroGlassOverlay {
-    mask-image: linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.3) 80%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, #000000 0%, rgba(0, 0, 0, 0.95) 55%, rgba(0, 0, 0, 0.3) 80%, transparent 100%);
-  }
-
-  .heroLeftScrim {
-    background: linear-gradient(
-      180deg,
-      rgba(6, 14, 27, 0.88) 0%,
-      rgba(6, 14, 27, 0.65) 60%,
-      rgba(6, 14, 27, 0.88) 90%,
-      #060e1b 100%
-    );
   }
 }
 
@@ -229,7 +102,7 @@
 /* ─── TYPOGRAPHY ─────────────────────────────────────────────────────────────── */
 .heroTitle {
   font-family: var(--font-family, inherit);
-  font-size: clamp(28px, 3.2vw, 44px);
+  font-size: clamp(30px, 4vw, 44px);
   font-weight: 800;
   color: var(--color-text-inverse, #ffffff);
   line-height: 1.18;
@@ -423,6 +296,13 @@
   padding-right: 28px;
 }
 
+@media (min-width: 901px) {
+  .statsGrid[data-hero-stats="compact"] > .metricItem {
+    min-width: 0;
+    padding-inline: 0;
+  }
+}
+
 .metricItem:first-child {
   padding-left: 0;
 }
@@ -566,7 +446,7 @@
 
   .mobileTickerGroup .metricLabel {
     font-family: var(--font-family, inherit);
-    font-size: 11.5px;
+    font-size: var(--font-size-xs);
     font-weight: 400;
     line-height: var(--leading-snug, 1.35);
     color: rgba(var(--white-rgb, 255, 255, 255), 0.68);

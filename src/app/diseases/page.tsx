@@ -1,5 +1,7 @@
 "use client";
 
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useMemo, useEffect, useTransition } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -168,24 +170,7 @@ export default function DiseasesLibraryPage() {
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <div className={styles.heroBg}>
-            <motion.div
-              className={styles.heroBgMotion}
-              initial={{ opacity: 0, scale: 1.02 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <Image
-                src="/images/heroes/diseases_hero_v4.jpg"
-                alt="Consultant explaining disease diagnosis"
-                fill
-                priority
-                sizes="100vw"
-                className={styles.heroBgImage}
-              />
-              <div className={styles.heroBgOverlay} />
-            </motion.div>
-          </div>
+          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/diseases.webp" alt="A physician discussing care with a patient" />
 
         <div className={styles.heroInner}>
           {/* Left Column */}
@@ -237,7 +222,7 @@ export default function DiseasesLibraryPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className={styles.l1InlineStatsGrid}>
+              <div data-hero-stats="compact" className={styles.l1InlineStatsGrid}>
                 {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
                   <div key={index} className={styles.statBlock}>
                     <span className={styles.statNumber}>
@@ -259,6 +244,7 @@ export default function DiseasesLibraryPage() {
 
       {/* ─── F5 DISCOVERY, SMOOTH REVEAL & BLURRED STICKY BREADCRUMB DOCK ─── */}
       <LibraryDiscoveryDock
+        followsHero
         id="diseases-directory"
         currentTitle="Diseases & Conditions"
         parentLabel="Health Library"
@@ -354,7 +340,7 @@ export default function DiseasesLibraryPage() {
                     >
                       <div className={styles.cardImageWrap}>
                         <Image
-                          src={item.image}
+                          src={clinicalCardImage(item.image)}
                           alt={item.title}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

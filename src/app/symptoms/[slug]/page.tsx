@@ -1,13 +1,12 @@
 "use client";
 
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
 import {
   AlertTriangle,
-  CheckCircle2,
   Link as LinkIcon,
   PhoneCall,
   Calendar,
@@ -43,6 +42,11 @@ import { useHeroShrink } from "@/lib/useHeroShrink";
 import MedicallyReviewedBand, {
   DoctorReviewer,
 } from "@/components/ui/MedicallyReviewedBand";
+import {
+  DetailBulletList,
+  DetailNumberedSteps,
+  DetailSimpleFactsRow,
+} from "@/components/ui/DetailReadingBlocks";
 import styles from "./SymptomDetail.module.css";
 
 interface PageProps {
@@ -71,11 +75,11 @@ export default function SymptomDetailPage({ params }: PageProps) {
     useHeroShrink("detail");
 
   const statsList = [
-    { label: "Clinical Urgency", value: detail.metrics.urgency },
-    { label: "Recommended Specialist", value: detail.metrics.specialist },
-    { label: "Triaging Speed", value: detail.metrics.diagnosticTurnaround },
-    { label: "Emergency Centers", value: detail.metrics.hospitalNetwork },
-  ].filter((s) => Boolean(s.value));
+    { label: "Emergency Triage", value: "24×7" },
+    { label: "Triage Speed", value: "< 15 Min" },
+    { label: "Specialities", value: "30+" },
+    { label: "Doctor Reviewed", value: "100%" },
+  ];
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -172,28 +176,17 @@ export default function SymptomDetailPage({ params }: PageProps) {
         <motion.section
           className={`${styles.detailHero} ${styles.detailHeroV2}`}
           data-nav-theme="dark"
-          style={heroMotionStyle}
+          style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
         >
-          <div className={styles.heroBg}>
-            <Image
-              src={detail.heroImage}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.heroBottomFade} />
-          </div>
+          <ClinicalHeroBackdrop src={detail.heroImage} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
               <div className={styles.heroContent}>
                 <motion.div
                   className={styles.heroBreadcrumbs}
-                  style={{ marginBottom: "-8px", opacity: 0.6 }}
                   initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
+                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
                   transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
                 >
                   <Breadcrumbs
@@ -208,7 +201,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
 
                 {/* Title with TextSweepEffect */}
                 <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
                 </h1>
 
                 {/* Subtext */}
@@ -246,7 +239,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
                   >
-                    <div className={styles.desktopStatsGrid}>
+                    <div data-hero-stats className={styles.desktopStatsGrid}>
                       {statsList.map((stat, i) => (
                         <div className={styles.desktopMetricItem} key={i}>
                           <div className={styles.desktopMetricInner}>
@@ -283,6 +276,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                         {[1, 2].map((setNum) => (
                           <div
                             key={setNum}
+                            data-hero-stats
                             className={styles.mobileTickerGroup}
                             aria-hidden={setNum === 2 ? "true" : undefined}
                           >
@@ -327,6 +321,13 @@ export default function SymptomDetailPage({ params }: PageProps) {
         data-nav-theme="light"
       >
         <main className={styles.mainLayoutContainer}>
+          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
+          <ClinicalAtAGlanceCard
+            bookingHref="/book-an-appointment"
+            secondOpinionHref="/book-an-appointment?flow=second-opinion"
+            theme="dynamic"
+          />
+
           <div className={styles.twoColumnGrid}>
             {/* Sticky Table of Contents Sidebar */}
             <aside className={styles.stickySidebar}>
@@ -388,13 +389,6 @@ export default function SymptomDetailPage({ params }: PageProps) {
 
             {/* Reading Content Focus Canvas */}
             <div className={styles.contentFocusCanvas}>
-              {/* Minimal Non-Intrusive Clinical Action Pathway Strip */}
-              <ClinicalAtAGlanceCard
-                bookingHref="/book-an-appointment"
-                secondOpinionHref="/book-an-appointment?flow=second-opinion"
-                theme="dynamic"
-              />
-
               {/* SECTION: Overview & 4-5 Line Clinical Summary */}
               <section id="overview" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Clinical Overview</h2>
@@ -404,20 +398,13 @@ export default function SymptomDetailPage({ params }: PageProps) {
                   reviewerName={detail.doctors[0]?.name || "Dr. Devi Prasad Shetty"}
                   theme="dynamic"
                 />
-                <div className={styles.quickFactsGrid}>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Affected System</span>
-                    <span className={styles.factCardVal}>{detail.speciality}</span>
-                  </div>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Clinical Priority</span>
-                    <span className={styles.factCardVal}>{detail.urgencyLevel}</span>
-                  </div>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Consultation</span>
-                    <span className={styles.factCardVal}>{detail.metrics.specialist}</span>
-                  </div>
-                </div>
+                <DetailSimpleFactsRow
+                  items={[
+                    { label: "Affected System", value: detail.speciality },
+                    { label: "Clinical Priority", value: detail.urgencyLevel },
+                    { label: "Consultation", value: detail.metrics.specialist },
+                  ]}
+                />
               </section>
 
               {/* SECTION: Red-Flag Emergency Signs */}
@@ -441,7 +428,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                         borderRadius: "8px",
                         background: "#dc2626",
                         color: "#ffffff",
-                        fontSize: "13px",
+                        fontSize: "var(--font-size-sm)",
                         fontWeight: 700,
                         textDecoration: "none",
                       }}
@@ -483,14 +470,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 <p className={styles.sectionLeadText}>
                   Even in the absence of acute emergency red flags, early specialist consultation prevents disease progression. Schedule an outpatient appointment if:
                 </p>
-                <div className={styles.symptomsChecklist}>
-                  {detail.whenToSeekCare.map((item, idx) => (
-                    <div key={idx} className={styles.symptomCheckRow}>
-                      <CheckCircle2 size={18} className={styles.symptomCheckIcon} />
-                      <span className={styles.symptomCheckText}>{item}</span>
-                    </div>
-                  ))}
-                </div>
+                <DetailBulletList items={detail.whenToSeekCare} marginTop="sm" />
               </section>
 
               {/* SECTION: Diagnostic Pathway */}
@@ -499,17 +479,12 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 <p className={styles.sectionLeadText}>
                   At Narayana Health, precision diagnostics rapidly differentiate etiologies to establish targeted treatment plans without unnecessary delays:
                 </p>
-                <div className={styles.protocolsList}>
-                  {detail.diagnosticPath.map((step, idx) => (
-                    <div key={idx} className={styles.protocolRow}>
-                      <span className={styles.protocolNum}>{String(idx + 1).padStart(2, "0")}</span>
-                      <div className={styles.protocolContent}>
-                        <h3 className={styles.protocolTitle}>{step.title}</h3>
-                        <p className={styles.protocolDesc}>{step.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <DetailNumberedSteps
+                  steps={detail.diagnosticPath.map((step) => ({
+                    title: step.title,
+                    description: step.desc,
+                  }))}
+                />
 
                 <ClinicalEditorialFigures
                   items={[
@@ -537,6 +512,14 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 actionLabel="Book"
               />
 
+              {/* Hospital Centers Carousel (Multi-unit Bangalore & NH Network) */}
+              <NearbyCareCentresCarousel
+                id="hospitals"
+                title="Specialised Care Centers"
+                subtitle="Receive multidisciplinary emergency and clinical care across our multiple Bangalore units and tertiary centers:"
+                hospitals={detail.hospitals}
+              />
+
               {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}
               <div className={styles.mobilePreFaqCompanion}>
                 <ShareWidget shareTitle={detail.title} />
@@ -550,13 +533,6 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 <SpecialityFAQ faqs={detail.faqs} theme="light" fluid />
               </section>
 
-              {/* Hospital Centers Carousel (Multi-unit Bangalore & NH Network) */}
-              <NearbyCareCentresCarousel
-                id="hospitals"
-                title="Specialised Care Centers"
-                subtitle="Receive multidisciplinary emergency and clinical care across our multiple Bangalore units and tertiary centers:"
-                hospitals={detail.hospitals}
-              />
             </div>
           </div>
 

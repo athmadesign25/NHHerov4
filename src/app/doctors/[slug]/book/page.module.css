@@ -38,6 +38,14 @@
     grid-template-columns: 1fr;
     gap: 28px;
   }
+
+  .doctorPanel {
+    position: static;
+  }
+
+  .bookingPanel {
+    order: -1;
+  }
 }
 
 /* ─── LEFT PANEL — UNIFIED DOCTOR & SUMMARY CARD ─────────────────────────── */
@@ -90,7 +98,7 @@
 }
 
 .doctorName {
-  font-size: clamp(18px, 1.4vw, 21px);
+  font-size: clamp(18px, 2.2vw, 21px);
   font-weight: 800;
   color: var(--color-text);
   letter-spacing: -0.02em;

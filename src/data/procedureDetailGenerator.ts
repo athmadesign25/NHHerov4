@@ -167,7 +167,7 @@ export const FLAGSHIP_TOP_DOCTORS: DoctorItem[] = [
 ];
 
 // Curated specialist doctors by medical discipline
-const SPECIALTY_DOCTORS_MAP: Record<string, DoctorItem[]> = {
+export const SPECIALTY_DOCTORS_MAP: Record<string, DoctorItem[]> = {
   cardiology: [
     {
       name: "Dr. Devi Prasad Shetty",
@@ -471,7 +471,7 @@ export function getProcedureDetailData(slug: string): ProcedureDetailData {
       shortTitle: proc.shortTitle,
       speciality: proc.speciality,
       specialitySlug: proc.specialitySlug,
-      heroImage: "/images/procedures/hero_heart_transplant_v3.jpg",
+      heroImage: proc.image,
       heroTitle: proc.title,
       heroSubtitle: proc.summary,
       leadParagraph: HEART_TRANSPLANT_DETAIL.leadParagraph,
@@ -555,12 +555,7 @@ export function getProcedureDetailData(slug: string): ProcedureDetailData {
     shortTitle: proc.shortTitle,
     speciality: proc.speciality,
     specialitySlug: proc.specialitySlug,
-    heroImage:
-      proc.slug === "abdominal-aortic-aneurysm-repair"
-        ? "/images/procedures/hero_aortic_aneurysm_v3.jpg"
-        : proc.slug === "abdominal-issues-children"
-        ? "/images/procedures/hero_pediatric_abdomen_v3.jpg"
-        : proc.image,
+    heroImage: proc.image,
     heroTitle: proc.title,
     heroSubtitle: proc.summary,
     leadParagraph: `${proc.overview} At Narayana Health, multidisciplinary surgical boards employ advanced minimally invasive technologies, high-precision imaging, and structured clinical pathways to achieve superior patient outcomes with rapid post-operative recovery.`,

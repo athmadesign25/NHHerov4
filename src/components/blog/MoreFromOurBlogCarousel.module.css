@@ -69,20 +69,32 @@
 
 .title {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(30px, 3.4vw, 44px);
+  font-size: clamp(var(--font-size-3xl), 4.1vw, calc(var(--font-size-display) + var(--space-2)));
   font-weight: 800;
   letter-spacing: -0.025em;
   margin: 0;
-  line-height: 1.18;
+  line-height: var(--leading-tight);
   color: var(--featured-title-color, var(--slate-900));
 }
 
 .subtitle {
-  font-size: clamp(14px, 1.4vw, 16px);
+  font-size: clamp(var(--font-size-sm), 1.9vw, var(--font-size-base));
   color: var(--slate-500);
   margin: 0;
   max-width: 680px;
-  line-height: 1.6;
+  line-height: var(--leading-relaxed);
+}
+
+@media (max-width: 768px) {
+  .title {
+    font-size: var(--font-size-2xl);
+    line-height: var(--leading-snug);
+  }
+
+  .subtitle {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-relaxed);
+  }
 }
 
 /* ── Carousel Track ── */
@@ -281,7 +293,7 @@
   -webkit-backdrop-filter: blur(6.65px);
   border: 0.25px solid rgba(183, 183, 183, 0.18);
   color: rgba(var(--white-rgb), 0.82);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 400;
   letter-spacing: -0.01em;
   pointer-events: none;
@@ -381,9 +393,9 @@
 
 .cardSub {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: 400;
-  line-height: 1.54;
+  line-height: var(--leading-body);
   color: rgba(var(--white-rgb), 0.84);
   margin: 8px 0 6px 0;
   display: -webkit-box;
@@ -559,7 +571,7 @@
   background: var(--white);
   border: 1px solid var(--white);
   color: var(--color-primary, var(--blue-brand));
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;

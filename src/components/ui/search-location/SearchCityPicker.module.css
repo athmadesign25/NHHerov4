@@ -132,3 +132,6 @@
 .scrollbar[data-overflow="false"] > div { transition: none; }
 .scrollbar[data-dragging="true"] > div > div { background: color-mix(in srgb, var(--color-text-secondary) 65%, transparent); cursor: grabbing; }
 @media (hover: none) { .scrollbar { display: none; } }
+
+.sheet[data-has-actions][open] { display: flex; flex-direction: column; }
+.sheet[data-has-actions] .panelBody { padding-bottom: var(--space-8); }

@@ -672,26 +672,26 @@
     );
   }
 
+  /* Smaller font from design tokens */
   .mobileTickerGroup .metricValue {
-    font-family: var(--font-family, inherit);
-    font-size: var(--font-size-lg, 18px);
-    font-weight: 600;
-    line-height: var(--leading-tight, 1.2);
-    margin-bottom: 3px;
+    font-size: var(--font-size-xl);
+    line-height: var(--leading-tight);
+    margin-bottom: 4px;
     letter-spacing: -0.01em;
-    color: rgba(var(--white-rgb, 255, 255, 255), 0.90);
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-    white-space: nowrap;
+    color: var(--white);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
   }
 
   .mobileTickerGroup .metricLabel {
-    font-family: var(--font-family, inherit);
-    font-size: 11.5px;
-    font-weight: 400;
-    line-height: var(--leading-snug, 1.35);
-    color: rgba(var(--white-rgb, 255, 255, 255), 0.68);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-    white-space: nowrap;
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-snug);
+    color: rgba(var(--white-rgb), 0.85);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: normal;
+    overflow-wrap: break-word;
   }
 
   .mobileTickerGroup .milestoneBadge {
@@ -2595,21 +2595,15 @@
   }
 
 .heroTitle {
-    font-size: clamp(25px, 6.8vw, 30px);
-    font-weight: 800;
-    line-height: var(--leading-tight, 1.18);
+    font-size: var(--font-size-3xl);
+    line-height: var(--leading-tight);
     letter-spacing: -0.02em;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
   }
   .heroDesc {
-    font-size: var(--font-size-sm, 14px);
-    line-height: 1.5;
-    color: rgba(var(--white-rgb, 255, 255, 255), 0.86);
-    margin-bottom: 18px;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    font-size: var(--font-size-base);
+    line-height: var(--leading-normal);
+    margin-bottom: 24px;
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
   }
   .heroButton,
@@ -3227,14 +3221,13 @@
 .doctorBlendCard {
   display: flex;
   flex-direction: row;
-  background:
-    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 10%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 3%, transparent) 40%, transparent 65%) padding-box,
-    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 5%, transparent), transparent 50%) padding-box,
-    linear-gradient(to right, #f8fafc 0%, rgba(248, 250, 252, 0.86) 35%, #ffffff 70%, #ffffff 100%) padding-box,
-    linear-gradient(135deg, rgba(3, 78, 162, 0.24) 0%, rgba(56, 189, 248, 0.16) 46%, rgba(15, 23, 42, 0.08) 100%) border-box;
+  background: 
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 10%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 3%, transparent) 40%, transparent 65%),
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 5%, transparent), transparent 50%),
+    linear-gradient(to right, #f8fafc 0%, rgba(248, 250, 252, 0.8) 35%, #ffffff 70%, #ffffff 100%);
   backdrop-filter: blur(12px) saturate(108%);
   -webkit-backdrop-filter: blur(12px) saturate(108%);
-  border: 1px solid transparent;
+  border: 1px solid var(--v4-card-border, rgba(15, 23, 42, 0.09));
   border-radius: 24px;
   overflow: hidden;
   position: relative;
@@ -3243,16 +3236,12 @@
   min-height: 480px;
   padding: clamp(16px, 1.8vw, 24px);
   gap: clamp(20px, 2.2vw, 32px);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
 }
 
 .doctorBlendCard:hover {
   transform: translateY(-5px);
-  background:
-    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 12%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 4%, transparent) 40%, transparent 65%) padding-box,
-    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 6%, transparent), transparent 50%) padding-box,
-    linear-gradient(to right, #f8fafc 0%, rgba(248, 250, 252, 0.88) 35%, #ffffff 70%, #ffffff 100%) padding-box,
-    linear-gradient(135deg, rgba(3, 78, 162, 0.44) 0%, rgba(56, 189, 248, 0.30) 46%, rgba(3, 78, 162, 0.14) 100%) border-box;
+  border-color: rgba(3, 78, 162, 0.28);
 }
 
 .doctorImageBlendCol {
@@ -3808,35 +3797,10 @@
     scroll-snap-type: x mandatory !important;
     -webkit-overflow-scrolling: touch !important;
     scrollbar-width: none !important;
-    padding-top: 8px !important;
     padding-left: calc(max(4vw, 40px) + 184px) !important;
     padding-right: calc(max(4vw, 40px) + 184px) !important;
     scroll-padding-left: calc(max(4vw, 40px) + 184px) !important;
     scroll-padding-right: calc(max(4vw, 40px) + 184px) !important;
-    --featured-fade-left: 0px;
-    --featured-fade-right: 0px;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--featured-fade-left),
-      #000 calc(100% - var(--featured-fade-right)),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--featured-fade-left),
-      #000 calc(100% - var(--featured-fade-right)),
-      transparent 100%
-    );
-  }
-
-  .featuredDoctorsContainerCarousel[data-fade-left="true"] {
-    --featured-fade-left: clamp(56px, 12vw, 200px);
-  }
-
-  .featuredDoctorsContainerCarousel[data-fade-right="true"] {
-    --featured-fade-right: clamp(56px, 12vw, 200px);
   }
 
   .featuredDoctorsContainerCarousel::-webkit-scrollbar {
@@ -4067,96 +4031,3 @@
   }
 }
 
-/* ── Carousel Outer Margin Gradient Edge Fades (Featured Doctors) ── */
-.featuredEdgeFadeLeft,
-.featuredEdgeFadeRight {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: clamp(64px, 13vw, 224px);
-  z-index: 20;
-  pointer-events: none;
-  opacity: 0;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition: opacity 0.3s ease;
-}
-
-.featuredEdgeFadeLeft {
-  left: 0;
-  background: linear-gradient(
-    to right,
-    #ffffff 0%,
-    rgba(255, 255, 255, 0.82) 42%,
-    rgba(255, 255, 255, 0.24) 76%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 54%, transparent 100%);
-  mask-image: linear-gradient(to right, #000 0%, #000 54%, transparent 100%);
-}
-
-.featuredEdgeFadeRight {
-  right: 0;
-  background: linear-gradient(
-    to left,
-    #ffffff 0%,
-    rgba(255, 255, 255, 0.82) 42%,
-    rgba(255, 255, 255, 0.24) 76%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 54%, transparent 100%);
-  mask-image: linear-gradient(to left, #000 0%, #000 54%, transparent 100%);
-}
-
-.featuredEdgeFadeVisible {
-  opacity: 1;
-}
-
-@media (max-width: 1180px) {
-  .featuredDoctorsContainerCarousel[data-fade-left="true"] {
-    --featured-fade-left: 36px;
-  }
-
-  .featuredDoctorsContainerCarousel[data-fade-right="true"] {
-    --featured-fade-right: 44px;
-  }
-
-  .featuredEdgeFadeLeft,
-  .featuredEdgeFadeRight {
-    width: clamp(32px, 5vw, 56px);
-  }
-}
-
-@media (max-width: 1024px) {
-  .featuredEdgeFadeLeft,
-  .featuredEdgeFadeRight {
-    display: none;
-  }
-
-  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle) {
-    --featured-fade-left: 0px;
-    --featured-fade-right: 0px;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--featured-fade-left),
-      #000 calc(100% - var(--featured-fade-right)),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--featured-fade-left),
-      #000 calc(100% - var(--featured-fade-right)),
-      transparent 100%
-    );
-  }
-
-  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle)[data-fade-left="true"] {
-    --featured-fade-left: 16px;
-  }
-
-  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle)[data-fade-right="true"] {
-    --featured-fade-right: 28px;
-  }
-}

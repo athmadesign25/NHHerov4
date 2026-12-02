@@ -14,6 +14,7 @@ export interface HospitalDirectoryItem {
   phone: string;
   emergencyPhone: string;
   image: string;
+  cardImage: string;
   images: string[];
   accreditations: string[];
   keySpecialities: string[];
@@ -38,6 +39,7 @@ export const HOSPITALS_DIRECTORY_DATA: HospitalDirectoryItem[] = [
     phone: "080 6926 6140",
     emergencyPhone: "1800 309 0309",
     image: "/speciality-media/KztpC4GYDq70ncLAFLSv.webp",
+    cardImage: "/images/hospitals/cards/mazumdar-shaw-medical-centre-bangalore.webp",
     images: [
       "/speciality-media/KztpC4GYDq70ncLAFLSv.webp",
       "/assets/hospital_interior_3.jpg",
@@ -64,6 +66,7 @@ export const HOSPITALS_DIRECTORY_DATA: HospitalDirectoryItem[] = [
     phone: "080 6926 6140",
     emergencyPhone: "1800 309 0309",
     image: "/speciality-media/gjdktEVS3ZedbGj9vxIt.webp",
+    cardImage: "/images/hospitals/cards/narayana-institute-cardiac-sciences-bangalore.webp",
     images: [
       "/speciality-media/gjdktEVS3ZedbGj9vxIt.webp",
       "/assets/hospital_interior_3.jpg",
@@ -90,6 +93,7 @@ export const HOSPITALS_DIRECTORY_DATA: HospitalDirectoryItem[] = [
     phone: "080 6926 6140",
     emergencyPhone: "1800 309 0309",
     image: "/speciality-media/aRn89LPQ7p1zMCysRFNO.webp",
+    cardImage: "/images/hospitals/cards/narayana-multispeciality-hospital-hsr-bangalore.webp",
     images: [
       "/speciality-media/aRn89LPQ7p1zMCysRFNO.webp",
       "/assets/hospital_interior_1.jpg",
@@ -116,6 +120,7 @@ export const HOSPITALS_DIRECTORY_DATA: HospitalDirectoryItem[] = [
     phone: "080 6926 6140",
     emergencyPhone: "1800 309 0309",
     image: "/speciality-media/0JYJkQyPXnbIfpfugzxE.webp",
+    cardImage: "/images/hospitals/cards/narayana-multispeciality-hospital-whitefield.webp",
     images: [
       "/speciality-media/0JYJkQyPXnbIfpfugzxE.webp",
       "/assets/hospital_interior_5.jpg",
@@ -142,6 +147,7 @@ export const HOSPITALS_DIRECTORY_DATA: HospitalDirectoryItem[] = [
     phone: "033 6696 6140",
     emergencyPhone: "1800 309 0309",
     image: "/speciality-media/IZDfHNBQPDDr8xXnifex.webp",
+    cardImage: "/images/hospitals/cards/rabindranath-tagore-international-institute-kolkata.webp",
     images: [
       "/speciality-media/IZDfHNBQPDDr8xXnifex.webp",
       "/assets/hospital_interior_2.jpg",
@@ -168,6 +174,7 @@ export const HOSPITALS_DIRECTORY_DATA: HospitalDirectoryItem[] = [
     phone: "022 6696 6140",
     emergencyPhone: "1800 309 0309",
     image: "/images/procedures/pediatric_abdomen.jpg",
+    cardImage: "/images/hospitals/cards/srcc-childrens-hospital-mumbai.webp",
     images: [
       "/images/procedures/pediatric_abdomen.jpg",
       "/assets/hospital_interior_4.jpg",
@@ -194,6 +201,7 @@ export const HOSPITALS_DIRECTORY_DATA: HospitalDirectoryItem[] = [
     phone: "0141 6696 140",
     emergencyPhone: "1800 309 0309",
     image: "/assets/hospital_exterior_1.jpg",
+    cardImage: "/images/hospitals/cards/narayana-multispeciality-hospital-jaipur.webp",
     images: [
       "/assets/hospital_exterior_1.jpg",
       "/assets/hospital_interior_1.jpg",
@@ -220,6 +228,7 @@ export const HOSPITALS_DIRECTORY_DATA: HospitalDirectoryItem[] = [
     phone: "011 4306 6140",
     emergencyPhone: "1800 309 0309",
     image: "/assets/hospital_exterior_2.jpg",
+    cardImage: "/images/hospitals/cards/dharamshila-narayana-superspeciality-hospital-delhi.webp",
     images: [
       "/assets/hospital_exterior_2.jpg",
       "/assets/hospital_interior_2.jpg",
@@ -246,6 +255,7 @@ export const HOSPITALS_DIRECTORY_DATA: HospitalDirectoryItem[] = [
     phone: "0124 6696 140",
     emergencyPhone: "1800 309 0309",
     image: "/assets/hospital_exterior_3.jpg",
+    cardImage: "/images/hospitals/cards/narayana-superspeciality-hospital-gurugram.webp",
     images: [
       "/assets/hospital_exterior_3.jpg",
       "/assets/hospital_interior_5.jpg",
@@ -272,6 +282,7 @@ export const HOSPITALS_DIRECTORY_DATA: HospitalDirectoryItem[] = [
     phone: "0821 6696 140",
     emergencyPhone: "1800 309 0309",
     image: "/speciality-media/X9LPjGaxsejoIT5Aracu.webp",
+    cardImage: "/images/hospitals/cards/narayana-multispeciality-hospital-mysore.webp",
     images: [
       "/speciality-media/X9LPjGaxsejoIT5Aracu.webp",
       "/assets/hospital_interior_4.jpg",
@@ -364,8 +375,8 @@ export function getHospitalDetailData(slug: string): HospitalDetailData {
       { id: "overview", label: "Hospital Overview" },
       { id: "specialities", label: "Centers of Excellence" },
       { id: "facilities", label: "Infrastructure & Amenities" },
-      { id: "specialists", label: "Senior Doctors" },
       { id: "contact-location", label: "Address & Emergency Contact" },
+      { id: "specialists", label: "Senior Doctors" },
       { id: "faqs", label: "Frequently Asked Questions" },
     ],
     keySpecialities: match.keySpecialities,
