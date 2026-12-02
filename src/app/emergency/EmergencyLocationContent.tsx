@@ -93,7 +93,7 @@ export default function EmergencyLocationContent({ location, cities }: { locatio
     <div className={`${shared.section} ${shared.container} ${styles.followingSection} ${styles.doctorsSection}`}>
       {doctors.length > 0 ? <NearbySpecialistsCarousel id="emergency-location-doctors" title={location.doctorTitle}
         subtitle="Meet our emergency medicine team." doctors={doctors} specialityFilter="Emergency Medicine"
-        actionLabel="Book" hideCount sideControls viewAllHref={doctorHref} />
+        actionLabel="Book" hideCount sideControls sectionActions viewAllHref={doctorHref} />
         : <section aria-labelledby="emergency-city-doctors-title"><div className={shared.sectionHeader}><h2 id="emergency-city-doctors-title" className={shared.sectionTitle}>{location.doctorTitle}</h2></div><div className={shared.centerAction}><Link href={doctorHref} className={actionStyles.action}><span className={actionStyles.label}>View all emergency medicine doctors</span></Link></div></section>}
     </div>
 
@@ -135,7 +135,7 @@ export default function EmergencyLocationContent({ location, cities }: { locatio
       </div>
     </section>
 
-    <BlogCtaBanner bg="transparent" className={shared.closingCta} eyebrow={null} title={`Emergency care in ${location.city}`}
+    <BlogCtaBanner sectionActions bg="transparent" className={shared.closingCta} eyebrow={null} title={`Emergency care in ${location.city}`}
       subtitle="Connect with our emergency team or find a specialist at Narayana Health."
       primaryBtn={{ href: CALL, text: "Call emergency", icon: <PhoneCall aria-hidden="true" /> }}
       secondaryBtn={{ href: doctorHref, text: "Find a doctor" }} phoneText="1800 309 0309" phoneHref={CALL} />

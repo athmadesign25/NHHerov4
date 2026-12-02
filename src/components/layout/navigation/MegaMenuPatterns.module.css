@@ -7,7 +7,7 @@
 .tab:hover span::after, .tab[aria-selected="true"] span::after { transform: scaleX(1); }
 .tab:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); border-radius: var(--radius-sm); }
 .panel { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-32); min-width: 0; min-height: 0; height: 100%; padding: var(--space-24); background: var(--color-surface); }
-.eyebrow { margin: 0 0 var(--space-16); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 600; text-transform: uppercase; }
+.eyebrow { composes: eyebrow from "./NavEyebrow.module.css"; margin: 0 0 var(--nav-eyebrow-gap, var(--space-16)); }
 @media (max-width: 1280px) {
   .submenu { grid-template-columns: minmax(0, 1fr) minmax(0, 3.5fr); }
   .rail { padding: var(--space-16); gap: var(--space-8); }

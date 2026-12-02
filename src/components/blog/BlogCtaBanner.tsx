@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import styles from "./BlogCtaBanner.module.css";
+import sectionButton from "@/components/ui/SectionButton.module.css";
 
 export interface BlogCtaBannerProps {
   bg?: "white" | "dark" | "transparent";
@@ -26,6 +27,7 @@ export interface BlogCtaBannerProps {
   phoneMobileLabel?: string;
   phoneHref?: string;
   className?: string;
+  sectionActions?: boolean;
 }
 
 export default function BlogCtaBanner({
@@ -41,6 +43,7 @@ export default function BlogCtaBanner({
   phoneMobileLabel,
   phoneHref = "tel:18003090309",
   className,
+  sectionActions = false,
 }: BlogCtaBannerProps) {
   const pathname = usePathname() || "/";
 
@@ -196,13 +199,13 @@ export default function BlogCtaBanner({
 
             <div className={styles.actionsRow}>
               {resolvedPrimaryBtn && (
-                <Link href={resolvedPrimaryBtn.href} className={styles.primaryBtn}>
+                <Link href={resolvedPrimaryBtn.href} className={sectionActions ? (resolvedPrimaryBtn.href.startsWith("tel:") ? sectionButton.emergency : sectionButton.dark) : styles.primaryBtn}>
                   <span>{resolvedPrimaryBtn.text}</span>
                 </Link>
               )}
 
               {resolvedSecondaryBtn && (
-                <Link href={resolvedSecondaryBtn.href} className={styles.secondaryBtn}>
+                <Link href={resolvedSecondaryBtn.href} className={sectionActions ? sectionButton.dark : styles.secondaryBtn}>
                   <span>{resolvedSecondaryBtn.text}</span>
                 </Link>
               )}

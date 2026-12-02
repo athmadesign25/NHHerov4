@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import {
   motion,
   AnimatePresence,
@@ -131,12 +131,12 @@ export default function Hero() {
   // sizes the hero to fill the viewport rather than sit inset. Its travel is
   // covered by the 32px of extra height that block adds.
   //
-  // 768px, matching the stylesheet's own mobile breakpoint, so the scale is
-  // dropped over exactly the range where the full-bleed sizing applies.
+  // Match the search composer's compact breakpoint so its measured anchor
+  // and the full-bleed hero use the same layout through tablet widths.
   const [isMobileHero, setIsMobileHero] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 768px)");
+    const mq = window.matchMedia("(max-width: 900px)");
     const sync = () => setIsMobileHero(mq.matches);
     sync();
     mq.addEventListener("change", sync);
@@ -208,7 +208,7 @@ export default function Hero() {
   const lastWinHRef = useRef(0);
 
   // Update anchor rectangle on mount, resize, and on every return to rest
-  useEffect(() => {
+  useLayoutEffect(() => {
     const updateRect = () => {
       const winW = window.innerWidth;
       const winH = window.innerHeight;
@@ -274,7 +274,7 @@ export default function Hero() {
       window.removeEventListener("resize", updateRect);
       window.removeEventListener("scroll", onScroll);
     };
-  }, []);
+  }, [isMobileHero]);
 
   // Video playback speed management on active search / pulse AI
   useEffect(() => {
@@ -402,7 +402,8 @@ export default function Hero() {
             {/* Layout spacer reserving the search composer's position in the hero stack */}
             <div
               ref={heroAnchorRef}
-              style={{
+              className={styles.searchAnchor}
+              style={isMobileHero ? undefined : {
                 width: "min(840px, calc(100vw - 48px))",
                 // 132 + 64 from chetan_work: the composer grew a row of
                 // morphing action pills, so the anchor it measures itself

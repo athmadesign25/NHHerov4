@@ -1,0 +1,65 @@
+/* Shared package-style action. Size variables allow compact navigation use. */
+.button {
+  --section-action-text: var(--color-primary);
+  --section-action-bg: rgba(var(--blue-brand-rgb), 0.03);
+  --section-action-border: rgba(var(--blue-brand-rgb), 0.25);
+  --section-action-hover-bg: rgba(var(--blue-brand-rgb), 0.08);
+  --section-action-hover-border: var(--color-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--section-button-height, calc(var(--space-48) + var(--space-4)));
+  padding: var(--space-12) var(--section-button-padding, var(--space-32));
+  border: calc(var(--space-1) * 1.5) solid var(--section-action-border);
+  border-radius: var(--space-8);
+  background: var(--section-action-bg);
+  color: var(--section-action-text);
+  font-family: inherit;
+  font-size: var(--section-button-font-size, var(--font-size-base));
+  line-height: var(--leading-normal);
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  backdrop-filter: blur(calc(var(--blur-sm) + var(--space-4)));
+  -webkit-backdrop-filter: blur(calc(var(--blur-sm) + var(--space-4)));
+  transition: background var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    color var(--duration-slower) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    translate var(--duration-base) var(--ease-out);
+}
+.dark {
+  composes: button;
+  --section-action-text: var(--color-text-inverse);
+  --section-action-bg: rgba(var(--white-rgb), 0.05);
+  --section-action-border: rgba(var(--white-rgb), 0.5);
+  --section-action-hover-bg: rgba(var(--white-rgb), 0.16);
+  --section-action-hover-border: var(--white);
+}
+.emergency {
+  composes: button;
+  --section-action-text: var(--color-text-inverse);
+  --section-action-bg: var(--red-emergency-dark);
+  --section-action-border: var(--red-emergency-dark);
+  --section-action-hover-bg: var(--red-emergency);
+  --section-action-hover-border: var(--red-emergency);
+}
+.button svg { flex-shrink: 0; width: var(--space-20); height: var(--space-20); }
+.button:focus-visible { outline: var(--space-2) solid currentColor; outline-offset: var(--space-4); }
+@media (hover: hover) {
+  .button:hover {
+    color: var(--section-action-text);
+    background: var(--section-action-hover-bg);
+    border-color: var(--section-action-hover-border);
+    box-shadow: var(--elevation-3);
+    translate: 0 calc(-1 * var(--space-2));
+    text-decoration: none;
+  }
+}
+@media (max-width: 768px) { .button { padding-inline: var(--section-button-padding, var(--space-24)); } }
+@media (max-width: 360px) { .button { padding-inline: var(--section-button-padding, var(--space-16)); } }
+@media (prefers-reduced-motion: reduce) { .button { transition: none; } .button:hover { translate: none; } }

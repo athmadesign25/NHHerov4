@@ -273,7 +273,8 @@
 .readingPreview { aspect-ratio: auto; min-height: calc(var(--space-128) * 3); padding: var(--space-24); }
 .readingPreview .title { font-size: var(--font-size-xl); line-height: var(--leading-snug); -webkit-line-clamp: 3; line-clamp: 3; }
 .dateBadge { position: absolute; top: var(--space-16); right: var(--space-16); z-index: 3; max-width: calc(100% - var(--space-32)); padding: var(--space-4) var(--space-8); border: var(--space-1) solid rgba(var(--white-rgb), 0.16); border-radius: var(--radius-md); background: rgba(var(--slate-900-rgb), 0.5); backdrop-filter: blur(var(--blur-sm)); color: rgba(var(--white-rgb), 0.9); font-size: var(--font-size-xs); line-height: var(--leading-body); }
-.readMore { display: flex; align-items: center; justify-content: center; min-height: var(--space-48); margin-top: var(--space-16); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; }
+.readMore { margin-top: var(--space-16); --section-button-padding: var(--space-12); }
+.readMore:not([data-section-action]) { display: flex; align-items: center; justify-content: center; min-height: var(--space-48); margin-top: var(--space-16); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; }
 .readingPreview .overlay { background: linear-gradient(0deg, rgba(var(--navy-900-rgb), 0.95), rgba(var(--navy-900-rgb), 0.6) 30%, transparent 75%); transition: opacity var(--duration-moderate) var(--ease-out); }
 .readingPreview .overlay::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(var(--navy-900-rgb), 0.95), rgba(var(--navy-900-rgb), 0.6) 65%, rgba(var(--navy-900-rgb), 0.1)); transition: opacity var(--duration-moderate) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
@@ -288,3 +289,7 @@
 @media (prefers-reduced-motion: reduce) { .readingPreview .content, .readingPreview .readMore, .readingPreview .overlay, .readingPreview .overlay::after { transition: none; } }
 
 @media (max-width: 768px) { .readingPreview { min-height: calc(var(--space-128) * 3 + var(--space-48)); } }
+
+@media (hover: hover) and (pointer: fine) {
+  .readingPreview:has([data-section-action]):is(:hover, :focus-visible) .content { transform: translateY(calc((var(--space-48) + var(--space-4) + var(--space-16)) * -1)); }
+}

@@ -34,7 +34,7 @@ function MenuGroup({ group, id, mobile, initiallyOpen, showIcons, onNavigate }: 
             item.visual?.kind === "logo" ? <span className={styles.ecosystemVisual}>
               <Image src={item.visual.src} alt="" aria-hidden="true" fill sizes="160px" className={styles.ecosystemLogo} />
             </span> : <span className={styles.ecosystemAcademicMark}><span>Academics &amp;<br />Research</span></span>
-          ) : <span className={styles.itemCopy}>{showIcons && item.label !== "Academics & Research" && <span className={styles.iconBox} aria-hidden="true"><Icon strokeWidth={1.5} className={styles.itemIcon} /></span>}<span className={styles.label} data-nav-text>{mobile ? mobileMenuLabel(item.label) : item.label}</span></span>}
+          ) : <span className={styles.itemCopy}>{showIcons && item.label !== "Academics & Research" && <span className={styles.iconBox} aria-hidden="true"><Icon strokeWidth={1.5} className={styles.itemIcon} /></span>}<span className={styles.label} data-nav-text data-nav-label={item.label}>{mobile ? mobileMenuLabel(item.label) : item.label}</span></span>}
         </Link>
       </li>
     ))}
@@ -42,7 +42,7 @@ function MenuGroup({ group, id, mobile, initiallyOpen, showIcons, onNavigate }: 
 
   return (
     <section className={styles.group} aria-labelledby={headingId}>
-      <h3 id={headingId} className={mobile ? mobilePatterns.heading : `section-eyebrow ${styles.groupTitle}`}>
+      <h3 id={headingId} className={mobile ? mobilePatterns.heading : styles.groupTitle}>
         {mobile ? (
           <button type="button" className={mobilePatterns.toggle} aria-expanded={expanded} aria-controls={linksId} onClick={() => setExpanded(!expanded)}>
             {mobileMenuLabel(group.label)}<ChevronDown aria-hidden="true" />
@@ -80,7 +80,7 @@ export default function EditorialMegaMenu({ kind, onNavigate, mobile = false }: 
       <div className={`${styles.content} ${styles.editorialContent}`}>
         {!mobile && featuredCard}
         {mobile ? groups : (
-          <div className={`${styles.editorialColumns} ${kind === "about-us" ? styles.aboutColumns : ""}`}>
+          <div className={`${styles.editorialColumns} ${kind === "about-us" ? styles.aboutColumns : ""}`} data-editorial-columns>
             {groups}
           </div>
         )}

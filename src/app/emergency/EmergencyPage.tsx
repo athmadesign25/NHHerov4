@@ -357,7 +357,7 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
 <section className={styles.section} aria-labelledby="newsletter-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="newsletter-title" className={styles.sectionTitle}>{content.newsletters.title}</h2><p className={styles.subtitle}>{content.newsletters.subtitle}</p></motion.div>
       <motion.div {...appear} className={`${styles.container} ${styles.newsletterGrid}`}>
           {content.newsletters.items.map((item, index) => <motion.div {...cardBlur(index)} key={item.title}>
-            <BlogArticleCard title={item.title} href={item.cta_link} image={item.image} external readingPreview className={styles.newsletterReading}
+            <BlogArticleCard title={item.title} href={item.cta_link} image={item.image} external readingPreview sectionActions className={styles.newsletterReading}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
           </motion.div>)}
       </motion.div>
@@ -370,7 +370,7 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
         event.preventDefault();
         changeTab("hospitals");
       }
-    }}><BlogCtaBanner bg="transparent" className={styles.closingCta}
+    }}><BlogCtaBanner sectionActions bg="transparent" className={styles.closingCta}
       eyebrow="24×7 EMERGENCY CARE ACROSS INDIA"
       title="Looking for Expert Medical Care?"
       subtitle="Your health matters. That’s why we make finding and booking the right doctor easy."

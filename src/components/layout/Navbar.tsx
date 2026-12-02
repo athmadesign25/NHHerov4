@@ -250,17 +250,17 @@ export default function Navbar() {
               <li key={item.id} className={styles.navItem} onMouseEnter={() => openDropdown(item.id)} onFocus={() => openDropdown(item.id)}>
                 {item.id === "find-a-doctor" ? <Link href={item.href} className={styles.navLink} data-menu-trigger={item.id}
                   aria-expanded={activeDropdown === item.id} aria-controls="desktop-navigation-panel">
-                  <span>{item.label}</span><ChevronDown size={14} aria-hidden="true" />
+                  <span>{item.label}</span><ChevronDown size={14} strokeWidth={activeDropdown === item.id ? 2.5 : 2} aria-hidden="true" />
                 </Link> : <button type="button" className={styles.navLink} data-menu-trigger={item.id}
                   aria-expanded={activeDropdown === item.id} aria-controls="desktop-navigation-panel">
-                  <span>{item.label}</span><ChevronDown size={14} aria-hidden="true" />
+                  <span>{item.label}</span><ChevronDown size={14} strokeWidth={activeDropdown === item.id ? 2.5 : 2} aria-hidden="true" />
                 </button>}
               </li>
             ))}
           </ul>
         </div>
         <div className={`${styles.desktopOnly} ${styles.desktopActions}`} onMouseEnter={() => setActiveDropdown(null)}>
-          <motion.a href="tel:18003090309" className={styles.callUs} initial="initial" whileHover="animate" whileFocus="animate">
+          <motion.a href="tel:18003090309" className={styles.desktopCallUs} initial="initial" whileHover="animate" whileFocus="animate">
             <PhoneCall animateOnHover />
             <span>Call Us</span>
           </motion.a>

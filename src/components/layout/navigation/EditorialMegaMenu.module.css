@@ -1,10 +1,10 @@
 .menu { display: flex; flex-direction: column; height: 100%; min-height: 0; padding: var(--space-24); }
 .content { display: grid; grid-template-columns: max-content repeat(3, minmax(0, 1fr)); gap: var(--space-32); flex: 1; min-height: 0; }
 .editorialContent { grid-template-columns: max-content minmax(0, 1fr); }
-.editorialColumns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-24); min-width: 0; align-content: start; }
+.editorialColumns { display: grid; grid-template-columns: repeat(3, minmax(0, max-content)); justify-content: start; gap: var(--space-40); min-width: 0; align-content: start; }
 .group { min-width: 0; }
-.menu .groupTitle { display: block; width: 100%; margin: 0 0 var(--space-8); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 600; text-align: left; }
-.menu .groupTitle::after { display: none; }
+.groupTitle { composes: eyebrow from "./NavEyebrow.module.css"; }
+.menu .groupTitle { display: block; width: 100%; margin: 0 0 var(--nav-eyebrow-gap, var(--space-16)); text-align: left; }
 .links { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
 .links[hidden] { display: none; }
 .links li { min-width: 0; }
@@ -25,9 +25,9 @@
 .cta:focus-visible { outline-color: var(--white); }
 .library .content { min-height: calc(var(--space-96) * 2); }
 .menu .feature.learningFeature img { object-position: 40% center; }
-.about .content { align-items: stretch; gap: var(--space-24); }
+.about .content { align-items: stretch; }
 .about .feature { height: 100%; }
-.aboutColumns { composes: layout from "./NavigationTile.module.css"; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--navigation-tile-width); gap: var(--space-24); align-content: stretch; }
+.aboutColumns { composes: layout from "./NavigationTile.module.css"; grid-template-columns: repeat(2, minmax(0, max-content)) var(--navigation-tile-width); align-content: stretch; }
 .ecosystemLinks { grid-template-columns: minmax(0, 1fr); gap: var(--space-12); padding-top: 0; }
 .ecosystemTile {
   composes: tile from "./NavigationTile.module.css";
@@ -62,11 +62,9 @@
 
 @media (min-width: 1100px) and (max-width: 1280px) {
   .menu { padding: var(--space-20); }
-  .content { gap: var(--space-20); }
-  .editorialColumns { gap: var(--space-16); }
+  .content { gap: var(--space-24); }
+  .editorialColumns { gap: var(--space-24); }
   .link { gap: var(--space-6); }
-  .aboutColumns { gap: var(--space-12); }
-  .about .content { gap: var(--space-12); }
 }
 @media (max-width: 1099px) { .content, .editorialColumns { grid-template-columns: 1fr; } }
 .mobile { height: auto; padding: 0; }

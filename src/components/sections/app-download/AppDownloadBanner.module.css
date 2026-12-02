@@ -841,3 +841,48 @@
   font-weight: 400;
   line-height: normal;
 }
+
+/* Fit the pinned desktop composition to laptop heights as well as large
+   displays. The hand and its overlay must always share the same width. */
+@media (min-width: 1025px) {
+  .section {
+    --app-hand-width: clamp(
+      calc(var(--space-128) * 3),
+      calc((100svh - var(--space-128) * 2) * 1019 / 1130),
+      calc(var(--space-128) * 5 + var(--space-64))
+    );
+    --app-side-inset: clamp(
+      0%,
+      calc((100vw - var(--max-width)) / 2),
+      var(--space-80)
+    );
+  }
+
+  .handImage,
+  .handOverlayImage {
+    width: var(--app-hand-width);
+  }
+
+  .trustStackPosition {
+    left: var(--app-side-inset);
+    margin-left: 0 !important;
+  }
+
+  .storesColPosition {
+    right: var(--app-side-inset);
+    margin-right: 0;
+  }
+
+  .qrStack {
+    box-sizing: border-box;
+    width: calc(var(--space-128) + var(--space-32));
+  }
+
+  .qrImg {
+    width: 100%;
+  }
+
+  .storeBadgeStack {
+    width: calc(var(--space-128) + var(--space-12));
+  }
+}

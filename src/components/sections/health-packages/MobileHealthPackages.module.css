@@ -765,43 +765,16 @@
   transform: scaleX(1);
 }
 
-/* Secondary white-outlined button — unified site-wide with PatientStories'
-   .secondaryCtaBtn and CentreOfExcellence's .viewAllBtn (same padding,
-   radius, border, background, blur, hover lift). This element's own
-   `transform` is also scroll-driven (see the JS stagger further up), so
-   the hover lift needs !important to actually apply once the entrance
-   has finished writing its own inline transform — same fix as
-   .packageCard's hover scale above. */
+/* Package-style action shared with the other section CTAs. */
 .exploreRow {
+  composes: dark from "../../ui/SectionButton.module.css";
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-  padding: var(--space-12) var(--space-32);
-  margin-top: 4px;
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  color: var(--color-text-inverse);
-  text-decoration: none;
-  border-radius: 8px;
-  border: 1.5px solid rgba(var(--white-rgb), 0.5);
-  background: rgba(var(--white-rgb), 0.05);
-  backdrop-filter: blur(12px);
-  transition: background var(--duration-base) ease, border-color var(--duration-base) ease, box-shadow var(--duration-base) ease;
-  will-change: transform, opacity;
+  margin-top: var(--space-4);
 }
 
-.exploreRow:hover {
-  background: rgba(var(--white-rgb), 0.16);
-  border-color: var(--white);
-  transform: translateY(-2px) !important;
-  box-shadow: var(--elevation-3);
-}
 
-.exploreRow:focus-visible {
-  outline: 2px solid rgba(var(--white-rgb), 0.6);
-  outline-offset: 2px;
-}
+
+
 
 /* ─── Mobile: no sticky pin, single-column stacked layout ───────────────
    Design rationale (Gestalt / spacing principles):
@@ -1169,9 +1142,7 @@
   .exploreRow {
     width: 100%;
     margin: 8px 0 0;
-    padding: var(--space-14) var(--space-24);
     font-size: var(--font-size-base);
-    border-radius: 10px;   /* Match card border-radius */
     box-sizing: border-box;
   }
 }
