@@ -49,7 +49,7 @@
   color-scheme: light;
   font-family: var(--font-family, inherit);
   color: var(--color-text, #0f172a);
-  background-color: var(--color-library-hero-base);
+  background-color: #060c18;
 }
 
 .page.doctorPage,
@@ -58,7 +58,7 @@
   --d16-page-gutter: 48px;
   --d3-gutter-start: 0px;
   --d3-gutter-end: 0px;
-  background-color: var(--color-library-hero-base);
+  background-color: #060c18;
 }
 
 .page[data-specialities-page="true"],
@@ -137,7 +137,7 @@
 }
 
 .titleHeading {
-  font-size: clamp(30px, 4vw, 38px);
+  font-size: clamp(28px, 3.2vw, 38px);
   font-weight: 800;
   color: var(--color-text, #0f172a);
   letter-spacing: -0.025em;
@@ -402,7 +402,7 @@
   padding: 0 5px;
 }
 
-@media (min-width: 1025px) {
+@media (min-width: 1024px) {
   .mobileFilterBtn {
     display: none;
   }
@@ -727,7 +727,7 @@
   pointer-events: auto;
 }
 
-@media (min-width: 1025px) {
+@media (min-width: 1024px) {
   .sidebar {
     display: flex;
     flex-direction: column;
@@ -1526,24 +1526,12 @@
   transform: scaleX(1);
 }
 
-@media (hover: none) {
-  .nameArrow {
-    display: inline-block;
-    opacity: 0.9;
-    transform: none;
-  }
-  .cardAction {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@media (max-width: 1024px) {
+@media (max-width: 768px) {
   .specialityCard {
     aspect-ratio: 16 / 13;
   }
   .cardTextWrap {
-    padding: 18px;
+    padding: 16px;
   }
   .nameArrow {
     display: inline-block;
@@ -1553,12 +1541,6 @@
   .cardAction {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@media (max-width: 640px) {
-  .cardTextWrap {
-    padding: 16px;
   }
 }
 
@@ -1996,11 +1978,11 @@
   pointer-events: none;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 768px) {
   .heroAlphabetWrap {
     display: grid;
     grid-template-columns: repeat(14, minmax(0, 1fr));
-    gap: 8px 6px;
+    gap: 6px 3px;
     margin-top: 20px;
     width: 100%;
     box-sizing: border-box;
@@ -2009,35 +1991,19 @@
   .heroAlphabetBtn {
     width: 100%;
     min-width: 0;
-    height: 36px;
+    height: 30px;
     padding: 0;
-    font-size: var(--font-size-xs);
+    font-size: 11px;
     font-weight: 600;
-    border-radius: 6px;
+    border-radius: 4px;
   }
 
   .heroAlphabetBtnAll {
     grid-column: span 2;
     min-width: 0;
     padding: 0;
-    font-size: var(--font-size-xs);
+    font-size: 11px;
     font-weight: 700;
-  }
-}
-
-@media (max-width: 640px) {
-  .heroAlphabetWrap {
-    gap: 6px 3px;
-  }
-
-  .heroAlphabetBtn {
-    height: 30px;
-    font-size: 11px;
-    border-radius: 4px;
-  }
-
-  .heroAlphabetBtnAll {
-    font-size: 11px;
   }
 }
 

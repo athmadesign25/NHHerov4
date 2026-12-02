@@ -1,6 +1,5 @@
 "use client";
 
-import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import React, { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -311,10 +310,22 @@ function SpecialitiesContent() {
         title="Our Medical Specialities"
         subtext="From complex cardiac surgeries to advanced oncology and robotic orthopaedics — Narayana Health covers every dimension of your health across 25+ hospitals and specialized clinics nationwide."
         stats={[
-          { value: "50+", label: "Medical Specialities" },
-          { value: "25+", label: "Hospitals Nationwide" },
-          { value: "4,000+", label: "Expert Clinicians" },
-          { value: "10M+", label: "Patients Healed" },
+          {
+            value: "50+",
+            label: "Medical specialities,\ndelivered with specialized care.",
+          },
+          {
+            value: "25+",
+            label: "Hospitals nationwide,\nwith advanced tertiary infrastructure.",
+          },
+          {
+            value: "4,000+",
+            label: "Expert clinicians,\nwith specialized fellowship training.",
+          },
+          {
+            value: "10M+",
+            label: "Patients healed,\nwith compassionate, evidence-based care.",
+          },
         ]}
         backgroundImage="/doctor_patient.png"
         imageAlt="Doctor examining patient with stethoscope"
@@ -323,8 +334,8 @@ function SpecialitiesContent() {
       {/* ── 2. SPECIALITIES DIRECTORY & FILTERS (Clean padding-based layout matching Treatments & Blog) ── */}
       <section aria-label="Medical specialities results">
         <LibraryDiscoveryDock
-            followsHero
             id="specialities-directory"
+            defaultAlphaOpen
             currentTitle="Medical Specialties"
             parentLabel="Medical Specialties"
             searchPlaceholder="Search medical specialties..."
@@ -449,7 +460,7 @@ function SpecialityCardItem({ spec, city }: { spec: SpecialityMeta; city: string
       <img
         alt={spec.name}
         loading="lazy"
-        src={clinicalCardImage(spec.image)}
+        src={spec.image}
         className={styles.cardImage}
       />
       {spec.video && (

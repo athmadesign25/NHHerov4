@@ -35,22 +35,22 @@ export const cardiacStatsData = [
   {
     value: 3500,
     suffix: "+",
-    label: "Aortic Surgeries",
+    label: "Aortic surgeries performed\ntill date across centres.",
   },
   {
     value: 1000,
     suffix: "+",
-    label: "Pulmonary Surgeries",
+    label: "Pulmonary thromboendarterectomies,\nhighest volume in India.",
   },
   {
     value: 600,
     suffix: "+",
-    label: "TAVI Implantations",
+    label: "Transcatheter Aortic Valve\nImplantations (TAVI) till date.",
   },
   {
     value: 1200,
     suffix: "+",
-    label: "Robotic Heart Surgeries",
+    label: "Robotic heart surgeries\nperformed till date.",
   },
 ];
 
@@ -66,7 +66,7 @@ export const cardiacAdultCategories: CardiacProgrammeCategory[] = [
     title: "Cardiology",
     programmeTitle: "Cardiology Programme",
     icon: "/assets/patient_in_1.png",
-    bg: "/images/clinical-library/nh-palette/cards/heart.webp",
+    bg: "/images/cardiac/cardiology_clinical.jpg",
     desc: "Comprehensive diagnostic and medical heart care focused on early detection, clinical evaluation, and personalised long-term management of cardiovascular conditions.",
     subConditions: [
       {
@@ -100,7 +100,7 @@ export const cardiacAdultCategories: CardiacProgrammeCategory[] = [
     title: "Interventional Cardiology",
     programmeTitle: "Interventional Cardiology Programme",
     icon: "/assets/patient_in_2.png",
-    bg: "/images/clinical-library/nh-palette/cards/chest-imaging.webp",
+    bg: "/images/cardiac/interventional_cathlab.jpg",
     desc: "State-of-the-art catheterisation labs providing minimally invasive diagnostic and therapeutic procedures for blocked arteries and structural heart defects.",
     subConditions: [
       {
@@ -134,7 +134,7 @@ export const cardiacAdultCategories: CardiacProgrammeCategory[] = [
     title: "Cardiac Surgery",
     programmeTitle: "Cardiac Surgery Programme",
     icon: "/assets/patient_in_3.png",
-    bg: "/images/clinical-library/nh-palette/cards/surgery.webp",
+    bg: "/images/cardiac/cardiac_surgery_or.jpg",
     desc: "Advanced surgical solutions for complex heart conditions, led by pioneering cardiothoracic surgeons performing high-volume bypass, valve, and aortic operations.",
     subConditions: [
       {
@@ -164,7 +164,7 @@ export const cardiacAdultCategories: CardiacProgrammeCategory[] = [
     title: "Thoracic & Vascular Surgery",
     programmeTitle: "Thoracic & Vascular Surgery Programme",
     icon: "/assets/patient_in_4.png",
-    bg: "/images/clinical-library/nh-palette/cards/vascular.webp",
+    bg: "/images/cardiac/thoracic_vascular_hybrid.jpg",
     desc: "Surgical and endovascular interventions for diseases of the pulmonary vasculature, aorta, and peripheral circulatory system.",
     subConditions: [
       {
@@ -194,7 +194,7 @@ export const cardiacAdultCategories: CardiacProgrammeCategory[] = [
     title: "Heart Transplant",
     programmeTitle: "Heart Transplant Programme",
     icon: "/assets/hospital_1.png",
-    bg: "/images/clinical-library/nh-palette/cards/heart.webp",
+    bg: "/images/cardiac/heart_transplant_icu.jpg",
     desc: "Comprehensive quaternary care for terminal heart failure, combining cardiac transplantation, mechanical circulatory support, and LVAD therapy.",
     subConditions: [
       {
@@ -220,7 +220,7 @@ export const cardiacAdultCategories: CardiacProgrammeCategory[] = [
     title: "Lung Transplant",
     programmeTitle: "Lung Transplant Programme",
     icon: "/assets/hero_modern.png",
-    bg: "/images/clinical-library/nh-palette/cards/lungs.webp",
+    bg: "/images/cardiac/lung_transplant_or.jpg",
     desc: "Dedicated advanced lung failure programme providing single-lung, double-lung, and combined heart-lung transplantation.",
     subConditions: [
       {
@@ -246,7 +246,7 @@ export const cardiacAdultCategories: CardiacProgrammeCategory[] = [
     title: "Robot-Assisted Cardiac Surgery",
     programmeTitle: "Robot-Assisted Cardiac Surgery Programme",
     icon: "/assets/hospital_1.png",
-    bg: "/images/clinical-library/nh-palette/cards/robotics.webp",
+    bg: "/images/cardiac/robotic_cardiac_surgery.jpg",
     desc: "High-precision robotic surgery with the da Vinci surgical system, offering exceptional magnification, dexterity, and faster return to active life.",
     subConditions: [
       {
@@ -275,7 +275,7 @@ export const cardiacPaediatricCategories: CardiacProgrammeCategory[] = [
     title: "Paediatric Cardiology",
     programmeTitle: "Paediatric Cardiology Programme",
     icon: "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/symptoms/January2026/2v70sJfGlQ4DODbvIqdV.webp",
-    bg: "/images/clinical-library/nh-palette/cards/pediatric.webp",
+    bg: "/images/cardiac/paediatric_cardiology.jpg",
     desc: "Specialised paediatric heart care from foetal echocardiography through non-surgical catheter interventions for newborns, infants, and children.",
     subConditions: [
       {
@@ -305,7 +305,7 @@ export const cardiacPaediatricCategories: CardiacProgrammeCategory[] = [
     title: "Paediatric Cardiac Surgery",
     programmeTitle: "Paediatric Cardiac Surgery Programme",
     icon: "/assets/patient_in_2.png",
-    bg: "/images/clinical-library/nh-palette/cards/procedures.webp",
+    bg: "/images/cardiac/paediatric_cardiac_surgery.jpg",
     desc: "India's highest-volume paediatric cardiac surgical team, performing complex neonatal and infant open-heart surgeries with world-class outcomes.",
     subConditions: [
       {
@@ -401,8 +401,8 @@ export const cardiacProceduresData = [
   {
     id: "cabg",
     title: "Coronary Artery Bypass Grafting (CABG)",
-    bg: "/images/clinical-library/nh-palette/cards/surgery.webp",
-    image: "/images/clinical-library/nh-palette/surgery.webp",
+    bg: "/images/procedures/procedure_surgery.png",
+    image: "/images/procedures/procedure_surgery.png",
     desc: "Beating heart and conventional bypass surgeries re-routing blood flow around blocked arteries to restore oxygen-rich blood to the heart muscle.",
     slug: "coronary-artery-bypass-graft-cabg",
     stat: {
@@ -413,8 +413,8 @@ export const cardiacProceduresData = [
   {
     id: "tavi",
     title: "Transcatheter Aortic Valve Implantation (TAVI / TAVR)",
-    bg: "/images/clinical-library/nh-palette/cards/heart.webp",
-    image: "/images/clinical-library/nh-palette/heart.webp",
+    bg: "/images/procedures/procedure_cardiology.png",
+    image: "/images/procedures/procedure_cardiology.png",
     desc: "Minimally invasive catheter-based aortic valve replacement for severe aortic stenosis without opening the chest.",
     slug: "tavr-tavi-procedure",
     stat: {
@@ -425,8 +425,8 @@ export const cardiacProceduresData = [
   {
     id: "angioplasty",
     title: "Complex Coronary Angioplasty & Stenting",
-    bg: "/images/clinical-library/nh-palette/cards/chest-imaging.webp",
-    image: "/images/clinical-library/nh-palette/chest-imaging.webp",
+    bg: "/images/procedures/procedure_cardiology.png",
+    image: "/images/procedures/procedure_cardiology.png",
     desc: "Percutaneous coronary intervention utilizing drug-eluting stents, IVUS imaging, and rotablation for complex calcified lesions.",
     slug: "coronary-angioplasty",
     stat: {
@@ -437,8 +437,8 @@ export const cardiacProceduresData = [
   {
     id: "transplant",
     title: "Heart Transplantation & LVAD Implantation",
-    bg: "/images/clinical-library/nh-palette/cards/procedures.webp",
-    image: "/images/clinical-library/nh-palette/procedures.webp",
+    bg: "/images/procedures/procedure_surgery.png",
+    image: "/images/procedures/procedure_surgery.png",
     desc: "Advanced surgical therapy for end-stage heart failure offering cardiac transplantation and long-term mechanical circulatory support.",
     slug: "heart-transplant",
     stat: {
@@ -449,8 +449,8 @@ export const cardiacProceduresData = [
   {
     id: "pte",
     title: "Pulmonary Thromboendarterectomy (PTE)",
-    bg: "/images/clinical-library/nh-palette/cards/lungs.webp",
-    image: "/images/clinical-library/nh-palette/lungs.webp",
+    bg: "/images/procedures/procedure_surgery.png",
+    image: "/images/procedures/procedure_surgery.png",
     desc: "Pioneering surgical clearance of chronic pulmonary artery clots, making Narayana Health India’s highest-volume centre for this procedure.",
     slug: "pulmonary-thromboendarterectomy",
     stat: {
@@ -461,8 +461,8 @@ export const cardiacProceduresData = [
   {
     id: "robotic-valve",
     title: "Robot-Assisted Cardiac Valve Repair",
-    bg: "/images/clinical-library/nh-palette/cards/robotics.webp",
-    image: "/images/clinical-library/nh-palette/robotics.webp",
+    bg: "/images/procedures/procedure_cardiology.png",
+    image: "/images/procedures/procedure_cardiology.png",
     desc: "Sub-millimetre precision valve reconstruction performed through tiny keyhole incisions with the da Vinci robotic platform.",
     slug: "robot-assisted-cardiac-surgery",
     stat: {
@@ -478,7 +478,7 @@ export const cardiacTestsData: AdvanceTestItem[] = [
     name: "256-Slice CT Coronary Angiography",
     category: "Non-Invasive Imaging",
     desc: "Ultra-fast, non-invasive imaging of coronary arteries providing sub-millimetre visualization of plaque and stenosis in a single heartbeat.",
-    image: "/images/clinical-library/nh-palette/chest-imaging.webp",
+    image: "/images/cardiac/tests/ct_coronary_angio.jpg",
     sampleType: "IV Contrast Imaging",
     turnaroundTime: "Same Day Report",
     badge: "Ultra-Fast",
@@ -488,7 +488,7 @@ export const cardiacTestsData: AdvanceTestItem[] = [
     name: "3D Transoesophageal Echocardiography (3D TEE)",
     category: "Structural Diagnostics",
     desc: "Real-time three-dimensional high-resolution ultrasound providing detailed structural assessment of heart valves and congenital defects.",
-    image: "/images/clinical-library/nh-palette/echo.webp",
+    image: "/images/cardiac/tests/3d_tee_ultrasound.jpg",
     sampleType: "Endoscopic Ultrasound",
     turnaroundTime: "Immediate Results",
     badge: "Real-Time 3D",
@@ -498,7 +498,7 @@ export const cardiacTestsData: AdvanceTestItem[] = [
     name: "Cardiac MRI & Myocardial Viability Imaging",
     category: "Magnetic Resonance",
     desc: "Gold-standard magnetic resonance imaging assessing heart muscle tissue viability, fibrosis, scar tissue, and perfusion.",
-    image: "/images/clinical-library/nh-palette/mri.webp",
+    image: "/images/cardiac/tests/cardiac_mri.jpg",
     sampleType: "Non-Invasive MRI",
     turnaroundTime: "24 Hours",
     badge: "Gold Standard",
@@ -508,7 +508,7 @@ export const cardiacTestsData: AdvanceTestItem[] = [
     name: "Electrophysiological (EP) 3D Carto Mapping",
     category: "Electrophysiology",
     desc: "High-density anatomical and electrical mapping locating complex arrhythmia sources for precise catheter radiofrequency ablation.",
-    image: "/images/clinical-library/nh-palette/ecg.webp",
+    image: "/images/cardiac/tests/carto_ep_mapping.jpg",
     sampleType: "Intracardiac Catheter",
     turnaroundTime: "Procedure Direct",
     badge: "High Precision",
@@ -518,7 +518,7 @@ export const cardiacTestsData: AdvanceTestItem[] = [
     name: "Nuclear Myocardial Perfusion SPECT / PET Scan",
     category: "Nuclear Cardiology",
     desc: "Radionuclide imaging measuring myocardial blood flow under rest and stress to detect reversible ischemia with high sensitivity.",
-    image: "/images/clinical-library/nh-palette/pet-ct.webp",
+    image: "/images/cardiac/tests/nuclear_spect_pet.jpg",
     sampleType: "Nuclear Isotope Tracer",
     turnaroundTime: "Same Day Report",
     badge: "Ischemia Detection",
@@ -528,7 +528,7 @@ export const cardiacTestsData: AdvanceTestItem[] = [
     name: "Fractional Flow Reserve (FFR) & IVUS Imaging",
     category: "Intravascular Physiology",
     desc: "Intracoronary physiological pressure wire and intravascular ultrasound measuring functional significance of arterial blockages.",
-    image: "/images/clinical-library/nh-palette/vascular.webp",
+    image: "/images/cardiac/tests/ffr_ivus_oct.jpg",
     sampleType: "Intravascular Catheter",
     turnaroundTime: "Cath Lab Direct",
     badge: "10-Micron Resolution",
@@ -543,7 +543,7 @@ export const cardiacDoctorVideosList: DoctorVideoItem[] = [
     duration: "4:15",
     youtubeId: "VZtcKMPzqdE",
     videoSrc: "/NH YT Vid 01.mp4",
-    thumbnail: "/images/clinical-library/nh-palette/heart.webp",
+    thumbnail: "/images/procedures/procedure_cardiology.png",
     doctor: {
       name: "Dr. Sanjay Mehrotra",
       role: "Senior Consultant — Cardiology, Adult",
@@ -559,7 +559,7 @@ export const cardiacDoctorVideosList: DoctorVideoItem[] = [
     duration: "5:42",
     youtubeId: "P9sjRZx5l5c",
     videoSrc: "/NH YT Vid 02.mp4",
-    thumbnail: "/images/clinical-library/nh-palette/chest.webp",
+    thumbnail: "/images/procedures/procedure_cardiology.png",
     doctor: {
       name: "Dr. Subhashis Dey",
       role: "Senior Consultant — Interventional Cardiology",
@@ -575,7 +575,7 @@ export const cardiacDoctorVideosList: DoctorVideoItem[] = [
     duration: "6:10",
     youtubeId: "f8ZJ2zYv-3I",
     videoSrc: "/Doctor patient.mp4",
-    thumbnail: "/images/clinical-library/nh-palette/pediatric.webp",
+    thumbnail: "/images/procedures/procedure_surgery.png",
     doctor: {
       name: "Dr. Devi Prasad Shetty",
       role: "Founder & Chairman — Narayana Health",

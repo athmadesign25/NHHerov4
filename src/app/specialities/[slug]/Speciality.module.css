@@ -120,7 +120,7 @@
 }
 
 .heroTitle {
-  font-size: clamp(30px, 4vw, 44px);
+  font-size: clamp(28px, 3.2vw, 44px);
   font-weight: 800;
   color: var(--color-text-inverse);
   line-height: 1.18;
@@ -899,7 +899,7 @@
   pointer-events: auto !important;
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1024px) {
   :global(html[data-nav-visible="true"]) .programmeTabsWrapperPinned,
   .programmeTabsWrapperPinned[data-nav-visible="true"] {
     top: 56px !important;
@@ -1269,7 +1269,7 @@
 }
 
 .selectedProgrammeTitle {
-  font-size: clamp(28px, 4vw, 42px);
+  font-size: clamp(26px, 3.5vw, 42px);
   font-weight: 800;
   line-height: 1.15;
   color: var(--white);
@@ -1279,7 +1279,7 @@
 }
 
 .selectedProgrammeDesc {
-  font-size: clamp(15px, 1.8vw, 17px);
+  font-size: clamp(14px, 1.4vw, 17px);
   line-height: 1.6;
   color: rgba(var(--white-rgb), 0.9);
   margin-bottom: 28px;
@@ -2032,14 +2032,13 @@
 .doctorBlendCard {
   display: flex;
   flex-direction: row;
-  background:
-    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 10%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 3%, transparent) 40%, transparent 65%) padding-box,
-    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 5%, transparent), transparent 50%) padding-box,
-    linear-gradient(to right, #f8fafc 0%, rgba(248, 250, 252, 0.86) 35%, #ffffff 70%, #ffffff 100%) padding-box,
-    linear-gradient(135deg, rgba(3, 78, 162, 0.24) 0%, rgba(56, 189, 248, 0.16) 46%, rgba(15, 23, 42, 0.08) 100%) border-box;
+  background: 
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 10%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 3%, transparent) 40%, transparent 65%),
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 5%, transparent), transparent 50%),
+    linear-gradient(to right, #f8fafc 0%, rgba(248, 250, 252, 0.8) 35%, #ffffff 70%, #ffffff 100%);
   backdrop-filter: blur(12px) saturate(108%);
   -webkit-backdrop-filter: blur(12px) saturate(108%);
-  border: 1px solid transparent;
+  border: 1px solid var(--v4-card-border, rgba(15, 23, 42, 0.09));
   border-radius: 24px;
   overflow: hidden;
   position: relative;
@@ -2048,16 +2047,12 @@
   min-height: 480px;
   padding: clamp(16px, 1.8vw, 24px);
   gap: clamp(20px, 2.2vw, 32px);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
 }
 
 .doctorBlendCard:hover {
   transform: translateY(-5px);
-  background:
-    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 12%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 4%, transparent) 40%, transparent 65%) padding-box,
-    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 6%, transparent), transparent 50%) padding-box,
-    linear-gradient(to right, #f8fafc 0%, rgba(248, 250, 252, 0.88) 35%, #ffffff 70%, #ffffff 100%) padding-box,
-    linear-gradient(135deg, rgba(3, 78, 162, 0.44) 0%, rgba(56, 189, 248, 0.30) 46%, rgba(3, 78, 162, 0.14) 100%) border-box;
+  border-color: rgba(3, 78, 162, 0.28);
 }
 
 .doctorImageBlendCol {
@@ -2107,7 +2102,7 @@
 }
 
 .doctorCardBio {
-  font-size: clamp(14px, 1.4vw, 15px);
+  font-size: clamp(14px, 1.1vw, 15px);
   line-height: 1.65;
   color: #334155;
   margin: 0;
@@ -2125,7 +2120,7 @@
 
 .name {
   margin: 0;
-  font-size: clamp(20px, 2.5vw, 23px);
+  font-size: clamp(20px, 1.8vw, 23px);
   font-weight: 700;
   color: #0f172a;
   letter-spacing: -0.02em;
@@ -2331,7 +2326,7 @@
   }
 
   .doctorCardBio {
-    font-size: clamp(14px, 1.5vw, 15px);
+    font-size: clamp(13px, 1.1vw, 14.5px);
     line-height: 1.55;
     display: block;
     -webkit-line-clamp: unset;
@@ -2339,7 +2334,7 @@
   }
 
   .name {
-    font-size: clamp(18px, 2.2vw, 21px) !important;
+    font-size: clamp(18px, 1.6vw, 21px) !important;
     line-height: 1.25 !important;
   }
 
@@ -2544,13 +2539,13 @@
 }
 
 .doctorBlendCardSingle .doctorCardBio {
-  font-size: clamp(14px, 1.3vw, 15.5px) !important;
+  font-size: clamp(14px, 1.05vw, 15.5px) !important;
   line-height: 1.7 !important;
   max-width: 860px !important;
 }
 
 .doctorBlendCardSingle .name {
-  font-size: clamp(22px, 2.4vw, 26px) !important;
+  font-size: clamp(22px, 1.8vw, 26px) !important;
 }
 
 @media (max-width: 1024px) {
@@ -2630,35 +2625,10 @@
     scroll-snap-type: x mandatory !important;
     -webkit-overflow-scrolling: touch !important;
     scrollbar-width: none !important;
-    padding-top: 8px !important;
-    padding-left: calc(max(4vw, 40px) + 184px) !important;
-    padding-right: calc(max(4vw, 40px) + 184px) !important;
-    scroll-padding-left: calc(max(4vw, 40px) + 184px) !important;
-    scroll-padding-right: calc(max(4vw, 40px) + 184px) !important;
-    --featured-fade-left: 0px;
-    --featured-fade-right: 0px;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--featured-fade-left),
-      #000 calc(100% - var(--featured-fade-right)),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--featured-fade-left),
-      #000 calc(100% - var(--featured-fade-right)),
-      transparent 100%
-    );
-  }
-
-  .featuredDoctorsContainerCarousel[data-fade-left="true"] {
-    --featured-fade-left: clamp(56px, 12vw, 200px);
-  }
-
-  .featuredDoctorsContainerCarousel[data-fade-right="true"] {
-    --featured-fade-right: clamp(56px, 12vw, 200px);
+    padding-left: max(clamp(88px, 7.5vw, 120px), calc((100vw - 1240px) / 2 + clamp(20px, 4vw, 48px))) !important;
+    padding-right: max(clamp(88px, 7.5vw, 120px), calc((100vw - 1240px) / 2 + clamp(20px, 4vw, 48px))) !important;
+    scroll-padding-left: max(clamp(88px, 7.5vw, 120px), calc((100vw - 1240px) / 2 + clamp(20px, 4vw, 48px))) !important;
+    scroll-padding-right: max(clamp(88px, 7.5vw, 120px), calc((100vw - 1240px) / 2 + clamp(20px, 4vw, 48px))) !important;
   }
 
   .featuredDoctorsContainerCarousel::-webkit-scrollbar {
@@ -2692,7 +2662,7 @@
   }
 
   .topDoctorsGridCarousel .doctorCardBio {
-    font-size: clamp(13.5px, 1.2vw, 14.5px) !important;
+    font-size: clamp(13.5px, 1.05vw, 14.5px) !important;
     line-height: 1.6 !important;
     display: block !important;
     -webkit-line-clamp: unset !important;
@@ -2700,7 +2670,7 @@
   }
 
   .topDoctorsGridCarousel .name {
-    font-size: clamp(19px, 2vw, 22px) !important;
+    font-size: clamp(19px, 1.5vw, 22px) !important;
     line-height: 1.25 !important;
   }
 
@@ -2753,55 +2723,11 @@
 }
 
 .arrowBtnLeft {
-  left: 28px;
+  left: max(24px, calc((100vw - 1240px) / 2 - 24px));
 }
 
 .arrowBtnRight {
-  right: 28px;
-}
-
-.featuredEdgeFadeLeft,
-.featuredEdgeFadeRight {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: clamp(64px, 13vw, 224px);
-  z-index: 20;
-  pointer-events: none;
-  opacity: 0;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition: opacity 0.3s ease;
-}
-
-.featuredEdgeFadeLeft {
-  left: 0;
-  background: linear-gradient(
-    to right,
-    #ffffff 0%,
-    rgba(255, 255, 255, 0.82) 42%,
-    rgba(255, 255, 255, 0.24) 76%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 54%, transparent 100%);
-  mask-image: linear-gradient(to right, #000 0%, #000 54%, transparent 100%);
-}
-
-.featuredEdgeFadeRight {
-  right: 0;
-  background: linear-gradient(
-    to left,
-    #ffffff 0%,
-    rgba(255, 255, 255, 0.82) 42%,
-    rgba(255, 255, 255, 0.24) 76%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 54%, transparent 100%);
-  mask-image: linear-gradient(to left, #000 0%, #000 54%, transparent 100%);
-}
-
-.featuredEdgeFadeVisible {
-  opacity: 1;
+  right: max(24px, calc((100vw - 1240px) / 2 - 24px));
 }
 
 .arrowBtn:hover:not(:disabled) {
@@ -2823,56 +2749,9 @@
   display: flex;
 }
 
-@media (max-width: 1180px) {
-  .featuredDoctorsContainerCarousel[data-fade-left="true"] {
-    --featured-fade-left: 36px;
-  }
-
-  .featuredDoctorsContainerCarousel[data-fade-right="true"] {
-    --featured-fade-right: 44px;
-  }
-
-  .featuredEdgeFadeLeft,
-  .featuredEdgeFadeRight {
-    width: clamp(32px, 5vw, 56px);
-  }
-}
-
 @media (max-width: 1024px) {
   .desktopOnly {
     display: none !important;
-  }
-
-  .featuredEdgeFadeLeft,
-  .featuredEdgeFadeRight {
-    display: none;
-  }
-
-  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle) {
-    --featured-fade-left: 0px;
-    --featured-fade-right: 0px;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--featured-fade-left),
-      #000 calc(100% - var(--featured-fade-right)),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--featured-fade-left),
-      #000 calc(100% - var(--featured-fade-right)),
-      transparent 100%
-    );
-  }
-
-  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle)[data-fade-left="true"] {
-    --featured-fade-left: 16px;
-  }
-
-  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle)[data-fade-right="true"] {
-    --featured-fade-right: 28px;
   }
 }
 

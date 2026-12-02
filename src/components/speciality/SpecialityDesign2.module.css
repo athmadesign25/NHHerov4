@@ -214,7 +214,7 @@
 }
 
 .heroTitle {
-  font-size: clamp(30px, 4vw, 44px);
+  font-size: clamp(28px, 3.2vw, 44px);
   font-weight: 800;
   color: var(--color-text-inverse);
   line-height: 1.18;
@@ -365,7 +365,7 @@
 
 .desktopMilestoneTitle {
   font-family: var(--font-family, inherit);
-  font-size: var(--font-size-sm);
+  font-size: 14.5px;
   font-weight: 700;
   color: var(--color-text-inverse, #ffffff);
   margin: 0 0 4px 0;
@@ -451,7 +451,7 @@
   }
 
   .treatmentsSection {
-    padding: var(--section-y) 0 0;
+    padding: 150px 0;
   }
 }
 
@@ -672,26 +672,26 @@
     );
   }
 
+  /* Smaller font from design tokens */
   .mobileTickerGroup .metricValue {
-    font-family: var(--font-family, inherit);
-    font-size: var(--font-size-lg, 18px);
-    font-weight: 600;
-    line-height: var(--leading-tight, 1.2);
-    margin-bottom: 3px;
+    font-size: var(--font-size-xl);
+    line-height: var(--leading-tight);
+    margin-bottom: 4px;
     letter-spacing: -0.01em;
-    color: rgba(var(--white-rgb, 255, 255, 255), 0.90);
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
-    white-space: nowrap;
+    color: var(--white);
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
   }
 
   .mobileTickerGroup .metricLabel {
-    font-family: var(--font-family, inherit);
     font-size: var(--font-size-xs);
-    font-weight: 400;
-    line-height: var(--leading-snug, 1.35);
-    color: rgba(var(--white-rgb, 255, 255, 255), 0.68);
-    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-    white-space: nowrap;
+    line-height: var(--leading-snug);
+    color: rgba(var(--white-rgb), 0.85);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    white-space: normal !important;
+    overflow: visible !important;
+    text-overflow: clip !important;
+    word-break: normal;
+    overflow-wrap: break-word;
   }
 
   .mobileTickerGroup .milestoneBadge {
@@ -1560,7 +1560,7 @@
   top: 0 !important;
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1024px) {
   :global(html[data-nav-visible="true"]) .programmeTabsWrapperPinned,
   .programmeTabsWrapperPinned[data-nav-visible="true"] {
     top: 56px !important;
@@ -2242,7 +2242,7 @@
 }
 
 .selectedProgrammeTitle {
-  font-size: clamp(28px, 4vw, 42px);
+  font-size: clamp(26px, 3.5vw, 42px);
   font-weight: 800;
   line-height: 1.15;
   color: var(--white);
@@ -2252,7 +2252,7 @@
 }
 
 .selectedProgrammeDesc {
-  font-size: clamp(15px, 1.8vw, 17px);
+  font-size: clamp(14px, 1.4vw, 17px);
   line-height: 1.6;
   color: rgba(var(--white-rgb), 0.9);
   margin-bottom: 28px;
@@ -2582,13 +2582,6 @@
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
   }
-  .subConditionCard {
-    height: auto;
-    min-height: 104px;
-  }
-  .subConditionTitle {
-    white-space: normal;
-  }
 }
 
 @media (max-width: 768px) {
@@ -2602,21 +2595,15 @@
   }
 
 .heroTitle {
-    font-size: clamp(25px, 6.8vw, 30px);
-    font-weight: 800;
-    line-height: var(--leading-tight, 1.18);
+    font-size: var(--font-size-3xl);
+    line-height: var(--leading-tight);
     letter-spacing: -0.02em;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
   }
   .heroDesc {
-    font-size: var(--font-size-sm, 14px);
-    line-height: 1.5;
-    color: rgba(var(--white-rgb, 255, 255, 255), 0.86);
-    margin-bottom: 18px;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    font-size: var(--font-size-base);
+    line-height: var(--leading-normal);
+    margin-bottom: 24px;
     text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
   }
   .heroButton,
@@ -2886,7 +2873,7 @@
     font-size: var(--font-size-xs);
   }
   .refDocHospital {
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-2xs);
     line-height: var(--leading-normal);
   }
   .refBookBtnWhite {
@@ -3028,7 +3015,7 @@
 }
 
 .refDocHospital {
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-2xs);
   font-weight: 400;
   color: rgba(var(--white-rgb), 0.78);
   line-height: 1.35;
@@ -3194,29 +3181,29 @@
   }
 
   .doctorCardBio {
-    font-size: var(--font-size-sm);
-    line-height: var(--leading-body);
+    font-size: 13.5px;
+    line-height: 1.55;
   }
 
   .name {
-    font-size: var(--font-size-lg) !important;
+    font-size: 19px !important;
   }
 
   .identityMeta {
-    font-size: var(--font-size-sm);
+    font-size: 13px;
     gap: 4px;
   }
 
   .speciality {
-    font-size: var(--font-size-sm);
+    font-size: 13px;
   }
 
   .experience {
-    font-size: var(--font-size-sm);
+    font-size: 13px;
   }
 
   .profileLink {
-    font-size: var(--font-size-sm);
+    font-size: 13.5px;
   }
 }
 
@@ -3234,14 +3221,13 @@
 .doctorBlendCard {
   display: flex;
   flex-direction: row;
-  background:
-    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 10%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 3%, transparent) 40%, transparent 65%) padding-box,
-    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 5%, transparent), transparent 50%) padding-box,
-    linear-gradient(to right, #f8fafc 0%, rgba(248, 250, 252, 0.86) 35%, #ffffff 70%, #ffffff 100%) padding-box,
-    linear-gradient(135deg, rgba(3, 78, 162, 0.24) 0%, rgba(56, 189, 248, 0.16) 46%, rgba(15, 23, 42, 0.08) 100%) border-box;
+  background: 
+    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 10%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 3%, transparent) 40%, transparent 65%),
+    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 5%, transparent), transparent 50%),
+    linear-gradient(to right, #f8fafc 0%, rgba(248, 250, 252, 0.8) 35%, #ffffff 70%, #ffffff 100%);
   backdrop-filter: blur(12px) saturate(108%);
   -webkit-backdrop-filter: blur(12px) saturate(108%);
-  border: 1px solid transparent;
+  border: 1px solid var(--v4-card-border, rgba(15, 23, 42, 0.09));
   border-radius: 24px;
   overflow: hidden;
   position: relative;
@@ -3250,16 +3236,12 @@
   min-height: 480px;
   padding: clamp(16px, 1.8vw, 24px);
   gap: clamp(20px, 2.2vw, 32px);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s ease;
 }
 
 .doctorBlendCard:hover {
   transform: translateY(-5px);
-  background:
-    radial-gradient(ellipse at 0% 100%, color-mix(in srgb, var(--color-primary, #034EA2) 12%, transparent), color-mix(in srgb, var(--color-primary, #034EA2) 4%, transparent) 40%, transparent 65%) padding-box,
-    radial-gradient(ellipse at 0% 0%, color-mix(in srgb, var(--color-primary, #034EA2) 6%, transparent), transparent 50%) padding-box,
-    linear-gradient(to right, #f8fafc 0%, rgba(248, 250, 252, 0.88) 35%, #ffffff 70%, #ffffff 100%) padding-box,
-    linear-gradient(135deg, rgba(3, 78, 162, 0.44) 0%, rgba(56, 189, 248, 0.30) 46%, rgba(3, 78, 162, 0.14) 100%) border-box;
+  border-color: rgba(3, 78, 162, 0.28);
 }
 
 .doctorImageBlendCol {
@@ -3309,9 +3291,9 @@
 }
 
 .doctorCardBio {
-  font-size: var(--font-size-sm);
-  line-height: var(--leading-relaxed);
-  color: var(--slate-700);
+  font-size: clamp(14px, 1.1vw, 15px);
+  line-height: 1.65;
+  color: #334155;
   margin: 0;
   font-weight: 400;
   letter-spacing: -0.005em;
@@ -3327,11 +3309,11 @@
 
 .name {
   margin: 0;
-  font-size: clamp(var(--font-size-xl), 2.4vw, var(--font-size-2xl));
+  font-size: clamp(20px, 1.8vw, 23px);
   font-weight: 700;
-  color: var(--slate-900);
+  color: #0f172a;
   letter-spacing: -0.02em;
-  line-height: var(--leading-snug);
+  line-height: 1.25;
 }
 
 .name span {
@@ -3387,9 +3369,9 @@
 .expertise {
   position: relative;
   min-width: 0;
-  color: var(--slate-500);
-  font-size: var(--font-size-sm);
-  line-height: var(--leading-body);
+  color: #64748b;
+  font-size: var(--font-size-sm, 13px);
+  line-height: 1.5;
   margin-top: 2px;
 }
 
@@ -3433,9 +3415,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: normal;
-  color: var(--slate-500);
-  font-size: var(--font-size-sm);
-  line-height: var(--leading-normal);
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
 .profileLink {
@@ -3523,16 +3505,16 @@
   }
 
   .doctorCardBio {
-    font-size: var(--font-size-sm);
-    line-height: var(--leading-body);
+    font-size: clamp(13px, 1.1vw, 14.5px);
+    line-height: 1.55;
     display: block;
     -webkit-line-clamp: unset;
     overflow: visible;
   }
 
   .name {
-    font-size: clamp(var(--font-size-lg), 2.2vw, var(--font-size-xl)) !important;
-    line-height: var(--leading-snug) !important;
+    font-size: clamp(18px, 1.6vw, 21px) !important;
+    line-height: 1.25 !important;
   }
 
   .featuredDoctorCarouselControls {
@@ -3609,10 +3591,10 @@
   }
 
   .name {
-    font-size: var(--font-size-lg) !important;
-    line-height: var(--leading-snug) !important;
+    font-size: 17.5px !important;
+    line-height: 1.25 !important;
     font-weight: 700 !important;
-    color: var(--slate-900) !important;
+    color: #0f172a !important;
     letter-spacing: -0.015em !important;
     margin: 0 !important;
   }
@@ -3625,8 +3607,8 @@
     display: flex !important;
     align-items: baseline !important;
     gap: 6px !important;
-    font-size: var(--font-size-sm) !important;
-    line-height: var(--leading-normal) !important;
+    font-size: 13.5px !important;
+    line-height: 1.4 !important;
   }
 
   .specialityGroup {
@@ -3638,8 +3620,8 @@
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
-    font-size: var(--font-size-sm) !important;
-    color: var(--slate-600) !important;
+    font-size: 13.5px !important;
+    color: #475569 !important;
     font-weight: 500 !important;
   }
 
@@ -3647,20 +3629,20 @@
     display: inline-flex !important;
     align-items: baseline !important;
     white-space: nowrap !important;
-    font-size: var(--font-size-sm) !important;
-    color: var(--slate-600) !important;
-    line-height: var(--leading-normal) !important;
+    font-size: 13.5px !important;
+    color: #475569 !important;
+    line-height: 1.4 !important;
     flex-shrink: 0 !important;
   }
 
   .experience strong {
     font-weight: 700 !important;
-    color: var(--slate-900) !important;
+    color: #0f172a !important;
   }
 
   .metaSeparator {
     padding-inline-end: 4px !important;
-    color: var(--slate-400) !important;
+    color: #94a3b8 !important;
   }
 
   .profileLink {
@@ -3668,9 +3650,9 @@
     align-items: center !important;
     gap: 5px !important;
     margin-top: 3px !important;
-    font-size: var(--font-size-sm) !important;
+    font-size: 13.5px !important;
     font-weight: 600 !important;
-    color: var(--blue-brand) !important;
+    color: var(--blue-brand, #034EA2) !important;
     text-decoration: none !important;
     width: fit-content !important;
   }
@@ -3688,9 +3670,9 @@
   }
 
   .doctorCardBio {
-    font-size: var(--font-size-sm) !important;
-    line-height: var(--leading-relaxed) !important;
-    color: var(--slate-700) !important;
+    font-size: 13.5px !important;
+    line-height: 1.6 !important;
+    color: #334155 !important;
     display: block !important;
     -webkit-line-clamp: unset !important;
     overflow: visible !important;
@@ -3729,13 +3711,13 @@
 }
 
 .doctorBlendCardSingle .doctorCardBio {
-  font-size: var(--font-size-sm) !important;
-  line-height: var(--leading-relaxed) !important;
+  font-size: clamp(14px, 1.05vw, 15.5px) !important;
+  line-height: 1.7 !important;
   max-width: 860px !important;
 }
 
 .doctorBlendCardSingle .name {
-  font-size: clamp(var(--font-size-xl), 2.4vw, var(--font-size-2xl)) !important;
+  font-size: clamp(22px, 1.8vw, 26px) !important;
 }
 
 @media (max-width: 1024px) {
@@ -3798,7 +3780,7 @@
   }
 
   .doctorBlendCardSingle .name {
-    font-size: var(--font-size-lg) !important;
+    font-size: clamp(17px, 4.2vw, 20px) !important;
   }
 }
 
@@ -3815,52 +3797,15 @@
     scroll-snap-type: x mandatory !important;
     -webkit-overflow-scrolling: touch !important;
     scrollbar-width: none !important;
-    padding-top: 8px !important;
     padding-left: calc(max(4vw, 40px) + 184px) !important;
     padding-right: calc(max(4vw, 40px) + 184px) !important;
     scroll-padding-left: calc(max(4vw, 40px) + 184px) !important;
     scroll-padding-right: calc(max(4vw, 40px) + 184px) !important;
-    --featured-fade-left: 0px;
-    --featured-fade-right: 0px;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--featured-fade-left),
-      #000 calc(100% - var(--featured-fade-right)),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--featured-fade-left),
-      #000 calc(100% - var(--featured-fade-right)),
-      transparent 100%
-    );
-  }
-
-  .featuredDoctorsContainerCarousel[data-fade-left="true"] {
-    --featured-fade-left: clamp(56px, 12vw, 200px);
-  }
-
-  .featuredDoctorsContainerCarousel[data-fade-right="true"] {
-    --featured-fade-right: clamp(56px, 12vw, 200px);
   }
 
   .featuredDoctorsContainerCarousel::-webkit-scrollbar {
     display: none !important;
   }
-}
-
-@media (min-width: 1025px) and (max-width: 1180px) {
-  .featuredDoctorsContainerCarousel {
-    padding-left: clamp(24px, 4vw, 48px) !important;
-    padding-right: clamp(24px, 4vw, 48px) !important;
-    scroll-padding-left: clamp(24px, 4vw, 48px) !important;
-    scroll-padding-right: clamp(24px, 4vw, 48px) !important;
-  }
-}
-
-@media (min-width: 1025px) {
 
   .topDoctorsGridCarousel {
     display: flex !important;
@@ -3889,29 +3834,29 @@
   }
 
   .topDoctorsGridCarousel .doctorCardBio {
-    font-size: var(--font-size-sm) !important;
-    line-height: var(--leading-relaxed) !important;
+    font-size: clamp(13.5px, 1.05vw, 14.5px) !important;
+    line-height: 1.6 !important;
     display: block !important;
     -webkit-line-clamp: unset !important;
     overflow: visible !important;
   }
 
   .topDoctorsGridCarousel .name {
-    font-size: clamp(var(--font-size-xl), 2.2vw, var(--font-size-2xl)) !important;
-    line-height: var(--leading-snug) !important;
+    font-size: clamp(19px, 1.5vw, 22px) !important;
+    line-height: 1.25 !important;
   }
 
   .topDoctorsGridCarousel .identityMeta {
-    font-size: var(--font-size-sm) !important;
+    font-size: 13.5px !important;
     gap: 6px !important;
   }
 
   .topDoctorsGridCarousel .speciality {
-    font-size: var(--font-size-sm) !important;
+    font-size: 13.5px !important;
   }
 
   .topDoctorsGridCarousel .experience {
-    font-size: var(--font-size-sm) !important;
+    font-size: 13.5px !important;
   }
 
   .featuredDoctorCarouselControlsWeb {
@@ -4032,9 +3977,9 @@
   }
 
   .topDoctorsGrid:not(.topDoctorsGridCarousel):not(.topDoctorsGridSingle) .doctorCardBio {
-    font-size: var(--font-size-sm) !important;
-    line-height: var(--leading-body) !important;
-    color: var(--slate-700) !important;
+    font-size: 13.5px !important;
+    line-height: 1.55 !important;
+    color: #334155 !important;
     margin: 0 !important;
   }
 
@@ -4046,8 +3991,8 @@
   }
 
   .topDoctorsGrid:not(.topDoctorsGridCarousel):not(.topDoctorsGridSingle) .name {
-    font-size: var(--font-size-xl) !important;
-    line-height: var(--leading-snug) !important;
+    font-size: clamp(19px, 1.4vw, 21px) !important;
+    line-height: 1.25 !important;
     letter-spacing: -0.015em !important;
   }
 
@@ -4057,17 +4002,17 @@
     flex-wrap: nowrap !important;
     gap: 6px !important;
     min-width: 0 !important;
-    font-size: var(--font-size-sm) !important;
+    font-size: 13px !important;
   }
 
   .topDoctorsGrid:not(.topDoctorsGridCarousel):not(.topDoctorsGridSingle) .specialityGroup {
     flex: 0 1 auto !important;
     min-width: 0 !important;
-    font-size: var(--font-size-sm) !important;
+    font-size: 13px !important;
   }
 
   .topDoctorsGrid:not(.topDoctorsGridCarousel):not(.topDoctorsGridSingle) .speciality {
-    font-size: var(--font-size-sm) !important;
+    font-size: 13px !important;
     font-weight: 500 !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -4075,108 +4020,14 @@
   }
 
   .topDoctorsGrid:not(.topDoctorsGridCarousel):not(.topDoctorsGridSingle) .experience {
-    font-size: var(--font-size-sm) !important;
+    font-size: 13px !important;
     white-space: nowrap !important;
     flex-shrink: 0 !important;
   }
 
   .topDoctorsGrid:not(.topDoctorsGridCarousel):not(.topDoctorsGridSingle) .profileLink {
-    font-size: var(--font-size-sm) !important;
+    font-size: 13.5px !important;
     margin-top: 4px !important;
-  }
-}
-
-/* ── Carousel Outer Margin Gradient Edge Fades (Featured Doctors) ── */
-.featuredEdgeFadeLeft,
-.featuredEdgeFadeRight {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: clamp(64px, 13vw, 224px);
-  z-index: 20;
-  pointer-events: none;
-  opacity: 0;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  transition: opacity 0.3s ease;
-}
-
-.featuredEdgeFadeLeft {
-  left: 0;
-  background: linear-gradient(
-    to right,
-    #ffffff 0%,
-    rgba(255, 255, 255, 0.82) 42%,
-    rgba(255, 255, 255, 0.24) 76%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 54%, transparent 100%);
-  mask-image: linear-gradient(to right, #000 0%, #000 54%, transparent 100%);
-}
-
-.featuredEdgeFadeRight {
-  right: 0;
-  background: linear-gradient(
-    to left,
-    #ffffff 0%,
-    rgba(255, 255, 255, 0.82) 42%,
-    rgba(255, 255, 255, 0.24) 76%,
-    transparent 100%
-  );
-  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 54%, transparent 100%);
-  mask-image: linear-gradient(to left, #000 0%, #000 54%, transparent 100%);
-}
-
-.featuredEdgeFadeVisible {
-  opacity: 1;
-}
-
-@media (max-width: 1180px) {
-  .featuredDoctorsContainerCarousel[data-fade-left="true"] {
-    --featured-fade-left: 36px;
-  }
-
-  .featuredDoctorsContainerCarousel[data-fade-right="true"] {
-    --featured-fade-right: 44px;
-  }
-
-  .featuredEdgeFadeLeft,
-  .featuredEdgeFadeRight {
-    width: clamp(32px, 5vw, 56px);
-  }
-}
-
-@media (max-width: 1024px) {
-  .featuredEdgeFadeLeft,
-  .featuredEdgeFadeRight {
-    display: none;
-  }
-
-  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle) {
-    --featured-fade-left: 0px;
-    --featured-fade-right: 0px;
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--featured-fade-left),
-      #000 calc(100% - var(--featured-fade-right)),
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      #000 var(--featured-fade-left),
-      #000 calc(100% - var(--featured-fade-right)),
-      transparent 100%
-    );
-  }
-
-  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle)[data-fade-left="true"] {
-    --featured-fade-left: 16px;
-  }
-
-  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle)[data-fade-right="true"] {
-    --featured-fade-right: 28px;
   }
 }
 

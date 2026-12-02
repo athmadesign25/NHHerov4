@@ -14,7 +14,8 @@ interface SpecialityMobileBookingFABProps {
   subtitle?: string;
   phone?: string;
   findSpecialistHref?: string;
-  isVisible: boolean;
+  isVisible?: boolean;
+  pulseQuery?: string;
 }
 
 export default function SpecialityMobileBookingFAB({
@@ -22,10 +23,25 @@ export default function SpecialityMobileBookingFAB({
   subtitle = "Expert care & consultations",
   phone = "08067506836",
   findSpecialistHref = "/doctors",
-  isVisible,
+  isVisible: propIsVisible,
+  pulseQuery,
 }: SpecialityMobileBookingFABProps) {
   const reduced = useReducedMotion();
+  const [internalVisible, setInternalVisible] = useState(false);
   const [isPulseOpen, setIsPulseOpen] = useState(false);
+
+  React.useEffect(() => {
+    if (propIsVisible !== undefined) return;
+    const handleScroll = () => {
+      const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      setInternalVisible(scrollPos > 320);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [propIsVisible]);
+
+  const isVisible = propIsVisible !== undefined ? propIsVisible : internalVisible;
 
   return (
     <>
@@ -84,7 +100,7 @@ export default function SpecialityMobileBookingFAB({
       {isPulseOpen && (
         <PulseAIWorkspace
           onClose={() => setIsPulseOpen(false)}
-          initialQuery={`I want to know about ${title}: clinical guidance, diagnosis, and treatment options.`}
+          initialQuery={pulseQuery || `I want to know about ${title}: clinical guidance, diagnosis, and treatment options.`}
           backLabel={`Back to ${title}`}
         />
       )}
