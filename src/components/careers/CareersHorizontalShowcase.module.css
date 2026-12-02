@@ -1,0 +1,375 @@
+/* ─── CAREERS HORIZONTAL SCROLL SHOWCASE ─────────────────────────────────
+ * Web (> 1024px): Sticky viewport where vertical scroll drives smooth
+ * horizontal translation across 3 editorial split cards.
+ * Tablet / Mobile (<= 1024px): Native touch swipe carousel with scroll snap.
+ * Strictly uses NH design tokens from src/app/globals.css (/ds-lab).
+ */
+
+.scrollRunway {
+  position: relative;
+  width: 100%;
+  height: 320vh;
+  background-color: transparent;
+  font-family: var(--font-family);
+}
+
+.stickyViewport {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100dvh;
+  padding-top: var(--space-0);
+  background-color: transparent;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-24);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.whiteBackdrop {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-surface);
+  pointer-events: none;
+  z-index: 0;
+  will-change: opacity;
+}
+
+/* ─── Horizontal Track Viewport ──────────────────────────────────────── */
+.trackMask {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  overflow-x: clip;
+  overflow-y: visible;
+  padding: var(--space-8) 0 var(--space-20);
+}
+
+.horizontalTrack {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-32);
+  width: max-content;
+  padding-inline: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56));
+  box-sizing: border-box;
+  will-change: transform;
+}
+
+@media (max-width: 1100px) {
+  .horizontalTrack {
+    padding-inline: clamp(var(--space-16), 4vw, var(--space-32));
+  }
+}
+
+/* ─── Card Panel Wrapper (mirrors .horizontal__panel-inner) ──────────── */
+.panelInner {
+  flex: 0 0 auto;
+  width: min(74vw, 960px);
+  box-sizing: border-box;
+}
+
+/* ─── Split Editorial Value Card (mirrors .value_card) ───────────────── */
+.valueCard {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+  gap: var(--space-24);
+  height: min(88dvh, 780px);
+  min-height: 640px;
+  padding: var(--space-16);
+  border-radius: var(--radius-xl);
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--elevation-2);
+  box-sizing: border-box;
+  overflow: hidden;
+  transition:
+    transform var(--duration-emphasis) var(--ease-out),
+    box-shadow var(--duration-emphasis) var(--ease-out),
+    border-color var(--duration-emphasis) var(--ease-out);
+}
+
+.valueCard:hover {
+  transform: translateY(calc(var(--space-4) * -1));
+  border-color: rgba(var(--blue-brand-rgb), 0.25);
+  box-shadow: var(--elevation-3);
+}
+
+/* ─── Left Content Column (mirrors .value_content) ───────────────────── */
+.valueContent {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-32) var(--space-24) var(--space-32) var(--space-32);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Bottom Text Stack (mirrors .value_content_text) */
+.valueContentText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  margin-top: auto;
+}
+
+.cardTitle {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: clamp(var(--font-size-3xl), 3.2vw, var(--font-size-display));
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+}
+
+.cardDesc {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+/* Text CTA — "Explore" (matching Specialities cardAction + actionUnderline) */
+.ctaWrap {
+  padding-top: var(--space-4);
+}
+
+.cardAction {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  background: transparent;
+  border: none;
+  font-family: var(--font-family);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: var(--leading-normal);
+  color: var(--color-primary);
+  cursor: pointer;
+  text-decoration: none;
+  transition: color var(--duration-moderate) var(--ease-out);
+}
+
+.cardAction:hover {
+  color: var(--color-primary-dark);
+}
+
+.cardAction:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-focus-ring);
+}
+
+.actionUnderline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--space-2) * -1);
+  height: var(--space-2);
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-moderate) var(--ease-out);
+}
+
+.cardAction:hover .actionUnderline,
+.valueCard:hover .actionUnderline {
+  transform: scaleX(1);
+}
+
+/* ─── Right Media Column (mirrors .value_media + .u-cover-absolute) ──── */
+.valueMedia {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  background-color: var(--slate-100);
+}
+
+.coverImage {
+  object-fit: cover;
+  object-position: center;
+  transition: transform var(--duration-slowest) var(--ease-out);
+}
+
+.valueCard:hover .coverImage {
+  transform: scale(1.03);
+}
+
+/* ─── Reduced Motion Fallback ────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .scrollRunway {
+    height: auto;
+  }
+
+  .stickyViewport {
+    position: relative;
+    height: auto;
+    padding: var(--space-0) 0 var(--section-y-sm);
+  }
+
+  .trackMask {
+    overflow: visible;
+    padding: var(--space-0);
+  }
+
+  .horizontalTrack {
+    flex-direction: column;
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding-inline: var(--space-24);
+    gap: var(--space-24);
+    transform: none !important;
+  }
+
+  .panelInner {
+    width: 100%;
+  }
+
+  .valueCard,
+  .coverImage,
+  .actionUnderline {
+    transition: none;
+  }
+}
+
+/* ─── Tablet & Mobile Responsive (<= 1024px): Vertical Stacked List ──── */
+@media (max-width: 1024px), (prefers-reduced-motion: reduce) {
+  .heroOverlays {
+    display: none;
+  }
+
+  .scrollRunway {
+    height: auto;
+  }
+
+  .stickyViewport {
+    position: relative;
+    top: auto;
+    height: auto;
+    padding: var(--space-0) 0 var(--section-y-sm);
+    gap: var(--space-20);
+  }
+
+  .trackMask {
+    overflow: visible;
+    padding: var(--space-0);
+  }
+
+  .horizontalTrack {
+    flex-direction: column;
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding-inline: clamp(var(--space-16), 4vw, var(--space-32));
+    gap: var(--space-20);
+    transform: none !important;
+  }
+
+  .panelInner {
+    width: 100%;
+    flex: 1 1 auto;
+  }
+
+  .valueCard {
+    grid-template-columns: 1fr;
+    height: auto;
+    min-height: 0;
+    gap: var(--space-16);
+    padding: var(--space-12);
+  }
+
+  /* Put media on top on tablet/mobile for clear visual hierarchy */
+  .valueMedia {
+    order: -1;
+    aspect-ratio: 16 / 10;
+    height: auto;
+  }
+
+  .valueContent {
+    padding: var(--space-16) var(--space-16) var(--space-20);
+    gap: var(--space-20);
+  }
+
+  .cardTitle {
+    font-size: var(--font-size-2xl);
+    line-height: var(--leading-snug);
+  }
+
+  .cardDesc {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-body);
+  }
+}
+
+@media (max-width: 640px) {
+
+  .horizontalTrack {
+    padding-inline: var(--space-16);
+    gap: var(--space-16);
+  }
+
+  .valueContent {
+    padding: var(--space-12) var(--space-12) var(--space-16);
+  }
+}
+
+
+@media (width > 1024px) and (prefers-reduced-motion: no-preference) {
+  .trackMask {
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    cursor: grab;
+  }
+
+  .trackMask:active {
+    cursor: grabbing;
+  }
+
+  .valueCard,
+  .valueCard:hover {
+    box-shadow: none;
+  }
+
+  .valueCard {
+    border: none;
+    display: flex;
+    align-items: flex-end;
+    padding: 0;
+    isolation: isolate;
+    background: transparent;
+    clip-path: inset(0 round var(--radius-xl));
+  }
+
+  .valueCard .valueMedia {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    border-radius: 0;
+    z-index: -1;
+  }
+
+  .valueCard .valueContent {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    padding: var(--space-32);
+    color: var(--color-text-inverse);
+  }
+
+  .valueCard .valueContentText {
+    max-width: 62ch;
+  }
+
+  .valueCard :is(.cardTitle, .cardDesc, .cardAction) {
+    color: inherit;
+  }
+}

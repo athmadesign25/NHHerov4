@@ -17,6 +17,7 @@ export interface SubFilterChipOption {
 }
 
 interface LibraryDiscoveryDockProps {
+  defaultAlphaOpen?: boolean;
   id?: string;
   currentTitle: string;
   parentLabel?: string;
@@ -62,6 +63,7 @@ interface LibraryDiscoveryDockProps {
  * - Built-in Reset filters fallback when headingRightSlot is omitted
  */
 export default function LibraryDiscoveryDock({
+  defaultAlphaOpen = false,
   id = "library-directory",
   currentTitle,
   parentLabel = "Health Library",
@@ -98,7 +100,7 @@ export default function LibraryDiscoveryDock({
   alwaysPinOnScroll = false,
   children,
 }: LibraryDiscoveryDockProps) {
-  const [isF5AlphaOpen, setIsF5AlphaOpen] = useState(false);
+  const [isF5AlphaOpen, setIsF5AlphaOpen] = useState(defaultAlphaOpen);
   const [isSecondaryRevealed, setIsSecondaryRevealed] = useState(false);
   const [isStickyPinned, setIsStickyPinned] = useState(false);
   const [isPastDirectory, setIsPastDirectory] = useState(false);
