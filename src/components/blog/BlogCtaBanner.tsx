@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import styles from "./BlogCtaBanner.module.css";
 
 export interface BlogCtaBannerProps {
@@ -11,6 +12,7 @@ export interface BlogCtaBannerProps {
   eyebrow?: string | null;
   eyebrowIcon?: React.ReactNode;
   title?: string;
+  sweepTitle?: boolean;
   subtitle?: string;
   primaryBtn?: {
     href: string;
@@ -34,6 +36,7 @@ export default function BlogCtaBanner({
   eyebrow,
   eyebrowIcon,
   title,
+  sweepTitle = false,
   subtitle,
   primaryBtn,
   secondaryBtn,
@@ -190,7 +193,9 @@ export default function BlogCtaBanner({
               </div>
             )}
 
-            <h2 className={styles.ctaTitle}>{resolvedTitle}</h2>
+            <h2 className={styles.ctaTitle}>
+              {sweepTitle ? <TextSweepEffect words={[resolvedTitle]} sweepMs={1200} finalColor="var(--white)" /> : resolvedTitle}
+            </h2>
 
             <p className={styles.ctaSubtitle}>{resolvedSubtitle}</p>
 

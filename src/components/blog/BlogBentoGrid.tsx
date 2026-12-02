@@ -172,7 +172,7 @@ export default function BlogBentoGrid({ scrollYProgress }: BlogBentoGridProps) {
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               >
                 <img
-                  src="/bento-clinical-excellence.png"
+                  src="/images/clinical-library/nh-palette/procedures.webp"
                   alt="Clinical Rigour at Narayana Health"
                   className={styles.heroBgImage}
                 />
@@ -214,7 +214,7 @@ export default function BlogBentoGrid({ scrollYProgress }: BlogBentoGridProps) {
                 transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
               >
                 <img
-                  src="/bento-patient-first.jpg"
+                  src="/images/clinical-library/nh-palette/pediatric.webp"
                   alt="Patient-First Support"
                   className={styles.cardBgImage}
                 />
@@ -237,7 +237,7 @@ export default function BlogBentoGrid({ scrollYProgress }: BlogBentoGridProps) {
                 transition={{ duration: 0.6, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
               >
                 <img
-                  src="/bento-advanced-technology.jpg"
+                  src="/images/clinical-library/nh-palette/robotics.webp"
                   alt="Advanced Technology"
                   className={styles.cardBgImage}
                 />
@@ -260,7 +260,7 @@ export default function BlogBentoGrid({ scrollYProgress }: BlogBentoGridProps) {
                 transition={{ duration: 0.6, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
               >
                 <img
-                  src="/bento-top-medical-experts.jpg"
+                  src="/images/clinical-library/nh-palette/diseases.webp"
                   alt="Top Medical Experts"
                   className={styles.cardBgImage}
                 />

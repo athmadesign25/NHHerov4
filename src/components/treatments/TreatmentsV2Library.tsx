@@ -1,5 +1,6 @@
 "use client";
 
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import React, {
   useState,
   useEffect,
@@ -40,13 +41,7 @@ const PATIENT_GROUP_CHIPS = [
   { id: "pediatric", label: "Pediatric" },
 ] as const;
 
-const BREADCRUMB_TITLE_OPTIONS = [
-  { id: "treatment", label: "Treatments", description: "Medical therapies, clinical care & management" },
-  { id: "procedure", label: "Procedures", description: "Surgeries, repairs, implants & interventions" },
-];
-
 export default function TreatmentsV2Library() {
-  const [clinicalType, setClinicalType] = useState<"treatment" | "procedure">("treatment");
   const [items, setItems] = useState<TreatmentProcedureItem[]>(TREATMENTS_PROCEDURES_DATA);
   const [selectedOrgan, setSelectedOrgan] = useState<string | null>(null);
   const [selectedSubFilter, setSelectedSubFilter] = useState<string>("all");
@@ -80,26 +75,22 @@ export default function TreatmentsV2Library() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Read URL search, organ, or type parameter if navigated from Pulse search / direct link
+  // Read URL search or organ parameter if navigated from Pulse search / direct link
   useEffect(() => {
     if (typeof window !== "undefined") {
       const urlParams = new URLSearchParams(window.location.search);
       const initialSearch = urlParams.get("search") || urlParams.get("q") || urlParams.get("query");
       const initialOrgan = urlParams.get("organ");
-      const initialType = urlParams.get("type");
       if (initialSearch) {
         setSearchQuery(initialSearch);
       }
       if (initialOrgan) {
         setSelectedOrgan(initialOrgan);
       }
-      if (initialType === "treatment" || initialType === "procedure") {
-        setClinicalType(initialType);
-      }
     }
   }, []);
 
-  // Dynamic API fetching whenever selectedOrgan, searchQuery, or clinicalType changes
+  // Dynamic API fetching whenever selectedOrgan or searchQuery changes
   useEffect(() => {
     const controller = new AbortController();
 
@@ -109,7 +100,6 @@ export default function TreatmentsV2Library() {
         const params = new URLSearchParams();
         if (searchQuery.trim()) params.set("query", searchQuery.trim());
         if (selectedOrgan) params.set("organ", selectedOrgan);
-        if (clinicalType) params.set("type", clinicalType);
         params.set("limit", "48");
 
         const res = await fetch(`/api/treatments?${params.toString()}`, {
@@ -135,7 +125,7 @@ export default function TreatmentsV2Library() {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [selectedOrgan, searchQuery, clinicalType]);
+  }, [selectedOrgan, searchQuery]);
 
   const currentOrganLabel = useMemo(() => {
     if (!selectedOrgan) return null;
@@ -171,10 +161,6 @@ export default function TreatmentsV2Library() {
 
   const displayedItems = useMemo(() => {
     return items.filter((item) => {
-      // 0. Filter by Clinical Type (Treatment vs Procedure)
-      if (item.type !== clinicalType) {
-        return false;
-      }
       if (!matchesSubFilter(item, selectedSubFilter)) {
         return false;
       }
@@ -186,12 +172,11 @@ export default function TreatmentsV2Library() {
       }
       return true;
     });
-  }, [items, clinicalType, selectedSubFilter, selectedLetter, matchesSubFilter]);
+  }, [items, selectedSubFilter, selectedLetter, matchesSubFilter]);
 
   const availableLetters = useMemo(() => {
     const set = new Set<string>();
     items.forEach((item) => {
-      if (item.type !== clinicalType) return;
       if (!matchesSubFilter(item, selectedSubFilter)) return;
       const char = (item.letter || item.shortTitle[0] || item.title[0]).toUpperCase();
       if (char >= "A" && char <= "Z") {
@@ -199,9 +184,9 @@ export default function TreatmentsV2Library() {
       }
     });
     return set;
-  }, [items, clinicalType, selectedSubFilter, matchesSubFilter]);
+  }, [items, selectedSubFilter, matchesSubFilter]);
 
-  // Dynamic Book-Appointment-Style Heading reflecting active filters & clinical type
+  // Dynamic Book-Appointment-Style Heading reflecting active filters
   const dynamicResultsHeading = useMemo(() => {
     const parts: string[] = [];
     if (selectedSubFilter === "pediatric") parts.push("Pediatric");
@@ -211,8 +196,7 @@ export default function TreatmentsV2Library() {
       parts.push(currentOrganLabel);
     }
 
-    const typeLabel = clinicalType === "treatment" ? "Treatments" : "Procedures";
-    const baseSubject = parts.length > 0 ? `${parts.join(" ")} ${typeLabel}` : `All ${typeLabel}`;
+    const baseSubject = parts.length > 0 ? `${parts.join(" ")} Treatments & Procedures` : "All Treatments & Procedures";
 
     if (searchQuery.trim() && selectedLetter) {
       return `${baseSubject} Matching “${searchQuery.trim()}” (Starting with ‘${selectedLetter}’)`;
@@ -224,7 +208,7 @@ export default function TreatmentsV2Library() {
       return `${baseSubject} Starting with ‘${selectedLetter}’`;
     }
     return baseSubject;
-  }, [selectedSubFilter, currentOrganLabel, clinicalType, searchQuery, selectedLetter]);
+  }, [selectedSubFilter, currentOrganLabel, searchQuery, selectedLetter]);
 
   const handleResetFilters = () => {
     setSelectedOrgan(null);
@@ -257,90 +241,24 @@ export default function TreatmentsV2Library() {
         title="Treatments & Procedures"
         subtext="Explore comprehensive clinical guides, recovery paths, and transparent pricing for over 400+ advanced surgical procedures and evidence-based treatments across Narayana Health."
         stats={[
-          {
-            value: "400+",
-            label: "Advanced procedures,\nwith evidence-based clinical protocols.",
-          },
-          {
-            value: "30+",
-            label: "Medical specialities,\nwith fellowship-trained surgeons.",
-          },
-          {
-            value: "98.6%",
-            label: "Clinical safety score,\nacross complex surgical cases.",
-          },
-          {
-            value: "100K+",
-            label: "Transplants & complex surgeries,\nsuccessfully performed.",
-          },
+          { value: "400+", label: "Advanced Procedures" },
+          { value: "30+", label: "Medical Specialities" },
+          { value: "98.6%", label: "Clinical Safety" },
+          { value: "100K+", label: "Complex Surgeries" },
         ]}
-        backgroundImage="/images/heroes/treatments_hero_v3.jpg"
-        imageAlt="Surgical specialists and multidisciplinary clinical care at Narayana Health"
+        rightFocal
+        backgroundImage="/images/clinical-library/nh-palette/procedures.webp"
+        imageAlt="A surgeon preparing for a procedure"
       />
 
       {/* ─── F5 IN-FLOW DISCOVERY + FIXED STICKY DOCK (MINI-CIRCLE ORGAN PILLS ON SCROLL) ─── */}
       <LibraryDiscoveryDock
+        followsHero
         id="procedures-directory"
-        currentTitle={clinicalType === "treatment" ? "Treatments" : "Procedures"}
+        currentTitle="Treatments & Procedures"
         parentLabel="Health Library"
-        titleOptions={BREADCRUMB_TITLE_OPTIONS}
-        activeTitleId={clinicalType}
-        onSelectTitleOption={(id) => {
-          setClinicalType(id as "treatment" | "procedure");
-          setSelectedLetter(null);
-          if (typeof window !== "undefined") {
-            const url = new URL(window.location.href);
-            url.searchParams.set("type", id);
-            window.history.replaceState(null, "", url.toString());
-          }
-        }}
-        topSlot={(
-          <div className={styles.toggleContainer}>
-            <div className={styles.toggleGroup} role="tablist" aria-label="Clinical view mode">
-              {(["treatment", "procedure"] as const).map((type) => {
-                const isSelected = clinicalType === type;
-                const label = type === "treatment" ? "Treatment" : "Procedure";
-                return (
-                  <button
-                    key={type}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    className={`${styles.toggleBtn} ${isSelected ? styles.active : ""}`}
-                    onClick={() => {
-                      setClinicalType(type);
-                      setSelectedLetter(null);
-                      if (typeof window !== "undefined") {
-                        const url = new URL(window.location.href);
-                        url.searchParams.set("type", type);
-                        window.history.replaceState(null, "", url.toString());
-                      }
-                    }}
-                  >
-                    {isSelected && (
-                      <motion.div
-                        layoutId="clinicalTypeActivePill"
-                        className={styles.toggleActivePill}
-                        transition={{ type: "spring", stiffness: 450, damping: 35 }}
-                      />
-                    )}
-                    <span className={styles.toggleBtnText}>{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-        searchPlaceholder={
-          clinicalType === "treatment"
-            ? "Search treatments, therapy, organ or condition..."
-            : "Search procedures, surgery, organ or condition..."
-        }
-        searchAriaLabel={
-          clinicalType === "treatment"
-            ? "Search treatments, therapy or condition"
-            : "Search procedures, surgery or condition"
-        }
+        searchPlaceholder="Search treatments, procedures, organ or condition..."
+        searchAriaLabel="Search treatments, procedures, or condition"
         searchQuery={searchQuery}
         onSearchChange={(val) => startTransition(() => setSearchQuery(val))}
         gradId="nhSearchPillGradTreatments"
@@ -412,7 +330,7 @@ export default function TreatmentsV2Library() {
                     <Search size={26} />
                   </div>
                   <h3 className={styles.emptyTitle}>
-                    No matching {clinicalType === "treatment" ? "treatments" : "procedures"} found
+                    No matching treatments or procedures found
                   </h3>
                   <p className={styles.emptyDesc}>
                     We couldn&apos;t find any results matching your search, care group, or active filter. Try clearing your filters or exploring another organ system.
@@ -438,7 +356,7 @@ export default function TreatmentsV2Library() {
                       >
                         <div className={styles.cardImageWrap}>
                           <Image
-                            src={item.image}
+                            src={clinicalCardImage(item.image)}
                             alt={item.title}
                             fill
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

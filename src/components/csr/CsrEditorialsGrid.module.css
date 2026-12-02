@@ -58,7 +58,7 @@
 
 .sectionTitle {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(30px, 3.4vw, 44px);
+  font-size: clamp(30px, 4.1vw, 44px);
   font-weight: 800;
   letter-spacing: -0.025em;
   line-height: 1.18;
@@ -68,7 +68,7 @@
 
 .sectionSubtitle {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(14.5px, 1.4vw, 16px);
+  font-size: clamp(15px, 1.9vw, 16px);
   line-height: 1.55;
   color: var(--dyn-subtitle, #475569);
   margin: 0;
@@ -127,7 +127,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 20%;
+  object-position: 78% 20%;
   filter: brightness(0.96) saturate(1.08) contrast(1.02);
   transition: transform var(--duration-slower) var(--ease-spring), filter var(--duration-moderate) ease;
   z-index: 1;

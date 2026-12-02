@@ -120,7 +120,7 @@
 }
 
 .heroTitle {
-  font-size: clamp(28px, 3.2vw, 44px);
+  font-size: clamp(30px, 4vw, 44px);
   font-weight: 800;
   color: var(--color-text-inverse);
   line-height: 1.18;
@@ -899,7 +899,7 @@
   pointer-events: auto !important;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1099px) {
   :global(html[data-nav-visible="true"]) .programmeTabsWrapperPinned,
   .programmeTabsWrapperPinned[data-nav-visible="true"] {
     top: 56px !important;
@@ -1269,7 +1269,7 @@
 }
 
 .selectedProgrammeTitle {
-  font-size: clamp(26px, 3.5vw, 42px);
+  font-size: clamp(28px, 4vw, 42px);
   font-weight: 800;
   line-height: 1.15;
   color: var(--white);
@@ -1279,7 +1279,7 @@
 }
 
 .selectedProgrammeDesc {
-  font-size: clamp(14px, 1.4vw, 17px);
+  font-size: clamp(15px, 1.8vw, 17px);
   line-height: 1.6;
   color: rgba(var(--white-rgb), 0.9);
   margin-bottom: 28px;
@@ -2107,7 +2107,7 @@
 }
 
 .doctorCardBio {
-  font-size: clamp(14px, 1.1vw, 15px);
+  font-size: clamp(14px, 1.4vw, 15px);
   line-height: 1.65;
   color: #334155;
   margin: 0;
@@ -2125,7 +2125,7 @@
 
 .name {
   margin: 0;
-  font-size: clamp(20px, 1.8vw, 23px);
+  font-size: clamp(20px, 2.5vw, 23px);
   font-weight: 700;
   color: #0f172a;
   letter-spacing: -0.02em;
@@ -2331,7 +2331,7 @@
   }
 
   .doctorCardBio {
-    font-size: clamp(13px, 1.1vw, 14.5px);
+    font-size: clamp(14px, 1.5vw, 15px);
     line-height: 1.55;
     display: block;
     -webkit-line-clamp: unset;
@@ -2339,7 +2339,7 @@
   }
 
   .name {
-    font-size: clamp(18px, 1.6vw, 21px) !important;
+    font-size: clamp(18px, 2.2vw, 21px) !important;
     line-height: 1.25 !important;
   }
 
@@ -2544,13 +2544,13 @@
 }
 
 .doctorBlendCardSingle .doctorCardBio {
-  font-size: clamp(14px, 1.05vw, 15.5px) !important;
+  font-size: clamp(14px, 1.3vw, 15.5px) !important;
   line-height: 1.7 !important;
   max-width: 860px !important;
 }
 
 .doctorBlendCardSingle .name {
-  font-size: clamp(22px, 1.8vw, 26px) !important;
+  font-size: clamp(22px, 2.4vw, 26px) !important;
 }
 
 @media (max-width: 1024px) {
@@ -2692,7 +2692,7 @@
   }
 
   .topDoctorsGridCarousel .doctorCardBio {
-    font-size: clamp(13.5px, 1.05vw, 14.5px) !important;
+    font-size: clamp(13.5px, 1.2vw, 14.5px) !important;
     line-height: 1.6 !important;
     display: block !important;
     -webkit-line-clamp: unset !important;
@@ -2700,7 +2700,7 @@
   }
 
   .topDoctorsGridCarousel .name {
-    font-size: clamp(19px, 1.5vw, 22px) !important;
+    font-size: clamp(19px, 2vw, 22px) !important;
     line-height: 1.25 !important;
   }
 

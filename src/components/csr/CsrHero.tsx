@@ -1,5 +1,6 @@
 "use client";
 
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -30,9 +31,6 @@ export default function CsrHero({ data }: CsrHeroProps) {
     mass: 0.8,
   });
 
-  const videoScale = useTransform(smoothProgress, [0, 1], [1, 1.08]);
-  const videoOpacity = useTransform(smoothProgress, [0, 0.85], [0.65, 0.20]);
-  const videoY = useTransform(smoothProgress, [0, 1], ["0%", "8%"]);
   const contentY = useTransform(smoothProgress, [0, 1], [0, 36]);
   const contentOpacity = useTransform(smoothProgress, [0, 0.75], [1, 0.4]);
 
@@ -44,25 +42,7 @@ export default function CsrHero({ data }: CsrHeroProps) {
         data-nav-theme="dark"
         style={heroMotionStyle}
       >
-        {/* Background Video & Scrim inside Shrinking Dark Card */}
-        <div className={styles.videoWrapper}>
-          <motion.video
-            autoPlay
-            loop
-            muted
-            playsInline
-            poster={data.posterUrl}
-            className={styles.heroVideo}
-            style={{
-              scale: videoScale,
-              y: videoY,
-              opacity: videoOpacity,
-            }}
-          >
-            <source src={data.videoUrl} type="video/mp4" />
-          </motion.video>
-          <div className={styles.heroOverlay} />
-        </div>
+        <ClinicalHeroBackdrop src={data.image} alt="Community health nurse speaking with a resident at a rural clinic" />
 
       {/* Main Container with subtle scroll elevation */}
       <motion.div 
@@ -94,7 +74,7 @@ export default function CsrHero({ data }: CsrHeroProps) {
               words={[data.title]}
               sweepMs={2400}
               delayMs={80}
-              finalColor="#FFFFFF"
+              finalColor="var(--dyn-heading, #FFFFFF)"
             />
           </h1>
           <p className={styles.heroSubtitle}>{data.subtitle}</p>
@@ -117,7 +97,7 @@ export default function CsrHero({ data }: CsrHeroProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div className={styles.statsGrid}>
+          <div data-hero-stats className={styles.statsGrid}>
             {data.stats.map((stat, idx) => (
               <div key={idx} className={styles.statBlock}>
                 <span className={styles.statNumber}>

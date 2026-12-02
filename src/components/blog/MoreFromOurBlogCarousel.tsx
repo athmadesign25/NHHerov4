@@ -1,5 +1,6 @@
 "use client";
 
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -184,8 +185,8 @@ export default function MoreFromOurBlogCarousel({
               <motion.h2
                 className={styles.title}
                 style={{
-                  color: titleColor,
-                  ["--featured-title-color" as string]: titleColor,
+                  color: seamless ? "var(--dyn-heading)" : titleColor,
+                  ["--featured-title-color" as string]: seamless ? "var(--dyn-heading)" : titleColor,
                 }}
               >
                 <TextSweepEffect
@@ -196,7 +197,7 @@ export default function MoreFromOurBlogCarousel({
               </motion.h2>
             )}
             {subtitle && (
-              <motion.p className={styles.subtitle} style={{ color: subtitleColor }}>
+              <motion.p className={styles.subtitle} style={{ color: seamless ? "var(--dyn-subtitle)" : subtitleColor }}>
                 {subtitle}
               </motion.p>
             )}
@@ -207,7 +208,7 @@ export default function MoreFromOurBlogCarousel({
         <div className={styles.carouselWrapper}>
           <motion.div
             className={`${styles.edgeFade} ${styles.edgeFadeLeft} ${canScrollLeft ? styles.edgeFadeVisible : ""}`}
-            style={{ background: edgeFadeLeftBg }}
+            style={{ background: seamless ? "linear-gradient(to right, var(--color-library-hero-base), transparent)" : edgeFadeLeftBg }}
             aria-hidden="true"
           />
 
@@ -247,7 +248,7 @@ export default function MoreFromOurBlogCarousel({
 
                     {/* Full Background Image */}
                     <Image
-                      src={item.image || "/images/articles/blog_heart_health.png"}
+                      src={clinicalCardImage(item.image || "/images/articles/blog_heart_health.png")}
                       alt={item.title}
                       fill
                       sizes="(max-width: 640px) 82vw, (max-width: 1100px) 340px, 380px"
@@ -317,7 +318,7 @@ export default function MoreFromOurBlogCarousel({
 
           <motion.div
             className={`${styles.edgeFade} ${styles.edgeFadeRight} ${canScrollRight ? styles.edgeFadeVisible : ""}`}
-            style={{ background: edgeFadeRightBg }}
+            style={{ background: seamless ? "linear-gradient(to left, var(--color-library-hero-base), transparent)" : edgeFadeRightBg }}
             aria-hidden="true"
           />
 

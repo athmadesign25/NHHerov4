@@ -160,12 +160,29 @@
   display: none;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .desktopOnly {
     display: none;
   }
   .mobileOnly {
     display: flex;
+  }
+  .mobileCarouselContainer {
+    padding: 12px clamp(20px, 4vw, 32px) 28px;
+    scroll-padding-inline: clamp(20px, 4vw, 32px);
+  }
+  .mobileCarouselItem {
+    flex: 0 0 clamp(340px, 46vw, 420px);
+  }
+}
+
+@media (max-width: 640px) {
+  .mobileCarouselContainer {
+    padding: 12px 16px 28px;
+    scroll-padding-inline: 16px;
+  }
+  .mobileCarouselItem {
+    flex: 0 0 82%;
   }
 }
 
@@ -315,7 +332,7 @@
   }
 
   .oneHealthText {
-    font-size: 11px;
+    font-size: var(--font-size-xs);
   }
 }
 
@@ -504,25 +521,25 @@
   box-shadow: var(--elevation-2);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
   .card {
-    width: 84vw;
-    max-width: 400px;
-    height: 480px;
+    width: 100%;
+    max-width: 420px;
+    height: 500px;
     border-radius: var(--radius-md);
   }
   .hospitalTitle {
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-xl);
   }
   .hospitalAddress {
-    font-size: var(--font-size-xs);
+    font-size: var(--font-size-sm);
     -webkit-line-clamp: 2;
   }
   .bookBtn {
     background: var(--white);
     border-color: var(--white);
     color: var(--color-primary, var(--blue-brand));
-    font-size: var(--font-size-sm, 14px);
+    font-size: var(--font-size-sm);
     height: 44px;
     padding: 0 16px;
     white-space: nowrap;
@@ -533,9 +550,20 @@
   }
 }
 
+@media (max-width: 640px) {
+  .card {
+    width: 84vw;
+    max-width: 400px;
+    height: 480px;
+  }
+  .hospitalTitle {
+    font-size: var(--font-size-lg);
+  }
+}
+
 @media (max-width: 480px) {
   .bookBtn {
-    font-size: 13.5px;
+    font-size: var(--font-size-sm);
     padding: 0 12px;
   }
 }
@@ -584,11 +612,11 @@
   border-radius: var(--radius-md);
 }
 .card.cardGrid { height: calc(var(--space-48) * 10); }
-.card.cardCompact { height: calc(var(--space-64) * 5 + var(--space-12)); }
-.cardCompact .hospitalTitle { font-size: var(--font-size-base); line-height: var(--leading-snug); }
-.cardCompact .hospitalAddress { font-size: var(--font-size-xs); line-height: var(--leading-body); }
-.cardCompact .cardBody { padding: var(--space-16); }
-.cardCompact .bookBtn { padding-inline: var(--space-12); font-size: var(--font-size-xs); min-width: 0; }
+.card.cardCompact { height: calc(var(--space-64) * 5 + var(--space-24)); }
+.cardCompact .hospitalTitle { font-size: var(--font-size-lg); line-height: var(--leading-snug); }
+.cardCompact .hospitalAddress { font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.cardCompact .cardBody { padding: var(--space-16) var(--space-16) var(--space-20); }
+.cardCompact .bookBtn { padding-inline: var(--space-16); font-size: var(--font-size-sm); min-width: 0; }
 .cardCompact .callBtn { width: calc(var(--space-40) + var(--space-4)); height: calc(var(--space-40) + var(--space-4)); }
 @media (max-width: 768px) {
   .card.cardGrid { height: calc(calc(var(--space-40) + var(--space-4)) * 10); }

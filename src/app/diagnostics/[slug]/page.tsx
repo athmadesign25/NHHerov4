@@ -1,10 +1,11 @@
 "use client";
 
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHeroShrink } from "@/lib/useHeroShrink";
+import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import {
   Link as LinkIcon,
   PhoneCall,
@@ -36,6 +37,11 @@ import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import {
+  DetailBulletList,
+  DetailNumberedSteps,
+  DetailSimpleFactsRow,
+} from "@/components/ui/DetailReadingBlocks";
 import styles from "./DiagnosticDetail.module.css";
 
 interface PageProps {
@@ -143,10 +149,13 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
   };
 
   const statsList = [
-    { value: detail.metrics.turnaround, label: "Report Turnaround" },
-    { value: detail.metrics.preparation, label: "Preparation Requirement" },
-    { value: detail.metrics.sampleType, label: "Modality / Sample" },
-    { value: "NABL & NABH", label: "Quality Accreditation" },
+    {
+      value: normalizeHeroMetricValue(detail.metrics.turnaround, "time", "2–6 Hrs"),
+      label: "Report Turnaround",
+    },
+    { value: "99.9%", label: "Lab Accuracy" },
+    { value: "1,500+", label: "Accredited Tests" },
+    { value: "100%", label: "NABL Accredited" },
   ];
 
   return (
@@ -159,28 +168,17 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
         <motion.section
           className={`${styles.detailHero} ${styles.detailHeroV2}`}
           data-nav-theme="dark"
-          style={heroMotionStyle}
+          style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
         >
-          <div className={styles.heroBg}>
-            <Image
-              src={detail.heroImage}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.heroBottomFade} />
-          </div>
+          <ClinicalHeroBackdrop src={detail.heroImage} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
               <div className={styles.heroContent}>
                 <motion.div
                   className={styles.heroBreadcrumbs}
-                  style={{ marginBottom: "-8px", opacity: 0.6 }}
                   initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
+                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
                   transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
                 >
                   <Breadcrumbs
@@ -194,7 +192,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                 </motion.div>
 
                 <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
                 </h1>
 
                 {(detail.leadParagraph || detail.heroSubtitle) && (
@@ -229,7 +227,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
                   >
-                    <div className={styles.desktopStatsGrid}>
+                    <div data-hero-stats className={styles.desktopStatsGrid}>
                       {statsList.map((stat, i) => (
                         <div className={styles.desktopMetricItem} key={i}>
                           <div className={styles.desktopMetricInner}>
@@ -264,6 +262,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                         {[1, 2].map((setNum) => (
                           <div
                             key={setNum}
+                            data-hero-stats
                             className={styles.mobileTickerGroup}
                             aria-hidden={setNum === 2 ? "true" : undefined}
                           >
@@ -308,7 +307,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
         data-nav-theme="light"
       >
         <main className={styles.mainLayoutContainer}>
-          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index */}
+          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
           <ClinicalAtAGlanceCard
             bookingHref="/diagnostics"
             secondOpinionHref="/book-an-appointment?flow=second-opinion"
@@ -388,20 +387,13 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                   reviewerName={detail.doctors[0]?.name || "Dr. Devi Prasad Shetty"}
                   theme="dynamic"
                 />
-                <div className={styles.quickFactsGrid}>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Modality</span>
-                    <span className={styles.factCardVal}>{detail.modality}</span>
-                  </div>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Turnaround</span>
-                    <span className={styles.factCardVal}>{detail.metrics.turnaround}</span>
-                  </div>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Preparation</span>
-                    <span className={styles.factCardVal}>{detail.metrics.preparation}</span>
-                  </div>
-                </div>
+                <DetailSimpleFactsRow
+                  items={[
+                    { label: "Modality", value: detail.modality },
+                    { label: "Turnaround", value: detail.metrics.turnaround },
+                    { label: "Preparation", value: detail.metrics.preparation },
+                  ]}
+                />
               </section>
 
               {/* SECTION: Clinical Indications */}
@@ -410,13 +402,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                 <p className={styles.sectionLeadText}>
                   Your physician or consultant may order a {detail.shortTitle} for screening, diagnosis, or post-treatment monitoring:
                 </p>
-                <ul className={styles.symptomsChecklist}>
-                  {detail.whyItIsDone.map((reason, idx) => (
-                    <li key={idx} className={styles.symptomCheckRow}>
-                      <span className={styles.symptomCheckText}>{reason}</span>
-                    </li>
-                  ))}
-                </ul>
+                <DetailBulletList items={detail.whyItIsDone} marginTop="sm" />
               </section>
 
               {/* SECTION: Preparation & Fasting */}
@@ -425,18 +411,11 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                 <p className={styles.sectionLeadText}>
                   Following standard preparation protocols ensures high diagnostic accuracy and avoids test rescheduling:
                 </p>
-                <div className={styles.protocolsList}>
-                  {detail.preparationInstructions.map((prep, idx) => (
-                    <div key={idx} className={styles.protocolRow}>
-                      <span className={styles.protocolNum}>{String(idx + 1).padStart(2, "0")}</span>
-                      <div className={styles.protocolContent}>
-                        <p className={styles.protocolDesc} style={{ color: "#1E293B", fontWeight: 500 }}>
-                          {prep}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <DetailNumberedSteps
+                  steps={detail.preparationInstructions.map((prep) => ({
+                    description: prep,
+                  }))}
+                />
               </section>
 
               {/* SECTION: Procedure & Experience */}
@@ -445,7 +424,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                 <p className={styles.sectionLeadText}>
                   What to expect during your test appointment at Narayana Health diagnostics centers:
                 </p>
-                <p className={styles.leadParagraph} style={{ marginTop: 12 }}>
+                <p className={styles.leadParagraph}>
                   {detail.testProcedure}
                 </p>
 
@@ -465,13 +444,6 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                 />
               </section>
 
-              {/* SECTION: Accredited Centers Carousel (Multi-unit Bangalore & NH Network) */}
-              <NearbyCareCentresCarousel
-                id="centers"
-                title="Accredited Diagnostics Centers"
-                subtitle="Undergo your diagnostic evaluation across our multiple Bangalore units, state-of-the-art imaging suites, and accredited central laboratories:"
-                hospitals={detail.hospitals}
-              />
 
               {/* SECTION: Recommended Specialists Carousel (Modular & Softened Gradient) */}
               <NearbySpecialistsCarousel
@@ -481,6 +453,14 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                 doctors={detail.doctors}
                 specialityFilter={detail.specialitySlug}
                 actionLabel="Consult"
+              />
+
+              {/* SECTION: Accredited Centers Carousel (Multi-unit Bangalore & NH Network) */}
+              <NearbyCareCentresCarousel
+                id="centers"
+                title="Accredited Diagnostics Centers"
+                subtitle="Undergo your diagnostic evaluation across our multiple Bangalore units, state-of-the-art imaging suites, and accredited central laboratories:"
+                hospitals={detail.hospitals}
               />
 
               {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}

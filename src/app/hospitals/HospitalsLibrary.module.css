@@ -14,8 +14,10 @@
 }
 
 .pageContainer {
+  --color-library-hero-base: color-mix(in srgb, var(--slate-700) 45%, var(--grey-500));
+  --clinical-fold-edge: var(--color-library-hero-base);
   min-height: 100vh;
-  background-color: #060e1b;
+  background-color: var(--color-library-hero-base);
   color: var(--white);
   position: relative;
   padding-bottom: 72px;
@@ -88,7 +90,9 @@
 @media (max-width: 900px) {
   .hero {
     min-height: auto;
-    padding-top: calc(var(--nav-height, 72px) + 24px);
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding-top: calc(var(--nav-height, 56px) + 176px);
     padding-bottom: 36px;
   }
 
@@ -100,6 +104,16 @@
       rgba(6, 14, 27, 0.85) 80%,
       #060e1b 100%
     );
+  }
+}
+
+@media (max-width: 768px) {
+  .hero {
+    min-height: auto !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    padding-top: calc(var(--nav-height, 56px) + 176px) !important;
+    padding-bottom: 32px !important;
   }
 }
 
@@ -209,7 +223,7 @@
 
 .heroTitle {
   font-family: var(--font-family, inherit);
-  font-size: clamp(28px, 3.2vw, 44px);
+  font-size: clamp(30px, 4vw, 44px);
   font-weight: 800;
   line-height: 1.18;
   letter-spacing: -0.025em;
@@ -1455,7 +1469,7 @@
 }
 
 .trustTitle {
-  font-size: clamp(21px, 2.3vw, 27px);
+  font-size: clamp(21px, 2.8vw, 27px);
   font-weight: 700;
   line-height: 1.25;
   margin: 0 0 12px 0;

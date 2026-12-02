@@ -112,7 +112,7 @@
   border: none;
   padding: 2px 4px 2px 0;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: var(--font-size-xs);
   font-weight: 500;
   color: #475569;
   text-decoration: none;
@@ -159,7 +159,7 @@
   display: none;
   align-items: center;
   color: #94a3b8;
-  font-size: 12px;
+  font-size: var(--font-size-xs);
   font-weight: 400;
   flex-shrink: 0;
   user-select: none;
@@ -337,7 +337,7 @@
 }
 
 .programmeDropdownItemTitle {
-  font-size: 13.5px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   color: #0f172a;
 }
@@ -356,7 +356,7 @@
 }
 
 .programmeDropdownItemDesc {
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: #64748b;
   margin-top: 1px;
 }
@@ -395,7 +395,7 @@
   border: none;
   padding: 2px 2px;
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   color: #0f172a;
   cursor: pointer;
@@ -456,7 +456,7 @@
 }
 
 .dropdownHeaderLabel {
-  font-size: 10.5px;
+  font-size: var(--font-size-2xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -500,7 +500,7 @@
 }
 
 .dropdownItemTitle {
-  font-size: 13px;
+  font-size: var(--font-size-sm);
   font-weight: 600;
   color: #0f172a;
 }
@@ -510,7 +510,7 @@
 }
 
 .dropdownItemDesc {
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   color: #64748b;
 }
 
@@ -527,7 +527,7 @@
 }
 
 .activeFilterContextText {
-  font-size: 12.5px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
   color: #b91c1c;
   white-space: nowrap;
@@ -564,7 +564,7 @@
     border: none;
     padding: 0 2px;
     color: #64748b;
-    font-size: 12.5px;
+    font-size: var(--font-size-xs);
     font-weight: 500;
     cursor: pointer;
   }
@@ -579,14 +579,14 @@
   }
 
   .breadcrumbParentBtn {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     max-width: min(240px, 70vw);
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .currentTitleBtn {
-    font-size: 12px;
+    font-size: var(--font-size-xs);
     max-width: min(210px, 56vw);
     overflow: hidden;
     text-overflow: ellipsis;

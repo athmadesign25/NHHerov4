@@ -25,7 +25,7 @@
 .portrait::after { content: ""; position: absolute; z-index: 1; inset: 0; background: linear-gradient(180deg, transparent var(--sp-16), color-mix(in srgb, var(--profile-hero-surface) 12%, transparent) calc(var(--sp-16) * 1.5), var(--profile-hero-surface) calc(var(--sp-16) * 3)); pointer-events: none; }
 .photoFallback { position: absolute; inset: 0 0 auto; height: calc(var(--sp-16) * 2); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: var(--sp-2); color: var(--color-text-inverse); font-size: var(--font-size-sm); }
 .identity { position: relative; z-index: 2; width: 100%; min-width: 0; padding: calc(var(--sp-16) * 2.25) var(--profile-gutter) var(--sp-3); color: var(--color-text-inverse); }
-.identity h1 { margin: 0; max-width: 24ch; font-size: clamp(var(--font-size-2xl), 2.6vw, calc(var(--font-size-3xl) + var(--sp-1) / 2)); font-weight: 600; line-height: 1.18; letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: balance; color: inherit; }
+.identity h1 { margin: 0; max-width: 24ch; font-size: clamp(var(--font-size-2xl), 3.4vw, calc(var(--font-size-3xl) + var(--sp-1) / 2)); font-weight: 600; line-height: 1.18; letter-spacing: -.025em; overflow-wrap: anywhere; text-wrap: balance; color: inherit; }
 .specialityMeta { margin-top: var(--sp-2); }
 .specialityMeta > p { margin: 0; font-size: var(--font-size-lg); line-height: 1.5; color: inherit; overflow-wrap: anywhere; }
 .role { margin: var(--sp-1) 0 0; color: color-mix(in srgb, var(--color-text-inverse) 85%, transparent); font-size: var(--font-size-sm); line-height: 1.5; }

@@ -30,6 +30,7 @@ export default function MobileRollingStats({
   return (
     <div
       className={`${styles.container} ${className}`}
+      data-hero-stats
       role="region"
       aria-label="Clinical credential parameters"
     >

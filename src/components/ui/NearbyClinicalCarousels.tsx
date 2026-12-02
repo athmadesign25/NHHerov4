@@ -98,12 +98,6 @@ export function NearbySpecialistsCarousel({
         </div>
 
         <div className={styles.controlsCol}>
-          {doctors.length > 0 && (
-            <span className={styles.resultsCountText}>
-              Showing <strong>{shownCount}</strong> of <strong>{doctors.length}</strong>
-            </span>
-          )}
-
           <div className={styles.arrowsGroup}>
             <button
               type="button"
@@ -234,11 +228,6 @@ export function NearbyCareCentresCarousel({
         </div>
 
         <div className={styles.controlsCol}>
-          {hospitals.length > 0 && (
-            <span className={styles.resultsCountText}>
-              Showing <strong>{shownCount}</strong> of <strong>{hospitals.length}</strong>
-            </span>
-          )}
           <div className={styles.arrowsGroup}>
             <button
               type="button"

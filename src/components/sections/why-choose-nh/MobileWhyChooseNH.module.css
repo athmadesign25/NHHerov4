@@ -56,7 +56,7 @@
 
 .sectionTitle {
   font-family: var(--font-family);
-  font-size: clamp(30px, 3.2vw, 44px);
+  font-size: clamp(30px, 4.2vw, 44px);
   font-weight: 800;
   color: var(--slate-900);
   letter-spacing: -0.025em;
@@ -66,7 +66,7 @@
 
 .sectionSubtitle {
   font-family: var(--font-family);
-  font-size: clamp(15px, 1.3vw, 18px);
+  font-size: clamp(16px, 2vw, 18px);
   font-weight: 400;
   color: var(--slate-500);
   margin: 0;
@@ -398,14 +398,14 @@
   pointer-events: none;
 }
 
-/* ─── True Mobile Bento Grid ───────────────────────────────────────────── */
-@media (max-width: 992px) {
+/* ─── Responsive Tablet + Mobile Bento Grid ───────────────────────────── */
+@media (max-width: 1024px) {
   .bentoGrid {
     display: grid !important;
     grid-template-columns: repeat(2, 1fr) !important;
-    grid-template-rows: 400px 170px 170px !important;
-    gap: var(--space-8) !important;
-    padding: 0 var(--space-16) !important;
+    grid-template-rows: 460px 250px 250px !important;
+    gap: var(--space-16) !important;
+    padding: 0 clamp(20px, 4vw, 32px) !important;
   }
 
   .heroCard {
@@ -435,7 +435,7 @@
   }
   
   .heroTitle {
-    font-size: var(--font-size-2xl) !important;
+    font-size: var(--font-size-3xl) !important;
   }
   
   .heroStatUnit {
@@ -452,14 +452,39 @@
   }
 
   .cardHeaderUnit {
+    padding: var(--space-20) var(--space-20) 0 var(--space-20) !important;
+    gap: var(--space-6) !important;
+  }
+
+  .cardTitle {
+    font-size: var(--font-size-xl) !important;
+    line-height: var(--leading-snug) !important;
+    text-shadow: 0 2px 4px rgba(var(--black-rgb), 0.4);
+  }
+
+  .cardSubtitle {
+    font-size: var(--font-size-sm) !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .bentoGrid {
+    grid-template-rows: 400px 170px 170px !important;
+    gap: var(--space-8) !important;
+    padding: 0 var(--space-16) !important;
+  }
+
+  .heroTitle {
+    font-size: var(--font-size-2xl) !important;
+  }
+
+  .cardHeaderUnit {
     padding: var(--space-16) var(--space-16) 0 var(--space-16) !important;
     gap: var(--space-4) !important;
   }
 
   .cardTitle {
     font-size: var(--font-size-lg) !important;
-    line-height: var(--leading-snug) !important;
-    text-shadow: 0 2px 4px rgba(var(--black-rgb), 0.4);
   }
 
   .cardSubtitle {

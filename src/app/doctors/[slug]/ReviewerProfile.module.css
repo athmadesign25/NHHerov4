@@ -1,0 +1,16 @@
+.profile {
+  max-width: var(--max-width);
+  min-height: 60svh;
+  margin-inline: auto;
+  padding: calc(var(--nav-height) + var(--section-y-sm)) var(--space-24) var(--section-y);
+  color: var(--color-text);
+}
+
+.identity { display: flex; flex-wrap: wrap; gap: var(--space-24); align-items: center; }
+.identity img { border-radius: var(--radius-full); object-fit: cover; }
+.profile h1 { font-size: clamp(var(--font-size-3xl), 4vw, var(--font-size-display)); line-height: var(--leading-tight); }
+.profile p { max-width: 64ch; margin-block: var(--space-12); line-height: var(--leading-body); }
+.profile section { margin-block-start: var(--space-40); }
+.profile ul { padding-inline-start: var(--space-20); }
+.profile li { margin-block: var(--space-12); }
+.profile a { color: var(--color-primary); text-decoration: underline; }

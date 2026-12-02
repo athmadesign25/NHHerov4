@@ -1,5 +1,6 @@
 "use client";
 
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -284,7 +285,7 @@ export default function BlogCategoryExplore({
 
                       {/* Full Card Image Background */}
                       <Image
-                        src={article.image || "/images/articles/blog_heart_health.png"}
+                        src={clinicalCardImage(article.image || "/images/articles/blog_heart_health.png")}
                         alt={article.title}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

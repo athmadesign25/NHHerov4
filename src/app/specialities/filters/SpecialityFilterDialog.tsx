@@ -34,7 +34,7 @@ export default function SpecialityFilterDialog({
     document.documentElement.style.overflow = "hidden";
     lenis?.stop();
 
-    const desktop = window.matchMedia("(min-width: 1024px)");
+    const desktop = window.matchMedia("(min-width: 1025px)");
     const onResize = () => {
       if (desktop.matches) closeRef.current();
     };

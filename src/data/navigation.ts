@@ -3,7 +3,7 @@ export const footerLinks = {
     { label: "Book Appointment", href: "/doctors" },
     { label: "Find a Doctor", href: "/doctors" },
     { label: "Our Specialities", href: "/specialities" },
-    { label: "Our Hospitals", href: "/hospitals" },
+    { label: "Our Hospitals", href: "/hospitals-clinics" },
     { label: "Health Packages", href: "/health-packages" },
     { label: "International Patients", href: "/" },
   ],

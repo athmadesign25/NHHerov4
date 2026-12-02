@@ -4,7 +4,6 @@ import React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useTransform, useMotionValue, MotionValue } from "framer-motion";
-import { ArrowRight, Award } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./BlogMedicalExperts.module.css";
@@ -78,16 +77,6 @@ export default function BlogMedicalExperts({ scrollYProgress }: BlogMedicalExper
     [0, 0.5, 1],
     ["#034EA2", "#38bdf8", "#38bdf8"]
   );
-  const linkBorderColor = useTransform(
-    activeProgress,
-    [0, 0.5, 1],
-    ["rgba(3, 78, 162, 0.16)", "rgba(56, 189, 248, 0.32)", "rgba(56, 189, 248, 0.32)"]
-  );
-  const linkBgColor = useTransform(
-    activeProgress,
-    [0, 0.5, 1],
-    ["rgba(3, 78, 162, 0.05)", "rgba(56, 189, 248, 0.10)", "rgba(56, 189, 248, 0.10)"]
-  );
 
   return (
     <section id="doctors" className={styles.expertsSection} data-nav-theme="light">
@@ -143,7 +132,6 @@ export default function BlogMedicalExperts({ scrollYProgress }: BlogMedicalExper
                     </h3>
                     <div className={styles.refDocSpecialty}>{doc.speciality}</div>
                     <div className={styles.refDocExpRow}>
-                      <Award size={12} className={styles.refDocExpIcon} />
                       <span>{doc.experience}</span>
                     </div>
                     <div className={styles.refDocHospital} title={doc.hospital}>
@@ -160,24 +148,14 @@ export default function BlogMedicalExperts({ scrollYProgress }: BlogMedicalExper
           ))}
         </div>
 
-        {/* Centered Clickable Text CTA (Clean Text Only, No Button Frame) */}
+        {/* Centered Clickable Text CTA (Clean Text Only, No Button Frame or Arrow) */}
         <div className={styles.centerActionWrap}>
           <motion.a
             href="/doctors"
             className={styles.viewAllTextLink}
-            style={{
-              color: linkTextColor,
-              borderColor: linkBorderColor,
-              backgroundColor: linkBgColor,
-            }}
+            style={{ color: linkTextColor }}
           >
-            <span>View all specialists</span>
-            <motion.span
-              style={{ color: linkTextColor, display: "inline-flex" }}
-              aria-hidden="true"
-            >
-              <ArrowRight size={16} className={styles.textLinkArrow} />
-            </motion.span>
+            <span>View All Specialists</span>
           </motion.a>
         </div>
       </div>

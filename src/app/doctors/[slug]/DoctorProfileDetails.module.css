@@ -2,7 +2,7 @@
 .details > * + * { border-top: 1px solid var(--color-border-light); }
 .panel { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: var(--sp-3) var(--sp-4); min-width: 0; padding: var(--profile-section-gap) var(--profile-gutter); scroll-margin-top: var(--profile-scroll-offset); }
 .sectionHeading { min-width: 0; }
-.sectionHeading h2 { margin: 0; font-size: clamp(var(--font-size-xl), 2vw, var(--font-size-2xl)); font-weight: 600; line-height: 1.35; letter-spacing: -.02em; text-wrap: balance; }
+.sectionHeading h2 { margin: 0; font-size: clamp(var(--font-size-xl), 2.6vw, var(--font-size-2xl)); font-weight: 600; line-height: 1.35; letter-spacing: -.02em; text-wrap: balance; }
 .panel p, .panel li { font-size: var(--font-size-base); line-height: 1.65; }
 .panel p { margin: 0; color: var(--color-text-secondary); }
 .panel ul { margin: 0; padding: 0; list-style: none; }

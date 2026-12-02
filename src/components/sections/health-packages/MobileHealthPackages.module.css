@@ -815,7 +815,7 @@
    - Uniform connectedness: each card shares identical width/padding/radius
      so they group as one coherent "stack" rather than independent items.
    ─────────────────────────────────────────────────────────────────────── */
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
 
   /* ── Section shell: normal document flow, no sticky runway ── */
   .section {
@@ -896,12 +896,18 @@
     text-align: center;
   }
 
-  /* Fluid headline: large on wide phones, still readable at 320px */
+  /* Fluid headline: large on wide phones & tablets, readable at 320px */
   .title {
-    font-size: clamp(26px, 7.5vw, 36px);
+    font-size: clamp(32px, 4.5vw, 42px);
     text-align: center;
     line-height: var(--leading-tight);
     letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 640px) {
+    .title {
+      font-size: clamp(26px, 7.5vw, 36px);
+    }
   }
 
   /* ── USP list: single horizontal row, icon above label ── */
@@ -951,15 +957,41 @@
     letter-spacing: 0.01em;
   }
 
-  /* ── Card stack: single column, full-width ── */
+  /* ── Card stack: 2-column grid on tablet (641-1024px), single-column stack on mobile ── */
   .cardStack {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
-    gap: var(--space-12);
+    max-width: 780px;
+    margin-inline: auto;
+    gap: var(--space-16);
     margin-bottom: 24px;
-    grid-template-columns: unset;
     perspective: none;
+  }
+
+  .cardStack .packageCardSlot:last-child {
+    grid-column: 1 / -1;
+    max-width: calc(50% - var(--space-8));
+    justify-self: center;
+  }
+
+  .packageCardCompact .packageCardTitle,
+  .packageCardAudience {
+    white-space: normal;
+  }
+
+  @media (max-width: 640px) {
+    .cardStack {
+      display: flex;
+      flex-direction: column;
+      max-width: none;
+      gap: var(--space-12);
+      grid-template-columns: unset;
+    }
+
+    .cardStack .packageCardSlot:last-child {
+      max-width: none;
+    }
   }
 
   /* Each slot: natural block flow, no absolute tricks needed */
@@ -1409,7 +1441,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .stickyViewport { background: var(--navy-900); }
   .frame { width: 76%; }
 }

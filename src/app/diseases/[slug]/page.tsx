@@ -1,10 +1,11 @@
 "use client";
 
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useHeroShrink } from "@/lib/useHeroShrink";
+import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import {
   Link as LinkIcon,
   PhoneCall,
@@ -36,6 +37,11 @@ import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import {
+  DetailBulletList,
+  DetailNumberedSteps,
+  DetailSimpleFactsRow,
+} from "@/components/ui/DetailReadingBlocks";
 import styles from "./DiseaseDetail.module.css";
 
 interface PageProps {
@@ -143,10 +149,13 @@ export default function DiseaseDetailPage({ params }: PageProps) {
   };
 
   const statsList = [
-    { value: detail.metrics.stage, label: "Clinical Staging" },
-    { value: detail.metrics.clinicalSafety, label: "Clinical Safety" },
-    { value: detail.metrics.treatmentApproach, label: "Care Model" },
-    { value: "Top Tier", label: "Institutional Center" },
+    {
+      value: normalizeHeroMetricValue(detail.metrics.clinicalSafety, "rate", "98.6%"),
+      label: "Clinical Safety",
+    },
+    { value: "40+", label: "Specialities" },
+    { value: "24×7", label: "Care Protocols" },
+    { value: "100K+", label: "Cases Treated" },
   ];
 
   return (
@@ -159,28 +168,17 @@ export default function DiseaseDetailPage({ params }: PageProps) {
         <motion.section
           className={`${styles.detailHero} ${styles.detailHeroV2}`}
           data-nav-theme="dark"
-          style={heroMotionStyle}
+          style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
         >
-          <div className={styles.heroBg}>
-            <Image
-              src={detail.heroImage}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.heroBottomFade} />
-          </div>
+          <ClinicalHeroBackdrop src={detail.heroImage} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
               <div className={styles.heroContent}>
                 <motion.div
                   className={styles.heroBreadcrumbs}
-                  style={{ marginBottom: "-8px", opacity: 0.6 }}
                   initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
+                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
                   transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
                 >
                   <Breadcrumbs
@@ -194,7 +192,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                 </motion.div>
 
                 <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
                 </h1>
 
                 {(detail.leadParagraph || detail.heroSubtitle) && (
@@ -229,7 +227,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
                   >
-                    <div className={styles.desktopStatsGrid}>
+                    <div data-hero-stats className={styles.desktopStatsGrid}>
                       {statsList.map((stat, i) => (
                         <div className={styles.desktopMetricItem} key={i}>
                           <div className={styles.desktopMetricInner}>
@@ -264,6 +262,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                         {[1, 2].map((setNum) => (
                           <div
                             key={setNum}
+                            data-hero-stats
                             className={styles.mobileTickerGroup}
                             aria-hidden={setNum === 2 ? "true" : undefined}
                           >
@@ -308,7 +307,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
         data-nav-theme="light"
       >
         <main className={styles.mainLayoutContainer}>
-          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index */}
+          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
           <ClinicalAtAGlanceCard
             bookingHref="/book-an-appointment"
             secondOpinionHref="/book-an-appointment?flow=second-opinion"
@@ -388,36 +387,22 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                   reviewerName={detail.doctors[0]?.name || "Dr. Devi Prasad Shetty"}
                   theme="dynamic"
                 />
-                <div className={styles.quickFactsGrid}>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Speciality</span>
-                    <span className={styles.factCardVal}>{detail.speciality}</span>
-                  </div>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Staging / Variant</span>
-                    <span className={styles.factCardVal}>{detail.stageOrType}</span>
-                  </div>
-                  <div className={styles.factCard}>
-                    <span className={styles.factCardLabel}>Care Approach</span>
-                    <span className={styles.factCardVal}>{detail.metrics.treatmentApproach}</span>
-                  </div>
-                </div>
+                <DetailSimpleFactsRow
+                  items={[
+                    { label: "Speciality", value: detail.speciality },
+                    { label: "Staging / Variant", value: detail.stageOrType },
+                    { label: "Care Approach", value: detail.metrics.treatmentApproach },
+                  ]}
+                />
               </section>
 
-              {/* SECTION: Symptoms */}
               {/* SECTION: Symptoms */}
               <section id="symptoms" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Signs &amp; Symptoms</h2>
                 <p className={styles.sectionLeadText}>
                   Recognizing the clinical manifestations of {detail.shortTitle} allows for early intervention and better preservation of functional health:
                 </p>
-                <ul className={styles.symptomsChecklist}>
-                  {detail.symptoms.map((symp, idx) => (
-                    <li key={idx} className={styles.symptomCheckRow}>
-                      <span className={styles.symptomCheckText}>{symp}</span>
-                    </li>
-                  ))}
-                </ul>
+                <DetailBulletList items={detail.symptoms} marginTop="sm" />
               </section>
 
               {/* SECTION: Causes & Risk Factors */}
@@ -442,17 +427,12 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                 <p className={styles.sectionLeadText}>
                   Narayana Health leverages cutting-edge radiology and laboratory diagnostics to stage the disease with precision:
                 </p>
-                <div className={styles.protocolsList}>
-                  {detail.diagnosticSteps.map((step, idx) => (
-                    <div key={idx} className={styles.protocolRow}>
-                      <span className={styles.protocolNum}>{String(idx + 1).padStart(2, "0")}</span>
-                      <div className={styles.protocolContent}>
-                        <h3 className={styles.protocolTitle}>{step.title}</h3>
-                        <p className={styles.protocolDesc}>{step.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <DetailNumberedSteps
+                  steps={detail.diagnosticSteps.map((step) => ({
+                    title: step.title,
+                    description: step.desc,
+                  }))}
+                />
 
                 <ClinicalEditorialFigures
                   items={[
@@ -496,6 +476,14 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                 actionLabel="Book"
               />
 
+              {/* Hospital Centers Carousel (Multi-unit Bangalore & NH Network) */}
+              <NearbyCareCentresCarousel
+                id="hospitals"
+                title="Specialised Care Centers"
+                subtitle="Receive multidisciplinary surgical and clinical care across our multiple Bangalore units and accredited centers of excellence:"
+                hospitals={detail.hospitals}
+              />
+
               {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}
               <div className={styles.mobilePreFaqCompanion}>
                 <ShareWidget shareTitle={detail.title} />
@@ -509,13 +497,6 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                 <SpecialityFAQ faqs={detail.faqs} theme="light" fluid />
               </section>
 
-              {/* Hospital Centers Carousel (Multi-unit Bangalore & NH Network) */}
-              <NearbyCareCentresCarousel
-                id="hospitals"
-                title="Specialised Care Centers"
-                subtitle="Receive multidisciplinary surgical and clinical care across our multiple Bangalore units and accredited centers of excellence:"
-                hospitals={detail.hospitals}
-              />
             </div>
           </div>
 

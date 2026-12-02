@@ -9,6 +9,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import RollingNumber from "@/components/ui/RollingNumber";
 import { MetricValueReveal } from "@/components/sections/hero/Hero";
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import styles from "./SpecialityDesign2.module.css";
 import { Button } from "@/components/ui/Button";
 import ModernCarousel from "@/components/ui/ModernCarousel";
@@ -21,6 +22,7 @@ import AdvanceTechnology from "@/components/sections/advance-technology/AdvanceT
 import AdvanceTestsCarousel from "@/components/ui/AdvanceTestsCarousel";
 import DoctorOverviewCarousel from "@/components/ui/DoctorOverviewCarousel";
 import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+import { DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
 import AboutSpecialitySection from "./AboutSpecialitySection";
 import SpecialityMobileBookingFAB from "./SpecialityMobileBookingFAB";
 import { getSpecialityFeaturedDoctors } from "@/data/specialityFeaturedDoctors";
@@ -50,19 +52,21 @@ const COE_TOC_ITEMS: TOCItem[] = [
   { id: "technology", label: "Advance Technology" },
   { id: "tests", label: "Advance Tests" },
   { id: "patient-stories", label: "Patient Stories" },
+  { id: "doctors", label: "Our Doctors" },
   { id: "hospitals", label: "Hospitals & Clinics" },
+  { id: "faqs", label: "FAQs" },
 ];
 
 const NON_COE_TOC_ITEMS: TOCItem[] = [
   { id: "overview", label: "Overview" },
-  { id: "featured-doctors", label: "Featured Doctors" },
   { id: "about-speciality", label: "About Speciality" },
   { id: "related-treatments", label: "Related Treatments" },
-  { id: "doctors", label: "Our Doctors" },
   { id: "doctor-overview", label: "Doctor Video Insights" },
   { id: "related-tests", label: "Related Tests" },
   { id: "why-us", label: "Why Choose Us" },
   { id: "patient-stories", label: "Patient Stories" },
+  { id: "featured-doctors", label: "Featured Doctors" },
+  { id: "doctors", label: "Our Doctors" },
   { id: "hospitals", label: "Hospitals & Clinics" },
   { id: "faqs", label: "FAQs" },
 ];
@@ -225,7 +229,7 @@ const adultCancerCategories: SpecialityCategoryItem[] = [
     title: "Breast Cancer & Oncoplasty Treatment",
     programmeTitle: "Breast Cancer & Oncoplasty Treatment Programme",
     icon: "/assets/breast_cancer.png",
-    bg: "/assets/breast_cancer.png",
+    bg: "/images/clinical-library/nh-palette/cards/mammography.webp",
     desc: "Breast cancer care follows a clear plan with accurate diagnosis, tumour profiling, stage-wise treatment and support through recovery and follow-up.",
     subConditions: [
       { title: "Breast cancer", desc: "A cancer that starts in the cells of the breast, most often in the milk ducts or milk-producing glands." }
@@ -236,7 +240,7 @@ const adultCancerCategories: SpecialityCategoryItem[] = [
     title: "Gastrointestinal (GI) Cancer Treatment",
     programmeTitle: "Gastrointestinal (GI) Cancer Treatment Programme",
     icon: "/assets/patient_in_1.png",
-    bg: "/assets/patient_in_1.png",
+    bg: "/images/clinical-library/nh-palette/cards/digestive.webp",
     desc: "Gastrointestinal cancer refers to the development of cancer in any organ of the digestive tract, such as the stomach, liver, pancreas, and related organs.",
     subConditions: [
       { title: "Stomach Cancer", desc: "Gastrointestinal cancers affect the digestive system" },
@@ -253,7 +257,7 @@ const adultCancerCategories: SpecialityCategoryItem[] = [
     title: "Genitourinary Cancer Treatment",
     programmeTitle: "Genitourinary Cancer Treatment Programme",
     icon: "/assets/patient_in_2.png",
-    bg: "/assets/patient_in_2.png",
+    bg: "/images/clinical-library/nh-palette/cards/renal.webp",
     desc: "Advanced treatment and personalized care for cancers affecting the urinary tract and the male reproductive system.",
     subConditions: []
   },
@@ -262,7 +266,7 @@ const adultCancerCategories: SpecialityCategoryItem[] = [
     title: "Gynaecologic Cancer Treatment",
     programmeTitle: "Gynaecologic Cancer Treatment Programme",
     icon: "/assets/gynaecologic_cancer.png",
-    bg: "/assets/gynaecologic_cancer.png",
+    bg: "/images/clinical-library/nh-palette/cards/diseases.webp",
     desc: "Comprehensive diagnosis and treatment for cancers of the female reproductive system.",
     subConditions: []
   },
@@ -271,7 +275,7 @@ const adultCancerCategories: SpecialityCategoryItem[] = [
     title: "Head & Neck Cancer Treatment",
     programmeTitle: "Head & Neck Cancer Treatment Programme",
     icon: "/assets/hospital_1.png",
-    bg: "/assets/hospital_1.png",
+    bg: "/images/clinical-library/nh-palette/cards/ent.webp",
     desc: "Specialized care for cancers of the mouth, throat, voice box, and thyroid with a focus on preserving function.",
     subConditions: []
   },
@@ -280,7 +284,7 @@ const adultCancerCategories: SpecialityCategoryItem[] = [
     title: "Haematologic-Oncology (Blood Cancer) Treatment",
     programmeTitle: "Haematologic-Oncology (Blood Cancer) Treatment Programme",
     icon: "/assets/hero_modern.png",
-    bg: "/assets/hero_modern.png",
+    bg: "/images/clinical-library/nh-palette/cards/blood-sample.webp",
     desc: "Expert care for leukemia, lymphoma, myeloma, and other blood-related disorders, featuring advanced cellular therapies.",
     subConditions: []
   },
@@ -289,7 +293,7 @@ const adultCancerCategories: SpecialityCategoryItem[] = [
     title: "Neuro Oncology Treatment",
     programmeTitle: "Neuro Oncology Treatment Programme",
     icon: "/assets/neuro_cancer.png",
-    bg: "/assets/neuro_cancer.png",
+    bg: "/images/clinical-library/nh-palette/cards/neuro.webp",
     desc: "Advanced treatment for brain and spinal cord tumors using cutting edge neuro-navigation and radiosurgery.",
     subConditions: []
   },
@@ -298,7 +302,7 @@ const adultCancerCategories: SpecialityCategoryItem[] = [
     title: "Musculoskeletal Oncology",
     programmeTitle: "Musculoskeletal Oncology Programme",
     icon: "/assets/patient_in_3.png",
-    bg: "/assets/patient_in_3.png",
+    bg: "/images/clinical-library/nh-palette/cards/joint.webp",
     desc: "Specialized care targeting bone and soft tissue sarcomas with a focus on limb salvage and function preservation.",
     subConditions: []
   },
@@ -307,7 +311,7 @@ const adultCancerCategories: SpecialityCategoryItem[] = [
     title: "Thoracic (Lung) Cancer Treatment",
     programmeTitle: "Thoracic (Lung) Cancer Treatment Programme",
     icon: "/assets/patient_in_4.png",
-    bg: "/assets/patient_in_4.png",
+    bg: "/images/clinical-library/nh-palette/cards/lungs.webp",
     desc: "Comprehensive diagnostic and therapeutic approaches for lung cancer and other malignancies of the chest cavity.",
     subConditions: []
   }
@@ -319,7 +323,7 @@ const paediatricCancerCategories: SpecialityCategoryItem[] = [
     title: "Paediatric Blood Disorders",
     programmeTitle: "Paediatric Blood Disorders Programme",
     icon: "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/symptoms/January2026/2v70sJfGlQ4DODbvIqdV.webp",
-    bg: "/assets/hero_modern.png",
+    bg: "/images/clinical-library/nh-palette/cards/blood-sample.webp",
     desc: "Comprehensive diagnostic and therapeutic care for children with benign blood conditions, including thalassaemia, sickle cell disease, haemophilia, and aplastic anaemia.",
     subConditions: [
       { title: "Thalassaemia Major", desc: "Genetic blood disorder affecting haemoglobin production in children." },
@@ -333,7 +337,7 @@ const paediatricCancerCategories: SpecialityCategoryItem[] = [
     title: "Paediatric Blood Cancers",
     programmeTitle: "Paediatric Blood Cancers Programme",
     icon: "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/symptoms/January2026/gFWCGpcgxgt6RRgpP1QS.webp",
-    bg: "/assets/patient_in_1.png",
+    bg: "/images/clinical-library/nh-palette/cards/pediatric.webp",
     desc: "Dedicated childhood leukaemia and lymphoma programmes delivering advanced multi-agent chemotherapy, immunotherapy, and bone marrow transplants with world-class survival rates.",
     subConditions: [
       { title: "Acute Lymphoblastic Leukaemia (ALL)", desc: "Most common childhood cancer, treated with tailored risk-adapted protocols." },
@@ -346,7 +350,7 @@ const paediatricCancerCategories: SpecialityCategoryItem[] = [
     title: "Paediatric Brain Tumours",
     programmeTitle: "Paediatric Brain Tumours Programme",
     icon: "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/symptoms/January2026/3DRjQiYG4tICdZ8nuWJ9.webp",
-    bg: "/assets/neuro_cancer.png",
+    bg: "/images/clinical-library/nh-palette/cards/neuro.webp",
     desc: "Multidisciplinary neuro-oncology care combining paediatric neurosurgeons, radiation oncologists, and oncologists utilizing neuronavigation, proton therapy, and targeted treatment.",
     subConditions: [
       { title: "Medulloblastoma", desc: "Fast-growing high-grade embryonal brain tumour in the cerebellum." },
@@ -360,7 +364,7 @@ const paediatricCancerCategories: SpecialityCategoryItem[] = [
     title: "Paediatric Solid Tumours",
     programmeTitle: "Paediatric Solid Tumours Programme",
     icon: "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/symptoms/January2026/4iPN1V0pzmJ9qb0Rvxth.webp",
-    bg: "/assets/patient_in_2.png",
+    bg: "/images/clinical-library/nh-palette/cards/pediatric.webp",
     desc: "Specialized treatment protocols for kidney, liver, bone, muscle, and nerve tumours in children with limb preservation and organ-sparing surgical focus.",
     subConditions: [
       { title: "Neuroblastoma", desc: "Tumour arising from immature nerve cells, frequently in the adrenal glands." },
@@ -377,7 +381,7 @@ const proceduresData = [
   {
     id: "chemo",
     title: "Chemotherapy",
-    bg: "/images/procedures/chemotherapy_hd.jpg",
+    bg: "/images/clinical-library/nh-palette/cards/infusion.webp",
     desc: "Systemic anti-cancer drug treatment in planned cycles. Helps shrink tumours, control spread, and support surgery/radiation plans.",
     stat: {
       value: "300+",
@@ -387,7 +391,7 @@ const proceduresData = [
   {
     id: "radiation",
     title: "Radiation Oncology",
-    bg: "/images/procedures/radiation_oncology_hd.jpg",
+    bg: "/images/clinical-library/nh-palette/cards/radiation.webp",
     desc: "Advanced targeted radiation therapies including IMRT, IGRT, and stereotactic radiosurgery for precise tumor targeting.",
     stat: {
       value: "10,000+",
@@ -397,7 +401,7 @@ const proceduresData = [
   {
     id: "immuno",
     title: "Immunotherapy",
-    bg: "/images/procedures/immunotherapy_hd.jpg",
+    bg: "/images/clinical-library/nh-palette/cards/infusion.webp",
     desc: "Utilizing the body's immune system to identify and fight cancer cells effectively.",
     stat: {
       value: "85%+",
@@ -407,7 +411,7 @@ const proceduresData = [
   {
     id: "targeted",
     title: "Targeted Therapy",
-    bg: "/advanced-technology.png",
+    bg: "/images/clinical-library/nh-palette/cards/gene-sequencing.webp",
     desc: "Drugs designed to specifically target cancer cells while minimizing damage to normal cells.",
     stat: {
       value: "95%+",
@@ -417,7 +421,7 @@ const proceduresData = [
   {
     id: "surgery",
     title: "Cancer Surgeries",
-    bg: "/images/procedures/procedure_surgery.png",
+    bg: "/images/clinical-library/nh-palette/cards/surgery.webp",
     desc: "Surgical removal of tumors and surrounding tissues with precision and advanced techniques.",
     stat: {
       value: "12,500+",
@@ -427,7 +431,7 @@ const proceduresData = [
   {
     id: "intra-arterial",
     title: "Intra-Arterial Chemotherapy: Targeted Cancer Treatment",
-    bg: "/images/procedures/procedure_mri.png",
+    bg: "/images/clinical-library/nh-palette/cards/chest-imaging.webp",
     desc: "Delivering chemotherapy directly into the tumor's blood supply for maximum effect while minimizing systemic toxicity.",
     stat: {
       value: "4x",
@@ -437,7 +441,7 @@ const proceduresData = [
   {
     id: "ttf",
     title: "Tumor Treating Fields (TTF): A Non-Invasive Cancer Therapy Using Electric Fields",
-    bg: "/bento-advanced-technology.jpg",
+    bg: "/images/clinical-library/nh-palette/cards/report.webp",
     desc: "Using electric fields to disrupt cancer cell division and slow tumor growth in a completely non-invasive manner.",
     stat: {
       value: "24/7",
@@ -1894,17 +1898,11 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             willChange: !isCoE ? "transform" : undefined,
           }}
         >
-        <div className={styles.heroBg}>
-          <video 
-            src={videoSrc}
-            autoPlay
-            loop
-            muted
-            playsInline
-          />
-          <div className={styles.heroBottomFade} />
-          {isCoE && <div className={styles.coeHeroBottomOverlay} aria-hidden="true" />}
-        </div>
+        <ClinicalHeroBackdrop
+          src={currentSpec?.image || "/images/clinical-library/nh-palette/procedures.webp"}
+          videoSrc={videoSrc}
+          rightFocal={false}
+        />
         
         <div className={styles.heroInner}>
           <div className={styles.heroSplitLayout}>
@@ -1962,10 +1960,10 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                   {(isCardiac
                     ? cardiacStatsData
                     : [
-                        { value: 300, suffix: "+", label: "Bone marrow transplants yearly,\ndelivered with specialized care." },
-                        { value: 6000, suffix: "+", label: "Cancer surgeries performed every year\nwith precision and care." },
-                        { value: 74000, suffix: "+", label: "Yearly chemotherapies, enabling\ncomplete patient treatment access." },
-                        { value: 100000, suffix: "+", label: "Radiation fractions yearly, enabled by\nadvanced expertise." },
+                        { value: 300, suffix: "+", label: "Bone Marrow Transplants" },
+                        { value: 6000, suffix: "+", label: "Cancer Surgeries Yearly" },
+                        { value: 74000, suffix: "+", label: "Yearly Chemotherapies" },
+                        { value: 100000, suffix: "+", label: "Radiation Fractions" },
                       ]
                   ).map((stat, i) => (
                     <div className={styles.desktopMetricItem} key={i}>
@@ -2037,10 +2035,10 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                         {(isCardiac
                           ? cardiacStatsData
                           : [
-                              { value: 300, suffix: "+", label: "Bone marrow transplants yearly,\ndelivered with specialized care." },
-                              { value: 6000, suffix: "+", label: "Cancer surgeries performed every year\nwith precision and care." },
-                              { value: 74000, suffix: "+", label: "Yearly chemotherapies, enabling\ncomplete patient treatment access." },
-                              { value: 100000, suffix: "+", label: "Radiation fractions yearly, enabled by\nadvanced expertise." },
+                              { value: 300, suffix: "+", label: "Bone Marrow Transplants" },
+                              { value: 6000, suffix: "+", label: "Cancer Surgeries Yearly" },
+                              { value: 74000, suffix: "+", label: "Yearly Chemotherapies" },
+                              { value: 100000, suffix: "+", label: "Radiation Fractions" },
                             ]
                         ).map((stat, i) => (
                           <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
@@ -2470,21 +2468,17 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             { id: "technology", title: activeTechnologyInfo.title, desc: activeTechnologyInfo.desc },
             { id: "tests", title: activeTestsInfo.title, desc: activeTestsInfo.desc },
             { id: "patient-stories", title: activePatientStoriesInfo.title, desc: activePatientStoriesInfo.desc },
+            { id: "doctors", title: activeDoctorInfo.title, desc: activeDoctorInfo.desc },
             { id: "hospitals", title: activeHospitalsInfo.title, desc: activeHospitalsInfo.desc },
+            { id: "faqs", title: "FAQs", desc: "" },
           ]
         : [
-            { 
-              id: "featured-doctors", 
-              title: "Featured Doctors", 
-              desc: `Meet our renowned clinical directors, department chairs, and senior pioneer specialists for ${title.toLowerCase()}.` 
-            },
             { id: "about-speciality", title: "About Speciality", desc: `Comprehensive guide to clinical conditions, modern treatment indications, and patient pathways for ${title}.` },
             { 
               id: "related-treatments", 
               title: "Related Treatments", 
               desc: `Specialized treatment procedures, medical therapies, and targeted interventions available for ${title.toLowerCase()}.` 
             },
-            { id: "doctors", title: `Our Doctors & Specialists for ${title}`, desc: `Consult our multidisciplinary team of senior specialists delivering advanced, personalized care for ${title.toLowerCase()}.` },
             { id: "doctor-overview", title: activeDoctorVideosInfo.title, desc: activeDoctorVideosInfo.desc },
             { 
               id: "related-tests", 
@@ -2493,6 +2487,12 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             },
             { id: "why-us", title: activeWhyUsInfo.title, desc: activeWhyUsInfo.desc },
             { id: "patient-stories", title: activePatientStoriesInfo.title, desc: activePatientStoriesInfo.desc },
+            {
+              id: "featured-doctors",
+              title: "Featured Doctors",
+              desc: `Meet our renowned clinical directors, department chairs, and senior pioneer specialists for ${title.toLowerCase()}.`
+            },
+            { id: "doctors", title: `Our Doctors & Specialists for ${title}`, desc: `Consult our multidisciplinary team of senior specialists delivering advanced, personalized care for ${title.toLowerCase()}.` },
             { id: "hospitals", title: activeHospitalsInfo.title, desc: activeHospitalsInfo.desc },
             { id: "faqs", title: "FAQs", desc: "Find answers to common questions about our specialities, treatments, and patient care processes." }
           ]
@@ -2576,6 +2576,13 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 >
                   {section.desc}
                 </motion.p>
+              )}
+              {(section.id === "about-speciality" || (isCoE && section.id === "technology")) && (
+                <DetailSimpleFactsRow items={[
+                  { label: "Speciality", value: title },
+                  { label: "Care programme", value: selectedCat.programmeTitle || selectedCat.title },
+                  { label: "Patient group", value: patientType },
+                ]} />
               )}
             </div>
           </div>

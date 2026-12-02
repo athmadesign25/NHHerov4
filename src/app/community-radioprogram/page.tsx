@@ -1,5 +1,7 @@
 "use client";
 
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,9 +14,6 @@ import {
   Pause,
   Clock,
   Radio,
-  Award,
-  ChevronLeft,
-  ChevronRight,
   ExternalLink,
   Volume2,
   PhoneCall,
@@ -69,7 +68,7 @@ export default function CommunityRadioPage() {
   const [activeFeaturedIdx, setActiveFeaturedIdx] = useState<number>(0);
 
   // Blended dark landing above the fold -> hero shrinks over white & podcasts crossfade cleanly on scroll
-  const { pageMotionStyle, heroMotionStyle, dynHeading, dynSubtitle } =
+  const { pageMotionStyle, heroMotionStyle } =
     useLibraryHeroBlendShrink();
 
   useEffect(() => {
@@ -204,17 +203,6 @@ export default function CommunityRadioPage() {
     }
   }, []);
 
-  const handleCarouselScroll = (direction: "left" | "right") => {
-    const el = carouselTrackRef.current;
-    if (!el) return;
-    const scrollAmount = el.clientWidth * 0.75;
-    el.scrollBy({
-      left: direction === "left" ? -scrollAmount : scrollAmount,
-      behavior: "smooth",
-    });
-    setTimeout(checkCarouselScroll, 350);
-  };
-
   // Play an episode in floating player
   const handlePlayEpisode = (episode: RadioEpisode) => {
     setActiveEpisode(episode);
@@ -236,18 +224,7 @@ export default function CommunityRadioPage() {
             data-nav-theme="dark"
             style={heroMotionStyle}
           >
-            <div className={styles.heroBg}>
-              <Image
-                src={COMMUNITY_RADIO_HERO.image}
-                alt="Narayana Health Community Radio Broadcast"
-                fill
-                priority
-                loading="eager"
-                sizes="100vw"
-                className={styles.heroBgImage}
-              />
-              <div className={styles.scrimOverlay} />
-            </div>
+            <ClinicalHeroBackdrop src={COMMUNITY_RADIO_HERO.image} alt="Community radio presenter at the microphone" />
 
           <div className={styles.heroInner}>
             <motion.div
@@ -268,7 +245,7 @@ export default function CommunityRadioPage() {
                   words={[COMMUNITY_RADIO_HERO.title]}
                   sweepMs={2400}
                   delayMs={80}
-                  finalColor="#FFFFFF"
+                  finalColor="var(--dyn-heading, #FFFFFF)"
                 />
               </h1>
 
@@ -304,7 +281,7 @@ export default function CommunityRadioPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className={styles.statsGrid}>
+              <div data-hero-stats className={styles.statsGrid}>
                 {COMMUNITY_RADIO_HERO.stats.map((stat, idx) => (
                   <div key={idx} className={styles.statBlock}>
                     <span className={styles.statNumber}>
@@ -327,8 +304,8 @@ export default function CommunityRadioPage() {
                 <motion.h2
                   className={styles.carouselTitle}
                   style={{
-                    color: dynHeading,
-                    ["--featured-title-color" as string]: dynHeading,
+                    color: "var(--dyn-heading)",
+                    ["--featured-title-color" as string]: "var(--dyn-heading)",
                   }}
                 >
                   <TextSweepEffect
@@ -339,7 +316,7 @@ export default function CommunityRadioPage() {
                 </motion.h2>
                 <motion.p
                   className={styles.carouselSubtitle}
-                  style={{ color: dynSubtitle }}
+                  style={{ color: "var(--dyn-subtitle)" }}
                 >
                   Doctor-curated broadcasts, community pulse breakthroughs, and preventive audio insights
                 </motion.p>
@@ -359,7 +336,7 @@ export default function CommunityRadioPage() {
                         onClick={() => handlePlayEpisode(ep)}
                       >
                         <Image
-                          src={ep.image}
+                          src={clinicalCardImage(ep.image)}
                           alt={ep.title}
                           fill
                           sizes="(max-width: 640px) 82vw, (max-width: 1024px) 45vw, 32vw"
@@ -421,17 +398,8 @@ export default function CommunityRadioPage() {
                 </div>
               </div>
 
-              {/* Prev / Next controls (Desktop) + Pagination Dots (MWeb) */}
+              {/* Expanding Pill Pagination Dots (Featured Blogs Parity) */}
               <div className={styles.carouselControlsRow}>
-                <button
-                  type="button"
-                  onClick={() => handleCarouselScroll("left")}
-                  disabled={!canScrollLeft}
-                  className={`${styles.navArrowBtn} ${styles.desktopOnlyArrow}`}
-                  aria-label="Previous podcasts"
-                >
-                  <ChevronLeft size={20} />
-                </button>
                 <div className={styles.mobileDotsRow} role="tablist" aria-label="Featured podcasts pagination">
                   {featuredEpisodes.map((_, dotIdx) => {
                     const isActive = activeFeaturedIdx === dotIdx;
@@ -448,15 +416,6 @@ export default function CommunityRadioPage() {
                     );
                   })}
                 </div>
-                <button
-                  type="button"
-                  onClick={() => handleCarouselScroll("right")}
-                  disabled={!canScrollRight}
-                  className={`${styles.navArrowBtn} ${styles.desktopOnlyArrow}`}
-                  aria-label="Next podcasts"
-                >
-                  <ChevronRight size={20} />
-                </button>
               </div>
             </div>
           </section>
@@ -566,7 +525,7 @@ export default function CommunityRadioPage() {
                 onClick={() => handlePlayEpisode(ep)}
               >
                 <Image
-                  src={ep.image}
+                  src={clinicalCardImage(ep.image)}
                   alt={ep.title}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -772,7 +731,6 @@ export default function CommunityRadioPage() {
                       </h3>
                       <div className={styles.refDocSpecialty}>{doc.role}</div>
                       <div className={styles.refDocExpRow}>
-                        <Award size={12} className={styles.refDocExpIcon} />
                         <span>{doc.experience}</span>
                       </div>
                       <div className={styles.refDocHospital} title={doc.hospital}>
@@ -789,10 +747,10 @@ export default function CommunityRadioPage() {
             ))}
           </div>
 
-          {/* Centered Clickable Text CTA (Clean Text Only, No Button Frame) */}
+          {/* Centered Clickable Text CTA (Clean Text Only, No Button Frame or Arrow) */}
           <div className={styles.centerActionWrap}>
             <Link href="/doctors" className={styles.viewAllTextLink}>
-              <span>View All NH Doctors →</span>
+              <span>View All NH Doctors</span>
             </Link>
           </div>
         </div>
@@ -820,7 +778,7 @@ export default function CommunityRadioPage() {
             {/* Large Card: 14 Hours Daily Airtime & Live Studio */}
             <div className={styles.bentoLargeCard}>
               <Image
-                src="/images/csr/csr-community-radio.jpg"
+                src={COMMUNITY_RADIO_HERO.image}
                 alt="Broadcast studio"
                 fill
                 sizes="(max-width: 900px) 100vw, 60vw"

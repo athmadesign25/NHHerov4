@@ -1,7 +1,7 @@
 "use client";
 
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -38,6 +38,7 @@ export interface ListingHeroSectionProps {
   backgroundImage?: string;
   imageAlt?: string;
   imagePriority?: boolean;
+  rightFocal?: boolean;
   className?: string;
   children?: React.ReactNode;
   id?: string;
@@ -54,6 +55,7 @@ export default function ListingHeroSection({
   backgroundImage = "/doctor_patient.png",
   imageAlt = "Doctor and clinical team providing compassionate healthcare",
   imagePriority = true,
+  rightFocal = false,
   className = "",
   children,
   id,
@@ -146,28 +148,7 @@ export default function ListingHeroSection({
         style={heroShrinkStyle}
       >
         {/* ── 1. BACKGROUND LAYERS & PARALLAX IMAGE ── */}
-      <div className={styles.heroBg}>
-        <motion.div
-          className={styles.heroBgMotion}
-          initial={{ opacity: 0, scale: 1.02 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, ease: ease.spring }}
-        >
-          <Image
-            src={backgroundImage}
-            alt={imageAlt}
-            fill
-            priority={imagePriority}
-            sizes="100vw"
-            className={styles.heroBgImage}
-          />
-          {/* Targeted Glass & Gradient Scrims for text clarity */}
-          <div className={styles.heroGlassOverlay} />
-          <div className={styles.heroLeftScrim} />
-          <div className={styles.heroBgOverlay} />
-          <div className={styles.heroBottomOverlay} aria-hidden="true" />
-        </motion.div>
-      </div>
+      <ClinicalHeroBackdrop src={backgroundImage} alt={imageAlt} priority={imagePriority} rightFocal={rightFocal} />
 
       {/* ── 2. FOREGROUND CONTENT (265.92PX GUTTERS ON DESKTOP) ── */}
       <div className={styles.heroInner}>
@@ -194,7 +175,7 @@ export default function ListingHeroSection({
               words={titleWords}
               sweepMs={titleSweepMs}
               delayMs={80}
-              finalColor="#FFFFFF"
+              finalColor="var(--dyn-heading, #FFFFFF)"
             />
           </h1>
 
@@ -230,7 +211,7 @@ export default function ListingHeroSection({
               transition={{ duration: 0.45, delay: 0.8, ease: ease.spring }}
             >
               {/* Desktop Grid Layout (hidden on mweb) */}
-              <div className={styles.statsGrid}>
+              <div data-hero-stats={rightFocal && stats.length === 4 ? "compact" : ""} className={styles.statsGrid}>
                 {stats.map((stat, idx) => (
                   <div key={idx} className={styles.metricItem}>
                     <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
@@ -265,6 +246,7 @@ export default function ListingHeroSection({
                   {[1, 2].map((setNum) => (
                     <div
                       key={setNum}
+                      data-hero-stats
                       className={styles.mobileTickerGroup}
                       aria-hidden={setNum === 2 ? "true" : undefined}
                     >

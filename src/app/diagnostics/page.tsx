@@ -1,5 +1,7 @@
 "use client";
 
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useMemo, useEffect, useTransition, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,9 +38,9 @@ const ORGAN_FILTER_OPTIONS = DEFAULT_ORGAN_FILTER_OPTIONS;
 // Secondary credentials on right hero column
 const HERO_ANALYTICS_PARAMETERS = [
   { value: 1500, suffix: "+", label: "Diagnostic Tests" },
-  { staticValue: "NABL", label: "Accredited Labs" },
-  { staticValue: "Same Day", label: "Digital Reports" },
-  { staticValue: "AI-Ready", label: "Imaging Precision" },
+  { staticValue: "100%", label: "NABL Accredited" },
+  { staticValue: "2–6 Hrs", label: "Report Turnaround" },
+  { staticValue: "24×7", label: "Lab Access" },
 ];
 
 export default function DiagnosticsLibraryPage() {
@@ -200,24 +202,7 @@ export default function DiagnosticsLibraryPage() {
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <div className={styles.heroBg}>
-            <motion.div
-              className={styles.heroBgMotion}
-              initial={{ opacity: 0, scale: 1.02 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <Image
-                src="/images/heroes/diagnostics_hero_v3.jpg"
-                alt="Medical laboratory scientist analyzing test specimen"
-                fill
-                priority
-                sizes="100vw"
-                className={styles.heroBgImage}
-              />
-            <div className={styles.heroBgOverlay} />
-          </motion.div>
-        </div>
+          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/diagnostics.webp" alt="A laboratory scientist handling a sample" />
 
         <div className={styles.heroInner}>
           {/* Left Column */}
@@ -280,7 +265,7 @@ export default function DiagnosticsLibraryPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className={styles.l1InlineStatsGrid}>
+              <div data-hero-stats="compact" className={styles.l1InlineStatsGrid}>
                 {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
                   <div key={index} className={styles.statBlock}>
                     <span className={styles.statNumber}>
@@ -302,6 +287,7 @@ export default function DiagnosticsLibraryPage() {
 
       {/* ─── F5 DISCOVERY, SMOOTH REVEAL & BLURRED STICKY BREADCRUMB DOCK ─── */}
       <LibraryDiscoveryDock
+        followsHero
         id="diagnostics-directory"
         currentTitle="Diagnostics & Lab Tests"
         parentLabel="Health Library"
@@ -403,7 +389,7 @@ export default function DiagnosticsLibraryPage() {
                     >
                       {/* 1. Full Background Image */}
                       <Image
-                        src={item.image}
+                        src={clinicalCardImage(item.image)}
                         alt={item.title}
                         fill
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"

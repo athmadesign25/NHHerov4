@@ -15,6 +15,11 @@
  * one place later.
  */
 :root {
+  --color-speciality-scrim-rgb: 6, 14, 27;
+  --color-speciality-fold: #060c18;
+  --speciality-fold-height: clamp(140px, 24vh, 240px);
+  --color-library-hero-base: var(--white);
+  --color-library-hero-scrim-rgb: var(--black-rgb);
   /* Executive appointments: distinct from ordinary NH-red selections. */
   --color-executive: #BE7C00;
   --color-executive-text: #7B5700;
@@ -65,7 +70,8 @@
   --slate-450: #6a7890;
   --slate-500: #64748b;
   --slate-600: #475569;
-  --slate-700: #334155;
+  --slate-700-rgb: 51, 65, 85;
+  --slate-700: rgb(var(--slate-700-rgb));
   --slate-800-rgb: 30, 41, 59;
   --slate-800: rgb(var(--slate-800-rgb));
   --slate-900-rgb: 15, 23, 42;
@@ -343,6 +349,7 @@
   --booking-dock-width: min(calc(100% - var(--booking-dock-gutter) * 2), var(--booking-dock-max-width));
   --doctor-listing-max-width: 1600px;
   --doctor-listing-card-min-width: 360px;
+  --search-doctor-card-height: 275px;
   --nav-height: 72px;
 
   /* Radius */
@@ -553,11 +560,17 @@ body:has([data-design7-shell]) #main-content { margin-bottom: 0 !important; back
 body:has([data-design7-shell][data-journey-tone="light"]) { --d7-bg: var(--journey-paper-bg); }
 
 /* Specialities Listing Page: Initial dark blue background at rest matching cards & hero canvas */
-body:has([data-specialities-page]) { background-color: #060c18; }
+body:has([data-specialities-page]) { background-color: var(--color-library-hero-base); }
 body:has([data-specialities-page]) #main-content { background-color: transparent !important; }
 
 /* Section rhythm steps down together, so the relationship between the
    three holds at every width rather than only on desktop. */
+@media (max-width: 1099px) {
+  :root {
+    --nav-height: 56px;
+  }
+}
+
 @media (max-width: 1024px) {
   :root {
     --section-y-lg: 128px;
@@ -672,11 +685,11 @@ ul, ol {
   width: 100%;
   max-width: var(--max-width, 1240px);
   margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 48px);
+  padding: 0 clamp(20px, 4vw, 48px);
   box-sizing: border-box;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .container {
     padding: 0 16px;
   }
@@ -706,15 +719,15 @@ ul, ol {
 
 /* ─── SECTION SPACING ────────────────────────────────────────────────────── */
 .section {
-  padding: calc(var(--sp-10) * 1.25) 0;
+  padding: var(--section-y) 0;
 }
 
 .section-sm {
-  padding: calc(var(--sp-6) * 1.25) 0;
+  padding: var(--section-y-sm) 0;
 }
 
 .section-lg {
-  padding: calc(var(--sp-16) * 1.25) 0;
+  padding: var(--section-y-lg) 0;
 }
 
 /* ─── GRID ───────────────────────────────────────────────────────────────── */
@@ -781,7 +794,7 @@ ul, ol {
 }
 
 .section-title {
-  font-size: clamp(28px, 3.2vw, 44px);
+  font-size: clamp(30px, 4vw, 44px);
   font-weight: 800;
   color: var(--color-text);
   line-height: 1.18;

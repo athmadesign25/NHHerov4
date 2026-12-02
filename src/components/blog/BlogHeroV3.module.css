@@ -106,7 +106,9 @@
 @media (max-width: 768px) {
   .heroSection {
     min-height: auto !important;
-    padding-top: 44dvh !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    padding-top: calc(var(--nav-height, 56px) + 176px) !important;
     padding-bottom: 40px !important;
     box-sizing: border-box !important;
   }
@@ -140,13 +142,10 @@
   }
 
   .breadcrumbsWrapper {
-    position: absolute !important;
-    top: calc(var(--nav-height, 56px) + 12px) !important;
-    left: 16px !important;
-    right: 16px !important;
-    width: calc(100% - 32px) !important;
-    margin: 0 !important;
-    z-index: 10 !important;
+    position: static !important;
+    width: 100% !important;
+    margin: 0 0 10px 0 !important;
+    z-index: 2 !important;
     box-sizing: border-box !important;
   }
 
@@ -196,7 +195,7 @@
 
 .heroTitle {
   font-family: var(--font-family, inherit);
-  font-size: clamp(28px, 3.2vw, 44px);
+  font-size: clamp(30px, 4vw, 44px);
   font-weight: 800;
   line-height: 1.18;
   letter-spacing: -0.025em;

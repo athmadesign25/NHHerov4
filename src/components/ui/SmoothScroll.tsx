@@ -1,39 +1,43 @@
 "use client";
 
 import { useEffect } from "react";
+import type Lenis from "lenis";
 
 export default function SmoothScroll() {
   useEffect(() => {
-    let lenis: any;
-    let rafId: number;
+    const scrollWindow = window as unknown as { lenis?: Lenis; __lenis?: Lenis };
+    let active = true;
+    let lenis: Lenis | undefined;
+    let rafId = 0;
 
-    const initLenis = async () => {
-      const { default: Lenis } = await import("lenis");
-      lenis = new Lenis({
+    async function initLenis() {
+      const { default: SmoothScroller } = await import("lenis");
+      // An effect can be cleaned up before its import resolves, including during a development remount.
+      if (!active) return;
+      const instance = new SmoothScroller({
         duration: 1.2,
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         touchMultiplier: 2,
         infinite: false,
       });
-      (window as any).lenis = lenis;
+      lenis = instance;
+      scrollWindow.lenis = instance;
+      scrollWindow.__lenis = instance;
 
       function raf(time: number) {
-        lenis.raf(time);
+        instance.raf(time);
         rafId = requestAnimationFrame(raf);
       }
       rafId = requestAnimationFrame(raf);
+    }
 
-      // Exposed so other components (e.g. the draggable scroll-progress pill)
-      // can drive scroll position through Lenis instead of fighting its own
-      // smoothing loop with a raw window.scrollTo().
-      (window as unknown as { __lenis?: unknown }).__lenis = lenis;
-    };
-
-    initLenis();
+    void initLenis();
     return () => {
-      if (lenis) lenis.destroy();
-      if (rafId) cancelAnimationFrame(rafId);
-      delete (window as unknown as { __lenis?: unknown }).__lenis;
+      active = false;
+      cancelAnimationFrame(rafId);
+      lenis?.destroy();
+      if (scrollWindow.lenis === lenis) delete scrollWindow.lenis;
+      if (scrollWindow.__lenis === lenis) delete scrollWindow.__lenis;
     };
   }, []);
 

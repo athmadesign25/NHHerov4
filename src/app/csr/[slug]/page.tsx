@@ -1,10 +1,13 @@
 "use client";
 
+import { DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { useHeroShrink } from "@/lib/useHeroShrink";
+import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import {
   Stethoscope,
   GraduationCap,
@@ -50,9 +53,18 @@ export default function CsrDetailPage({ params }: PageProps) {
     useHeroShrink("detail");
 
   const statsList = [
-    ...(program.statBadge ? [{ value: program.statBadge.number, label: program.statBadge.label }] : []),
+    ...(program.statBadge
+      ? [
+          {
+            value: normalizeHeroMetricValue(program.statBadge.number, "count", program.statBadge.number),
+            label: program.statBadge.label,
+          },
+        ]
+      : []),
     ...program.modalContent.metrics.slice(0, 3).map((m) => ({
-      value: m.value,
+      value: /%/.test(m.value)
+        ? normalizeHeroMetricValue(m.value, "rate", m.value)
+        : normalizeHeroMetricValue(m.value, "count", m.value),
       label: m.label,
     })),
   ];
@@ -164,28 +176,17 @@ export default function CsrDetailPage({ params }: PageProps) {
         <motion.section
           className={`${styles.detailHero} ${styles.detailHeroV2}`}
           data-nav-theme="dark"
-          style={heroMotionStyle}
+          style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
         >
-          <div className={styles.heroBg}>
-            <Image
-              src={program.image}
-              alt={program.imageAlt}
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.heroBottomFade} />
-          </div>
+          <ClinicalHeroBackdrop src={program.image} alt={program.imageAlt} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
               <div className={styles.heroContent}>
                 <motion.div
                   className={styles.heroBreadcrumbs}
-                  style={{ marginBottom: "-8px", opacity: 0.6 }}
                   initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
+                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
                   transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
                 >
                   <Breadcrumbs
@@ -199,7 +200,7 @@ export default function CsrDetailPage({ params }: PageProps) {
                 </motion.div>
 
                 <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[program.title]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                  <TextSweepEffect words={[program.title]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
                 </h1>
 
                 <motion.p
@@ -235,7 +236,7 @@ export default function CsrDetailPage({ params }: PageProps) {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
                   >
-                    <div className={styles.desktopStatsGrid}>
+                    <div data-hero-stats className={styles.desktopStatsGrid}>
                       {statsList.map((stat, i) => (
                         <div className={styles.desktopMetricItem} key={i}>
                           <div className={styles.desktopMetricInner}>
@@ -270,6 +271,7 @@ export default function CsrDetailPage({ params }: PageProps) {
                         {[1, 2].map((setNum) => (
                           <div
                             key={setNum}
+                            data-hero-stats
                             className={styles.mobileTickerGroup}
                             aria-hidden={setNum === 2 ? "true" : undefined}
                           >
@@ -390,6 +392,7 @@ export default function CsrDetailPage({ params }: PageProps) {
                 {program.modalContent.paragraphs.map((p, idx) => (
                   <p key={idx} className={styles.bodyParagraph}>{p}</p>
                 ))}
+                <DetailSimpleFactsRow items={program.modalContent.metrics.slice(0, 3)} />
               </section>
 
               {/* SECTION 2: CORE PROGRAM PILLARS */}

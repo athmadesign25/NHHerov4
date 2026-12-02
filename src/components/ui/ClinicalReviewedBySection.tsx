@@ -2,8 +2,9 @@
 
 import React from "react";
 import Image from "next/image";
+import { doctorNameSlug } from "@/features/search/doctorProfileUrl";
 import Link from "next/link";
-import { ShieldCheck, CheckCircle2, FileText, ArrowUpRight } from "lucide-react";
+import { ShieldCheck, CheckCircle2, ChevronRight } from "lucide-react";
 import styles from "./ClinicalReviewedBySection.module.css";
 
 export interface ClinicalSummaryBannerProps {
@@ -95,11 +96,12 @@ export default function ClinicalReviewedBySection({
           </p>
 
           <Link
-            href={`/doctors?search=${encodeURIComponent(normalizedName)}`}
+            href={`/doctors/${doctorNameSlug(normalizedName)}`}
+            aria-label={`View profile of ${normalizedName}`}
             className={styles.profileLink}
           >
-            <span>Consult Specialist Profile</span>
-            <ArrowUpRight size={14} />
+            <span>View profile</span>
+            <ChevronRight size={14} aria-hidden="true" />
           </Link>
         </div>
       </div>

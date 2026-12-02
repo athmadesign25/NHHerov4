@@ -1,11 +1,12 @@
 "use client";
 
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import Link from "next/link";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import {
-  CheckCircle2,
   Link as LinkIcon,
   Check,
   UserCheck,
@@ -20,6 +21,7 @@ import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import RollingNumber from "@/components/ui/RollingNumber";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { useHeroShrink } from "@/lib/useHeroShrink";
+import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import { getArticleDetailData, ArticleDetailData, ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import MoreFromOurBlogCarousel from "@/components/blog/MoreFromOurBlogCarousel";
@@ -35,6 +37,7 @@ import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+import { DetailBulletList, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
 import styles from "./ArticleDetail.module.css";
 
 interface PageProps {
@@ -49,6 +52,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
   const reviewerDoctor = isDoctorAuthor
     ? {
         name: detail.author,
+        articleSlug: detail.slug,
         designation: detail.authorRole || "Senior Consultant & Clinical Specialist",
         specialty: detail.category,
         image: detail.author === "Dr. Devi Prasad Shetty"
@@ -76,9 +80,9 @@ export default function ArticleDetailPage({ params }: PageProps) {
 
   const statsList = [
     { value: "100%", label: "Doctor Authored" },
-    { value: "Peer Reviewed", label: "Medical Advisory" },
-    { value: detail.readTime || "5 min read", label: "Estimated Reading" },
-    { value: detail.publishedDate || "October 2026", label: "Last Medical Review" },
+    { value: "40+", label: "Specialities" },
+    { value: normalizeHeroMetricValue(detail.readTime, "time", "5 Min"), label: "Estimated Reading" },
+    { value: normalizeHeroMetricValue(detail.publishedDate, "year", "2026"), label: "Medical Review" },
   ];
 
   useEffect(() => {
@@ -213,17 +217,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <div className={styles.heroBg}>
-            <Image
-              src={detail.heroImage}
-              alt=""
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.heroBottomFade} />
-          </div>
+          <ClinicalHeroBackdrop src={detail.heroImage} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
@@ -245,7 +239,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                 </div>
 
                 <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.title]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
+                  <TextSweepEffect words={[detail.title]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
                 </h1>
 
                 {/* Author Attribution */}
@@ -293,7 +287,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
 
                 {/* Desktop Horizontal Stats Grid (> 1100px) */}
                 <div className={styles.desktopStatsContainer}>
-                  <div className={styles.desktopStatsGrid}>
+                  <div data-hero-stats className={styles.desktopStatsGrid}>
                     {statsList.map((stat, i) => (
                       <div className={styles.desktopMetricItem} key={i}>
                         <div className={styles.desktopMetricInner}>
@@ -318,6 +312,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                       {[1, 2].map((setNum) => (
                         <div
                           key={setNum}
+                          data-hero-stats
                           className={styles.mobileTickerGroup}
                           aria-hidden={setNum === 2 ? "true" : undefined}
                         >
@@ -356,7 +351,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
         className={`${styles.readingExperienceWrapper} ${styles.readingExperienceWrapperV2}`}
       >
         <main className={styles.mainLayoutContainer}>
-          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index */}
+          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
           <ClinicalAtAGlanceCard
             bookingHref="/book-an-appointment"
             theme="dynamic"
@@ -432,25 +427,37 @@ export default function ArticleDetailPage({ params }: PageProps) {
                   reviewerName={reviewerDoctor.name}
                   theme="dynamic"
                 />
+                <DetailSimpleFactsRow items={[
+                  { label: "Topic", value: detail.category },
+                  { label: "Published", value: detail.publishedDate },
+                  { label: "Reading time", value: detail.readTime },
+                ]} />
+                <ClinicalEditorialFigures
+                  items={[
+                    {
+                      src: detail.heroImage || "/images/procedures/procedure_surgery.png",
+                      alt: `${detail.title} clinical illustration`,
+                      caption: `Clinical Perspective · ${detail.category} Care at Narayana Health`,
+                    },
+                    {
+                      src: "/images/procedures/procedure_mri.png",
+                      alt: `${detail.category} diagnostic screening`,
+                      caption: `Evidence-Based Screening & Early Preventive Diagnostics`,
+                    },
+                  ]}
+                />
               </section>
 
-              {/* SECTION: Key Takeaways (Clean cohesive checklist box) */}
+              {/* SECTION: Key Takeaways (Clean unboxed editorial bullet points) */}
               <section id="key-takeaways" className={styles.sectionBlock}>
                 <h2 className={styles.mainSectionTitle}>Doctor&apos;s Key Takeaways</h2>
                 <p className={styles.leadParagraph}>
                   Essential medical advice summarized by our clinical panel for everyday health management:
                 </p>
-                <div className={styles.takeawaysBox}>
-                  {detail.keyTakeaways.map((point, idx) => (
-                    <div key={idx} className={styles.takeawayItem}>
-                      <CheckCircle2 size={18} className={styles.takeawayIcon} />
-                      <span className={styles.takeawayText}>{point}</span>
-                    </div>
-                  ))}
-                </div>
+                <DetailBulletList items={detail.keyTakeaways} marginTop="sm" />
               </section>
 
-              {/* SECTION: In-Depth Sections (Natural reading typography + rich clinical demo images) */}
+              {/* SECTION: In-Depth Sections (Continuous numbered editorial blocks) */}
               {detail.sections.map((sec, idx) => (
                 <section key={idx} id={`section-${idx + 1}`} className={styles.sectionBlock}>
                   <h2 className={styles.mainSectionTitle}>
@@ -460,22 +467,6 @@ export default function ArticleDetailPage({ params }: PageProps) {
                   <p className={styles.bodyParagraph}>
                     {sec.body}
                   </p>
-                  {idx === 0 && (
-                    <ClinicalEditorialFigures
-                      items={[
-                        {
-                          src: detail.heroImage || "/images/procedures/procedure_surgery.png",
-                          alt: `${detail.title} clinical illustration`,
-                          caption: `Clinical Perspective · ${detail.category} Care at Narayana Health`,
-                        },
-                        {
-                          src: "/images/procedures/procedure_mri.png",
-                          alt: `${detail.category} diagnostic screening`,
-                          caption: `Evidence-Based Screening & Early Preventive Diagnostics`,
-                        },
-                      ]}
-                    />
-                  )}
                 </section>
               ))}
 
@@ -533,7 +524,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                       className={styles.moreFromNhCard}
                     >
                       <Image
-                        src={art.image || "/images/articles/sugar_free_sweets_diwali.jpg"}
+                        src={clinicalCardImage(art.image || "/images/articles/sugar_free_sweets_diwali.jpg")}
                         alt={art.title}
                         fill
                         sizes="(max-width: 640px) 80vw, (max-width: 960px) 45vw, 300px"

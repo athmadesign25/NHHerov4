@@ -18,6 +18,7 @@ export interface SubFilterChipOption {
 
 interface LibraryDiscoveryDockProps {
   id?: string;
+  followsHero?: boolean;
   currentTitle: string;
   parentLabel?: string;
   parentHref?: string;
@@ -39,7 +40,13 @@ interface LibraryDiscoveryDockProps {
   activeTitleId?: string;
   onSelectTitleOption?: (id: string) => void;
   topSlot?: ReactNode;
+  searchPrefix?: ReactNode;
+  searchFilter?: ReactNode;
+  appliedFilters?: ReactNode;
+  hasAdditionalFilters?: boolean;
   subFilterChips?: readonly SubFilterChipOption[];
+  subFiltersBelowOrgans?: boolean;
+  subFilterLabel?: string;
   selectedSubFilter?: string;
   onSelectSubFilter?: (id: string) => void;
   availableLetters?: Set<string>;
@@ -63,6 +70,7 @@ interface LibraryDiscoveryDockProps {
  */
 export default function LibraryDiscoveryDock({
   id = "library-directory",
+  followsHero = false,
   currentTitle,
   parentLabel = "Health Library",
   parentHref,
@@ -84,7 +92,13 @@ export default function LibraryDiscoveryDock({
   activeTitleId,
   onSelectTitleOption,
   topSlot,
+  searchPrefix,
+  searchFilter,
+  appliedFilters,
+  hasAdditionalFilters,
   subFilterChips = [],
+  subFiltersBelowOrgans = false,
+  subFilterLabel = "Additional filters",
   selectedSubFilter = "all",
   onSelectSubFilter,
   availableLetters,
@@ -108,7 +122,7 @@ export default function LibraryDiscoveryDock({
   const hasLetters = Boolean(availableLetters && onSelectLetter);
   const hasSubFilter = Boolean(subFilterChips.length > 0 && selectedSubFilter !== "all");
   const hasAnyActiveFilter = Boolean(
-    selectedOrgan || hasSubFilter || selectedLetter || searchQuery.trim()
+    hasAdditionalFilters || selectedOrgan || hasSubFilter || selectedLetter || searchQuery.trim()
   );
 
   const currentOrganShortLabel = useMemo(() => {
@@ -183,6 +197,7 @@ export default function LibraryDiscoveryDock({
                 </defs>
               </svg>
             )}
+            {searchPrefix}
             <Search
               size={18}
               strokeWidth={2.0}
@@ -209,6 +224,29 @@ export default function LibraryDiscoveryDock({
             )}
           </div>
         </div>
+      </div>
+    </div>
+  );
+
+  const renderSubFilterRow = () => subFilterChips.length > 0 && onSelectSubFilter && (
+    <div className={`${styles.filterBlockUnit} ${subFiltersBelowOrgans ? styles.lowerSubFilters : styles.desktopOnlySubFilters}`}>
+      <div className={styles.chipsRow} role="group" aria-label={subFilterLabel}>
+        {subFilterChips.map((chip) => {
+          const isSelected = selectedSubFilter === chip.id;
+          return (
+            <button
+              key={chip.id}
+              type="button"
+              className={subFiltersBelowOrgans ? styles.facilityTypeChip : `${styles.subFilterChip} ${isSelected ? styles.subFilterChipActive : ""}`}
+              onClick={() => onSelectSubFilter(isSelected ? "all" : chip.id)}
+              aria-pressed={isSelected}
+              data-selected={isSelected ? "true" : undefined}
+            >
+              <span>{chip.label}</span>
+              {isSelected && <X size={14} aria-hidden="true" />}
+            </button>
+          );
+        })}
       </div>
     </div>
   );
@@ -263,7 +301,7 @@ export default function LibraryDiscoveryDock({
         </button>
       )}
 
-      {subFilterChips.length > 0 && onSelectSubFilter && !inSticky && (
+      {subFilterChips.length > 0 && onSelectSubFilter && !inSticky && !subFiltersBelowOrgans && (
         <div
           className={styles.mobileInlineChipsWrap}
           role="group"
@@ -334,16 +372,17 @@ export default function LibraryDiscoveryDock({
     ) : null;
 
   return (
-    <div id={id} className={styles.directoryStickyScope} data-nav-theme="light">
+    <div id={id} className={styles.directoryStickyScope} data-follows-hero={followsHero || undefined} data-nav-theme="light">
       {topSlot}
 
       {/* ─── IN-FLOW FILTERS SECTION (ZERO CARD JUMP ON STICKY PIN) ─── */}
       <div className={styles.inFlowFilterHeader}>
-        <div className={styles.stickyFilterHeaderInner}>
+        <div className={styles.stickyFilterHeaderInner} data-secondary-revealed={isSecondaryRevealed}>
           {/* Level 1 Row: Search + Unified Filter Toolbar (Organs + Browse A–Z + Sub-Filter Chips) */}
           <div className={styles.filterBlockUnit}>
-            <div className={styles.topUnifiedBar}>
+            <div className={styles.topUnifiedBar} data-with-search-filter={searchFilter ? true : undefined}>
               {renderSearchBar(true)}
+              {searchFilter}
               {renderUtilityControls(false)}
             </div>
 
@@ -395,31 +434,12 @@ export default function LibraryDiscoveryDock({
                   />
                 )}
 
-                {subFilterChips.length > 0 && onSelectSubFilter && (
-                  <div className={`${styles.filterBlockUnit} ${styles.desktopOnlySubFilters}`}>
-                    <div className={styles.chipsRow} role="group" aria-label="Additional filters">
-                      {subFilterChips.map((chip) => {
-                        const isSelected = selectedSubFilter === chip.id;
-                        return (
-                          <button
-                            key={chip.id}
-                            type="button"
-                            className={`${styles.subFilterChip} ${isSelected ? styles.subFilterChipActive : ""}`}
-                            onClick={() => onSelectSubFilter(isSelected ? "all" : chip.id)}
-                            aria-pressed={isSelected}
-                            data-selected={isSelected ? "true" : undefined}
-                          >
-                            <span>{chip.label}</span>
-                            {isSelected && <X size={14} aria-hidden="true" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+                {!subFiltersBelowOrgans && renderSubFilterRow()}
               </div>
             </motion.div>
           )}
+          {subFiltersBelowOrgans && renderSubFilterRow()}
+          {appliedFilters}
         </div>
       </div>
 
@@ -457,8 +477,9 @@ export default function LibraryDiscoveryDock({
             >
               {/* Line 1: Compact Search + Organs + Browse A–Z + Sub-Filter Chips */}
               <div className={styles.filterBlockUnit}>
-                <div className={styles.topUnifiedBar}>
+                <div className={styles.topUnifiedBar} data-with-search-filter={searchFilter ? true : undefined}>
                   {renderSearchBar(false)}
+                  {searchFilter}
                   {renderUtilityControls(true)}
                 </div>
 
@@ -468,7 +489,7 @@ export default function LibraryDiscoveryDock({
               {/* Line 2: Segmented Adult / Pediatric toggle + Mini-Circle Organ Pills (Desktop) */}
               {(showOrgans || subFilterChips.length > 0) && (
                 <div className={styles.stickyLine2Wrapper}>
-                  {subFilterChips.length > 0 && onSelectSubFilter && (
+                  {!subFiltersBelowOrgans && subFilterChips.length > 0 && onSelectSubFilter && (
                     <div
                       className={styles.stickyLine2LeftGroup}
                       role="group"
@@ -511,11 +532,13 @@ export default function LibraryDiscoveryDock({
                         if (val === null) onClearOrgan();
                         else onToggleOrgan(val);
                       }}
-                      hasLeftSubFilters={subFilterChips.length > 0}
+                      hasLeftSubFilters={!subFiltersBelowOrgans && subFilterChips.length > 0}
                     />
                   )}
                 </div>
               )}
+              {subFiltersBelowOrgans && renderSubFilterRow()}
+              {appliedFilters}
             </motion.div>
           )}
         </AnimatePresence>
@@ -547,7 +570,7 @@ export default function LibraryDiscoveryDock({
                     exit={{ opacity: 0, scale: 0.94, x: 8 }}
                     transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
                   >
-                    <RotateCcw size={13} aria-hidden="true" />
+                    {appliedFilters === undefined && <RotateCcw size={13} aria-hidden="true" />}
                     <span>Reset filters</span>
                   </motion.button>
                 )}

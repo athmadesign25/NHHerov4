@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useTransition } from "react";
 import Image from "next/image";
+import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
@@ -27,19 +28,19 @@ import styles from "./HospitalsLibrary.module.css";
 
 // Key City / Regional Hub Filters
 const CITY_FILTER_OPTIONS = [
-  { label: "Bangalore", value: "bangalore", image: "/speciality-media/KztpC4GYDq70ncLAFLSv.webp" },
-  { label: "Kolkata", value: "kolkata", image: "/speciality-media/IZDfHNBQPDDr8xXnifex.webp" },
-  { label: "Mumbai", value: "mumbai", image: "/images/procedures/pediatric_abdomen.jpg" },
-  { label: "Delhi-NCR", value: "delhi-ncr", image: "/assets/hospital_exterior_2.jpg" },
-  { label: "Jaipur", value: "jaipur", image: "/assets/hospital_exterior_1.jpg" },
-  { label: "Mysore", value: "mysore", image: "/speciality-media/X9LPjGaxsejoIT5Aracu.webp" },
+  { label: "Bangalore", value: "bangalore", image: "/images/hospitals/cards/mazumdar-shaw-medical-centre-bangalore.webp" },
+  { label: "Kolkata", value: "kolkata", image: "/images/hospitals/cards/rabindranath-tagore-international-institute-kolkata.webp" },
+  { label: "Mumbai", value: "mumbai", image: "/images/hospitals/cards/srcc-childrens-hospital-mumbai.webp" },
+  { label: "Delhi-NCR", value: "delhi-ncr", image: "/images/hospitals/cards/dharamshila-narayana-superspeciality-hospital-delhi.webp" },
+  { label: "Jaipur", value: "jaipur", image: "/images/hospitals/cards/narayana-multispeciality-hospital-jaipur.webp" },
+  { label: "Mysore", value: "mysore", image: "/images/hospitals/cards/narayana-multispeciality-hospital-mysore.webp" },
 ];
 
 const HERO_ANALYTICS_PARAMETERS = [
   { value: 25, suffix: "+", label: "Hospitals & Clinics" },
   { staticValue: "6,000+", label: "Operational Beds" },
   { staticValue: "24×7", label: "Emergency & Trauma" },
-  { staticValue: "JCI / NABH", label: "Accredited Centers" },
+  { staticValue: "100%", label: "JCI & NABH Accredited" },
 ];
 
 export default function HospitalsLibraryPage() {
@@ -133,24 +134,7 @@ export default function HospitalsLibraryPage() {
     <div className={styles.pageContainer}>
       {/* ─── TWO-COLUMN HERO SECTION ───────────────────────────────────────── */}
       <section className={styles.hero} data-nav-theme="dark">
-        <div className={styles.heroBg}>
-          <motion.div
-            className={styles.heroBgMotion}
-            initial={{ opacity: 0, scale: 1.02 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <Image
-              src="/assets/hospital_exterior_1.jpg"
-              alt="Narayana Health hospital campus"
-              fill
-              priority
-              sizes="100vw"
-              className={styles.heroBgImage}
-            />
-            <div className={styles.heroBgOverlay} />
-          </motion.div>
-        </div>
+        <ClinicalHeroBackdrop src="/assets/hospital_exterior_1.jpg" alt="Narayana Health hospital campus" rightFocal={false} />
 
         <div className={styles.heroInner}>
           {/* Left Column */}
@@ -446,7 +430,7 @@ export default function HospitalsLibraryPage() {
                     >
                       <div className={styles.cardImageWrap}>
                         <Image
-                          src={item.image}
+                          src={item.cardImage || item.image}
                           alt={item.name}
                           fill
                           sizes="(max-width: 640px) 84px, (max-width: 1024px) 50vw, 33vw"
