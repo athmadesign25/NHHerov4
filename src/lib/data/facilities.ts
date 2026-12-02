@@ -9,7 +9,7 @@ export interface Facility {
 
 // Exact approved navigation list, supplied 17 November 2026.
 // Preserve separate facility records even when localities repeat.
-export const FACILITIES: readonly Facility[] = [
+const FACILITY_LIST: readonly Facility[] = [
   {
     id: "nh-1974",
     city: "Bangalore",
@@ -301,6 +301,55 @@ export const FACILITIES: readonly Facility[] = [
     href: "#", // TODO: link destination
   },
 ];
+
+const facilityProfileHrefs: Readonly<Record<string, string>> = {
+  "nh-1974": "/hospitals-clinics/bangalore/narayana-hospital-banashankari-bangalore",
+  "nh-55": "/hospitals-clinics/bangalore/narayana-health-city-international-wing",
+  "nh-38": "/hospitals-clinics/bangalore/mazumdar-shaw-medical-centre-bommasandra",
+  "nh-121": "/hospitals-clinics/bangalore/narayana-institute-cardiac-sciences-bommasandra",
+  "nh-32": "/hospitals-clinics/bangalore/narayana-multispeciality-hospital-hsr-bangalore",
+  "nh-2041": "/hospitals-clinics/bangalore/narayana-clinic-banashankari",
+  "nh-1518": "/hospitals-clinics/bangalore/narayana-clinicchandapura",
+  "nh-1134": "/hospitals-clinics/bangalore/narayana-multispeciality-clinic-electronic-city-niladri-road",
+  "nh-1350": "/hospitals-clinics/bangalore/narayana-clinic-harlur-road",
+  "nh-1413": "/hospitals-clinics/bangalore/narayana-clinic-hsr-layout",
+  "nh-1139": "/hospitals-clinics/bangalore/narayana-multispeciality-clinic-jayanagar",
+  "nh-1729": "/hospitals-clinics/bangalore/narayana-clinic-jp-nagar",
+  "nh-1537": "/hospitals-clinics/bangalore/narayana-wellness-hub-prestige-tech-park",
+  "nh-1810": "/hospitals-clinics/bangalore/narayana-clinic-kanakapura",
+  "nh-1272": "/hospitals-clinics/bangalore/narayana-clinic-manipal-county",
+  "nh-1999": "/hospitals-clinics/bangalore/narayana-clinic-nagarabhavi",
+  "nh-1137": "/hospitals-clinics/bangalore/narayana-multispeciality-clinic-sarjapura",
+  "nh-233": "/hospitals-clinics/ahmedabad/narayana-multispeciality-hospital-ahmedabad",
+  "nh-246": "/hospitals-clinics/barasat/narayana-multispeciality-hospital-barasat",
+  "nh-147": "/hospitals-clinics/davangere/ss-narayana-health-super-specialty-center",
+  "nh-254": "/hospitals-clinics/delhi/dharamshila-narayana-superspeciality-hospital",
+  "nh-132": "/hospitals-clinics/dharwad/sdm-narayana-heart-centre-dharwad",
+  "nh-436": "/hospitals-clinics/gurugram/narayana-superspeciality-hospital-gurugram",
+  "nh-177": "/hospitals-clinics/guwahati/narayana-superspeciality-hospital-guwahati",
+  "nh-89": "/hospitals-clinics/hosur/narayana-clinic-hosur",
+  "nh-188": "/hospitals-clinics/howrah/narayana-multispeciality-hospital-howrah",
+  "nh-199": "/hospitals-clinics/howrah/narayana-superspeciality-hospital-howrah",
+  "nh-378": "/hospitals-clinics/jaipur/narayana-multispeciality-hospital-jaipur",
+  "nh-763": "https://www.narayanahealth.org/bnmh-dialysis-centre-jamshedpur",
+  "nh-181": "/hospitals-clinics/jamshedpur/brahmananda-narayana-multispeciality-hospital",
+  "nh-617": "/hospitals-clinics/kolar/rl-jalappa-narayana-heart-centre-kolar",
+  "nh-544": "https://www.narayanahealth.org/narayana-hrudayalaya-eye-care",
+  "nh-267": "/hospitals-clinics/kolkata/rabindranath-tagore-international-institute-cardiac-sciences",
+  "nh-542": "https://www.narayanahealth.org/rotary-narayana-nethralaya",
+  "nh-1048": "/hospitals-clinics/kolkata/narayana-kasba-clinic",
+  "nh-223": "/hospitals-clinics/mumbai/srcc-childrens-hospital",
+  "nh-1": "/hospitals-clinics/mysore/narayana-multispeciality-hospital-mysore",
+  "nh-23": "/hospitals-clinics/raipur/mmi-narayana-multispeciality-hospital-raipur",
+  "nh-1807": "/hospitals-clinics/shimoga/narayana-medical-center-gopala",
+  "nh-402": "/hospitals-clinics/shimoga/sahyadri-narayana-multispeciality-hospital",
+  "nh-145": "/hospitals-clinics/shimoga/narayana-multispeciality-clinic-shimoga",
+};
+
+export const FACILITIES: readonly Facility[] = FACILITY_LIST.map((facility) => ({
+  ...facility,
+  href: facilityProfileHrefs[facility.id] ?? "/hospitals-clinics",
+}));
 
 // All menu groups derive from this one registry. Source order is retained
 // inside each city; city names outside Bangalore are listed alphabetically.
