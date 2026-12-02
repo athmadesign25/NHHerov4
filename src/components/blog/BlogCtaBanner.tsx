@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import styles from "./BlogCtaBanner.module.css";
+import sectionButton from "@/components/ui/SectionButton.module.css";
 
 export interface BlogCtaBannerProps {
   children?: React.ReactNode;
@@ -29,6 +30,7 @@ export interface BlogCtaBannerProps {
   phoneMobileLabel?: string;
   phoneHref?: string;
   className?: string;
+  sectionActions?: boolean;
 }
 
 export default function BlogCtaBanner({
@@ -46,6 +48,7 @@ export default function BlogCtaBanner({
   phoneMobileLabel,
   phoneHref = "tel:18003090309",
   className,
+  sectionActions = false,
 }: BlogCtaBannerProps) {
   const pathname = usePathname() || "/";
 
@@ -167,6 +170,10 @@ export default function BlogCtaBanner({
     secondaryBtn !== undefined ? secondaryBtn : defaults.secondary;
   const resolvedPhoneDesktop = phoneText || defaults.phoneDesktop;
   const resolvedPhoneMobile = phoneMobileLabel || defaults.phoneMobile;
+  const primaryClass = sectionActions
+    ? (resolvedPrimaryBtn.href.startsWith("tel:") ? sectionButton.emergency : sectionButton.dark)
+    : styles.primaryBtn;
+  const secondaryClass = sectionActions ? sectionButton.dark : styles.secondaryBtn;
 
   const bgClass =
     bg === "dark"
@@ -205,11 +212,11 @@ export default function BlogCtaBanner({
             <div className={styles.actionsRow}>
               {resolvedPrimaryBtn && (
                 /^(mailto:|tel:|https?:)/.test(resolvedPrimaryBtn.href) ? (
-                  <a href={resolvedPrimaryBtn.href} className={styles.primaryBtn}>
+                  <a href={resolvedPrimaryBtn.href} className={primaryClass}>
                     <span>{resolvedPrimaryBtn.text}</span>
                   </a>
                 ) : (
-                  <Link href={resolvedPrimaryBtn.href} className={styles.primaryBtn}>
+                  <Link href={resolvedPrimaryBtn.href} className={primaryClass}>
                     <span>{resolvedPrimaryBtn.text}</span>
                   </Link>
                 )
@@ -217,11 +224,11 @@ export default function BlogCtaBanner({
 
               {resolvedSecondaryBtn && (
                 /^(mailto:|tel:|https?:)/.test(resolvedSecondaryBtn.href) ? (
-                  <a href={resolvedSecondaryBtn.href} className={styles.secondaryBtn}>
+                  <a href={resolvedSecondaryBtn.href} className={secondaryClass}>
                     <span>{resolvedSecondaryBtn.text}</span>
                   </a>
                 ) : (
-                  <Link href={resolvedSecondaryBtn.href} className={styles.secondaryBtn}>
+                  <Link href={resolvedSecondaryBtn.href} className={secondaryClass}>
                     <span>{resolvedSecondaryBtn.text}</span>
                   </Link>
                 )

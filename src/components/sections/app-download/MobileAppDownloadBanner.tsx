@@ -362,8 +362,9 @@ export default function MobileAppDownloadBanner() {
               src="/img-bg-app-2.png"
               alt=""
               fill
+              sizes="100vw"
               style={{ objectFit: "cover" }}
-              priority
+              loading="lazy"
             />
           </motion.div>
 
@@ -525,8 +526,8 @@ export default function MobileAppDownloadBanner() {
               className={styles.phoneWrapper}
               style={{
                 position: "relative",
-                rotate: handRotation,
-                y: handY,
+                rotate: isDesktopFX ? handRotation : 0,
+                y: isDesktopFX ? handY : 0,
                 pointerEvents: "none",
               }}
             >
@@ -534,7 +535,8 @@ export default function MobileAppDownloadBanner() {
                 src="/Mobile phone in hand.png"
                 width={1019}
                 height={1130}
-                alt="Mobile phone in hand"
+                alt="Explore the NH Care app on your phone"
+                sizes="(max-width: 639px) 125vw, 70vw"
                 className={styles.handImage}
               />
               
@@ -630,7 +632,8 @@ export default function MobileAppDownloadBanner() {
                 src="/Mobile phone in hand Over lay.png"
                 width={1019}
                 height={1130}
-                alt="Mobile phone in hand Overlay"
+                alt=""
+                sizes="(max-width: 639px) 125vw, 70vw"
                 className={styles.handOverlayImage}
               />
             </motion.div>

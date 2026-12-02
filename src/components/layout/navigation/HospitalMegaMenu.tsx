@@ -167,7 +167,7 @@ function FacilityTypeDirectory({ onNavigate, mobile, defaultCity, facilityType }
   const CityHeading = mobile && facilityType ? "h3" : "h4";
   return <div className={mobile ? styles.mobile : `${styles.menu} ${styles.withImage} ${styles.typeDirectoryMenu}`} data-hospital-menu data-hospital-variant="by-type">
     {!mobile && <HospitalAccreditationCard />}
-    <div className={styles.typeDirectory} role="region" aria-label="Hospitals and clinics grouped by type">
+    <div className={styles.typeDirectory} data-facility-directory role="region" aria-label="Hospitals and clinics grouped by type">
       {(["hospital", "clinic"] as const).filter(type => !mobile || !facilityType || facilityType === type).map(type => {
         const cities = [defaultCity, ...FACILITY_CITIES.filter(city => city !== defaultCity)]
           .filter(city => getFacilitiesForCity(city).some(facility => facility.type === type));
@@ -188,7 +188,7 @@ function FacilityTypeDirectory({ onNavigate, mobile, defaultCity, facilityType }
             </div>
           </section>;
         };
-        return <section key={type} className={styles.typeSection} aria-labelledby={mobile && facilityType ? undefined : `${id}-${type}-title`} aria-label={mobile && facilityType ? `${type === "hospital" ? "Hospitals" : "Clinics"} by city` : undefined}>
+        return <section key={type} className={styles.typeSection} data-facility-type={type} aria-labelledby={mobile && facilityType ? undefined : `${id}-${type}-title`} aria-label={mobile && facilityType ? `${type === "hospital" ? "Hospitals" : "Clinics"} by city` : undefined}>
           {(!mobile || !facilityType) && <h3 id={`${id}-${type}-title`} className={styles.sectionEyebrow}>{type === "hospital" ? "Hospital" : "Clinics"}</h3>}
           {mobile ? cities.map(cityBlock) : <div className={type === "hospital" ? styles.hospitalColumns : styles.clinicColumns}>
             {columns.map((column, index) => <div key={index} className={styles.column}>{column.map(cityBlock)}</div>)}

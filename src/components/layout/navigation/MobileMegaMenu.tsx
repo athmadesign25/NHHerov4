@@ -96,12 +96,6 @@ export default function MobileMegaMenu({ onClose, onLogin, loginOpen, isLoggedIn
   const searchPlaceholder = directory ? "Search city or locality" : `Search ${page === "specialty" ? "specialties" : page === "condition" ? "conditions" : "cities"}`;
 
   return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }} className={styles.menu} inert={!present} id="mobile-navigation-menu" data-lenis-prevent>
-    <div className={styles.actions}>
-      <div className={styles.contactActions}>
-        <a href="tel:18003090309" className={styles.callUs}><PhoneCall animate aria-hidden="true" />Call us</a>
-        <Link href="/emergency" onClick={onClose} className={styles.emergency}><TriangleAlert aria-hidden="true" />Emergency</Link>
-      </div>
-    </div>
     {page !== "main" ? <div className={`${styles.heading} ${page === "hospitals" || page.startsWith("facility-") ? styles.facilityHeading : ""}`}>
       <button type="button" className={styles.back} onClick={back} aria-label="Back to previous menu"><ArrowLeft aria-hidden="true" /></button>
       <h2 ref={title} tabIndex={-1} id="mobile-menu-title">{titles[page]}</h2>
@@ -147,6 +141,11 @@ export default function MobileMegaMenu({ onClose, onLogin, loginOpen, isLoggedIn
         </motion.div>
       </AnimatePresence>
     </div>
-    <div className={styles.accountDock}>{isLoggedIn ? <AccountMenu mobile tone="light" memberId={memberId} members={members} memberLocked={memberLocked} onMemberChange={onMemberChange} onLogout={onLogout} onNavigate={onClose} /> : <button type="button" onClick={onLogin} className={styles.login}><User aria-hidden="true" />Login</button>}</div>
+    <div className={styles.accountDock}>
+      <div className={styles.contactActions}>
+        <a href="tel:18003090309" className={styles.callUs}><PhoneCall animate aria-hidden="true" />Call us</a>
+        <Link href="/emergency" onClick={onClose} className={styles.emergency}><TriangleAlert aria-hidden="true" />Emergency</Link>
+      </div>
+      {isLoggedIn ? <AccountMenu mobile tone="light" memberId={memberId} members={members} memberLocked={memberLocked} onMemberChange={onMemberChange} onLogout={onLogout} onNavigate={onClose} /> : <button type="button" onClick={onLogin} className={styles.login}><User aria-hidden="true" />Login</button>}</div>
   </motion.div>;
 }

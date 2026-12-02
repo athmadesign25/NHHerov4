@@ -1219,20 +1219,6 @@
   white-space: nowrap;
   text-decoration: none;
 }
-.callUs span { position: relative; }
-.callUs span::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: var(--space-1);
-  background: var(--red-500);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--duration-base) var(--ease-out);
-}
-.callUs:hover span::after,
-.callUs:focus-visible span::after { transform: scaleX(1); }
 .emergencyBtn.emergencyBtnSolid {
   height: var(--space-40);
   background: var(--red-emergency);
@@ -1400,3 +1386,78 @@
 @media (prefers-reduced-motion: reduce) { .siteNav [data-nav-text] { transition: none; } }
 .siteNav .mobileCallUs { justify-content: center; min-width: calc(var(--space-40) + var(--space-4)); }
 .siteNav .mobileCallUs svg { width: var(--space-20); height: var(--space-20); }
+
+/* Desktop menu motion shares a slower cadence; mobile keeps its own behaviour. */
+@media (min-width: 1100px) {
+  .siteNav .navBackdrop {
+    transition: background var(--duration-slowest) var(--ease-out),
+      border-color var(--duration-slowest) var(--ease-out),
+      backdrop-filter var(--duration-slowest) var(--ease-out),
+      -webkit-backdrop-filter var(--duration-slowest) var(--ease-out);
+  }
+  .siteNav .navLink {
+    transition: color var(--duration-slower) var(--ease-out),
+      opacity var(--duration-slower) var(--ease-out),
+      font-weight var(--duration-slow) var(--ease-out);
+  }
+  .siteNav .navLink svg {
+    transition: transform var(--duration-slower) var(--ease-out),
+      color var(--duration-slower) var(--ease-out),
+      stroke-width var(--duration-slower) var(--ease-out);
+  }
+  .siteNav .callUs { transition: color var(--duration-slower) var(--ease-out); }
+  .siteNav .desktopLogoImg { transition-duration: var(--duration-slowest); }
+  .navMenuOverlay { animation: menuBackdropReveal var(--duration-slowest) var(--ease-out) both; }
+}
+
+@keyframes menuBackdropReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .siteNav .navBackdrop, .siteNav .navLink, .siteNav .navLink svg,
+  .siteNav .callUs, .siteNav .desktopLogoImg { transition: none; }
+  .navMenuOverlay { animation: none; }
+}
+
+.desktopCallUs {
+  composes: button from "../ui/SectionButton.module.css";
+  --section-button-height: var(--space-40);
+  --section-button-padding: var(--space-16);
+  --section-button-font-size: var(--font-size-sm);
+  height: var(--space-40);
+  padding-block: 0;
+  white-space: nowrap;
+}
+.siteNav[data-nav-tone="dark"] .desktopCallUs {
+  --section-action-text: var(--color-text-inverse);
+  --section-action-bg: rgba(var(--white-rgb), 0.05);
+  --section-action-border: rgba(var(--white-rgb), 0.5);
+  --section-action-hover-bg: rgba(var(--white-rgb), 0.16);
+  --section-action-hover-border: var(--white);
+}
+.siteNav { --section-button-height: var(--space-40); --section-button-padding: var(--space-16); --section-button-font-size: var(--font-size-sm); }
+
+/* Keep the new outlined contact action clear of the menu labels on laptops. */
+@media (min-width: 1100px) and (max-width: 1199px) {
+  .siteNav .navContainer { padding-inline: var(--space-16); }
+  .siteNav .desktopBrandNav .navLink { padding-inline: var(--space-4); }
+  .siteNav .desktopNav { gap: 0; }
+  .siteNav .desktopLogin { padding-inline: var(--space-16); }
+  .siteNav .desktopCallUs { --section-button-padding: var(--space-12); }
+}
+
+/* Reserve the semibold text width so content-sized menu columns stay still
+   when the link's hover weight changes. The duplicate has no visual height. */
+@media (min-width: 1100px) {
+  .siteNav [data-nav-text][data-nav-label]::after {
+    content: attr(data-nav-label);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 600;
+    pointer-events: none;
+  }
+}

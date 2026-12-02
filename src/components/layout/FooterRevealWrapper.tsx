@@ -83,7 +83,7 @@ export default function FooterRevealWrapper({ children }: { children: React.Reac
   const [pinned, setPinned] = useState(false);
 
   const pathname = usePathname();
-  const isHomePage = pathname === "/" || /^\/L[12]banner\/?$/.test(pathname);
+  const isHomePage = pathname === "/" || pathname === "/services-v2" || /^\/L[12]banner\/?$/.test(pathname);
   const revealFooter = isHomePage && pinned;
 
   useEffect(() => {

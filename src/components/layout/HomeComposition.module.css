@@ -1,0 +1,18 @@
+.desktopApp {
+  display: block;
+}
+
+.compactApp {
+  display: none;
+}
+
+/* Match the app section's animation breakpoint, including landscape tablets. */
+@media (max-width: 1024px) {
+  .desktopApp {
+    display: none;
+  }
+
+  .compactApp {
+    display: block;
+  }
+}

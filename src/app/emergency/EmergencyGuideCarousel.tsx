@@ -12,7 +12,7 @@ export default function EmergencyGuideCarousel({ items, labelledBy, staticMotion
 }) {
   return <WholeCardCarousel label="Guides" labelledBy={labelledBy} staticMotion={staticMotion}>
     {items.map(item => <BlogArticleCard key={item.link} title={item.title} href={item.href} image={item.image}
-      date={item.date} external readingPreview
+      date={item.date} external readingPreview sectionActions
       sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" />)}
   </WholeCardCarousel>;
 }

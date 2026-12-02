@@ -434,33 +434,12 @@
    .secondaryCtaBtn — same padding, radius, border, background, blur, and
    hover treatment (a lighter glass wash, not a solid color fill). */
 .viewAllBtn {
+  composes: dark from "../../ui/SectionButton.module.css";
   position: relative;
   z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-  padding: var(--space-12) var(--space-32);
-  border-radius: 8px;
-  border: 1.5px solid rgba(var(--white-rgb), 0.5);
-  background: rgba(var(--white-rgb), 0.05);
-  color: var(--color-text-inverse);
-  font-family: var(--font-family);
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background var(--duration-base) ease, border-color var(--duration-base) ease, transform var(--duration-base) ease, box-shadow var(--duration-base) ease;
-  backdrop-filter: blur(12px);
-  box-shadow: var(--elevation-3);
 }
 
-.viewAllBtn:hover {
-  background: rgba(var(--white-rgb), 0.16);
-  border-color: var(--white);
-  transform: translateY(-2px);
-  box-shadow: var(--elevation-3);
-}
+
 
 @media (max-width: 1024px) {
   .gridSection {

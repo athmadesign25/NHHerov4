@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Play } from "lucide-react";
 import styles from "./BlogArticleCard.module.css";
+import sectionButton from "@/components/ui/SectionButton.module.css";
 
 export interface BlogArticleCardProps {
   title: string;
@@ -22,6 +23,7 @@ export interface BlogArticleCardProps {
   readingPreview?: boolean;
   showArrow?: boolean;
   spotlight?: boolean;
+  sectionActions?: boolean;
   onPlay?: () => void;
   previewVideoId?: string;
 }
@@ -51,6 +53,7 @@ export default function BlogArticleCard({
   readingPreview = false,
   showArrow = true,
   spotlight = false,
+  sectionActions = false,
   onPlay,
   previewVideoId,
 }: BlogArticleCardProps) {
@@ -132,7 +135,7 @@ export default function BlogArticleCard({
           <Heading className={styles.title} title={title}>{title}</Heading>
           {showArrow && href && !isVideo && !readingPreview && <ArrowRight className={styles.arrow} strokeWidth={2.5} aria-hidden="true" />}
         </div>
-        {readingPreview && href && <span className={styles.readMore}>Read more</span>}
+        {readingPreview && href && <span className={`${styles.readMore} ${sectionActions ? sectionButton.dark : ""}`} data-section-action={sectionActions || undefined}>Read more</span>}
         {!readingPreview && authorName && (
           <div className={styles.authorRow}>
             <span className={`${styles.avatar} ${initials === "NH" ? styles.nhAvatar : styles.doctorAvatar}`} aria-hidden="true">

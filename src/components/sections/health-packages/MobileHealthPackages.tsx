@@ -825,8 +825,8 @@ export default function MobileHealthPackages() {
                                     <FactIconReports />
                                   </span>
                                   <span className={styles.packageCardFactText}>
-                                    <span className={styles.factBold}>{pkg.reportsWithin}</span>
                                     <span className={styles.factLight}>Reports within</span>
+                                    <span className={styles.factBold}>{pkg.reportsWithin}</span>
                                   </span>
                                 </div>
                               </div>

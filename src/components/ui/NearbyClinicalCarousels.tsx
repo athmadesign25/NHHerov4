@@ -1,5 +1,6 @@
 "use client";
 
+import sectionButton from "./SectionButton.module.css";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
@@ -74,6 +75,7 @@ export interface NearbySpecialistsCarouselProps {
   hideCount?: boolean;
   sideControls?: boolean;
   viewAllHref?: string;
+  sectionActions?: boolean;
 }
 
 export function NearbySpecialistsCarousel({
@@ -86,6 +88,7 @@ export function NearbySpecialistsCarousel({
   hideCount = true,
   sideControls = false,
   viewAllHref,
+  sectionActions = false,
 }: NearbySpecialistsCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
@@ -193,9 +196,9 @@ export function NearbySpecialistsCarousel({
               ? `/doctors?speciality=${encodeURIComponent(specialityFilter)}`
               : "/doctors")
           }
-          className={sideControls ? actionStyles.action : styles.viewAllTextLink}
+          className={sectionActions ? sectionButton.button : sideControls ? actionStyles.action : styles.viewAllTextLink}
         >
-          <span className={sideControls ? actionStyles.label : undefined}>{sideControls ? "View all doctors" : "View All Doctors"}</span>
+          <span className={!sectionActions && sideControls ? actionStyles.label : undefined}>{sideControls ? "View all doctors" : "View All Doctors"}</span>
         </Link>
       </div>
     </section>
