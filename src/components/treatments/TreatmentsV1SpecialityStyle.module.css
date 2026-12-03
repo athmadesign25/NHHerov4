@@ -14,10 +14,16 @@
   color: var(--color-text, var(--slate-900));
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1099px) {
   .page {
     --page-nav-height: 56px;
-    --d16-page-gutter: clamp(16px, 4vw, 24px);
+    --d16-page-gutter: clamp(20px, 4vw, 32px);
+  }
+}
+
+@media (max-width: 640px) {
+  .page {
+    --d16-page-gutter: 16px;
   }
 }
 
@@ -97,7 +103,7 @@
 }
 
 .titleHeading {
-  font-size: clamp(26px, 3.4vw, 38px);
+  font-size: clamp(28px, 3.8vw, 38px);
   font-weight: 700;
   letter-spacing: -0.025em;
   color: var(--color-text, var(--slate-900));
@@ -106,7 +112,7 @@
 }
 
 .pageSummary {
-  font-size: clamp(14px, 1.4vw, 16px);
+  font-size: clamp(15px, 1.8vw, 16px);
   color: var(--color-text-secondary, var(--slate-500));
   line-height: 1.55;
   max-width: 820px;
@@ -396,7 +402,7 @@
   align-items: start;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1025px) {
   .layout {
     grid-template-columns: 300px minmax(0, 1fr);
   }
@@ -442,7 +448,7 @@
   border-radius: 9999px;
 }
 
-@media (min-width: 1024px) {
+@media (min-width: 1025px) {
   .sidebar {
     display: block;
   }
@@ -888,7 +894,7 @@
 }
 
 .metricValue {
-  font-size: clamp(20px, 2.2vw, 24px);
+  font-size: clamp(20px, 2.7vw, 24px);
   font-weight: 800;
   color: var(--white);
   line-height: 1.1;
@@ -911,7 +917,7 @@
 }
 
 .procedureName {
-  font-size: clamp(16px, 1.8vw, 19px);
+  font-size: clamp(17px, 2.3vw, 19px);
   font-weight: 700;
   color: var(--white);
   line-height: 1.25;

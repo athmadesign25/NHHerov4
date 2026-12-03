@@ -1,5 +1,6 @@
 "use client";
 
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -170,7 +171,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
           data-nav-theme="dark"
           style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
         >
-          <ClinicalHeroBackdrop src={detail.heroImage} />
+          <ClinicalHeroBackdrop src={warmClinicalImage(detail.heroImage, "hero")} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
@@ -431,7 +432,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                 <ClinicalEditorialFigures
                   items={[
                     {
-                      src: detail.heroImage || "/images/procedures/procedure_mri.png",
+                      src: warmClinicalImage(detail.heroImage, "hero") || "/images/procedures/procedure_mri.png",
                       alt: `${detail.shortTitle} diagnostic suite`,
                       caption: `NABL & NABH Accredited Diagnostic Facility · ${detail.shortTitle}`,
                     },

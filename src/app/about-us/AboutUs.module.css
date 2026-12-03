@@ -8,6 +8,16 @@
   overflow-x: clip;
 }
 
+.pageContainer[data-version="v1"] {
+  --about-landing: var(--white);
+}
+
+.pageContainer[data-version="v3"] {
+  --about-landing: var(--color-library-v3-surface);
+  --clinical-fold-edge: var(--about-landing);
+  --scrim-foot-rgb: var(--color-library-v3-surface-rgb);
+}
+
 .detailHero {
   position: relative;
   isolation: isolate;
@@ -155,6 +165,8 @@
   background: transparent;
 }
 
-.footerBlend {
-  background-image: linear-gradient(to bottom, transparent, var(--journey-ink-bg));
+.mainFlowWrapper :global(#honours) {
+  color-scheme: var(--about-honours-scheme, dark);
+  --honours-body: light-dark(var(--navy-900), var(--slate-300));
+  --honours-credit: light-dark(var(--navy-900), var(--journey-ink-gold));
 }

@@ -148,7 +148,7 @@
 }
 
 .heroSubtitle {
-  font-size: clamp(15px, 1.4vw, 17px);
+  font-size: clamp(15px, 1.9vw, 17px);
   color: rgba(241, 245, 249, 0.92);
   line-height: 1.6;
   margin: 0;
@@ -494,7 +494,7 @@
   }
 
   .heroSubtitle {
-    font-size: clamp(13.5px, 1.2vw, 15px);
+    font-size: clamp(14px, 1.8vw, 15px);
     line-height: 1.48;
   }
 

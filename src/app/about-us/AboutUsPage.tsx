@@ -2,6 +2,7 @@
 
 import { useAboutReducedMotion } from "@/components/about/useAboutReducedMotion";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
 import AboutHeroFilm from "@/components/about/AboutHeroFilm";
 import { useRef } from "react";
 import { motion, useScroll, useTransform, type MotionStyle } from "framer-motion";
@@ -22,22 +23,31 @@ import styles from "./AboutUs.module.css";
 
 export default function AboutUsPage() {
   const { heroMotionStyle, progress } = useHeroShrink("detail");
+  const version = useClinicalScrim();
+  const heroTheme = version === "v1" ? "light" : "dark";
   const reduced = useAboutReducedMotion();
   const honours = useRef<HTMLElement>(null);
   const { scrollYProgress: honoursEntry } = useScroll({ target: honours, offset: ["start end", "start center"] });
-  const daylight = useTransform(() => Math.max(0, Math.min(1, progress.get())) * (1 - honoursEntry.get()));
+  const { scrollYProgress: honoursExit } = useScroll({ target: honours, offset: ["end end", "end center"] });
+  const daylight = useTransform(() => Math.max(
+    Math.max(0, Math.min(1, progress.get())) * (1 - honoursEntry.get()),
+    honoursExit.get(),
+  ));
   const landingWeight = useTransform(progress, value => `${(1 - Math.min(1, Math.max(0, value))) * 100}%`);
   const paper = useTransform(daylight, value => `${value * 100}%`);
   const ink = useTransform(daylight, value => value > 0.45 ? "var(--navy-900)" : "var(--white)");
 
+  const honoursScheme = useTransform(daylight, value => value > 0.45 ? "light" : "dark");
+
   return (
-    <motion.div className={styles.pageContainer} style={{
+    <motion.div className={styles.pageContainer} data-version={version} style={{
       "--about-landing-weight": landingWeight, "--about-paper": paper, "--about-ink": ink, "--about-daylight": daylight,
+      "--about-honours-scheme": honoursScheme,
     } as MotionStyle}>
-      <div data-nav-theme="dark">
+      <div data-nav-theme={heroTheme}>
         <motion.section
           className={styles.detailHero}
-          data-nav-theme="dark"
+          data-nav-theme={heroTheme}
           style={heroMotionStyle}
         >
           <ClinicalHeroBackdrop
@@ -58,7 +68,7 @@ export default function AboutUsPage() {
                   { label: "Home", href: "/" },
                   { label: "About Narayana Health" },
                 ]}
-                theme="dark"
+                theme={heroTheme}
               />
             </motion.div>
 
@@ -130,7 +140,7 @@ export default function AboutUsPage() {
         <AboutTimelineSection />
         <AboutOverviewCarousel />
         <AboutHonoursSection sectionRef={honours} />
-        <BlogCtaBanner className={styles.footerBlend} bg="transparent" eyebrow={null} sweepTitle={!reduced} />
+        <BlogCtaBanner bg="transparent" navTheme="light" eyebrow={null} sweepTitle={!reduced} />
       </main>
 
       <ClinicalFloatingSideActions

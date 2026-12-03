@@ -25,11 +25,11 @@
 .hero {
   position: relative;
   width: 100%;
-  min-height: 620px;
+  min-height: calc(620px + var(--library-hero-extension, 0px));
   display: flex;
   align-items: center;
   padding-top: calc(var(--nav-height, 72px) + 32px);
-  padding-bottom: 48px;
+  padding-bottom: calc(48px + var(--library-hero-extension, 0px));
   overflow: hidden;
   background: transparent;
 }
@@ -40,7 +40,7 @@
     align-items: flex-start;
     justify-content: flex-start;
     padding-top: calc(var(--nav-height, 56px) + 176px);
-    padding-bottom: 36px;
+    padding-bottom: calc(36px + var(--library-hero-extension, 0px));
   }
 }
 
@@ -50,14 +50,14 @@
     align-items: flex-start !important;
     justify-content: flex-start !important;
     padding-top: calc(var(--nav-height, 56px) + 176px) !important;
-    padding-bottom: 32px !important;
+    padding-bottom: calc(32px + var(--library-hero-extension, 0px)) !important;
   }
 }
 
 @media (max-width: 640px) {
   .hero {
     padding-top: calc(var(--nav-height, 56px) + 176px) !important;
-    padding-bottom: 24px;
+    padding-bottom: calc(24px + var(--library-hero-extension, 0px));
   }
 }
 
@@ -69,23 +69,8 @@
   max-width: 100%;
   margin: 0;
   box-sizing: border-box;
-  padding-left: calc(max(4vw, 40px) + 184px);
-  padding-right: calc(max(4vw, 40px) + 184px);
+  padding-inline: var(--library-gutter);
   display: block;
-}
-
-@media (max-width: 1100px) {
-  .heroInner {
-    padding-left: clamp(16px, 4vw, 32px);
-    padding-right: clamp(16px, 4vw, 32px);
-  }
-}
-
-@media (max-width: 640px) {
-  .heroInner {
-    padding-left: 16px;
-    padding-right: 16px;
-  }
 }
 
 .heroContent {

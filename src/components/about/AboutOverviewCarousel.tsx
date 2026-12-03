@@ -150,9 +150,6 @@ export default function AboutOverviewCarousel() {
                     sizes="(max-width: 768px) 82vw, (max-width: 1024px) 46vw, 390px"
                     className={styles.cardBgImage}
                   />
-                  <div className={styles.cardScrim} aria-hidden="true" />
-
-
                   <div className={styles.cardBody}>
                     <h3 className={styles.cardTitle}>{story.title}</h3>
 

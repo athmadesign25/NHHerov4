@@ -3,7 +3,6 @@
 import { useAboutReducedMotion } from "./useAboutReducedMotion";
 import Image from "next/image";
 import { Fragment, useRef, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
-import { Pause, Play } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { useMedalOrbit } from "./useMedalOrbit";
 import { useInView } from "framer-motion";
@@ -35,16 +34,15 @@ function MedalFace({ item }: { item: MedalItem }) {
   );
 }
 
-export default function AboutHonoursSection({ sectionRef, items, heading = "Honours and Recognition" }: {
+export default function AboutHonoursSection({ sectionRef, items: honours = ABOUT_HONOURS_ITEMS, heading = "Honours and Recognition" }: {
   sectionRef?: RefObject<HTMLElement | null>; items?: MedalItem[]; heading?: string;
 }) {
-  const honours = items ?? ABOUT_HONOURS_ITEMS;
   const internalRef = useRef<HTMLElement>(null);
   const ref = sectionRef ?? internalRef;
   const tabs = useRef<HTMLDivElement>(null);
   const visible = useInView(ref, { amount: 0.22 });
   const reduced = useAboutReducedMotion();
-  const { medals, index, select, running, paused, setPaused, setKeyboard } =
+  const { medals, index, select, running, setKeyboard } =
     useMedalOrbit(honours.length, tabs, visible, reduced);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
@@ -124,17 +122,13 @@ export default function AboutHonoursSection({ sectionRef, items, heading = "Hono
                   <article key={item.id} id={`story-${item.id}`} role="tabpanel" aria-labelledby={`medal-${item.id}`}
                     aria-hidden={index !== i} className={styles.copy}>
                     <h3>{i === index && !reduced
-                      ? <TextSweepEffect words={[item.title]} finalColor={items ? "var(--about-ink, var(--white))" : "var(--white)"} sweepMs={820} />
+                      ? <TextSweepEffect words={[item.title]} finalColor="var(--about-ink, var(--white))" sweepMs={820} />
                       : item.title}</h3>
                     <p className={styles.summary}><FallingWords text={item.summary} /></p>
                     <p className={styles.credit}>{item.year && <><time>{item.year}</time> · </>}{item.unitLocation}</p>
                   </article>
                 ))}
               </div>
-              {!items && !reduced && <button type="button" className={styles.playback}
-                onClick={() => setPaused(!paused)} aria-label={paused ? "Resume award animation" : "Pause award animation"}>
-                {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-              </button>}
             </div>
           </div>
         </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
 import type React from "react";
 import {
   useMotionValue,
@@ -306,13 +307,28 @@ const SPECIALITY_LISTING_VARS = {
 export function useLibraryHeroBlendShrink() {
   const { isMobile, smoothProgress, heroScale, heroRadius, heroShadow } = useBlendScrollMetrics("library");
   const reduceMotion = useReducedMotion();
-  const pageBgColor = useTransform(smoothProgress, [0, .22, .65, 1], ["#060c18", "#0b1426", "#eef3f9", "#ffffff"]);
-  const scheme = useTransform(smoothProgress, p => p < .32 ? "dark" : "light");
+  const version = useClinicalScrim();
+  const whitePage = useTransform(smoothProgress, p =>
+    `color-mix(in srgb, var(--white), var(--slate-50) ${reduceMotion ? 0 : Math.max(0, Math.min(1, p)) * 100}%)`
+  );
+  const specialityPage = useTransform(smoothProgress, [0, .22, .65, 1], ["#060c18", "#0b1426", "#eef3f9", "#ffffff"]);
+  const surfaceLightness = useTransform(smoothProgress, [0, .18, .65, 1], [0, 8, 94, 100]);
+  const softerPage = useTransform(surfaceLightness, amount =>
+    `color-mix(in srgb, var(--color-library-v3-surface), var(--white) ${amount}%)`
+  );
+  const scheme = useTransform(smoothProgress, p => p < (version === "v3" ? .24 : .32) ? "dark" : "light");
+  const pageBgColor = { v1: whitePage, v2: specialityPage, v3: softerPage }[version];
   const pageMotionStyle: MotionStyle = {
-    ...SPECIALITY_LISTING_VARS,
-    colorScheme: scheme,
+    ...(version === "v1" ? LIBRARY_WHITE_PAGE_VARS : SPECIALITY_LISTING_VARS),
+    colorScheme: version === "v1" ? "light" : scheme,
     backgroundColor: pageBgColor,
-    ["--clinical-fold-edge" as string]: "rgb(var(--color-speciality-scrim-rgb))",
+    ["--clinical-fold-edge" as string]: version === "v3" ? "var(--color-library-v3-surface)" : "rgb(var(--color-speciality-scrim-rgb))",
+    ...(version === "v3" && {
+      "--scrim-foot-rgb": "var(--color-library-v3-surface-rgb)",
+      "--library-hero-extension": "var(--library-title-pair)",
+      "--library-search-margin": "calc(-1 * var(--space-48))",
+      "--speciality-fold-height": "var(--library-title-pair)",
+    }),
     ["--color-library-hero-base" as string]: pageBgColor,
   };
 

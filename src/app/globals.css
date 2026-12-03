@@ -17,6 +17,10 @@
 :root {
   --color-speciality-scrim-rgb: 6, 14, 27;
   --color-speciality-fold: #060c18;
+  --color-library-v3-surface-rgb: 45, 56, 67;
+  --color-library-v3-surface: rgb(var(--color-library-v3-surface-rgb));
+  /* Two lines of the fluid clinical library heading. */
+  --library-title-pair: calc(2 * 1.18 * clamp(28px, 3.2vw, 44px));
   --speciality-fold-height: clamp(140px, 24vh, 240px);
   --color-library-hero-base: var(--white);
   --color-library-hero-scrim-rgb: var(--black-rgb);
@@ -582,6 +586,7 @@ body:has([data-specialities-page]) #main-content { background-color: transparent
 }
 @media (max-width: 768px) {
   :root {
+    --library-title-pair: calc(2 * var(--leading-tight) * clamp(25px, 6.8vw, 30px));
     --section-y-lg: 96px;
     --section-y: 72px;
     --section-y-sm: 40px;

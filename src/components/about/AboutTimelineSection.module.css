@@ -71,10 +71,30 @@
   pointer-events: none;
 }
 
+.dial::before {
+  inset: -35% -60%;
+  opacity: var(--about-daylight, 1);
+  background: radial-gradient(ellipse closest-side, rgba(var(--white-rgb), 0.5),
+    rgba(var(--white-rgb), 0.35) 45%, rgba(var(--white-rgb), 0.12) 76%, transparent);
+}
 
+.dial {
+  --dial-height: calc(var(--row) * 5);
+  justify-self: end;
+  font-size: clamp(var(--font-size-3xl), 9.4vw, var(--font-size-6xl));
+  width: min(100%, calc(4ch + var(--space-12) + var(--curve-width)));
+}
 .track { position: relative; scrollbar-width: none; user-select: none; }
 .track::-webkit-scrollbar { display: none; }
 .track::before, .track::after { content: ""; display: block; }
+.track {
+  height: var(--dial-height);
+  overflow: hidden auto;
+  padding-inline-end: calc(var(--curve-width) + var(--space-4));
+  scroll-snap-type: y mandatory;
+  mask-image: linear-gradient(transparent, var(--navy-900) 14%, var(--navy-900) 86%, transparent);
+}
+.track::before, .track::after { height: calc((var(--dial-height) - var(--row)) / 2); }
 
 .date {
   scroll-snap-align: center;
@@ -104,6 +124,18 @@
   outline-offset: calc(-1 * var(--space-2));
 }
 
+.curve {
+  position: absolute;
+  inset-block: 0;
+  right: 0;
+  height: 100%;
+  width: var(--curve-width);
+  fill: none;
+  mask-image: linear-gradient(transparent, var(--navy-900) 18% 82%, transparent);
+  stroke: rgba(var(--blue-brand-rgb), 0.35);
+  stroke-width: var(--space-1);
+  pointer-events: none;
+}
 
 .needle {
   position: absolute;
@@ -128,6 +160,7 @@
   background: currentColor;
 }
 
+.needle { color: var(--red-500); }
 
 .story { position: relative; z-index: 1; display: grid; align-items: center; min-width: 0; }
 .storyCopy {
@@ -162,17 +195,17 @@
 }
 
 @media (max-width: 640px) {
-  .horizontal .subject {
-    bottom: 38%;
-    mask-image: linear-gradient(to bottom, var(--navy-900) 16%, rgba(var(--navy-900-rgb), 0.7) 32%, transparent 70%);
+  .subject {
+    bottom: 0;
   }
 }
 
 @media (min-width: 641px) {
   .subject {
-    inset: 0 30% 0 -12%;
-    mask-image: linear-gradient(90deg, var(--navy-900) 25%, rgba(var(--navy-900-rgb), 0.9) 42%,
-      rgba(var(--navy-900-rgb), 0.5) 59%, rgba(var(--navy-900-rgb), 0.1) 78%, transparent 94%);
+    inset: 0;
+    mask-image: linear-gradient(to right, var(--navy-900) 8%, rgba(var(--navy-900-rgb), 0.85) 22%,
+      rgba(var(--navy-900-rgb), 0.5) 38%, rgba(var(--navy-900-rgb), 0.25) 50%,
+      rgba(var(--navy-900-rgb), 0.08) 65%, transparent 86%);
   }
 
   .content {
@@ -181,6 +214,11 @@
     padding-top: var(--nav-height);
   }
 
+  .dial {
+    --curve-width: var(--space-32);
+    --dial-height: min(64svh, calc(var(--row) * 7));
+    font-size: clamp(var(--font-size-6xl), 7.2vw, var(--space-128));
+  }
   .story { padding-inline-end: var(--space-32); }
   .story p { font-size: var(--font-size-lg); line-height: var(--leading-relaxed); }
 }
@@ -199,89 +237,5 @@
   .story p { font-size: var(--font-size-sm); margin-top: var(--space-8); }
 }
 
-.horizontal .content {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 1fr auto;
-  grid-template-areas: "story" "dial";
-  align-self: stretch;
-  gap: var(--space-32);
-  padding-block: clamp(var(--space-96), 28svh, calc(var(--space-128) * 2)) var(--space-48);
-}
-.horizontal .story { grid-area: story; }
-.horizontal .dial {
-  --cell: clamp(var(--space-96), 17vw, calc(var(--space-128) + var(--space-80)));
-  grid-area: dial;
-  font-size: clamp(var(--font-size-4xl), 5.5vw, var(--font-size-7xl));
-}
-
-.horizontal .dial::before {
-  opacity: var(--about-daylight, 1);
-  inset: calc(-1 * var(--space-96)) -100vw -100svh;
-  background: var(--color-surface);
-  mask-image: linear-gradient(to bottom, transparent, var(--navy-900) var(--space-96));
-}
-
-.horizontal .track {
-  display: flex;
-  align-items: end;
-  overflow: auto hidden;
-  scroll-snap-type: x mandatory;
-  mask-image: linear-gradient(to right, transparent, var(--navy-900) 10%, var(--navy-900) 90%, transparent);
-}
-.horizontal .track::before, .horizontal .track::after { flex: 0 0 calc((100% - var(--cell)) / 2); }
-.horizontal .date {
-  position: relative;
-  flex: 0 0 var(--cell);
-  height: calc(1.2em + var(--space-32));
-  padding-bottom: var(--space-20);
-  justify-content: center;
-}
-.horizontal .date span { transform-origin: center; }
-.horizontal .date::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--space-6);
-  background: repeating-linear-gradient(to right, var(--color-border) 0 var(--space-1), transparent var(--space-1) 12.5%);
-}
-.horizontal .date::before {
-  content: "";
-  position: absolute;
-  inset: auto auto 0 50%;
-  width: var(--space-1);
-  height: var(--space-12);
-  background: var(--slate-400);
-}
-.horizontal .dial::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--space-1);
-  background: linear-gradient(90deg, transparent, var(--color-border) 15% 85%, transparent);
-  pointer-events: none;
-}
-.horizontal .needle {
-  top: auto;
-  bottom: 0;
-  left: 50%;
-  width: var(--space-2);
-  height: var(--space-16);
-  z-index: 1;
-  transform: translateX(-50%);
-}
-.horizontal .needle::before { top: 0; left: 50%; transform: translate(-50%, -50%); }
 .dial .track[data-dragging] { scroll-snap-type: none; }
 .track[data-dragging] .date { cursor: grabbing; }
-@media (min-width: 641px) {
-  .horizontal .content {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    grid-template-areas: ". story" "dial dial";
-    padding-block: var(--nav-height) var(--section-y-sm);
-    gap: var(--space-24) clamp(var(--space-32), 5vw, var(--space-80));
-  }
-  .horizontal .subject {
-    bottom: 12%;
-    mask-image: linear-gradient(to right, var(--navy-900) 28%, rgba(var(--navy-900-rgb), 0.85) 47%, transparent 90%),
-      linear-gradient(to bottom, var(--navy-900) 56%, transparent 100%);
-  }
-}

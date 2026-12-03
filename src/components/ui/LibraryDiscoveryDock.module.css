@@ -21,6 +21,10 @@
   flex-direction: column;
 }
 
+.directoryStickyScope[data-follows-hero] {
+  --directory-gap: var(--library-search-margin);
+}
+
 .stickySentinel {
   width: 100%;
   height: 1px;
@@ -217,6 +221,21 @@
 .clearSearchBtn:hover {
   color: var(--dyn-search-clear-hover-text, #ffffff);
   background: var(--dyn-search-clear-hover-bg, rgba(255, 255, 255, 0.15));
+}
+
+.inFlowFilterHeader[data-hero-search="v3"] .searchBoxWrap {
+  --dyn-search-bg: rgba(var(--white-rgb), .80);
+  --dyn-search-text: var(--color-text);
+  --dyn-search-placeholder: var(--color-text-secondary);
+  --dyn-search-clear-hover-text: var(--color-primary);
+  --dyn-search-clear-hover-bg: var(--color-primary-tint);
+  --dyn-search-border-focus: var(--color-primary);
+  --dyn-search-shadow-focus: var(--shadow-focus-ring);
+  --dyn-search-grad-1: var(--red-500);
+  --dyn-search-grad-2: var(--violet-600);
+  --dyn-search-grad-3: var(--cyan-bright);
+  --dyn-search-outline-opacity: .65;
+  --dyn-search-outline-hover-opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {

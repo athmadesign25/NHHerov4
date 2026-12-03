@@ -1,6 +1,6 @@
 "use client";
 
-import { clinicalCardImage } from "@/lib/clinicalCardImage";
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import React, {
   useState,
   useEffect,
@@ -247,7 +247,7 @@ export default function TreatmentsV2Library() {
           { value: "100K+", label: "Complex Surgeries" },
         ]}
         rightFocal
-        backgroundImage="/images/clinical-library/nh-palette/procedures.webp"
+        backgroundImage="/images/clinical-library/nh-palette/warm/procedures.webp"
         imageAlt="A surgeon preparing for a procedure"
       />
 
@@ -356,7 +356,7 @@ export default function TreatmentsV2Library() {
                       >
                         <div className={styles.cardImageWrap}>
                           <Image
-                            src={clinicalCardImage(item.image)}
+                            src={warmClinicalImage(item.image, "card")}
                             alt={item.title}
                             fill
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

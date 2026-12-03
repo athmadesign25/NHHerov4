@@ -1,5 +1,6 @@
 "use client";
 
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
@@ -208,7 +209,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
           data-nav-theme="dark"
           style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
         >
-          <ClinicalHeroBackdrop src={detail.heroImage} />
+          <ClinicalHeroBackdrop src={warmClinicalImage(detail.heroImage, "hero")} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
@@ -602,7 +603,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 {/* Clean Clinical Figure (No nested cards or duplicate metrics) */}
                 <div className={styles.clinicalFigureContainer}>
                   <Image
-                    src={detail.heroImage}
+                    src={warmClinicalImage(detail.heroImage, "hero")}
                     alt={`${detail.title} clinical reference`}
                     fill
                     sizes="(max-width: 900px) 100vw, 840px"
