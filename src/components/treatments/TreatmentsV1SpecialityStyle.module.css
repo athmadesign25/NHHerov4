@@ -818,15 +818,13 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 281px;
+  height: 230px;
   max-height: 100%;
-  background: linear-gradient(
-    180deg,
-    rgba(7, 19, 34, 0) 7.95%,
-    rgba(7, 19, 34, 0.677) 46.73%,
-    rgba(7, 19, 34, 0.859) 73.41%,
-    rgba(7, 19, 34, 0.94) 100%
-  );
+  background: var(--card-scrim-rest);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-scrim-mask);
+  mask-image: var(--card-scrim-mask);
   z-index: 2;
   transition: opacity var(--duration-emphasis) ease;
 }

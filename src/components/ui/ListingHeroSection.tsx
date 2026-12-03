@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, type MotionStyle } from "framer-motion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import HeroParameters, { type HeroParameter } from "./HeroParameters";
 import ListingHeroStats, { type ListingHeroStat } from "./ListingHeroStats";
 export type { ListingHeroStat } from "./ListingHeroStats";
 import { duration, ease } from "@/lib/motion";
@@ -28,6 +29,8 @@ export interface ListingHeroSectionProps {
   titleSweepMs?: number;
   subtext: string | React.ReactNode;
   cta?: ListingHeroCta | React.ReactNode;
+  parameters?: readonly HeroParameter[];
+  /** Existing Speciality and Centre of Excellence presentation. */
   stats?: ListingHeroStat[];
   backgroundImage?: string;
   imageAlt?: string;
@@ -39,6 +42,7 @@ export interface ListingHeroSectionProps {
   shrinkOnScroll?: boolean;
   imagePosition?: string;
   heroMotionStyle?: MotionStyle;
+  hideBackdropMedia?: boolean;
 }
 
 export default function ListingHeroSection(props: ListingHeroSectionProps) {
@@ -58,6 +62,7 @@ function ListingHeroContent({
   subtext,
   cta,
   stats,
+  parameters,
   backgroundImage = "/doctor_patient.png",
   imageAlt = "Doctor and clinical team providing compassionate healthcare",
   imagePriority = true,
@@ -67,6 +72,7 @@ function ListingHeroContent({
   id,
   imagePosition,
   heroMotionStyle,
+  hideBackdropMedia = false,
 }: ListingHeroSectionProps) {
   // Title content helper (TextSweepEffect or plain text)
   const titleWords = Array.isArray(title) ? title : [title];
@@ -149,11 +155,19 @@ function ListingHeroContent({
       <motion.section
         className={`${styles.hero} ${className}`}
         data-nav-theme="dark"
+        data-scrim-mode="v5"
         id={id}
         style={heroMotionStyle}
       >
         {/* ── 1. BACKGROUND LAYERS & PARALLAX IMAGE ── */}
-      <ClinicalHeroBackdrop src={backgroundImage} alt={imageAlt} priority={imagePriority} rightFocal={rightFocal} imagePosition={imagePosition} />
+      <ClinicalHeroBackdrop
+        src={backgroundImage}
+        alt={imageAlt}
+        priority={imagePriority}
+        rightFocal={rightFocal}
+        imagePosition={imagePosition}
+        showMedia={!hideBackdropMedia}
+      />
 
       {/* ── 2. FOREGROUND CONTENT ── */}
       <div className={styles.heroInner} data-listing-hero-content>
@@ -208,7 +222,7 @@ function ListingHeroContent({
           )}
 
           {/* And then below it - Stats */}
-          {stats && stats.length > 0 && (
+          {parameters ? <HeroParameters items={parameters} /> : stats && stats.length > 0 && (
             <ListingHeroStats stats={stats} compact={rightFocal && stats.length === 4} />
           )}
 

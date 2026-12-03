@@ -1,12 +1,11 @@
 "use client";
 
+import HeroParameters from "@/components/ui/HeroParameters";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useRef } from "react";
 import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
-import RollingNumber from "@/components/ui/RollingNumber";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { Award } from "lucide-react";
 import { CsrHeroData } from "@/data/csrData";
 import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
@@ -18,7 +17,7 @@ interface CsrHeroProps {
 
 export default function CsrHero({ data }: CsrHeroProps) {
   const sectionRef = useRef<HTMLElement>(null);
-  const { heroMotionStyle } = useLibraryHeroBlendShrink();
+  const { heroMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
 
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -37,12 +36,13 @@ export default function CsrHero({ data }: CsrHeroProps) {
   return (
     <div style={{ position: "relative", overflowX: "clip" }}>
       <motion.section
+        id="csr-hero"
         ref={sectionRef}
         className={styles.heroSection}
         data-nav-theme="dark"
         style={heroMotionStyle}
       >
-        <ClinicalHeroBackdrop src={data.image} alt="Community health nurse speaking with a resident at a rural clinic" />
+        <ClinicalHeroBackdrop src={data.image} alt="Community health nurse speaking with a resident at a rural clinic" showMedia={!isFullFoldStage} />
 
       {/* Main Container with subtle scroll elevation */}
       <motion.div
@@ -85,9 +85,7 @@ export default function CsrHero({ data }: CsrHeroProps) {
             </a>
           </div>
 
-          <MobileRollingStats
-            items={data.stats.map((s) => ({ staticValue: s.value, label: s.label }))}
-          />
+          <HeroParameters items={data.stats} />
         </motion.div>
 
         {/* Bottom Metrics & Milestone Row */}
@@ -97,16 +95,6 @@ export default function CsrHero({ data }: CsrHeroProps) {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
         >
-          <div data-hero-stats className={styles.statsGrid}>
-            {data.stats.map((stat, idx) => (
-              <div key={idx} className={styles.statBlock}>
-                <span className={styles.statNumber}>
-                  <RollingNumber value={stat.value} />
-                </span>
-                <span className={styles.statLabel}>{stat.label}</span>
-              </div>
-            ))}
-          </div>
 
           <div className={styles.statsDivider} />
 

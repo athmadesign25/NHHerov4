@@ -4,6 +4,7 @@ import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import MiniFilterChip from "./MiniFilterChip";
 import styles from "./OrganSystemChipsCarousel.module.css";
 
 export interface OrganFilterOption {
@@ -164,43 +165,15 @@ export default function OrganSystemChipsCarousel({
             </button>
           )}
           {isMiniPills && showAllOption && (
-            <button
-              type="button"
-              className={`${styles.miniPillBtn} ${selectedOrgan === null ? styles.miniPillBtnActive : ""}`}
-              onClick={() => onSelectOrgan(null)}
-              aria-pressed={selectedOrgan === null}
-            >
-              <span className={styles.miniPillCircle} aria-hidden="true">
-                <span className={styles.miniAllDotGrid}>
-                  <span /><span /><span /><span />
-                </span>
-              </span>
-              <span className={styles.miniPillLabel}>All</span>
-            </button>
+            <MiniFilterChip label="All" selected={selectedOrgan === null} onClick={() => onSelectOrgan(null)} />
           )}
           {options.map((opt) => {
             const isActive = selectedOrgan === opt.value;
             if (isMiniPills) {
               return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  className={`${styles.miniPillBtn} ${isActive ? styles.miniPillBtnActive : ""}`}
-                  onClick={() => onSelectOrgan(isActive ? null : opt.value)}
-                  aria-pressed={isActive}
-                  title={opt.label}
-                >
-                  <span className={styles.miniPillCircle} aria-hidden="true">
-                    <Image
-                      src={opt.image}
-                      alt=""
-                      width={16}
-                      height={16}
-                      className={styles.miniPillIcon}
-                    />
-                  </span>
-                  <span className={styles.miniPillLabel}>{opt.shortLabel || opt.label}</span>
-                </button>
+                <MiniFilterChip key={opt.value} label={opt.shortLabel || opt.label} title={opt.label}
+                  selected={isActive} onClick={() => onSelectOrgan(isActive ? null : opt.value)}
+                  icon={<Image src={opt.image} alt="" width={16} height={16} className={styles.miniPillIcon} />} />
               );
             }
             if (isCleanTabs) {

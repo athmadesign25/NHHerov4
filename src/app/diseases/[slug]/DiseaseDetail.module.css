@@ -227,14 +227,35 @@
   }
 }
 
+.topUtilityRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 30;
+}
+
 .heroBreadcrumbs {
+  flex: 1 1 auto;
+  min-width: 0;
   margin-bottom: 0;
   opacity: 0.85;
 }
 
 @media (max-width: 768px) {
+  .topUtilityRow {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
   .heroBreadcrumbs {
     display: block;
+    width: 100%;
     margin-bottom: 0;
     opacity: 0.85;
   }
@@ -1532,15 +1553,18 @@
 .refDocFullGradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(6, 11, 20, 0.96) 0%,
-    rgba(6, 11, 20, 0.72) 42%,
-    rgba(6, 11, 20, 0.25) 60%,
-    transparent 80%
-  );
+  background: var(--card-doctor-scrim);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-doctor-mask);
+  mask-image: var(--card-doctor-mask);
   pointer-events: none;
   z-index: 1;
+  transition: background var(--duration-base) var(--ease-out);
+}
+
+.refDoctorCard:hover .refDocFullGradient {
+  background: var(--card-scrim-hover);
 }
 
 .refDocOverlayContent {

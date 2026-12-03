@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { ChevronDown, ChevronUp, Globe, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import styles from "./BlogLanguageChanger.module.css";
@@ -20,17 +20,47 @@ export const BLOG_LANGUAGES: LanguageOption[] = [
   { code: "te", label: "Telugu", native: "తెలుగు" },
 ];
 
+// Shared language store so hero and sticky breadcrumb switchers stay in sync on reading pages
+let activeLanguage: LanguageOption = BLOG_LANGUAGES[0];
+const languageListeners = new Set<() => void>();
+
+function subscribeLanguage(listener: () => void) {
+  languageListeners.add(listener);
+  return () => {
+    languageListeners.delete(listener);
+  };
+}
+
+function getLanguageSnapshot() {
+  return activeLanguage;
+}
+
+function getServerLanguageSnapshot() {
+  return BLOG_LANGUAGES[0];
+}
+
+function setSharedLanguage(lang: LanguageOption) {
+  activeLanguage = lang;
+  languageListeners.forEach((listener) => listener());
+}
+
 interface BlogLanguageChangerProps {
   theme?: "dark" | "light";
+  variant?: "hero" | "sticky" | "default";
   onLanguageChange?: (lang: LanguageOption) => void;
 }
 
 export default function BlogLanguageChanger({
   theme = "dark",
+  variant = "default",
   onLanguageChange,
 }: BlogLanguageChangerProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedLang, setSelectedLang] = useState<LanguageOption>(BLOG_LANGUAGES[0]);
+  const selectedLang = useSyncExternalStore(
+    subscribeLanguage,
+    getLanguageSnapshot,
+    getServerLanguageSnapshot
+  );
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Close when clicking outside
@@ -63,17 +93,24 @@ export default function BlogLanguageChanger({
   }, [isOpen]);
 
   const handleSelect = (lang: LanguageOption) => {
-    setSelectedLang(lang);
+    setSharedLanguage(lang);
     setIsOpen(false);
     if (onLanguageChange) {
       onLanguageChange(lang);
     }
   };
 
+  const variantClass =
+    variant === "hero"
+      ? styles.variantHero
+      : variant === "sticky"
+      ? styles.variantSticky
+      : "";
+
   return (
     <div
       ref={containerRef}
-      className={`${styles.changerWrapper} ${theme === "light" ? styles.themeLight : styles.themeDark}`}
+      className={`${styles.changerWrapper} ${theme === "light" ? styles.themeLight : styles.themeDark} ${variantClass}`}
     >
       {/* Trigger Button */}
       <button
@@ -84,11 +121,12 @@ export default function BlogLanguageChanger({
         aria-haspopup="listbox"
         aria-label={`Select language, currently ${selectedLang.label}`}
       >
+        <Globe size={variant === "sticky" ? 13 : 15} className={styles.globeIcon} aria-hidden="true" />
         <span className={styles.langLabel}>{selectedLang.label}</span>
         {isOpen ? (
-          <ChevronUp size={15} className={styles.chevronIcon} />
+          <ChevronUp size={variant === "sticky" ? 13 : 15} className={styles.chevronIcon} aria-hidden="true" />
         ) : (
-          <ChevronDown size={15} className={styles.chevronIcon} />
+          <ChevronDown size={variant === "sticky" ? 13 : 15} className={styles.chevronIcon} aria-hidden="true" />
         )}
       </button>
 
@@ -121,7 +159,7 @@ export default function BlogLanguageChanger({
                       <span className={styles.nativeSubtext}>{lang.native}</span>
                     )}
                   </div>
-                  {isSelected && <Check size={14} className={styles.checkIcon} />}
+                  {isSelected && <Check size={14} className={styles.checkIcon} aria-hidden="true" />}
                 </button>
               );
             })}
@@ -131,4 +169,3 @@ export default function BlogLanguageChanger({
     </div>
   );
 }
-

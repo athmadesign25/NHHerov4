@@ -1,6 +1,7 @@
 /* ─── REUSABLE LISTING HERO SECTION ─────────────────────────────────────────── */
 .heroOuterWrapper {
   position: relative;
+  z-index: 1;
   overflow-x: clip;
   margin-left: 0;
   margin-right: 0;
@@ -32,6 +33,10 @@
   padding-bottom: calc(48px + var(--library-hero-extension, 0px));
   overflow: hidden;
   background: transparent;
+}
+
+.hero:is([data-scrim-mode="v4"], [data-scrim-mode="v5"]) :is(h1, p, [data-hero-stats] span, [data-hero-stats] div) {
+  text-shadow: 0 var(--space-1) var(--space-12) rgba(var(--black-rgb), .35);
 }
 
 @media (max-width: 900px) {

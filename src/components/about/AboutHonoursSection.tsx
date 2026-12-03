@@ -35,8 +35,8 @@ function MedalFace({ item }: { item: MedalItem }) {
   );
 }
 
-export default function AboutHonoursSection({ sectionRef, items, heading = "Honours and Recognition" }: {
-  sectionRef?: RefObject<HTMLElement | null>; items?: MedalItem[]; heading?: string;
+export default function AboutHonoursSection({ sectionRef, items, heading = "Honours and Recognition", centeredHeading = false }: {
+  sectionRef?: RefObject<HTMLElement | null>; items?: MedalItem[]; heading?: string; centeredHeading?: boolean;
 }) {
   const honours = items ?? ABOUT_HONOURS_ITEMS;
   const internalRef = useRef<HTMLElement>(null);
@@ -63,10 +63,15 @@ export default function AboutHonoursSection({ sectionRef, items, heading = "Hono
   }
 
   return (
-    <section id="honours" ref={ref} data-single={honours.length === 1 || undefined} aria-labelledby="honours-title" data-nav-theme="dark"
+    <section id="honours" ref={ref} data-single={honours.length === 1 || undefined} aria-labelledby="honours-title" data-nav-theme="light"
       data-visible={visible} data-running={running} className={styles.section}>
       <div className={styles.stage}>
         <div className={styles.inner}>
+          {centeredHeading && (
+            <h2 id="honours-title" className={`${styles.heading} ${styles.headingCentered}`}>
+              {reduced ? heading : <TextSweepEffect words={[heading]} finalColor="var(--navy-900)" sweepMs={1200} />}
+            </h2>
+          )}
           <div className={styles.showcase}>
             <div className={styles.art} role="tablist" aria-label="Choose an award" ref={tabs} data-lenis-prevent-wheel
               onFocus={event => setKeyboard(event.target.matches(":focus-visible"))}
@@ -116,15 +121,17 @@ export default function AboutHonoursSection({ sectionRef, items, heading = "Hono
               </div>
             </div>
             <div className={styles.details}>
-              <h2 id="honours-title" className={styles.heading}>
-                {reduced ? heading : <TextSweepEffect words={[heading]} finalColor="var(--about-ink, var(--white))" sweepMs={1200} />}
-              </h2>
+              {!centeredHeading && (
+                <h2 id="honours-title" className={styles.heading}>
+                  {reduced ? heading : <TextSweepEffect words={[heading]} finalColor="var(--navy-900)" sweepMs={1200} />}
+                </h2>
+              )}
               <div className={styles.stories}>
                 {honours.map((item, i) => (
                   <article key={item.id} id={`story-${item.id}`} role="tabpanel" aria-labelledby={`medal-${item.id}`}
                     aria-hidden={index !== i} className={styles.copy}>
                     <h3>{i === index && !reduced
-                      ? <TextSweepEffect words={[item.title]} finalColor={items ? "var(--about-ink, var(--white))" : "var(--white)"} sweepMs={820} />
+                      ? <TextSweepEffect words={[item.title]} finalColor="var(--navy-900)" sweepMs={820} />
                       : item.title}</h3>
                     <p className={styles.summary}><FallingWords text={item.summary} /></p>
                     <p className={styles.credit}>{item.year && <><time>{item.year}</time> · </>}{item.unitLocation}</p>

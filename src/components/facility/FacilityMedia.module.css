@@ -12,9 +12,11 @@
 .tile[data-slot="2"] { grid-area: third; }
 .card > a { border-radius: var(--radius-xl); box-shadow: none; }
 .tile .card > a { height: 100%; }
-.tile a[aria-haspopup="dialog"]::after {
-  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-  background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), .65), transparent var(--space-64));
+@media (min-width: 768px) {
+  .tile a[aria-haspopup="dialog"]::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), .65), transparent var(--space-64));
+  }
 }
 .pagination { display: flex; align-items: center; justify-content: center; margin-block-start: var(--space-12); }
 .pagination button {
