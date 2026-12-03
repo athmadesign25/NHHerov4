@@ -3,6 +3,7 @@
   inset: auto;
   margin: 0;
   padding: 0;
+  width: min(calc(var(--space-128) * 3), calc(100vw - var(--space-16)));
   max-height: calc(var(--space-128) * 2 + var(--space-96) + var(--space-8));
   overflow: hidden;
 }

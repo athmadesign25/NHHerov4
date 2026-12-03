@@ -21,16 +21,16 @@ export default function MobileAppointmentSheet({ children, labelledBy, onClose, 
   const present = useIsPresent();
   const reduced = useReducedMotion();
   // Retain the focus/scroll lease through the exit animation.
-  useBookingFocus(true, surface);
+  useBookingFocus(!suspended, surface);
   useEffect(() => {
-    if (present) surface.current?.querySelector<HTMLElement>("[data-appointment-header] h2")?.focus({ preventScroll: true });
-  }, [present]);
+    if (present && !suspended) surface.current?.querySelector<HTMLElement>("[data-appointment-header] h2")?.focus({ preventScroll: true });
+  }, [present, suspended]);
 
   return createPortal(<>
     <BookingBackdrop open={present} suspended={suspended} onDismiss={onClose} />
     <motion.section ref={surface} className={styles.sheet} data-booking-focus data-mobile-appointment-sheet
       role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1}
-      inert={!present || undefined}
+      inert={!present || suspended || undefined}
       style={{ y: offset }}
       initial={reduced ? { opacity: 0 } : { y: "100%" }} animate={{ y: 0, opacity: 1 }}
       exit={reduced ? { opacity: 0 } : { y: "100%" }}

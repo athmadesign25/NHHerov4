@@ -45,6 +45,16 @@ export function getDesign3BookingSlots(
 
   const advertisedSlot = nextSlot(doctor, mode, now);
   const slots = generateTimeSlots();
+  // D20's secondary practices have separate demo sessions. Derive the index
+  // from the canonical doctor, never the card's selected/reordered locations.
+  // Keep the main practice's established grid (including executive slots).
+  const practiceIndex = doctorHospitals(doctor).indexOf(hospital);
+  const secondaryStarts = mode === "hospital"
+    ? ["12:45 PM", "05:30 PM", "06:30 PM", "07:30 PM"]
+    : ["03:15 PM", "06:00 PM", "07:00 PM", "08:00 PM"];
+  const sessionStart = scheduleContext === "d20" && practiceIndex > 0
+    ? indiaAppointmentTimestamp(date, secondaryStarts[Math.min(practiceIndex - 1, secondaryStarts.length - 1)])
+    : null;
   if (advertisedSlot && indiaDate(advertisedSlot) === date) {
     const time = indiaClock(advertisedSlot);
     const hour = Number(time.slice(0, 2)) % 12 + (time.endsWith("PM") ? 12 : 0);
@@ -60,6 +70,7 @@ export function getDesign3BookingSlots(
         isExecutive: Boolean(getExecutiveSlot({ doctorId, date, mode, hospital, time: slot.time })),
       } : {}),
       available: slot.available && timestamp(slot.time) > now.getTime() &&
+        (sessionStart === null || timestamp(slot.time) >= sessionStart) &&
         (!advertisedSlot || timestamp(slot.time) >= advertisedSlot.getTime()),
     }))
     .sort((a, b) => timestamp(a.time) - timestamp(b.time));

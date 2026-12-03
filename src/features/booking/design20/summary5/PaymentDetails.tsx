@@ -2,33 +2,31 @@
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ShieldCheck } from "lucide-react";
-import { duration, ease } from "@/lib/motion";
 import type { PaymentChoice } from "../../design7/model";
 import type { BookingDoctorSummary, ConsultationType } from "../../types";
 import useMobileBookingSheet from "../../components/useMobileBookingSheet";
 import type { design20Pricing } from "../pricing";
-import BookingAmount from "../previous/BookingAmount";
+import BookingReceipt from "./BookingReceipt";
+import MemberSuccessToast from "./MemberSuccessToast";
 import { summaryPaymentActions } from "./presentation";
-import sharedStyles from "../previous/BookingSummary.module.css";
 import styles from "./BookingSummary5.module.css";
 import paymentStyles from "./PaymentDetails.module.css";
 
-export default function PaymentDetails({ pricing, mode, allowed, disabled, busy, feedback, recovery, obscured = false, onSubmit, onSkip }: {
+export default function PaymentDetails({ pricing, mode, allowed, disabled, busy, feedback, memberFeedback, onDismissMemberFeedback, recovery, obscured = false, onSubmit, onSkip }: {
   pricing: ReturnType<typeof design20Pricing>;
   mode: ConsultationType;
   allowed: BookingDoctorSummary["paymentMethods"];
   disabled: boolean;
   busy: boolean;
   feedback?: string;
+  memberFeedback: string;
+  onDismissMemberFeedback: () => void;
   recovery: boolean;
   obscured?: boolean;
   onSubmit: (payment: PaymentChoice) => void;
   onSkip: () => void;
 }) {
   const id = useId();
-  const reduced = useReducedMotion();
   const mobile = useMobileBookingSheet();
   const reserve = useRef<HTMLDivElement>(null);
   const footer = useRef<HTMLDivElement>(null);
@@ -36,7 +34,6 @@ export default function PaymentDetails({ pricing, mode, allowed, disabled, busy,
   const covered = pricing.minorUnits.total === 0;
   const actions = summaryPaymentActions(pricing.minorUnits.total, mode, allowed, recovery);
   const displayedActions = [...actions].reverse();
-  const coveredBy = [pricing.hasSponsorship ? pricing.sponsorship?.label : null, pricing.hasCoupon ? "coupon savings" : null, pricing.hasHealthCredits ? "health credits" : null].filter(Boolean).join(" + ");
 
   useLayoutEffect(() => {
     if (!mobile || !reserve.current || !footer.current) return;
@@ -66,42 +63,9 @@ export default function PaymentDetails({ pricing, mode, allowed, disabled, busy,
   </div>;
 
   return <section className={styles.paymentDetails} aria-labelledby={`${id}-heading`}>
+    <MemberSuccessToast message={memberFeedback} onDismiss={onDismissMemberFeedback} dockRef={footer} docked={mobile} />
     <h2 id={`${id}-heading`}>Payment details</h2>
-    <dl className={styles.breakdown}>
-      <div><dt>Consultation fee</dt><dd>{pricing.base}</dd></div>
-      {pricing.hasSponsorship && <div className={styles.saving}><dt>{pricing.sponsorship?.label} benefit</dt><dd>−{pricing.sponsorshipDiscount}</dd></div>}
-      {pricing.hasCoupon && <div className={styles.saving}><dt>Coupon savings</dt><dd>−{pricing.couponDiscount}</dd></div>}
-      {pricing.hasHealthCredits && <div className={styles.saving}><dt>Health credits</dt><dd>−{pricing.healthCreditsDiscount}</dd></div>}
-      <div className={styles.total}><dt>{covered ? "Amount due" : "Total payable"}</dt><dd><BookingAmount value={covered ? "Fully covered" : pricing.total} animated /></dd></div>
-    </dl>
-    {covered ? <p className={styles.covered}><ShieldCheck size={18} aria-hidden /><span>{coveredBy ? `Covered by ${coveredBy}.` : "No payment required."}</span></p>
-      : <div className={sharedStyles.savingsFeedback} data-summary-savings>
-        <AnimatePresence initial={false} mode="popLayout">
-          {pricing.hasDiscount && <motion.div
-            key="savings"
-            layout={reduced ? false : "position"}
-            className={sharedStyles.savingsStrip}
-            aria-hidden="true"
-            initial={{ opacity: 0, y: reduced ? 0 : 4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: reduced ? 0 : 2 }}
-            transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }}
-          >
-            <span>You save <span className={sharedStyles.savingsValue}>
-              <AnimatePresence initial={false}>
-                <motion.strong
-                  key={pricing.discount}
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: reduced ? 0 : duration.base }}
-                >{pricing.discount}</motion.strong>
-              </AnimatePresence>
-            </span> on this booking</span>
-            <span key={`${pricing.coupon?.code}-${pricing.sponsorship?.id}-${pricing.healthCreditsUsed}-${pricing.discount}`} className={sharedStyles.savingsShimmer} />
-          </motion.div>}
-        </AnimatePresence>
-      </div>}
+    <BookingReceipt pricing={pricing} />
     <span className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{covered ? "Fully covered. No payment required." : pricing.hasDiscount ? `You save ${pricing.discount}. Total payable ${pricing.total}.` : `Total payable ${pricing.total}`}</span>
     <div ref={reserve} className={paymentStyles.reserve} data-docked={mobile || undefined}>
       {mobile ? createPortal(paymentActions, document.body) : paymentActions}

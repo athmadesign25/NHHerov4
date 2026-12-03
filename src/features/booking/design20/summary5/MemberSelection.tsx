@@ -10,13 +10,14 @@ import { design17PatientAvatar } from "../../design17/patients";
 import type useDesign20Booking from "../useDesign20Booking";
 import { memberDescription } from "./presentation";
 import NewMemberForm from "./NewMemberForm";
+import LinkMemberForm from "./LinkMemberForm";
 import type { MemberTransferOrigin } from "./MemberTransfer";
 import styles from "./MemberSelection.module.css";
 
 export default function MemberSelection({ flow, selectedId, onContinue }: {
   flow: ReturnType<typeof useDesign20Booking>;
   selectedId: string | null;
-  onContinue: (origin?: MemberTransferOrigin) => void;
+  onContinue: (origin?: MemberTransferOrigin, feedback?: string) => void;
 }) {
   const { draft, busy } = flow;
   const id = useId();
@@ -25,6 +26,7 @@ export default function MemberSelection({ flow, selectedId, onContinue }: {
   const surface = useRef<HTMLDivElement>(null);
   const startedOnBackdrop = useRef(false);
   const [adding, setAdding] = useState(false);
+  const [linking, setLinking] = useState(false);
   const choosing = useRef(false);
   const reduced = useReducedMotion();
   useLayoutEffect(() => {
@@ -47,7 +49,8 @@ export default function MemberSelection({ flow, selectedId, onContinue }: {
   }, []);
   const back = () => {
     if (busy) return;
-    if (adding) { setAdding(false); requestAnimationFrame(() => title.current?.focus()); }
+    if (linking) { setLinking(false); requestAnimationFrame(() => title.current?.focus()); }
+    else if (adding) { setAdding(false); requestAnimationFrame(() => title.current?.focus()); }
     else void flow.backToSlots();
   };
   const choose = (patientId: string, row: HTMLButtonElement) => {
@@ -58,7 +61,7 @@ export default function MemberSelection({ flow, selectedId, onContinue }: {
     flow.selectPatient(patientId);
     onContinue(origin);
   };
-  return <dialog ref={dialog} className={styles.dialog} aria-labelledby={`${id}-title`} data-lenis-prevent
+  return <dialog ref={dialog} className={styles.dialog} aria-labelledby={`${id}-title`} data-registration={adding && !linking || undefined} data-lenis-prevent
     onCancel={event => { event.preventDefault(); back(); }}
     onPointerDown={event => { startedOnBackdrop.current = event.target === event.currentTarget; }}
     onPointerCancel={() => { startedOnBackdrop.current = false; }}
@@ -70,15 +73,22 @@ export default function MemberSelection({ flow, selectedId, onContinue }: {
     <motion.div ref={surface} className={styles.surface} initial={reduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }}>
       <span className={styles.handle} aria-hidden />
       <header className={styles.header}>
-        <h2 ref={title} tabIndex={-1} id={`${id}-title`}>{adding ? "Add a member" : "Who are you booking for?"}</h2>
-        <button type="button" className={styles.close} aria-label={adding ? "Close add member form" : "Close member selection"} disabled={busy} onClick={back}><X className={styles.closeIcon} aria-hidden /></button>
+        <h2 ref={title} tabIndex={-1} id={`${id}-title`}>{linking ? "Link member using MRN" : adding ? "Add new member" : "Who are you booking for?"}</h2>
+        <button type="button" className={styles.close} aria-label={linking ? "Close MRN linking" : adding ? "Close add member form" : "Close member selection"} disabled={busy} onClick={back}><X className={styles.closeIcon} aria-hidden /></button>
       </header>
-      {adding && draft.identity ? <NewMemberForm identity={draft.identity} busy={busy} onSave={patient => {
+      {adding && draft.identity ? <><NewMemberForm identity={draft.identity} accountPhone={draft.patients.find(entry => entry.patient.relation === "self")?.patient.phone} busy={busy} active={!linking} onLinkUsingMrn={() => { setLinking(true); requestAnimationFrame(() => title.current?.focus()); }} onSave={patient => {
         if (!flow.addPatient(patient)) return false;
-        onContinue();
+        onContinue(undefined, "Member added successfully");
         return true;
-      }} /> : <>
-        <div className={styles.choices}>
+      }} />{linking && <LinkMemberForm identity={draft.identity} busy={busy} onRegister={() => { setLinking(false); requestAnimationFrame(() => title.current?.focus()); }} onLink={patient => {
+        // Reuse the presentation fixture if it has already been linked in this session.
+        const existing = draft.patients.find(entry => entry.patient.name === patient.name && entry.patient.dateOfBirth === patient.dateOfBirth && entry.patient.email === patient.email);
+        if (existing) flow.selectPatient(existing.id);
+        else if (!flow.addPatient(patient)) return false;
+        onContinue(undefined, existing ? "Member selected" : "Member added successfully");
+        return true;
+      }} />}</> : <>
+        <div className={styles.choices} role="region" aria-label="Family members" tabIndex={0} data-lenis-prevent>
           <div className={styles.members} role="group" aria-label="Choose a member">
             {draft.patients.map(entry => <button type="button" className={styles.member} key={entry.id} data-selected={selectedId === entry.id || undefined} disabled={busy} onClick={event => choose(entry.id, event.currentTarget)}>
               <span className={styles.memberIdentity} data-member-identity>
@@ -88,8 +98,8 @@ export default function MemberSelection({ flow, selectedId, onContinue }: {
               <ChevronRight className={styles.chevron} size={20} aria-hidden />
             </button>)}
           </div>
-          {draft.patients.length < 10 && <div className={styles.addSection}><button type="button" className={styles.add} disabled={busy} onClick={() => { setAdding(true); requestAnimationFrame(() => title.current?.focus()); }}><span className={styles.addIcon} aria-hidden><Plus size={20} /></span>Add new member</button></div>}
         </div>
+        <div className={styles.addSection}><button type="button" className={styles.add} disabled={busy} onClick={() => { setAdding(true); requestAnimationFrame(() => title.current?.focus()); }}><span className={styles.addIcon} aria-hidden><Plus size={20} /></span>Add new member</button></div>
       </>}
     </motion.div>
   </dialog>;

@@ -1,4 +1,5 @@
 import { normalizeAuthIdentity, type AuthIdentity } from "./auth";
+import { memberRegistrationErrors } from "../memberRegistration";
 import type { SavedPatient } from "../design14/patients";
 import { defaultExistingPatients } from "../design14/patients";
 import { EMPTY_PATIENT, getOrCreateHold, holdIsActive, parseStoredCheckout, sameSelection, type AppointmentSelection, type PatientDraft, type PaymentChoice, type PreviewReceipt, type SlotHold } from "../design7/model";
@@ -26,6 +27,8 @@ export function parseIdentity(value: unknown): AuthIdentity | null {
 }
 
 export function patientForIdentity(identity: AuthIdentity, patient: PatientDraft = EMPTY_PATIENT): PatientDraft {
+  // A registered member retains their own contact details across doctor changes.
+  if (patient.dateOfBirth) return { ...patient };
   return { ...patient, ...(identity.method === "mobile" ? { phone: identity.value } : { email: identity.value }) };
 }
 export function patientsForIdentity(identity: AuthIdentity): SavedPatient[] {
@@ -39,14 +42,16 @@ export function patientErrors(patient: PatientDraft, identity: AuthIdentity | nu
   if (!["self", "spouse", "child", "parent", "other"].includes(patient.relation)) errors.relation = "Choose a relationship.";
   if (patient.phone && !/^[6-9]\d{9}$/.test(patient.phone)) errors.phone = "Enter a valid mobile number.";
   if (patient.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patient.email)) errors.email = "Enter a valid email address.";
-  if (!identity || (identity.method === "mobile" ? patient.phone !== identity.value : patient.email.toLowerCase() !== identity.value.toLowerCase())) errors.identity = "Log in to continue.";
+  const registered = patient.dateOfBirth !== undefined || patient.pincode !== undefined;
+  if (registered) Object.assign(errors, memberRegistrationErrors(patient));
+  if (!identity || (!registered && (identity.method === "mobile" ? patient.phone !== identity.value : patient.email.toLowerCase() !== identity.value.toLowerCase()))) errors.identity = "Log in to continue.";
   return errors;
 }
 
 /** Personal data is rebuilt field by field and belongs only in ephemeral server memory. */
 export function parseDesign15Draft(value: unknown, doctorId: string): Design15Draft | null {
   if (!object(value) || value.version !== 1 || value.doctorId !== doctorId || !/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(doctorId) ||
-    !object(value.selection) || !Array.isArray(value.patients) || value.patients.length > 10 ||
+    !object(value.selection) || !Array.isArray(value.patients) ||
     (value.selectedPatientId !== null && !boundedText(value.selectedPatientId, 64)) ||
     (value.payment !== "online" && value.payment !== "hospital") ||
     typeof value.stage !== "string" || !["patient", "appointment", "review", "payment", "confirmation"].includes(value.stage)) return null;
@@ -65,6 +70,11 @@ export function parseDesign15Draft(value: unknown, doctorId: string): Design15Dr
     const p = entry.patient;
     if (!boundedText(p.name, 80) || !boundedText(p.age, 3) || !boundedText(p.gender, 6) || !boundedText(p.relation, 8) || !boundedText(p.phone, 10) || !boundedText(p.email, 160)) return null;
     const patient = { name: p.name, age: p.age, gender: p.gender, relation: p.relation, phone: p.phone, email: p.email } as PatientDraft;
+    if (p.dateOfBirth !== undefined || p.pincode !== undefined) {
+      if (!boundedText(p.dateOfBirth, 10) || !boundedText(p.pincode, 6)) return null;
+      patient.dateOfBirth = p.dateOfBirth;
+      patient.pincode = p.pincode;
+    }
     if (Object.keys(patientErrors(patient, identity)).length) return null;
     patients.push({ id: entry.id, patient }); ids.add(entry.id);
   }

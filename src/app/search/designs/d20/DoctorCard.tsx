@@ -77,7 +77,12 @@ export default function DoctorCard({ active, onClose, initialSelection, resume, 
   useEffect(() => () => cancelAnimationFrame(returnFocusFrame.current), []);
   const rememberSelection = useCallback((selection: AppointmentSelection) => {
     setRemembered({ context: selectionContext, selection });
-  }, [selectionContext]);
+  }, [selectionContext, setRemembered]);
+  const hospitalChanged = useCallback((hospital: string) => {
+    // An explicit card choice takes precedence over a previously closed sheet.
+    setRemembered(previous => previous?.selection.hospital === hospital ? previous : null);
+    props.onHospitalChange?.(hospital);
+  }, [props.onHospitalChange, setRemembered]);
   // Dismissing the focus treatment should not discard a changed hospital or
   // consultation mode. A new listing/filter intent still starts a fresh choice.
   const restoredSelection = remembered?.context === selectionContext ? remembered.selection : undefined;
@@ -117,7 +122,7 @@ export default function DoctorCard({ active, onClose, initialSelection, resume, 
         booking container can return without a blank frame or portrait jump.
         The baseline stays inert and hidden from assistive technology. */}
     <div className={styles.baseline} aria-hidden={booking || undefined} inert={booking}>
-      <DefaultDoctorCard {...props} live={live} cardDesign="d20" expandFromSurface onBook={openBooking} />
+      <DefaultDoctorCard {...props} live={live} cardDesign="d20" expandFromSurface onBook={openBooking} onHospitalChange={hospitalChanged} />
     </div>
     <AnimatePresence initial={false} onExitComplete={finishExpansion}>{bookingDoctor && <ExpandingDoctorBooking key="expanded-booking" sourceRef={sourceRef}
       doctor={{ ...bookingDoctor, name: presentationDoctorName(bookingDoctor.name), speciality: cardContent.speciality }}

@@ -18,6 +18,8 @@ export interface PatientDraft {
   relation: PatientRelation;
   phone: string;
   email: string;
+  dateOfBirth?: string;
+  pincode?: string;
 }
 
 export const EMPTY_PATIENT: PatientDraft = {

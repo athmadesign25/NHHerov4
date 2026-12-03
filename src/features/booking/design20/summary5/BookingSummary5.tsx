@@ -38,6 +38,8 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
   const [editor, setEditor] = useState(false);
   const [benefits, setBenefits] = useState<"coupon" | "sponsorship" | null>(null);
   const [updated, setUpdated] = useState(false);
+  const [memberFeedback, setMemberFeedback] = useState("");
+  const dismissMemberFeedback = useCallback(() => setMemberFeedback(""), []);
   const reducedMotion = useReducedMotion();
   const member = draft.patients.find(entry => entry.id === draft.selectedPatientId);
   const choosingMember = draft.stage !== "payment" && (!member || reviewed !== memberReviewRequest);
@@ -56,7 +58,8 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
     setTransfer(undefined);
     memberHeading.current?.focus({ preventScroll: true });
   }, []);
-  const completeMember = (origin?: MemberTransferOrigin) => {
+  const completeMember = (origin?: MemberTransferOrigin, feedback = "") => {
+    setMemberFeedback(feedback);
     setTransfer(origin);
     setReviewed(memberReviewRequest);
     setBenefits(null);
@@ -105,7 +108,7 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
       </section>
       <div className={styles.payment}>
         <SummaryBenefits pricing={pricing} discountCode={draft.discountCode} useHealthCredits={Boolean(draft.useHealthCredits)} disabled={locked || choosingMember} onOpen={setBenefits} onToggleCredits={() => flow.setUseHealthCredits(!draft.useHealthCredits)} />
-        <PaymentDetails pricing={pricing} mode={selection.mode} allowed={doctor.paymentMethods} busy={busy} disabled={locked || Boolean(feedback)} obscured={choosingMember || editor || Boolean(benefits) || draft.stage === "payment"} feedback={feedback} recovery={Boolean(draft.paymentRecovery)} onSubmit={payment => { void flow.submitReview(payment); }} onSkip={flow.skipPayment} />
+        <PaymentDetails pricing={pricing} mode={selection.mode} allowed={doctor.paymentMethods} busy={busy} disabled={locked || Boolean(feedback)} obscured={choosingMember || editor || Boolean(benefits) || draft.stage === "payment"} feedback={feedback} memberFeedback={memberFeedback} onDismissMemberFeedback={dismissMemberFeedback} recovery={Boolean(draft.paymentRecovery)} onSubmit={payment => { void flow.submitReview(payment); }} onSkip={flow.skipPayment} />
       </div>
     </div>
     {transfer && member && !choosingMember && <MemberTransfer origin={transfer} member={member} destination={memberIdentity} onComplete={completeTransfer} />}

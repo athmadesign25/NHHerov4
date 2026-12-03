@@ -172,6 +172,6 @@ function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, r
         {panel}
       </MobileAppointmentSheet>}
     </AnimatePresence>
-    <LoginModal previewOtp isOpen={signingIn} onClose={() => { continuationRequested.current = false; flow.setLoginOpen(false); }} onLoginSuccess={() => flow.onSignedIn()} manageFocus />
+    <LoginModal previewOtp isOpen={signingIn} onClose={() => { continuationRequested.current = false; flow.setLoginOpen(false); }} onLoginSuccess={identity => flow.onSignedIn(identity)} manageFocus />
   </>;
 }

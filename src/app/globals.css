@@ -193,6 +193,9 @@
   --color-text-muted: #718096;
   --color-text-inverse: var(--white);
 
+  /* Shared Symptoms and doctor-profile support banner palette. */
+  --background-care-banner: linear-gradient(135deg, #0b1a33 0%, var(--blue-brand) 55%, #022d61 100%);
+
   --color-bg: #fafcfc;
   --color-bg-alt: #F3F5F9;
   --color-bg-card: var(--white);
