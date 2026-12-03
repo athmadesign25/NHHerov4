@@ -3,9 +3,9 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, type MotionStyle } from "framer-motion";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import Breadcrumbs from "@/features/hospital-directory/components/ui/Breadcrumbs";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
-import ListingHeroStats from "@/components/ui/ListingHeroStats";
+import ListingHeroStats from "@/features/hospital-directory/components/ui/ListingHeroStats";
 import PhotoControls from "./PhotoControls";
 import type { FacilityProfile } from "./profileTypes";
 import styles from "./FacilityProfile.module.css";

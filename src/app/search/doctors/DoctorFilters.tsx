@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useId, useLayoutEffect, useRef, useState } from "react";
+import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { BadgeCheck, Building2, Check, ChevronDown, Languages, Search, Stethoscope, UserRound } from "lucide-react";
 import { doctorFilterOptions, type ConsultationMode, type DoctorFilters as Filters, type DoctorListingItem, type DoctorMultiFilterKey } from "@/features/search/doctorListing";
@@ -117,7 +118,7 @@ export default function DoctorFilters({ doctors, matchingDoctors, value, onChang
                     }} />
                   <Check size={14} strokeWidth={2} absoluteStrokeWidth className={styles.checkIcon} aria-hidden />
                 </span>
-                <span className={styles.optionLabel}>{option.value}</span>{showResultCounts && <span className={styles.resultCount} aria-label={`${option.count} matching doctors`}>{option.count}</span>}
+                <span className={styles.optionLabel}>{group.key === "hospitals" ? <ClinicLocationName location={option.value} /> : option.value}</span>{showResultCounts && <span className={styles.resultCount} aria-label={`${option.count} matching doctors`}>{option.count}</span>}
               </motion.label>;
             })}
             {options.length > 0 && matching.length === 0 && <p className={styles.hint} role="status">No matches. Try another search.</p>}

@@ -10,7 +10,7 @@
   background: #060e1b;
   margin-left: -48px;
   margin-right: -48px;
-  margin-top: calc(-1 * var(--nav-actual-height, var(--page-nav-height, 68px)));
+  margin-top: calc(-1 * var(--nav-height));
   margin-bottom: var(--sp-4, 32px);
 }
 

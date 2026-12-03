@@ -13,12 +13,13 @@ interface Props {
   priority?: boolean;
   rightFocal?: boolean;
   imagePosition?: string;
+  bottomOnlyMobile?: boolean;
   videoSrc?: string;
   renderMedia?: (className: string) => React.ReactNode;
 }
 
 /** Shared photography, text scrim and fold transition for library heroes. */
-export default function ClinicalHeroBackdrop({ src, alt = "", priority = true, rightFocal = true, imagePosition, videoSrc, renderMedia }: Props) {
+export default function ClinicalHeroBackdrop({ src, alt = "", priority = true, rightFocal = true, bottomOnlyMobile = false, imagePosition, videoSrc, renderMedia }: Props) {
   const reduceMotion = useReducedMotion();
   const version = useClinicalScrim();
   const speciality = version !== "v1";
@@ -27,7 +28,7 @@ export default function ClinicalHeroBackdrop({ src, alt = "", priority = true, r
 
   return (
     <>
-      <div data-clinical-scrim={version} data-warm-photo={src.startsWith("/images/clinical-library/nh-palette/warm/") || undefined} className={`${styles.heroBg} ${speciality ? styles.speciality : ""} ${rightFocal ? styles.rightFocal : ""} ${daylight ? styles.daylight : ""}`}>
+      <div data-clinical-scrim={version} data-warm-photo={src.startsWith("/images/clinical-library/nh-palette/warm/") || undefined} className={`${styles.heroBg} ${speciality ? styles.speciality : ""} ${rightFocal ? styles.rightFocal : ""} ${daylight ? styles.daylight : ""} ${bottomOnlyMobile ? styles.bottomOnlyMobile : ""}`}>
         <motion.div className={styles.heroBgMotion} initial={reduceMotion ? false : { scale: 1.02 }}
           animate={{ scale: 1 }} transition={{ duration: duration.slowest, ease: ease.spring }}>
           {renderMedia ? renderMedia(styles.heroBgImage) : videoSrc && !reduceMotion ? (

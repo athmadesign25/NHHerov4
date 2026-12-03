@@ -79,6 +79,8 @@ export default function CareersHorizontalShowcase({
 
   const whiteBgOpacity = useTransform(smoothEnterProgress, [0.45, 0.96], [0, 1]);
 
+  const darkFadeOpacity = useTransform(whiteBgOpacity, (v) => 1 - v);
+
   useMotionValueEvent(whiteBgOpacity, "change", (latest) => {
     setIsLightSurface(latest > 0.5);
   });
@@ -194,6 +196,18 @@ export default function CareersHorizontalShowcase({
         {/* Smooth --navy-900 -> --color-surface crossfade layer */}
         <motion.div
           className={styles.whiteBackdrop}
+          style={{ opacity: prefersReducedMotion ? 1 : whiteBgOpacity }}
+          aria-hidden="true"
+        />
+
+        {/* Web edge fades: navy on the dark background, white once the surface crossfades to light */}
+        <motion.div
+          className={`${styles.edgeFades} ${styles.edgeFadesDark}`}
+          style={{ opacity: prefersReducedMotion ? 0 : darkFadeOpacity }}
+          aria-hidden="true"
+        />
+        <motion.div
+          className={`${styles.edgeFades} ${styles.edgeFadesLight}`}
           style={{ opacity: prefersReducedMotion ? 1 : whiteBgOpacity }}
           aria-hidden="true"
         />

@@ -463,6 +463,23 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                                     {doc.speciality || doc.designation}
                                   </span>
                                 </div>
+                                {(() => {
+                                  const experience = doc.experience?.trim();
+                                  if (!experience) return null;
+
+                                  const years = experience.match(/\d+(?:\.\d+)?/)?.[0];
+                                  const label = years ? `${years}+ yrs` : experience;
+                                  const aria = years
+                                    ? `${years}+ years experience`
+                                    : `${experience} experience`;
+
+                                  return (
+                                    <span className={specialityStyles.experience} aria-label={aria}>
+                                      <span className={specialityStyles.metaSeparator} aria-hidden="true">·</span>
+                                      <strong>{label}</strong>
+                                    </span>
+                                  );
+                                })()}
                               </div>
                               <Link
                                 href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}

@@ -22,13 +22,14 @@ function parseFullDate(fullDate: string): Date | null {
  * Formats a booking date for display.
  *  - "long"  → "Tue, 14 Oct 2025"
  *  - "short" → "Tue, 14 Oct"
+ *  - "compact" → "14 Oct"
  * Falls back to the raw input if it isn't a valid "YYYY-MM-DD".
  */
-export function formatBookingDate(fullDate: string, style: "long" | "short" = "long"): string {
+export function formatBookingDate(fullDate: string, style: "long" | "short" | "compact" = "long"): string {
   const date = parseFullDate(fullDate);
   if (!date) return fullDate;
   return new Intl.DateTimeFormat("en-IN", {
-    weekday: "short",
+    ...(style !== "compact" ? { weekday: "short" as const } : {}),
     day: "numeric",
     month: "short",
     ...(style === "long" ? { year: "numeric" } : {}),

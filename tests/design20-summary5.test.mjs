@@ -72,8 +72,13 @@ test('name, age and gender form a valid member without requesting relationship',
   assert.ok(patientErrors({...patient, gender: ''}, identity).gender);
   assert.ok(patientErrors({...patient, name: ''}, identity).name);
 });
-test('summary preview survives booking URL state changes and ignores invalid design values', () => {
+test('booking state URLs use the final summary and retain appointment context', () => {
   const draft = { doctorId: 'dr-ashley', selection: {mode: 'hospital', hospital: 'Hospital', date: '2026-12-03'}, stage: 'payment' };
-  for (const design of ['1','2','3','4','5']) assert.equal(new URL(design20FlowUrl(draft, '/search/doctors', null, design), 'http://localhost').searchParams.get('summaryDesign'), design);
-  assert.equal(new URL(design20FlowUrl(draft, '/search/doctors', null, 'invalid'), 'http://localhost').searchParams.has('summaryDesign'), false);
+  const url = new URL(design20FlowUrl(draft, '/search/doctors?languages=Kannada'), 'http://localhost');
+  assert.equal(url.searchParams.has('summaryDesign'), false);
+  assert.equal(url.searchParams.has('confirmationDesign'), false);
+  assert.equal(url.searchParams.get('step'), 'payment');
+  assert.equal(url.searchParams.get('hospital'), 'Hospital');
+  assert.equal(url.searchParams.get('date'), '2026-12-03');
+  assert.equal(new URL(url.searchParams.get('returnTo'), 'http://localhost').searchParams.get('languages'), 'Kannada');
 });

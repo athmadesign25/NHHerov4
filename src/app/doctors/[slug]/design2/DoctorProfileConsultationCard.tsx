@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import type { ConsultationMode, DoctorListingItem } from "@/features/search/doctorListing";
 import DoctorProfileAvailability from "../DoctorProfileAvailability";
 import profile from "./DoctorProfileDesign2.module.css";
@@ -26,7 +27,7 @@ export default function DoctorProfileConsultationCard({ title, doctor, mode, ima
     </div>}
     <div className={styles.content}>
       <div className={styles.identity}>
-        <h3>{title}</h3>
+        <h3>{mode === "hospital" ? <ClinicLocationName location={title} /> : title}</h3>
         {directions && <a className={`${profile.distance} ${styles.distance}`} href={directions.href} target="_blank" rel="noopener noreferrer"
           aria-label={`${directions.label}. Get directions to ${title} (opens in a new tab)`}>
           {directions.label}<svg className={styles.directionIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">

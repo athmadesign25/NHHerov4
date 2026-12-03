@@ -175,8 +175,9 @@
 
   /* ── SEMANTIC ────────────────────────────────────────────────────────── */
 
-  /* Supplied clinic identity fill, shared by browsing and booking selectors. */
   --color-clinic-badge: #FFE4F3;
+  --color-clinic-badge-accent-rgb: 235, 41, 136;
+  --color-clinic-badge-accent: rgb(var(--color-clinic-badge-accent-rgb));
 
   --color-primary: var(--blue-brand);
   --color-primary-dark: var(--blue-900);
@@ -194,6 +195,7 @@
   --color-text-secondary: var(--slate-600);
   --color-text-muted: #718096;
   --color-text-inverse: var(--white);
+  --background-care-banner: linear-gradient(135deg, #0b1a33 0%, var(--blue-brand) 55%, #022d61 100%);
 
   --color-bg: #fafcfc;
   --color-bg-alt: #F3F5F9;
@@ -356,7 +358,6 @@
   --booking-dock-width: min(calc(100% - var(--booking-dock-gutter) * 2), var(--booking-dock-max-width));
   --doctor-listing-max-width: 1600px;
   --doctor-listing-card-min-width: 360px;
-  --search-doctor-card-height: 275px;
   --nav-height: var(--space-80);
 
   /* Radius */
@@ -584,6 +585,12 @@ body:has([data-specialities-page]) #main-content { background-color: transparent
     --section-y-lg: 128px;
     --section-y: 96px;
     --section-y-sm: 48px;
+  }
+}
+
+@media (max-width: 1099px) {
+  :root {
+    --nav-height: calc(var(--space-64) + var(--space-8));
   }
 }
 @media (max-width: 768px) {

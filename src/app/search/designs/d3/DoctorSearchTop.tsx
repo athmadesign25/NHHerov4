@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { motion, useReducedMotion, type MotionStyle } from "framer-motion";
-import DiscoveryReviewHero from "../d21/DiscoveryReviewHero";
+import { useReducedMotion } from "framer-motion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { Filter } from "lucide-react";
 import type Lenis from "lenis";
@@ -148,9 +147,9 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
   return <>
     {reviewDiscovery ? <DiscoveryReviewHero heading={heading} heroMotionStyle={heroMotionStyle} /> : <>
     <div className={styles.navGap} aria-hidden />
-    <header className={`${styles.container} ${styles.titleRow} ${listing.header} ${compactHeading ? listing.compactHeading : ""}`}>
-      {compactHeading && <Breadcrumbs theme="light" className={listing.breadcrumbs}
-        items={[{ label: "Home", href: "/" }, { label: "Book an appointment" }]} />}
+    <header className={`${styles.container} ${styles.titleRow} ${listing.header} ${listing.compactHeading}`}>
+      <Breadcrumbs theme="light" className={listing.breadcrumbs}
+        items={[{ label: "Home", href: "/" }, { label: "Book an appointment" }]} />
       <div className={styles.title}>
         <h1 id="d3-results-title" tabIndex={-1}>{heading}</h1>
         {/* Keep the heading readable and focusable beneath the decorative brand wipe. */}
@@ -181,7 +180,6 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
             searchLabel="Find a doctor" inputLabel="Search doctors by name, specialty or hospital"
             locationControl={locationFirst ? locationSelect(styles.leadingLocation) : undefined}
             hint={paused => <DoctorSearchHint active={!query} paused={paused} />}>
-            {reviewDiscovery && locationFirst && <span aria-hidden="true" className={`${discoveryDock.animatedBorderOutline} ${listing.searchOutline}`} />}
           </SearchLocationUnit>
           {!locationFirst && locationSelect(styles.desktopLocation)}
           {filterButton}

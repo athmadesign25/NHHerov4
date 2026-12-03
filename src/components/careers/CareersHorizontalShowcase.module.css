@@ -200,6 +200,44 @@
   transition: transform var(--duration-slowest) var(--ease-out);
 }
 
+/* Desktop cards keep the image clear, with readability treatment only behind
+ * the bottom-aligned copy. Mobile uses its existing stacked-card treatment. */
+.bottomGlassOverlay,
+.bottomScrimOverlay {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--space-128) * 3);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bottomGlassOverlay {
+  backdrop-filter: blur(var(--blur-md)) saturate(130%);
+  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(130%);
+  mask-image: linear-gradient(
+    to top,
+    var(--black) 0%,
+    rgba(var(--black-rgb), 0.8) 58%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to top,
+    var(--black) 0%,
+    rgba(var(--black-rgb), 0.8) 58%,
+    transparent 100%
+  );
+}
+
+.bottomScrimOverlay {
+  background: linear-gradient(
+    to top,
+    rgba(var(--navy-900-rgb), 0.92) 0%,
+    rgba(var(--navy-900-rgb), 0.68) 52%,
+    rgba(var(--navy-900-rgb), 0.24) 82%,
+    transparent 100%
+  );
+}
+
 .valueCard:hover .coverImage {
   transform: scale(1.03);
 }

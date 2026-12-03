@@ -188,7 +188,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
   };
   const addPatient = (patient: PatientDraft) => {
     const current = latest.current;
-    if (busy || committing.current || reviewing.current || current.receipt || !authenticated.current || !current.identity || current.patients.length >= 10 || Object.keys(patientErrors(patient, current.identity)).length) return null;
+    if (busy || committing.current || reviewing.current || current.receipt || !authenticated.current || !current.identity || Object.keys(patientErrors(patient, current.identity)).length) return null;
     const id = crypto.randomUUID();
     const next = reconcileCoupon({ ...current, patients: [...current.patients, { id, patient }], selectedPatientId: id, stage: "appointment" as const, sponsorshipId: null });
     update(next);

@@ -21,7 +21,7 @@
 
 .stage {
   min-height: var(--honours-stage-height, min(90svh, calc(var(--space-128) * 8)));
-  padding-block: var(--section-y-sm);
+  padding-block: var(--honours-pad-y, var(--section-y-sm));
   display: grid;
   align-items: stretch;
   background: radial-gradient(ellipse closest-side at 32% 50%, rgba(var(--blue-brand-rgb), 0.08), transparent);
@@ -234,7 +234,7 @@
 
 
 @media (max-width: 767px) {
-  .stage { min-height: 0; padding-block: var(--space-24); }
+  .stage { min-height: 0; padding-block: var(--honours-pad-y, var(--space-24)); }
   .copy h3 { font-size: var(--font-size-2xl); }
   .summary { margin-top: var(--space-16); line-height: var(--leading-body); }
   .credit { margin-top: var(--space-12); }

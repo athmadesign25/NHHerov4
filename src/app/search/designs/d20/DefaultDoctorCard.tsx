@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, ChevronDown, ChevronRight, History, UserRound } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, ChevronRight, History, MapPin, UserRound } from "lucide-react";
 import ExecutiveIcon from "@/features/booking/components/ExecutiveIcon";
 import { indiaDate } from "@/features/booking/appointmentTime";
 import { doctorHospitals, readListingParams, withSelectedDoctorHospital, type ConsultationMode, type DoctorListingItem } from "@/features/search/doctorListing";
@@ -14,7 +14,9 @@ import { design17BookingUrl } from "@/features/search/design17Booking";
 import { design17ProfileUrl } from "@/features/search/design17Profile";
 import ProfileShare from "./ProfileShare";
 import HospitalLocationMenu from "./HospitalLocationMenu";
+import NextAvailableSlot, { formatNextAppointment } from "./NextAvailableSlot";
 import ClinicBadge from "./ClinicBadge";
+import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import ExpertiseSummary from "./ExpertiseSummary";
 import SpecialitySummary from "./SpecialitySummary";
 import { getDesign20Availability } from "@/features/search/design20Availability";
@@ -38,14 +40,6 @@ interface Props {
   onBook: (event: MouseEvent, doctor: DoctorListingItem, mode: ConsultationMode, includeSlot: boolean) => void;
   onDetails: (doctor: DoctorListingItem) => void;
   onHospitalChange?: (hospital: string) => void;
-}
-
-function formatAppointment(slot: Date) {
-  const today = new Date();
-  const day = indiaDate(slot) === indiaDate(today) ? "Today" : indiaDate(slot) === indiaDate(today, 1) ? "Tomorrow"
-    : slot.toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-  const time = slot.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata" }).toUpperCase();
-  return `${day}, ${time.replace(" ", "\u00a0")}`;
 }
 
 /** Essential booking information first; clinical details stay available on demand. */
@@ -81,6 +75,9 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   const consultationModes = ([mode, mode === "hospital" ? "video" : "hospital"] as ConsultationMode[])
     .filter(value => doc.modes[value] !== false);
   const availability = consultationModes.map(value => ({ mode: value, slot: getDesign20Availability(bookingDoctor, value, bookingDate, availabilityFilter) }));
+  const unavailableLabel = (value: ConsultationMode) => doc.modes[value] === true
+    ? availabilityFilter === "week" && !bookingDate ? "No slots this week" : bookingDate || availabilityFilter !== "any" ? "No slots for this date" : "Check availability"
+    : "Contact hospital";
   const canBook = !live && doc.modes[mode] === true;
   const selectedSlot = availability.find(option => option.mode === mode)?.slot;
   const requestedDate = bookingDate || (availabilityFilter === "today" ? indiaDate(new Date()) : availabilityFilter === "tomorrow" ? indiaDate(new Date(), 1) : selectedSlot ? indiaDate(selectedSlot) : indiaDate(new Date()));
@@ -102,16 +99,15 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
     const next = getDesign20Availability(selected, mode, bookingDate, availabilityFilter);
     setSelectedHospital(hospital);
     setLocOpen(false);
-    setAnnouncement(`${hospital} selected. ${next ? `Next appointment ${formatAppointment(next)}.` : "Check appointment availability."} ${selected.fee ? `Consultation fee ${selected.fee}.` : "Contact NH to confirm the fee."}`);
+    setAnnouncement(`${hospital} selected. ${next ? `Next appointment ${formatNextAppointment(next)}.` : "Check appointment availability."} ${selected.fee ? `Consultation fee ${selected.fee}.` : "Contact NH to confirm the fee."}`);
     onHospitalChange?.(hospital);
     locationButtonRef.current?.focus({ preventScroll: true });
   };
 
   const closeLocations = useCallback(() => setLocOpen(false), []);
   const mobileHospitalName = <span className={styles.mobileHospitalName}>
-    <span className={styles.mobileHospitalLabel}>{activeHospital || "Contact NH for hospital details"}</span>
+    <ClinicLocationName location={activeHospital || "Contact NH for hospital details"} truncate className={styles.mobileHospitalLabel} />
     <span className={styles.mobileHospitalMeta}>
-      <ClinicBadge location={activeHospital} />
       {locations.length > 1 && <span className={styles.moreLocations} aria-hidden>+{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span>}
     </span>
   </span>;
@@ -167,9 +163,9 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
           {locations.length > 1 ? <button ref={locationButtonRef} type="button" className={`${styles.hospital} ${styles.hospitalSelector}`}
             aria-expanded={locOpen} aria-controls={popId}
             aria-label={`${activeHospital}. Change hospital or clinic for ${doc.name}, ${locations.length} locations`} onClick={() => setLocOpen(previous => !previous)}>
-            <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}>{activeHospital.slice(0, hospitalNameSplit + 1)}<span className={styles.hospitalNameEnd}>{activeHospital.slice(hospitalNameSplit + 1)}<ClinicBadge location={activeHospital} />{" "}<span className={styles.moreLocations} aria-hidden>· +{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span></span></span>
+            <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}><ClinicBadge location={activeHospital} />{activeHospital.slice(0, hospitalNameSplit + 1)}<span className={styles.hospitalNameEnd}>{activeHospital.slice(hospitalNameSplit + 1)}{" "}<span className={styles.moreLocations} aria-hidden>· +{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span></span></span>
             {mobileHospitalName}
-          </button> : <p className={styles.hospital} title={activeHospital}><Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}>{activeHospital || "Contact NH for hospital details"}<ClinicBadge location={activeHospital} /></span>{mobileHospitalName}</p>}
+          </button> : <p className={styles.hospital} title={activeHospital}><Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}><ClinicLocationName location={activeHospital || "Contact NH for hospital details"} /></span>{mobileHospitalName}</p>}
           {travelInfo?.directionsUrl ? <a className={styles.directions} href={travelInfo.directionsUrl} target="_blank" rel="noopener noreferrer" title="Get directions" aria-label={`${distanceLabel ? `${distanceLabel}. ` : ""}${directionsLabel}`}>
             {distanceLabel && <span>{distanceLabel}</span>}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -182,9 +178,18 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
           {locations.map(hospital => {
             const practice = doc.practiceLocations?.find(location => location.hospital === hospital);
             const distance = mode === "hospital" ? practice?.distanceKm ?? (!live ? getDesign16HospitalPreview(hospital)?.distanceKm : undefined) : undefined;
+            const practiceDoctor = practice ? { ...doc, ...practice } : withSelectedDoctorHospital(doc, [hospital]);
             return <li key={hospital}><button type="button" className={styles.locationOption} aria-pressed={hospital === activeHospital} onClick={() => chooseLocation(hospital)}>
-              <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span>{hospital}<ClinicBadge location={hospital} />{distance !== undefined && <span className={styles.locationHint}>{distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km</span>}</span>
+              <span className={styles.locationMarker} aria-hidden><MapPin size={20} /></span><span className={styles.locationCopy}>
+                <ClinicLocationName location={hospital} />
+                {distance !== undefined && <span className={styles.locationHint}>{distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km</span>}
+              </span>
               <span className={styles.locationCheck} aria-hidden>{hospital === activeHospital && <Check size={12} strokeWidth={3} />}</span>
+              <span className={styles.locationAvailability}>
+                <span className={styles.srOnly}>Next available at </span>
+                {consultationModes.map(value => <NextAvailableSlot key={value} mode={value}
+                  slot={getDesign20Availability(practiceDoctor, value, bookingDate, availabilityFilter)} emptyLabel={unavailableLabel(value)} />)}
+              </span>
             </button></li>;
           })}
         </HospitalLocationMenu>}
@@ -193,14 +198,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
         <div className={styles.availability} id={slotId}>
           <p className={styles.availabilityLabel}><Image src="/icons/doctor-card/slot.svg" alt="" width={16} height={16} />Next available at</p>
           <div className={styles.consultationOptions} role="list" aria-label={`Next availability for ${doc.name}`}>
-            {availability.map(option => {
-              const label = option.mode === "hospital" ? "Hospital" : "Video";
-              const time = option.slot ? formatAppointment(option.slot) : doc.modes[option.mode] === true ? (availabilityFilter === "week" && !bookingDate ? "No slots this week" : bookingDate || availabilityFilter !== "any" ? "No slots for this date" : "Check availability") : "Contact hospital";
-              return <div key={option.mode} className={styles.consultationOption} role="listitem" title={`${label}: ${time}`}>
-                <Image src={`/icons/doctor-card/${option.mode}.svg`} alt="" width={16} height={16} className={styles.consultationIcon} /><span className={styles.srOnly}>{label}: </span>
-                <span className={styles.appointmentTime}>{time}</span>
-              </div>;
-            })}
+            {availability.map(option => <NextAvailableSlot key={option.mode} mode={option.mode} slot={option.slot} emptyLabel={unavailableLabel(option.mode)} listItem />)}
           </div>
         </div>
         <footer className={styles.footer}>

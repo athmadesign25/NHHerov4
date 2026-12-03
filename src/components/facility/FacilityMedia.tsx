@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import HorizontalMediaRail from "@/components/ui/HorizontalMediaRail";
 import FacilityMediaShowcase from "./FacilityMediaShowcase";
 import { X } from "lucide-react";
-import BlogArticleCard from "@/components/blog/BlogArticleCard";
+import BlogArticleCard from "@/features/hospital-directory/components/blog/BlogArticleCard";
 import FacilityHeading from "./FacilityHeading";
 import type { FacilityPublication } from "./profileTypes";
 import styles from "./FacilityMedia.module.css";

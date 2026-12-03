@@ -16,7 +16,6 @@ interface ClinicalFloatingSideActionsProps {
   consultHref?: string;
   consultLabel?: string;
   conditionTitle?: string;
-  mobileSubtitle?: string;
   pulseQuery?: string;
   supportPhone?: string;
   secondOpinionHref?: string;
@@ -29,7 +28,6 @@ export default function ClinicalFloatingSideActions({
   consultHref,
   consultLabel,
   conditionTitle,
-  mobileSubtitle,
   pulseQuery,
   supportPhone = "18003090309",
   secondOpinionHref = "/book-an-appointment?flow=second-opinion",
@@ -37,11 +35,9 @@ export default function ClinicalFloatingSideActions({
   hideOnMobile = false,
 }: ClinicalFloatingSideActionsProps) {
   const pathname = usePathname() || "/";
-  const reduced = useReducedMotion();
   const [internalScrolled, setInternalScrolled] = useState(false);
-  const [isNearFooter, setIsNearFooter] = useState(false);
   const [isPulseOpen, setIsPulseOpen] = useState(false);
-  const [isMobileOrTablet, setIsMobileOrTablet] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   // Page-aware defaults based on current route
   const pageContext = useMemo(() => {
@@ -136,38 +132,25 @@ export default function ClinicalFloatingSideActions({
   }, [pathname]);
 
   useEffect(() => {
-    const checkViewport = () => {
-      setIsMobileOrTablet(typeof window !== "undefined" && window.innerWidth <= 1024);
+    const checkMobile = () => {
+      setIsMobile(typeof window !== "undefined" && window.innerWidth <= 640);
     };
-    checkViewport();
-    window.addEventListener("resize", checkViewport, { passive: true });
-    return () => window.removeEventListener("resize", checkViewport);
+    checkMobile();
+    window.addEventListener("resize", checkMobile, { passive: true });
+    return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (propIsScrolled === undefined) {
-        const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
-        setInternalScrolled(scrollPos > 280);
-      }
+    if (propIsScrolled !== undefined) return;
 
-      const footerEl = document.querySelector("[data-site-footer], footer");
-      if (footerEl) {
-        const rect = footerEl.getBoundingClientRect();
-        const vh = window.innerHeight || 800;
-        setIsNearFooter(rect.top < vh - 40);
-      } else {
-        setIsNearFooter(false);
-      }
+    const handleScroll = () => {
+      const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+      setInternalScrolled(scrollPos > 280);
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll, { passive: true });
     handleScroll();
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
-    };
+    return () => window.removeEventListener("scroll", handleScroll);
   }, [propIsScrolled]);
 
   const showActions = propIsScrolled !== undefined ? propIsScrolled : internalScrolled;
@@ -185,15 +168,17 @@ export default function ClinicalFloatingSideActions({
     : consultLabel.replace("\n", " ");
   const resolvedHref = consultHref && consultHref !== "/doctors" ? consultHref : pageContext.href;
   const resolvedConditionTitle = conditionTitle || pageContext.title;
-  const resolvedMobileSubtitle = mobileSubtitle || "Expert care & consultations";
   const defaultQuery =
     pulseQuery ||
     (conditionTitle
       ? `I want to know about ${conditionTitle}: clinical guidance, diagnosis, and treatment options.`
       : pageContext.query);
 
-  // Render label with <br /> if newline is present on desktop
+  // Render label with <br /> if newline is present on desktop, inline on mobile
   const renderLabel = (text: string) => {
+    if (isMobile) {
+      return text.replace("\n", " ");
+    }
     const parts = text.split("\n");
     return (
       <>
@@ -216,13 +201,12 @@ export default function ClinicalFloatingSideActions({
   return (
     <>
       <AnimatePresence>
-        {showActions && !isMobileOrTablet && (
+        {showActions && (
           <motion.div
-            key="desktop-clinical-rail"
-            className={styles.floatingSideBoxes}
-            initial={{ opacity: 0, x: 45, y: "-50%", scale: 0.94 }}
-            animate={{ opacity: 1, x: 0, y: "-50%", scale: 1 }}
-            exit={{ opacity: 0, x: 45, y: "-50%", scale: 0.94 }}
+            className={`${styles.floatingSideBoxes} ${hideOnMobile ? styles.hideOnMobile : ""}`}
+            initial={isMobile ? { opacity: 0, y: 30 } : { opacity: 0, x: 45, y: "-50%", scale: 0.94 }}
+            animate={isMobile ? { opacity: 1, y: 0 } : { opacity: 1, x: 0, y: "-50%", scale: 1 }}
+            exit={isMobile ? { opacity: 0, y: 30 } : { opacity: 0, x: 45, y: "-50%", scale: 0.94 }}
             transition={{ type: "spring", stiffness: 380, damping: 28 }}
             role="region"
             aria-label="Quick clinical actions"
@@ -245,7 +229,7 @@ export default function ClinicalFloatingSideActions({
                 {renderPrimaryIcon()}
               </div>
               <span className={styles.boxLabel}>
-                {renderLabel(resolvedDesktopLabel)}
+                {isMobile ? resolvedMobileLabel : renderLabel(resolvedDesktopLabel)}
               </span>
             </Link>
 
@@ -263,7 +247,7 @@ export default function ClinicalFloatingSideActions({
                 <FileCheck2 size={17} />
               </div>
               <span className={styles.boxLabel}>
-                <>Second<br />Opinion</>
+                {isMobile ? "2nd Opinion" : <>Second<br />Opinion</>}
               </span>
             </Link>
 
@@ -279,11 +263,11 @@ export default function ClinicalFloatingSideActions({
             >
               <div className={`${styles.boxIconWrap} ${styles.boxIconPulse}`}>
                 <div className={styles.pulseLottieBox}>
-                  <Lottie animationData={pulseAnimation} loop={!reduced} autoplay={!reduced} />
+                  <Lottie animationData={pulseAnimation} loop={true} />
                 </div>
               </div>
               <span className={styles.boxLabel}>
-                <>Ask<br />Pulse</>
+                {isMobile ? "Ask Pulse" : <>Ask<br />Pulse</>}
               </span>
             </button>
             </>}

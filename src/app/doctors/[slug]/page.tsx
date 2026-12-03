@@ -9,7 +9,6 @@ import { doctorProfilePath, doctorProfileQuery, doctorProfileSlug } from "@/feat
 import { getDoctorProfileMetadata } from "@/features/search/doctorProfileMetadata";
 import { capturedProfileToDoctor, getCapturedDoctorProfile, getCapturedDoctorProfileBySlug } from "@/features/search/doctorProfileSource";
 import ReviewerProfile, { getReviewerProfile } from "./ReviewerProfile";
-import DoctorProfileView from "./DoctorProfileView";
 import DoctorProfileDesign2 from "./design2/DoctorProfileDesign2";
 import styles from "@/features/booking/design17/Booking.module.css";
 
@@ -33,6 +32,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function DoctorPage({ params, searchParams }: Props) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const values = doctorProfileQuery(query);
+  values.delete("profileDesign");
   const captured = getCapturedDoctorProfileBySlug(slug);
   if (captured) values.delete("name");
   const doctor = getDesign20ProfileDoctor(slug, values) ?? (captured ? capturedProfileToDoctor(captured) : null);

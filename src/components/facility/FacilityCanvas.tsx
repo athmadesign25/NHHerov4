@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { motion, useMotionValue, useTransform } from "framer-motion";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import { useLibraryHeroBlendShrink } from "@/features/hospital-directory/lib/useHeroShrink";
 import FacilityHero, { type FacilityHeroProps } from "./FacilityHero";
 import styles from "./FacilityProfile.module.css";
 
