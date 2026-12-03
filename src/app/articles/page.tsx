@@ -1,7 +1,7 @@
 "use client";
 
-import React, { Suspense, useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
+import React, { Suspense, useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import BlogHeroV3 from "@/components/blog/BlogHeroV3";
 import BlogCategoryExplore from "@/components/blog/BlogCategoryExplore";
@@ -22,41 +22,19 @@ const ARTICLES_TOC_ITEMS: TOCItem[] = [
 
 function ArticlesLibraryInner() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const bentoTransitionRef = useRef<HTMLDivElement>(null);
-
-  // The editorial canvas follows the hero, then darkens independently as the bento enters.
-  const bentoDarkProgress = useMotionValue(0);
-  const { pageBgColor, pageMotionStyle } = useLibraryHeroBlendShrink();
-  const dynamicPageBg = useTransform(() =>
-    `color-mix(in srgb, ${pageBgColor.get()}, var(--navy-900) ${bentoDarkProgress.get() * 100}%)`
-  );
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   useEffect(() => {
     const updateScroll = () => {
-      const sy = window.scrollY || 0;
-      setIsScrolled(sy > 260);
-
-      const transitionEl = bentoTransitionRef.current;
-      if (transitionEl) {
-        const rect = transitionEl.getBoundingClientRect();
-        const vh = window.innerHeight || 900;
-        const startY = vh * 0.72;
-        const endY = vh * 0.28;
-        const raw = (startY - rect.top) / (startY - endY);
-        bentoDarkProgress.set(Math.max(0, Math.min(1, raw)));
-      } else {
-        bentoDarkProgress.set(0);
-      }
+      setIsScrolled((window.scrollY || 0) > 260);
     };
 
     updateScroll();
     window.addEventListener("scroll", updateScroll, { passive: true });
-    window.addEventListener("resize", updateScroll, { passive: true });
     return () => {
       window.removeEventListener("scroll", updateScroll);
-      window.removeEventListener("resize", updateScroll);
     };
-  }, [bentoDarkProgress]);
+  }, []);
 
   return (
     <motion.main
@@ -64,25 +42,17 @@ function ArticlesLibraryInner() {
         minHeight: "100vh",
         overflowX: "clip",
         ...pageMotionStyle,
-        backgroundColor: dynamicPageBg,
       }}
     >
       {/* ── SECTION 1: HERO & FEATURED CAROUSEL ── */}
       <BlogHeroV3 />
 
-      {/* ── SECTIONS 2 & 3: EXPLORE CATEGORIES (SINGLE DISCOVERY DOCK) & MEDICAL EXPERTS ── */}
+      {/* ── SECTIONS 2–5: EXPLORE CATEGORIES, MEDICAL EXPERTS, BENTO TRUST GRID & CTA BANNER (WHITE CANVAS) ── */}
       <div data-nav-theme="light">
         <BlogCategoryExplore articles={ARTICLES_DIRECTORY_DATA} />
-        <BlogMedicalExperts scrollYProgress={bentoDarkProgress} />
-      </div>
-
-      {/* Sentinel between Medical Experts (light) and Bento Trust Grid (dark) */}
-      <div ref={bentoTransitionRef} style={{ height: 1, width: "100%", pointerEvents: "none" }} aria-hidden="true" />
-
-      {/* ── SECTIONS 4 & 5: DARK CANVAS STAGE WHEN BENTO ENTERS VIEWPORT ── */}
-      <div data-nav-theme="dark">
-        <BlogBentoGrid scrollYProgress={bentoDarkProgress} />
-        <BlogCtaBanner bg="transparent" />
+        <BlogMedicalExperts />
+        <BlogBentoGrid />
+        <BlogCtaBanner bg="white" />
       </div>
 
       {/* ── FLOATING TOC - SCROLL PROGRESS & ACTIVE SECTION TRACKER ── */}

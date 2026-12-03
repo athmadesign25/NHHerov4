@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useTransform, useMotionValue, MotionValue } from "framer-motion";
+import { motion, MotionValue } from "framer-motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./BlogMedicalExperts.module.css";
@@ -56,52 +56,25 @@ const EXPERT_DOCTORS: ExpertDoctor[] = [
   },
 ];
 
-export default function BlogMedicalExperts({ scrollYProgress }: BlogMedicalExpertsProps) {
+export default function BlogMedicalExperts(_props: BlogMedicalExpertsProps) {
   const doctorsTrackRef = React.useRef<HTMLDivElement>(null);
   useCarouselPeekHint(doctorsTrackRef, EXPERT_DOCTORS.length);
-  const fallbackProgress = useMotionValue(0);
-  const activeProgress = scrollYProgress || fallbackProgress;
-
-  const titleColor = useTransform(
-    activeProgress,
-    [0, 0.5, 1],
-    ["#0f172a", "#ffffff", "#ffffff"]
-  );
-  const subtitleColor = useTransform(
-    activeProgress,
-    [0, 0.5, 1],
-    ["#64748b", "rgba(255, 255, 255, 0.75)", "rgba(255, 255, 255, 0.75)"]
-  );
-  const linkTextColor = useTransform(
-    activeProgress,
-    [0, 0.5, 1],
-    ["#034EA2", "#38bdf8", "#38bdf8"]
-  );
 
   return (
     <section id="doctors" className={styles.expertsSection} data-nav-theme="light">
       <div className={styles.container}>
         {/* Section Header (Centered Consistency) */}
         <div className={styles.sectionHeader}>
-          <motion.h2
-            className={styles.sectionTitle}
-            style={{
-              color: titleColor,
-              ["--sweep-final-color" as string]: titleColor,
-            }}
-          >
+          <h2 className={styles.sectionTitle}>
             <TextSweepEffect
               words={["Authored & Verified by Leading Medical Experts"]}
               sweepMs={1400}
-              finalColor="var(--sweep-final-color, #0f172a)"
+              finalColor="var(--color-text)"
             />
-          </motion.h2>
-          <motion.p
-            className={styles.sectionSubtitle}
-            style={{ color: subtitleColor }}
-          >
+          </h2>
+          <p className={styles.sectionSubtitle}>
             Every health guide, symptom breakdown, and treatment explanation on Narayana Health is written or clinically reviewed by senior department heads, surgeons, and specialists.
-          </motion.p>
+          </p>
         </div>
 
         {/* Doctor Cards Grid (Exact refDoctorCard style) */}
@@ -150,13 +123,9 @@ export default function BlogMedicalExperts({ scrollYProgress }: BlogMedicalExper
 
         {/* Centered Clickable Text CTA (Clean Text Only, No Button Frame or Arrow) */}
         <div className={styles.centerActionWrap}>
-          <motion.a
-            href="/doctors"
-            className={styles.viewAllTextLink}
-            style={{ color: linkTextColor }}
-          >
+          <Link href="/doctors" className={styles.viewAllTextLink}>
             <span>View All Specialists</span>
-          </motion.a>
+          </Link>
         </div>
       </div>
     </section>

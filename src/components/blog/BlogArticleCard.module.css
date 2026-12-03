@@ -225,16 +225,16 @@
 .landscape .meta { flex-wrap: nowrap; }
 .landscape .category { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .landscape .date { flex-shrink: 0; }
-.landscape.video .content { position: static; }
-.landscape.video .titleRow,
-.landscape.video .authorRow { position: relative; z-index: 3; }
-.landscape.video .meta { position: absolute; top: var(--space-16); left: var(--space-16); z-index: 3; }
-
 @media (max-width: 767px) {
+  .landscape.video .play { position: relative; inset: auto; flex-shrink: 0; }
   .landscape .authorRow { display: none; }
 }
 
 @media (min-width: 768px) {
+  .landscape.video .content { position: static; }
+  .landscape.video .titleRow,
+  .landscape.video .authorRow { position: relative; z-index: 3; }
+  .landscape.video .meta { position: absolute; top: var(--space-16); left: var(--space-16); z-index: 3; }
   .landscape { aspect-ratio: 16 / 9; }
 }
 

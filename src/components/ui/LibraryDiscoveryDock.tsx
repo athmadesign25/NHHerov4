@@ -1,12 +1,12 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useMemo, ReactNode } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { duration, ease } from "@/lib/motion";
 import { Search, X, ArrowDownAZ, SlidersHorizontal, RotateCcw } from "lucide-react";
 import OrganSystemChipsCarousel, { OrganFilterOption } from "./OrganSystemChipsCarousel";
 import StickyBreadcrumbBar, { BreadcrumbSiblingPage, BreadcrumbTitleOption } from "./StickyBreadcrumbBar";
 import PinnedStickyShell from "./PinnedStickyShell";
-import { useClinicalScrim } from "./ClinicalScrimPreview";
 import RewriteHeadingText from "./RewriteHeadingText";
 import styles from "./LibraryDiscoveryDock.module.css";
 
@@ -44,6 +44,7 @@ interface LibraryDiscoveryDockProps {
   topSlot?: ReactNode;
   searchPrefix?: ReactNode;
   searchFilter?: ReactNode;
+  belowSearchControls?: ReactNode;
   appliedFilters?: ReactNode;
   hasAdditionalFilters?: boolean;
   subFilterChips?: readonly SubFilterChipOption[];
@@ -56,10 +57,12 @@ interface LibraryDiscoveryDockProps {
   onSelectLetter?: (letter: string | null) => void;
   headingText: string;
   resultCount: number;
+  centeredHeading?: boolean;
   headingRightSlot?: ReactNode;
   isApiLoading?: boolean;
   onResetAll: () => void;
   alwaysPinOnScroll?: boolean;
+  enableSticky?: boolean;
   children: ReactNode;
 }
 
@@ -97,6 +100,7 @@ export default function LibraryDiscoveryDock({
   topSlot,
   searchPrefix,
   searchFilter,
+  belowSearchControls,
   appliedFilters,
   hasAdditionalFilters,
   subFilterChips = [],
@@ -109,13 +113,15 @@ export default function LibraryDiscoveryDock({
   onSelectLetter,
   headingText,
   resultCount,
+  centeredHeading = false,
   headingRightSlot,
   isApiLoading = false,
   onResetAll,
-  alwaysPinOnScroll = false,
+  alwaysPinOnScroll = true,
+  enableSticky = true,
   children,
 }: LibraryDiscoveryDockProps) {
-  const scrim = useClinicalScrim();
+  const reducedMotion = useReducedMotion();
   const [isF5AlphaOpen, setIsF5AlphaOpen] = useState(defaultAlphaOpen);
   const [isSecondaryRevealed, setIsSecondaryRevealed] = useState(false);
   const [isStickyPinned, setIsStickyPinned] = useState(false);
@@ -152,21 +158,28 @@ export default function LibraryDiscoveryDock({
     return () => window.removeEventListener("scroll", syncReveal);
   }, [selectedOrgan, hasSubFilter, isF5AlphaOpen, selectedLetter, searchQuery]);
 
-  // Detect when in-flow filters exit above top bar, and un-dock before footer CTA banner (or collapse to breadcrumb if alwaysPinOnScroll)
+  // Detect when in-flow filters exit above top bar, and un-dock before footer (or collapse to breadcrumb if alwaysPinOnScroll)
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (!enableSticky) {
+      setIsStickyPinned(false);
+      setIsPastDirectory(false);
+      return;
+    }
     const updateSticky = () => {
       const topEl = stickySentinelRef.current;
       const endEl = stickyEndSentinelRef.current;
       if (!topEl) return;
       const topY = topEl.getBoundingClientRect().top;
       const endY = endEl ? endEl.getBoundingClientRect().top : Infinity;
+      const nearFooter =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 420;
 
       if (alwaysPinOnScroll) {
-        setIsStickyPinned(topY <= 92);
+        setIsStickyPinned(topY <= 92 && !nearFooter);
         setIsPastDirectory(endY <= 120);
       } else {
-        setIsStickyPinned(topY <= 92 && endY > 220);
+        setIsStickyPinned(topY <= 92 && endY > 220 && !nearFooter);
         setIsPastDirectory(false);
       }
     };
@@ -177,7 +190,7 @@ export default function LibraryDiscoveryDock({
       window.removeEventListener("scroll", updateSticky);
       window.removeEventListener("resize", updateSticky);
     };
-  }, [alwaysPinOnScroll]);
+  }, [alwaysPinOnScroll, enableSticky]);
 
   const handleFullReset = () => {
     setIsF5AlphaOpen(false);
@@ -380,7 +393,7 @@ export default function LibraryDiscoveryDock({
       {topSlot}
 
       {/* ─── IN-FLOW FILTERS SECTION (ZERO CARD JUMP ON STICKY PIN) ─── */}
-      <div className={styles.inFlowFilterHeader} data-hero-search={followsHero ? scrim : undefined}>
+      <div className={styles.inFlowFilterHeader} data-hero-search={followsHero ? "v5" : undefined}>
         <div className={styles.stickyFilterHeaderInner} data-secondary-revealed={isSecondaryRevealed}>
           {/* Level 1 Row: Search + Unified Filter Toolbar (Organs + Browse A–Z + Sub-Filter Chips) */}
           <div className={styles.filterBlockUnit}>
@@ -390,6 +403,7 @@ export default function LibraryDiscoveryDock({
               {renderUtilityControls(false)}
             </div>
 
+            {belowSearchControls}
             {renderAlphabetStrip()}
           </div>
 
@@ -448,110 +462,116 @@ export default function LibraryDiscoveryDock({
       </div>
 
       {/* Sentinel marking top sticky transition */}
-      <div ref={stickySentinelRef} className={styles.stickySentinel} aria-hidden="true" />
+      {enableSticky && (
+        <>
+          <div ref={stickySentinelRef} className={styles.stickySentinel} aria-hidden="true" />
 
-      {/* ─── FROSTED BLURRED FIXED STICKY DOCK (BREADCRUMB + COMPACT SEARCH + LINE 2) ─── */}
-      <PinnedStickyShell
-        isPinned={isStickyPinned}
-        motionKey={`${gradId}-sticky-dock`}
-        gradientBlur={!isPastDirectory}
-      >
-        <StickyBreadcrumbBar
-          currentTitle={currentTitle}
-          parentLabel={parentLabel}
-          parentHref={parentHref}
-          siblingPages={siblingPages}
-          activeFilterLabel={currentOrganShortLabel}
-          showCurrentTitleSwitcher={showBreadcrumbSwitcher}
-          titleOptions={titleOptions}
-          activeTitleId={activeTitleId}
-          onSelectTitleOption={onSelectTitleOption}
-          onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        />
+          {/* ─── FROSTED BLURRED FIXED STICKY DOCK (BREADCRUMB + COMPACT SEARCH + LINE 2) ─── */}
+          <PinnedStickyShell
+            isPinned={isStickyPinned}
+            motionKey={`${gradId}-sticky-dock`}
+            gradientBlur={!isPastDirectory}
+          >
+            <StickyBreadcrumbBar
+              currentTitle={currentTitle}
+              parentLabel={parentLabel}
+              parentHref={parentHref}
+              siblingPages={siblingPages}
+              activeFilterLabel={currentOrganShortLabel}
+              showCurrentTitleSwitcher={showBreadcrumbSwitcher}
+              titleOptions={titleOptions}
+              activeTitleId={activeTitleId}
+              onSelectTitleOption={onSelectTitleOption}
+              onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            />
 
-        <AnimatePresence>
-          {!isPastDirectory && (
-            <motion.div
-              key="sticky-panel-inner"
-              className={styles.stickyPanelInner}
-              initial={{ height: "auto", opacity: 1 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0, overflow: "hidden" }}
-              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            >
-              {/* Line 1: Compact Search + Organs + Browse A–Z + Sub-Filter Chips */}
-              <div className={styles.filterBlockUnit}>
-                <div className={styles.topUnifiedBar} data-with-search-filter={searchFilter ? true : undefined}>
-                  {renderSearchBar(false)}
-                  {searchFilter}
-                  {renderUtilityControls(true)}
-                </div>
+            <AnimatePresence>
+              {!isPastDirectory && (
+                <motion.div
+                  key="sticky-panel-inner"
+                  className={styles.stickyPanelInner}
+                  initial={{ height: "auto", opacity: 1 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0, overflow: "hidden" }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {/* Line 1: Compact Search + Organs + Browse A–Z + Sub-Filter Chips */}
+                  <div className={styles.filterBlockUnit}>
+                    <div className={styles.topUnifiedBar} data-with-search-filter={searchFilter ? true : undefined}>
+                      {renderSearchBar(false)}
+                      {searchFilter}
+                      {renderUtilityControls(true)}
+                    </div>
 
-                {renderAlphabetStrip()}
-              </div>
+                    {belowSearchControls}
+                    {renderAlphabetStrip()}
+                  </div>
 
-              {/* Line 2: Segmented Adult / Pediatric toggle + Mini-Circle Organ Pills (Desktop) */}
-              {(showOrgans || (!subFiltersBelowOrgans && subFilterChips.length > 0)) && (
-                <div className={styles.stickyLine2Wrapper}>
-                  {!subFiltersBelowOrgans && subFilterChips.length > 0 && onSelectSubFilter && (
-                    <div
-                      className={styles.stickyLine2LeftGroup}
-                      role="group"
-                      aria-label="Patient category filters"
-                    >
-                      <div className={styles.stickySegmentedPills}>
-                        {subFilterChips.map((chip) => {
-                          const isSelected = selectedSubFilter === chip.id;
-                          return (
-                            <button
-                              key={`sticky-sub-${chip.id}`}
-                              type="button"
-                              className={`${styles.stickySegmentedBtn} ${
-                                isSelected ? styles.stickySegmentedBtnActive : ""
-                              }`}
-                              onClick={() => onSelectSubFilter(isSelected ? "all" : chip.id)}
-                              aria-pressed={isSelected}
-                            >
-                              <span>{chip.label}</span>
-                              {isSelected && (
-                                <X size={12} className={styles.stickySegmentedClose} aria-hidden="true" />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                      <span className={styles.stickyLine2Divider} aria-hidden="true" />
+                  {/* Line 2: Segmented Adult / Pediatric toggle + Mini-Circle Organ Pills (Desktop) */}
+                  {(showOrgans || (!subFiltersBelowOrgans && subFilterChips.length > 0)) && (
+                    <div className={styles.stickyLine2Wrapper}>
+                      {!subFiltersBelowOrgans && subFilterChips.length > 0 && onSelectSubFilter && (
+                        <div
+                          className={styles.stickyLine2LeftGroup}
+                          role="group"
+                          aria-label="Patient category filters"
+                        >
+                          <div className={styles.stickySegmentedPills}>
+                            {subFilterChips.map((chip) => {
+                              const isSelected = selectedSubFilter === chip.id;
+                              return (
+                                <button
+                                  key={`sticky-sub-${chip.id}`}
+                                  type="button"
+                                  className={`${styles.stickySegmentedBtn} ${
+                                    isSelected ? styles.stickySegmentedBtnActive : ""
+                                  }`}
+                                  onClick={() => onSelectSubFilter(isSelected ? "all" : chip.id)}
+                                  aria-pressed={isSelected}
+                                >
+                                  <span>{chip.label}</span>
+                                  {isSelected && (
+                                    <X size={12} className={styles.stickySegmentedClose} aria-hidden="true" />
+                                  )}
+                                </button>
+                              );
+                            })}
+                          </div>
+                          <span className={styles.stickyLine2Divider} aria-hidden="true" />
+                        </div>
+                      )}
+
+                      {showOrgans && (
+                        <OrganSystemChipsCarousel
+                          variant="mini-pills"
+                          showHeader={false}
+                          showAllOption
+                          className={styles.mobileHideMiniPills}
+                          options={organOptions}
+                          selectedOrgan={selectedOrgan}
+                          onSelectOrgan={(val) => {
+                            if (val === null) onClearOrgan();
+                            else onToggleOrgan(val);
+                          }}
+                          hasLeftSubFilters={!subFiltersBelowOrgans && subFilterChips.length > 0}
+                        />
+                      )}
                     </div>
                   )}
-
-                  {showOrgans && (
-                    <OrganSystemChipsCarousel
-                      variant="mini-pills"
-                      showHeader={false}
-                      showAllOption
-                      className={styles.mobileHideMiniPills}
-                      options={organOptions}
-                      selectedOrgan={selectedOrgan}
-                      onSelectOrgan={(val) => {
-                        if (val === null) onClearOrgan();
-                        else onToggleOrgan(val);
-                      }}
-                      hasLeftSubFilters={!subFiltersBelowOrgans && subFilterChips.length > 0}
-                    />
-                  )}
-                </div>
+                  {subFiltersBelowOrgans && renderSubFilterRow()}
+                  {appliedFilters}
+                </motion.div>
               )}
-              {subFiltersBelowOrgans && renderSubFilterRow()}
-              {appliedFilters}
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </PinnedStickyShell>
+            </AnimatePresence>
+          </PinnedStickyShell>
+        </>
+      )}
 
       {/* Animated Dynamic Heading + Reset Filters CTA Fallback */}
-      <div className={styles.discoveryZoneWrap}>
+      <motion.div className={styles.discoveryZoneWrap} layout={belowSearchControls && !reducedMotion ? "position" : false}
+        layoutDependency={headingText} transition={{ layout: { duration: duration.moderate, ease: ease.out } }}>
         <div className={styles.dynamicHeadingSection}>
-          <div className={styles.dynamicHeadingTopRow}>
+          <div className={styles.dynamicHeadingTopRow} data-centered={centeredHeading || undefined}>
             <h2 className={styles.dynamicResultsTitle}>
               <RewriteHeadingText text={headingText} />{" "}
               <span className={styles.dynamicResultsCount}>({resultCount})</span>
@@ -588,7 +608,7 @@ export default function LibraryDiscoveryDock({
             </div>
           )}
         </div>
-      </div>
+      </motion.div>
 
       {/* Cards Grid & Content */}
       {children}

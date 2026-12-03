@@ -3,7 +3,6 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
 import LoginModal from "@/features/auth/LoginModal";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import BookingMemberMenu from "./BookingMemberMenu";
@@ -23,7 +22,6 @@ const MotionLink = motion.create(Link);
 
 export default function Navbar() {
   const pathname = usePathname();
-  const scrimVersion = useClinicalScrim();
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -198,7 +196,7 @@ export default function Navbar() {
         lenis.off("scroll", handleScroll);
       }
     };
-  }, [pathname, scrimVersion]);
+  }, [pathname]);
 
   // Sync navbar visibility to <html> so child elements (like pinned breadcrumb bars)
   // know whether to dock directly below the navbar (top: 56px / 68px) on scroll-up

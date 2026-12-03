@@ -1,5 +1,6 @@
 "use client";
 
+import HeroParameters from "@/components/ui/HeroParameters";
 import { DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useEffect } from "react";
@@ -28,12 +29,15 @@ import {
   Users
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import RollingNumber from "@/components/ui/RollingNumber";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { getCsrProgramBySlug, CSR_PROGRAMS_DATA, CsrProgramItem } from "@/data/csrData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
 import ShareWidget from "@/components/ui/ShareWidget";
+import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
+import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
+import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
 import styles from "./CsrDetail.module.css";
@@ -183,21 +187,23 @@ export default function CsrDetailPage({ params }: PageProps) {
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
               <div className={styles.heroContent}>
-                <motion.div
-                  className={styles.heroBreadcrumbs}
-                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-                >
-                  <Breadcrumbs
-                    items={[
-                      { label: "Home", href: "/" },
-                      { label: "CSR Overview", href: "/csr" },
-                      { label: program.title },
-                    ]}
-                    theme="dark"
-                  />
-                </motion.div>
+                <div className={styles.topUtilityRow}>
+                  <motion.div
+                    className={styles.heroBreadcrumbs}
+                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+                    animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
+                    transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
+                  >
+                    <Breadcrumbs
+                      items={[
+                        { label: "Home", href: "/" },
+                        { label: "CSR Overview", href: "/csr" },
+                        { label: program.title },
+                      ]}
+                      theme="dark"
+                    />
+                  </motion.div>
+                </div>
 
                 <h1 className={styles.heroTitle}>
                   <TextSweepEffect words={[program.title]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
@@ -221,83 +227,12 @@ export default function CsrDetailPage({ params }: PageProps) {
                   <Link href="/doctors" className={styles.heroButton}>
                     Support This Initiative
                   </Link>
-
-                  <a href="tel:18003090309" className={styles.heroPhoneText}>
-                    <PhoneCall size={14} className={styles.phoneIcon} />
-                    <span className={styles.phoneDesktopSpan}>Narayana Foundation Helpline: <strong>1800 309 0309</strong></span>
-                    <span className={styles.phoneMobileSpan}>Call Helpline</span>
-                  </a>
+                  <BlogLanguageChanger theme="dark" variant="hero" />
                 </motion.div>
 
-                {statsList.length > 0 && (
-                  <motion.div
-                    className={styles.desktopStatsContainer}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
-                  >
-                    <div data-hero-stats className={styles.desktopStatsGrid}>
-                      {statsList.map((stat, i) => (
-                        <div className={styles.desktopMetricItem} key={i}>
-                          <div className={styles.desktopMetricInner}>
-                            <div className={styles.desktopMetricValue}>
-                              <RollingNumber
-                                value={stat.value}
-                                delay={0.15 + i * 0.08}
-                                duration={1.2}
-                              />
-                            </div>
-                            <div className={styles.desktopMetricLabel}>
-                              {stat.label}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
+                <HeroParameters items={statsList} />
               </div>
 
-              {statsList.length > 0 && (
-                <div className={styles.heroSidePanelWrap}>
-                  <motion.div
-                    className={styles.statsGlassContainer}
-                    initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <div className={styles.mobileTickerContainer}>
-                      <div className={styles.mobileTickerTrack}>
-                        {[1, 2].map((setNum) => (
-                          <div
-                            key={setNum}
-                            data-hero-stats
-                            className={styles.mobileTickerGroup}
-                            aria-hidden={setNum === 2 ? "true" : undefined}
-                          >
-                            {statsList.map((stat, i) => (
-                              <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
-                                <div className={styles.metricItemInner}>
-                                  <div className={styles.metricValue}>
-                                    <RollingNumber
-                                      value={stat.value}
-                                      delay={0.15 + i * 0.08}
-                                      duration={1.2}
-                                    />
-                                  </div>
-                                  <div className={styles.metricLabel}>
-                                    {stat.label}
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                </div>
-              )}
             </div>
           </div>
         </motion.section>
@@ -307,6 +242,7 @@ export default function CsrDetailPage({ params }: PageProps) {
         currentTitle={program.title}
         parentLabel="CSR Overview"
         parentHref="/csr"
+        showLanguageChanger
         siblingPages={[
           {
             label: "CSR Overview",
@@ -329,12 +265,14 @@ export default function CsrDetailPage({ params }: PageProps) {
         data-nav-theme="light"
       >
         <main className={styles.mainLayoutContainer}>
+          <ClinicalAtAGlanceCard bookingHref="/book-an-appointment" theme="dynamic" />
+
           <div className={styles.twoColumnGrid}>
             {/* ─── LEFT STICKY SIDEBAR (TOC & CSR DESK ACTIONS) ─────────────── */}
             <aside className={styles.stickySidebar}>
               <div className={styles.tocSectionSelector}>
                 <div className={styles.tocEyebrow}>
-                  <Activity size={13} />
+                  <Activity size={13} className={styles.tocEyebrowIcon} />
                   <span>On This Initiative</span>
                 </div>
                 <nav className={styles.tocNavRail} aria-label="Table of contents">
@@ -358,7 +296,7 @@ export default function CsrDetailPage({ params }: PageProps) {
                             }}
                           >
                             <span className={styles.tocIndicatorMarker} aria-hidden="true" />
-                            <span>{item.label}</span>
+                            <span className={styles.tocLinkLabel}>{item.label}</span>
                           </a>
                         </li>
                       );
@@ -367,20 +305,12 @@ export default function CsrDetailPage({ params }: PageProps) {
                 </nav>
               </div>
 
-              {/* Sidebar CSR Partnership Box */}
-              <div className={styles.sidebarPartnerBox}>
-                <h4 className={styles.sidebarPartnerTitle}>Partner with Narayana CSR</h4>
-                <p className={styles.sidebarPartnerDesc}>
-                  Collaborate under Schedule VII for audited corporate grants, school health drives, and institutional medical sponsorships.
-                </p>
-                <a href="mailto:csr@narayanahealth.org" className={styles.sidebarPartnerBtn}>
-                  <span>Connect with CSR Desk</span>
-                </a>
-              </div>
-
-              {/* Share / Copy Link Button */}
               {/* Standardized Share Widget */}
               <ShareWidget shareTitle={program.title} title="Share this initiative" />
+
+              <ContactCareSidebarCard theme="white" />
+
+              <GuideFeedbackWidget guideType="CSR initiative" theme="white" />
             </aside>
 
             {/* ─── RIGHT CONTENT COLUMN ───────────────────────────────────── */}
@@ -451,9 +381,11 @@ export default function CsrDetailPage({ params }: PageProps) {
                 </p>
               </section>
 
-              {/* Mobile Share Companion */}
+              {/* Mobile Share & Care Companion */}
               <div className={styles.mobilePreFaqCompanion}>
                 <ShareWidget shareTitle={program.title} title="Share this initiative" />
+                <div className={styles.mobilePreFaqDivider} aria-hidden="true" />
+                <ContactCareSidebarCard theme="white" />
               </div>
 
               {/* SECTION 5: RELATED FLAGSHIP CSR PROGRAMS */}

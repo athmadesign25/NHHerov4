@@ -11,7 +11,7 @@ export const footerLinks = {
     { label: "About Narayana Health", href: "/about-us" },
     { label: "Leadership", href: "/about-us/leadership" },
     { label: "Awards & Recognition", href: "/about-us" },
-    { label: "Press & Media", href: "/" },
+    { label: "News & Media", href: "/news-media" },
     { label: "CSR Initiatives", href: "/csr" },
     { label: "Community Radio (90.4 FM)", href: "/community-radioprogram" },
     { label: "Careers", href: "/" },

@@ -336,7 +336,7 @@
   }
 }
 
-/* Subtle dark gradient all over for contrast + dense blur glassmorphism over bottom 65% */
+/* Subtle neutral-dark frosted glassmorphism feathered over bottom text area */
 .bottomOverlay {
   position: absolute;
   inset: 0;
@@ -344,15 +344,15 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(var(--navy-900-rgb), 0.12) 0%,
-    rgba(var(--navy-900-rgb), 0.32) 40%,
-    rgba(var(--navy-900-rgb), 0.78) 65%,
-    rgba(var(--navy-900-rgb), 0.96) 100%
+    transparent 0%,
+    rgba(var(--black-rgb), 0.16) 40%,
+    rgba(var(--black-rgb), 0.44) 68%,
+    rgba(var(--black-rgb), 0.68) 100%
   );
-  backdrop-filter: blur(var(--blur-md));
-  -webkit-backdrop-filter: blur(var(--blur-md));
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 35%, black 65%, black 100%);
-  mask-image: linear-gradient(to bottom, transparent 0%, transparent 35%, black 65%, black 100%);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 35%, var(--black) 68%, var(--black) 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, transparent 35%, var(--black) 68%, var(--black) 100%);
 }
 
 .cardBody {

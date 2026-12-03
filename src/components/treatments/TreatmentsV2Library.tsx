@@ -12,6 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
 import {
   Search,
   X,
@@ -53,7 +54,7 @@ export default function TreatmentsV2Library() {
   const [, startTransition] = useTransition();
 
   // Blended dark landing above the fold -> hero shrinks over white & filters crossfade cleanly on scroll
-  const { pageMotionStyle } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
 
   // Prevent background scroll when mobile filter sheet is open
   useEffect(() => {
@@ -231,6 +232,14 @@ export default function TreatmentsV2Library() {
       className={styles.pageContainer}
       style={pageMotionStyle}
     >
+      <FullFoldLibraryBackdrop
+        src="/images/clinical-library/nh-palette/warm/procedures.webp"
+        alt="Surgical team preparing for a clinical procedure"
+        heroId="treatments"
+        belowHeroId="procedures-directory"
+        rightFocal
+      />
+
       {/* ─── 1. CONFIGURABLE LISTING HERO SECTION (MATCHING SPECIALTY & COE LISTING) ─── */}
       <ListingHeroSection
         id="treatments"
@@ -240,7 +249,7 @@ export default function TreatmentsV2Library() {
         ]}
         title="Treatments & Procedures"
         subtext="Explore comprehensive clinical guides, recovery paths, and transparent pricing for over 400+ advanced surgical procedures and evidence-based treatments across Narayana Health."
-        stats={[
+        parameters={[
           { value: "400+", label: "Advanced Procedures" },
           { value: "30+", label: "Medical Specialities" },
           { value: "98.6%", label: "Clinical Safety" },
@@ -249,6 +258,7 @@ export default function TreatmentsV2Library() {
         rightFocal
         backgroundImage="/images/clinical-library/nh-palette/warm/procedures.webp"
         imageAlt="A surgeon preparing for a procedure"
+        hideBackdropMedia={isFullFoldStage}
       />
 
       {/* ─── F5 IN-FLOW DISCOVERY + FIXED STICKY DOCK (MINI-CIRCLE ORGAN PILLS ON SCROLL) ─── */}

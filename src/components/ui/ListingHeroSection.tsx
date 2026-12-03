@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import HeroParameters, { type HeroParameter } from "./HeroParameters";
 import ListingHeroStats, { type ListingHeroStat } from "./ListingHeroStats";
 export type { ListingHeroStat } from "./ListingHeroStats";
 import { duration, ease } from "@/lib/motion";
@@ -29,6 +30,8 @@ export interface ListingHeroSectionProps {
   titleSweepMs?: number;
   subtext: string | React.ReactNode;
   cta?: ListingHeroCta | React.ReactNode;
+  parameters?: readonly HeroParameter[];
+  /** Existing Speciality and Centre of Excellence presentation. */
   stats?: ListingHeroStat[];
   backgroundImage?: string;
   imageAlt?: string;
@@ -38,6 +41,7 @@ export interface ListingHeroSectionProps {
   children?: React.ReactNode;
   id?: string;
   shrinkOnScroll?: boolean;
+  hideBackdropMedia?: boolean;
 }
 
 export default function ListingHeroSection({
@@ -47,6 +51,7 @@ export default function ListingHeroSection({
   subtext,
   cta,
   stats,
+  parameters,
   backgroundImage = "/doctor_patient.png",
   imageAlt = "Doctor and clinical team providing compassionate healthcare",
   imagePriority = true,
@@ -55,6 +60,7 @@ export default function ListingHeroSection({
   children,
   id,
   shrinkOnScroll = true,
+  hideBackdropMedia = false,
 }: ListingHeroSectionProps) {
   const { heroMotionStyle } = useLibraryHeroBlendShrink();
   const heroShrinkStyle = shrinkOnScroll ? heroMotionStyle : undefined;
@@ -139,11 +145,18 @@ export default function ListingHeroSection({
       <motion.section
         className={`${styles.hero} ${className}`}
         data-nav-theme="dark"
+        data-scrim-mode="v5"
         id={id}
         style={heroShrinkStyle}
       >
         {/* ── 1. BACKGROUND LAYERS & PARALLAX IMAGE ── */}
-      <ClinicalHeroBackdrop src={backgroundImage} alt={imageAlt} priority={imagePriority} rightFocal={rightFocal} />
+      <ClinicalHeroBackdrop
+        src={backgroundImage}
+        alt={imageAlt}
+        priority={imagePriority}
+        rightFocal={rightFocal}
+        showMedia={!transparentHost}
+      />
 
       {/* ── 2. FOREGROUND CONTENT (265.92PX GUTTERS ON DESKTOP) ── */}
       <div className={styles.heroInner}>
@@ -198,7 +211,7 @@ export default function ListingHeroSection({
           )}
 
           {/* And then below it - Stats */}
-          {stats && stats.length > 0 && (
+          {parameters ? <HeroParameters items={parameters} /> : stats && stats.length > 0 && (
             <ListingHeroStats stats={stats} compact={rightFocal && stats.length === 4} />
           )}
 

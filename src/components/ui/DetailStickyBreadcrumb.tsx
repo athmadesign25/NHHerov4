@@ -13,6 +13,7 @@ interface DetailStickyBreadcrumbProps {
   parentHref?: string;
   siblingPages?: BreadcrumbSiblingPage[];
   showCurrentTitleSwitcher?: boolean;
+  showLanguageChanger?: boolean;
   motionKey?: string;
 }
 
@@ -27,6 +28,7 @@ export default function DetailStickyBreadcrumb({
   parentHref,
   siblingPages = HEALTH_LIBRARY_SIBLING_PAGES,
   showCurrentTitleSwitcher = false,
+  showLanguageChanger = false,
   motionKey = "detail-sticky-breadcrumb",
 }: DetailStickyBreadcrumbProps) {
   const [isPinned, setIsPinned] = useState(false);
@@ -65,6 +67,7 @@ export default function DetailStickyBreadcrumb({
           parentHref={parentHref}
           siblingPages={siblingPages}
           showCurrentTitleSwitcher={showCurrentTitleSwitcher}
+          showLanguageChanger={showLanguageChanger}
           onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         />
       </PinnedStickyShell>

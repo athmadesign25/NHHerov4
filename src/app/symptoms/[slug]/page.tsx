@@ -1,5 +1,6 @@
 "use client";
 
+import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useEffect } from "react";
@@ -18,13 +19,13 @@ import {
   Share2,
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import RollingNumber from "@/components/ui/RollingNumber";
 import { getSymptomDetailData, SymptomDetailData } from "@/data/symptomsData";
 import { HospitalCard } from "@/components/ui/HospitalCarousel";
 import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
@@ -35,6 +36,7 @@ import {
 } from "@/components/ui/NearbyClinicalCarousels";
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
+import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
@@ -183,21 +185,23 @@ export default function SymptomDetailPage({ params }: PageProps) {
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
               <div className={styles.heroContent}>
-                <motion.div
-                  className={styles.heroBreadcrumbs}
-                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-                >
-                  <Breadcrumbs
-                    items={[
-                      { label: "Home", href: "/" },
-                      { label: "Symptoms", href: "/symptoms" },
-                      { label: detail.shortTitle },
-                    ]}
-                    theme="dark"
-                  />
-                </motion.div>
+                <div className={styles.topUtilityRow}>
+                  <motion.div
+                    className={styles.heroBreadcrumbs}
+                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+                    animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
+                    transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
+                  >
+                    <Breadcrumbs
+                      items={[
+                        { label: "Home", href: "/" },
+                        { label: "Symptoms", href: "/symptoms" },
+                        { label: detail.shortTitle },
+                      ]}
+                      theme="dark"
+                    />
+                  </motion.div>
+                </div>
 
                 {/* Title with TextSweepEffect */}
                 <h1 className={styles.heroTitle}>
@@ -221,7 +225,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                   initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
-                  style={{ display: "inline-flex" }}
+                  style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px" }}
                 >
                   <Link
                     href={`/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`}
@@ -229,80 +233,12 @@ export default function SymptomDetailPage({ params }: PageProps) {
                   >
                     Consult Specialist
                   </Link>
+                  <BlogLanguageChanger theme="dark" variant="hero" />
                 </motion.div>
 
-                {/* Desktop Horizontal Stats Grid below CTA Button (> 1100px) */}
-                {statsList.length > 0 && (
-                  <motion.div
-                    className={styles.desktopStatsContainer}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
-                  >
-                    <div data-hero-stats className={styles.desktopStatsGrid}>
-                      {statsList.map((stat, i) => (
-                        <div className={styles.desktopMetricItem} key={i}>
-                          <div className={styles.desktopMetricInner}>
-                            <div className={styles.desktopMetricValue}>
-                              <RollingNumber
-                                value={stat.value}
-                                delay={0.15 + i * 0.08}
-                                duration={1.2}
-                              />
-                            </div>
-                            <div className={styles.desktopMetricLabel}>
-                              {stat.label}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
+                <HeroParameters items={statsList} />
               </div>
 
-              {/* Right side panel adjacent to hero title (Responsive mweb <= 1100px) */}
-              {statsList.length > 0 && (
-                <div className={styles.heroSidePanelWrap}>
-                  <motion.div
-                    className={styles.statsGlassContainer}
-                    initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    {/* Responsive mweb continuous auto-scrolling ticker (<= 1100px) */}
-                    <div className={styles.mobileTickerContainer}>
-                      <div className={styles.mobileTickerTrack}>
-                        {[1, 2].map((setNum) => (
-                          <div
-                            key={setNum}
-                            data-hero-stats
-                            className={styles.mobileTickerGroup}
-                            aria-hidden={setNum === 2 ? "true" : undefined}
-                          >
-                            {statsList.map((stat, i) => (
-                              <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
-                                <div className={styles.metricItemInner}>
-                                  <div className={styles.metricValue}>
-                                    <RollingNumber
-                                      value={stat.value}
-                                      delay={0.15 + i * 0.08}
-                                      duration={1.2}
-                                    />
-                                  </div>
-                                  <div className={styles.metricLabel}>
-                                    {stat.label}
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                </div>
-              )}
             </div>
           </div>
         </motion.section>
@@ -312,6 +248,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
         currentTitle={detail.shortTitle}
         parentLabel="Symptoms"
         parentHref="/symptoms"
+        showLanguageChanger
         motionKey={`symptom-sticky-breadcrumb-${detail.slug}`}
       />
 
@@ -385,6 +322,9 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 subtitle="Toll-free doctor appointment & triage"
                 theme="dynamic"
               />
+
+              {/* Compact On-Demand Feedback Widget */}
+              <GuideFeedbackWidget guideType="symptom guide" theme="dynamic" />
             </aside>
 
             {/* Reading Content Focus Canvas */}

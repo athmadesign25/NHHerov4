@@ -15,6 +15,7 @@
 
 .directoryStickyScope {
   position: relative;
+  z-index: 2;
   width: 100%;
   margin-top: var(--directory-gap, 44px);
   display: flex;
@@ -156,12 +157,12 @@
   border-radius: inherit;
   padding: 0 18px;
   background: var(--dyn-search-bg, rgba(255, 255, 255, 0.08));
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(125%);
+  -webkit-backdrop-filter: blur(24px) saturate(125%);
   border: 1px solid var(--dyn-search-border, rgba(255, 255, 255, 0.24));
   box-shadow: var(--dyn-search-shadow-rest, none) !important;
   box-sizing: border-box;
-  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
   z-index: 2;
 }
 
@@ -311,6 +312,8 @@
   border-radius: var(--radius-full, 9999px);
   border: 1px solid var(--dyn-search-border, rgba(var(--white-rgb), 0.24));
   background: var(--dyn-search-bg, rgba(var(--white-rgb), 0.08));
+  backdrop-filter: blur(24px) saturate(125%);
+  -webkit-backdrop-filter: blur(24px) saturate(125%);
   color: var(--dyn-heading, var(--white));
   font-family: Inter, var(--font-sans), sans-serif;
   font-size: 13.5px;
@@ -319,7 +322,7 @@
   cursor: pointer;
   white-space: nowrap;
   box-shadow: var(--dyn-search-shadow-rest, none);
-  transition: all 150ms ease;
+  transition: background 0.35s ease, border-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
 }
 
 .alphaSolidBadge {
@@ -437,6 +440,8 @@
   border-radius: var(--radius-full, 9999px);
   border: 1px solid var(--dyn-filter-border, rgba(var(--white-rgb), 0.22));
   background: var(--dyn-filter-bg, rgba(var(--white-rgb), 0.06));
+  backdrop-filter: blur(24px) saturate(125%);
+  -webkit-backdrop-filter: blur(24px) saturate(125%);
   color: var(--dyn-filter-text, rgba(var(--white-rgb), 0.88));
   font-family: Inter, var(--font-sans), sans-serif;
   font-size: 13.5px;
@@ -444,7 +449,7 @@
   cursor: pointer;
   white-space: nowrap;
   box-shadow: var(--dyn-search-shadow-rest, none);
-  transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
+  transition: border-color 0.35s ease, background-color 0.35s ease, color 0.35s ease;
 }
 
 .subFilterChip:hover {
@@ -791,6 +796,13 @@
   flex-wrap: wrap;
 }
 
+.dynamicHeadingTopRow[data-centered] {
+  justify-content: center;
+  text-align: center;
+  flex-direction: column;
+  gap: 12px;
+}
+
 .headingRightSlotWrap {
   display: flex;
   align-items: center;
@@ -831,13 +843,14 @@
   letter-spacing: -0.02em;
   color: var(--dyn-heading, var(--white));
   margin: 0;
-  transition: color 0.2s ease;
+  transition: color 0.35s ease;
 }
 
 .dynamicResultsCount {
   font-weight: 500;
   font-size: clamp(18px, 2.4vw, 22px);
   color: var(--dyn-subtitle, rgba(var(--white-rgb), 0.72));
+  transition: color 0.35s ease;
 }
 
 .apiPulseBar {
@@ -939,9 +952,12 @@
     white-space: nowrap;
     gap: 6px;
     background: var(--dyn-filter-bg, rgba(var(--white-rgb), 0.06));
+    backdrop-filter: blur(24px) saturate(125%);
+    -webkit-backdrop-filter: blur(24px) saturate(125%);
     border: 1px solid var(--dyn-filter-border, rgba(var(--white-rgb), 0.22));
     color: var(--dyn-filter-text, rgba(var(--white-rgb), 0.90));
-    box-shadow: none;
+    box-shadow: var(--dyn-search-shadow-rest, none);
+    transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease;
   }
 
   .alphaTriggerBtnActive {
@@ -1253,4 +1269,10 @@
   .stickyFilterHeaderInner:has(> .lowerSubFilters) > :has(> .secondaryFiltersSmoothWrap) {
     display: none;
   }
+}
+
+/* Keep the newsroom view buttons in place when the location A–Z control appears. */
+@media (max-width: 768px) {
+  [id="media-directory"] .topUnifiedBar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  [id="media-directory"] .rightUtilityGroup:empty { display: none; }
 }

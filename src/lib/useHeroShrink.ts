@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
 import type React from "react";
 import {
   useMotionValue,
@@ -90,6 +89,7 @@ export const LIBRARY_WHITE_PAGE_VARS: React.CSSProperties = {
   ["--dyn-alpha-badge-color" as string]: "#ffffff",
   ["--dyn-alpha-letter-active-bg" as string]: "#fef2f2",
   ["--dyn-alpha-letter-active-text" as string]: "#b91c1c",
+  ["--dyn-search-divider" as string]: "var(--color-border)",
   ["--featured-title-color" as string]: "#0f172a",
 };
 
@@ -109,6 +109,7 @@ export const HERO_DARK_SURFACE_VARS: React.CSSProperties = {
   ["--dyn-eyebrow" as string]: "rgba(255, 255, 255, 0.66)",
   ["--dyn-search-bg" as string]: "rgba(255, 255, 255, 0.09)",
   ["--dyn-search-border" as string]: "rgba(255, 255, 255, 0.28)",
+  ["--dyn-search-divider" as string]: "rgba(255, 255, 255, 0.12)",
   ["--dyn-search-text" as string]: "#ffffff",
   ["--dyn-search-placeholder" as string]: "rgba(255, 255, 255, 0.78)",
   ["--dyn-red-sel-bg" as string]: "rgba(237, 28, 36, 0.16)",
@@ -123,7 +124,7 @@ export const HERO_DARK_SURFACE_VARS: React.CSSProperties = {
   ["--dyn-alpha-letter-active-text" as string]: "#ffffff",
   ["--stat-num-color" as string]: "#ffffff",
   ["--stat-label-color" as string]: "rgba(255, 255, 255, 0.75)",
-  ["--stat-divider-color" as string]: "rgba(255, 255, 255, 0.18)",
+  ["--stat-divider-color" as string]: "rgba(255, 255, 255, 0.1)",
 };
 
 /** Track native scroll to inset the hero as it leaves the fold. */
@@ -132,8 +133,8 @@ function useBlendScrollMetrics(mode: HeroShrinkMode) {
   const rawProgress = useMotionValue(0);
   const targetScaleVal = useMotionValue(mode === "detail" ? 0.88 : 0.92);
   const smoothProgress = useSpring(rawProgress, {
-    stiffness: 220,
-    damping: 32,
+    stiffness: 175,
+    damping: 28,
     mass: 0.45,
     restDelta: 0.001,
   });
@@ -160,7 +161,7 @@ function useBlendScrollMetrics(mode: HeroShrinkMode) {
     const updateScroll = () => {
       const sy = window.scrollY || 0;
       const startScroll = 8;
-      const endScroll = 280;
+      const endScroll = window.innerWidth <= 768 ? 220 : 300;
       const clamped = Math.max(0, Math.min(1, (sy - startScroll) / (endScroll - startScroll)));
       rawProgress.set(clamped);
     };
@@ -307,39 +308,48 @@ const SPECIALITY_LISTING_VARS = {
 export function useLibraryHeroBlendShrink() {
   const { isMobile, smoothProgress, heroScale, heroRadius, heroShadow } = useBlendScrollMetrics("library");
   const reduceMotion = useReducedMotion();
-  const version = useClinicalScrim();
-  const whitePage = useTransform(smoothProgress, p =>
-    `color-mix(in srgb, var(--white), var(--slate-50) ${reduceMotion ? 0 : Math.max(0, Math.min(1, p)) * 100}%)`
+  const scheme = useTransform(smoothProgress, p => p < .32 ? "dark" : "light");
+  const surfaceLightness = useTransform(smoothProgress, [0, .1, .34, .62, .84], [0, 14, 54, 92, 100]);
+  const pageBgColor = useTransform(surfaceLightness, amount =>
+    `color-mix(in srgb, color-mix(in srgb, var(--color-library-v3-surface) 80%, rgb(var(--color-speciality-scrim-rgb))), var(--white) ${amount}%)`
   );
-  const specialityPage = useTransform(smoothProgress, [0, .22, .65, 1], ["#060c18", "#0b1426", "#eef3f9", "#ffffff"]);
-  const surfaceLightness = useTransform(smoothProgress, [0, .18, .65, 1], [0, 8, 94, 100]);
-  const softerPage = useTransform(surfaceLightness, amount =>
-    `color-mix(in srgb, var(--color-library-v3-surface), var(--white) ${amount}%)`
-  );
-  const scheme = useTransform(smoothProgress, p => p < (version === "v3" ? .24 : .32) ? "dark" : "light");
-  const pageBgColor = { v1: whitePage, v2: specialityPage, v3: softerPage }[version];
   const pageMotionStyle: MotionStyle = {
-    ...(version === "v1" ? LIBRARY_WHITE_PAGE_VARS : SPECIALITY_LISTING_VARS),
-    colorScheme: version === "v1" ? "light" : scheme,
+    ...SPECIALITY_LISTING_VARS,
+    ["--dyn-search-bg" as string]: "light-dark(#ffffff, rgba(22, 28, 36, 0.42))",
+    ["--dyn-search-border" as string]: "light-dark(#cbd5e1, rgba(255, 255, 255, 0.16))",
+    ["--dyn-search-border-hover" as string]: "light-dark(#94a3b8, rgba(255, 255, 255, 0.30))",
+    ["--dyn-search-border-focus" as string]: "light-dark(#034EA2, rgba(255, 255, 255, 0.42))",
+    ["--dyn-search-shadow-rest" as string]: "light-dark(none, 0 16px 40px -10px rgba(0, 0, 0, 0.35), inset 0 1px 1.5px rgba(255, 255, 255, 0.14))",
+    ["--dyn-search-outline-opacity" as string]: "light-dark(0.38, 0.45)",
+    ["--dyn-search-outline-hover-opacity" as string]: "light-dark(0.56, 0.85)",
+    ["--dyn-filter-bg" as string]: "light-dark(#ffffff, rgba(22, 28, 36, 0.42))",
+    ["--dyn-filter-border" as string]: "light-dark(#cbd5e1, rgba(255, 255, 255, 0.16))",
+    ["--dyn-filter-bg-hover" as string]: "light-dark(#f8fafc, rgba(22, 28, 36, 0.56))",
+    ["--dyn-bubble-bg" as string]: "light-dark(#f8fafc, rgba(22, 28, 36, 0.42))",
+    ["--dyn-bubble-border" as string]: "light-dark(#cbd5e1, rgba(255, 255, 255, 0.18))",
+    colorScheme: scheme,
     backgroundColor: pageBgColor,
-    ["--clinical-fold-edge" as string]: version === "v3" ? "var(--color-library-v3-surface)" : "rgb(var(--color-speciality-scrim-rgb))",
-    ...(version === "v3" && {
-      "--scrim-foot-rgb": "var(--color-library-v3-surface-rgb)",
-      "--library-hero-extension": "var(--library-title-pair)",
-      "--library-search-margin": "calc(-1 * var(--space-48))",
-      "--speciality-fold-height": "var(--library-title-pair)",
-    }),
+    ["--clinical-fold-edge" as string]: "color-mix(in srgb, var(--color-library-v3-surface) 80%, rgb(var(--color-speciality-scrim-rgb)))",
+    ["--scrim-foot-rgb" as string]: "var(--color-library-v3-surface-rgb)",
+    ["--library-hero-extension" as string]: "var(--library-title-pair)",
+    ["--library-search-margin" as string]: "calc(-1 * var(--space-48))",
+    ["--speciality-fold-height" as string]: "var(--library-title-pair)",
     ["--color-library-hero-base" as string]: pageBgColor,
   };
 
   const heroMotionStyle: MotionStyle = {
     ...HERO_DARK_SURFACE_VARS,
+    ["--dyn-heading" as string]: "var(--white)",
+    ["--dyn-subtitle" as string]: "var(--slate-200)",
+    ["--hero-parameter-value" as string]: "var(--white)",
+    ["--hero-parameter-label" as string]: "rgba(var(--white-rgb), 0.78)",
+    ["--stat-divider-color" as string]: "rgba(var(--white-rgb), 0.14)",
     position: "relative",
     zIndex: 1,
-    backgroundColor: "var(--color-library-hero-base)",
+    backgroundColor: "transparent",
     scale: reduceMotion ? 1 : heroScale,
     borderRadius: reduceMotion ? 0 : heroRadius,
-    boxShadow: reduceMotion ? "none" : heroShadow,
+    boxShadow: "none",
     overflow: "hidden",
     transformOrigin: "center top",
     willChange: "transform, border-radius, box-shadow, background-color",
@@ -348,8 +358,12 @@ export function useLibraryHeroBlendShrink() {
   return {
     progress: smoothProgress,
     isMobile,
+    heroScale: reduceMotion ? 1 : heroScale,
+    heroRadius: reduceMotion ? 0 : heroRadius,
+    heroShadow: reduceMotion ? "none" : heroShadow,
     pageMotionStyle,
     heroMotionStyle,
     pageBgColor,
+    isFullFoldStage: true,
   };
 }

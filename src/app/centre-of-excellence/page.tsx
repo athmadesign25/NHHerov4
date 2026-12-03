@@ -14,8 +14,11 @@ import {
 } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
 import { ALL_SPECIALITIES, type SpecialityMeta } from "@/data/specialities";
 import themeStyles from "../specialities/toolbar/DoctorSearchTheme.module.css";
 import styles from "../specialities/page.module.css";
@@ -34,7 +37,7 @@ const COE_LIST = ALL_SPECIALITIES.filter((s) => s.isCoE);
 
 function CentreOfExcellenceContent() {
   const searchParams = useSearchParams();
-  const { pageMotionStyle } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
 
   const [search, setSearch] = useState(() => searchParams?.get("search") || searchParams?.get("q") || "");
   const [sortBy, setSortBy] = useState("relevance");
@@ -94,11 +97,18 @@ function CentreOfExcellenceContent() {
       data-design="d20"
       data-nav-theme="light"
       data-coe-page="true"
-      style={pageMotionStyle}
+      style={{ position: "relative", ...pageMotionStyle }}
     >
+      <FullFoldLibraryBackdrop
+        src="/clinical-excellence.png"
+        alt="Senior clinicians and specialists reviewing advanced medical scans at Narayana Health Centre of Excellence"
+        heroId="centres-of-excellence"
+        rightFocal
+      />
       {/* ── 1. CONFIGURABLE LISTING HERO SECTION (MATCHING SPECIALTY LISTING) ── */}
       <ListingHeroSection
         id="centres-of-excellence"
+        hideBackdropMedia={isFullFoldStage}
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Centres of Excellence" },
@@ -127,8 +137,17 @@ function CentreOfExcellenceContent() {
         imageAlt="Senior clinicians and specialists reviewing advanced medical scans at Narayana Health Centre of Excellence"
       />
 
+      <DetailStickyBreadcrumb
+        currentTitle="Centres of Excellence"
+        parentLabel="Specialities"
+        parentHref="/specialities"
+        showCurrentTitleSwitcher
+        siblingPages={HEALTH_LIBRARY_SIBLING_PAGES}
+        motionKey="coe-sticky-breadcrumb"
+      />
+
       {/* ── 2. FULL-WIDTH CENTRES OF EXCELLENCE GRID ── */}
-      <section className={heroStyles.coeContainer} aria-label="Centres of Excellence directory">
+      <section className={heroStyles.coeContainer} aria-label="Centres of Excellence directory" style={{ position: "relative", zIndex: 2 }}>
         <AnimatePresence mode="popLayout">
           <motion.div className={heroStyles.coeGrid} layout>
             {filtered.map((spec, i) => (

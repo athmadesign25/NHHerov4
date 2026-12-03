@@ -1756,13 +1756,18 @@
 .refDocFullGradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top,
-      rgba(6, 11, 20, 0.96) 0%,
-      rgba(6, 11, 20, 0.72) 42%,
-      rgba(6, 11, 20, 0.25) 60%,
-      transparent 80%);
+  background: var(--card-doctor-scrim);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-doctor-mask);
+  mask-image: var(--card-doctor-mask);
   pointer-events: none;
   z-index: 1;
+  transition: background var(--duration-base) var(--ease-out);
+}
+
+.refDoctorCard:hover .refDocFullGradient {
+  background: var(--card-scrim-hover);
 }
 
 .refDocOverlayContent {

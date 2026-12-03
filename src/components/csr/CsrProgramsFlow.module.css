@@ -59,13 +59,20 @@
 }
 
 .sectionTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(30px, 4.1vw, 44px);
+  font-family: var(--font-family);
+  font-size: clamp(var(--font-size-3xl), 4.1vw, calc(var(--font-size-display) + var(--space-2)));
   font-weight: 800;
   letter-spacing: -0.025em;
   line-height: 1.18;
   margin: 0;
-  color: #0f172a;
+  color: var(--color-text);
+}
+
+@media (max-width: 768px) {
+  .sectionTitle {
+    font-size: clamp(var(--font-size-2xl), 6.2vw, var(--font-size-3xl));
+    line-height: var(--leading-snug);
+  }
 }
 
 .sectionSubtitle {

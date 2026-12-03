@@ -1,4 +1,5 @@
-import { youtubeId } from "@/features/search/doctorProfilePresentation";
+import { facilityGallery } from "@/app/news-media/media";
+import Link from "next/link";
 import { ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import { MapPin } from "lucide-react";
 import type { DirectoryFacility } from "@/app/hospitals-clinics/facilities";
@@ -6,33 +7,29 @@ import AboutHonoursSection from "@/components/about/AboutHonoursSection";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import AdvanceTechnology from "@/components/sections/advance-technology/AdvanceTechnology";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import FeaturedDoctorsSection from "@/components/ui/FeaturedDoctorsSection";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import facilityDirectory from "@/data/health-checkups/facilities-directory.json";
 import catalogue from "@/data/health-checkups/items.json";
 import FacilityCanvas from "./FacilityCanvas";
+import { getFacilityFeaturedDoctors } from "./facilityFeaturedDoctors";
 import FacilityHeading from "./FacilityHeading";
 import FacilityOverview from "./FacilityOverview";
 import FacilityPackages from "./FacilityPackages";
 import FacilityServices from "./FacilityServices";
 import FacilityMedia from "./FacilityMedia";
 import { facilityServices } from "./serviceDirectory";
-import type { FacilityProfile, FacilityPublication } from "./profileTypes";
+import type { FacilityProfile } from "./profileTypes";
 import styles from "./FacilityProfile.module.css";
-
-function withVideoId(item: FacilityPublication) { return { ...item, videoId: youtubeId(item.href) }; }
 
 export default function FacilityProfilePage({ unit, profile }: { unit: DirectoryFacility; profile: FacilityProfile }) {
   const booking = `/book-an-appointment?${new URLSearchParams({ hospitals: unit.name, location: unit.city })}`;
   const gallery = profile.gallery.length ? profile.gallery : [unit.image];
   const address = profile.address || unit.address;
   const directions = profile.directions || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(unit.name + ", " + address)}`;
-  const publications = [...new Map([...profile.news, ...profile.stories, ...(profile.activities || [])]
-    .map(item => [item.href, item])).values()];
+  const { stories } = facilityGallery(unit);
   const related = ARTICLES_DIRECTORY_DATA.find(article => article.slug === profile.relatedArticleSlug);
-  if (related) publications.push({
-    kind: "Health library article", title: related.title, href: `/blog/${related.slug}`,
-    image: related.image, date: related.publishedDate,
-  });
   const unitCode = facilityDirectory.facilities.find(f => f.cmsId === unit.id)?.unitCode;
   const available = catalogue.filter(item => item.kind === "package" && item.unitCode === unitCode);
   const packages = available.length ? available.slice(0, 3).map(item => ({
@@ -45,32 +42,60 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
     { q: "Where is the facility located?", a: address },
   ];
   const title = unit.type === "clinic" ? "clinic" : "hospital";
+  const featuredDoctors = getFacilityFeaturedDoctors(unit);
+  const siblingPages = [
+    { label: `About the ${title}`, href: "#overview", description: `${unit.city} campus overview` },
+    ...(featuredDoctors.length > 0 ? [{ label: "Featured Doctors", href: "#featured-doctors", description: "Senior consulting specialists" }] : []),
+    ...(unit.specialities.length > 0 ? [{ label: "Services we offer", href: "#services", description: "Clinical departments" }] : []),
+    ...(profile.technologies.length > 0 ? [{ label: "Advanced technology", href: "#technology", description: "Equipment & diagnostics" }] : []),
+    ...(profile.awards.length > 0 ? [{ label: "Accreditation", href: "#honours", description: "Quality standards" }] : []),
+    ...(packages.length > 0 ? [{ label: "Health packages", href: "#packages", description: "Preventive checkups" }] : []),
+    ...(stories.length > 0 ? [{ label: "Media gallery", href: "#media-gallery", description: "News & stories" }] : []),
+    { label: "Location & directions", href: "#location", description: unit.place },
+    { label: "FAQs", href: "#faq", description: "Common questions" },
+    { label: "All Hospitals & Clinics", href: "/hospitals-clinics", description: "Browse the NH network" },
+  ];
   return <FacilityCanvas hero={{
     name: unit.name, city: unit.city, gallery, booking, stats: profile.stats,
     subtitle: unit.id === 23 ? "Specialist consultations, diagnostics and critical care in Lalpur, Raipur." : unit.place,
   }}>
-    <FacilityOverview kind={title} name={unit.name} overview={profile.overview} gallery={gallery} booking={booking}
-      contact={{ phone: profile.phone, email: profile.email, tour: profile.tour, address, directions }} />
-    {unit.specialities.length > 0 && <FacilityServices cards={facilityServices(unit.specialities, booking)} />}
-    {profile.technologies.length > 0 && <section id="technology" className={`${styles.container} ${styles.section}`}>
-      <FacilityHeading centered>Advanced technology</FacilityHeading><AdvanceTechnology technologies={profile.technologies} contained />
-    </section>}
-    {profile.awards.length > 0 && <div className={styles.honours}><AboutHonoursSection heading="Accreditation" items={profile.awards.map((award, i) => ({
-      ...award, id: `facility-${unit.id}-award-${i}`, unitLocation: unit.name,
-    }))} /></div>}
-    {packages.length > 0 && <FacilityPackages packages={packages} phone={profile.phone} name={unit.name} />}
-    {publications.length > 0 && <FacilityMedia items={publications.map(withVideoId)} kind={title} />}
-    <section id="location" className={`${styles.container} ${styles.section}`}>
-      <FacilityHeading centered>{unit.type === "clinic" ? "Clinic location" : "Hospital location"}</FacilityHeading>
-      <div className={styles.locationRow}><p>{address}</p><a className={styles.secondaryButton} href={directions} target="_blank" rel="noreferrer"><MapPin size={16} /> Get directions</a></div>
-      {profile.map && <iframe className={styles.map} title={`Google Map of ${unit.name}`} src={profile.map} loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade" />}
-    </section>
-    <section id="faq" className={`${styles.container} ${styles.section}`}>
-      <FacilityHeading centered>Frequently asked questions</FacilityHeading><SpecialityFAQ faqs={faqs} theme="light" fluid />
-    </section>
-    <BlogCtaBanner title="Connect with a Narayana Health Specialist Today" eyebrow={null} phoneMobileLabel="Call 24×7"
-      subtitle="Find a doctor, explore health checkups or speak with the Narayana Health care team."
-      primaryBtn={{ href: booking, text: "Book Doctor Appointment" }} secondaryBtn={{ href: packages.length ? "#packages" : "/health-packages", text: "Explore Health Packages" }} />
+    <DetailStickyBreadcrumb
+      currentTitle={unit.name}
+      parentLabel="Hospitals & Clinics"
+      parentHref="/hospitals-clinics"
+      siblingPages={siblingPages}
+      motionKey={`facility-sticky-breadcrumb-${unit.id}`}
+    />
+    <div className={styles.mainContentFlow} data-nav-theme="light">
+      <FacilityOverview kind={title} name={unit.name} overview={profile.overview} gallery={gallery} booking={booking}
+        contact={{ phone: profile.phone, email: profile.email, tour: profile.tour, address, directions }} />
+      <FeaturedDoctorsSection
+        doctors={featuredDoctors}
+        dependencyKey={`${unit.id}-${unit.name}`}
+        titleColor="var(--facility-ink, var(--color-text))"
+      />
+      {unit.specialities.length > 0 && <FacilityServices cards={facilityServices(unit.specialities, booking)} />}
+      {profile.technologies.length > 0 && <section id="technology" className={`${styles.container} ${styles.section}`}>
+        <FacilityHeading centered>Advanced technology</FacilityHeading><AdvanceTechnology technologies={profile.technologies} contained />
+      </section>}
+      {profile.awards.length > 0 && <div className={styles.honours}><AboutHonoursSection heading="Accreditation" centeredHeading items={profile.awards.map((award, i) => ({
+        ...award, id: `facility-${unit.id}-award-${i}`, unitLocation: unit.name,
+      }))} /></div>}
+      {packages.length > 0 && <FacilityPackages packages={packages} phone={profile.phone} name={unit.name} />}
+      {stories.length > 0 && <FacilityMedia items={stories} />}
+      {related && <p className={styles.container}>Related reading · <Link href={`/blog/${related.slug}`}>{related.title}</Link></p>}
+      <section id="location" className={`${styles.container} ${styles.section}`}>
+        <FacilityHeading centered>{unit.type === "clinic" ? "Clinic location" : "Hospital location"}</FacilityHeading>
+        <div className={styles.locationRow}><p>{address}</p><a className={styles.secondaryButton} href={directions} target="_blank" rel="noreferrer"><MapPin size={16} /> Get directions</a></div>
+        {profile.map && <iframe className={styles.map} title={`Google Map of ${unit.name}`} src={profile.map} loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade" />}
+      </section>
+      <section id="faq" className={`${styles.container} ${styles.section}`}>
+        <FacilityHeading centered>Frequently asked questions</FacilityHeading><SpecialityFAQ faqs={faqs} theme="light" fluid />
+      </section>
+      <BlogCtaBanner title="Connect with a Narayana Health Specialist Today" eyebrow={null} phoneMobileLabel="Call 24×7"
+        subtitle="Find a doctor, explore health checkups or speak with the Narayana Health care team."
+        primaryBtn={{ href: booking, text: "Book Doctor Appointment" }} secondaryBtn={{ href: packages.length ? "#packages" : "/health-packages", text: "Explore Health Packages" }} />
+    </div>
     <ClinicalFloatingSideActions consultHref={booking} conditionTitle={unit.name} />
   </FacilityCanvas>;
 }

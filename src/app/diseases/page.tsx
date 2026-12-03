@@ -1,5 +1,6 @@
 "use client";
 
+import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useMemo, useEffect, useTransition } from "react";
@@ -7,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
 import { 
   Search, 
   X, 
@@ -19,23 +21,20 @@ import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleT
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
 import {
   DEFAULT_ORGAN_FILTER_OPTIONS,
 } from "@/components/ui/OrganSystemChipsCarousel";
-import { MetricValueReveal } from "@/components/sections/hero/Hero";
 import { DISEASES_DATA, DiseaseItem } from "@/data/diseasesData";
 import styles from "./DiseasesLibrary.module.css";
 
 // 14 Key Organ & Clinical Filters
 const ORGAN_FILTER_OPTIONS = DEFAULT_ORGAN_FILTER_OPTIONS;
 
-// Secondary credentials on right hero column
 const HERO_ANALYTICS_PARAMETERS = [
   { value: 500, suffix: "+", label: "Documented Diseases" },
   { value: 40, suffix: "+", label: "Clinical Specialities" },
-  { staticValue: "98.6%", label: "Clinical Safety Score" },
-  { staticValue: "1L+", label: "Complex Surgeries" },
+  { value: "98.6%", label: "Clinical Safety Score" },
+  { value: "1L+", label: "Complex Surgeries" },
 ];
 
 export default function DiseasesLibraryPage() {
@@ -155,21 +154,29 @@ export default function DiseasesLibraryPage() {
   };
 
   // Blended dark landing above the fold -> hero shrinks over white & filters crossfade cleanly on scroll
-  const { pageMotionStyle, heroMotionStyle } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle, heroMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
 
   return (
     <motion.div
       className={styles.pageContainer}
       style={pageMotionStyle}
     >
+      <FullFoldLibraryBackdrop
+        src="/images/clinical-library/nh-palette/warm/diseases.webp"
+        alt="A physician discussing care with a patient"
+        heroId="diseases-hero"
+        belowHeroId="diseases-directory"
+        rightFocal
+      />
       {/* ─── TWO-COLUMN HERO SECTION (BLENDED DARK AT REST -> INSETS OVER WHITE) ─── */}
       <div style={{ position: "relative", overflowX: "clip" }}>
         <motion.section
+          id="diseases-hero"
           className={styles.hero}
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/warm/diseases.webp" alt="A physician discussing care with a patient" />
+          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/warm/diseases.webp" alt="A physician discussing care with a patient" showMedia={!isFullFoldStage} />
 
         <div className={styles.heroInner}>
           {/* Left Column */}
@@ -212,30 +219,8 @@ export default function DiseasesLibraryPage() {
               Authoritative clinical guides to symptoms, causes, staging, and advanced surgical and medical interventions across Narayana Health&apos;s multidisciplinary centers of excellence.
             </motion.p>
 
-            <MobileRollingStats items={HERO_ANALYTICS_PARAMETERS} />
+            <HeroParameters items={HERO_ANALYTICS_PARAMETERS} />
 
-            {/* L1 Compact Inline Numerical Credentials */}
-            <motion.div
-              className={styles.l1InlineStatsWrap}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div data-hero-stats="compact" className={styles.l1InlineStatsGrid}>
-                {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
-                  <div key={index} className={styles.statBlock}>
-                    <span className={styles.statNumber}>
-                      {item.staticValue ? (
-                        item.staticValue
-                      ) : (
-                        <MetricValueReveal value={item.value!} suffix={item.suffix} />
-                      )}
-                    </span>
-                    <span className={styles.statLabel}>{item.label}</span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
           </div>
         </div>
         </motion.section>

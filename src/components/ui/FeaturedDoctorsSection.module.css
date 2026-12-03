@@ -1,0 +1,286 @@
+.topDoctorsSection {
+  width: 100%;
+  padding-block: var(--section-y-sm);
+  position: relative;
+  z-index: 2;
+}
+
+.topDoctorsHeader {
+  text-align: center;
+  max-width: calc(var(--space-128) * 6 + var(--space-56));
+  margin: 0 auto var(--space-32);
+  padding-inline: var(--library-gutter);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-10);
+  box-sizing: border-box;
+}
+
+.topDoctorsTitle {
+  font-family: var(--font-family);
+  font-size: clamp(var(--font-size-3xl), 3.6vw, var(--font-size-display));
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  line-height: var(--leading-tight);
+  color: var(--v4-heading, var(--v2-heading, var(--dyn-heading, var(--facility-ink, var(--color-text)))));
+  margin: 0;
+  text-wrap: balance;
+}
+
+.topDoctorsSubtitle {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
+  color: var(--v2-subtitle, var(--facility-secondary, var(--color-text-secondary)));
+  margin: 0;
+  font-weight: 400;
+}
+
+/* Health Blog-aligned edge mask fade & arrow positioning */
+.topDoctorsSection .doctorsTrack {
+  --carousel-fade-left: 0px;
+  --carousel-fade-right: 0px;
+}
+
+.topDoctorsSection .doctorsTrack[data-fade-left="true"] {
+  --carousel-fade-left: clamp(var(--space-48), 10vw, calc(var(--space-128) + var(--space-32)));
+}
+
+.topDoctorsSection .doctorsTrack[data-fade-right="true"] {
+  --carousel-fade-right: clamp(var(--space-48), 10vw, calc(var(--space-128) + var(--space-32)));
+}
+
+.topDoctorsSection .doctorsTrack:is([data-fade-left="true"], [data-fade-right="true"]) {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    var(--black) var(--carousel-fade-left),
+    var(--black) calc(100% - var(--carousel-fade-right)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    var(--black) var(--carousel-fade-left),
+    var(--black) calc(100% - var(--carousel-fade-right)),
+    transparent 100%
+  );
+}
+
+.featuredEdgeFadeLeft,
+.featuredEdgeFadeRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(var(--space-48), 11vw, calc(var(--space-128) + var(--space-56)));
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.featuredEdgeFadeLeft {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    var(--white) 0%,
+    rgba(var(--white-rgb), 0.72) 44%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(to right, var(--black) 0%, var(--black) 48%, transparent 100%);
+  mask-image: linear-gradient(to right, var(--black) 0%, var(--black) 48%, transparent 100%);
+}
+
+.featuredEdgeFadeRight {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    var(--white) 0%,
+    rgba(var(--white-rgb), 0.72) 44%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(to left, var(--black) 0%, var(--black) 48%, transparent 100%);
+  mask-image: linear-gradient(to left, var(--black) 0%, var(--black) 48%, transparent 100%);
+}
+
+.featuredEdgeFadeVisible {
+  opacity: 1;
+}
+
+.topDoctorsSection .trackArrowLeft {
+  left: max(var(--space-16), calc(var(--library-gutter) - var(--space-24)));
+}
+
+.topDoctorsSection .trackArrowRight {
+  right: max(var(--space-16), calc(var(--library-gutter) - var(--space-24)));
+}
+
+/* Harmonized card proportions, internal line rhythm & grid spacing */
+.topDoctorsSection .doctorCard {
+  border-radius: var(--radius-xl);
+  padding: var(--space-20);
+  gap: var(--space-24);
+  min-height: calc(var(--space-128) * 2 + var(--space-96));
+  border-color: var(--color-border);
+}
+
+.topDoctorsSection .doctorCardBody {
+  padding: var(--space-4) var(--space-4) var(--space-4) 0;
+  gap: var(--space-20);
+}
+
+.topDoctorsSection .doctorBioTop {
+  margin-bottom: var(--space-12);
+}
+
+.topDoctorsSection .doctorBioStack {
+  gap: var(--space-12);
+}
+
+.topDoctorsSection .doctorBioParagraph {
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--slate-700);
+}
+
+.topDoctorsSection .doctorIdentity {
+  gap: var(--space-6);
+}
+
+.topDoctorsSection .doctorName {
+  margin: 0;
+  font-size: clamp(var(--font-size-lg), 1.5vw, var(--font-size-xl));
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  letter-spacing: -0.02em;
+  color: var(--color-text);
+}
+
+.topDoctorsSection .doctorSpeciality {
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  color: var(--slate-600);
+}
+
+.topDoctorsSection .doctorProfileLink {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+}
+
+.topDoctorsSection .dotsControls {
+  margin-top: var(--space-24) !important;
+  margin-bottom: 0 !important;
+}
+
+@media (min-width: 1025px) {
+  .topDoctorsSection .doctorsTrack {
+    width: 100% !important;
+    max-width: none !important;
+    margin-inline: 0 !important;
+    padding-inline: var(--library-gutter) !important;
+    scroll-padding-inline: var(--library-gutter) !important;
+  }
+
+  .topDoctorsSection .doctorsTrackRow {
+    gap: var(--space-24) !important;
+  }
+
+  .topDoctorsSection .doctorsGridRow {
+    gap: var(--space-24) !important;
+  }
+
+  .topDoctorsSection .doctorsGridRow .doctorCard {
+    flex: 0 0 calc((100vw - 2 * var(--library-gutter) - var(--space-24)) / 2) !important;
+    width: calc((100vw - 2 * var(--library-gutter) - var(--space-24)) / 2) !important;
+    max-width: calc(var(--space-128) * 4 + var(--space-64)) !important;
+    min-height: calc(var(--space-128) * 2 + var(--space-96)) !important;
+    padding: var(--space-20) var(--space-24) !important;
+    gap: var(--space-24) !important;
+    border-radius: var(--radius-xl) !important;
+  }
+
+  .topDoctorsSection .doctorsGridRow .doctorPhotoCol {
+    width: 40% !important;
+    min-width: calc(var(--space-128) + var(--space-40)) !important;
+    max-width: calc(var(--space-128) + var(--space-96)) !important;
+    border-radius: var(--radius-lg) !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  .topDoctorsSection .doctorsTrack {
+    padding: 0 var(--library-gutter) var(--space-8) !important;
+    scroll-padding-inline: var(--library-gutter) !important;
+  }
+
+  .topDoctorsSection .doctorsTrack[data-fade-left="true"] {
+    --carousel-fade-left: var(--space-24);
+  }
+
+  .topDoctorsSection .doctorsTrack[data-fade-right="true"] {
+    --carousel-fade-right: var(--space-32);
+  }
+
+  .featuredEdgeFadeLeft,
+  .featuredEdgeFadeRight {
+    width: clamp(var(--space-24), 6vw, var(--space-56));
+  }
+
+  .topDoctorsSection .doctorCard {
+    gap: var(--space-20);
+    padding: var(--space-16);
+    min-height: calc(var(--space-128) * 2 + var(--space-80));
+  }
+}
+
+@media (max-width: 768px) {
+  .featuredEdgeFadeLeft,
+  .featuredEdgeFadeRight {
+    display: none;
+  }
+
+  .topDoctorsSection .doctorsTrack[data-fade-left="true"] {
+    --carousel-fade-left: var(--space-14);
+  }
+
+  .topDoctorsSection .doctorsTrack[data-fade-right="true"] {
+    --carousel-fade-right: var(--space-24);
+  }
+
+  .topDoctorsHeader {
+    margin-bottom: var(--space-24);
+    padding-inline: var(--library-gutter);
+  }
+
+  .topDoctorsTitle {
+    font-size: clamp(var(--font-size-2xl), 6.2vw, var(--font-size-3xl));
+    line-height: var(--leading-snug);
+  }
+
+  .topDoctorsSubtitle {
+    font-size: var(--font-size-sm);
+  }
+
+  .topDoctorsSection .doctorCard {
+    padding: var(--space-16) !important;
+    gap: var(--space-14) !important;
+    border-radius: var(--radius-xl) !important;
+    min-height: auto !important;
+  }
+
+  .topDoctorsSection .doctorName {
+    font-size: var(--font-size-lg) !important;
+    line-height: var(--leading-snug) !important;
+  }
+
+  .topDoctorsSection .doctorBioParagraph {
+    font-size: var(--font-size-sm) !important;
+    line-height: var(--leading-relaxed) !important;
+  }
+
+  .topDoctorsSection .dotsControls {
+    margin-top: var(--space-16) !important;
+  }
+}

@@ -36,6 +36,10 @@ export interface AboutOverviewStory {
   imageAlt: string;
   highlights: string[];
   bodyParagraphs: string[];
+  heroMetrics: { value: string; label: string }[];
+  keyFacts: { label: string; value: string }[];
+  pillars: { title: string; subtitle: string; description: string }[];
+  impactCallout: { title: string; body: string };
   ctaLabel: string;
   ctaHref: string;
 }
@@ -338,6 +342,38 @@ export const ABOUT_OVERVIEW_STORIES: AboutOverviewStory[] = [
       "Backed by round-the-clock perfusionists, cardiac intensivists, and transplant coordinators at Narayana Health City, the surgical team bridged a profound clinical gap for patients facing end-stage biventricular failure.",
       "Today, Narayana Health operates one of the world's highest-volume adult and paediatric cardiac surgery programs, routinely executing robotic valve repairs, complex aortic arch reconstructions, and heart-lung transplants with benchmark survival outcomes.",
     ],
+    heroMetrics: [
+      { value: "1st in Asia", label: "Artificial Heart Implant" },
+      { value: "150K+", label: "Cardiac Surgeries" },
+      { value: "24×7", label: "Mechanical Support ICU" },
+      { value: "JCI", label: "Enterprise Accredited" },
+    ],
+    keyFacts: [
+      { label: "Focus Area", value: "Cardiac Sciences & Transplant" },
+      { label: "Clinical Board", value: "NH Cardiac Sciences Board" },
+      { label: "Reading Time", value: "3 min read" },
+    ],
+    pillars: [
+      {
+        title: "Mechanical Circulatory Bridging",
+        subtitle: "LVAD & Total Artificial Heart",
+        description: "Multidisciplinary evaluation and implantation protocols for patients with severe biventricular failure awaiting recovery or transplant.",
+      },
+      {
+        title: "Dedicated Cardiac Perfusion & ICU",
+        subtitle: "24×7 Intensivist Coverage",
+        description: "Continuous hemodynamic monitoring, ECMO readiness, and specialized nursing ratios engineered for complex post-operative cardiac recovery.",
+      },
+      {
+        title: "High-Volume Surgical Precision",
+        subtitle: "Adult & Paediatric Excellence",
+        description: "Standardized checklists across robotic valve repair, aortic arch surgery, and congenital repairs keep clinical complication rates low.",
+      },
+    ],
+    impactCallout: {
+      title: "Setting Continental Benchmarks in End-Stage Heart Care",
+      body: "By uniting surgical innovation with structured ICU pathways and transplant coordination, Narayana Health transformed access to advanced mechanical circulatory support across South Asia.",
+    },
     ctaLabel: "Explore Cardiac Sciences",
     ctaHref: "/specialities/cardiac-sciences",
   },
@@ -363,6 +399,38 @@ export const ABOUT_OVERVIEW_STORIES: AboutOverviewStory[] = [
       "Rather than treating high-volume throughput and personalized bedside care as opposites, Narayana Health systematizes surgical checklists, pharmacy inventory, and ICU handoffs—freeing doctors to spend maximum focus on the patient and family.",
       "This discipline ensures consistent clinical quality across every campus, whether at our 1,000+ bed quaternary Health City in Bengaluru or regional superspeciality centres across India.",
     ],
+    heroMetrics: [
+      { value: "5 Pillars", label: "Institutional Charter" },
+      { value: "45+", label: "Hospitals & Centres" },
+      { value: "100%", label: "Protocolized Pathways" },
+      { value: "26 Yrs", label: "Clinical Trust" },
+    ],
+    keyFacts: [
+      { label: "Charter", value: "Technology, People & Discipline" },
+      { label: "Governance", value: "NH Clinical Governance" },
+      { label: "Reading Time", value: "4 min read" },
+    ],
+    pillars: [
+      {
+        title: "Clinical & Digital Infrastructure",
+        subtitle: "In-House Athma EMR",
+        description: "Unified digital medical records and automated safety alerts connect wards, diagnostics, and operation theatres across every unit.",
+      },
+      {
+        title: "Multidisciplinary Clinical Teams",
+        subtitle: "Specialists & Nursing Care",
+        description: "Full-time salaried clinical boards collaborate across cardiology, oncology, neurology, and critical care without fragmented incentives.",
+      },
+      {
+        title: "Operational Discipline & Compassion",
+        subtitle: "Zero Compromise on Ethics",
+        description: "Daily clinical outcome reviews and transparent billing ensure high-complexity interventions remain accessible and humane.",
+      },
+    ],
+    impactCallout: {
+      title: "Built to Scale Empathy Without Diluting Clinical Rigour",
+      body: "Standardized surgical and ICU handoff protocols eliminate administrative friction so clinicians can dedicate more time directly to patient recovery and family communication.",
+    },
     ctaLabel: "Find a Specialist",
     ctaHref: "/doctors",
   },
@@ -388,6 +456,38 @@ export const ABOUT_OVERVIEW_STORIES: AboutOverviewStory[] = [
       "Studied globally by international healthcare forums and universities, our model demonstrates that higher clinical volume elevates surgical proficiency, sharpens outcomes, and brings down per-case consumable and infrastructure costs.",
       "Paired with charitable pediatric heart surgery funding and micro-insurance partnerships, quality healthcare becomes a dependable right rather than a catastrophic financial event.",
     ],
+    heroMetrics: [
+      { value: "1st in India", label: "JCI Enterprise Group" },
+      { value: "CAP & NABL", label: "Lab Accuracy Standards" },
+      { value: "30+ TPAs", label: "Cashless Coverage" },
+      { value: "Global", label: "Harvard Case Study" },
+    ],
+    keyFacts: [
+      { label: "Model", value: "Accessible Quaternary Care" },
+      { label: "Quality Benchmark", value: "JCI Enterprise & CAP" },
+      { label: "Reading Time", value: "3 min read" },
+    ],
+    pillars: [
+      {
+        title: "Economies of Surgical Scale",
+        subtitle: "Focused Clinical Centres",
+        description: "High surgical volumes sharpen team proficiency, optimize theatre utilization, and lower consumable costs per patient.",
+      },
+      {
+        title: "Enterprise Quality Governance",
+        subtitle: "JCI, NABH & CAP Standards",
+        description: "Network-wide infection control, medication safety, and laboratory verification ensure identical clinical benchmarks across cities.",
+      },
+      {
+        title: "Inclusive Care Financing",
+        subtitle: "Cross-Subsidy & Foundation Support",
+        description: "Structured charitable grants and micro-insurance tie-ups protect families from catastrophic out-of-pocket medical expenses.",
+      },
+    ],
+    impactCallout: {
+      title: "Global Outcomes at a Fraction of Conventional Cost",
+      body: "Recognized internationally as a blueprint for value-based healthcare delivery, Narayana Health proves that clinical excellence and affordability reinforce each other.",
+    },
     ctaLabel: "Explore Our CSR Impact",
     ctaHref: "/csr",
   },
@@ -413,6 +513,38 @@ export const ABOUT_OVERVIEW_STORIES: AboutOverviewStory[] = [
       "By capturing structured telemetry directly at the bedside, specialists receive earlier risk notifications for sepsis, hemodynamic instability, and post-operative recovery milestones.",
       "In 2026, these investments culminated in HIMSS AMAM Stage 6 validation—affirming our transition into an intelligent, proactive clinical organization.",
     ],
+    heroMetrics: [
+      { value: "Stage 6", label: "HIMSS AMAM Validated" },
+      { value: "Real-Time", label: "ICU Risk Telemetry" },
+      { value: "100%", label: "Digital Clinical Records" },
+      { value: "2026", label: "Enterprise Validation" },
+    ],
+    keyFacts: [
+      { label: "Platform", value: "Athma EMR & MedhaX AI" },
+      { label: "Validation", value: "HIMSS AMAM Stage 6" },
+      { label: "Reading Time", value: "3 min read" },
+    ],
+    pillars: [
+      {
+        title: "Predictive ICU Early Warning",
+        subtitle: "MedhaX Clinical Analytics",
+        description: "Continuous vital-sign scoring surfaces subtle trends in sepsis or hemodynamic risk hours before conventional escalation.",
+      },
+      {
+        title: "Zero-Paper Bedside Workflows",
+        subtitle: "Athma Hospital OS",
+        description: "Digital nursing charts, closed-loop medication barcoding, and instant diagnostic sync eliminate transcription delays.",
+      },
+      {
+        title: "Predictive Capacity Planning",
+        subtitle: "Seamless Patient Flow",
+        description: "Analytics-driven OT scheduling and bed turnover visibility reduce emergency waiting times across busy campuses.",
+      },
+    ],
+    impactCallout: {
+      title: "Indian Subcontinent's First HIMSS AMAM Stage 6 Hospital Group",
+      body: "Built by clinicians and engineers working side by side, Athma and MedhaX turn bedside data into proactive patient safety.",
+    },
     ctaLabel: "Explore Diagnostics",
     ctaHref: "/diagnostics",
   },
@@ -437,10 +569,46 @@ export const ABOUT_OVERVIEW_STORIES: AboutOverviewStory[] = [
       "Healthcare cannot wait until an emergency room admission. Through Narayana One Health clinics and Narayana Health Insurance Limited (Aditi), we extend clinical continuity directly into urban neighborhoods.",
       "Patients enjoy frictionless access to preventive annual health checkups, chronic diabetes and cardiac management, home sample collection, and unified medical records connected straight to senior quaternary surgeons if intervention is ever needed.",
     ],
+    heroMetrics: [
+      { value: "Same Day", label: "Diagnostics & Consults" },
+      { value: "One Health", label: "Neighborhood Clinics" },
+      { value: "Aditi", label: "Health Financing" },
+      { value: "Unified", label: "Digital Health Record" },
+    ],
+    keyFacts: [
+      { label: "Care Continuum", value: "Preventive to Quaternary" },
+      { label: "Network", value: "One Health & Aditi" },
+      { label: "Reading Time", value: "3 min read" },
+    ],
+    pillars: [
+      {
+        title: "Neighborhood Preventive Clinics",
+        subtitle: "Narayana One Health",
+        description: "Accessible primary physicians, chronic disease follow-up, and NABL-grade diagnostic panels close to home.",
+      },
+      {
+        title: "Integrated Health Protection",
+        subtitle: "Narayana Health Insurance (Aditi)",
+        description: "Coordinated coverage options designed around preventive wellness, outpatient diagnostics, and planned hospital care.",
+      },
+      {
+        title: "Connected Quaternary Escalation",
+        subtitle: "One Record Across Campuses",
+        description: "Shared clinical histories allow seamless referral from neighbourhood clinics to senior surgical boards without repeat testing.",
+      },
+    ],
+    impactCallout: {
+      title: "Shifting Care From Reactive Emergencies to Lifelong Wellness",
+      body: "Connecting neighborhood clinics, preventive diagnostics, and quaternary hospitals under one digital record keeps families protected at every stage.",
+    },
     ctaLabel: "View Health Packages",
     ctaHref: "/health-packages",
   },
 ];
+
+export function getAboutOverviewStoryBySlug(slug: string): AboutOverviewStory | undefined {
+  return ABOUT_OVERVIEW_STORIES.find((story) => story.slug === slug);
+}
 
 export const ABOUT_HONOURS_ITEMS: AboutHonourItem[] = [
   {

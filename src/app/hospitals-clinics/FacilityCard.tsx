@@ -25,14 +25,15 @@ export default function FacilityCard({ facility, nearby, selectedSpecialities }:
         sizes="(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 33vw"
         onError={useOriginalPhoto ? undefined : () => setUseOriginalPhoto(true)}
       />
-      <div className={styles.tags}>
-        <span className={styles.kindTag}>
-          {facility.type === "hospital" ? <Hospital size={14} aria-hidden /> : <Stethoscope size={14} aria-hidden />}
-          {facility.type}
-        </span>
-        {nearby && <span className={styles.nearby}><MapPin size={14} /> Nearby</span>}
-      </div>
+      <div className={styles.scrim} aria-hidden="true" />
       <div className={styles.content}>
+        <div className={styles.tags}>
+          <span className={styles.kindTag}>
+            {facility.type === "hospital" ? <Hospital size={14} aria-hidden /> : <Stethoscope size={14} aria-hidden />}
+            {facility.type}
+          </span>
+          {nearby && <span className={styles.nearby}><MapPin size={14} /> Nearby</span>}
+        </div>
         <h3><Link href={facility.profilePath} prefetch={false}>{facility.name}</Link></h3>
         <div className={styles.placeRow}>
           <p>{facility.place}</p>

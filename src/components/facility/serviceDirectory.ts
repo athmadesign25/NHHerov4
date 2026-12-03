@@ -1,10 +1,12 @@
-import { ALL_SPECIALITIES, normalizeSpecialitySlug } from "@/data/specialities";
+import { ALL_SPECIALITIES, normalizeSpecialitySlug, type SpecialityMeta } from "@/data/specialities";
 
 export interface ServiceCard {
   title: string;
   image: string;
   href: string;
   actionLabel: string;
+  video?: string;
+  stat?: SpecialityMeta["stat"];
 }
 
 const aliases: Record<string, string> = {
@@ -20,7 +22,8 @@ export function facilityServices(names: string[], booking: string): ServiceCard[
     const spec = ALL_SPECIALITIES.find(s => s.slug === slug || s.shortName.toLowerCase() === title.toLowerCase());
     return {
       title, image: spec?.image || "/images/clinical-library/nh-palette/cards/procedures.webp",
-      actionLabel: spec ? "Explore speciality" : "Find a doctor",
+      video: spec?.video, stat: spec?.stat,
+      actionLabel: spec ? "Explore" : "Find a doctor",
       href: spec ? `/specialities/${spec.slug}` : `${booking}&specialties=${encodeURIComponent(title)}`,
     };
   });

@@ -76,9 +76,17 @@
   margin-inline: 0;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   box-sizing: border-box;
   padding-left: calc(max(4vw, 40px) + 184px);
   padding-right: calc(max(4vw, 40px) + 184px);
+}
+
+.stickyLanguageSlot {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
 }
 
 @media (max-width: 1100px) {
@@ -99,7 +107,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   font-family: Inter, var(--font-sans), sans-serif;
 }
 
@@ -587,7 +596,7 @@
 
   .currentTitleBtn {
     font-size: var(--font-size-xs);
-    max-width: min(210px, 56vw);
+    max-width: min(170px, 44vw);
     overflow: hidden;
     text-overflow: ellipsis;
   }

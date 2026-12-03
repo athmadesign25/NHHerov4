@@ -1,27 +1,27 @@
 "use client";
 
+import HeroParameters from "@/components/ui/HeroParameters";
 import React, { useRef } from "react";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import { motion } from "framer-motion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import RollingNumber from "@/components/ui/RollingNumber";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import MoreFromOurBlogCarousel from "@/components/blog/MoreFromOurBlogCarousel";
 import { ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
 import styles from "./BlogHeroV3.module.css";
 
 const BLOG_HERO_STATS = [
-  { staticValue: "400+", label: "Clinical Guides" },
-  { staticValue: "40+", label: "Medical Specialities" },
-  { staticValue: "100%", label: "Doctor Reviewed" },
-  { staticValue: "24×7", label: "Health Advisory" },
+  { value: "400+", label: "Clinical Guides" },
+  { value: "40+", label: "Medical Specialities" },
+  { value: "100%", label: "Doctor Reviewed" },
+  { value: "24×7", label: "Health Advisory" },
 ];
 
 export default function BlogHeroV3() {
   const featuredRef = useRef<HTMLDivElement>(null);
-  const { heroMotionStyle } = useLibraryHeroBlendShrink();
+  const { heroMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
 
   const featuredArticles = React.useMemo(() => {
     const popular = ARTICLES_DIRECTORY_DATA.filter((a) => a.isPopular);
@@ -38,7 +38,16 @@ export default function BlogHeroV3() {
   };
 
   return (
-    <div>
+    <div style={{ position: "relative" }}>
+      <FullFoldLibraryBackdrop
+        src="/images/clinical-library/nh-palette/warm/report.webp"
+        alt="Medical editor reviewing health journal articles"
+        heroId="articles-hero"
+        belowHeroId="featured-blogs"
+        heroGapDesktop={12}
+        heroGapMobile={10}
+        rightFocal
+      />
       {/* ── SECTION 1: HERO BANNER (BLENDED DARK AT REST -> INSETS OVER WHITE ON SCROLL) ── */}
       <div style={{ position: "relative", overflowX: "clip" }}>
         <motion.section
@@ -47,7 +56,7 @@ export default function BlogHeroV3() {
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/warm/report.webp" alt="" />
+          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/warm/report.webp" alt="" showMedia={!isFullFoldStage} />
 
         <div className={styles.heroInner}>
           <motion.div
@@ -89,43 +98,9 @@ export default function BlogHeroV3() {
               </a>
             </div>
 
-            <MobileRollingStats items={BLOG_HERO_STATS} />
+            <HeroParameters items={BLOG_HERO_STATS} />
           </motion.div>
 
-          {/* Bottom Column: Horizontal Metrics Row (Matching CSR Hero) */}
-          <motion.div
-            className={styles.metricsBottomWrap}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div data-hero-stats className={styles.statsGrid}>
-              <div className={styles.statBlock}>
-                <span className={styles.statNumber}>
-                  <RollingNumber value="400+" />
-                </span>
-                <span className={styles.statLabel}>Clinical Guides</span>
-              </div>
-              <div className={styles.statBlock}>
-                <span className={styles.statNumber}>
-                  <RollingNumber value="40+" />
-                </span>
-                <span className={styles.statLabel}>Medical Specialities</span>
-              </div>
-              <div className={styles.statBlock}>
-                <span className={styles.statNumber}>
-                  <RollingNumber value="100%" />
-                </span>
-                <span className={styles.statLabel}>Doctor Reviewed</span>
-              </div>
-              <div className={styles.statBlock}>
-                <span className={styles.statNumber}>
-                  <RollingNumber value="24×7" />
-                </span>
-                <span className={styles.statLabel}>Health Advisory</span>
-              </div>
-            </div>
-          </motion.div>
         </div>
         </motion.section>
       </div>

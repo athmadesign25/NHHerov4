@@ -1,8 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import FacilitySpecialityCard from "./FacilitySpecialityCard";
 import { X } from "lucide-react";
 import useFacilityOrganFilter from "@/components/facility/useFacilityOrganFilter";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
@@ -30,25 +29,22 @@ export default function FacilityServices({ cards }: { cards: ServiceCard[] }) {
   function selectOrgan(value: string | null) { setOrgan(value); selectLetter(null); }
   function reset() { setQuery(""); selectOrgan(null); }
 
-  return <section id="services" className={`${styles.section} ${styles.services}`} style={LIBRARY_WHITE_PAGE_VARS}>
+  return <section id="services" className={styles.section} style={LIBRARY_WHITE_PAGE_VARS}>
     <FacilityHeading centered>Services we offer</FacilityHeading>
     <LibraryDiscoveryDock id="facility-services-directory" currentTitle="Services we offer"
       parentLabel="Hospitals & Clinics" parentHref="/hospitals-clinics" showBreadcrumbSwitcher={false}
+      enableSticky={false}
       searchPlaceholder="Search specialities" searchAriaLabel="Search specialities" searchQuery={query}
       onSearchChange={value => { setQuery(value); selectLetter(null); }} gradId="facility-services-search"
       showOrgans={showOrganFilters && options.length > 0} organOptions={options} selectedOrgan={organ}
       onToggleOrgan={value => selectOrgan(value === organ ? null : value)} onClearOrgan={() => selectOrgan(null)}
       onOpenMobileFilters={() => picker.current?.showModal()}
       availableLetters={letters} selectedLetter={letter} onSelectLetter={selectLetter}
-      headingText="Specialities" resultCount={results.length} onResetAll={reset}>
+      headingText="Specialities" centeredHeading resultCount={results.length} onResetAll={reset}>
       <div className={styles.container}>
-        <div className={styles.grid}>{results.slice(0, limit).map(card => <Link key={card.title} href={card.href} className={styles.photoCard}>
-          <Image src={card.image} alt="" fill sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 31vw" />
-          <div className={styles.cardScrim} />
-          <div className={styles.cardCopy}><h3>{card.title}</h3><div className={styles.cardSlot}>
-            <span className={styles.cardRest}>Clinical speciality</span><span className={styles.cardCta}>{card.actionLabel}</span>
-          </div></div>
-        </Link>)}</div>
+        <div className={styles.specialitiesGrid}>
+          {results.slice(0, limit).map(card => <FacilitySpecialityCard key={card.title} card={card} />)}
+        </div>
         {!results.length && <p role="status">No matching specialities. Try another search or reset the filters.</p>}
         {results.length > limit && <button className={styles.loadMore} onClick={() => setLimit(limit + 6)}>Show more specialities</button>}
       </div>

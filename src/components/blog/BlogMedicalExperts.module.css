@@ -62,7 +62,7 @@
 
 .sectionTitle {
   font-family: var(--font-family);
-  font-size: clamp(24px, 3vw, 40px);
+  font-size: clamp(var(--font-size-3xl), 4.1vw, calc(var(--font-size-display) + var(--space-2)));
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--color-text, var(--slate-900));
@@ -81,8 +81,8 @@
 
 @media (max-width: 768px) {
   .sectionTitle {
-    font-size: var(--font-size-2xl, 24px);
-    line-height: var(--leading-snug, 1.25);
+    font-size: clamp(var(--font-size-2xl), 6.2vw, var(--font-size-3xl));
+    line-height: var(--leading-snug);
   }
 
   .sectionSubtitle {
@@ -155,7 +155,7 @@
     display: none !important;
   }
 
-  .doctorsGrid > * {
+  .doctorsGrid>* {
     flex: 0 0 76vw !important;
     max-width: 300px !important;
     min-width: 250px !important;
@@ -203,7 +203,7 @@
   flex-direction: column;
   justify-content: flex-end;
   border-radius: 16px;
-  background: #0b111e;
+  background: var(--color-library-v3-surface, var(--slate-800));
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
@@ -234,15 +234,18 @@
 .refDocFullGradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(6, 11, 20, 0.96) 0%,
-    rgba(6, 11, 20, 0.72) 42%,
-    rgba(6, 11, 20, 0.35) 65%,
-    rgba(6, 11, 20, 0) 80%
-  );
+  background: var(--card-doctor-scrim);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-doctor-mask);
+  mask-image: var(--card-doctor-mask);
   pointer-events: none;
   z-index: 1;
+  transition: background var(--duration-base) var(--ease-out);
+}
+
+.refDoctorCard:hover .refDocFullGradient {
+  background: var(--card-scrim-hover);
 }
 
 .refDocOverlayContent {
@@ -338,4 +341,3 @@
   color: #023877;
   transform: translateY(-1px);
 }
-

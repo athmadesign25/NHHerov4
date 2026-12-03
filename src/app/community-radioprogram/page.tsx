@@ -1,5 +1,6 @@
 "use client";
 
+import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
@@ -7,6 +8,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink, LIBRARY_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
+import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
 import {
   X,
   RotateCcw,
@@ -18,12 +20,13 @@ import {
   Volume2,
   PhoneCall,
   ShieldCheck,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import RollingNumber from "@/components/ui/RollingNumber";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
+import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
@@ -68,7 +71,7 @@ export default function CommunityRadioPage() {
   const [activeFeaturedIdx, setActiveFeaturedIdx] = useState<number>(0);
 
   // Blended dark landing above the fold -> hero shrinks over white & podcasts crossfade cleanly on scroll
-  const { pageMotionStyle, heroMotionStyle } =
+  const { pageMotionStyle, heroMotionStyle, isFullFoldStage } =
     useLibraryHeroBlendShrink();
 
   useEffect(() => {
@@ -80,10 +83,17 @@ export default function CommunityRadioPage() {
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
-  // Featured episodes for carousel
+  // Featured episodes for carousel (at least 6–8 episodes for full-bleed corridor rotation)
   const featuredEpisodes = useMemo(() => {
-    return RADIO_EPISODES.filter((ep) => ep.isFeatured || ep.listenCount.includes("42") || ep.listenCount.includes("38"));
+    const featured = RADIO_EPISODES.filter(
+      (ep) => ep.isFeatured || ep.listenCount.includes("42") || ep.listenCount.includes("38")
+    );
+    if (featured.length >= 6) return featured;
+    const remaining = RADIO_EPISODES.filter((ep) => !featured.some((item) => item.id === ep.id));
+    return [...featured, ...remaining].slice(0, 8);
   }, []);
+
+  useCarouselPeekHint(carouselTrackRef, featuredEpisodes.length);
 
   // Filtered episodes for category explore
   const filteredEpisodes = useMemo(() => {
@@ -187,20 +197,34 @@ export default function CommunityRadioPage() {
     setCanScrollLeft(el.scrollLeft > 10);
     setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 10);
     const firstCard = el.querySelector(`.${styles.carouselCardItem}`) as HTMLElement | null;
-    const step = firstCard ? firstCard.offsetWidth + 20 : 320;
+    const step = firstCard ? firstCard.offsetWidth + 20 : 380;
     const idx = Math.round(el.scrollLeft / Math.max(step, 1));
     setActiveFeaturedIdx(Math.min(Math.max(idx, 0), Math.max(0, featuredEpisodes.length - 1)));
   }, [featuredEpisodes.length]);
 
+  useEffect(() => {
+    const el = carouselTrackRef.current;
+    if (!el) return;
+    checkCarouselScroll();
+    window.addEventListener("resize", checkCarouselScroll);
+    return () => window.removeEventListener("resize", checkCarouselScroll);
+  }, [checkCarouselScroll]);
+
+  const scrollFeaturedByDirection = useCallback((dir: "left" | "right") => {
+    const el = carouselTrackRef.current;
+    if (!el) return;
+    const firstCard = el.querySelector(`.${styles.carouselCardItem}`) as HTMLElement | null;
+    const step = firstCard ? firstCard.offsetWidth + 20 : 380;
+    el.scrollBy({ left: dir === "left" ? -step : step, behavior: "smooth" });
+  }, []);
+
   const scrollFeaturedToDot = useCallback((dotIdx: number) => {
     const el = carouselTrackRef.current;
     if (!el) return;
-    const cards = el.querySelectorAll<HTMLElement>(`.${styles.carouselCardItem}`);
-    const targetCard = cards[dotIdx];
-    if (targetCard) {
-      targetCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
-      setActiveFeaturedIdx(dotIdx);
-    }
+    const firstCard = el.querySelector(`.${styles.carouselCardItem}`) as HTMLElement | null;
+    const step = firstCard ? firstCard.offsetWidth + 20 : 380;
+    el.scrollTo({ left: dotIdx * step, behavior: "smooth" });
+    setActiveFeaturedIdx(dotIdx);
   }, []);
 
   // Play an episode in floating player
@@ -214,17 +238,27 @@ export default function CommunityRadioPage() {
       className={styles.pageMain}
       style={pageMotionStyle}
     >
+      <FullFoldLibraryBackdrop
+        src={warmClinicalImage(COMMUNITY_RADIO_HERO.image, "hero")}
+        alt="Community radio presenter at the microphone"
+        heroId="radio-hero"
+        belowHeroId="featured-podcasts"
+        heroGapDesktop={12}
+        heroGapMobile={10}
+        rightFocal
+      />
       {/* ──────────────────────────────────────────────────────────────────
           1. HERO SECTION & FEATURED PODCASTS CAROUSEL (Blog V3 Parity)
           ────────────────────────────────────────────────────────────────── */}
       <div>
         <div style={{ position: "relative", overflowX: "clip" }}>
           <motion.section
+            id="radio-hero"
             className={styles.heroSection}
             data-nav-theme="dark"
             style={heroMotionStyle}
           >
-            <ClinicalHeroBackdrop src={warmClinicalImage(COMMUNITY_RADIO_HERO.image, "hero")} alt="Community radio presenter at the microphone" />
+            <ClinicalHeroBackdrop src={warmClinicalImage(COMMUNITY_RADIO_HERO.image, "hero")} alt="Community radio presenter at the microphone" showMedia={!isFullFoldStage} />
 
           <div className={styles.heroInner}>
             <motion.div
@@ -266,32 +300,9 @@ export default function CommunityRadioPage() {
                 </a>
               </div>
 
-              <MobileRollingStats
-                items={COMMUNITY_RADIO_HERO.stats.map((s) => ({
-                  staticValue: s.value,
-                  label: s.label,
-                }))}
-              />
+              <HeroParameters items={COMMUNITY_RADIO_HERO.stats} />
             </motion.div>
 
-            {/* Bottom Column: Horizontal Metrics Row (Matching CSR & Blog V3 Hero) */}
-            <motion.div
-              className={styles.metricsBottomWrap}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div data-hero-stats className={styles.statsGrid}>
-                {COMMUNITY_RADIO_HERO.stats.map((stat, idx) => (
-                  <div key={idx} className={styles.statBlock}>
-                    <span className={styles.statNumber}>
-                      <RollingNumber value={stat.value} />
-                    </span>
-                    <span className={styles.statLabel}>{stat.label}</span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
           </div>
           </motion.section>
         </div>
@@ -322,12 +333,29 @@ export default function CommunityRadioPage() {
                 </motion.p>
               </div>
 
-              {/* Carousel Track with Universal Card Syntax */}
+              {/* Carousel Track with Outer Margin Gradient Fades & Floating Arrows (Featured Blogs Parity) */}
               <div className={styles.carouselTrackWrapper}>
+                <div
+                  className={`${styles.edgeFade} ${styles.edgeFadeLeft} ${canScrollLeft ? styles.edgeFadeVisible : ""}`}
+                  aria-hidden="true"
+                />
+
+                <button
+                  type="button"
+                  className={`${styles.navBtn} ${styles.navBtnFloating} ${styles.navBtnLeft} ${!canScrollLeft ? styles.navBtnDisabled : ""}`}
+                  onClick={() => scrollFeaturedByDirection("left")}
+                  disabled={!canScrollLeft}
+                  aria-label="Previous featured podcasts"
+                >
+                  <ChevronLeft size={22} strokeWidth={2} />
+                </button>
+
                 <div
                   ref={carouselTrackRef}
                   onScroll={checkCarouselScroll}
                   className={styles.carouselTrack}
+                  data-fade-left={canScrollLeft ? "true" : "false"}
+                  data-fade-right={canScrollRight ? "true" : "false"}
                 >
                   {featuredEpisodes.map((ep) => (
                     <div key={ep.id} className={styles.carouselCardItem}>
@@ -339,7 +367,7 @@ export default function CommunityRadioPage() {
                           src={warmClinicalImage(ep.image, "card")}
                           alt={ep.title}
                           fill
-                          sizes="(max-width: 640px) 82vw, (max-width: 1024px) 45vw, 32vw"
+                          sizes="(max-width: 640px) 82vw, (max-width: 1100px) 340px, 380px"
                           className={styles.cardBgImage}
                         />
                         <div className={styles.cardAtmosphericScrim} />
@@ -396,13 +424,28 @@ export default function CommunityRadioPage() {
                     </div>
                   ))}
                 </div>
+
+                <div
+                  className={`${styles.edgeFade} ${styles.edgeFadeRight} ${canScrollRight ? styles.edgeFadeVisible : ""}`}
+                  aria-hidden="true"
+                />
+
+                <button
+                  type="button"
+                  className={`${styles.navBtn} ${styles.navBtnFloating} ${styles.navBtnRight} ${!canScrollRight ? styles.navBtnDisabled : ""}`}
+                  onClick={() => scrollFeaturedByDirection("right")}
+                  disabled={!canScrollRight}
+                  aria-label="Next featured podcasts"
+                >
+                  <ChevronRight size={22} strokeWidth={2} />
+                </button>
               </div>
 
               {/* Expanding Pill Pagination Dots (Featured Blogs Parity) */}
               <div className={styles.carouselControlsRow}>
                 <div className={styles.mobileDotsRow} role="tablist" aria-label="Featured podcasts pagination">
-                  {featuredEpisodes.map((_, dotIdx) => {
-                    const isActive = activeFeaturedIdx === dotIdx;
+                  {Array.from({ length: Math.min(featuredEpisodes.length, 6) }).map((_, dotIdx) => {
+                    const isActive = Math.min(activeFeaturedIdx, 5) === dotIdx;
                     return (
                       <button
                         key={dotIdx}

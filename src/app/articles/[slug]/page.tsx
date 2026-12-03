@@ -1,5 +1,6 @@
 "use client";
 
+import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
@@ -18,7 +19,6 @@ import {
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
-import RollingNumber from "@/components/ui/RollingNumber";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { useHeroShrink } from "@/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
@@ -234,8 +234,6 @@ export default function ArticleDetailPage({ params }: PageProps) {
                       theme="dark"
                     />
                   </div>
-
-                  <BlogLanguageChanger theme="dark" />
                 </div>
 
                 <h1 className={styles.heroTitle}>
@@ -283,57 +281,13 @@ export default function ArticleDetailPage({ params }: PageProps) {
                     <Share2 size={15} />
                     <span>{copyToast ? "Link Copied!" : "Share Article"}</span>
                   </button>
+
+                  <BlogLanguageChanger theme="dark" variant="hero" />
                 </div>
 
-                {/* Desktop Horizontal Stats Grid (> 1100px) */}
-                <div className={styles.desktopStatsContainer}>
-                  <div data-hero-stats className={styles.desktopStatsGrid}>
-                    {statsList.map((stat, i) => (
-                      <div className={styles.desktopMetricItem} key={i}>
-                        <div className={styles.desktopMetricInner}>
-                          <div className={styles.desktopMetricValue}>
-                            <RollingNumber value={stat.value} delay={0.15 + i * 0.08} duration={1.2} />
-                          </div>
-                          <div className={styles.desktopMetricLabel}>
-                            {stat.label}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <HeroParameters items={statsList} />
               </div>
 
-              {/* Responsive mweb side panel & auto-scrolling ticker (<= 1100px) */}
-              <div className={styles.heroSidePanelWrap}>
-                <div className={styles.statsGlassContainer}>
-                  <div className={styles.mobileTickerContainer}>
-                    <div className={styles.mobileTickerTrack}>
-                      {[1, 2].map((setNum) => (
-                        <div
-                          key={setNum}
-                          data-hero-stats
-                          className={styles.mobileTickerGroup}
-                          aria-hidden={setNum === 2 ? "true" : undefined}
-                        >
-                          {statsList.map((stat, i) => (
-                            <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
-                              <div className={styles.metricItemInner}>
-                                <div className={styles.metricValue}>
-                                  <RollingNumber value={stat.value} delay={0.15 + i * 0.08} duration={1.2} />
-                                </div>
-                                <div className={styles.metricLabel}>
-                                  {stat.label}
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
         </motion.section>
@@ -343,6 +297,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
         currentTitle={detail.title}
         parentLabel="Blog"
         parentHref="/blog"
+        showLanguageChanger
         motionKey={`blog-sticky-breadcrumb-${detail.slug}`}
       />
 

@@ -4,7 +4,6 @@ import "./globals.css";
 import dropdownAffordance from "./DropdownAffordance.module.css";
 import Navbar from "@/components/layout/Navbar";
 import FooterRevealWrapper from "@/components/layout/FooterRevealWrapper";
-import ClinicalScrimPreview from "@/components/ui/ClinicalScrimPreview";
 import SmoothScroll from "@/components/ui/SmoothScroll";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 
@@ -40,10 +39,8 @@ export default function RootLayout({
         <ScrollProgress />
 
         {/* Layout */}
-        <ClinicalScrimPreview>
-          <div data-site-header><Navbar /></div>
-          <FooterRevealWrapper>{children}</FooterRevealWrapper>
-        </ClinicalScrimPreview>
+        <div data-site-header><Navbar /></div>
+        <FooterRevealWrapper>{children}</FooterRevealWrapper>
       </body>
     </html>
   );
