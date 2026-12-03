@@ -1397,13 +1397,16 @@
   }
   .siteNav .navLink {
     transition: color var(--duration-slower) var(--ease-out),
-      opacity var(--duration-slower) var(--ease-out),
-      font-weight var(--duration-slow) var(--ease-out);
+      opacity var(--duration-slower) var(--ease-out);
   }
   .siteNav .navLink svg {
+    transform: rotate(0deg);
     transition: transform var(--duration-slower) var(--ease-out),
       color var(--duration-slower) var(--ease-out),
       stroke-width var(--duration-slower) var(--ease-out);
+  }
+  .siteNav .navLink:is(:hover, :focus-visible, [aria-expanded="true"]) svg {
+    transform: rotate(180deg);
   }
   .siteNav .callUs { transition: color var(--duration-slower) var(--ease-out); }
   .siteNav .desktopLogoImg { transition-duration: var(--duration-slowest); }
@@ -1448,9 +1451,10 @@
   .siteNav .desktopCallUs { --section-button-padding: var(--space-12); }
 }
 
-/* Reserve the semibold text width so content-sized menu columns stay still
-   when the link's hover weight changes. The duplicate has no visual height. */
+/* Reserve the semibold label width in both the header and its panels.
+   Weight changes must not move adjacent triggers or their open menu. */
 @media (min-width: 1100px) {
+  .siteNav .navLink > span[data-nav-label]::after,
   .siteNav [data-nav-text][data-nav-label]::after {
     content: attr(data-nav-label);
     display: block;

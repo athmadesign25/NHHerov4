@@ -131,10 +131,13 @@ export default function MobileMegaMenu({ onClose, onLogin, loginOpen, isLoggedIn
             {!cities.length && <p className={styles.empty}>No matches. Try another city or locality.</p>}
             <Link className={styles.viewAll} href={availability ? availabilityHref() : "/hospitals-clinics"} onClick={onClose}>{availability ? (page === "sunday" ? "View all doctors available on Sunday" : "View all doctors available today") : "View all hospitals & clinics"}</Link>
           </>}
-          {page === "hospitals" && <ul className={styles.list} aria-label="Choose a facility type">
-            <li><button type="button" className={styles.row} onClick={() => go("facility-hospitals")}>Hospitals<ArrowRight aria-hidden="true" /></button></li>
-            <li><button type="button" className={styles.row} onClick={() => go("facility-clinics")}>Clinics<ArrowRight aria-hidden="true" /></button></li>
-          </ul>}
+          {page === "hospitals" && <>
+            <ul className={styles.list} aria-label="Choose a facility type">
+              <li><button type="button" className={styles.row} onClick={() => go("facility-hospitals")}>Hospitals<ArrowRight aria-hidden="true" /></button></li>
+              <li><button type="button" className={styles.row} onClick={() => go("facility-clinics")}>Clinics<ArrowRight aria-hidden="true" /></button></li>
+            </ul>
+            <Link className={styles.viewAll} href="/hospitals-clinics" onClick={onClose}>View all hospitals &amp; clinics</Link>
+          </>}
           {(page === "facility-hospitals" || page === "facility-clinics") && <HospitalMegaMenu onNavigate={onClose} mobile facilityType={page === "facility-hospitals" ? "hospital" : "clinic"} />}
           {page === "specialities" && <ServicesMegaMenu onNavigate={onClose} mobile />}
           {(page === "health-library" || page === "about-us") && <EditorialMegaMenu kind={page} onNavigate={onClose} mobile />}

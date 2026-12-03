@@ -7,12 +7,14 @@ import {
   useScroll,
   useTransform,
   useMotionValueEvent,
+  useReducedMotion,
 } from "framer-motion";
 import { Video, Calendar, FileText, Activity, PersonStanding, Microscope } from "lucide-react";
 import Image from "next/image";
 import AppDownloadNeatBackground from "./AppDownloadNeatBackground";
 import styles from "./MobileAppDownloadBanner.module.css";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { duration, ease } from "@/lib/motion";
 
 type Feature = {
   id: number;
@@ -173,6 +175,7 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 type Phase = "pre" | "matured" | "exiting";
 
 export default function MobileAppDownloadBanner() {
+  const reducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [direction, setDirection] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -640,14 +643,15 @@ export default function MobileAppDownloadBanner() {
           </div>
 
             {/* Mobile Feature Caption */}
-            <div className={`${styles.mobileCaption} ${styles.mobileOnly}`}>
+            <div className={`${styles.captionSlot} ${styles.mobileOnly}`}>
               <AnimatePresence mode="wait">
                 <motion.div
                   key={activeIndex}
-                  initial={{ opacity: 0, y: 10 }}
+                  className={styles.mobileCaption}
+                  initial={reducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  transition={{ duration: 0.3 }}
+                  exit={{ opacity: 0, y: reducedMotion ? 0 : -8 }}
+                  transition={{ duration: reducedMotion ? 0 : duration.emphasis, ease: ease.out }}
                 >
                   {POP_OVER_CARDS[activeIndex] && POP_OVER_CARDS[activeIndex].text}
                 </motion.div>

@@ -13,7 +13,6 @@ import {
 } from "framer-motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { CAREERS_SHOWCASE_CARDS, CareerShowcaseCardItem } from "@/data/careersData";
-import heroStyles from "@/components/ui/ListingHeroSection.module.css";
 import styles from "./CareersHorizontalShowcase.module.css";
 
 interface CareersHorizontalShowcaseProps {
@@ -219,7 +218,7 @@ export default function CareersHorizontalShowcase({
                           words={[card.title]}
                           sweepMs={1200}
                           delayMs={80}
-                          finalColor="currentColor"
+                          finalColor="var(--careers-card-title)"
                         />
                       </h3>
                       <p className={styles.cardDesc}>{card.description}</p>
@@ -259,12 +258,7 @@ export default function CareersHorizontalShowcase({
                       className={styles.coverImage}
                       loading="lazy"
                     />
-                    <div className={styles.heroOverlays} aria-hidden="true">
-                      <div className={heroStyles.heroGlassOverlay} />
-                      <div className={heroStyles.heroLeftScrim} />
-                      <div className={heroStyles.heroBgOverlay} />
-                      <div className={heroStyles.heroBottomOverlay} />
-                    </div>
+                    <div className={styles.mediaScrim} aria-hidden="true" />
                   </div>
                 </article>
               </div>

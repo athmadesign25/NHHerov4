@@ -196,7 +196,7 @@ function WhyNHToFooterBackground() {
 export default function HomeComposition({ children }: { children?: React.ReactNode }) {
   return (
     <LayoutGroup>
-      <div style={{ position: "relative", width: "100%", overflowX: "clip", background: "transparent" }}>
+      <div className={styles.home} style={{ position: "relative", width: "100%", overflowX: "clip", background: "transparent" }}>
         {/* Master container with seamless background extending behind Hero, CentreOfExcellence AND PatientStories */}
         <div style={{ position: "relative", width: "100%", background: "transparent", zIndex: 10 }}>
 

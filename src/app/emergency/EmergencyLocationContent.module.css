@@ -42,7 +42,7 @@
   .facilityList { width: 44%; padding: var(--space-24); }
 }
 @media (max-width: 768px) {
-  .content .introSection { padding-top: var(--space-64); }
+  .content .introSection { padding-top: var(--space-40); }
   .content .followingSection { padding-top: 0; }
   .introCard { min-height: 0; }
   .introCard .introCopy { width: 100%; }
@@ -63,7 +63,7 @@
 }
 
 @media (max-width: 768px) {
-  .content .introSection { padding-top: var(--space-64); padding-bottom: var(--emergency-section-gap); }
+  .content .introSection { padding-top: var(--space-40); padding-bottom: var(--emergency-section-gap); }
   .content .followingSection { padding-block: 0 var(--emergency-section-gap); }
   .whyGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto; gap: var(--space-12); }
   .whyGrid .whyTile, .whyGrid .whyTile:nth-child(4), .whyGrid .whyTile:nth-child(5) { display: grid; align-items: start; grid-column: auto; grid-row: auto; min-height: calc(var(--space-128) * 2 + var(--space-64)); }

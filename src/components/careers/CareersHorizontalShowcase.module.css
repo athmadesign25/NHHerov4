@@ -116,6 +116,7 @@
 }
 
 .cardTitle {
+  --careers-card-title: var(--color-text);
   margin: 0;
   font-family: var(--font-family);
   font-size: clamp(var(--font-size-3xl), 3.2vw, var(--font-size-display));
@@ -243,7 +244,7 @@
 
 /* ─── Tablet & Mobile Responsive (<= 1024px): Vertical Stacked List ──── */
 @media (max-width: 1024px), (prefers-reduced-motion: reduce) {
-  .heroOverlays {
+  .mediaScrim {
     display: none;
   }
 
@@ -369,7 +370,20 @@
     max-width: 62ch;
   }
 
+  .valueCard .cardTitle {
+    --careers-card-title: var(--color-text-inverse);
+  }
+
   .valueCard :is(.cardTitle, .cardDesc, .cardAction) {
     color: inherit;
+  }
+}
+
+@media (width > 1024px) and (prefers-reduced-motion: no-preference) {
+  .mediaScrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgba(var(--navy-900-rgb), 0.95), rgba(var(--navy-900-rgb), 0.6) 40%, transparent 80%);
+    pointer-events: none;
   }
 }

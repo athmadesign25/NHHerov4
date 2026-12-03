@@ -30,6 +30,7 @@ export default function Navbar() {
   const lastMenuIndex = useRef(0);
   const [menuDirection, setMenuDirection] = useState(1);
   const openDropdown = (key: string) => {
+    if (activeDropdown === key) return;
     const index = DESKTOP_NAV_ITEMS.findIndex((item) => item.id === key);
     setMenuDirection(index >= lastMenuIndex.current ? 1 : -1);
     lastMenuIndex.current = index;
@@ -255,10 +256,10 @@ export default function Navbar() {
               <li key={item.id} className={styles.navItem} onMouseEnter={() => openDropdown(item.id)} onFocus={() => openDropdown(item.id)}>
                 {item.id === "find-a-doctor" ? <Link href={item.href} className={styles.navLink} data-menu-trigger={item.id}
                   aria-expanded={activeDropdown === item.id} aria-controls="desktop-navigation-panel">
-                  <span>{item.label}</span><ChevronDown size={14} strokeWidth={activeDropdown === item.id ? 2.5 : 2} aria-hidden="true" />
+                  <span data-nav-label={item.label}>{item.label}</span><ChevronDown size={14} strokeWidth={activeDropdown === item.id ? 2.5 : 2} aria-hidden="true" />
                 </Link> : <button type="button" className={styles.navLink} data-menu-trigger={item.id}
                   aria-expanded={activeDropdown === item.id} aria-controls="desktop-navigation-panel">
-                  <span>{item.label}</span><ChevronDown size={14} strokeWidth={activeDropdown === item.id ? 2.5 : 2} aria-hidden="true" />
+                  <span data-nav-label={item.label}>{item.label}</span><ChevronDown size={14} strokeWidth={activeDropdown === item.id ? 2.5 : 2} aria-hidden="true" />
                 </button>}
               </li>
             ))}

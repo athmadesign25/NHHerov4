@@ -152,7 +152,8 @@ export default function NHSearchExperience({
   const islandLeft = Math.round((winSize.w - islandTotalWidth) / 2);
 
   // Raised above the bottom edge by the height of the compact search for an elevated floating dock
-  const bottomClearance = isMobile ? 32 : 56;
+  const dockClearance = (isMobile ? 32 : 56) / 2;
+  const bottomClearance = dockClearance;
   const targetTop = winSize.h > 0 ? winSize.h - bottomClearance - spotlightHeight : 600;
   const targetLeft = islandLeft;
 
@@ -291,7 +292,7 @@ export default function NHSearchExperience({
 
       // Sample theme at the exact center of the docked floating island
       const probeX = Math.round(window.innerWidth / 2);
-      const probeY = Math.round(window.innerHeight - (isMobile ? 32 : 56) - 23);
+      const probeY = Math.round(window.innerHeight - (isMobile ? 32 : 56) / 2 - 23);
       const elements = document.elementsFromPoint(probeX, probeY);
       let detectedTheme = "light";
 

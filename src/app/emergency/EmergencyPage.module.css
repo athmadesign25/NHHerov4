@@ -1,4 +1,4 @@
-.page { --emergency-nav-offset: var(--nav-height); --emergency-gutter: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56)); background: var(--color-surface); color: var(--color-text); }
+.page { --section-button-weight: 500; --emergency-nav-offset: var(--nav-height); --emergency-gutter: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56)); background: var(--color-surface); color: var(--color-text); }
 .container { width: calc(100% - var(--emergency-gutter) * 2); margin-inline: auto; }
 .section { padding-block: var(--section-y); scroll-margin-top: calc(var(--nav-height) + var(--space-48)); }
 .sectionHeader { text-align: center; margin: 0 auto var(--space-32); }
@@ -15,7 +15,7 @@
 .heroPhone { text-align: center; }
 .heroPhone > p { margin: var(--space-16) 0 var(--space-12); color: rgba(var(--white-rgb), 0.9); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .phoneNumber { display: block; margin: 0 0 var(--space-24); color: var(--white); font-size: clamp(var(--font-size-2xl), 3vw, var(--font-size-4xl)); line-height: var(--leading-tight); font-weight: 600; letter-spacing: -0.025em; text-decoration: none; white-space: nowrap; }
-.page .callButton { display: inline-flex; gap: var(--space-12); min-height: var(--space-56); padding: var(--space-16) var(--space-32); background: var(--red-emergency-dark); color: var(--white); font-size: var(--font-size-base); line-height: var(--leading-body); box-shadow: var(--elevation-1); }
+.page .callButton { font-weight: 500; display: inline-flex; gap: var(--space-12); min-height: var(--space-56); padding: var(--space-16) var(--space-32); background: var(--red-emergency-dark); color: var(--white); font-size: var(--font-size-base); line-height: var(--leading-body); box-shadow: var(--elevation-1); }
 .page .callButton:hover { background: var(--red-emergency); box-shadow: var(--elevation-2); }
 .callButton svg { width: var(--space-20); height: var(--space-20); }
 .scrollCue { position: absolute; bottom: var(--space-24); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding: var(--space-8); color: rgba(var(--white-rgb), 0.85); text-decoration: none; font-size: var(--font-size-xs); line-height: var(--leading-body); white-space: nowrap; }
@@ -23,7 +23,7 @@
 
 /* The hero transitions to a single, continuous light reading surface. */
 .tabExperience { position: relative; min-height: 0; background: var(--color-surface); color: var(--color-text); }
-.tabExperience > div { display: flow-root; padding-top: var(--space-64); }
+.tabExperience > div { display: flow-root; padding-top: var(--space-80); }
 .mainTabs { position: sticky; top: var(--emergency-nav-offset); z-index: 45; width: 100%; background: rgba(var(--white-rgb), 0.7); backdrop-filter: blur(var(--blur-lg)); -webkit-backdrop-filter: blur(var(--blur-lg)); }
 .mainTabs::before { content: ""; position: absolute; inset: auto var(--emergency-gutter) 0; height: var(--space-1); background: var(--color-border); }
 .tabsPinned { background: rgba(var(--white-rgb), 0.95); backdrop-filter: blur(var(--blur-lg)); -webkit-backdrop-filter: blur(var(--blur-lg)); box-shadow: var(--elevation-2); }
@@ -86,7 +86,7 @@
 .accordion details:first-child { border-top: var(--space-1) solid var(--color-border); }
 .accordion summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); padding-block: var(--space-20); font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 600; list-style: none; cursor: pointer; }
 .accordion summary::-webkit-details-marker { display: none; }
-.accordion summary > svg { width: var(--space-24); height: var(--space-24); padding: var(--space-4); flex: none; border-radius: var(--radius-full); background: var(--color-bg-alt); color: var(--color-primary); transition: transform var(--duration-base) var(--ease-out); }
+.accordion summary > svg { width: var(--space-32); height: var(--space-32); padding: var(--space-6); flex: none; border-radius: var(--radius-full); background: var(--red-50); color: var(--red-600); transition: transform var(--duration-base) var(--ease-out); }
 .accordion details[open] > summary > svg { transform: rotate(45deg); }
 .accordion summary:hover { color: var(--color-primary); }
 .answer { padding: 0 var(--space-32) var(--space-20) 0; }
@@ -353,7 +353,7 @@
 .closingCta > div { width: calc(100% - var(--emergency-gutter) * 2); max-width: none; margin-inline: auto; padding-inline: 0; }
 /* Every tab starts its title unit at the same inset from the tab band. */
 .page .tabExperience .section:first-child { padding-top: 0; }
-.sharedJourney > .section + .section { padding-top: 0; }
+.sharedJourney > .section { padding-top: 0; }
 .hospitalsSection { --v2-heading: var(--color-text); --v2-body: var(--color-text-secondary); }
 .hospitalsSection .citySwitcher { margin: 0; }
 .photoRail [role="list"] { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
@@ -411,7 +411,7 @@
 }
 @media (max-width: 768px) {
   .overviewMedia { height: clamp(calc(var(--space-128) + var(--space-80)), 60vw, calc(var(--space-128) * 2)); }
-  .overviewLayout { padding-inline: var(--space-20); padding-bottom: var(--space-24); gap: var(--space-24); }
+  .overviewLayout { padding-inline: var(--space-20); padding-bottom: var(--space-32); gap: var(--space-24); }
   .overviewCopy .sectionTitle { font-size: var(--font-size-2xl); line-height: var(--leading-snug); }
   .overviewMetrics h3 { font-size: var(--font-size-base); line-height: var(--leading-snug); margin-bottom: var(--space-16); }
   .performance.overviewHero { min-height: 0; }
@@ -439,9 +439,9 @@
 
 /* Mobile uses the specialty page's section rhythm and homepage bento proportions. */
 @media (max-width: 768px) {
-  .page { --emergency-section-gap: var(--space-80); }
+  .page { --emergency-section-gap: var(--space-64); }
   .page .section { padding-block: 0 var(--emergency-section-gap); }
-  .tabExperience > div { display: flex; flex-direction: column; gap: var(--emergency-section-gap); padding-top: var(--space-64); padding-bottom: var(--emergency-section-gap); }
+  .tabExperience > div { display: flex; flex-direction: column; gap: var(--emergency-section-gap); padding-top: var(--space-40); padding-bottom: var(--emergency-section-gap); }
   .page .tabExperience .section { padding-block: 0; }
   .performanceSection { margin-block: 0; }
   .sharedJourney { padding-bottom: 0; }
@@ -468,6 +468,7 @@
 
 /* Shared action geometry on main and location-specific emergency pages. */
 .page a.callButton, .page a.conditionEmergency {
+  font-weight: 500;
   min-height: calc(var(--space-48) + var(--space-4));
   padding: var(--space-12) var(--space-24);
   border: calc(var(--space-1) * 1.5) solid transparent;
@@ -477,3 +478,53 @@
 }
 
 .cityTrigger { --disclosure-icon-hover: transparent; }
+
+/* Answers sit one step below questions in the type hierarchy. */
+.mobileFaq [role="region"] > p {
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+/* Portalled selectors stay above animated cards and within the viewport. */
+.cityDropdownPortal {
+  position: fixed;
+  left: auto;
+  top: auto;
+  transform: none;
+  z-index: 10010;
+  font-family: var(--font-family);
+}
+.cityDropdownPortal button:focus-visible {
+  outline: var(--space-2) solid var(--color-primary);
+  outline-offset: calc(var(--space-2) * -1);
+}
+.cityTrigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cityTrigger > svg { flex-shrink: 0; }
+
+/* Mobile proximity: copy, content and its action form one group;
+   the larger section gap separates that group from the next story. */
+@media (max-width: 768px) {
+  .page .sectionTitle { margin-bottom: var(--space-8); }
+  .sectionHeader, .hospitalHeader { margin-bottom: var(--space-24); }
+  .hospitalsSection .hospitalHeader .citySwitcher { margin-top: var(--space-16); }
+  .page .centerAction { margin-top: var(--space-8); }
+  .page .hospitalsSection > .centerAction { margin-top: 0; }
+}
+
+/* Reading actions stay compact, while the linked card supplies the touch target. */
+.page [data-section-action] {
+  --section-button-weight: 500;
+}
+.readingCard [data-section-action] {
+  --section-button-height: var(--space-40);
+  padding-block: var(--space-8);
+}
+@media (max-width: 768px) {
+  .mainTabs:not(.tabsPinned)::before { display: none; }
+}
+
+/* Mobile options use quiet text rows; the selected check remains visible. */
+@media (max-width: 768px) {
+  .cityOptions .optionIcon { display: none; }
+}
