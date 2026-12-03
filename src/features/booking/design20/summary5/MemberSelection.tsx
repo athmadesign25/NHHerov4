@@ -14,9 +14,10 @@ import LinkMemberForm from "./LinkMemberForm";
 import type { MemberTransferOrigin } from "./MemberTransfer";
 import styles from "./MemberSelection.module.css";
 
-export default function MemberSelection({ flow, selectedId, onContinue }: {
+export default function MemberSelection({ flow, selectedId, onContinue, onClose }: {
   flow: ReturnType<typeof useDesign20Booking>;
   selectedId: string | null;
+  onClose?: () => void;
   onContinue: (origin?: MemberTransferOrigin, feedback?: string) => void;
 }) {
   const { draft, busy } = flow;
@@ -51,6 +52,7 @@ export default function MemberSelection({ flow, selectedId, onContinue }: {
     if (busy) return;
     if (linking) { setLinking(false); requestAnimationFrame(() => title.current?.focus()); }
     else if (adding) { setAdding(false); requestAnimationFrame(() => title.current?.focus()); }
+    else if (onClose) onClose();
     else void flow.backToSlots();
   };
   const choose = (patientId: string, row: HTMLButtonElement) => {

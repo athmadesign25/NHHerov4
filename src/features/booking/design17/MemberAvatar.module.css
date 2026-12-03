@@ -15,3 +15,18 @@
 @media (forced-colors: active) {
   .monogram.monogram { background: Canvas; color: CanvasText; outline: var(--space-1) solid CanvasText; outline-offset: calc(-1 * var(--space-1)); }
 }
+
+.green { --member-avatar-accent: var(--green-500); }
+.teal { --member-avatar-accent: var(--teal-600); }
+.violet { --member-avatar-accent: var(--violet-600); }
+.amber { --member-avatar-accent: var(--amber-500); }
+.rose { --member-avatar-accent: var(--pink-500); }
+
+/* Only the initials fallback is coloured; member photos keep their appearance. */
+.monogram.colorful[aria-hidden="true"] {
+  background: color-mix(in srgb, var(--member-avatar-accent) 12%, var(--color-bg-card));
+  color: color-mix(in srgb, var(--member-avatar-accent) 50%, var(--navy-800));
+}
+@media (forced-colors: active) {
+  .monogram.colorful[aria-hidden="true"] { background: Canvas; color: CanvasText; }
+}

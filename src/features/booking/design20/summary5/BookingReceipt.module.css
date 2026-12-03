@@ -41,23 +41,27 @@
   justify-content: space-between;
   gap: var(--space-8);
   min-height: var(--space-64);
-  padding: var(--space-12) var(--receipt-inset) var(--space-16);
+  padding: var(--space-12) var(--space-16) var(--space-16) calc(var(--space-8) - var(--space-1));
   border-radius: var(--radius-lg);
   color: var(--color-text);
   cursor: pointer;
-  list-style: none;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
 }
-.total::-webkit-details-marker { display: none; }
-.total::marker { content: ""; }
-.totalContent { display: inline-flex; align-items: center; gap: var(--space-6); min-width: 0; }
-.billIcon { display: block; flex-shrink: 0; width: var(--space-32); height: var(--space-32); }
+.reveal { overflow: hidden; }
+.totalContent { display: inline-flex; align-items: center; gap: var(--space-12); min-width: 0; }
+.billSlot { display: grid; place-items: center; flex: 0 0 var(--space-48); height: var(--space-32); }
+.billIcon { display: block; width: calc(var(--space-24) + var(--space-4)); height: calc(var(--space-24) + var(--space-4)); }
 .inlineTotal { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); min-width: 0; text-align: left; }
 .totalLabel { flex-shrink: 0; font-size: var(--font-size-base); line-height: var(--leading-snug); font-weight: 600; white-space: nowrap; }
-.plainArrow { flex-shrink: 0; width: var(--space-16); height: var(--space-16); color: var(--color-text-secondary); transition: transform var(--duration-base) var(--ease-out), color var(--duration-base) var(--ease-out); }
+.plainArrow { flex-shrink: 0; width: var(--space-16); height: var(--space-16); color: var(--color-text-secondary); transition: transform var(--duration-slow) var(--ease-out), color var(--duration-base) var(--ease-out); }
 .amounts { display: inline-flex; align-items: baseline; gap: var(--space-4); }
 .originalAmount { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: 400; line-height: var(--leading-snug); white-space: nowrap; font-variant-numeric: tabular-nums; text-decoration-thickness: var(--space-1); }
 .totalAmount { flex-shrink: 0; font-size: var(--font-size-base); line-height: var(--leading-snug); font-weight: 700; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.disclosure[open] .plainArrow { color: var(--red-500); transform: rotate(180deg); }
+.disclosure[data-expanded] .plainArrow { color: var(--red-500); transform: rotate(180deg); }
 .disclosure .total:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(-1 * var(--space-4)); }
 .breakdown {
   display: grid;
@@ -88,5 +92,9 @@
 @media (prefers-reduced-motion: reduce) { .plainArrow { transition: none; } }
 @media (forced-colors: active) { .paper { mask: none; border: var(--space-1) solid CanvasText; } .savings { border: var(--space-1) solid CanvasText; } }
 
-.breakdown .breakdownTotal { margin-top: var(--space-4); padding-top: var(--space-12); border-top: var(--space-1) solid var(--color-border-light); font-size: var(--font-size-base); }
-.breakdownTotal dt, .breakdownTotal dd { color: var(--color-text); font-weight: 600; }
+.breakdown .breakdownTotal { margin-top: var(--space-4); padding-top: var(--space-12); border-top: var(--space-1) solid var(--color-border-light); font-size: var(--font-size-sm); }
+.breakdown .breakdownTotal :is(dt, dd) { color: var(--color-text); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; }
+
+@media (max-width: 639px) { .totalContent { gap: var(--space-10); } }
+
+.total[data-static] { cursor: default; }

@@ -1,5 +1,9 @@
 "use client";
 
+import type { SavedPatient } from "../design14/patients";
+import { design17PatientAvatar } from "../design17/patients";
+import { memberDescription } from "../design20/summary5/presentation";
+import type { SlotAccessGate } from "./SlotAccessPreview";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
@@ -19,6 +23,10 @@ import presentation from "@/app/doctors/[slug]/DoctorProfileBooking.module.css";
 import styles from "./AppointmentBookingPanel.module.css";
 
 export interface AppointmentBookingPanelProps {
+  slotGate?: SlotAccessGate;
+  member?: SavedPatient;
+  memberIdentityRef?: RefObject<HTMLDivElement | null>;
+  onMemberChange?: () => void;
   doctor: BookingDoctorSummary;
   selection: AppointmentSelection;
   now: number;
@@ -53,12 +61,12 @@ export default function AppointmentBookingPanel({
   showDoctorImage = false,
   inMobileSheet = false,
   id, headingRef, actionRef, editActionRef, expanded = true, onOpen,
-  secondaryAction,
+  secondaryAction, slotGate, member, memberIdentityRef, onMemberChange,
 }: AppointmentBookingPanelProps) {
   const generatedId = useId();
   const panelId = id ?? generatedId;
   const reduced = useReducedMotion();
-  const showContinue = expanded || Boolean(selection.time);
+  const showContinue = !slotGate && (expanded || Boolean(selection.time));
   const appointmentDetails = expanded || selection.time ? <div className={presentation.selected}>
     <div className={presentation.selectionDetails}>
       <div className={`${presentation.slotLine} ${styles.slotLine}`}>
@@ -86,6 +94,7 @@ export default function AppointmentBookingPanel({
         initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : duration.base, ease: ease.out, layout: { duration: reduced ? 0 : duration.emphasis, ease: ease.out } }}>
         <header className={`${presentation.header} ${showDoctorImage ? styles.doctorHeader : ""}`} data-appointment-header>
+          <div className={styles.headerIdentities}>
           {showDoctorImage ? <div className={styles.identity}>
             <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
             <div className={styles.identityText}>
@@ -93,6 +102,17 @@ export default function AppointmentBookingPanel({
               {doctor.speciality && <p title={doctor.speciality}>{doctor.speciality}</p>}
             </div>
           </div> : <div><h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>Choose your appointment</h2><p>{doctor.name}</p></div>}
+          {!slotGate && member && <div className={styles.patientIdentity}><div ref={memberIdentityRef} className={styles.identity}>
+            <BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials />
+            <div className={styles.identityText}>
+              <div className={styles.patientNameRow}>
+                <h3><span className={styles.srOnly}>Booking for </span>{member.patient.name}</h3>
+                <button type="button" onClick={onMemberChange} disabled={busy} aria-label={`Change member, currently ${member.patient.name}`}>Change</button>
+              </div>
+              <p>{memberDescription(member.patient)}</p>
+            </div>
+          </div></div>}
+          </div>
           <button type="button" className={presentation.collapse} onClick={onClose} aria-label={closeLabel}>
             <X className={styles.closeIcon} aria-hidden />
           </button>
@@ -102,13 +122,13 @@ export default function AppointmentBookingPanel({
             {notice && <p className={presentation.notice} role="status">{notice}</p>}
             <div inert={!loaded || undefined}>
             <AppointmentSelector preserveModeHeight showHospitalDirections doctor={doctor} selection={selection}
-              now={now} onChange={onChange} autoSelectFirst={loaded && autoSelectFirst} />
+              now={now} onChange={onChange} slotGate={slotGate} autoSelectFirst={loaded && autoSelectFirst} />
             </div>
           </div>
         </div>
       </motion.div>}
     </AnimatePresence>
-    <motion.div layout={reduced || inMobileSheet ? false : "position"} layoutId={inMobileSheet ? undefined : `${panelId}-summary`}
+    {!(expanded && slotGate) && <motion.div layout={reduced || inMobileSheet ? false : "position"} layoutId={inMobileSheet ? undefined : `${panelId}-summary`}
       className={`${presentation.summary} ${styles.summary}`}
       data-appointment-summary
       transition={{ layout: { duration: reduced ? 0 : duration.emphasis, ease: ease.out } }}>
@@ -124,6 +144,6 @@ export default function AppointmentBookingPanel({
           <span>{showContinue && busy ? "Continuing…" : "Book appointment"}</span>
         </button>
       </div>
-    </motion.div>
+    </motion.div>}
   </div>;
 }

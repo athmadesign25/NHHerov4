@@ -4,7 +4,7 @@ import { getAppointmentFee } from "@/features/booking/executiveSlots";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { motion, useIsPresent, useReducedMotion } from "framer-motion";
-import LoginModal from "@/features/auth/LoginModal";
+import BookingAccessDialogs from "@/features/booking/components/BookingAccessDialogs";
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import AppointmentBookingPanel from "@/features/booking/components/AppointmentBookingPanel";
 import MobileAppointmentSheet from "@/features/booking/components/MobileAppointmentSheet";
@@ -55,17 +55,18 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
   const morphSurface = useRef<HTMLDivElement>(null);
   const [openingComplete, setOpeningComplete] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
+  const memberIdentity = useRef<HTMLDivElement>(null);
   const continueButton = useRef<HTMLButtonElement>(null);
   const priorAuth = useRef(false);
   const [contentSize, setContentSize] = useState<{ natural: number; fixed: number } | null>(null);
   const [placement, setPlacement] = useState<(ReturnType<typeof expandedBookingPlacement> & { availableHeight: number; bottomAnchored: boolean }) | null>(null);
-  const signingIn = flow.phase === "auth" && !flow.isUserLoggedIn;
+  const signingIn = flow.phase === "auth" || flow.phase === "member";
   const selectedDoctor = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: draft.selection.hospital }));
   const pricing = appointmentPricing(getAppointmentFee(selectedDoctor?.fee ?? doctor.fee, draft.selection), draft.discountCode);
 
   // Hold the source still until the closing surface reaches it. Releasing the
   // scroll/inert lease at exit start lets the destination move mid-transition.
-  useBookingFocus(!mobile, surface);
+  useBookingFocus(!mobile && !signingIn, surface);
   useLayoutEffect(() => acquireBookingHistoryLease(), []);
   useEffect(() => { if (flow.loaded) onSelectionChange(draft.selection); }, [flow.loaded, draft.selection, onSelectionChange]);
 
@@ -120,19 +121,19 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
     const scroll = dialog?.querySelector<HTMLElement>("[data-appointment-scroll]");
     const intrinsic = dialog?.querySelector<HTMLElement>("[data-appointment-intrinsic]");
     const summary = dialog?.querySelector<HTMLElement>("[data-appointment-summary]");
-    if (!dialog || !header || !scroll || !intrinsic || !summary) return;
+    if (!dialog || !header || !scroll || !intrinsic) return;
     const measure = () => {
       const computed = getComputedStyle(scroll);
-      const fixed = (dialog.querySelector<HTMLElement>(`button[aria-controls="${id}"]`)?.offsetHeight ?? 0) + header.offsetHeight + summary.offsetHeight
+      const fixed = (dialog.querySelector<HTMLElement>(`button[aria-controls="${id}"]`)?.offsetHeight ?? 0) + header.offsetHeight + (summary?.offsetHeight ?? 0)
         + parseFloat(computed.paddingTop) + parseFloat(computed.paddingBottom);
       const next = { fixed, natural: fixed + intrinsic.offsetHeight };
       setContentSize(previous => previous?.natural === next.natural && previous.fixed === next.fixed ? previous : next);
     };
     measure();
     const observer = new ResizeObserver(measure);
-    [header, intrinsic, summary].forEach(element => observer.observe(element));
+    [header, intrinsic, ...(summary ? [summary] : [])].forEach(element => observer.observe(element));
     return () => observer.disconnect();
-  }, [present, mobile, draft.selection.mode, draft.selection.hospital, flow.notice, flow.loaded, placement?.width, placement?.bottomAnchored, id]);
+  }, [present, mobile, draft.selection.mode, draft.selection.hospital, flow.notice, flow.loaded, flow.slotsLocked, placement?.width, placement?.bottomAnchored, id]);
 
   const mobileSheet = useMobileSheetExpansion(surface, Boolean(!mobile && placement?.bottomAnchored && present && !signingIn));
   const height = placement ? placement.bottomAnchored
@@ -188,12 +189,14 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
   }, [signingIn]);
 
   const panel = <AppointmentBookingPanel id={id} headingRef={heading} actionRef={continueButton}
+    memberIdentityRef={memberIdentity} member={flow.draft.patients.find(entry => entry.id === flow.draft.selectedPatientId)} onMemberChange={flow.openMemberSelection}
+      slotGate={!flow.isUserLoggedIn ? { onUnlock: flow.continueBooking } : undefined}
     inMobileSheet={mobile} showDoctorImage doctor={doctor} selection={draft.selection} now={flow.now} loaded={flow.loaded} notice={flow.notice}
-    autoSelectFirst={flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired}
+    autoSelectFirst={!flow.slotsLocked && flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired}
     onChange={flow.selectTime} price={pricing.total} busy={flow.busy}
     disabled={!flow.loaded || !draft.selection.time || flow.busy || flow.expired}
     onContinue={flow.continueBooking} onClose={onClose} closeLabel="Back to doctor details" />;
-  const login = <LoginModal previewOtp isOpen={signingIn} onClose={() => flow.setLoginOpen(false)} onLoginSuccess={flow.onSignedIn} manageFocus />;
+  const login = <BookingAccessDialogs flow={flow} destination={memberIdentity} />;
 
   if (mobile) return <>
     <MobileAppointmentSheet labelledBy={`${id}-heading`} onClose={onClose} suspended={signingIn}>{panel}</MobileAppointmentSheet>

@@ -9,6 +9,7 @@ import BookingAvatar from "../../shared/BookingAvatar";
 import { design17PatientAvatar } from "../../design17/patients";
 import { memberDescription } from "./presentation";
 import styles from "./MemberTransfer.module.css";
+import panelStyles from "../../components/AppointmentBookingPanel.module.css";
 
 export interface MemberTransferOrigin {
   identity: DOMRect;
@@ -16,12 +17,14 @@ export interface MemberTransferOrigin {
 }
 
 /** A viewport overlay keeps the handoff continuous across the native dialog's top layer. */
-export default function MemberTransfer({ origin, member, destination, onComplete }: {
+export default function MemberTransfer({ origin, member, destination, onComplete, slotHandoff = false }: {
+  slotHandoff?: boolean;
   origin: MemberTransferOrigin;
   member: SavedPatient;
   destination: RefObject<HTMLDivElement | null>;
   onComplete: () => void;
 }) {
+  const overlay = useRef<HTMLDivElement>(null);
   const traveler = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
@@ -32,6 +35,9 @@ export default function MemberTransfer({ origin, member, destination, onComplete
     const backdrop = scrim.current;
     const target = destination.current;
     if (!identity || !shell || !backdrop || !target || reduced) { onComplete(); return; }
+    const layer = overlay.current;
+    if (slotHandoff) layer?.showPopover();
+    if (slotHandoff) target.setAttribute("data-member-handoff", "true");
     const to = target.getBoundingClientRect();
     // Geometry comes from the live elements, so zoom, wrapping and responsive layouts agree.
     Object.assign(identity.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px` });
@@ -42,22 +48,31 @@ export default function MemberTransfer({ origin, member, destination, onComplete
       transform: ["translate(0px, 0px) scale(1, 1)", `translate(${to.left - origin.surface.left}px, ${to.top - origin.surface.top}px) scale(${to.width / origin.surface.width}, ${to.height / origin.surface.height})`],
       opacity: [1, 0],
     }, transition);
-    const move = animate(identity, {
-      transform: [`translate(${origin.identity.left - to.left}px, ${origin.identity.top - to.top}px)`, "translate(0px, 0px)"],
-      opacity: [1, 1],
-    }, { ...transition, onComplete });
+    // Follow the live header while the booking sheet settles after the modal closes.
+    // One continuous progress curve avoids a stale endpoint and a final snap.
+    const move = animate(0, 1, { ...transition,
+      onUpdate: progress => {
+        const live = slotHandoff ? target.getBoundingClientRect() : to;
+        identity.style.transform = `translate(${origin.identity.left + (live.left - origin.identity.left) * progress - to.left}px, ${origin.identity.top + (live.top - origin.identity.top) * progress - to.top}px)`;
+        identity.style.opacity = "1";
+      },
+      onComplete,
+    });
     // End safely if viewport geometry changes during the brief transfer.
     window.addEventListener("resize", onComplete, { once: true });
     window.addEventListener("scroll", onComplete, { once: true });
-    return () => { fade.stop(); collapse.stop(); move.stop(); window.removeEventListener("resize", onComplete); window.removeEventListener("scroll", onComplete); };
-  }, [origin, destination, reduced, onComplete]);
+    return () => { if (slotHandoff) { target.removeAttribute("data-member-handoff"); if (layer?.matches(":popover-open")) layer.hidePopover(); } fade.stop(); collapse.stop(); move.stop(); window.removeEventListener("resize", onComplete); window.removeEventListener("scroll", onComplete); };
+  }, [origin, destination, reduced, onComplete, slotHandoff]);
 
-  return createPortal(<div className={styles.overlay} aria-hidden>
+  return createPortal(<div ref={overlay} popover={slotHandoff ? "manual" : undefined} className={styles.overlay} aria-hidden>
     <div ref={scrim} className={styles.scrim} />
     <div ref={surface} className={styles.surface} />
-    <div ref={traveler} className={styles.identity}>
+    <div ref={traveler} className={`${styles.identity} ${slotHandoff ? panelStyles.doctorHeader : ""}`}>
       <BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials />
-      <div><strong>{member.patient.name}</strong><span>{memberDescription(member.patient)}</span></div>
+      {slotHandoff ? <div className={panelStyles.identityText}>
+        <div className={panelStyles.patientNameRow}><h3>{member.patient.name}</h3><button type="button" tabIndex={-1}>Change</button></div>
+        <p>{memberDescription(member.patient)}</p>
+      </div> : <div><strong>{member.patient.name}</strong><span>{memberDescription(member.patient)}</span></div>}
     </div>
   </div>, document.body);
 }
