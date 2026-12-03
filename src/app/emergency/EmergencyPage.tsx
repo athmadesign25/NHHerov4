@@ -225,7 +225,7 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
 
   return <div ref={root} className={styles.page} data-emergency-page data-emergency-appearance="light">
     <motion.div ref={heroFrame} className={styles.heroStage}>
-    <motion.section className={styles.hero} style={calm ? undefined : heroMotionStyle} data-nav-theme="dark" aria-labelledby="emergency-title">
+    <motion.section className={styles.hero} style={heroMotionStyle} data-nav-theme="dark" aria-labelledby="emergency-title">
       <picture><source media="(max-width: 768px)" srcSet={mobileHero.srcSet} sizes="100vw" /><Image src="/emergency/nh-ambulance-night-v2.webp" alt="A Narayana Health ambulance on a night road with emergency lights and traffic light trails" fill sizes="100vw" loading="eager" fetchPriority="high" className={styles.heroPhoto} /></picture>
       <div className={styles.heroShade} aria-hidden="true" />
       <div className={`${styles.container} ${styles.heroInner}`}><div className={styles.nearLockup}>

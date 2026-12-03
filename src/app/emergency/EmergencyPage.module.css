@@ -26,7 +26,7 @@
 .tabExperience > div { display: flow-root; padding-top: var(--space-64); }
 .mainTabs { position: sticky; top: var(--emergency-nav-offset); z-index: 45; width: 100%; background: rgba(var(--white-rgb), 0.7); backdrop-filter: blur(var(--blur-lg)); -webkit-backdrop-filter: blur(var(--blur-lg)); }
 .mainTabs::before { content: ""; position: absolute; inset: auto var(--emergency-gutter) 0; height: var(--space-1); background: var(--color-border); }
-.tabsPinned { background: rgba(var(--white-rgb), 0.8); backdrop-filter: blur(var(--blur-lg)); -webkit-backdrop-filter: blur(var(--blur-lg)); box-shadow: var(--elevation-2); }
+.tabsPinned { background: rgba(var(--white-rgb), 0.95); backdrop-filter: blur(var(--blur-lg)); -webkit-backdrop-filter: blur(var(--blur-lg)); box-shadow: var(--elevation-2); }
 .tabsPinned::before { inset-inline: 0; }
 
 .tabList { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-32); width: calc(100% - var(--emergency-gutter) * 2); min-height: var(--space-48); margin-inline: auto; overflow-x: auto; scrollbar-width: thin; }
@@ -128,12 +128,12 @@
 .citySwitcher { width: fit-content; max-width: 100%; margin: var(--space-24) auto 0; }
 /* Location picker follows the article section switcher's glass pill and menu. */
 .citySwitcher { position: relative; z-index: 3; }
-.cityTrigger { display: inline-flex; align-items: center; gap: var(--space-12); min-height: var(--space-48); padding: var(--space-8) var(--space-16); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); background: rgba(var(--white-rgb), 0.6); color: var(--color-text); font: inherit; font-size: var(--font-size-base); line-height: var(--leading-body); box-shadow: var(--elevation-1); backdrop-filter: blur(var(--blur-md)); cursor: pointer; transition: background var(--duration-base) var(--ease-out); }
-.cityTrigger:hover, .cityTrigger[aria-expanded="true"] { background: rgba(var(--slate-200-rgb), 0.35); }
+.cityTrigger { display: inline-flex; align-items: center; gap: var(--space-12); min-height: var(--space-48); padding: var(--space-8) var(--space-16); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); background: rgba(var(--white-rgb), 0.9); color: var(--color-text); font: inherit; font-size: var(--font-size-base); line-height: var(--leading-body); box-shadow: var(--elevation-1); backdrop-filter: blur(var(--blur-md)); cursor: pointer; transition: background var(--duration-base) var(--ease-out); }
+.cityTrigger:hover, .cityTrigger[aria-expanded="true"] { background: var(--color-bg-alt); }
 .cityTrigger > svg { width: var(--space-16); height: var(--space-16); color: var(--color-text-secondary); }
 .cityTrigger > svg:last-child { transition: transform var(--duration-base) var(--ease-out); }
 .cityTrigger[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
-.cityDropdown { position: absolute; top: calc(100% + var(--space-8)); left: 50%; transform: translateX(-50%); width: min(calc(var(--space-128) * 2 + var(--space-32)), calc(100vw - var(--space-32))); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-lg); background: rgba(var(--white-rgb), 0.85); backdrop-filter: blur(var(--blur-lg)); -webkit-backdrop-filter: blur(var(--blur-lg)); box-shadow: var(--elevation-4); overflow: hidden; text-align: left; }
+.cityDropdown { position: absolute; top: calc(100% + var(--space-8)); left: 50%; transform: translateX(-50%); width: min(calc(var(--space-128) * 2 + var(--space-32)), calc(100vw - var(--space-32))); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-lg); background: rgba(var(--white-rgb), 0.95); backdrop-filter: blur(var(--blur-lg)); -webkit-backdrop-filter: blur(var(--blur-lg)); box-shadow: var(--elevation-4); overflow: hidden; text-align: left; }
 .cityDropdownTitle { padding: var(--space-16); border-bottom: var(--space-1) solid var(--color-border); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-body); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
 .cityOptions { display: flex; flex-direction: column; gap: var(--space-2); max-height: min(calc(var(--space-64) * 4), var(--emergency-picker-space, 40dvh)); margin: 0; padding: var(--space-8); overflow-y: auto; overscroll-behavior: contain; list-style: none; }
 .cityOptions button { display: flex; align-items: center; gap: var(--space-12); width: 100%; min-height: var(--space-48); padding: var(--space-8) var(--space-12); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); text-align: left; font: inherit; font-size: var(--font-size-sm); line-height: var(--leading-body); cursor: pointer; transition: background var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
@@ -475,3 +475,5 @@
   font-size: var(--font-size-base);
   line-height: var(--leading-normal);
 }
+
+.cityTrigger { --disclosure-icon-hover: transparent; }

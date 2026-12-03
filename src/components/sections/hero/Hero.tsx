@@ -5,13 +5,14 @@ import {
   motion,
   AnimatePresence,
   useScroll,
-  useSpring,
   useTransform,
   useMotionValue,
   animate,
   useInView,
+  useReducedMotion,
 } from "framer-motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import styles from "./Hero.module.css";
 import { NHSearchExperience } from "@/components/search/NHSearchExperience";
 import { searchDockProgress } from "@/components/search/NHSearchExperience/dockProgress";
@@ -60,12 +61,12 @@ export function MetricValueReveal({ value, suffix = "" }: { value: number; suffi
 }
 
 export default function Hero() {
+  const reducedMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [isPulseActive, setIsPulseActive] = useState(false);
   const [currentStatGroup, setCurrentStatGroup] = useState(0);
 
   const videoRef = useRef<HTMLVideoElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const heroAnchorRef = useRef<HTMLDivElement>(null);
 
   // Rotate metric stat group periodically
@@ -85,54 +86,16 @@ export default function Hero() {
     return () => window.removeEventListener("openPulseAI", handleOpenPulse);
   }, []);
 
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end end"],
-  });
-
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 80,
-    damping: 25,
-    mass: 1,
-    restDelta: 0.001,
-  });
-
-  // A refresh anywhere below the hero would otherwise replay the whole
-  // dock: the spring starts at 0 and travels to the scrolled value, so the
-  // Pulse composer flew across the screen and into the floating bar on a
-  // page the user never scrolled. Jumping the spring to where the page
-  // already is skips the travel — the bar simply comes up with its third
-  // slot already open. Repeated across a frame and a settle because
-  // scrollYProgress only reads true once the hero has been laid out.
-  useEffect(() => {
-    if (typeof window === "undefined" || window.scrollY < 40) return;
-    const sync = () => smoothProgress.jump(scrollYProgress.get());
-    sync();
-    const frame = requestAnimationFrame(sync);
-    const settle = setTimeout(sync, 150);
-    return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(settle);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // Use the same scroll distance and responsive spring as the treatments hero.
+  const { progress: smoothProgress } = useLibraryHeroBlendShrink();
 
   // Scale down and round border radius on scroll
-  const heroScale = useTransform(smoothProgress, [0, 0.6], [1, 0.88]);
-  const heroRadius = useTransform(smoothProgress, [0, 0.6], ["0px", "20px"]);
+  const heroScale = useTransform(smoothProgress, [0, 0.9], [1, 0.88]);
+  const heroRadius = useTransform(smoothProgress, [0, 0.9], ["0px", "20px"]);
 
-  // On mobile the hero is pinned dead still while the search composer
-  // detaches and flies down into the action bar, so the two read as
-  // unrelated: one thing moving across a backdrop that is not. Drifting the
-  // hero up a little across the same trip couples them. Driven by the dock's
-  // own progress rather than the hero's scroll, so it tracks the composer
-  // exactly. The drift is the only transform the hero gets on mobile — the
-  // scale is held at 1 below, since the stylesheet's mobile block deliberately
-  // sizes the hero to fill the viewport rather than sit inset. Its travel is
-  // covered by the 32px of extra height that block adds.
-  //
-  // Match the search composer's compact breakpoint so its measured anchor
-  // and the full-bleed hero use the same layout through tablet widths.
+  // Keep mobile full-bleed while the search composer detaches into its dock.
+  // A small drift follows that same progress; the hero itself remains in
+  // document flow, matching the treatments handoff without a pinned pause.
   const [isMobileHero, setIsMobileHero] = useState(false);
 
   useEffect(() => {
@@ -201,80 +164,38 @@ export default function Hero() {
     height: 136,
   });
 
-  // Whether the anchor has ever been read from the real element. Until it
-  // has, the guess below is all there is; once it has, the guess must never
-  // be allowed to overwrite it.
-  const anchorMeasuredRef = useRef(false);
-  const lastWinHRef = useRef(0);
-
-  // Update anchor rectangle on mount, resize, and on every return to rest
+  // Read the untransformed layout, rather than a spring's in-flight rectangle.
+  // This keeps the resting title-to-search gap identical on scroll-back, font
+  // load and mobile browser toolbar/viewport changes.
   useLayoutEffect(() => {
-    const updateRect = () => {
-      const winW = window.innerWidth;
-      const winH = window.innerHeight;
-      const initialWidth = Math.min(840, winW - 48);
-      const prevWinH = lastWinHRef.current || winH;
-      lastWinHRef.current = winH;
-
-      // The anchor only reads true while the hero is untouched: past ~20px
-      // it has already been scaled and morphed, so its rect describes where
-      // the morph currently is rather than where the composer rests.
-      if (heroAnchorRef.current && window.scrollY < 20) {
-        const rect = heroAnchorRef.current.getBoundingClientRect();
-        const next = {
-          top: Math.round(rect.top),
-          left: Math.round(rect.left),
-          width: Math.round(rect.width),
-          height: Math.round(rect.height || 136),
-        };
-        anchorMeasuredRef.current = true;
-        // Compared before setting because this also runs on scroll: an
-        // identical object every frame near the top would re-render the
-        // whole hero for nothing.
-        setAnchorRect((prev) =>
-          prev.top === next.top &&
-          prev.left === next.left &&
-          prev.width === next.width &&
-          prev.height === next.height
-            ? prev
-            : next
-        );
-        return;
-      }
-
-      // Resized while scrolled away. The old fallback guessed the vertical
-      // position as 0.68vh, which sits ~150px above where the anchor really
-      // is — so the next time the page came back to the top the composer
-      // was resting on the hero headline. The horizontal values are exact
-      // from the viewport, so those are still refreshed; vertically the
-      // anchor tracks the bottom of the hero, so a measured top is carried
-      // by the height change rather than thrown away, and the scroll
-      // handler below re-measures it for real on arrival.
-      setAnchorRect((prev) => ({
-        top: anchorMeasuredRef.current
-          ? Math.round(prev.top + (winH - prevWinH))
-          : Math.round(winH * 0.68 - 28),
-        left: Math.round((winW - initialWidth) / 2),
-        width: initialWidth,
-        height: anchorMeasuredRef.current ? prev.height : 136,
-      }));
+    const anchor = heroAnchorRef.current;
+    const hero = anchor?.closest<HTMLElement>("section");
+    if (!anchor || !hero) return;
+    const measure = () => {
+      const bounds = anchor.getBoundingClientRect();
+      const frame = hero.getBoundingClientRect();
+      const scaleX = frame.width / hero.offsetWidth || 1;
+      const scaleY = frame.height / hero.offsetHeight || 1;
+      // Preserve the stack's own layout translation while removing only the
+      // outer hero's current scale, sticky position and mobile drift.
+      const next = {
+        top: (bounds.top - frame.top) / scaleY,
+        left: (bounds.left - frame.left) / scaleX,
+        width: bounds.width / scaleX,
+        height: bounds.height / scaleY,
+      };
+      setAnchorRect(previous => Object.keys(next).every(key =>
+        previous[key as keyof typeof next] === next[key as keyof typeof next]
+      ) ? previous : next);
     };
-
-    // Self-gated on scrollY < 20, so this is a no-op for all but the last
-    // few pixels of a scroll back to the hero — which is the one moment the
-    // anchor is both measurable and about to be used.
-    const onScroll = () => {
-      if (window.scrollY < 20) updateRect();
-    };
-
-    updateRect();
-    window.addEventListener("resize", updateRect);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("resize", updateRect);
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, [isMobileHero]);
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(anchor);
+    resize.observe(hero);
+    if (anchor.parentElement) resize.observe(anchor.parentElement);
+    window.addEventListener("resize", measure);
+    return () => { resize.disconnect(); window.removeEventListener("resize", measure); };
+  }, []);
 
   // Video playback speed management on active search / pulse AI
   useEffect(() => {
@@ -310,9 +231,8 @@ export default function Hero() {
 
   return (
     <div
-      ref={containerRef}
+      className={styles.heroStage}
       style={{
-        height: "200vh",
         position: "relative",
         zIndex: isPulseActive ? 9999 : "auto",
         background: "transparent",
@@ -323,10 +243,10 @@ export default function Hero() {
         id="hero-section-search-first"
         data-nav-theme="dark"
         style={{
-          scale: isMobileHero ? 1 : heroScale,
-          borderRadius: heroRadius,
-          filter: heroBlur,
-          y: isMobileHero ? heroDockY : undefined,
+          scale: isMobileHero || reducedMotion ? 1 : heroScale,
+          borderRadius: reducedMotion ? 0 : heroRadius,
+          filter: reducedMotion ? undefined : heroBlur,
+          y: isMobileHero && !reducedMotion ? heroDockY : undefined,
         }}
       >
         <video

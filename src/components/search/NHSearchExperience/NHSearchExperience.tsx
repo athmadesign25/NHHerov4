@@ -106,7 +106,7 @@ export default function NHSearchExperience({
   // Floating search / Pulse AI modal state (when triggered from docked control in fold 2+)
   const [isDocked, setIsDocked] = useState(false);
   const [isIslandReady, setIsIslandReady] = useState(false);
-  const [isMoreLinksVisible, setIsMoreLinksVisible] = useState(false);
+  const [isDockExitVisible, setIsDockExitVisible] = useState(false);
   const [isPulseWorkspaceOpen, setIsPulseWorkspaceOpen] = useState(false);
   const [pulseInitialQuery, setPulseInitialQuery] = useState("");
   const collapseMode = useSyncExternalStore(bannerCollapse.subscribe, bannerCollapse.get, bannerCollapse.getServerSnapshot);
@@ -263,10 +263,11 @@ export default function NHSearchExperience({
       const vh = window.innerHeight;
       const moreLinks = document.querySelector("[data-seo-links]");
       const main = document.getElementById("main-content");
-      // The footer can be pinned behind the page. Wait for the actual
-      // Show More Links section to enter the visible foreground.
-      const moreLinksTop = moreLinks ? Math.max(moreLinks.getBoundingClientRect().top, main?.getBoundingClientRect().bottom ?? -Infinity) : Infinity;
-      setIsMoreLinksVisible(isMobile && moreLinksTop < vh);
+      // A fixed footer is already behind the page. Its visible entrance is
+      // the foreground curtain's end, not the footer rectangle alone.
+      const exitSection = isMobile ? moreLinks : document.querySelector("[data-site-footer]");
+      const exitTop = exitSection ? Math.max(exitSection.getBoundingClientRect().top, main?.getBoundingClientRect().bottom ?? -Infinity) : Infinity;
+      setIsDockExitVisible(exitTop < vh);
 
       const coeEl = document.getElementById("centre-of-excellence") || document.querySelector('[class*="gridSection"]');
       const healthEl = document.getElementById("health-packages");
@@ -321,6 +322,8 @@ export default function NHSearchExperience({
     const moreLinks = document.querySelector("[data-seo-links]");
     if (main) resizeObserver.observe(main);
     if (moreLinks) resizeObserver.observe(moreLinks);
+    const footer = document.querySelector("[data-site-footer]");
+    if (footer) resizeObserver.observe(footer);
     handleSectionScroll();
     return () => {
       window.removeEventListener("scroll", onScroll);
@@ -716,13 +719,13 @@ export default function NHSearchExperience({
       ? styles.statePulse
       : styles.stateResults;
 
-  const hideDockForMoreLinks = hasScroll && isMobile && isDocked && isMoreLinksVisible && searchState === "landing";
+  const hideDockForFooter = hasScroll && isDocked && isDockExitVisible && searchState === "landing";
 
   return (
     <div
-      inert={hideDockForMoreLinks}
-      aria-hidden={hideDockForMoreLinks || undefined}
-      data-more-links-hidden={hideDockForMoreLinks}
+      inert={hideDockForFooter}
+      aria-hidden={hideDockForFooter || undefined}
+      data-more-links-hidden={hideDockForFooter}
       data-search-ready={mounted}
       className={`${styles.searchExperienceWrapper} ${searchTheme === "white" ? styles.themeWhite : styles.themeDark}`}
       data-search-theme={searchTheme}
@@ -962,7 +965,7 @@ export default function NHSearchExperience({
             <span className={styles.dockedBtnText}>Checkups</span>
           </motion.button>
 
-          {bannerBubble && isIslandReady && !hideDockForMoreLinks && <AnnouncementCenter entries={announcements} top={targetTop} left={dockBtn3Left} size={bubbleWidth3} mobile={isMobile} docked={isDocked} emphasized={collapseMode === "island"}
+          {bannerBubble && isIslandReady && !hideDockForFooter && <AnnouncementCenter entries={announcements} top={targetTop} left={dockBtn3Left} size={bubbleWidth3} mobile={isMobile} docked={isDocked} emphasized={collapseMode === "island"}
             className={`${styles.morphingActionBtn} ${styles.waterBubblePill} ${isDocked ? styles.morphingActionBtnDocked : ""} ${isDocked ? (isDockOverDark ? styles.dockBtnDark : styles.dockBtnLight) : ""}`} />}
 
         </>

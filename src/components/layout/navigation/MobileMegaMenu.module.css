@@ -121,3 +121,5 @@
   flex-shrink: 0;
 }
 .menu :global(.lucide-arrow-right) { color: var(--red-500); }
+
+.menu { --disclosure-icon-hover: transparent; }

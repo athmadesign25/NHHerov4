@@ -8,6 +8,7 @@ import { ChevronDown } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import MenuImageCard from "./MenuImageCard";
+import MenuAction from "./MenuAction";
 import { FACILITY_CITIES, getFacilitiesForCity, type Facility } from "@/lib/data/facilities";
 import mobilePatterns from "./MobileMenuPatterns.module.css";
 import styles from "./HospitalMegaMenu.module.css";
@@ -193,6 +194,7 @@ function FacilityTypeDirectory({ onNavigate, mobile, defaultCity, facilityType }
           {mobile ? cities.map(cityBlock) : <div className={type === "hospital" ? styles.hospitalColumns : styles.clinicColumns}>
             {columns.map((column, index) => <div key={index} className={styles.column}>{column.map(cityBlock)}</div>)}
           </div>}
+          {type === "hospital" && <div className={styles.viewAll}><MenuAction href="/hospitals-clinics" label="View all hospitals" context="View all hospitals" onClick={onNavigate} /></div>}
         </section>;
       })}
     </div>

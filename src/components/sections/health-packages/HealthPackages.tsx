@@ -839,8 +839,8 @@ export default function HealthPackages() {
                                     <FactIconTests />
                                   </span>
                                   <span className={styles.packageCardFactText}>
+                                    <span className={styles.factLight}>Includes</span>
                                     <span className={styles.factBold}>{pkg.testsCount} tests</span>
-                                    <span className={styles.factLight}>included</span>
                                   </span>
                                 </div>
                                 <div className={styles.packageCardFact}>

@@ -10587,3 +10587,5 @@
   padding: var(--space-4) var(--space-8);
   border-radius: var(--radius-lg);
 }
+
+.locationPill { --disclosure-icon-hover: transparent; }
