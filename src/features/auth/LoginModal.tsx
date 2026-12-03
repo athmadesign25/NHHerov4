@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronDown, Mail, Smartphone, ArrowLeft } from "lucide-react";
 import { setDemoSession } from "./demo-session";
 import styles from "./LoginModal.module.css";
+import OtpResend from "./OtpResend";
 import Image from "next/image";
 import { normalizeAuthIdentity, isValidVerificationCode, type AuthIdentity } from "@/features/booking/design15/auth";
 import { DESIGN_PREVIEW_ENABLED } from "@/features/design-preview/designVariants";
@@ -311,7 +312,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                 </p>
               </div>
 
-              <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: step === "otp" ? "space-between" : "flex-start" }}>
+              <div className={styles.stepContent}>
               {step === "phone" ? (
                 <>
               {/* Tabs */}
@@ -408,6 +409,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                       {/* Phone Input */}
                       <input
                         type="tel"
+                        aria-invalid={mobileError}
                         aria-label={manageFocus ? "Mobile number" : undefined}
                         maxLength={10}
                         placeholder="Enter your mobile number"
@@ -479,27 +481,8 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                 {termsError && <p id={`${termsId}-error`} className={styles.termsError} role="alert">Please agree to the Terms of Use to continue.</p>}
               </div>
 
-              {/* Continue Button */}
-              <button
-                onClick={handleContinue}
-                style={{
-                  width: "100%",
-                  padding: "14px",
-                  background: "var(--color-primary, #034ea2)",
-                  color: "#ffffff",
-                  fontSize: "var(--font-size-base, 16px)",
-                  fontWeight: 700,
-                  borderRadius: "100px",
-                  border: "none",
-                  cursor: "pointer",
-                  transition: "background 0.2s"
-                }}
-              >
-                Get OTP
-              </button>
-
               {/* Divider */}
-              {purpose !== "history" && <>
+              {purpose !== "history" && activeTab === "email" && <>
               <div style={{ display: "flex", alignItems: "center", margin: "24px 0" }}>
                 <div style={{ flex: 1, height: "1px", background: "var(--color-border, #e2e8f0)" }} />
                 <span style={{ padding: "0 16px", fontSize: "12px", color: "var(--color-text-secondary, #475569)", fontWeight: 500, textTransform: "uppercase" }}>OR</span>
@@ -541,7 +524,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
 
                 </>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "24px", animation: "fadeIn 0.3s ease-in-out", height: "100%", justifyContent: "space-between" }}>
+                <div className={styles.otpContent}>
                   <div style={{ marginTop: "32px" }}>
                     <label style={{ display: "block", fontSize: "var(--font-size-sm, 14px)", fontWeight: 500, color: "var(--color-text-secondary, #475569)", marginBottom: "8px", textAlign: "center" }}>
                       Enter the 6-digit OTP sent to <br/>
@@ -554,6 +537,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                           key={i}
                           ref={(el) => { otpRefs.current[i] = el; }}
                           type="text"
+                          aria-invalid={Boolean(codeError)}
                           aria-label={manageFocus ? `Verification code digit ${i + 1}` : undefined}
                           inputMode="numeric"
                           maxLength={1}
@@ -579,46 +563,19 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                       ))}
                     </div>
                     {codeError && <p className={styles.inputError} role="alert">{codeError}</p>}
+                    <OtpResend method={activeTab} onResend={() => { setOtp(["", "", "", "", "", ""]); setCodeError(""); otpRefs.current[0]?.focus(); }} />
                   </div>
-                  <button
-                    onClick={() => handleVerify()}
-                    disabled={isVerifying}
-                    style={{
-                      width: "100%",
-                      padding: "14px",
-                      background: "var(--color-primary, #034ea2)",
-                      opacity: isVerifying ? 0.9 : 1,
-                      color: "#ffffff",
-                      fontSize: "var(--font-size-base, 16px)",
-                      fontWeight: 700,
-                      borderRadius: "100px",
-                      border: "none",
-                      cursor: isVerifying ? "progress" : "pointer",
-                      transition: "background 0.2s",
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      gap: "8px"
-                    }}
-                  >
-                    {isVerifying ? (
-                      <>
-                        <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-                          style={{ width: 18, height: 18, border: "2px solid rgba(255,255,255,0.3)", borderTopColor: "#fff", borderRadius: "50%" }}
-                        />
-                        Verifying...
-                      </>
-                    ) : (
-                      "Verify & Proceed"
-                    )}
-                  </button>
+
                 </div>
               )}
               </div>
 
             </div>
+            <footer className={styles.actionFooter} data-login-actions>
+              <button type="button" className={styles.primaryAction} onClick={step === "phone" ? handleContinue : () => handleVerify()} disabled={isVerifying}>
+                {isVerifying ? "Verifying…" : step === "phone" ? "Get OTP" : "Verify & Proceed"}
+              </button>
+            </footer>
             </div>
 
             </motion.div>

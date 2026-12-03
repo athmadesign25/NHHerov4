@@ -4,16 +4,18 @@ import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Check, ChevronDown, ChevronRight, History, MapPin, UserRound } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronRight, History, UserRound } from "lucide-react";
 import ExecutiveIcon from "@/features/booking/components/ExecutiveIcon";
 import { indiaDate } from "@/features/booking/appointmentTime";
 import { doctorHospitals, readListingParams, withSelectedDoctorHospital, type ConsultationMode, type DoctorListingItem } from "@/features/search/doctorListing";
 import { presentationDoctorName } from "@/features/design-preview/presentationCopy";
-import { getDesign16HospitalPreview } from "@/features/search/design16HospitalPreview";
+import { getDesign16HospitalPreview, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
 import { design17BookingUrl } from "@/features/search/design17Booking";
 import { design17ProfileUrl } from "@/features/search/design17Profile";
 import ProfileShare from "./ProfileShare";
 import HospitalLocationMenu from "./HospitalLocationMenu";
+import HospitalLocationOption from "./HospitalLocationOption";
+import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import NextAvailableSlot, { formatNextAppointment } from "./NextAvailableSlot";
 import ClinicBadge from "./ClinicBadge";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
@@ -66,10 +68,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
     ...doc, hospital: activePractice.hospital, city: activePractice.city,
     availability: activePractice.availability, fee: activePractice.fee,
   } : withSelectedDoctorHospital(doc, [activeHospital]);
-  const travelInfo = getDesign16HospitalPreview(activeHospital);
-  const distanceKm = activePractice?.distanceKm ?? (!live ? travelInfo?.distanceKm : undefined);
-  const distanceLabel = distanceKm !== undefined ? `${distanceKm.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km` : "";
-  const directionsLabel = `Directions to ${travelInfo?.directionsDestination ?? activeHospital} in Google Maps (opens in a new tab)`;
+  const nearestHospital = nearestPreviewHospital(locations, doc.practiceLocations);
   const listingFilters = readListingParams(new URLSearchParams(listingReturnTo?.split("?")[1] ?? "")).filters;
   const availabilityFilter = listingFilters.availability;
   const consultationModes = ([mode, mode === "hospital" ? "video" : "hospital"] as ConsultationMode[])
@@ -145,7 +144,6 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
             <span>{experienceYears}+ yrs</span>
           </span>}
         </div>}
-        {doc.degrees && <p className={styles.mobileQualifications} title={doc.degrees}>{doc.degrees}</p>}
         <ExpertiseSummary terms={content.fullExpertise} />
         {content.language && <p className={styles.languageMatch}>Speaks {content.language}</p>}
         <Link href={profileUrl} className={styles.profileLink} aria-label={`View profile of ${doc.name}`}>View profile <ArrowRight size={14} aria-hidden /></Link>
@@ -166,31 +164,19 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
             <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}><ClinicBadge location={activeHospital} />{activeHospital.slice(0, hospitalNameSplit + 1)}<span className={styles.hospitalNameEnd}>{activeHospital.slice(hospitalNameSplit + 1)}{" "}<span className={styles.moreLocations} aria-hidden>· +{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span></span></span>
             {mobileHospitalName}
           </button> : <p className={styles.hospital} title={activeHospital}><Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}><ClinicLocationName location={activeHospital || "Contact NH for hospital details"} /></span>{mobileHospitalName}</p>}
-          {travelInfo?.directionsUrl ? <a className={styles.directions} href={travelInfo.directionsUrl} target="_blank" rel="noopener noreferrer" title="Get directions" aria-label={`${distanceLabel ? `${distanceLabel}. ` : ""}${directionsLabel}`}>
-            {distanceLabel && <span>{distanceLabel}</span>}
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-              <path d="m10.6 2.6-8 8a2 2 0 0 0 0 2.8l8 8a2 2 0 0 0 2.8 0l8-8a2 2 0 0 0 0-2.8l-8-8a2 2 0 0 0-2.8 0Z" /><path d="M8.5 15v-4h7m-3-3 3 3-3 3" />
-            </svg>
-          </a> : distanceLabel && <span className={styles.distance}>{distanceLabel}</span>}
+          <HospitalDirections location={activeHospital} distanceKm={activePractice?.distanceKm} />
         </div>
         {locOpen && <HospitalLocationMenu id={popId} label={`Practice locations for ${doc.name}`}
           anchorRef={locationRef} triggerRef={locationButtonRef} onClose={closeLocations}>
           {locations.map(hospital => {
             const practice = doc.practiceLocations?.find(location => location.hospital === hospital);
-            const distance = mode === "hospital" ? practice?.distanceKm ?? (!live ? getDesign16HospitalPreview(hospital)?.distanceKm : undefined) : undefined;
+            const distance = practice?.distanceKm ?? getDesign16HospitalPreview(hospital)?.distanceKm;
             const practiceDoctor = practice ? { ...doc, ...practice } : withSelectedDoctorHospital(doc, [hospital]);
-            return <li key={hospital}><button type="button" className={styles.locationOption} aria-pressed={hospital === activeHospital} onClick={() => chooseLocation(hospital)}>
-              <span className={styles.locationMarker} aria-hidden><MapPin size={20} /></span><span className={styles.locationCopy}>
-                <ClinicLocationName location={hospital} />
-                {distance !== undefined && <span className={styles.locationHint}>{distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km</span>}
-              </span>
-              <span className={styles.locationCheck} aria-hidden>{hospital === activeHospital && <Check size={12} strokeWidth={3} />}</span>
-              <span className={styles.locationAvailability}>
-                <span className={styles.srOnly}>Next available at </span>
-                {consultationModes.map(value => <NextAvailableSlot key={value} mode={value}
-                  slot={getDesign20Availability(practiceDoctor, value, bookingDate, availabilityFilter)} emptyLabel={unavailableLabel(value)} />)}
-              </span>
-            </button></li>;
+            return <HospitalLocationOption key={hospital} name={hospital} selected={hospital === activeHospital}
+              nearest={hospital === nearestHospital} distanceKm={distance} onSelect={() => chooseLocation(hospital)}>
+              {consultationModes.map(value => <NextAvailableSlot key={value} mode={value}
+                slot={getDesign20Availability(practiceDoctor, value, bookingDate, availabilityFilter)} emptyLabel={unavailableLabel(value)} />)}
+            </HospitalLocationOption>;
           })}
         </HospitalLocationMenu>}
       </div>

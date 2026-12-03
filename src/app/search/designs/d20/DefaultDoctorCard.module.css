@@ -710,3 +710,5 @@
   :global([data-design="d21"]) :is(.overview, .body, .morphSurface, .consultationOption) { background: Canvas; color: CanvasText; }
   :global([data-design="d21"]) .imageExecutive { visibility: visible; background: Canvas; color: CanvasText; }
 }
+
+.hospitalRow > [data-hospital-directions] { margin-inline-start: 0; }

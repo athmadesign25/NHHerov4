@@ -175,6 +175,7 @@
 
   /* ── SEMANTIC ────────────────────────────────────────────────────────── */
 
+  /* Supplied ONE brand colours, shared by browsing and booking selectors. */
   --color-clinic-badge: #FFE4F3;
   --color-clinic-badge-accent-rgb: 235, 41, 136;
   --color-clinic-badge-accent: rgb(var(--color-clinic-badge-accent-rgb));
@@ -197,6 +198,9 @@
   --color-text-inverse: var(--white);
   --background-care-banner: linear-gradient(135deg, #0b1a33 0%, var(--blue-brand) 55%, #022d61 100%);
 
+  /* Shared Symptoms and doctor-profile support banner palette. */
+  --background-care-banner: linear-gradient(135deg, #0b1a33 0%, var(--blue-brand) 55%, #022d61 100%);
+
   --color-bg: #fafcfc;
   --color-bg-alt: #F3F5F9;
   --color-bg-card: var(--white);
@@ -209,6 +213,8 @@
   --color-border-light: var(--blue-tint-50);
 
   --color-success: var(--green-500);
+  --color-location-nearest-bg: #FEFCE8;
+  --color-location-nearest-text: #A16207;
 
   /* Typography */
   /* Prefer Helvetica Neue where available. Keep the self-hosted Inter

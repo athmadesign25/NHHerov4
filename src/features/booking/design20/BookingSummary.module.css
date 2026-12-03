@@ -61,8 +61,8 @@
 .breakdown > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-16); color: var(--d7-muted); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .breakdown dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .breakdown .saving dd { color: var(--journey-paper-success); }
-.breakdown .total { border-top: var(--space-1) solid var(--color-border); padding-top: var(--space-16); margin-top: var(--space-8); color: var(--d7-text); font-size: var(--font-size-base); font-weight: 600; }
-.total dd { font-size: var(--font-size-lg); }
+.breakdown .total { border-top: var(--space-1) solid var(--color-border); padding-top: var(--space-16); margin-top: var(--space-8); color: var(--d7-text); font-size: var(--font-size-sm); font-weight: 600; }
+.total dd { font-size: var(--font-size-sm); }
 .savingsFeedback { position: relative; }
 .savingsStrip { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; min-height: var(--space-40); width: 100%; margin-top: var(--space-16); padding: var(--space-12) var(--space-16); border-radius: var(--radius-md) 0 0 var(--radius-md); background: linear-gradient(90deg, color-mix(in srgb, var(--journey-paper-success) 10%, transparent), color-mix(in srgb, var(--journey-paper-success) 5%, transparent) 60%, transparent); color: var(--journey-paper-success); font-size: var(--font-size-sm); font-weight: 400; line-height: var(--leading-body); text-align: left; cursor: default; }
 .savingsShimmer { position: absolute; z-index: -1; inset: 0; pointer-events: none; background: linear-gradient(108deg, transparent 43%, color-mix(in srgb, var(--color-surface) 50%, transparent) 44% 47%, transparent 48% 50%, color-mix(in srgb, var(--color-surface) 35%, transparent) 51% 52%, transparent 53%); animation: savingsSweep calc(var(--duration-slowest) * 1.8) var(--ease-out) both; }

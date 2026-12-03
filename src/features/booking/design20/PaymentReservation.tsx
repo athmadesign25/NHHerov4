@@ -1,6 +1,7 @@
 "use client";
 
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
+import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
 import { useEffect, useId, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -78,7 +79,7 @@ export default function PaymentReservation({ seconds, expired, doctor, member, s
           </div>
           <div className={styles.detail}>
             <span className={styles.detailIcon} aria-hidden>{selection.mode === "video" ? <Video size={20} /> : <MapPin size={20} />}</span>
-            <div><p className={styles.label}>Consultation details</p><p className={styles.value}>{selection.mode === "video" ? "Video consultation" : <ClinicLocationName location={selection.hospital} />}</p></div>
+            <div><p className={styles.label}>Consultation details</p><p className={styles.value}>{selection.mode === "video" ? "Video consultation" : <><ClinicLocationName location={selection.hospital} /><HospitalDirections location={selection.hospital} /></>}</p></div>
           </div>
           <div className={styles.detail}>
             <span className={styles.detailIcon} aria-hidden><CalendarDays size={20} /></span>

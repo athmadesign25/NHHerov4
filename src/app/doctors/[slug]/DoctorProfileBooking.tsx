@@ -8,7 +8,7 @@ import { Phone } from "lucide-react";
 import AppointmentBookingPanel from "@/features/booking/components/AppointmentBookingPanel";
 import MobileAppointmentSheet from "@/features/booking/components/MobileAppointmentSheet";
 import useMobileBookingSheet from "@/features/booking/components/useMobileBookingSheet";
-import LoginModal from "@/features/auth/LoginModal";
+import BookingAccessDialogs from "@/features/booking/components/BookingAccessDialogs";
 import useDesign20Booking from "@/features/booking/design20/useDesign20Booking";
 import { design20RequestedSelection } from "@/features/booking/design20/model";
 import { appointmentPricing } from "@/features/booking/design17/pricing";
@@ -41,7 +41,7 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
   const bookingDoctor = getDesign20BookingDoctor(doctor.id);
   const available = !!bookingDoctor && Object.values(doctor.modes).some(Boolean);
   const id = useId();
-  useProfileBookingModal(expanded && !mobile, dock);
+  useProfileBookingModal(expanded && !mobile && !authOpen, dock);
   useEffect(() => {
     if (!bookingRequest || !available) return;
     setStarted(true);
@@ -121,9 +121,10 @@ function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, r
 }) {
   const flow = useDesign20Booking(doctor, { initialSelection, returnTo, inline: true, preserveEntry: true, resume });
   const heading = useRef<HTMLHeadingElement>(null);
+  const memberIdentity = useRef<HTMLDivElement>(null);
   const continuationRequested = useRef(false);
-  const signingIn = flow.phase === "auth" && !flow.isUserLoggedIn;
-  useEffect(() => { onAuthChange(signingIn); }, [signingIn, onAuthChange]);
+  const accessOpen = flow.phase === "auth" || flow.phase === "member";
+  useEffect(() => { onAuthChange(accessOpen); }, [accessOpen, onAuthChange]);
   const { selection } = flow.draft;
   const continueBooking = () => {
     continuationRequested.current = true;
@@ -136,6 +137,11 @@ function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, r
     continuationRequested.current = false;
     if (!expanded) open();
   }, [expanded, flow.phase, flow.notice, open]);
+  useEffect(() => {
+    if (expanded && flow.loaded && flow.isUserLoggedIn && !resume) flow.openMemberSelection();
+    // Opening this panel starts patient selection; closing the patient dialog
+    // does not immediately reopen it. A return from summary retains the choice.
+  }, [expanded, flow.loaded]);
   const appliedRequest = useRef<number | null>(null);
   useEffect(() => {
     if (!bookingRequest || !flow.loaded || flow.busy || appliedRequest.current === bookingRequest.id) return;
@@ -153,8 +159,10 @@ function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, r
   }, [expanded]);
   const panel = <AppointmentBookingPanel
       inMobileSheet={mobile && expanded} showDoctorImage id={panelId} doctor={doctor} selection={selection} now={flow.now}
+      memberIdentityRef={memberIdentity} member={flow.draft.patients.find(entry => entry.id === flow.draft.selectedPatientId)} onMemberChange={flow.openMemberSelection}
+      slotGate={!flow.isUserLoggedIn ? { onUnlock: flow.continueBooking } : undefined}
       loaded={flow.loaded} notice={flow.notice}
-      autoSelectFirst={flow.phase === "slots" && !flow.busy && !flow.expired}
+      autoSelectFirst={!flow.slotsLocked && flow.phase === "slots" && !flow.busy && !flow.expired}
       onChange={flow.selectTime}
       price={/\d/.test(selectedFee) ? appointmentPricing(selectedFee).base : "Confirm fee"}
       showOnwards={/\d/.test(selectedFee)}
@@ -168,10 +176,10 @@ function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, r
     <AnimatePresence onExitComplete={() => {
       if (mobile && !expanded) restoreFocus();
     }}>
-      {mobile && expanded && <MobileAppointmentSheet key="mobile-slots" labelledBy={`${panelId}-heading`} onClose={close} suspended={signingIn}>
+      {mobile && expanded && <MobileAppointmentSheet key="mobile-slots" labelledBy={`${panelId}-heading`} onClose={close} suspended={accessOpen}>
         {panel}
       </MobileAppointmentSheet>}
     </AnimatePresence>
-    <LoginModal previewOtp isOpen={signingIn} onClose={() => { continuationRequested.current = false; flow.setLoginOpen(false); }} onLoginSuccess={identity => flow.onSignedIn(identity)} manageFocus />
+    <BookingAccessDialogs flow={flow} destination={memberIdentity} />
   </>;
 }

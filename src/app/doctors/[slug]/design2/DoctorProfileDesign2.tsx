@@ -10,7 +10,6 @@ import { getDesign20BookingDoctor } from "@/features/search/design20Directory";
 import { doctorProfilePath } from "@/features/search/doctorProfileUrl";
 import { getDoctorProfilePresentation } from "@/features/search/doctorProfilePresentation";
 import type { CapturedDoctorProfile } from "@/features/search/doctorProfileSource";
-import DoctorProfileDesignSwitch from "../DoctorProfileDesignSwitch";
 import DoctorProfileSectionPicker from "../DoctorProfileSectionPicker";
 import DoctorProfileBooking from "../DoctorProfileBooking";
 import DoctorProfileVideos from "../DoctorProfileVideos";

@@ -19,3 +19,5 @@
 .directions:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 @media (hover: hover) { .directions:hover { background: color-mix(in srgb, var(--distance-tint) 11%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .directions { transition: none; } }
+
+.hospitalRow > [data-hospital-directions] { margin-inline-start: 0; }

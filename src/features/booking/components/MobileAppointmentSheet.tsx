@@ -30,7 +30,7 @@ export default function MobileAppointmentSheet({ children, labelledBy, onClose, 
     <BookingBackdrop open={present} suspended={suspended} onDismiss={onClose} />
     <motion.section ref={surface} className={styles.sheet} data-booking-focus data-mobile-appointment-sheet
       role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1}
-      inert={!present || suspended || undefined}
+      inert={!present || undefined}
       style={{ y: offset }}
       initial={reduced ? { opacity: 0 } : { y: "100%" }} animate={{ y: 0, opacity: 1 }}
       exit={reduced ? { opacity: 0 } : { y: "100%" }}

@@ -12,8 +12,8 @@ export type SponsorshipId = typeof SPONSORSHIP_PLANS[number]["id"];
 export const HEALTH_CREDIT_BALANCE = 290;
 
 export const COUPONS = [
-  { code: "NHCARE10", title: "Save 10%", description: "Up to ₹150 off your consultation", percent: 10, amount: 0, maximum: 150, minimum: 0 },
-  { code: "WELCOME100", title: "Save ₹100", description: "On a payable amount of ₹500 or more", percent: 0, amount: 100, maximum: 100, minimum: 500 },
+  { code: "NHCARE10", title: "Save 10%", description: "Save 10% on your consultation.\nMaximum savings of ₹150 per booking.", percent: 10, amount: 0, maximum: 150, minimum: 0 },
+  { code: "WELCOME100", title: "Save ₹100", description: "Get ₹100 off your consultation.\nValid on a payable amount of ₹500 or more.", percent: 0, amount: 100, maximum: 100, minimum: 500 },
   { code: "CARE50", title: "Save ₹50", description: "On a payable amount of ₹300 or more", percent: 0, amount: 50, maximum: 50, minimum: 300 },
 ] as const;
 

@@ -20,6 +20,14 @@ export interface Design20Draft extends Design15Draft {
   useHealthCredits?: boolean;
   paymentRecovery?: "cancelled" | "failed";
   reservationSkipped?: boolean;
+  /** The patient was explicitly chosen before revealing appointment slots. */
+  memberSelectionComplete?: boolean;
+}
+
+/** Authentication and an explicit patient choice precede slot selection. */
+export function design20CanChooseSlot(draft: Design20Draft, authenticated: boolean): boolean {
+  return Boolean(authenticated && draft.identity && draft.memberSelectionComplete
+    && draft.patients.some(entry => entry.id === draft.selectedPatientId));
 }
 
 /** Default only an unanswered member choice; returning bookings keep every explicit choice. */
@@ -40,6 +48,7 @@ export function design20SignedInDraft(draft: Design20Draft, identity: AuthIdenti
   if (draft.receipt) return draft;
   const sameAccount = draft.identity?.method === identity.method && draft.identity.value === identity.value;
   return design20DefaultMember({ ...draft, identity, patients: design17Patients(identity, sameAccount ? draft.patients : []),
+    memberSelectionComplete: sameAccount ? draft.memberSelectionComplete : false,
     selectedPatientId: sameAccount ? draft.selectedPatientId : null, stage: "patient",
     sponsorshipId: sameAccount ? draft.sponsorshipId : undefined, discountCode: sameAccount ? draft.discountCode : undefined,
     useHealthCredits: sameAccount ? draft.useHealthCredits : undefined,
@@ -137,6 +146,9 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
   const sponsorshipId = raw.sponsorshipId;
   if (sponsorshipId !== undefined && sponsorshipId !== null && !isSponsorshipId(sponsorshipId)) return null;
   if (sponsorshipId && (!raw.identity || !raw.selectedPatientId)) return null;
+  const memberSelectionComplete = raw.memberSelectionComplete;
+  if (memberSelectionComplete !== undefined && typeof memberSelectionComplete !== "boolean") return null;
+  if (memberSelectionComplete && (!raw.identity || !raw.selectedPatientId)) return null;
   const useHealthCredits = raw.useHealthCredits;
   if (useHealthCredits !== undefined && typeof useHealthCredits !== "boolean") return null;
   if (useHealthCredits && !raw.identity) return null;
@@ -148,7 +160,7 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
   if (reservationSkipped && (!paymentRecovery || raw.stage !== "review")) return null;
   if (raw.identity) {
     const safe = parseDesign15Draft(raw, raw.doctorId);
-    return safe ? { ...safe, ...(sponsorshipId !== undefined ? { sponsorshipId } : {}), ...(useHealthCredits !== undefined ? { useHealthCredits } : {}), ...(paymentRecovery ? { paymentRecovery } : {}), ...(reservationSkipped ? { reservationSkipped } : {}) } : null;
+    return safe ? { ...safe, ...(memberSelectionComplete !== undefined ? { memberSelectionComplete } : {}), ...(sponsorshipId !== undefined ? { sponsorshipId } : {}), ...(useHealthCredits !== undefined ? { useHealthCredits } : {}), ...(paymentRecovery ? { paymentRecovery } : {}), ...(reservationSkipped ? { reservationSkipped } : {}) } : null;
   }
   if (raw.stage !== "patient" || !Array.isArray(raw.patients) || raw.patients.length || raw.selectedPatientId || raw.failureHold || raw.receipt ||
     typeof raw.selection !== "object" || raw.selection === null || Array.isArray(raw.selection)) return null;
@@ -216,7 +228,7 @@ export function design20BackUrl(draft: Design15Draft, returnTo: string, bookingE
   return `${url.pathname}?${url.searchParams}`;
 }
 
-export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingEntry?: string | null, summaryDesign?: string | null): string {
+export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingEntry?: string | null): string {
   const params = new URLSearchParams({ design: "d20", returnTo: design20ListingReturnTo(returnTo),
     mode: draft.selection.mode, hospital: draft.selection.hospital, date: draft.selection.date });
   const entry = design20ProfileEntryUrl(bookingEntry, draft.doctorId);
@@ -226,7 +238,6 @@ export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingE
     return `/doctors/${encodeURIComponent(draft.doctorId)}/book/confirmation?${params}`;
   }
   params.set("step", draft.stage);
-  if (summaryDesign && /^[1-5]$/.test(summaryDesign)) params.set("summaryDesign", summaryDesign);
   if ((draft as Design20Draft).reservationSkipped) params.set("reservation", "1");
   return `/doctors/${encodeURIComponent(draft.doctorId)}/book?${params}`;
 }

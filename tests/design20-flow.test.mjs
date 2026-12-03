@@ -25,7 +25,7 @@ registerHooks({
   },
 });
 
-const { confirmDesign20, design20RequestedSelection, design20CanRestoreSelection, design20ContinuePhase, design20DefaultMember, design20SignedInDraft, design20SafeStep, design20ChangedSelection, design20FlowUrl, design20BackUrl, design20ProfileEntryUrl, design20InlineUrl, design20ListingReturnTo, design20PaymentDraft, design20PaymentIntent, design20SavedAppointment, design20SummaryDraft, parseDesign20Draft } = await import("../src/features/booking/design20/model.ts");
+const { design20CanChooseSlot, confirmDesign20, design20RequestedSelection, design20CanRestoreSelection, design20ContinuePhase, design20DefaultMember, design20SignedInDraft, design20SafeStep, design20ChangedSelection, design20FlowUrl, design20BackUrl, design20ProfileEntryUrl, design20InlineUrl, design20ListingReturnTo, design20PaymentDraft, design20PaymentIntent, design20SavedAppointment, design20SummaryDraft, parseDesign20Draft } = await import("../src/features/booking/design20/model.ts");
 const { patientsForIdentity, holdAfterPaymentFailure } = await import("../src/features/booking/design15/model.ts");
 const { getDesign20BookingDoctor } = await import("../src/features/search/design20Directory.ts");
 const { getDesign3BookingSlots } = await import("../src/features/booking/design3Availability.ts");
@@ -401,4 +401,19 @@ test("an expired payment slot reopens editing without losing member, hospital, d
   const receipt = confirmDesign20(payment, true, true, now);
   const confirmed = { ...payment, receipt, failureHold: null, stage: "confirmation" };
   assert.equal(design20SummaryDraft(confirmed, now + 31 * 86400000), confirmed);
+});
+
+// Login and the primary member default alone never reveal selectable slots.
+test("slots unlock only after an explicit valid member choice and survive draft restore", () => {
+  assert.equal(design20CanChooseSlot(guest, false), false);
+  const signedIn = design20SignedInDraft({ ...guest, selection: {...selection, time: ""} }, identity);
+  assert.equal(design20CanChooseSlot(signedIn, true), false);
+  const selected = {...signedIn, memberSelectionComplete: true};
+  assert.equal(design20CanChooseSlot(selected, true), true);
+  assert.equal(design20CanChooseSlot(parseDesign20Draft(selected), true), true);
+  assert.equal(design20CanChooseSlot(selected, false), false);
+  assert.equal(design20CanChooseSlot({...selected, selectedPatientId: "missing"}, true), false);
+  assert.equal(parseDesign20Draft({...guest, memberSelectionComplete: true}), null);
+  assert.equal(parseDesign20Draft({...selected, memberSelectionComplete: "yes"}), null);
+  assert.equal(design20CanChooseSlot(design20SignedInDraft(selected, {method: "email", value: "other@example.com"}), true), false);
 });

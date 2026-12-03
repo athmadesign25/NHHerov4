@@ -10,20 +10,14 @@ import type { ConsultationMode } from "@/features/search/doctorListing";
 import { requestDoctorCity } from "@/features/search/doctorLocation";
 import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import SearchLocationUnit from "@/components/ui/search-location/SearchLocationUnit";
-import DiscoverySearchIcon from "@/components/ui/search-location/DiscoverySearchIcon";
 import SearchCityPicker from "@/components/ui/search-location/SearchCityPicker";
 import ui from "@/components/ui/search-location/SearchTheme.module.css";
 import DoctorSearchHint from "./DoctorSearchHint";
 import styles from "@/components/ui/search-location/SearchToolbar.module.css";
 import listing from "./DoctorSearchTop.module.css";
-import glass from "../d21/DiscoveryGlass.module.css";
-import discoveryDock from "@/components/ui/LibraryDiscoveryDock.module.css";
 
 interface Props {
   allConsultationTypes?: boolean;
-  reviewDiscovery?: boolean;
-  compactHeading?: boolean;
-  heroMotionStyle?: MotionStyle;
   query: string; location: string; total: number; mode: ConsultationMode;
   heading: string; summary: string; locationFirst?: boolean;
   compactMobile?: boolean; hideTotal?: boolean;
@@ -32,7 +26,7 @@ interface Props {
   onOpenFilters: () => void;
 }
 
-export default function DoctorSearchTop({ query, location, total, mode, allConsultationTypes = false, reviewDiscovery = false, compactHeading = false, heroMotionStyle, heading, summary, locationFirst = false, compactMobile = false, hideTotal = false, loading, error, filterCount, children, onQuery, onLocation, onOpenFilters }: Props) {
+export default function DoctorSearchTop({ query, location, total, mode, allConsultationTypes = false, heading, summary, locationFirst = false, compactMobile = false, hideTotal = false, loading, error, filterCount, children, onQuery, onLocation, onOpenFilters }: Props) {
   const reducedMotion = Boolean(useReducedMotion());
   const [navVisible, setNavVisible] = useState(true);
   const [detectingLocation, setDetectingLocation] = useState<string | null>(null);
@@ -108,16 +102,14 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const heading = reviewDiscovery
-      ? document.querySelector<HTMLElement>("[data-d3-search-bar]")
-      : document.getElementById("d3-results-title");
+    const heading = document.getElementById("d3-results-title");
     if (!heading) return;
     const page = heading.closest<HTMLElement>("[data-design]");
     const inset = document.querySelector("nav")?.getBoundingClientRect().height ?? 0;
     const gap = page ? parseFloat(getComputedStyle(page).getPropertyValue("--sp-2")) : 0;
     const top = Math.max(0, window.scrollY + heading.getBoundingClientRect().top - inset - gap);
     // Finish editing immediately; a cancelled scroll must not leave the input active.
-    (reviewDiscovery ? document.getElementById("d21-result-count") : heading)?.focus({ preventScroll: true });
+    heading.focus({ preventScroll: true });
     // Hand scrolling to Lenis so its momentum cannot fight the search submission.
     const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
     if (lenis) lenis.scrollTo(top, { duration: .4, immediate: reducedMotion });
@@ -145,7 +137,6 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
   </button>;
 
   return <>
-    {reviewDiscovery ? <DiscoveryReviewHero heading={heading} heroMotionStyle={heroMotionStyle} /> : <>
     <div className={styles.navGap} aria-hidden />
     <header className={`${styles.container} ${styles.titleRow} ${listing.header} ${listing.compactHeading}`}>
       <Breadcrumbs theme="light" className={listing.breadcrumbs}
@@ -170,13 +161,10 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
       <p className={styles.pageSummary}>{summary}</p>
       {!locationFirst && locationSelect(styles.mobileLocation)}
     </header>
-    </>}
-    <motion.div className={`${styles.searchBar} ${!navVisible ? styles.navHidden : ""} ${reviewDiscovery ? `${listing.reviewToolbar} ${glass.glass}` : ""}`} data-d3-search-bar data-d3-ui>
+    <div className={`${styles.searchBar} ${!navVisible ? styles.navHidden : ""}`} data-d3-search-bar data-d3-ui>
       <div className={`${styles.container} ${styles.toolbarContent}`}>
         <div className={`${styles.searchRow} ${locationFirst ? styles.locationFirst : ""} ${compactMobile ? styles.compactMobile : ""}`}>
           <SearchLocationUnit id="d3-search" query={query} onQuery={onQuery} onSubmit={submit}
-            className={reviewDiscovery && locationFirst ? listing.searchOutlineSurface : undefined}
-            leadingSearchIcon={reviewDiscovery ? <DiscoverySearchIcon /> : undefined}
             searchLabel="Find a doctor" inputLabel="Search doctors by name, specialty or hospital"
             locationControl={locationFirst ? locationSelect(styles.leadingLocation) : undefined}
             hint={paused => <DoctorSearchHint active={!query} paused={paused} />}>
@@ -187,6 +175,6 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
         <p id="d3-location-status" className={locationFeedback ? styles.locationFeedback : styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{locationStatus}</p>
         <div className={compactMobile ? listing.desktopRefinements : undefined}>{children}</div>
       </div>
-    </motion.div>
+    </div>
   </>;
 }

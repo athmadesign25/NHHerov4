@@ -21,9 +21,7 @@ import { mobileFilterCategories, mobileFilterCategoryCount, resetMobileFilterCat
 import { getSearchTabById,getSearchTabFromPathname,getSearchTabPath,type SearchTabId } from "@/features/search/searchTabs";
 import { useDesign3BookedDoctors } from "@/features/search/useDesign3BookedDoctors";
 import { useDesign3Search } from "@/features/search/useDesign3Search";
-import { AnimatePresence, motion } from "framer-motion";
-import { useDiscoveryHeroMotion } from "../d21/useDiscoveryHeroMotion";
-import type Lenis from "lenis";
+import { AnimatePresence } from "framer-motion";
 import { ArrowRight,Filter,Info,PhoneCall,X } from "lucide-react";
 import { usePathname,useRouter,useSearchParams } from "next/navigation";
 import { useCallback,useEffect,useMemo,useRef,useState,type ComponentProps,type ComponentType,type MouseEvent } from "react";
@@ -34,7 +32,6 @@ import Design17DoctorDetails from "../d17/DoctorDetails";
 import DoctorCard from "../d20/DoctorCard";
 import AppliedFilterSummary from "../d21/AppliedFilterSummary";
 import d21 from "../d21/Design21Filters.module.css";
-import glass from "../d21/DiscoveryGlass.module.css";
 import Design21Refinements from "../d21/Design21Refinements";
 import DoctorResultsGrid from "../d21/DoctorResultsGrid";
 import FilterSearch from "../d21/FilterSearch";
@@ -77,9 +74,6 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const directory = design20Directory;
     const scheduleContext = "d20";
     const searchParams = useSearchParams();
-    const listingPreview = resolveListingPreview(searchParams.get("listingPreview"));
-    const pagePreview = resolveListingPagePreview(searchParams.get("discoveryPreview"));
-    const reviewDiscovery = pagePreview === "latest";
     const pathname = usePathname();
     const router = useRouter();
     const landing = getDoctorLandingContext(pathname);
@@ -96,33 +90,12 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const bookingId = searchParams.get("booking");
     const bookingSource = bookingId ? (getDesign20BookingDoctor(bookingId)) : null;
     const activeBooking = bookingSource ? { ...bookingSource, name: presentationDoctorName(bookingSource.name) } : null;
-    const previousBooking = useRef<string | null>(null);
     const openedHere = useRef(false);
-    const closingPreview = useRef<ListingPreview | null>(null);
     const visitedCards = useRef(new Set<string>());
     const [resumeCard, setResumeCard] = useState(false);
-    useEffect(() => {
-        const preservePreviewOnClose = () => {
-            const preview = closingPreview.current;
-            closingPreview.current = null;
-            if (!preview || window.location.pathname !== pathname) return;
-            const url = new URL(window.location.href);
-            if (resolveListingPreview(url.searchParams.get("listingPreview")) === preview) return;
-            url.searchParams.set("listingPreview", preview);
-            window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-        };
-        window.addEventListener("popstate", preservePreviewOnClose);
-        return () => {
-            window.removeEventListener("popstate", preservePreviewOnClose);
-            closingPreview.current = null;
-        };
-    }, [pathname]);
     const closeBookingCard = () => {
         if (openedHere.current) {
             openedHere.current = false;
-            // Collapse the booking history entry without reverting a presentation
-            // choice made while its slot picker was open.
-            closingPreview.current = listingPreview;
             window.history.back();
         }
         else
@@ -146,7 +119,6 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const loading = apiCategory && request.loading;
     const error = apiCategory && request.error;
     const doctorTab = tab.id === "doctors";
-    const discoveryHeroMotion = useDiscoveryHeroMotion(doctorTab && reviewDiscovery);
     const selectedSpeciality = filters.specialties.length === 1 ? filters.specialties[0] : undefined;
     const selectedCity = DOCTOR_LANDING_CITIES.find(item => item.value === location);
     const doctorCopy = getDoctorListingCopy({ specialties: filters.specialties, city: selectedCity });
@@ -426,7 +398,6 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         filterQuery: "",
         customDateLabel: (draft ? draftDate : customDate) ? dateLabel(draft ? draftDate : customDate) : undefined,
         smartSearch: true, showResultCounts: false,
-        hospitalLabel: reviewDiscovery ? "Hospitals & Clinics" : undefined,
         availabilityEnabled: draft ? (hasDesign16Availability(doctors, draftVideo ? "video" : "hospital", availabilityNow, scheduleContext) || (!draftVideo && hasDesign16Availability(doctors, "video", availabilityNow, scheduleContext))) : hasDates,
         mode: (draft ? (draftVideo ? "video" : "all") : filterMode),
     });
@@ -469,7 +440,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const filterHeading = <div className={styles.filterHeading}><h2><Filter size={16} aria-hidden/>Filters</h2>{(filterCount > 0) && <button type="button" disabled={filterCount === 0} aria-hidden={filterCount === 0} aria-label="Clear all filters" onClick={event => { const panel = event.currentTarget.closest("aside"); clearFilters(); setFilterQuery(""); panel?.querySelector<HTMLElement>("[data-filter-search] input")?.focus({ preventScroll: true }); }}>Clear all</button>}</div>;
     return <div className={`${styles.page} ${doctorTab ? `${styles.doctorPage} ${ui.theme}` : ""}`} data-design="d21" data-nav-theme="light">
     {doctorTab && <p id="d3-refinement-help" className={styles.srOnly}>{"Filters update matching doctors. Sort changes their order. Video consultation limits results to doctors offering video."}</p>}
-    {(doctorTab ? <DoctorSearchTop compactHeading={pagePreview === "v1"} heroMotionStyle={discoveryHeroMotion.heroStyle} reviewDiscovery={reviewDiscovery} compactMobile={true} hideTotal={true} allConsultationTypes={mode !== "video"} locationFirst={true} query={query} location={location} total={total} mode={mode} heading={doctorCopy.heading} summary={doctorCopy.summary} loading={loading} error={error} filterCount={filterCount} onOpenFilters={openFilters} onQuery={(value) => update((next) => { if (value)
+    {(doctorTab ? <DoctorSearchTop compactMobile={true} hideTotal={true} allConsultationTypes={mode !== "video"} locationFirst={true} query={query} location={location} total={total} mode={mode} heading={doctorCopy.heading} summary={doctorCopy.summary} loading={loading} error={error} filterCount={filterCount} onOpenFilters={openFilters} onQuery={(value) => update((next) => { if (value)
             next.set("q", value);
         else
             next.delete("q"); }, true)} onLocation={(value) => update((next) => { next.delete("location"); next.delete("nearby"); if (value !== "All")
@@ -509,7 +480,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         <button type="button" className={styles.mobileFilter} onClick={openFilters} aria-haspopup="dialog"><Filter size={18} aria-hidden/>Filters{filterCount > 0 && <span>{filterCount}</span>}</button>
       </header>}
       <div className={`${styles.layout} ${""}`}>
-        <aside className={`${styles.sidebar} ${doctorTab && reviewDiscovery ? glass.glass : ""}`} aria-label={`${tab.label} filters`} aria-describedby={doctorTab ? "d3-refinement-help" : undefined} data-lenis-prevent data-d3-ui>
+        <aside className={styles.sidebar} aria-label={`${tab.label} filters`} aria-describedby={doctorTab ? "d3-refinement-help" : undefined} data-lenis-prevent data-d3-ui>
           {<div className={d21.filterTools} data-filter-tools>{filterHeading}</div>}
           <FilterScrollArea key={tab.id}>{<div className={d21.scrollSearch}>{renderFilterSearch(false)}</div>}{doctorTab && true && false && <SidebarDoctorFilters value={filters} onChange={changeDoctorFilters} onClearAll={clearFilters} extraChips={appliedExtraChips}/>}{renderFilters(false)}</FilterScrollArea>
         </aside>

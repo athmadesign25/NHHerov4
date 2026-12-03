@@ -9,6 +9,7 @@ import ts from "typescript";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "next/image") return nextResolve("next/image.js", context);
     const candidate = specifier.startsWith("@/") ? path.join(root, "src", specifier.slice(2))
       : specifier.startsWith(".") && context.parentURL?.startsWith(pathToFileURL(root).href)
         ? fileURLToPath(new URL(specifier, context.parentURL)) : null;
@@ -17,6 +18,8 @@ registerHooks({
     return nextResolve(specifier, context);
   },
   load(url, context, nextLoad) {
+    // Node ESM does not unwrap Next Image's CommonJS re-export like the bundler does.
+    if (url.endsWith("/node_modules/next/image.js")) return { format: "module", shortCircuit: true, source: 'import image from "next/dist/shared/lib/image-external.js"; export default image.default;' };
     if (url.endsWith(".module.css")) return { format: "module", shortCircuit: true, source: "export default new Proxy({}, { get: (_, key) => key });" };
     if (url.startsWith(pathToFileURL(root).href) && (url.endsWith(".ts") || url.endsWith(".tsx")) && !url.includes("/node_modules/")) {
       return { format: "module", shortCircuit: true, source: ts.transpileModule(readFileSync(fileURLToPath(url), "utf8"), {
@@ -57,11 +60,20 @@ test('fully covered bookings offer one direct booking action with no pay-zero la
   assert.match(markup, /Fully covered/);
   assert.match(markup, /NH Staff/);
   assert.match(markup, /Book appointment/);
-  assert.doesNotMatch(markup, /Pay online|Pay at hospital|₹0/);
+  assert.doesNotMatch(markup, /Pay online|Pay at hospital|>Pay ₹0<\/button>/);
 });
 test('recovery keeps retry online and does not offer a second hospital booking', () => {
   assert.deepEqual(summaryPaymentActions(100, 'hospital', undefined, true), [{payment: 'online', label: 'Retry payment'}]);
   assert.equal(summaryPaymentActions(0, 'hospital', undefined, true)[0].label, 'Book appointment');
+});
+test('payment recovery presents Skip before Retry and keeps benefits in the bill', () => {
+  const pricing = design20Pricing('₹2,250', undefined, undefined, true);
+  const markup = renderToStaticMarkup(createElement(PaymentDetails, { pricing, mode: 'hospital', busy: false, disabled: false, recovery: true, memberFeedback: '', onDismissMemberFeedback() {}, onSubmit() {}, onSkip() {} }));
+  assert.match(markup, />Skip<\/button>/);
+  assert.match(markup, />Retry payment<\/button>/);
+  assert.ok(markup.indexOf('>Skip</button>') < markup.indexOf('>Retry payment</button>'));
+  assert.match(markup, /Health credits/);
+  assert.doesNotMatch(markup, /Pay at hospital|Skip for now/);
 });
 test('name, age and gender form a valid member without requesting relationship', () => {
   const identity = {method: 'email', value: 'preview@example.com'};

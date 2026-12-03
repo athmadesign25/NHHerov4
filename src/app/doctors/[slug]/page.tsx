@@ -50,9 +50,8 @@ export default async function DoctorPage({ params, searchParams }: Props) {
     const search = values.toString();
     permanentRedirect(`${doctorProfilePath(doctor)}${search ? `?${search}` : ""}`);
   }
-  const Profile = values.get("profileDesign") === "1" ? DoctorProfileView : DoctorProfileDesign2;
   return <Suspense fallback={<main className={styles.page} role="status">Loading doctor…</main>}>
-    <Profile key={`${doctor.id}-${doctor.hospital}-${values.get("mode")}`} doctor={doctor} source={captured ?? getCapturedDoctorProfile(doctor)}
+    <DoctorProfileDesign2 key={`${doctor.id}-${doctor.hospital}-${values.get("mode")}`} doctor={doctor} source={captured ?? getCapturedDoctorProfile(doctor)}
       returnTo={design20ListingReturnTo(values.get("returnTo") ?? "")}
       initialMode={values.get("mode") === "video" ? "video" : "hospital"} date={values.get("date") ?? ""} />
   </Suspense>;

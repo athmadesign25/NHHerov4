@@ -1,12 +1,17 @@
 .container.container { max-width: calc(var(--space-128) * 8.5); --booking-dock-space: var(--space-24); }
-.intro.intro { margin-bottom: var(--space-24); }
-.layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-32); min-width: 0; padding: var(--space-32); margin-bottom: var(--space-48); color: var(--color-text); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-xl); background: radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--color-primary) 3%, transparent), transparent 65%), var(--color-surface); box-shadow: var(--shadow-inset-highlight), var(--elevation-1); }
-.details { min-width: 0; }
+.intro.intro { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); margin-bottom: var(--space-40); }
+.intro.intro > :is(button, a):first-child { margin-left: calc(-1 * var(--space-12)); }
+@media (min-width: 1101px) {
+  .intro.intro > :is(button, a):first-child { position: absolute; inset-inline-start: calc(-1 * var(--space-56)); top: 0; margin: 0; }
+}
+@media (max-width: 639px) { .intro.intro { padding-inline: var(--space-16); margin-bottom: var(--space-32); } }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-32); min-width: 0; padding: 0; margin-bottom: var(--space-48); color: var(--color-text); border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+.details { min-width: 0; padding: var(--space-24); border: var(--space-1) solid var(--color-border-light); border-radius: var(--radius-lg); background: var(--color-surface); }
 .detailItems { display: grid; align-content: start; gap: var(--space-24); min-width: 0; }
 .payment { min-width: 0; padding-top: var(--space-24); border-top: var(--space-1) solid var(--color-border-light); }
 .layout h2 { margin: 0; font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 600; }
 .layout h2:focus { outline: none; }
-.details > h2, .layout [data-summary-benefits] > h2 { margin-bottom: var(--space-12); }
+.appointmentGroup > h2, .paymentDetails > h2, .layout [data-summary-benefits] > h2 { margin-bottom: var(--space-12); }
 .identity { display: flex; align-items: center; gap: var(--space-12); }
 .identity[data-transferring] { visibility: hidden; }
 .identity > div { min-width: 0; }
@@ -19,13 +24,15 @@
 .detailRow > div { min-width: 0; }
 .detailIcon { composes: standard from "../BookingDetailIcon.module.css"; }
 .dot { padding-inline: var(--space-4); color: var(--color-text-secondary); }
-.updateStatus { margin-top: var(--space-2); }
-.updateStatus:empty { display: none; }
+.slotRow { margin-bottom: calc(var(--font-size-xs) * var(--leading-body) + var(--space-2)); }
+.slotCopy { position: relative; }
+.updateStatus { position: absolute; top: calc(100% + var(--space-2)); inset-inline: 0; min-height: calc(var(--font-size-xs) * var(--leading-body)); }
+
 .updated { display: flex; align-items: center; gap: var(--space-4); color: var(--journey-paper-success); font-size: var(--font-size-xs); line-height: var(--leading-body); }
 .updatedTick { display: inline-flex; flex-shrink: 0; }
 .textAction { min-height: calc(var(--space-40) + var(--space-4)); border: 0; padding: var(--space-8); background: transparent; color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; }
 .editor { min-width: 0; }
-.paymentDetails { margin-top: var(--space-32); padding-top: var(--space-24); border-top: var(--space-1) solid var(--color-border-light); }
+.paymentDetails { margin-top: var(--space-24); }
 .paymentDetails [data-summary-savings] { margin-inline-end: 0; }
 .breakdown { display: grid; gap: var(--space-12); margin-top: var(--space-16); }
 .breakdown > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-16); font-size: var(--font-size-sm); line-height: var(--leading-body); }
@@ -47,12 +54,35 @@
 .layout :is(button, a, input, select):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
 @media (min-width: 768px) {
   .layout { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-  .payment { padding-top: 0; border-top: 0; padding-left: var(--space-32); border-left: var(--space-1) solid var(--color-border-light); }
+  .payment { padding-top: 0; border-top: 0; }
 }
-@media (max-width: 767px) { .layout { padding: var(--space-20); gap: var(--space-24); } }
+@media (max-width: 767px) { .layout { gap: var(--space-24); } }
 @media (hover: hover) {
   .primary:hover:not(:disabled) { background: var(--color-primary-dark); box-shadow: var(--elevation-2); }
   .secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface)); }
   .textAction:hover:not(:disabled) { color: var(--color-primary-dark); text-decoration: underline; }
 }
 @media (prefers-reduced-motion: reduce) { .layout * { transition: none; } }
+
+/* Mobile groups have their own surfaces; tablet/desktop keep the two-column summary. */
+@media (max-width: 639px) {
+  .layout { gap: var(--space-32); padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .details { padding: var(--space-16); border: var(--space-1) solid var(--color-border-light); border-radius: var(--radius-lg); background: var(--color-surface); box-shadow: none; }
+  .payment { display: grid; gap: var(--space-32); padding: 0; border: 0; }
+  .paymentDetails { margin-top: 0; }
+  .layout [data-summary-benefits] { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .layout [data-summary-benefits] > h2 { padding-inline: var(--space-16); }
+}
+
+.appointmentGroup { min-width: 0; }
+@media (max-width: 639px) { .appointmentGroup > h2, .paymentDetails > h2 { padding-inline: var(--space-16); } }
+
+@media (min-width: 768px) {
+  .appointmentGroup { align-self: stretch; display: flex; flex-direction: column; }
+  .appointmentGroup > .details { flex: 1; }
+}
+
+@media (max-width: 639px) {
+  .appointmentGroup > h2, .paymentDetails > h2, .layout [data-summary-benefits] > h2 { margin-bottom: var(--space-16); }
+  .layout [data-summary-benefits] > div { gap: var(--space-12); }
+}
