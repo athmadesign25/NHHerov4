@@ -4,9 +4,9 @@ import { useEffect, useId, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type Lenis from "lenis";
 import { COUPONS, SPONSORSHIP_PLANS, design20Pricing, isDesign20CouponEligible, type SponsorshipId } from "./pricing";
-import BenefitIcon, { SponsorMark } from "./BenefitIcon";
 import styles from "./BenefitsDialog.module.css";
 import BenefitOfferCard from "./BenefitOfferCard";
+import { SponsorMark } from "./BenefitIcon";
 
 interface BenefitsDialogProps {
   kind: "coupon" | "sponsorship";
@@ -81,7 +81,6 @@ export default function BenefitsDialog({ kind, fee, discountCode, sponsorshipId,
     <div className={styles.surface}>
       <span className={styles.handle} aria-hidden />
       <header className={styles.header}>
-        <span className={styles.headingIcon} aria-hidden><BenefitIcon kind={coupons ? "coupon" : "sponsorship"} /></span>
         <div><h2 id={`${id}-heading`}>{coupons ? "Coupons for you" : "Sponsorship benefits"}</h2><p id={`${id}-description`}>{coupons ? `Savings for your ${context}` : memberName ? `Available for ${memberName}` : `Available for your ${context}`}</p></div>
         <button type="button" className={styles.close} aria-label="Close benefits" disabled={busy} onClick={onClose}><X size={20} aria-hidden /></button>
       </header>
@@ -97,26 +96,24 @@ export default function BenefitsDialog({ kind, fee, discountCode, sponsorshipId,
             const eligible = isDesign20CouponEligible(fee, coupon.code, sponsorshipId);
             const selected = pricing.coupon?.code === coupon.code && pricing.hasCoupon;
             const saving = design20Pricing(fee, coupon.code, sponsorshipId).couponDiscount;
-            return <BenefitOfferCard key={coupon.code} name={coupon.code}
+            return <BenefitOfferCard kind="coupon" key={coupon.code} name={coupon.code}
               saving={eligible ? `Save ${saving}` : coupon.title}
               description={context === "checkup" ? coupon.description.replace("consultation", "checkup") : coupon.description}
               selected={selected} disabled={busy} eligible={eligible}
-              onApply={() => applyCoupon(coupon.code)} />;
+              onApply={() => applyCoupon(coupon.code)} onRemove={() => applyCoupon("")} />;
           })}
         </ul>
-        {pricing.hasCoupon && <footer className={styles.footer}><button className={styles.remove} type="button" disabled={busy} onClick={() => applyCoupon("")}>Remove coupon</button></footer>}
       </> : <>
         <ul className={styles.offers} aria-label="Available sponsorship benefits">
           {SPONSORSHIP_PLANS.map(plan => {
             const selected = plan.id === sponsorshipId;
             const saving = design20Pricing(fee, undefined, plan.id).sponsorshipDiscount;
-            return <BenefitOfferCard key={plan.id} name={plan.label} mark={<SponsorMark id={plan.id} />}
+            return <BenefitOfferCard kind="sponsorship" key={plan.id} name={plan.label} mark={<SponsorMark id={plan.id} />}
               saving={`Save ${saving}`}
               description={context === "checkup" ? plan.description.replace("consultation", "checkup") : plan.description}
-              selected={selected} disabled={busy} onApply={() => applySponsorship(plan.id)} />;
+              selected={selected} disabled={busy} onApply={() => applySponsorship(plan.id)} onRemove={() => applySponsorship(null)} />;
           })}
         </ul>
-        {pricing.hasSponsorship && <footer className={styles.footer}><button className={styles.remove} type="button" disabled={busy} onClick={() => applySponsorship(null)}>Remove sponsorship benefit</button></footer>}
         {error && <p className={styles.error} role="alert">{error}</p>}
       </>}
     </div>
