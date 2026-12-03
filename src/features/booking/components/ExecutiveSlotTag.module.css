@@ -26,6 +26,8 @@
   font-size: var(--font-size-xs); font-weight: 500; line-height: var(--leading-normal);
   white-space: nowrap;
 }
+/* Keep the footer's tier footprint stable, including when it wraps on mobile. */
+.tag[data-reserved="true"] { visibility: hidden; }
 .tag .info { width: var(--space-12); height: var(--space-12); flex: 0 0 auto; color: var(--color-text-secondary); }
 .discovery { position: relative; min-height: 0; background: transparent; padding-block: 0; padding-inline-end: 0; cursor: pointer; transition: opacity var(--duration-base) var(--ease-out); }
 .discovery::before { content: ""; position: absolute; inset-inline: 0; top: 50%; height: calc(var(--space-48) - var(--space-4)); transform: translateY(-50%); }

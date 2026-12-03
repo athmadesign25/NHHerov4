@@ -19,8 +19,8 @@ import { design20Pricing } from "./pricing";
 import AppointmentConfirmation7 from "./confirmation7/AppointmentConfirmation7";
 import useDesign20Booking from "./useDesign20Booking";
 import { protectConfirmedBookingMember } from "./memberSelection";
-import BookingSummary4 from "./summary4/BookingSummary4";
-import summary4Styles from "./summary4/BookingSummary4.module.css";
+import BookingSummary5 from "./summary5/BookingSummary5";
+import summary5Styles from "./summary5/BookingSummary5.module.css";
 import styles from "../design17/Booking.module.css";
 import summaryStyles from "./BookingSummary.module.css";
 import previousSummaryStyles from "./previous/BookingSummary.module.css";
@@ -29,17 +29,19 @@ import confirmationStyles from "./AppointmentConfirmation.module.css";
 export default function Design20BookingFlow({ doctor, confirmationRef }: { doctor: BookingDoctorSummary; confirmationRef?: string }) {
   const params = useSearchParams();
   const router = useRouter();
-  const flow = useDesign20Booking(doctor, { returnTo: params.get("returnTo") ?? "/search/doctors?design=d21", confirmationRef });
+  const flow = useDesign20Booking(doctor, { returnTo: params.get("returnTo") ?? "/search/doctors", confirmationRef });
   const { draft } = flow;
   const heading = useRef<HTMLHeadingElement>(null);
   const reducedMotion = useReducedMotion();
   const [loginDismissed, setLoginDismissed] = useState(false);
+  const [editingSummary, setEditingSummary] = useState(false);
+  const [memberReviewRequest, setMemberReviewRequest] = useState(0);
   const confirmed = Boolean(draft.receipt);
   const showConfirmation = confirmed && flow.isUserLoggedIn;
   const reserved = Boolean(draft.reservationSkipped && !draft.receipt && flow.isUserLoggedIn);
   useEffect(() => {
-    if ((confirmed || reserved) && flow.isUserLoggedIn) return protectConfirmedBookingMember();
-  }, [confirmed, reserved, flow.isUserLoggedIn]);
+    if (flow.isUserLoggedIn) return protectConfirmedBookingMember();
+  }, [flow.isUserLoggedIn]);
   useEffect(() => { if (flow.loaded) heading.current?.focus({ preventScroll: true }); }, [flow.loaded, confirmed, flow.isUserLoggedIn]);
   const pricingSelection = draft.receipt?.selection ?? draft.selection;
   const listingDoctor = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: pricingSelection.hospital }));
@@ -52,12 +54,18 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
   }, [needsSlotSelection, router, slotEntry]);
   const pricing = design20Pricing(activeDoctor.fee, draft.discountCode, draft.sponsorshipId, draft.useHealthCredits);
   return <div className={`${styles.page} ${summaryStyles.page} ${showConfirmation ? confirmationStyles.page : ""}`} data-design17-booking="d20" data-booking-confirmed={showConfirmation || undefined} data-confirmation-design={showConfirmation ? 7 : undefined}>
-    <div className={`${styles.container} ${previousSummaryStyles.container}`}>
-      {!showConfirmation && !reserved && <header className={`${previousSummaryStyles.intro} ${summary4Styles.intro} ${previousSummaryStyles.introWithBack}`}>
+    <div className={`${styles.container} ${previousSummaryStyles.container} ${summary5Styles.container}`}>
+      {!showConfirmation && !reserved && <header className={`${previousSummaryStyles.intro} ${summary5Styles.intro} ${previousSummaryStyles.introWithBack}`}>
         {confirmed || flow.missingReceipt
           ? <Link className={previousSummaryStyles.titleBack} href={flow.returnTo} aria-label="Back to doctors" title="Back to doctors"><ArrowLeft size={20} aria-hidden /></Link>
-          : <button type="button" className={previousSummaryStyles.titleBack} aria-label="Go back" title="Back" disabled={!flow.loaded || flow.busy} onClick={() => { void flow.backToSlots(); }}><ArrowLeft size={20} aria-hidden /></button>}
-        <div><h1 ref={heading} tabIndex={-1} className={summaryStyles.headingSweepAnchor}>{flow.missingReceipt ? "Booking details unavailable" : confirmed ? "Sign in to view your appointment" : "Complete your booking"}{!flow.missingReceipt && !confirmed && <span className={summaryStyles.headingSweep} aria-hidden="true"><TextSweepEffect words={["Complete your booking"]} sweepMs={duration.slowest * 2000} active={flow.loaded && !reducedMotion} sweepColor="var(--color-primary)" finalColor="var(--d7-text)" /></span>}</h1>{!flow.missingReceipt && !confirmed && <p>Choose a member and review your appointment.</p>}</div>
+          : <button type="button" className={previousSummaryStyles.titleBack} aria-label="Back to member selection" title="Back" disabled={!flow.loaded || flow.busy || editingSummary} onClick={() => { if (flow.isUserLoggedIn) setMemberReviewRequest(value => value + 1); else void flow.backToSlots(); }}><ArrowLeft size={20} aria-hidden /></button>}
+        <div>
+          <h1 ref={heading} tabIndex={-1} className={summaryStyles.headingSweepAnchor}>
+            {flow.missingReceipt ? "Booking details unavailable" : confirmed ? "Sign in to view your appointment" : "Complete your booking"}
+            {!flow.missingReceipt && !confirmed && <span className={summaryStyles.headingSweep} aria-hidden="true"><TextSweepEffect words={["Complete your booking"]} sweepMs={duration.slowest * 2000} active={flow.loaded && !reducedMotion} sweepColor="var(--color-primary)" finalColor="var(--d7-text)" /></span>}
+          </h1>
+          {!flow.missingReceipt && !confirmed && <p>Review your appointment and complete your booking.</p>}
+        </div>
       </header>}
       {!flow.loaded || needsSlotSelection ? <p className={styles.loading} role="status">{needsSlotSelection ? "Opening available times…" : "Preparing your appointment…"}</p>
         : flow.missingReceipt ? <section className={styles.panel}><h2>We couldn’t find this booking</h2><p className={styles.muted}>Return to the doctor list to choose an appointment.</p><Link href={flow.returnTo} className={styles.primary}>Find a doctor</Link></section>
@@ -66,12 +74,11 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
           {flow.notice && <p className={styles.notice} role="status">{flow.notice}</p>}
           {draft.paymentRecovery && !reserved && draft.stage !== "payment" && !draft.receipt && <PaymentRecoveryNotice status={draft.paymentRecovery} expired={flow.expired} covered={pricing.amounts.total === 0} />}
           {reserved && <PaymentReservation seconds={flow.seconds} expired={flow.expired} doctor={activeDoctor} member={draft.patients.find(entry => entry.id === draft.selectedPatientId)} selection={draft.selection} total={pricing.total} busy={flow.busy} onRetry={() => { void flow.submitReview("online"); }} onChooseSlot={() => { void flow.backToSlots(); }} />}
-          {!draft.receipt && !reserved && <BookingSummary4 doctor={activeDoctor} flow={flow} />}
+          {!draft.receipt && !reserved && <BookingSummary5 doctor={activeDoctor} flow={flow} memberReviewRequest={memberReviewRequest} onEditingChange={setEditingSummary} />}
           {draft.stage === "payment" && <RazorpayDemo fee={pricing.total} busy={flow.busy} expired={flow.expired} onPay={() => { void flow.pay(); }} onClose={flow.closePayment} />}
           {draft.receipt && <AppointmentConfirmation7 key={draft.receipt.ref} doctor={activeDoctor} draft={draft} pricing={pricing} headingRef={heading} />}
         </div></div>}
-      {process.env.NODE_ENV === "development" && flow.isUserLoggedIn && !draft.receipt && <details className={styles.developer}><summary>Development tools</summary><label>Next payment result<select value={flow.paymentOutcome} onChange={event => flow.setPaymentOutcome(event.target.value as "success" | "failure")}><option value="success">Successful</option><option value="failure">Failed</option></select></label>{draft.failureHold && <button type="button" className={styles.textButton} onClick={flow.expireFailureHold}>Expire failed-payment reservation</button>}</details>}
     </div>
-    <LoginModal previewOtp isOpen={flow.loaded && !needsSlotSelection && !flow.isUserLoggedIn && !flow.missingReceipt && (flow.loginOpen || !loginDismissed)} onClose={() => { setLoginDismissed(true); flow.setLoginOpen(false); }} onLoginSuccess={() => flow.onSignedIn()} manageFocus />
+    <LoginModal previewOtp isOpen={flow.loaded && !needsSlotSelection && !flow.isUserLoggedIn && !flow.missingReceipt && (flow.loginOpen || !loginDismissed)} onClose={() => { setLoginDismissed(true); flow.setLoginOpen(false); }} onLoginSuccess={identity => flow.onSignedIn(identity)} manageFocus />
   </div>;
 }

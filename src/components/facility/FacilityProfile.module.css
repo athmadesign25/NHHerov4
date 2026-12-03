@@ -1,45 +1,21 @@
-.page { --facility-section-y: 60px; --library-gutter: clamp(var(--space-16), 4vw, var(--space-24)); --facility-ink: light-dark(var(--color-text), var(--white)); --facility-secondary: light-dark(var(--color-text-secondary), var(--slate-200)); background: var(--navy-900); color: var(--facility-ink); overflow-x: clip; }
+.page { --facility-ink: light-dark(var(--color-text), var(--white)); --facility-secondary: light-dark(var(--color-text-secondary), var(--slate-200)); background: var(--navy-900); color: var(--facility-ink); overflow-x: clip; }
 .page section[id] { scroll-margin-top: calc(var(--nav-height) + var(--space-20)); }
 .container { box-sizing: border-box; width: calc(100% - var(--library-gutter) * 2); margin-inline: auto; }
-.section { padding-block: var(--facility-section-y); }
+.section { padding-block: var(--section-y-sm); }
 .heading {
   margin: 0 0 var(--space-32); color: inherit;
   font-size: clamp(var(--font-size-3xl), 3.6vw, var(--font-size-display)); line-height: var(--leading-tight);
   letter-spacing: -.04em; font-weight: 650; text-wrap: balance;
 }
-.hero {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  min-height: 100vh;
-  min-height: 100dvh;
-  height: 100vh;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  box-sizing: border-box;
-  overflow: hidden;
-  padding-top: calc(var(--nav-height) + var(--space-16));
-  padding-bottom: var(--space-32);
-  color: var(--white);
-  background: var(--navy-900);
-}
-/* Mirrors the treatment detail hero: same left inset and type scale. */
-/* Treatment hero leaves the fold edge unset (no dark band on mweb); the page-level navy value would add one. */
-.hero { --clinical-fold-edge: initial; }
-.heroInner { position: relative; z-index: 2; width: 100%; box-sizing: border-box; padding-left: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56)); padding-right: max(2.5vw, var(--space-24)); }
-.hero h1 { max-width: 820px; font-size: clamp(var(--font-size-3xl), 4vw, var(--font-size-display)); line-height: 1.18; letter-spacing: -.025em; font-weight: 800; margin: 0 0 var(--space-16); text-wrap: balance; }
-.heroInner > p { max-width: 680px; font-size: var(--font-size-lg); line-height: 1.45; margin: 0 0 var(--space-32); color: var(--slate-50); }
+.hero { position: relative; isolation: isolate; display: grid; align-content: end; color: var(--white); background: var(--navy-900);
+  min-height: clamp(calc(var(--space-128) * 5 + var(--space-40)), 84svh, calc(var(--space-128) * 7 + var(--space-48)));
+  padding-block: clamp(calc(var(--space-80) * 3), 36svh, calc(var(--space-128) * 3)) var(--space-40); }
+.heroShade { pointer-events: none; position: absolute; inset: 0; background: linear-gradient(to right, rgba(var(--navy-900-rgb), .85), rgba(var(--navy-900-rgb), .5) 40%, transparent 80%), linear-gradient(to top, rgba(var(--navy-900-rgb), .8), transparent 50%); }
+.heroInner { position: relative; inset-block-start: calc(-1 * var(--space-24)); }
+.hero h1 { max-width: 21ch; font-size: clamp(var(--font-size-3xl), 4.5vw, calc(var(--font-size-display) + var(--space-16))); line-height: var(--leading-tight); letter-spacing: -.045em; font-weight: 650; margin: var(--space-20) 0 var(--space-12); text-wrap: balance; }
+.heroInner > p { max-width: 55ch; font-size: var(--font-size-lg); line-height: var(--leading-body); margin: 0; color: var(--slate-100); }
 .heroActions, .actions, .locationRow { display: flex; align-items: center; gap: var(--space-12); flex-wrap: wrap; }
-.heroActions { margin-top: 0; }
-@media (min-width: 1101px) { .heroInner { padding-top: calc(var(--space-128) + var(--space-48)); } }
-@media (max-width: 1100px) {
-  .hero { height: auto; min-height: 100vh; min-height: 100dvh; padding-top: calc(var(--nav-height) + var(--space-24)); padding-bottom: var(--space-40); justify-content: flex-end; }
-  .heroInner { margin-top: var(--space-40); padding-inline: clamp(var(--space-16), 4vw, var(--space-48)); }
-}
-@media (max-width: 768px) { .heroInner { padding-inline: clamp(var(--space-16), 4vw, var(--space-24)); } .hero { padding-bottom: var(--space-32); } }
-@media (max-width: 768px) { .hero h1 { font-size: var(--font-size-3xl); letter-spacing: -.02em; margin-bottom: var(--space-12); } .heroInner > p { margin-bottom: var(--space-24); } }
+.heroActions { margin-top: var(--space-24); }
 .controls { display: inline-flex; align-items: center; gap: var(--space-4); width: fit-content; color: var(--white); background: rgba(var(--navy-900-rgb), .5); border-radius: var(--radius-md); backdrop-filter: blur(var(--space-16)); }
 .controls button { display: grid; place-items: center; background: transparent; color: inherit; border: 0; min-width: var(--space-48); height: var(--space-48); border-radius: inherit; cursor: pointer; }
 .controls button:hover { background: rgba(var(--white-rgb), .2); }
@@ -89,9 +65,8 @@
 .loadMore { margin: var(--space-24) auto 0; display: flex; }
 .honours {
   --about-ink: var(--facility-ink);
-  --honours-gutter: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56)); /* same side padding as the FAQ list */
+  --honours-gutter: var(--library-gutter);
   --honours-max-width: none;
-  --honours-pad-y: var(--facility-section-y);
   --honours-body: var(--facility-secondary);
   --honours-credit: light-dark(var(--color-text-secondary), var(--journey-ink-gold));
   --honours-stage-height: min(74svh, calc(var(--space-128) * 6));
@@ -125,10 +100,9 @@
   .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (min-width: 769px) {
-  .page { --library-gutter: max(4vw, var(--space-40)); --facility-section-y: 80px; }
   .services { --discovery-search-max: 80%; }
   .split { grid-template-columns: 50% minmax(0, 1fr); gap: 0; }
-  .overviewCopy { padding-inline: var(--library-gutter); }
+  .overviewCopy { padding-inline: 0 var(--library-gutter); }
 }
 @media (min-width: 901px) {
   .heroInner [data-hero-stats="compact"] { max-inline-size: min(100%, 36vw); column-gap: var(--space-12); }
@@ -144,6 +118,7 @@
 }
 @media (max-width: 768px) {
   .heroActions .controls { margin-left: 0; }
+  .heroInner { inset-block-start: calc(-1 * var(--space-16)); }
   .whiteButton, .primaryButton, .secondaryButton, .loadMore, .packageActions > * {
     min-height: calc(var(--space-40) + var(--space-4));
     padding-block: var(--space-8);
@@ -155,6 +130,7 @@
   }
 }
 @media (max-width: 640px) {
+  .hero { padding-top: calc(var(--nav-height) + var(--space-128)); }
   .heroInner > p { font-size: var(--font-size-base); }
   .controls button { min-width: calc(var(--space-40) + var(--space-4)); }
   .cardCopy { padding: var(--space-20); }
@@ -164,46 +140,3 @@
   .photoCard, .photoCard > img, .page :is(button,a) { transition: none; }
   .photoCard:is(:hover,:focus-within), .photoCard:is(:hover,:focus-within) > img { transform: none; }
 }
-
-/* Advanced technology: centred header + full-bleed showcase (mobile carousel), as on speciality pages. */
-.techHeader { max-width: 800px; margin-inline: auto; text-align: center; margin-bottom: var(--space-32); }
-.techHeader .heading { margin-bottom: var(--space-16); }
-.techHeader p { margin: 0; font-size: var(--font-size-lg); line-height: 1.6; color: var(--facility-secondary); }
-.techBody { width: 100%; max-width: 100%; overflow: hidden; }
-@media (max-width: 768px) {
-  .techHeader { margin-bottom: var(--space-20); }
-  .techHeader .heading { margin-bottom: var(--space-12); }
-  .techHeader p { font-size: var(--font-size-base); line-height: var(--leading-normal); }
-}
-
-.faqSection { padding-block: var(--facility-section-y); }
-
-/* Same side padding as the FAQ list (SpecialityFAQ): wide inset on web, clamp on tablet/mweb. */
-.locationSection { box-sizing: border-box; margin: 0; padding-inline: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56)); }
-@media (max-width: 1100px) { .locationSection { padding-inline: clamp(var(--space-16), 4vw, var(--space-48)); } }
-@media (max-width: 1100px) { .honours { --honours-gutter: clamp(var(--space-16), 4vw, var(--space-48)); } }
-
-/* Specialities grid: same side padding as the FAQ list. */
-.servicesInner { box-sizing: border-box; width: 100%; padding-inline: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56)); }
-@media (max-width: 1100px) { .servicesInner { padding-inline: clamp(var(--space-16), 4vw, var(--space-48)); } }
-/* Always three columns on web/tablet (the shared grid jumps to 4 at 1400px); single column on phones. */
-.servicesInner .servicesGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-@media (max-width: 767px) { .servicesInner .servicesGrid { grid-template-columns: minmax(0, 1fr); } }
-
-/* Edge-to-edge section with the FAQ side padding (padding, not auto margins). */
-.faqPadded { box-sizing: border-box; margin: 0; padding-inline: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56)); }
-@media (max-width: 1100px) { .faqPadded { padding-inline: clamp(var(--space-16), 4vw, var(--space-48)); } }
-.techBody > div { padding-block: 0; }
-
-/* "View all": same look as the speciality pages' secondary button. */
-.viewAll, .outlineButton {
-  display: inline-flex; width: fit-content; min-width: 200px;
-  align-items: center; justify-content: center; gap: var(--space-8);
-  padding: var(--space-12) calc(var(--space-24) + var(--space-4)); border-radius: var(--radius-md);
-  border: 1.5px solid rgba(var(--blue-brand-rgb), .12); background: var(--color-bg-alt); color: var(--color-primary);
-  font-family: var(--font-family); font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-normal);
-  text-decoration: none; cursor: pointer;
-  transition: background var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out);
-}
-.viewAll { display: flex; margin: var(--space-24) auto 0; }
-.viewAll:hover, .outlineButton:hover { background: var(--blue-tint-50); transform: translateY(calc(-1 * var(--space-2))); }

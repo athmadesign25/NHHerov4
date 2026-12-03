@@ -409,7 +409,6 @@ export default function DiseasesLibraryPage() {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         bg="transparent"
-        eyebrow="MULTIDISCIPLINARY TUMOR & HEART BOARDS"
         title="Need an Expert Second Opinion on a Complex Diagnosis?"
         subtitle="Our institutional clinical boards review imaging, histology, and molecular staging to formulate personalized treatment protocols with transparent care pathways."
         primaryBtn={{

@@ -167,7 +167,7 @@ export const FLAGSHIP_TOP_DOCTORS: DoctorItem[] = [
 ];
 
 // Curated specialist doctors by medical discipline
-const SPECIALTY_DOCTORS_MAP: Record<string, DoctorItem[]> = {
+export const SPECIALTY_DOCTORS_MAP: Record<string, DoctorItem[]> = {
   cardiology: [
     {
       name: "Dr. Devi Prasad Shetty",

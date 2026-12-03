@@ -199,6 +199,24 @@
   box-shadow: 0 4px 16px rgba(var(--slate-900-rgb, 15, 23, 42), 0.04);
 }
 
+.contentFigure {
+  margin: 0 0 var(--space-24, 24px);
+}
+
+.contentFigure .contentImageBanner,
+.contentFigure .mobileImageBanner {
+  margin-bottom: 0;
+}
+
+.imageCaption {
+  padding: 10px 0 0;
+  max-width: 460px;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+  color: var(--slate-500);
+  font-weight: 500;
+}
+
 .contentImage {
   object-fit: cover;
   object-position: center;

@@ -12,7 +12,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 registerHooks({
   resolve(specifier, context, nextResolve) {
     const candidate = specifier.startsWith("@/") ? path.join(root, "src", specifier.slice(2))
-      : specifier.startsWith(".") && context.parentURL?.startsWith(pathToFileURL(root).href)
+      : specifier.startsWith(".") && context.parentURL?.startsWith(pathToFileURL(root).href) && !context.parentURL.includes("/node_modules/")
         ? fileURLToPath(new URL(specifier, context.parentURL)) : null;
     if (candidate) {
       for (const extension of ["", ".ts", ".tsx"]) {

@@ -5,13 +5,13 @@
   right: 0;
   z-index: 940;
   pointer-events: none;
-  transform: translate3d(0, 68px, 0);
+  transform: translate3d(0, var(--nav-height), 0);
   transition: transform var(--duration-slowest) var(--ease-spring);
 }
 
 @media (max-width: 1099px) {
   .fixedStickyShell {
-    transform: translate3d(0, 56px, 0);
+    transform: translate3d(0, var(--nav-height), 0);
   }
 }
 

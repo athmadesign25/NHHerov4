@@ -884,7 +884,7 @@
 /* When the navbar slides into view on scroll up, the pinned tabs smoothly slide down flush against the navbar */
 :global(html[data-nav-visible="true"]) .programmeTabsWrapperPinned,
 .programmeTabsWrapperPinned[data-nav-visible="true"] {
-  top: 68px !important;
+  top: var(--nav-height) !important;
   transform: translateY(0) !important;
   opacity: 1 !important;
   pointer-events: auto !important;
@@ -902,7 +902,7 @@
 @media (max-width: 1024px) {
   :global(html[data-nav-visible="true"]) .programmeTabsWrapperPinned,
   .programmeTabsWrapperPinned[data-nav-visible="true"] {
-    top: 56px !important;
+    top: var(--nav-height) !important;
     transform: translateY(0) !important;
     opacity: 1 !important;
     pointer-events: auto !important;

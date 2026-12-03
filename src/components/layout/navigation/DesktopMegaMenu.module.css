@@ -1,15 +1,18 @@
 .shell {
   position: fixed;
   top: calc(100% + var(--space-12));
-  left: var(--desktop-menu-inset);
-  right: var(--desktop-menu-inset);
+  --menu-panel-inset: min(var(--desktop-menu-inset), max(var(--space-24), calc((100vw - var(--max-width)) / 2)));
+  --menu-usable-width: calc(100vw - var(--menu-panel-inset) * 2);
+  left: var(--menu-panel-inset);
+  right: var(--menu-panel-inset);
   height: min(calc(var(--space-128) * 4 + var(--space-32)), calc(100dvh - var(--nav-height) - var(--band-height, 0px) - var(--space-32)));
   overflow: hidden;
   isolation: isolate;
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  box-shadow: var(--elevation-4);
+  box-shadow: var(--elevation-5);
   z-index: 5;
+  animation: menuReveal var(--duration-slower) var(--ease-out) backwards;
 }
 .slide { position: relative; height: 100%; min-height: 100%; }
 .body { height: 100%; min-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
@@ -23,7 +26,7 @@
 
 /* One height for all grouped menus, matching the Services content and footer. */
 .shell:is([data-desktop-menu="specialities"], [data-desktop-menu="health-library"], [data-desktop-menu="about-us"]) { height: min(calc(var(--space-128) * 3 + var(--space-96) + var(--space-8)), calc(100dvh - var(--nav-height) - var(--band-height, 0px) - var(--space-32))); }
-.shell[data-desktop-menu="about-us"] { left: calc(var(--desktop-menu-inset) + var(--space-16)); right: calc(var(--desktop-menu-inset) + var(--space-16)); }
+.shell[data-desktop-menu="about-us"] { --menu-panel-inset: min(calc(var(--desktop-menu-inset) + var(--space-16)), max(var(--space-24), calc((100vw - var(--max-width)) / 2))); }
 
 /* Keep grouped city blocks together when laptop widths need fewer columns. */
 .shell[data-desktop-menu="hospitals"] { height: min(calc(var(--space-128) * 4 + var(--space-80) + var(--space-4)), calc(100dvh - var(--nav-height) - var(--band-height, 0px) - var(--space-32))); }
@@ -44,7 +47,22 @@
   }
 }
 
-/* Five preventive-health tiles share one column above the utility band. */
+/* Three preventive tile rows sit beside the full CoE list. */
 .shell[data-desktop-menu="specialities"] {
+  height: min(calc(var(--space-128) * 4 + var(--space-64)), calc(100dvh - var(--nav-height) - var(--band-height, 0px) - var(--space-32)));
+}
+
+
+.shell[data-desktop-menu="hospitals"]:has([data-hospital-variant="by-type"]) {
   height: min(calc(var(--space-128) * 5), calc(100dvh - var(--nav-height) - var(--band-height, 0px) - var(--space-32)));
+}
+
+/* Reveal from the top while preserving the existing gap beneath the header. */
+@keyframes menuReveal {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(calc(-1 * var(--space-12))); }
+  to { opacity: 1; clip-path: inset(0); transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell { animation: none; }
 }

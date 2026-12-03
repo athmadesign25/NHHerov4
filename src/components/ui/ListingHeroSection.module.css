@@ -188,6 +188,39 @@
   }
 }
 
+/* Standard mobile hero: overlay and blur sit only at the bottom so the title & subtext stay readable */
+@media (max-width: 768px) {
+  .heroGlassOverlay,
+  .heroLeftScrim {
+    inset: auto 0 -2px 0;
+    height: clamp(560px, 78vh, 760px);
+  }
+
+  .heroGlassOverlay {
+    mask-image: linear-gradient(0deg, #000000 0%, rgba(0, 0, 0, 0.85) 30%, rgba(0, 0, 0, 0.3) 55%, transparent 75%);
+    -webkit-mask-image: linear-gradient(0deg, #000000 0%, rgba(0, 0, 0, 0.85) 30%, rgba(0, 0, 0, 0.3) 55%, transparent 75%);
+  }
+
+  .heroLeftScrim {
+    background: linear-gradient(
+      0deg,
+      #060e1b 0%,
+      rgba(6, 14, 27, 0.99) 12%,
+      rgba(6, 14, 27, 0.94) 28%,
+      rgba(6, 14, 27, 0.82) 46%,
+      rgba(6, 14, 27, 0.62) 62%,
+      rgba(6, 14, 27, 0.35) 78%,
+      rgba(6, 14, 27, 0.12) 90%,
+      transparent 100%
+    );
+  }
+
+  .heroBgOverlay {
+    background: linear-gradient(180deg, rgba(6, 14, 27, 0.25) 0%, transparent 10%);
+    opacity: 1;
+  }
+}
+
 /* ─── INNER CONTAINER (MATCHING SPECIALITY & COE DETAIL DESKTOP GUTTERS) ──────── */
 .heroInner {
   position: relative;

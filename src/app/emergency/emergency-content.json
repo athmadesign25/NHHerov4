@@ -1390,7 +1390,7 @@
       {
         "title": "When should you go to the emergency room? Warning signs you should never ignore",
         "link": "when-to-go-to-emergency-room-warning-signs",
-        "image": "/emergency/guide-0.webp",
+        "image": "/emergency/guide-0-restored.webp",
         "alt": "",
         "author": "Dr. Sunil Kumar Kedia",
         "category": "Emergency",
@@ -1401,7 +1401,7 @@
       {
         "title": "Cold vs Flu vs COVID-19: How Can You Tell the Difference?",
         "link": "cold-vs-flu-vs-covid-19-how-can-you-tell-the-difference",
-        "image": "/emergency/guide-1.webp",
+        "image": "/emergency/guide-1-restored.webp",
         "alt": "",
         "author": "Narayana Health",
         "category": "Emergency",
@@ -1412,7 +1412,7 @@
       {
         "title": "What are the Emergency Signs in Elderly People That Need Immediate Attention?",
         "link": "emergency-signs-in-elderly-people-that-need-immediate-attention",
-        "image": "/emergency/guide-2.webp",
+        "image": "/emergency/guide-2-restored.webp",
         "alt": "",
         "author": "Dr. Sudip Banerjee",
         "category": "Emergency",
@@ -1423,7 +1423,7 @@
       {
         "title": "Polytrauma: Understanding the Care of Patients with Multiple Injuries",
         "link": "polytrauma-causes-symptoms-treatment-and-recovery",
-        "image": "/emergency/guide-3.webp",
+        "image": "/emergency/guide-3-restored.webp",
         "alt": "",
         "author": "Dr. Sudip Banerjee",
         "category": "Emergency",
@@ -1440,28 +1440,28 @@
       {
         "title": "October 2025 Edition",
         "cta_link": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency/block_4/edition_1/1783505705_1780897574_1767338273_frontlinER_5th_October_2025.pdf",
-        "image": "/emergency/newsletter-0.webp",
+        "image": "/emergency/newsletter-stethoscope-desk.webp",
         "alt": "",
         "cta_name": "Download PDF"
       },
       {
         "title": "January 2026 Edition",
         "cta_link": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency/block_4/edition_2/1783505705_1780897182_ER_Newsletter_V5_-_Jan_2026_frontlinER.pdf",
-        "image": "/emergency/newsletter-1.webp",
+        "image": "/emergency/newsletter-clinical-bedside.webp",
         "alt": "test",
         "cta_name": "Download PDF"
       },
       {
         "title": "April 2026 Edition",
         "cta_link": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency/block_4/edition_3/1783505705_1780896585_frontlinER_7th_April_2026.pdf",
-        "image": "/emergency/newsletter-2.webp",
+        "image": "/emergency/newsletter-tools-tray.webp",
         "alt": "test",
         "cta_name": "Download PDF"
       },
       {
         "title": "July 2026 Edition",
         "cta_link": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency/block_4/edition_4/1783505706_ER_Newsletter_V7_-_July_2026_frontlinER.pdf",
-        "image": "/emergency/newsletter-3.webp",
+        "image": "/emergency/newsletter-stethoscope-closeup.webp",
         "alt": "test",
         "cta_name": "Download PDF"
       }

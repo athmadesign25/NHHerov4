@@ -13,7 +13,6 @@ import {
 } from "framer-motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { CAREERS_SHOWCASE_CARDS, CareerShowcaseCardItem } from "@/data/careersData";
-import heroStyles from "@/components/ui/ListingHeroSection.module.css";
 import styles from "./CareersHorizontalShowcase.module.css";
 
 interface CareersHorizontalShowcaseProps {
@@ -79,6 +78,8 @@ export default function CareersHorizontalShowcase({
   });
 
   const whiteBgOpacity = useTransform(smoothEnterProgress, [0.45, 0.96], [0, 1]);
+
+  const darkFadeOpacity = useTransform(whiteBgOpacity, (v) => 1 - v);
 
   useMotionValueEvent(whiteBgOpacity, "change", (latest) => {
     setIsLightSurface(latest > 0.5);
@@ -199,6 +200,18 @@ export default function CareersHorizontalShowcase({
           aria-hidden="true"
         />
 
+        {/* Web edge fades: navy on the dark background, white once the surface crossfades to light */}
+        <motion.div
+          className={`${styles.edgeFades} ${styles.edgeFadesDark}`}
+          style={{ opacity: prefersReducedMotion ? 0 : darkFadeOpacity }}
+          aria-hidden="true"
+        />
+        <motion.div
+          className={`${styles.edgeFades} ${styles.edgeFadesLight}`}
+          style={{ opacity: prefersReducedMotion ? 1 : whiteBgOpacity }}
+          aria-hidden="true"
+        />
+
         <div ref={maskRef} className={styles.trackMask}>
           <motion.div
             ref={trackRef}
@@ -260,10 +273,8 @@ export default function CareersHorizontalShowcase({
                       loading="lazy"
                     />
                     <div className={styles.heroOverlays} aria-hidden="true">
-                      <div className={heroStyles.heroGlassOverlay} />
-                      <div className={heroStyles.heroLeftScrim} />
-                      <div className={heroStyles.heroBgOverlay} />
-                      <div className={heroStyles.heroBottomOverlay} />
+                      <div className={styles.bottomGlassOverlay} />
+                      <div className={styles.bottomScrimOverlay} />
                     </div>
                   </div>
                 </article>

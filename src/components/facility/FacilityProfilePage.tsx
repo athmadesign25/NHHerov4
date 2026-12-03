@@ -4,7 +4,7 @@ import { MapPin } from "lucide-react";
 import type { DirectoryFacility } from "@/app/hospitals-clinics/facilities";
 import AboutHonoursSection from "@/components/about/AboutHonoursSection";
 import BlogCtaBanner from "@/features/hospital-directory/components/blog/BlogCtaBanner";
-import AdvanceTechnology from "@/components/sections/advance-technology/AdvanceTechnology";
+import AdvanceTechnology from "@/features/hospital-directory/components/sections/advance-technology/AdvanceTechnology";
 import ClinicalFloatingSideActions from "@/features/hospital-directory/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/features/hospital-directory/components/ui/SpecialityFAQ";
 import facilityDirectory from "@/data/health-checkups/facilities-directory.json";
@@ -52,29 +52,21 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
     <FacilityOverview kind={title} name={unit.name} overview={profile.overview} gallery={gallery} booking={booking}
       contact={{ phone: profile.phone, email: profile.email, tour: profile.tour, address, directions }} />
     {unit.specialities.length > 0 && <FacilityServices cards={facilityServices(unit.specialities, booking)} />}
-    {profile.technologies.length > 0 && <section id="technology" className={styles.section}>
-      <div className={`${styles.container} ${styles.techHeader}`}>
-        <FacilityHeading centered>Advanced technology</FacilityHeading>
-        <p>{`Advanced equipment and clinical technology available at ${unit.name}.`}</p>
-      </div>
-      <div className={styles.techBody}><AdvanceTechnology technologies={profile.technologies} mobileCarousel /></div>
+    {profile.technologies.length > 0 && <section id="technology" className={`${styles.container} ${styles.section}`}>
+      <FacilityHeading centered>Advanced technology</FacilityHeading><AdvanceTechnology technologies={profile.technologies} contained />
     </section>}
     {profile.awards.length > 0 && <div className={styles.honours}><AboutHonoursSection heading="Accreditation" items={profile.awards.map((award, i) => ({
       ...award, id: `facility-${unit.id}-award-${i}`, unitLocation: unit.name,
     }))} /></div>}
     {packages.length > 0 && <FacilityPackages packages={packages} phone={profile.phone} name={unit.name} />}
     {publications.length > 0 && <FacilityMedia items={publications.map(withVideoId)} kind={title} />}
-    <section id="location" className={`${styles.section} ${styles.locationSection}`}>
+    <section id="location" className={`${styles.container} ${styles.section}`}>
       <FacilityHeading centered>{unit.type === "clinic" ? "Clinic location" : "Hospital location"}</FacilityHeading>
-      <div className={styles.locationRow}><p>{address}</p><a className={styles.outlineButton} href={directions} target="_blank" rel="noreferrer"><MapPin size={16} /> Get directions</a></div>
+      <div className={styles.locationRow}><p>{address}</p><a className={styles.secondaryButton} href={directions} target="_blank" rel="noreferrer"><MapPin size={16} /> Get directions</a></div>
       {profile.map && <iframe className={styles.map} title={`Google Map of ${unit.name}`} src={profile.map} loading="lazy" allowFullScreen referrerPolicy="no-referrer-when-downgrade" />}
     </section>
-    <section id="faq" className={`${styles.section} ${styles.faqSection}`}>
-      <div className={`${styles.container} ${styles.techHeader}`}>
-        <FacilityHeading centered>FAQs</FacilityHeading>
-        <p>{`Find answers to common questions about ${unit.name}, its services and the patient care process.`}</p>
-      </div>
-      <SpecialityFAQ faqs={faqs} theme="light" />
+    <section id="faq" className={`${styles.container} ${styles.section}`}>
+      <FacilityHeading centered>Frequently asked questions</FacilityHeading><SpecialityFAQ faqs={faqs} theme="light" fluid />
     </section>
     <BlogCtaBanner title="Connect with a Narayana Health Specialist Today" eyebrow={null} phoneMobileLabel="Call 24×7"
       subtitle="Find a doctor, explore health checkups or speak with the Narayana Health care team."

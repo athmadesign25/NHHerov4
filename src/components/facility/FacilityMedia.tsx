@@ -42,9 +42,9 @@ export default function FacilityMedia({ items, kind }: { items: Publication[]; k
       onPlay={item.videoId ? () => play(item) : undefined} />;
   }
 
-  return <div className={profileStyles.faqPadded}>
+  return <div className={profileStyles.container}>
     <section id="media" className={profileStyles.section}>
-      <FacilityHeading centered description={`Videos, articles and updates from the ${kind}.`}>News &amp; media</FacilityHeading>
+      <FacilityHeading centered>News &amp; media</FacilityHeading>
       <FacilityMediaShowcase playerOpen={Boolean(video)}
         stories={[lead, ...supporting]} renderCard={(item, featured) => card(item, true, featured)} />
     </section>

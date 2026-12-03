@@ -49,12 +49,50 @@
 .consentGroup { min-width: 0; }
 .section.embedded.bannerForm { width: 100%; max-width: none; padding: 0; }
 .bannerForm .form { gap: var(--space-16); }
-.bannerForm .field :is(input, textarea), .bannerForm .phoneField { background: rgba(var(--white-rgb), .8); }
+.bannerForm .field label, .bannerForm .confirmation h3 { color: var(--color-text-inverse); }
+.bannerForm .optional, .bannerForm .consent label, .bannerForm .confirmation p { color: color-mix(in srgb, var(--slate-100) 90%, transparent); }
+.bannerForm .field :is(input, textarea), .bannerForm .phoneField {
+  background: rgba(var(--white-rgb), 0.12);
+  border-color: rgba(var(--white-rgb), 0.25);
+  color: var(--color-text-inverse);
+}
 .bannerForm .phoneField input { background: transparent; }
+.bannerForm .phoneField > span { color: color-mix(in srgb, var(--slate-100) 90%, transparent); border-color: rgba(var(--white-rgb), 0.25); }
+.bannerForm .field :is(input, textarea)::placeholder { color: rgba(var(--white-rgb), 0.7); }
+.bannerForm .consent input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  border: var(--space-1) solid rgba(var(--white-rgb), 0.25);
+  border-radius: var(--radius-sm);
+  background: rgba(var(--white-rgb), 0.12);
+  cursor: pointer;
+}
+.bannerForm .consent input::before {
+  content: "";
+  width: var(--space-6);
+  height: var(--space-10);
+  margin-top: calc(-1 * var(--space-2));
+  border-right: var(--space-2) solid var(--color-text-inverse);
+  border-bottom: var(--space-2) solid var(--color-text-inverse);
+  transform: rotate(45deg);
+  opacity: 0;
+}
+.bannerForm .consent input:checked { background: var(--red-600); border-color: var(--red-600); }
+.bannerForm .consent input:checked::before { opacity: 1; }
+.bannerForm .consent a { color: var(--color-text-inverse); text-decoration: underline; }
+.bannerForm .consent a:hover { color: var(--slate-200); }
+.bannerForm .error { color: var(--red-50); }
+.bannerForm .field :is(input, textarea)[aria-invalid="true"], .bannerForm .phoneField[data-invalid="true"] { border-color: var(--red-400); }
+.bannerForm .field :is(input, textarea):focus-visible, .bannerForm .phoneField:focus-within,
+.bannerForm :is(button, a, input[type="checkbox"]):focus-visible, .bannerForm .confirmation:focus { outline-color: var(--color-text-inverse); }
 .bannerForm .formFooter { gap: var(--space-16); }
 .bannerForm .consent { min-height: 0; }
 .bannerForm .consent label { padding-block: 0; }
-.bannerForm .primaryButton { white-space: nowrap; }
+.bannerForm .primaryButton { white-space: nowrap; background: var(--color-surface); color: var(--color-primary); border-color: var(--color-surface); }
+.bannerForm .primaryButton:hover { background: var(--slate-50); border-color: var(--slate-50); }
+.bannerForm .secondaryButton { background: rgba(var(--white-rgb), 0.12); color: var(--color-text-inverse); border-color: rgba(var(--white-rgb), 0.25); }
+.bannerForm .secondaryButton:hover { background: rgba(var(--white-rgb), 0.2); border-color: rgba(var(--white-rgb), 0.4); }
 @media (min-width: 640px) and (max-width: 1023px) { .bannerForm .field:has(input[type="email"]) { grid-column: 1 / -1; } }
 @media (min-width: 768px) {
   .bannerForm .formFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16) var(--space-24); }
@@ -64,4 +102,13 @@
 @media (min-width: 1024px) {
   .bannerForm .form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (forced-colors: active) { .bannerForm .field :is(input, textarea), .bannerForm .phoneField { background: Field; } }
+@media (forced-colors: active) {
+  .bannerForm .consent input { appearance: auto; background: Canvas; border-color: ButtonText; accent-color: auto; }
+  .bannerForm .consent input::before { display: none; }
+  .bannerForm .field :is(input, textarea), .bannerForm .phoneField { background: Field; color: FieldText; border-color: FieldText; }
+  .bannerForm .phoneField > span { color: FieldText; border-color: FieldText; }
+  .bannerForm .field label, .bannerForm .optional, .bannerForm .consent label,
+  .bannerForm .confirmation h3, .bannerForm .confirmation p, .bannerForm .error { color: CanvasText; }
+  .bannerForm .consent a { color: LinkText; }
+  .bannerForm .primaryButton, .bannerForm .secondaryButton { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
+}

@@ -199,6 +199,44 @@
   transition: transform var(--duration-slowest) var(--ease-out);
 }
 
+/* Desktop cards keep the image clear, with readability treatment only behind
+ * the bottom-aligned copy. Mobile uses its existing stacked-card treatment. */
+.bottomGlassOverlay,
+.bottomScrimOverlay {
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--space-128) * 3);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bottomGlassOverlay {
+  backdrop-filter: blur(var(--blur-md)) saturate(130%);
+  -webkit-backdrop-filter: blur(var(--blur-md)) saturate(130%);
+  mask-image: linear-gradient(
+    to top,
+    var(--black) 0%,
+    rgba(var(--black-rgb), 0.8) 58%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to top,
+    var(--black) 0%,
+    rgba(var(--black-rgb), 0.8) 58%,
+    transparent 100%
+  );
+}
+
+.bottomScrimOverlay {
+  background: linear-gradient(
+    to top,
+    rgba(var(--navy-900-rgb), 0.92) 0%,
+    rgba(var(--navy-900-rgb), 0.68) 52%,
+    rgba(var(--navy-900-rgb), 0.24) 82%,
+    transparent 100%
+  );
+}
+
 .valueCard:hover .coverImage {
   transform: scale(1.03);
 }
@@ -371,5 +409,51 @@
 
   .valueCard :is(.cardTitle, .cardDesc, .cardAction) {
     color: inherit;
+  }
+}
+
+
+/* ─── Web edge fades (left & right): colour follows the background ───── */
+.edgeFades {
+  display: none;
+}
+
+@media (min-width: 1025px) {
+  .edgeFades {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    --edge-rgb: var(--white-rgb);
+  }
+
+  .edgeFadesDark {
+    --edge-rgb: var(--navy-900-rgb);
+  }
+
+  .edgeFades::before,
+  .edgeFades::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: clamp(72px, 12vw, 200px);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .edgeFades::before {
+    left: 0;
+    background: linear-gradient(to right, rgba(var(--edge-rgb), 0.95) 0%, rgba(var(--edge-rgb), 0.7) 40%, rgba(var(--edge-rgb), 0) 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 40%, transparent 100%);
+  }
+
+  .edgeFades::after {
+    right: 0;
+    background: linear-gradient(to left, rgba(var(--edge-rgb), 0.95) 0%, rgba(var(--edge-rgb), 0.7) 40%, rgba(var(--edge-rgb), 0) 100%);
+    -webkit-mask-image: linear-gradient(to left, #000 0%, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to left, #000 0%, #000 40%, transparent 100%);
   }
 }

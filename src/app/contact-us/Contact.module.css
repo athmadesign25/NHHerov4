@@ -1,6 +1,7 @@
 .heroSurface {
   display: flow-root;
   position: relative;
+  z-index: 1;
   isolation: isolate;
   background: var(--navy-900);
 }
@@ -183,6 +184,8 @@
 
 .locationSection {
   display: block;
+  position: relative;
+  z-index: 0;
   padding-block: calc(var(--space-48) + var(--space-12)) var(--section-y);
   padding-inline: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56));
   background: var(--color-surface);

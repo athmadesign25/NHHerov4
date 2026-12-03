@@ -16,6 +16,21 @@
   content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), .65), transparent var(--space-64));
 }
+.pagination { display: flex; align-items: center; justify-content: center; margin-block-start: var(--space-12); }
+.pagination button {
+  display: grid; place-items: center; width: calc(var(--space-40) + var(--space-4)); height: calc(var(--space-40) + var(--space-4));
+  padding: 0; background: none; border: 0; border-radius: var(--radius-md); cursor: pointer;
+}
+.marker { width: var(--space-6); height: var(--space-6); overflow: hidden; border-radius: var(--radius-full); background: var(--slate-300); }
+.pagination button:hover .marker { background: var(--slate-500); }
+.pagination [aria-current="true"] .marker { width: var(--space-32); height: var(--space-4); background: var(--slate-200); }
+.fill {
+  display: block; height: 100%; background: var(--blue-brand); transform-origin: left;
+  animation: fillStory var(--featured-story-dwell) linear both paused;
+}
+.pagination[data-running="true"] .fill { animation-play-state: running; }
+@keyframes fillStory { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) { .fill { animation: none; } }
 @media (min-width: 640px) {
   .edition, .edition[data-count="2"] {
     grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);

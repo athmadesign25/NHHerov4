@@ -1,8 +1,3 @@
-.patientAvatar.patientAvatar {
-  width: var(--space-40);
-  height: var(--space-40);
-}
-
 .content {
   display: grid;
   gap: var(--space-32);
@@ -16,9 +11,10 @@
 }
 
 .appointmentRows { display: grid; gap: var(--space-24); }
+.detailIcon { composes: standard from "../BookingDetailIcon.module.css"; }
 .detailRow {
   display: grid;
-  grid-template-columns: var(--space-40) minmax(0, 1fr);
+  grid-template-columns: var(--space-48) minmax(0, 1fr);
   align-items: start;
   gap: var(--space-12);
   min-width: 0;
@@ -84,7 +80,6 @@
   .homeLink { transition: none; }
 }
 .receipt.receipt {
-  --journey-paper-icon-bg: color-mix(in srgb, var(--journey-paper-success) 8%, var(--color-surface));
   --confirmation-line: color-mix(in srgb, var(--journey-paper-success) 12%, transparent);
   background: linear-gradient(135deg,
     color-mix(in srgb, var(--color-success) 10%, var(--color-surface)),

@@ -28,11 +28,6 @@
 .share > button:hover::before, .share > button[aria-expanded="true"]::before { background: rgba(var(--blue-brand-rgb), .1); }
 .share > button:focus-visible { outline-color: var(--color-primary); }
 .eyebrow { display: block; margin: 0 0 var(--space-12); color: var(--color-primary); font-size: var(--font-size-xs); line-height: var(--leading-body); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-.masterNotice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16) var(--space-24); padding: var(--space-16) var(--space-24); margin-bottom: var(--space-16); border-left: var(--space-2) solid var(--color-primary); background: rgba(var(--blue-brand-rgb), .05); }
-.masterNotice strong { color: var(--profile-ink); font-size: var(--font-size-sm); font-weight: 500; }
-.masterNotice p { margin: var(--space-4) 0 0; color: var(--profile-muted); font-size: var(--font-size-xs); line-height: var(--leading-body); max-width: 70ch; }
-.masterNotice > div { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-24); }
-.masterNotice a { display: inline-flex; align-items: center; gap: var(--space-6); min-height: var(--target); color: var(--color-primary); font-size: var(--font-size-sm); text-decoration: none; }
 .phoneBooking { display: inline-flex; align-items: center; justify-self: start; gap: var(--space-8); min-height: var(--target); color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); text-decoration: none; }
 .phoneBooking a { display: inline-flex; align-items: center; min-height: var(--target); margin-left: var(--space-8); color: var(--color-primary); text-decoration: none; }
 .body { min-width: 0; }
@@ -42,7 +37,7 @@
 .sampleArticle { display: flex; flex-direction: column; gap: var(--space-8); padding-block: var(--space-16); border-bottom: var(--space-1) solid var(--profile-line); color: var(--profile-muted); font-size: var(--font-size-base); line-height: var(--leading-body); }
 .chapter { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); min-width: 0; padding-block: var(--profile-section-gap); border-bottom: var(--space-1) solid var(--profile-line); scroll-margin-top: var(--profile-scroll-offset); }
 .chapterHeading { min-width: 0; }
-.chapterHeading h2 { margin: 0; color: var(--profile-ink); font-size: clamp(var(--font-size-lg), 2.2vw, var(--font-size-xl)); line-height: var(--leading-snug); letter-spacing: -.025em; font-weight: 600; }
+.chapterHeading h2 { margin: 0; color: var(--profile-ink); font-size: clamp(var(--font-size-xl), 2.5vw, var(--font-size-2xl)); line-height: var(--leading-snug); letter-spacing: -.025em; font-weight: 600; }
 .chapterHeading .eyebrow { color: var(--color-text-secondary); font-size: var(--font-size-2xs); margin-bottom: var(--space-12); }
 .chapterContent { min-width: 0; }
 .prose { max-width: 70ch; color: var(--profile-muted); font-size: var(--font-size-base); line-height: var(--leading-relaxed); }
@@ -129,7 +124,7 @@
 .nestedSection { min-width: 0; scroll-margin-top: var(--profile-scroll-offset); }
 .help { border-bottom: 0; gap: var(--space-8); }
 .helpHeading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16) var(--space-24); }
-.helpHeading h2 { margin: 0; color: var(--profile-ink); font-size: clamp(var(--font-size-lg), 2.2vw, var(--font-size-xl)); line-height: var(--leading-snug); font-weight: 600; letter-spacing: -.025em; }
+.helpHeading h2 { margin: 0; color: var(--profile-ink); font-size: clamp(var(--font-size-xl), 2.5vw, var(--font-size-2xl)); line-height: var(--leading-snug); font-weight: 600; letter-spacing: -.025em; }
 .enquiryDisclosure { min-width: 0; }
 .enquiryDisclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: var(--space-48); list-style: none; color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); cursor: pointer; }
 .enquiryDisclosure > summary::-webkit-details-marker { display: none; }

@@ -29,6 +29,7 @@ registerHooks({
 const { refineDesign21Doctors, design21CardMode, design21FilterRecovery, findDesign21NextAvailability, matchesDesign21Filter, incompatibleHospitalFilters } = await import("../src/features/search/design21Filters.ts");
 const { matchesFilterOption, matchingAvailabilityOptions, design21FilterSearchGroups } = await import("../src/features/search/design21FilterSearch.ts");
 const { emptyDoctorFilters, filterDoctors, doctorFilterOptions } = await import("../src/features/search/doctorListing.ts");
+const { appliedMobileFilterCategories, mobileFilterCategories, mobileFilterCategoryCount, resetMobileFilterCategory, resetMobileFilterCategoryParams } = await import("../src/features/search/mobileDoctorFilters.ts");
 const { design20ListingReturnTo, design20InlineUrl, design20FlowUrl } = await import("../src/features/booking/design20/model.ts");
 const { design20BookingEntryUrl } = await import("../src/features/search/design20BookingEntry.ts");
 const { design17ProfileUrl } = await import("../src/features/search/design17Profile.ts");
@@ -39,6 +40,68 @@ const hospital = make("test-hospital", { hospital: true, video: false }, { hospi
 const video = make("test-video", { hospital: false, video: true }, { video: "2026-11-02, 10:00 AM" });
 const both = make("test-both", { hospital: true, video: true }, { hospital: "2026-11-03, 11:00 AM", video: "2026-11-02, 09:00 AM" });
 const source = [hospital, video, both];
+
+test("mobile category reset clears only the selected facet and preserves other draft selections", () => {
+  const draft = { filters: { ...emptyDoctorFilters(), specialties: ["Cardiology"], hospitals: ["Hospital A"], expertise: ["Heart failure"], genders: ["Female"], languages: ["English", "Hindi"], availability: "today" }, date: "2026-12-04", video: true, sort: "earliest", history: true };
+  const original = structuredClone(draft);
+  for (const category of ["specialties", "hospitals", "expertise", "genders", "languages"]) {
+    const reset = resetMobileFilterCategory(category, draft);
+    assert.equal(mobileFilterCategoryCount(category, reset), 0);
+    assert.deepEqual(reset, { ...draft, filters: { ...draft.filters, [category]: [] } });
+  }
+  assert.deepEqual(draft, original);
+  assert.deepEqual(resetMobileFilterCategory("availability", draft), { ...draft, date: "", filters: { ...draft.filters, availability: "any" } });
+  assert.deepEqual(resetMobileFilterCategory("consultation", draft), { ...draft, video: false });
+  assert.deepEqual(resetMobileFilterCategory("preferences", draft), { ...draft, history: false, sort: "relevance" });
+});
+
+test("mobile reset visibility reflects default values, custom dates and preference selections", () => {
+  const draft = { filters: emptyDoctorFilters(), date: "", video: false, sort: "relevance", history: false };
+  for (const { key } of mobileFilterCategories) assert.equal(mobileFilterCategoryCount(key, draft), 0);
+  assert.equal(mobileFilterCategoryCount("availability", { ...draft, date: "2026-12-04" }), 1);
+  assert.equal(mobileFilterCategoryCount("availability", { ...draft, filters: { ...draft.filters, availability: "tomorrow" } }), 1);
+  assert.equal(mobileFilterCategoryCount("preferences", { ...draft, history: true, sort: "earliest" }), 2);
+  assert.equal(resetMobileFilterCategory("preferences", { ...draft, history: true, sort: "nearest" }).sort, "nearest");
+});
+
+test("mobile applied chips have stable category keys and counts without counting dates twice", () => {
+  const applied = { filters: { ...emptyDoctorFilters(), specialties: ["Cardiology", "Neurology"], hospitals: ["Hospital A"], languages: ["English", "Hindi"], availability: "today" }, date: "2026-12-04", video: true, sort: "earliest", history: true };
+  const categories = appliedMobileFilterCategories(applied);
+  assert.deepEqual(categories.map(({ key, count }) => [key, count]), [
+    ["specialties", 2], ["hospitals", 1], ["availability", 1], ["consultation", 1], ["languages", 2], ["preferences", 2],
+  ]);
+  assert.equal(categories.reduce((total, category) => total + category.count, 0), 9);
+  const reset = appliedMobileFilterCategories(resetMobileFilterCategory("languages", applied));
+  assert.deepEqual(reset, categories.filter(category => category.key !== "languages"));
+  assert.deepEqual(appliedMobileFilterCategories({ filters: emptyDoctorFilters(), date: "", video: false, sort: "relevance", history: false }), []);
+});
+
+test("category reset commits only that category while unrelated sheet edits remain pending", () => {
+  const applied = new URLSearchParams("design=d21&specialties=Cardiology&specialties=Neurology&hospitals=Hospital+A&availability=today&languages=English&sort=nearest&location=Bangalore");
+  const draft = { filters: { ...emptyDoctorFilters(), specialties: ["Cardiology", "Neurology"], hospitals: ["Hospital B"], languages: ["Hindi"], availability: "tomorrow" }, date: "", video: true, sort: "earliest", history: true };
+  const resetApplied = resetMobileFilterCategoryParams("specialties", applied);
+  const resetDraft = resetMobileFilterCategory("specialties", draft);
+  assert.deepEqual(resetApplied.getAll("specialties"), []);
+  assert.equal(resetApplied.get("hospitals"), "Hospital A");
+  assert.equal(resetApplied.get("languages"), "English");
+  assert.equal(resetApplied.get("availability"), "today");
+  assert.equal(resetApplied.get("sort"), "nearest");
+  assert.equal(resetApplied.has("mode"), false);
+  assert.equal(resetApplied.has("previouslyBooked"), false);
+  assert.deepEqual(resetDraft, { ...draft, filters: { ...draft.filters, specialties: [] } });
+  assert.deepEqual(applied.getAll("specialties"), ["Cardiology", "Neurology"]);
+});
+
+test("immediate resets remove each category's URL keys and preserve unrelated routing and sorting", () => {
+  const original = new URLSearchParams("design=d21&discoveryPreview=v1&q=heart&location=Bangalore&specialties=Cardiology&hospitals=Hospital+A&languages=English&genders=Female&expertise=Heart+failure&availability=today&appointmentDate=2026-12-04&mode=video&previouslyBooked=true&sort=earliest");
+  for (const { key } of mobileFilterCategories) {
+    const next = resetMobileFilterCategoryParams(key, original);
+    const removed = key === "availability" ? ["availability", "appointmentDate"] : key === "consultation" ? ["mode"] : key === "preferences" ? ["previouslyBooked", "sort"] : [key];
+    assert.deepEqual([...next], [...original].filter(([param]) => !removed.includes(param)));
+  }
+  const nearest = new URLSearchParams("previouslyBooked=true&sort=nearest&nearby=Bangalore");
+  assert.equal(resetMobileFilterCategoryParams("preferences", nearest).toString(), "sort=nearest&nearby=Bangalore");
+});
 
 test("unified search finds category names, values and established aliases", () => {
   assert.equal(matchesFilterOption("Hospital", "Mazumdar Shaw Medical Centre", "hospital"), true);

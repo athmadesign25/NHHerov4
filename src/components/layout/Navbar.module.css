@@ -1219,20 +1219,6 @@
   white-space: nowrap;
   text-decoration: none;
 }
-.callUs span { position: relative; }
-.callUs span::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: var(--space-1);
-  background: currentColor;
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform var(--duration-base) var(--ease-out);
-}
-.callUs:hover span::after,
-.callUs:focus-visible span::after { transform: scaleX(1); }
 .emergencyBtn.emergencyBtnSolid {
   height: var(--space-40);
   background: var(--red-emergency);
@@ -1354,4 +1340,124 @@
 @media (max-width: 360px) {
   .mobileActionGroup { gap: var(--space-4); }
   .mobileEmergency > svg { display: none; }
+}
+
+/* The header follows page contrast; expanded menus use a light surface. */
+.siteNav .navContainer { height: var(--nav-height); }
+.siteNav .navBackdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: transparent; border-bottom: var(--space-1) solid transparent; transition: background var(--duration-slow) var(--ease-out), border-color var(--duration-slow) var(--ease-out), backdrop-filter var(--duration-slow) var(--ease-out); }
+.siteNav[data-nav-active] .navBackdrop { backdrop-filter: blur(var(--blur-lg)) saturate(180%); -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(180%); }
+.siteNav[data-nav-active][data-nav-tone="light"] .navBackdrop { background: rgba(var(--white-rgb), 0.8); border-bottom-color: rgba(var(--black-rgb), 0.08); }
+.siteNav[data-nav-active][data-nav-tone="dark"] .navBackdrop { background: rgba(var(--navy-900-rgb), 0.6); border-bottom-color: rgba(var(--white-rgb), 0.2); }
+.siteNav[data-nav-active]:is(.menuOpen, [data-mobile-menu-open]) .navBackdrop { background: var(--color-surface); }
+.desktopLogoLink { position: relative; height: calc(var(--space-40) * 1.2); display: flex; flex-shrink: 0; align-items: center; width: calc((var(--space-96) + var(--space-2)) * 1.2); }
+.desktopLogoImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity var(--duration-slow) var(--ease-out); }
+.desktopLogoColour, .desktopLogoLink[data-logo-tone="colour"] .desktopLogoWhite { opacity: 0; }
+.desktopLogoWhite, .desktopLogoLink[data-logo-tone="colour"] .desktopLogoColour { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .desktopLogoImg, .siteNav .navBackdrop { transition: none; } }
+.siteNav .navLink { border: 0; font-family: inherit; line-height: var(--leading-normal); cursor: default; }
+.siteNav .navLink:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); border-radius: var(--radius-sm); }
+.siteNav .mobileLogoContainer { width: calc(var(--space-96) * 1.2); height: calc(var(--space-40) * 1.2); }
+@media (max-width: 360px) { .siteNav .mobileLogoContainer { width: calc(var(--space-96) + var(--space-8)); } }
+
+@media (max-width: 1099px) { .siteNav[data-mobile-menu-open][data-nav-active] .navBackdrop { border-bottom: var(--space-1) solid color-mix(in srgb, var(--red-500) 30%, var(--color-surface)); } }
+
+/* Shared desktop text interaction for menu text links. */
+@media (min-width: 1100px) {
+  .siteNav .desktopLogoLink { width: var(--space-128); height: calc(var(--space-48) + var(--space-4)); }
+  .siteNav .desktopNav { --disclosure-icon-hover: transparent; }
+  .siteNav .navLink svg { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+  .siteNav .navLink:is(:hover, :focus-visible, [aria-expanded="true"]) { font-weight: 600; }
+  .siteNav .navLink:is(:hover, :focus-visible, [aria-expanded="true"]) svg { color: var(--red-500) !important; background: transparent; }
+  .siteNav a[data-menu-trigger] { cursor: pointer; }
+  .siteNav [data-nav-text] {
+    background-image: linear-gradient(var(--red-500), var(--red-500));
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    background-size: 0% var(--space-1);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    transition: background-size var(--duration-base) var(--ease-out);
+  }
+  .siteNav :is(a, button):focus-visible [data-nav-text] { background-size: 100% var(--space-1); font-weight: 600; }
+}
+@media (min-width: 1100px) and (hover: hover) and (pointer: fine) {
+  .siteNav :is(a, button):hover [data-nav-text] { background-size: 100% var(--space-1); font-weight: 600; }
+}
+@media (prefers-reduced-motion: reduce) { .siteNav [data-nav-text] { transition: none; } }
+.siteNav .mobileCallUs { justify-content: center; min-width: calc(var(--space-40) + var(--space-4)); }
+.siteNav .mobileCallUs svg { width: var(--space-20); height: var(--space-20); }
+
+/* Desktop menu motion shares a slower cadence; mobile keeps its own behaviour. */
+@media (min-width: 1100px) {
+  .siteNav .navBackdrop {
+    transition: background var(--duration-slowest) var(--ease-out),
+      border-color var(--duration-slowest) var(--ease-out),
+      backdrop-filter var(--duration-slowest) var(--ease-out),
+      -webkit-backdrop-filter var(--duration-slowest) var(--ease-out);
+  }
+  .siteNav .navLink {
+    transition: color var(--duration-slower) var(--ease-out),
+      opacity var(--duration-slower) var(--ease-out),
+      font-weight var(--duration-slow) var(--ease-out);
+  }
+  .siteNav .navLink svg {
+    transition: transform var(--duration-slower) var(--ease-out),
+      color var(--duration-slower) var(--ease-out),
+      stroke-width var(--duration-slower) var(--ease-out);
+  }
+  .siteNav .callUs { transition: color var(--duration-slower) var(--ease-out); }
+  .siteNav .desktopLogoImg { transition-duration: var(--duration-slowest); }
+  .navMenuOverlay { animation: menuBackdropReveal var(--duration-slowest) var(--ease-out) both; }
+}
+
+@keyframes menuBackdropReveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .siteNav .navBackdrop, .siteNav .navLink, .siteNav .navLink svg,
+  .siteNav .callUs, .siteNav .desktopLogoImg { transition: none; }
+  .navMenuOverlay { animation: none; }
+}
+
+.desktopCallUs {
+  composes: button from "../ui/SectionButton.module.css";
+  --section-button-height: var(--space-40);
+  --section-button-padding: var(--space-16);
+  --section-button-font-size: var(--font-size-sm);
+  height: var(--space-40);
+  padding-block: 0;
+  white-space: nowrap;
+}
+.siteNav[data-nav-tone="dark"] .desktopCallUs {
+  --section-action-text: var(--color-text-inverse);
+  --section-action-bg: rgba(var(--white-rgb), 0.05);
+  --section-action-border: rgba(var(--white-rgb), 0.5);
+  --section-action-hover-bg: rgba(var(--white-rgb), 0.16);
+  --section-action-hover-border: var(--white);
+}
+.siteNav { --section-button-height: var(--space-40); --section-button-padding: var(--space-16); --section-button-font-size: var(--font-size-sm); }
+
+/* Keep the new outlined contact action clear of the menu labels on laptops. */
+@media (min-width: 1100px) and (max-width: 1199px) {
+  .siteNav .navContainer { padding-inline: var(--space-16); }
+  .siteNav .desktopBrandNav .navLink { padding-inline: var(--space-4); }
+  .siteNav .desktopNav { gap: 0; }
+  .siteNav .desktopLogin { padding-inline: var(--space-16); }
+  .siteNav .desktopCallUs { --section-button-padding: var(--space-12); }
+}
+
+/* Reserve the semibold text width so content-sized menu columns stay still
+   when the link's hover weight changes. The duplicate has no visual height. */
+@media (min-width: 1100px) {
+  .siteNav [data-nav-text][data-nav-label]::after {
+    content: attr(data-nav-label);
+    display: block;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    font-weight: 600;
+    pointer-events: none;
+  }
 }

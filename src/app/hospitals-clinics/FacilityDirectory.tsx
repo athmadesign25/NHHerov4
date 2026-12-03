@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import ListingHeroSection from "@/features/clinical-library/components/ui/ListingHeroSection";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import useFacilityOrganFilter from "@/components/facility/useFacilityOrganFilter";
-import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
-import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/components/ui/OrganSystemChipsCarousel";
+import LibraryDiscoveryDock from "@/features/hospital-directory/components/ui/LibraryDiscoveryDock";
+import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/features/hospital-directory/components/ui/OrganSystemChipsCarousel";
 import SearchCityPicker from "@/components/ui/search-location/SearchCityPicker";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import BlogCtaBanner from "@/features/hospital-directory/components/blog/BlogCtaBanner";
+import { useLibraryHeroBlendShrink } from "@/features/hospital-directory/lib/useHeroShrink";
 import { requestDoctorPosition, type DoctorPosition } from "@/features/search/doctorPosition";
 import { calculateHaversineKm } from "@/components/search/NHSearchExperience/searchData";
 import type { DirectoryFacility } from "./facilities";
@@ -110,7 +110,7 @@ export default function FacilityDirectory({ facilities }: { facilities: Director
   if (query.trim()) appliedFilters.push({ key: "query", label: query.trim(), remove: () => setQuery("") });
 
   return <motion.div style={pageMotionStyle}>
-    <ListingHeroSection id="facilities" title="Hospitals & Clinics" rightFocal
+    <ListingHeroSection id="facilities" title="Hospitals & Clinics" imagePosition="78% 35%"
       breadcrumbs={[{ label: "Home", href: "/" }, { label: "Hospitals & Clinics" }]}
       subtext="Find a hospital or neighbourhood clinic, explore its specialities and book a doctor at the location that works for you."
       backgroundImage="/images/hospitals/cardiac-sciences-campus.webp" imageAlt="Narayana Institute of Cardiac Sciences campus in Bommasandra"

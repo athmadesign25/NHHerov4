@@ -13,6 +13,7 @@ interface DetailStickyBreadcrumbProps {
   parentHref?: string;
   siblingPages?: BreadcrumbSiblingPage[];
   motionKey?: string;
+  solidSurface?: boolean;
 }
 
 /**
@@ -26,6 +27,7 @@ export default function DetailStickyBreadcrumb({
   parentHref,
   siblingPages = HEALTH_LIBRARY_SIBLING_PAGES,
   motionKey = "detail-sticky-breadcrumb",
+  solidSurface = false,
 }: DetailStickyBreadcrumbProps) {
   const [isPinned, setIsPinned] = useState(false);
   const topSentinelRef = useRef<HTMLDivElement>(null);
@@ -56,7 +58,12 @@ export default function DetailStickyBreadcrumb({
         style={{ height: 1, width: "100%", pointerEvents: "none" }}
         aria-hidden="true"
       />
-      <PinnedStickyShell isPinned={isPinned} motionKey={motionKey} gradientBlur={false}>
+      <PinnedStickyShell
+        isPinned={isPinned}
+        motionKey={motionKey}
+        gradientBlur={false}
+        solidSurface={solidSurface}
+      >
         <StickyBreadcrumbBar
           currentTitle={currentTitle}
           parentLabel={parentLabel}

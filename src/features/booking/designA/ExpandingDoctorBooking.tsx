@@ -7,6 +7,8 @@ import { motion, useIsPresent, useReducedMotion } from "framer-motion";
 import LoginModal from "@/features/auth/LoginModal";
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import AppointmentBookingPanel from "@/features/booking/components/AppointmentBookingPanel";
+import MobileAppointmentSheet from "@/features/booking/components/MobileAppointmentSheet";
+import useMobileBookingSheet from "@/features/booking/components/useMobileBookingSheet";
 import { BookingBackdrop, BookingFocusGlow } from "@/features/booking/components/BookingFocus";
 import useBookingFocus from "@/features/booking/components/useBookingFocus";
 import useDesign20Booking from "@/features/booking/design20/useDesign20Booking";
@@ -15,7 +17,8 @@ import type { BookingDoctorSummary } from "@/features/booking/types";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { duration, ease } from "@/lib/motion";
 import { expandedBookingPlacement } from "./placement";
-import { bookingPanelHeight } from "./sizing";
+import { bookingPanelHeight, mobileBookingPanelHeight } from "./sizing";
+import { useMobileSheetExpansion } from "./useMobileSheetExpansion";
 import { readBookingSourceSafeTop } from "./sourceReveal";
 import { acquireBookingHistoryLease } from "./bookingHistoryLease";
 import styles from "./ExpandingDoctorBooking.module.css";
@@ -45,6 +48,7 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
   const { draft } = flow;
   const reduced = useReducedMotion();
   const present = useIsPresent();
+  const mobile = useMobileBookingSheet();
   const id = useId();
   const surface = useRef<HTMLElement>(null);
   const positioner = useRef<HTMLDivElement>(null);
@@ -61,14 +65,14 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
 
   // Hold the source still until the closing surface reaches it. Releasing the
   // scroll/inert lease at exit start lets the destination move mid-transition.
-  useBookingFocus(true, surface);
+  useBookingFocus(!mobile, surface);
   useLayoutEffect(() => acquireBookingHistoryLease(), []);
   useEffect(() => { if (flow.loaded) onSelectionChange(draft.selection); }, [flow.loaded, draft.selection, onSelectionChange]);
 
-  // Desktop expands within the grid; mobile docks to the viewport bottom.
-  // Both keep the source card height as their initial baseline.
+  // Desktop expands within the grid; mobile opens at full safe height, docked
+  // to the bottom. Keep the source height for desktop and deliberate collapse.
   useLayoutEffect(() => {
-    if (!present) return;
+    if (!present || mobile) return;
     const panel = surface.current;
     const anchor = sourceRef.current;
     const shell = positioner.current;
@@ -104,13 +108,13 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
       window.removeEventListener("scroll", place);
       window.visualViewport?.removeEventListener("resize", place);
     };
-  }, [sourceRef, present]);
+  }, [sourceRef, present, mobile]);
 
   // Measure intrinsic content, not the constrained scroll viewport (whose
   // scrollHeight cannot shrink below its clientHeight). This also handles long
   // hospital names, notices and reopening directly into video consultation.
   useLayoutEffect(() => {
-    if (!present) return;
+    if (!present || mobile) return;
     const dialog = surface.current;
     const header = dialog?.querySelector<HTMLElement>("[data-appointment-header]");
     const scroll = dialog?.querySelector<HTMLElement>("[data-appointment-scroll]");
@@ -119,7 +123,7 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
     if (!dialog || !header || !scroll || !intrinsic || !summary) return;
     const measure = () => {
       const computed = getComputedStyle(scroll);
-      const fixed = header.offsetHeight + summary.offsetHeight
+      const fixed = (dialog.querySelector<HTMLElement>(`button[aria-controls="${id}"]`)?.offsetHeight ?? 0) + header.offsetHeight + summary.offsetHeight
         + parseFloat(computed.paddingTop) + parseFloat(computed.paddingBottom);
       const next = { fixed, natural: fixed + intrinsic.offsetHeight };
       setContentSize(previous => previous?.natural === next.natural && previous.fixed === next.fixed ? previous : next);
@@ -128,9 +132,12 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
     const observer = new ResizeObserver(measure);
     [header, intrinsic, summary].forEach(element => observer.observe(element));
     return () => observer.disconnect();
-  }, [present, draft.selection.mode, draft.selection.hospital, flow.notice, flow.loaded, placement?.width]);
+  }, [present, mobile, draft.selection.mode, draft.selection.hospital, flow.notice, flow.loaded, placement?.width, placement?.bottomAnchored, id]);
 
-  const height = placement ? bookingPanelHeight(placement.height, placement.availableHeight) : 0;
+  const mobileSheet = useMobileSheetExpansion(surface, Boolean(!mobile && placement?.bottomAnchored && present && !signingIn));
+  const height = placement ? placement.bottomAnchored
+    ? mobileBookingPanelHeight(placement.height, placement.availableHeight, mobileSheet.expanded)
+    : bookingPanelHeight(placement.height, placement.availableHeight) : 0;
   // Text never scales with the FLIP surface. During the brief morph, clip it
   // to that surface's actual transformed bounds so controls cannot float
   // outside the expanding card. Stop sampling at rest; native popovers remain
@@ -138,7 +145,7 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
   useLayoutEffect(() => {
     const content = surface.current;
     const background = morphSurface.current;
-    if (!placement || !content || !background || reduced) return;
+    if (mobile || !placement || !content || !background || reduced) return;
     let frame = 0;
     const until = performance.now() + (duration.slow + duration.moderate) * 1000;
     const radius = getComputedStyle(background).borderTopLeftRadius;
@@ -158,7 +165,7 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
       cancelAnimationFrame(frame);
       content.style.removeProperty("--booking-content-clip");
     };
-  }, [placement, height, present, reduced]);
+  }, [placement, height, present, reduced, mobile]);
 
   // At extreme zoom/landscape sizes even the fixed controls may exceed the
   // viewport. Fall back to one scroll surface instead of trapping controls.
@@ -173,12 +180,25 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
   useEffect(() => {
     if (present) heading.current?.focus({ preventScroll: true });
     // The listing restores focus after the source card is visible again.
-  }, [present]);
+  }, [present, mobile]);
 
   useEffect(() => {
     if (priorAuth.current && !signingIn) continueButton.current?.focus({ preventScroll: true });
     priorAuth.current = signingIn;
   }, [signingIn]);
+
+  const panel = <AppointmentBookingPanel id={id} headingRef={heading} actionRef={continueButton}
+    inMobileSheet={mobile} showDoctorImage doctor={doctor} selection={draft.selection} now={flow.now} loaded={flow.loaded} notice={flow.notice}
+    autoSelectFirst={flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired}
+    onChange={flow.selectTime} price={pricing.total} busy={flow.busy}
+    disabled={!flow.loaded || !draft.selection.time || flow.busy || flow.expired}
+    onContinue={flow.continueBooking} onClose={onClose} closeLabel="Back to doctor details" />;
+  const login = <LoginModal previewOtp isOpen={signingIn} onClose={() => flow.setLoginOpen(false)} onLoginSuccess={flow.onSignedIn} manageFocus />;
+
+  if (mobile) return <>
+    <MobileAppointmentSheet labelledBy={`${id}-heading`} onClose={onClose} suspended={signingIn}>{panel}</MobileAppointmentSheet>
+    {login}
+  </>;
 
   return createPortal(<>
     <div className={styles.layer} data-design-a-booking-layer>
@@ -204,15 +224,15 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
               event.preventDefault(); onClose();
             }
           }}>
-            <AppointmentBookingPanel id={id} headingRef={heading} actionRef={continueButton}
-              showDoctorImage doctor={doctor} selection={draft.selection} now={flow.now} loaded={flow.loaded} notice={flow.notice}
-              autoSelectFirst={flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired}
-              onChange={flow.selectTime} price={pricing.total} busy={flow.busy}
-              disabled={!flow.loaded || !draft.selection.time || flow.busy || flow.expired}
-              onContinue={flow.continueBooking} onClose={onClose} closeLabel="Back to doctor details" />
+            {placement?.bottomAnchored && <button type="button" className={styles.sheetHandle}
+              aria-label={mobileSheet.expanded ? "Reduce appointment sheet" : "Expand appointment sheet"}
+              aria-expanded={mobileSheet.expanded} aria-controls={id} onClick={mobileSheet.toggle}>
+              <span aria-hidden />
+            </button>}
+            {panel}
         </motion.article>
       </motion.div>
     </div>
-    <LoginModal previewOtp isOpen={signingIn} onClose={() => flow.setLoginOpen(false)} onLoginSuccess={flow.onSignedIn} manageFocus />
+    {login}
   </>, document.body);
 }

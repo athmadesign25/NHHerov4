@@ -27,9 +27,9 @@
 .detailIcon { composes: icon from "../BookingDetailIcon.module.css"; }
 .detailContent { min-width: 0; }
 .detailLabel { composes: supporting from "../BookingTypography.module.css"; margin: 0; }
-.dateValue { composes: emphasis from "../BookingTypography.module.css"; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-8); margin: var(--space-4) 0 0; }
+.dateValue { composes: emphasis from "../BookingTypography.module.css"; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-4); margin: var(--space-4) 0 0; }
 .dateText time { overflow-wrap: anywhere; }
-.dateDay, .time { display: inline-flex; align-items: baseline; gap: var(--space-8); }
+.dateDay, .time { display: inline-flex; align-items: baseline; gap: var(--space-4); }
 .time { white-space: nowrap; }
 .timezone { composes: supporting from "../BookingTypography.module.css"; }
 .dot { color: var(--color-text-secondary); font-weight: 400; }

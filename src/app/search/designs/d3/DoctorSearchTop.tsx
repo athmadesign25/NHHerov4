@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useReducedMotion } from "framer-motion";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { Filter } from "lucide-react";
 import type Lenis from "lenis";
 import { NH_CITIES } from "@/lib/searchService";
@@ -128,16 +129,18 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
   const locationSelect = (className: string) => <SearchCityPicker
     className={`${styles.location} ${className}`} cities={NH_CITIES} value={location}
     panelClassName={ui.theme}
-    busy={detectingLocation === location} showDeviceLocation={!locationFirst}
+    busy={detectingLocation === location} showDeviceLocation={compactMobile || !locationFirst}
     describedBy="d3-location-status d3-refinement-help" onChange={handleLocationChange} />;
-  const filterButton = <button type="button" className={styles.filterButton} data-active={filterCount > 0 || undefined} onClick={onOpenFilters} aria-haspopup="dialog"
+  const filterButton = <button type="button" className={`${styles.filterButton} ${compactMobile ? listing.mobileFilterButton : ""}`} data-active={filterCount > 0 || undefined} onClick={onOpenFilters} aria-haspopup="dialog"
     aria-label={`Filters${filterCount ? `, ${filterCount} active` : ""}`} title="Filters">
-    <Filter size={16} aria-hidden /><span className={styles.filterLabel}>Filters</span>{filterCount > 0 && <span className={styles.filterCount} aria-hidden>{filterCount}</span>}
+    <Filter size={compactMobile ? 20 : 16} aria-hidden /><span className={styles.filterLabel}>Filters</span>{filterCount > 0 && <span className={styles.filterCount} aria-hidden>{filterCount}</span>}
   </button>;
 
   return <>
     <div className={styles.navGap} aria-hidden />
-    <header className={`${styles.container} ${styles.titleRow} ${listing.header}`}>
+    <header className={`${styles.container} ${styles.titleRow} ${listing.header} ${listing.compactHeading}`}>
+      <Breadcrumbs theme="light" className={listing.breadcrumbs}
+        items={[{ label: "Home", href: "/" }, { label: "Book an appointment" }]} />
       <div className={styles.title}>
         <h1 id="d3-results-title" tabIndex={-1}>{heading}</h1>
         {/* Keep the heading readable and focusable beneath the decorative brand wipe. */}
@@ -164,12 +167,13 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
           <SearchLocationUnit id="d3-search" query={query} onQuery={onQuery} onSubmit={submit}
             searchLabel="Find a doctor" inputLabel="Search doctors by name, specialty or hospital"
             locationControl={locationFirst ? locationSelect(styles.leadingLocation) : undefined}
-            hint={paused => <DoctorSearchHint active={!query} paused={paused} />} />
+            hint={paused => <DoctorSearchHint active={!query} paused={paused} />}>
+          </SearchLocationUnit>
           {!locationFirst && locationSelect(styles.desktopLocation)}
-          {!compactMobile && filterButton}
+          {filterButton}
         </div>
         <p id="d3-location-status" className={locationFeedback ? styles.locationFeedback : styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{locationStatus}</p>
-        {children}
+        <div className={compactMobile ? listing.desktopRefinements : undefined}>{children}</div>
       </div>
     </div>
   </>;

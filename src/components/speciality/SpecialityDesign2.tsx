@@ -20,6 +20,7 @@ import AdvanceTechnology from "@/components/sections/advance-technology/AdvanceT
 import AdvanceTestsCarousel from "@/components/ui/AdvanceTestsCarousel";
 import DoctorOverviewCarousel from "@/components/ui/DoctorOverviewCarousel";
 import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import AboutSpecialitySection from "./AboutSpecialitySection";
 import SpecialityMobileBookingFAB from "./SpecialityMobileBookingFAB";
 import { getSpecialityFeaturedDoctors } from "@/data/specialityFeaturedDoctors";
@@ -2495,7 +2496,8 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 boxSizing: "border-box",
               }}
             >
-              <AdvanceTestsCarousel 
+              <div className={styles.edgeFadeWrap}>
+                <AdvanceTestsCarousel
                 tests={(isCardiac ? cardiacProceduresData : proceduresData).map(proc => {
                   const procSlug = (proc as any).slug || (proc as any).id;
                   return {
@@ -2507,7 +2509,8 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                   };
                 })}
                 theme="light"
-              />
+                />
+              </div>
             </div>
           </section>
         </div>
@@ -2549,12 +2552,14 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
         if (section.id === "patient-stories") {
           return (
             <div id={section.id} key={idx} data-nav-theme="light" style={{ width: "100%", maxWidth: "100%", overflow: "hidden", background: "var(--white)" }}>
-              <SpecialityPatientStories
+              <div className={styles.edgeFadeWrap}>
+<SpecialityPatientStories
                 title={section.title}
                 subtitle={section.desc}
                 activeCategory={activeCategory}
                 theme="light"
               />
+</div>
             </div>
           );
         }
@@ -2635,7 +2640,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
               const isMulti = featuredDoctors.length > 2;
               return (
                 <>
-                  <div className={styles.featuredDoctorsCarouselWrapper}>
+                  <div className={`${styles.featuredDoctorsCarouselWrapper} ${isMulti ? styles.edgeFadeWrap : ""}`}>
                     {isMulti && (
                       <button
                         type="button"
@@ -2707,10 +2712,14 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                                   <div className={styles.specialityGroup}>
                                     <span className={styles.speciality}>{doc.speciality || doc.designation}</span>
                                   </div>
-                                  {doc.experience && (() => {
-                                    const years = doc.experience.match(/\d+(?:\.\d+)?/)?.[0];
-                                    const label = years ? `${years}+ yrs` : doc.experience;
-                                    const aria = years ? `${years}+ years experience` : `${doc.experience} experience`;
+                                  {(() => {
+                                    const experience = doc.experience?.trim()
+                                      || (doc.profileSlug === "dr-devi-prasad-shetty" ? "40+ yrs" : "");
+                                    if (!experience) return null;
+
+                                    const years = experience.match(/\d+(?:\.\d+)?/)?.[0];
+                                    const label = years ? `${years}+ yrs` : experience;
+                                    const aria = years ? `${years}+ years experience` : `${experience} experience`;
                                     return (
                                       <span className={styles.experience} aria-label={aria}>
                                         <span className={styles.metaSeparator} aria-hidden="true">·</span>
@@ -2828,7 +2837,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
               >
-                <AdvanceTestsCarousel tests={isCardiac ? cardiacTestsData : undefined} theme={isDarkSection ? "dark" : "light"} />
+                <div className={styles.edgeFadeWrap}><AdvanceTestsCarousel tests={isCardiac ? cardiacTestsData : undefined} theme={isDarkSection ? "dark" : "light"} /></div>
               </motion.div>
             </div>
           ) : section.id === "about-speciality" ? (
@@ -2953,7 +2962,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
               >
-                <DoctorOverviewCarousel videos={isCardiac ? cardiacDoctorVideosList : undefined} />
+                <div className={styles.edgeFadeWrap}><DoctorOverviewCarousel videos={isCardiac ? cardiacDoctorVideosList : undefined} /></div>
               </motion.div>
             </div>
           ) : section.id === "why-us" ? (
@@ -2970,7 +2979,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
               >
-                <HospitalCarousel hospitals={HOSPITALS_DATA} theme="light" />
+                <div className={styles.edgeFadeWrap}><HospitalCarousel hospitals={HOSPITALS_DATA} theme="light" /></div>
               </motion.div>
             </div>
           ) : (
@@ -3008,6 +3017,13 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
       {/* Footer sentinel for hiding pinned bar */}
       <div ref={footerSentinelRef} style={{ height: "0px", width: "100%", pointerEvents: "none", opacity: 0 }} />
       </motion.div>
+
+      {/* Desktop quick clinical actions shared by speciality and COE detail pages */}
+      <ClinicalFloatingSideActions
+        consultHref="/book-an-appointment"
+        conditionTitle={title}
+        hideOnMobile
+      />
 
       {/* Mobile / MWeb Floating Action Dock */}
       <SpecialityMobileBookingFAB

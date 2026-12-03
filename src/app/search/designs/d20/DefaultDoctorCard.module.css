@@ -1,4 +1,5 @@
 .card {
+  --next-slot-fill: linear-gradient(90deg, rgba(var(--red-500-rgb), 0.1), rgba(var(--red-500-rgb), 0.03) 65%, transparent);
   --card-image-extension: var(--sp-5);
   --card-night: color-mix(in srgb, var(--d17-card-surface) 85%, var(--color-primary-dark));
   --card-ink: var(--color-text-inverse);
@@ -81,11 +82,8 @@
 .profileCueLabel::before { content: ""; position: absolute; inset: calc(var(--sp-1) / -2 - 1px) 0 100%; }
 .profileCueLabel[data-visible] { visibility: visible; opacity: 1; }
 .identityMeta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-1); row-gap: calc(var(--sp-1) / 2); margin-top: var(--sp-1); }
-.speciality, .experience { margin: 0; font-size: var(--font-size-sm); line-height: 1.5; overflow-wrap: anywhere; }
-.speciality { font-weight: 400; }
-.experience { color: var(--card-muted); }
+.speciality, .experience { margin: 0; font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; color: var(--card-ink); overflow-wrap: anywhere; }
 .experience { display: flex; flex-wrap: wrap; column-gap: calc(var(--sp-1) / 2); }
-.experience strong { color: var(--card-ink); font-weight: 600; }
 @container (max-width: 320px) {
   .identityMeta { flex-direction: column; row-gap: 0; }
 }
@@ -133,6 +131,7 @@
 /* One readable surface for share, hospital and expertise menus throughout
    the booking journey, independent of the card or hero behind it. */
 .locationsPopover {
+  --next-slot-fill: linear-gradient(90deg, rgba(var(--red-500-rgb), 0.1), rgba(var(--red-500-rgb), 0.03) 65%, transparent);
   --card-night: var(--color-bg-card);
   --card-ink: var(--d17-lite-ink);
   --card-muted: var(--color-text-secondary);
@@ -160,15 +159,21 @@
 .locationsAbove { top: auto; bottom: calc(100% + var(--sp-1)); }
 .locationsPopover > p { margin: 0 0 var(--sp-1); padding-inline: var(--sp-2); font-size: var(--font-size-sm); font-weight: 600; }
 .locationsPopover ul { list-style: none; margin: 0; padding: var(--space-8); }
-.locationsPopover li + li { border-top: 0; }
-.locationOption { display: grid; grid-template-columns: var(--sp-2) minmax(0, 1fr) var(--sp-2); align-items: start; gap: var(--sp-1); width: 100%; min-height: var(--card-target); padding: var(--space-12); border-radius: var(--radius-md); color: var(--card-ink); background: transparent; font-size: var(--font-size-sm); line-height: 1.5; text-align: left; transition: background-color var(--transition-fast), color var(--transition-fast); }
-.locationOption > span:first-of-type { min-width: 0; overflow-wrap: anywhere; }
+.locationsPopover li + li { margin-top: var(--space-4); padding-top: var(--space-4); border-top: var(--space-1) solid var(--color-border); }
+.locationOption { display: grid; grid-template-columns: var(--space-48) minmax(0, 1fr) var(--space-16); align-items: start; gap: var(--space-8) var(--space-12); width: 100%; min-height: var(--card-target); padding: var(--space-12); border-radius: var(--radius-md); color: var(--card-ink); background: transparent; font-size: var(--font-size-sm); line-height: 1.5; text-align: left; transition: background-color var(--transition-fast), color var(--transition-fast); }
+.locationCopy { min-width: 0; overflow-wrap: anywhere; }
+.locationMarker { composes: standard from "../../../../features/booking/design20/BookingDetailIcon.module.css"; }
 .locationOption > svg, .locationOption > .locationIcon, .locationOption > .locationCheck { margin-top: calc((1.5em - var(--sp-2)) / 2); }
 .locationOption[aria-pressed="true"] { color: var(--card-ink); background: var(--color-menu-selected); }
 .card .locationOption:focus-visible { outline-offset: -3px; color: var(--card-ink); background: var(--color-menu-hover); }
 .locationOption:active { background: var(--color-menu-pressed); }
 .locationsPopover.locationsPopover :is(a, button, input):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(var(--space-2) * -1); }
 .locationHint { display: block; margin-top: calc(var(--sp-1) / 2); color: var(--card-muted); font-size: var(--font-size-xs); }
+.locationAvailability { grid-column: 2 / -1; display: flex; flex-wrap: nowrap; align-items: stretch; gap: var(--space-8); min-width: 0; }
+/* The same slot row stays compact inside a location option on every breakpoint. */
+.locationAvailability .consultationOption.consultationOption { flex: 0 1 auto; align-items: center; gap: var(--space-4); padding: var(--space-2) var(--space-8); border-radius: var(--radius-full); background: var(--next-slot-fill); }
+.locationAvailability .appointmentTime.appointmentTime { font-size: var(--font-size-xs); line-height: var(--leading-normal); }
+.locationAvailability .consultationIcon.consultationIcon { margin-top: 0; }
 .locationCheck { display: grid; place-items: center; width: var(--sp-2); height: var(--sp-2); flex-shrink: 0; border: 1px solid var(--card-line); border-radius: var(--radius-full); }
 .locationOption[aria-pressed="true"] .locationCheck { background: var(--color-emergency); color: var(--color-text-inverse); border-color: var(--color-emergency); }
 .bookingGroup { display: grid; gap: var(--sp-2); margin-top: auto; padding-top: var(--sp-2); border-top: 1px solid var(--card-line); }
@@ -420,7 +425,7 @@
 .consultationOption > svg { margin-top: calc(var(--sp-1) / 2); color: var(--color-emergency); }
 .appointmentTime { display: block; color: var(--card-ink); font-size: var(--card-slot-size); font-weight: 500; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: normal; }
 .footer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-3); align-items: center; padding: 0; margin: 0; border: 0; }
-.fee { display: flex; flex-direction: column; gap: 0; text-align: start; }
+.fee { display: flex; flex-direction: column; gap: var(--space-1); text-align: start; }
 .feeAmount { font-size: var(--font-size-base); font-weight: 600; line-height: 1.2; letter-spacing: -.015em; color: var(--card-ink); }
 .fee .label { font-size: var(--font-size-xs); line-height: 1; white-space: nowrap; }
 .book { min-height: var(--sp-6); padding-inline: var(--sp-1); gap: var(--sp-1); font-size: var(--font-size-sm); }
@@ -504,4 +509,204 @@
 }
 @media (forced-colors: active) {
   .morphSurface { background: Canvas; outline: var(--space-1) solid CanvasText; }
+}
+
+.nameLink { color: inherit; text-decoration: none; }
+.nameLink:hover { color: var(--color-primary); }
+.nameCue { display: none; }
+
+/* Preserve desktop composition; mobile groups identity and booking like NH Care. */
+/* Even without layout boxes, these wrappers must pass the card radius to
+   the portrait and full-card fade so neither paints square corners. */
+.overview, .portraitStack { display: contents; border-radius: inherit; }
+.mobileProfileLink, .mobileHospitalName, .imageExecutive, .mobileName { display: none; }
+
+@media (max-width: 767px) {
+  :global([data-design="d21"]) .card {
+    --card-content-inset: var(--space-16);
+    --card-line: var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: auto;
+    padding: 0;
+    background: var(--color-bg-card);
+    border-color: var(--color-border);
+    box-shadow: none;
+  }
+  :global([data-design="d21"]) .overview {
+    --mobile-photo-column: clamp(var(--space-80), 22vw, var(--space-96));
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: var(--mobile-photo-column) minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    min-height: 0;
+    align-items: start;
+    gap: var(--space-8) var(--space-12);
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background: var(--color-bg-card);
+  }
+  :global([data-design="d21"]) .portraitStack { display: contents; }
+  :global([data-design="d21"]) .portrait {
+    position: absolute;
+    z-index: auto;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--blue-tint-100);
+  }
+  /* The portrait crop is centred inside its own column. The fade finishes
+     before the separate text gutter, so no photo sits behind the details. */
+  :global([data-design="d21"]) .photoFrame { inset-inline-start: calc(var(--space-12) * -1); width: calc(var(--mobile-photo-column) + var(--space-24)); height: 100%; mask-image: none; }
+  :global([data-design="d21"]) .photo,
+  :global([data-design="d21"]) .thumbnailPortrait .photo { object-fit: cover; object-position: center top; }
+  :global([data-design="d21"]) .portraitFallback { width: var(--mobile-photo-column); justify-content: center; padding: var(--space-12); text-align: center; }
+  :global([data-design="d21"]) .portraitFallback svg { width: var(--space-32); height: var(--space-32); }
+  :global([data-design="d21"]) .scrim {
+    background: linear-gradient(90deg, transparent calc(var(--mobile-photo-column) - var(--space-24)), var(--color-bg-card) var(--mobile-photo-column));
+  }
+  :global([data-design="d21"]) :is(.share, .profileLink, .nameCue, .nameLink) { display: none; }
+  :global([data-design="d21"]) .mobileName { display: inline; }
+  :global([data-design="d21"]) .mobileProfileLink {
+    grid-column: 2;
+    grid-row: 2;
+    justify-self: start;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    /* Its stretched hit area covers the full header, independently of this label. */
+    min-height: var(--space-20);
+    margin: 0 var(--card-content-inset) var(--space-12) 0;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-primary);
+    font-size: var(--font-size-xs);
+    font-weight: 500;
+    line-height: var(--leading-normal);
+    text-align: center;
+    text-decoration: none;
+  }
+  /* The real profile link stretches across the header, without nested links
+     or click handlers interfering with the independent booking controls. */
+  :global([data-design="d21"]) .mobileProfileLink::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+  :global([data-design="d21"]) .card .mobileProfileLink:focus-visible { outline: none; }
+  :global([data-design="d21"]) .mobileProfileLink:focus-visible::after { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(var(--space-2) * -1); }
+  :global([data-design="d21"]) .mobileProfileLink:is(:hover, :active) { color: var(--color-primary-dark); text-decoration: underline; text-underline-offset: var(--space-2); }
+  :global([data-design="d21"]) .identity {
+    /* Keep the expertise disclosure above the stretched profile link while
+       the remaining identity area still opens the doctor's profile. */
+    z-index: 5;
+    pointer-events: none;
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    justify-content: flex-start;
+    min-height: 0;
+    min-width: 0;
+    padding: var(--space-12) var(--card-content-inset) 0 0;
+  }
+  :global([data-design="d21"]) .name { min-height: 0; font-size: var(--font-size-base); line-height: var(--leading-snug); }
+  :global([data-design="d21"]) .identityText > * + * { margin-block-start: var(--space-4); }
+  :global([data-design="d21"]) .identityMeta { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: baseline; gap: var(--space-4); }
+  :global([data-design="d21"]) .specialityGroup { flex: 0 1 auto; min-width: 0; }
+  :global([data-design="d21"]) .speciality { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :global([data-design="d21"]) :is(.specialityGroup, .speciality, .experience, .expertise) { font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 500; }
+  :global([data-design="d21"]) .identityMeta .experience { display: inline-flex; margin-inline-start: 0; column-gap: var(--space-4); }
+  :global([data-design="d21"]) .metaSeparator { display: inline; padding: 0; }
+  /* Keep both expertise variants on one text track. The chevron has an
+     expanded touch target at the right, clear of the profile link below. */
+  :global([data-design="d21"]) .expertiseToggle { position: relative; pointer-events: auto; min-height: 0; align-items: center; }
+  :global([data-design="d21"]) .expertiseToggle::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: calc((100% - var(--card-target)) / 2);
+    width: var(--card-target);
+    height: var(--card-target);
+  }
+  :global([data-design="d21"]) .expertiseToggle > svg { margin-top: 0; }
+  :global([data-design="d21"]) .expertisePopover { pointer-events: auto; }
+  :global([data-design="d21"]) .tags { position: static; order: 1; justify-content: flex-end; max-width: 100%; margin-top: var(--space-8); margin-bottom: 0; gap: var(--space-4); }
+  :global([data-design="d21"]) .tags > .tagExecutive,
+  :global([data-design="d21"]) .tags:has(> .tagExecutive:only-child) { display: none; }
+  :global([data-design="d21"]) .tag { min-height: var(--space-20); padding: var(--space-2) var(--space-6); font-size: var(--font-size-2xs); line-height: var(--leading-normal); }
+  :global([data-design="d21"]) .imageExecutive {
+    position: absolute;
+    inset-block-start: var(--space-8);
+    inset-inline-start: var(--space-8);
+    z-index: 3;
+    display: inline-flex;
+    background: color-mix(in srgb, var(--color-executive-badge-surface) 70%, transparent);
+    color: var(--color-executive-text);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  :global([data-design="d21"]) .body {
+    margin: 0;
+    padding: var(--card-content-inset);
+    row-gap: var(--space-12);
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    background: var(--color-bg-card);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  :global([data-design="d21"]) .body::before { display: none; }
+  :global([data-design="d21"]) .morphSurface {
+    background: var(--color-bg-card);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  /* One visible location row for hospitals, clinics and multiple locations.
+     Extend the hit area without changing the space before availability. */
+  :global([data-design="d21"]) .hospitalRow { min-width: 0; --hospital-text-inset: 0; --hospital-first-line: calc(var(--font-size-xs) * var(--leading-body)); min-height: var(--space-24); align-items: center; gap: var(--space-8); }
+  :global([data-design="d21"]) .hospital { min-height: var(--space-24); align-items: center; gap: var(--space-8); padding-block: 0; font-size: var(--font-size-xs); line-height: var(--leading-body); }
+  :global([data-design="d21"]) .hospital > .locationIcon { margin-top: 0; }
+  :global([data-design="d21"]) .hospitalSelector { position: relative; align-content: center; margin-block: 0; }
+  :global([data-design="d21"]) .hospitalSelector::before { content: ""; position: absolute; inset: calc(var(--space-10) * -1) 0; }
+  :global([data-design="d21"]) .hospitalRow > :is(.directions, .distance) { margin-top: 0; padding-block: 0; }
+  :global([data-design="d21"]) .desktopHospitalName { display: none; }
+  :global([data-design="d21"]) .mobileHospitalName { display: flex; align-items: center; gap: var(--space-4); }
+  :global([data-design="d21"]) .mobileHospitalLabel { display: inline-flex; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+  :global([data-design="d21"]) .mobileHospitalMeta { display: inline-flex; flex: 0 0 auto; align-items: center; gap: var(--space-4); }
+  :global([data-design="d21"]) .mobileHospitalMeta:empty { display: none; }
+  :global([data-design="d21"]) .mobileHospitalMeta > :first-child { margin-inline-start: 0; }
+  /* Keep the label and slots together; balance both sides of the action divider. */
+  :global([data-design="d21"]) .bookingGroup { row-gap: var(--space-12); }
+  :global([data-design="d21"]) .availability { row-gap: var(--space-8); }
+  :global([data-design="d21"]) .availabilityLabel { position: static; display: flex; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; gap: var(--space-8); }
+  :global([data-design="d21"]) .consultationOptions { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline-start: 0; gap: var(--space-8); }
+  :global([data-design="d21"]) .consultationOptions:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+  :global([data-design="d21"]) .consultationOption:only-child { justify-self: start; width: fit-content; max-width: 100%; }
+  :global([data-design="d21"]) .consultationOption {
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-6) var(--space-8);
+    border-radius: var(--radius-full);
+    background: var(--next-slot-fill);
+  }
+  :global([data-design="d21"]) .consultationIcon { margin-top: 0; }
+  :global([data-design="d21"]) .appointmentTime { font-size: var(--font-size-xs); font-weight: 500; line-height: var(--leading-normal); }
+  :global([data-design="d21"]) .footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-12); padding-top: var(--space-12); border-top: var(--space-1) solid var(--color-border); }
+  :global([data-design="d21"]) .fee { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: calc(var(--space-4) + var(--space-1)); }
+  :global([data-design="d21"]) .fee .label { color: var(--color-text-muted); line-height: var(--leading-normal); }
+  :global([data-design="d21"]) .book { min-height: calc(var(--space-48) - var(--space-4)); border-radius: var(--radius-md); }
+}
+
+@media (max-width: 767px) and (prefers-reduced-transparency: reduce) {
+  :global([data-design="d21"]) .imageExecutive { background: var(--color-executive-badge-surface); }
+}
+
+@media (max-width: 767px) and (forced-colors: active) {
+  :global([data-design="d21"]) :is(.overview, .body, .morphSurface, .consultationOption) { background: Canvas; color: CanvasText; }
+  :global([data-design="d21"]) .imageExecutive { visibility: visible; background: Canvas; color: CanvasText; }
 }

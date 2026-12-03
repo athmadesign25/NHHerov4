@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { X } from "lucide-react";
 import useFacilityOrganFilter from "@/components/facility/useFacilityOrganFilter";
@@ -11,7 +12,6 @@ import { organs } from "@/app/hospitals-clinics/organPatterns";
 import type { ServiceCard } from "./serviceDirectory";
 import FacilityHeading from "./FacilityHeading";
 import styles from "./FacilityProfile.module.css";
-import cardStyles from "@/app/specialities/page.module.css";
 
 export default function FacilityServices({ cards }: { cards: ServiceCard[] }) {
   const [query, setQuery] = useState("");
@@ -31,25 +31,23 @@ export default function FacilityServices({ cards }: { cards: ServiceCard[] }) {
   function reset() { setQuery(""); selectOrgan(null); }
 
   return <section id="services" className={`${styles.section} ${styles.services}`} style={LIBRARY_WHITE_PAGE_VARS}>
-    <FacilityHeading centered description="Explore the clinical specialities and services available here.">Services we offer</FacilityHeading>
+    <FacilityHeading centered>Services we offer</FacilityHeading>
     <LibraryDiscoveryDock id="facility-services-directory" currentTitle="Services we offer"
       parentLabel="Hospitals & Clinics" parentHref="/hospitals-clinics" showBreadcrumbSwitcher={false}
-      searchPlaceholder="Search medical specialties..." searchAriaLabel="Search medical specialties" searchQuery={query}
+      searchPlaceholder="Search specialities" searchAriaLabel="Search specialities" searchQuery={query}
       onSearchChange={value => { setQuery(value); selectLetter(null); }} gradId="facility-services-search"
       showOrgans={showOrganFilters && options.length > 0} organOptions={options} selectedOrgan={organ}
       onToggleOrgan={value => selectOrgan(value === organ ? null : value)} onClearOrgan={() => selectOrgan(null)}
       onOpenMobileFilters={() => picker.current?.showModal()}
       availableLetters={letters} selectedLetter={letter} onSelectLetter={selectLetter}
       headingText="Specialities" resultCount={results.length} onResetAll={reset}>
-      <div className={styles.servicesInner}>
-        <div className={`${cardStyles.cardsGrid} ${styles.servicesGrid}`}>{results.slice(0, limit).map(card => <Link key={card.title} href={card.href} aria-label={card.title} className={cardStyles.specialityCard}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img alt={card.title} loading="lazy" src={card.image} className={cardStyles.cardImage} />
-          <div className={cardStyles.cardOverlay} />
-          <div className={cardStyles.cardTextWrap}>
-            <div className={cardStyles.specialityNameRow}><span className={cardStyles.specialityName}>{card.title}</span></div>
-            <span className={cardStyles.cardAction}>{card.actionLabel}<span className={cardStyles.actionUnderline} aria-hidden="true" /></span>
-          </div>
+      <div className={styles.container}>
+        <div className={styles.grid}>{results.slice(0, limit).map(card => <Link key={card.title} href={card.href} className={styles.photoCard}>
+          <Image src={card.image} alt="" fill sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 31vw" />
+          <div className={styles.cardScrim} />
+          <div className={styles.cardCopy}><h3>{card.title}</h3><div className={styles.cardSlot}>
+            <span className={styles.cardRest}>Clinical speciality</span><span className={styles.cardCta}>{card.actionLabel}</span>
+          </div></div>
         </Link>)}</div>
         {!results.length && <p role="status">No matching specialities. Try another search or reset the filters.</p>}
         {results.length > limit && <button className={styles.loadMore} onClick={() => setLimit(limit + 6)}>Show more specialities</button>}

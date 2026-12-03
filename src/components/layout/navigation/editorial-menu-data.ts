@@ -1,6 +1,6 @@
 import {
   BookCheck, Stethoscope, Gauge, HeartHandshake, Play, BookOpen,
-  FileText, NotebookPen, Cpu, ScrollText, Users, GraduationCap, Radio,
+  FileText, NotebookPen, Cpu, ScrollText, Users, GraduationCap,
   ChartNoAxesCombined, Waypoints, BriefcaseBusiness, Newspaper, Handshake,
   type LucideIcon,
 } from "lucide-react";
@@ -59,7 +59,6 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
         { label: "Narayana Health Story", href: "/about-us", description: "How we started and where we're going", icon: ScrollText },
         { label: "Leadership", href: "/about-us/leadership", description: "The people behind Narayana Health", icon: Users },
         { label: "CSR & Sustainability", href: "/csr", description: "Our commitment to communities", icon: HeartHandshake },
-        { label: "Community Radio (90.4 FM)", href: "/community-radioprogram", description: "Namma Naadi grassroots health broadcasts", icon: Radio },
       ],
     },
     {

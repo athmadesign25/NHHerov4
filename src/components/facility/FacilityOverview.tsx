@@ -35,7 +35,7 @@ export default function FacilityOverview({ name, kind, overview, gallery, contac
         </address>
         <div className={styles.actions}>
           <Link className={styles.primaryButton} href={booking}>Find a doctor</Link>
-          <a className={styles.outlineButton} href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}><Phone size={16} />{contact.phone}</a>
+          <a className={styles.secondaryButton} href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}><Phone size={16} />{contact.phone}</a>
         </div>
       </div>
     </div>

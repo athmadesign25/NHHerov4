@@ -39,7 +39,7 @@ export default function ContactPage() {
         >
           <div className={styles.heroContacts}><ContactLinks /></div>
         </ListingHeroSection>
-        <DetailStickyBreadcrumb currentTitle="Contact Us" parentLabel="" />
+        <DetailStickyBreadcrumb currentTitle="Contact Us" parentLabel="" solidSurface />
       </ContactEnquiry>
       <section id="our-location" className={styles.locationSection} aria-labelledby="our-location-heading" data-nav-theme="light">
         <div className={styles.locationInner}><LocationFilters email={email} /></div>

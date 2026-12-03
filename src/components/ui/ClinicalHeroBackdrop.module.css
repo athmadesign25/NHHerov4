@@ -101,20 +101,31 @@
 
 }
 
-@media (max-width: 900px) {
-  .bottomOnlyMobile .heroGlass {
-    mask-image: linear-gradient(0deg, var(--black), rgba(var(--black-rgb), .85) 30%, rgba(var(--black-rgb), .3) 55%, transparent 75%);
+/* Standard mobile hero: overlay and blur sit only at the bottom so the title & subtext stay readable */
+@media (max-width: 768px) {
+  .heroGlass,
+  .speciality .heroLeftScrim {
+    inset: auto 0 -2px 0;
+    height: clamp(560px, 78vh, 760px);
   }
 
-  .bottomOnlyMobile.speciality .heroLeftScrim {
+  .heroGlass {
+    mask-image: linear-gradient(0deg, var(--black), rgba(var(--black-rgb), .85) 30%, rgba(var(--black-rgb), .3) 55%, transparent 75%);
+    -webkit-mask-image: linear-gradient(0deg, var(--black), rgba(var(--black-rgb), .85) 30%, rgba(var(--black-rgb), .3) 55%, transparent 75%);
+  }
+
+  .speciality .heroLeftScrim {
     background: linear-gradient(0deg,
       rgb(var(--scrim-foot-rgb, var(--scrim-rgb))),
-      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .88) 30%,
-      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .5) 55%,
-      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .12) 75%, transparent 90%);
+      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .99) 12%,
+      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .94) 28%,
+      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .82) 46%,
+      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .62) 62%,
+      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .35) 78%,
+      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .12) 90%, transparent);
   }
 
-  .bottomOnlyMobile .heroEdges {
-    background: linear-gradient(0deg, rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .92), rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .45) 20%, transparent 45%);
+  .heroEdges {
+    background: none;
   }
 }
