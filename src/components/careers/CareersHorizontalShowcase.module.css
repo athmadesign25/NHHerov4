@@ -425,3 +425,49 @@
     pointer-events: none;
   }
 }
+
+
+/* ─── Web edge fades (left & right): colour follows the background ───── */
+.edgeFades {
+  display: none;
+}
+
+@media (width > 1024px) {
+  .edgeFades {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    --edge-rgb: var(--white-rgb);
+  }
+
+  .edgeFadesDark {
+    --edge-rgb: var(--navy-900-rgb);
+  }
+
+  .edgeFades::before,
+  .edgeFades::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: clamp(calc(var(--space-64) + var(--space-8)), 12vw, calc(var(--space-128) + var(--space-64) + var(--space-8)));
+    backdrop-filter: blur(var(--space-6));
+    -webkit-backdrop-filter: blur(var(--space-6));
+  }
+
+  .edgeFades::before {
+    left: 0;
+    background: linear-gradient(to right, rgba(var(--edge-rgb), 0.95) 0%, rgba(var(--edge-rgb), 0.7) 40%, rgba(var(--edge-rgb), 0) 100%);
+    -webkit-mask-image: linear-gradient(to right, var(--black) 0%, var(--black) 40%, transparent 100%);
+    mask-image: linear-gradient(to right, var(--black) 0%, var(--black) 40%, transparent 100%);
+  }
+
+  .edgeFades::after {
+    right: 0;
+    background: linear-gradient(to left, rgba(var(--edge-rgb), 0.95) 0%, rgba(var(--edge-rgb), 0.7) 40%, rgba(var(--edge-rgb), 0) 100%);
+    -webkit-mask-image: linear-gradient(to left, var(--black) 0%, var(--black) 40%, transparent 100%);
+    mask-image: linear-gradient(to left, var(--black) 0%, var(--black) 40%, transparent 100%);
+  }
+}
