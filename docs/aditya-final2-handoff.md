@@ -1,0 +1,117 @@
+# Final doctor booking flow — aditya_final2
+
+`aditya_final2` is the persistent integration branch for the finished doctor
+discovery and booking journey. It starts from `demo-no-tokens` at
+`9b24346ec3cbcd06cb5fb73e40a1e1e5160048e0`, retaining the team's website updates.
+
+## Final screens
+
+| Screen | Published implementation |
+| --- | --- |
+| Doctor listing and Book Appointment entry | Design 21, V1 heading, Design A card expansion |
+| Doctor profile | Design 2 |
+| Slot selection | Shared appointment panel; desktop overlay and mobile bottom sheet |
+| Member selection and new member | Latest Summary 5 flow |
+| Booking summary | Summary 5, including the reused Design 4 benefits and savings |
+| Payment and recovery | Current shared payment, cancellation, retry and reservation states |
+| Confirmation | Confirmation 7 |
+
+These are the normal routes, including local development. Booking design
+switchers and alternative design query overrides are removed. Existing links
+with older design parameters still open the final journey. Search filters,
+consultation mode, hospital, date and booking navigation continue to work.
+
+Folders with historical design numbers may contain live shared components,
+styles, data or state logic. They are not a list of selectable previews. Do not
+delete them by name. Unrelated website sections retain the baseline behaviour.
+
+This is the existing stakeholder demonstration flow. Demo sign-in/OTP,
+appointment availability, benefits and the Razorpay-style payment simulation
+remain demonstrations; this handoff does not introduce production payments.
+
+For a deployed stakeholder demo, set `NH_BOOKING_PREVIEW_DRAFTS=true` to enable
+the existing server-side mock draft/receipt API and refresh recovery. Local
+development already enables it. This server-only setting does not expose design
+switchers; there is no need to enable `NEXT_PUBLIC_DESIGN_PREVIEW` for this flow.
+Mock draft storage is process-local and is not a production booking backend.
+
+## Working and publishing
+
+1. Continue design iteration in `NHHerov4_aditya4` on `aditya4_work`. Keep that
+   workspace's previews for exploration.
+2. Review and snapshot the finished source changes. Keep experimental controls
+   separate from shared UI/behaviour changes when preparing commits.
+3. Update the existing `aditya_final2` worktree. Apply only the new source delta
+   since the previous published snapshot, resolving shared-file changes against
+   this branch. Preserve its final-only route controllers.
+4. Check the diff against `origin/aditya_final2`, run the booking tests, TypeScript,
+   lint and production build, and inspect the flow on mobile and desktop.
+5. Commit the reviewed update and push `aditya_final2` normally. Keep its history;
+   do not recreate the branch, force-push, or replace the repository wholesale.
+6. Record the source checkpoint and validation evidence for the next update.
+
+The first source snapshot is
+`b5e80ae97c898e5b14d60f57a44d54ea00adccfd`, based on source HEAD
+`4e0e043eb7a7fe12ba77a094da717cc3722cb56a`. It is preserved locally at
+`preserve/aditya4-final2-source-20261203`; this preservation branch is not a team
+integration target. The initial source backup also contains a patch, changed-file
+archive and SHA-256 manifest at `/private/tmp/nh-final2-source-20261203`.
+
+Bring subsequent team baseline updates into `aditya_final2` through reviewed
+merges when required. Shared-file conflicts need review rather than an automatic
+choice of one entire file.
+
+## For teammates
+
+Merge this branch into your own working branch, or open a pull request from it
+into the team's integration branch:
+
+```sh
+git fetch origin
+git switch your-working-branch
+git merge origin/aditya_final2
+```
+
+Commit or stash your own unfinished work before merging. For later updates,
+repeat the fetch and merge; Git retains the shared history and brings in the
+new commits.
+
+## Validation commands
+
+```sh
+npm run lint
+npx tsc --noEmit
+node --test tests/*.test.mjs
+node scripts/check-booking-health-boundaries.mjs
+npm run build
+```
+
+The test suite uses `node:module.registerHooks`; run tests with Node 22.15+ or
+Node 24. The application itself uses the repository's existing runtime and
+dependencies. Report pre-existing full-repository lint failures separately
+from failures introduced by a handoff.
+
+Check normal and executive slots, unavailable dates, hospital/video mode,
+ONE clinic identity, member selection, appointment changes, payment options,
+payment recovery and confirmation. Verify that old preview query values cannot
+switch designs, and check widths 320, 375, 768, 1024 and 1440.
+
+## Initial handoff verification — 3 December 2026
+
+- 458 automated tests passed; no failures or skipped tests.
+- Production build and TypeScript passed; 112 static pages generated.
+- Focused ESLint passed for all 56 changed JavaScript/TypeScript files.
+- Design-token check passed against the baseline. The two new ONE brand tokens
+  keep the supplied pink outline consistent across clinic badges.
+- Booking/health module boundary check passed across 206 source files.
+- Browser checks passed at 320, 375, 768, 1024 and 1440 pixels with no listing
+  horizontal overflow. Old preview URLs still showed the final designs.
+- Mobile executive-slot pricing, unavailable-date clearing, member selection,
+  sticky horizontal payment buttons, appointment changes and demo payment
+  cancellation were exercised successfully.
+- Desktop profile booking, ONE clinic selection, summary, pay-at-hospital
+  confirmation and confirmation refresh passed with the demo draft API enabled.
+- Full repository lint reports 16 errors and 8 warnings in 17 files unchanged
+  from the baseline, including reference scripts and speciality components.
+  The original iteration workspace's files, Git status and diff were verified
+  unchanged after the handoff work.

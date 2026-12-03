@@ -37,9 +37,9 @@
 .detail dt { display: flex; align-items: center; gap: var(--space-12); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-body); }
 .detail dt > svg { flex-shrink: 0; }
 .detail dd { margin: var(--space-4) 0 0 var(--space-32); font-size: var(--font-size-base); font-weight: 500; line-height: var(--leading-body); overflow-wrap: anywhere; }
-.slot { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); }
+.slot { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-4); }
 .slot > span { white-space: nowrap; }
-.dot { margin-right: var(--space-8); color: var(--color-text-secondary); font-weight: 400; }
+.dot { margin-right: var(--space-4); color: var(--color-text-secondary); font-weight: 400; }
 .timezone { color: var(--color-text-secondary); font-size: var(--font-size-xs); font-weight: 400; }
 .secondaryText { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: 400; }
 .payment { border-top: var(--space-1) solid var(--confirmation-line); padding-top: var(--space-24); }

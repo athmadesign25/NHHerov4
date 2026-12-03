@@ -81,8 +81,7 @@
 .profileCueLabel::before { content: ""; position: absolute; inset: calc(var(--sp-1) / -2 - 1px) 0 100%; }
 .profileCueLabel[data-visible] { visibility: visible; opacity: 1; }
 .identityMeta { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--sp-1); row-gap: calc(var(--sp-1) / 2); margin-top: var(--sp-1); }
-.speciality, .experience { margin: 0; font-size: var(--font-size-sm); line-height: 1.5; overflow-wrap: anywhere; }
-.speciality, .experience { font-weight: 400; color: inherit; }
+.speciality, .experience { margin: 0; font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; color: var(--card-ink); overflow-wrap: anywhere; }
 .experience { display: flex; flex-wrap: wrap; column-gap: calc(var(--sp-1) / 2); }
 @container (max-width: 320px) {
   .identityMeta { flex-direction: column; row-gap: 0; }
@@ -418,7 +417,7 @@
 .consultationOption > svg { margin-top: calc(var(--sp-1) / 2); color: var(--color-emergency); }
 .appointmentTime { display: block; color: var(--card-ink); font-size: var(--card-slot-size); font-weight: 500; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: normal; }
 .footer { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-3); align-items: center; padding: 0; margin: 0; border: 0; }
-.fee { display: flex; flex-direction: column; gap: 0; text-align: start; }
+.fee { display: flex; flex-direction: column; gap: var(--space-1); text-align: start; }
 .feeAmount { font-size: var(--font-size-base); font-weight: 600; line-height: 1.2; letter-spacing: -.015em; color: var(--card-ink); }
 .fee .label { font-size: var(--font-size-xs); line-height: 1; white-space: nowrap; }
 .book { min-height: var(--sp-6); padding-inline: var(--sp-1); gap: var(--sp-1); font-size: var(--font-size-sm); }
@@ -509,8 +508,10 @@
 .nameCue { display: none; }
 
 /* Preserve desktop composition; mobile groups identity and booking like NH Care. */
-.overview, .portraitStack { display: contents; }
-.mobileProfileLink, .mobileQualifications, .mobileHospitalName, .imageExecutive, .mobileName { display: none; }
+/* Even without layout boxes, these wrappers must pass the card radius to
+   the portrait and full-card fade so neither paints square corners. */
+.overview, .portraitStack { display: contents; border-radius: inherit; }
+.mobileProfileLink, .mobileHospitalName, .imageExecutive, .mobileName { display: none; }
 
 @media (max-width: 767px) {
   :global([data-design="d21"]) .card {
@@ -526,19 +527,20 @@
     box-shadow: none;
   }
   :global([data-design="d21"]) .overview {
-    --mobile-photo-column: clamp(var(--space-96), 28vw, var(--space-128));
+    --mobile-photo-column: clamp(var(--space-80), 22vw, var(--space-96));
     position: relative;
     isolation: isolate;
     display: grid;
+    flex: 0 0 auto;
     grid-template-columns: var(--mobile-photo-column) minmax(0, 1fr);
     grid-template-rows: auto auto;
     min-height: 0;
     align-items: start;
-    gap: var(--space-8) 0;
+    gap: var(--space-8) var(--space-12);
     padding: 0;
     overflow: hidden;
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-    background: var(--blue-tint-100);
+    background: var(--color-bg-card);
   }
   :global([data-design="d21"]) .portraitStack { display: contents; }
   :global([data-design="d21"]) .portrait {
@@ -550,16 +552,17 @@
     border-radius: inherit;
     background: var(--blue-tint-100);
   }
-  /* Centre the portrait in the visible column, excluding its extra fade width. */
-  :global([data-design="d21"]) .photoFrame { inset-inline-start: calc(var(--space-20) * -1); width: calc(var(--mobile-photo-column) + var(--space-40)); height: 100%; mask-image: none; }
+  /* The portrait crop is centred inside its own column. The fade finishes
+     before the separate text gutter, so no photo sits behind the details. */
+  :global([data-design="d21"]) .photoFrame { inset-inline-start: calc(var(--space-12) * -1); width: calc(var(--mobile-photo-column) + var(--space-24)); height: 100%; mask-image: none; }
   :global([data-design="d21"]) .photo,
   :global([data-design="d21"]) .thumbnailPortrait .photo { object-fit: cover; object-position: center top; }
   :global([data-design="d21"]) .portraitFallback { width: var(--mobile-photo-column); justify-content: center; padding: var(--space-12); text-align: center; }
   :global([data-design="d21"]) .portraitFallback svg { width: var(--space-32); height: var(--space-32); }
   :global([data-design="d21"]) .scrim {
-    background: linear-gradient(90deg, transparent calc(var(--mobile-photo-column) - var(--space-32)), rgba(var(--white-rgb), 0.9) var(--mobile-photo-column), var(--color-bg-card) calc(var(--mobile-photo-column) + var(--space-40)));
+    background: linear-gradient(90deg, transparent calc(var(--mobile-photo-column) - var(--space-24)), var(--color-bg-card) var(--mobile-photo-column));
   }
-  :global([data-design="d21"]) :is(.share, .expertise, .profileLink, .nameCue, .nameLink) { display: none; }
+  :global([data-design="d21"]) :is(.share, .profileLink, .nameCue, .nameLink) { display: none; }
   :global([data-design="d21"]) .mobileName { display: inline; }
   :global([data-design="d21"]) .mobileProfileLink {
     grid-column: 2;
@@ -572,7 +575,7 @@
     gap: var(--space-4);
     /* Its stretched hit area covers the full header, independently of this label. */
     min-height: var(--space-20);
-    margin: 0 var(--card-content-inset) var(--card-content-inset) 0;
+    margin: 0 var(--card-content-inset) var(--space-12) 0;
     padding: 0;
     border-radius: var(--radius-sm);
     background: transparent;
@@ -590,32 +593,39 @@
   :global([data-design="d21"]) .mobileProfileLink:focus-visible::after { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(var(--space-2) * -1); }
   :global([data-design="d21"]) .mobileProfileLink:is(:hover, :active) { color: var(--color-primary-dark); text-decoration: underline; text-underline-offset: var(--space-2); }
   :global([data-design="d21"]) .identity {
+    /* Keep the expertise disclosure above the stretched profile link while
+       the remaining identity area still opens the doctor's profile. */
+    z-index: 5;
+    pointer-events: none;
     grid-column: 2;
     grid-row: 1;
     align-self: start;
     justify-content: flex-start;
     min-height: 0;
     min-width: 0;
-    padding: var(--card-content-inset) var(--card-content-inset) 0 0;
+    padding: var(--space-12) var(--card-content-inset) 0 0;
   }
   :global([data-design="d21"]) .name { min-height: 0; font-size: var(--font-size-base); line-height: var(--leading-snug); }
   :global([data-design="d21"]) .identityText > * + * { margin-block-start: var(--space-4); }
   :global([data-design="d21"]) .identityMeta { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: baseline; gap: var(--space-4); }
   :global([data-design="d21"]) .specialityGroup { flex: 0 1 auto; min-width: 0; }
-  :global([data-design="d21"]) .speciality { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
-  :global([data-design="d21"]) :is(.speciality, .experience) { font-size: var(--font-size-sm); line-height: var(--leading-normal); color: var(--card-muted); }
+  :global([data-design="d21"]) .speciality { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  :global([data-design="d21"]) :is(.specialityGroup, .speciality, .experience, .expertise) { font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 500; }
   :global([data-design="d21"]) .identityMeta .experience { display: inline-flex; margin-inline-start: 0; column-gap: var(--space-4); }
   :global([data-design="d21"]) .metaSeparator { display: inline; padding: 0; }
-  :global([data-design="d21"]) .mobileQualifications {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 1;
-    overflow: hidden;
-    margin: 0;
-    color: var(--card-muted);
-    font-size: var(--font-size-xs);
-    line-height: var(--leading-normal);
+  /* Keep both expertise variants on one text track. The chevron has an
+     expanded touch target at the right, clear of the profile link below. */
+  :global([data-design="d21"]) .expertiseToggle { position: relative; pointer-events: auto; min-height: 0; align-items: center; }
+  :global([data-design="d21"]) .expertiseToggle::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 0;
+    inset-block-start: calc((100% - var(--card-target)) / 2);
+    width: var(--card-target);
+    height: var(--card-target);
   }
+  :global([data-design="d21"]) .expertiseToggle > svg { margin-top: 0; }
+  :global([data-design="d21"]) .expertisePopover { pointer-events: auto; }
   :global([data-design="d21"]) .tags { position: static; order: 1; justify-content: flex-end; max-width: 100%; margin-top: var(--space-8); margin-bottom: 0; gap: var(--space-4); }
   :global([data-design="d21"]) .tags > .tagExecutive,
   :global([data-design="d21"]) .tags:has(> .tagExecutive:only-child) { display: none; }
@@ -658,7 +668,7 @@
   :global([data-design="d21"]) .hospitalRow > :is(.directions, .distance) { margin-top: 0; padding-block: 0; }
   :global([data-design="d21"]) .desktopHospitalName { display: none; }
   :global([data-design="d21"]) .mobileHospitalName { display: flex; align-items: center; gap: var(--space-4); }
-  :global([data-design="d21"]) .mobileHospitalLabel { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  :global([data-design="d21"]) .mobileHospitalLabel { display: inline-flex; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
   :global([data-design="d21"]) .mobileHospitalMeta { display: inline-flex; flex: 0 0 auto; align-items: center; gap: var(--space-4); }
   :global([data-design="d21"]) .mobileHospitalMeta:empty { display: none; }
   :global([data-design="d21"]) .mobileHospitalMeta > :first-child { margin-inline-start: 0; }
@@ -679,7 +689,7 @@
   :global([data-design="d21"]) .consultationIcon { margin-top: 0; }
   :global([data-design="d21"]) .appointmentTime { font-size: var(--font-size-xs); font-weight: 500; line-height: var(--leading-normal); }
   :global([data-design="d21"]) .footer { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--space-12); padding-top: var(--space-12); border-top: var(--space-1) solid var(--color-border); }
-  :global([data-design="d21"]) .fee { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--space-4); }
+  :global([data-design="d21"]) .fee { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: calc(var(--space-4) + var(--space-1)); }
   :global([data-design="d21"]) .fee .label { color: var(--color-text-muted); line-height: var(--leading-normal); }
   :global([data-design="d21"]) .book { min-height: calc(var(--space-48) - var(--space-4)); border-radius: var(--radius-md); }
 }

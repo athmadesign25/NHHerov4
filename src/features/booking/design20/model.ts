@@ -188,7 +188,7 @@ export function design20InlineUrl(draft: Design15Draft, returnTo: string): strin
   return `${url.pathname}?${url.searchParams}`;
 }
 
-/** Retain only this clinician's local profile route and its deliberate design preview. */
+/** Retain only this clinician's canonical local profile route. */
 export function design20ProfileEntryUrl(entry: string | null | undefined, doctorId: string): string | undefined {
   if (!entry?.startsWith("/") || entry.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(entry)) return undefined;
   try {
@@ -197,8 +197,7 @@ export function design20ProfileEntryUrl(entry: string | null | undefined, doctor
     const doctor = getDesign20DirectoryDoctor(doctorId);
     const source = match ? getDesign20DirectoryDoctor(decodeURIComponent(match[1])) : null;
     if (url.origin !== "https://nh.local" || !doctor || source?.id !== doctor.id) return undefined;
-    const profileDesign = url.searchParams.get("profileDesign");
-    return `${doctorProfilePath(doctor)}${profileDesign === "1" || profileDesign === "2" ? `?profileDesign=${profileDesign}` : ""}`;
+    return doctorProfilePath(doctor);
   } catch { return undefined; }
 }
 
@@ -217,7 +216,7 @@ export function design20BackUrl(draft: Design15Draft, returnTo: string, bookingE
   return `${url.pathname}?${url.searchParams}`;
 }
 
-export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingEntry?: string | null, summaryDesign?: string | null): string {
+export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingEntry?: string | null): string {
   const params = new URLSearchParams({ design: "d20", returnTo: design20ListingReturnTo(returnTo),
     mode: draft.selection.mode, hospital: draft.selection.hospital, date: draft.selection.date });
   const entry = design20ProfileEntryUrl(bookingEntry, draft.doctorId);
@@ -227,7 +226,6 @@ export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingE
     return `/doctors/${encodeURIComponent(draft.doctorId)}/book/confirmation?${params}`;
   }
   params.set("step", draft.stage);
-  if (summaryDesign && /^[1-5]$/.test(summaryDesign)) params.set("summaryDesign", summaryDesign);
   if ((draft as Design20Draft).reservationSkipped) params.set("reservation", "1");
   return `/doctors/${encodeURIComponent(draft.doctorId)}/book?${params}`;
 }

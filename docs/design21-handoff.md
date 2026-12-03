@@ -1,5 +1,8 @@
 # Design 21 booking handoff
 
+> Historical handoff notes. For the current final-only branch and update
+> process, use [aditya_final2-handoff.md](aditya-final2-handoff.md).
+
 `aditya4_work` contains Design 21 as the only doctor discovery and appointment flow. The full iteration archive is on `aditya3_work` at `881d021`. Earlier Git history remains available; this cleanup removes rejected flow implementations from the current checkout.
 
 ## Entry points and journey

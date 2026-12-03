@@ -119,8 +119,34 @@ A viewport-anchored dock uses `width: var(--booking-dock-width)` and
 `margin-inline: auto`. Expanded and collapsed states keep the same width.
 If an outer wrapper already supplies the gutters, its inner surface uses
 only `max-width: var(--booking-dock-max-width)` to avoid double insets.
-Do not override these dimensions at mobile breakpoints. This rule excludes
-small call-support and design-preview controls.
+Collapsed docks keep these dimensions at mobile breakpoints. Below 640px,
+the expanded appointment selector is a full-width bottom sheet, with rounded
+top corners and safe-area padding inside its fixed action footer. Tablet and
+desktop retain the expanded dock. This rule excludes small call-support and
+design-preview controls.
+
+### Booking identity and detail icons
+
+The active booking journey uses `features/booking/shared/BookingAvatar` for
+both doctors and members. Standard portraits are 48px at every step (slot
+selection, member selection, summary, payment recovery and confirmation).
+Portraits use `--radius-md` (10px); image-error initials keep the same geometry.
+Navigation is an intentional exception: retain its original circular avatars
+and responsive sizing rather than applying the booking portrait treatment.
+Doctor crops are shared by the component, so screens must not override them.
+The member handoff animation uses this same component and standard size.
+
+Appointment metadata uses the `standard` class in shared `design20/BookingDetailIcon.module.css`:
+48px tiles, `--radius-md` corners, 20px outline glyphs, and neutral
+`--journey-paper-icon-bg` fill. Summary, recovery and confirmation must not
+retint these ordinary metadata icons by status. Use 48px identity columns
+with 12px text gaps so photos and icon containers have equal visual size.
+Status messages retain their semantic colours. Benefit artwork and sponsor
+logos retain their established designs. Discovery-card and profile-hero
+photography remains full bleed rather than using the compact avatar rules.
+
+Booking action buttons use `--radius-md` (10px), matching the doctor-listing
+CTAs. Keep photo tiles and content containers on their own radius tokens.
 
 ### Motion
 

@@ -47,12 +47,12 @@ export default function AppointmentEditor({ doctor, selection, now, busy = false
   };
 
   return <section className={styles.editor} aria-labelledby={`${id}-heading`}>
-    <h3 id={`${id}-heading`} ref={heading} tabIndex={-1}>Edit appointment</h3>
+    <h3 id={`${id}-heading`} ref={heading} tabIndex={-1}>Change appointment</h3>
     <fieldset className={styles.controls} disabled={busy}>
       <legend className={styles.srOnly}>Appointment options</legend>
       <AppointmentSelector showHospitalDirections doctor={doctor} selection={draft} now={now} onChange={next => {
         setDraft(next);
-        setNotice(next.time ? "" : "Choose a time to confirm your appointment.");
+        setNotice("");
       }} />
     </fieldset>
     {notice && <p className={styles.notice} role="status">{notice}</p>}

@@ -7,6 +7,16 @@ import type { TimeSlot } from "./types";
 import { indiaAppointmentTimestamp, indiaClock, indiaDate } from "./appointmentTime";
 import { getExecutiveSlot } from "./executiveSlots";
 
+/** Demo-only closed days for the first three D20/D21 preview doctors.
+ * India-local offsets keep three future examples visible as the demo ages.
+ * The shared schedule also drives the summary editor and save validation.
+ */
+const DESIGN20_UNAVAILABLE_DAY_OFFSETS: Readonly<Record<string, readonly number[]>> = {
+  "dr-1": [2, 4, 6],
+  "dr-ashley": [2, 5, 7],
+  "dr-3": [3, 5, 8],
+};
+
 /**
  * Design 3 preview schedule only. Its demo grid includes the exact listing slot;
  * a real integration must replace both with hospital-specific availability IDs.
@@ -30,6 +40,8 @@ export function getDesign3BookingSlots(
 
   if (indiaAppointmentTimestamp(date, "12:00 AM") === null) return [];
   if (date < indiaDate(now) || date >= indiaDate(now, windowDays)) return [];
+  if (scheduleContext === "d20" && DESIGN20_UNAVAILABLE_DAY_OFFSETS[doctor.id]
+    ?.some(offset => date === indiaDate(now, offset))) return [];
 
   const advertisedSlot = nextSlot(doctor, mode, now);
   const slots = generateTimeSlots();

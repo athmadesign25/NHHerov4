@@ -15,6 +15,7 @@ import { design17ProfileUrl } from "@/features/search/design17Profile";
 import ProfileShare from "./ProfileShare";
 import HospitalLocationMenu from "./HospitalLocationMenu";
 import ClinicBadge from "./ClinicBadge";
+import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import ExpertiseSummary from "./ExpertiseSummary";
 import SpecialitySummary from "./SpecialitySummary";
 import { getDesign20Availability } from "@/features/search/design20Availability";
@@ -109,9 +110,8 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
 
   const closeLocations = useCallback(() => setLocOpen(false), []);
   const mobileHospitalName = <span className={styles.mobileHospitalName}>
-    <span className={styles.mobileHospitalLabel}>{activeHospital || "Contact NH for hospital details"}</span>
+    <ClinicLocationName location={activeHospital || "Contact NH for hospital details"} truncate className={styles.mobileHospitalLabel} />
     <span className={styles.mobileHospitalMeta}>
-      <ClinicBadge location={activeHospital} />
       {locations.length > 1 && <span className={styles.moreLocations} aria-hidden>+{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span>}
     </span>
   </span>;
@@ -149,7 +149,6 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
             <span>{experienceYears}+ yrs</span>
           </span>}
         </div>}
-        {doc.degrees && <p className={styles.mobileQualifications} title={doc.degrees}>{doc.degrees}</p>}
         <ExpertiseSummary terms={content.fullExpertise} />
         {content.language && <p className={styles.languageMatch}>Speaks {content.language}</p>}
         <Link href={profileUrl} className={styles.profileLink} aria-label={`View profile of ${doc.name}`}>View profile <ArrowRight size={14} aria-hidden /></Link>
@@ -167,9 +166,9 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
           {locations.length > 1 ? <button ref={locationButtonRef} type="button" className={`${styles.hospital} ${styles.hospitalSelector}`}
             aria-expanded={locOpen} aria-controls={popId}
             aria-label={`${activeHospital}. Change hospital or clinic for ${doc.name}, ${locations.length} locations`} onClick={() => setLocOpen(previous => !previous)}>
-            <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}>{activeHospital.slice(0, hospitalNameSplit + 1)}<span className={styles.hospitalNameEnd}>{activeHospital.slice(hospitalNameSplit + 1)}<ClinicBadge location={activeHospital} />{" "}<span className={styles.moreLocations} aria-hidden>· +{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span></span></span>
+            <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}><ClinicBadge location={activeHospital} />{activeHospital.slice(0, hospitalNameSplit + 1)}<span className={styles.hospitalNameEnd}>{activeHospital.slice(hospitalNameSplit + 1)}{" "}<span className={styles.moreLocations} aria-hidden>· +{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span></span></span>
             {mobileHospitalName}
-          </button> : <p className={styles.hospital} title={activeHospital}><Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}>{activeHospital || "Contact NH for hospital details"}<ClinicBadge location={activeHospital} /></span>{mobileHospitalName}</p>}
+          </button> : <p className={styles.hospital} title={activeHospital}><Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}><ClinicLocationName location={activeHospital || "Contact NH for hospital details"} /></span>{mobileHospitalName}</p>}
           {travelInfo?.directionsUrl ? <a className={styles.directions} href={travelInfo.directionsUrl} target="_blank" rel="noopener noreferrer" title="Get directions" aria-label={`${distanceLabel ? `${distanceLabel}. ` : ""}${directionsLabel}`}>
             {distanceLabel && <span>{distanceLabel}</span>}
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
@@ -183,7 +182,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
             const practice = doc.practiceLocations?.find(location => location.hospital === hospital);
             const distance = mode === "hospital" ? practice?.distanceKm ?? (!live ? getDesign16HospitalPreview(hospital)?.distanceKm : undefined) : undefined;
             return <li key={hospital}><button type="button" className={styles.locationOption} aria-pressed={hospital === activeHospital} onClick={() => chooseLocation(hospital)}>
-              <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span>{hospital}<ClinicBadge location={hospital} />{distance !== undefined && <span className={styles.locationHint}>{distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km</span>}</span>
+              <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span><ClinicLocationName location={hospital} />{distance !== undefined && <span className={styles.locationHint}>{distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km</span>}</span>
               <span className={styles.locationCheck} aria-hidden>{hospital === activeHospital && <Check size={12} strokeWidth={3} />}</span>
             </button></li>;
           })}

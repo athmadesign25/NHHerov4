@@ -25,8 +25,8 @@
 .detailRow { display: grid; grid-template-columns: var(--space-24) minmax(0, 1fr); align-items: start; gap: var(--space-8); }
 .detailRow > svg { margin-top: var(--space-2); color: var(--d7-muted); }
 .label { display: block; font-size: var(--font-size-xs); line-height: var(--leading-body); color: var(--d7-muted); margin-bottom: var(--space-4); }
-.selectedSlot { display: flex; flex-wrap: wrap; column-gap: var(--space-8); row-gap: var(--space-4); font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 600; }
-.slotTime { display: inline-flex; align-items: baseline; gap: var(--space-8); white-space: nowrap; }
+.selectedSlot { display: flex; flex-wrap: wrap; column-gap: var(--space-4); row-gap: var(--space-4); font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 600; }
+.slotTime { display: inline-flex; align-items: baseline; gap: var(--space-4); white-space: nowrap; }
 .slotSeparator { color: var(--d7-muted); font-weight: 400; }
 .detailRow p { color: var(--d7-text); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .edit { display: inline-flex; align-items: center; justify-content: flex-start; min-height: calc(var(--space-40) + var(--space-4)); min-width: calc(var(--space-40) + var(--space-4)); margin-block: calc(var(--space-8) * -1); padding: 0; border: 0; border-radius: var(--radius-md); background: none; color: var(--color-primary); font: inherit; font-weight: 500; font-size: var(--font-size-sm); line-height: var(--leading-body); cursor: pointer; transition: color var(--duration-fast); }
@@ -87,7 +87,7 @@
   .container { --booking-dock-space: calc(var(--space-128) + var(--space-48)); }
   .bookingDetails, .payment { padding: var(--space-16); }
   .content { gap: var(--space-16); }
-  .selectedSlot { font-size: var(--font-size-sm); gap: var(--space-4) var(--space-8); }
+  .selectedSlot { font-size: var(--font-size-sm); gap: var(--space-4) var(--space-4); }
 }
 @media (hover: hover) {
   .edit:hover:not(:disabled), .back:hover:not(:disabled) { color: var(--color-primary-dark); }

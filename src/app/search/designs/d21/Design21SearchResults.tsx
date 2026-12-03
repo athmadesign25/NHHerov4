@@ -5,5 +5,5 @@ import DoctorCard from "../d20/DoctorCard";
 import styles from "../d17/Design17SearchResults.module.css";
 
 export default function Design21SearchResults({ catalogs }: { catalogs: SearchCatalogs }) {
-  return <Design3SearchResults catalogs={catalogs} previewVariant="d21" cardComponent={DoctorCard} gridClassName={styles.grid} />;
+  return <Design3SearchResults catalogs={catalogs} cardComponent={DoctorCard} gridClassName={styles.grid} />;
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type ComponentProps, type KeyboardEvent } from "react";
 import { Search } from "lucide-react";
+import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import type DoctorFilters from "../../doctors/DoctorFilters";
 import type MobileFilterPreferences from "./MobileFilterPreferences";
 import { design21FilterOptions } from "@/features/search/design21FilterSearch";
@@ -70,7 +71,7 @@ export default function MobileDoctorFilters({ filters, preferences: prefs, resul
         {options.map(option => <label key={option.value} className={styles.option}>
           <input type="checkbox" checked={filters.value[facet].includes(option.value)} onChange={() => filters.onChange({ ...filters.value,
             [facet]: filters.value[facet].includes(option.value) ? filters.value[facet].filter(value => value !== option.value) : [...filters.value[facet], option.value],
-          })} /><span>{option.value}</span>
+          })} /><span>{facet === "hospitals" ? <ClinicLocationName location={option.value} /> : option.value}</span>
         </label>)}
         {!options.length && <p className={styles.hint} role="status">{query ? "No matches. Try another search." : "No options available with these filters."}</p>}
       </fieldset>}
