@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Check, X } from "lucide-react";
+import { X } from "lucide-react";
 import type Lenis from "lenis";
 import { COUPONS, SPONSORSHIP_PLANS, design20Pricing, isDesign20CouponEligible, type SponsorshipId } from "./pricing";
 import BenefitIcon, { SponsorMark } from "./BenefitIcon";
 import styles from "./BenefitsDialog.module.css";
+import BenefitOfferCard from "./BenefitOfferCard";
 
 interface BenefitsDialogProps {
   kind: "coupon" | "sponsorship";
@@ -86,9 +87,9 @@ export default function BenefitsDialog({ kind, fee, discountCode, sponsorshipId,
       </header>
 
       {coupons ? <>
-        <form className={styles.codeForm} onSubmit={event => { event.preventDefault(); applyCoupon(code); }}>
-          <label htmlFor={`${id}-code`}>Have a coupon code?</label>
-          <div><input id={`${id}-code`} value={code} placeholder="Enter code" autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={24} disabled={busy} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} onChange={event => { setCode(event.target.value.toUpperCase()); setError(""); }} /><button type="submit" className={styles.apply} aria-label="Apply entered coupon code" disabled={busy || !code.trim()}>Apply</button></div>
+        <form className={styles.codeForm} onSubmit={event => { event.preventDefault(); if (code.trim() && !busy) applyCoupon(code); }}>
+          <label className={styles.srOnly} htmlFor={`${id}-code`}>Coupon code</label>
+          <div><input id={`${id}-code`} value={code} placeholder="Enter coupon code" autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={24} disabled={busy} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} onChange={event => { setCode(event.target.value.toUpperCase()); setError(""); }} />{code.trim() && <button type="submit" className={styles.apply} aria-label="Apply entered coupon code" disabled={busy}>Apply</button>}</div>
         </form>
         {error && <p id={`${id}-error`} className={styles.error} role="alert">{error}</p>}
         <ul className={styles.offers} aria-label="Available coupons">
@@ -96,10 +97,11 @@ export default function BenefitsDialog({ kind, fee, discountCode, sponsorshipId,
             const eligible = isDesign20CouponEligible(fee, coupon.code, sponsorshipId);
             const selected = pricing.coupon?.code === coupon.code && pricing.hasCoupon;
             const saving = design20Pricing(fee, coupon.code, sponsorshipId).couponDiscount;
-            return <li key={coupon.code} className={`${styles.offer} ${selected ? styles.selected : ""}`}>
-              <div className={styles.offerCopy}><span className={styles.code}>{coupon.code}</span><h3>{eligible ? `Save ${saving}` : coupon.title}</h3><p>{context === "checkup" ? coupon.description.replace("consultation", "checkup") : coupon.description}</p>{!eligible && <small>Not eligible for this payable amount</small>}</div>
-              <div className={styles.offerAction}>{selected ? <span className={styles.applied}><Check className={styles.check} size={16} strokeWidth={2.5} aria-hidden />Applied</span> : <button className={styles.apply} type="button" disabled={busy || !eligible} aria-label={`Apply ${coupon.code}`} onClick={() => applyCoupon(coupon.code)}>Apply</button>}</div>
-            </li>;
+            return <BenefitOfferCard key={coupon.code} name={coupon.code}
+              saving={eligible ? `Save ${saving}` : coupon.title}
+              description={context === "checkup" ? coupon.description.replace("consultation", "checkup") : coupon.description}
+              selected={selected} disabled={busy} eligible={eligible}
+              onApply={() => applyCoupon(coupon.code)} />;
           })}
         </ul>
         {pricing.hasCoupon && <footer className={styles.footer}><button className={styles.remove} type="button" disabled={busy} onClick={() => applyCoupon("")}>Remove coupon</button></footer>}
@@ -108,11 +110,10 @@ export default function BenefitsDialog({ kind, fee, discountCode, sponsorshipId,
           {SPONSORSHIP_PLANS.map(plan => {
             const selected = plan.id === sponsorshipId;
             const saving = design20Pricing(fee, undefined, plan.id).sponsorshipDiscount;
-            return <li className={`${styles.offer} ${styles.planOffer} ${selected ? styles.selected : ""}`} key={plan.id}>
-              <SponsorMark id={plan.id} />
-              <div className={styles.offerCopy}><strong className={styles.planName}>{plan.label}</strong><h3>Save {saving}</h3><p>{context === "checkup" ? plan.description.replace("consultation", "checkup") : plan.description}</p></div>
-              <div className={styles.offerAction}>{selected ? <span className={styles.applied}><Check className={styles.check} size={16} strokeWidth={2.5} aria-hidden />Applied</span> : <button className={styles.apply} type="button" disabled={busy} aria-label={`Apply ${plan.label}`} onClick={() => applySponsorship(plan.id)}>Apply</button>}</div>
-            </li>;
+            return <BenefitOfferCard key={plan.id} name={plan.label} mark={<SponsorMark id={plan.id} />}
+              saving={`Save ${saving}`}
+              description={context === "checkup" ? plan.description.replace("consultation", "checkup") : plan.description}
+              selected={selected} disabled={busy} onApply={() => applySponsorship(plan.id)} />;
           })}
         </ul>
         {pricing.hasSponsorship && <footer className={styles.footer}><button className={styles.remove} type="button" disabled={busy} onClick={() => applySponsorship(null)}>Remove sponsorship benefit</button></footer>}

@@ -208,6 +208,8 @@
   --color-border-light: var(--blue-tint-50);
 
   --color-success: var(--green-500);
+  --color-location-nearest-bg: #FEFCE8;
+  --color-location-nearest-text: #A16207;
 
   /* Typography */
   /* Inter is self-hosted by next/font (see layout.tsx), which exposes it as

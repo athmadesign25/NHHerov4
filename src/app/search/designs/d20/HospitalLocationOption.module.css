@@ -1,0 +1,10 @@
+.option { position: relative; }
+.option > :not(.select) { position: relative; pointer-events: none; }
+.select { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+.option[data-selected="true"] { background: var(--color-menu-selected); }
+.option:has(.select:hover), .option:has(.select:focus-visible) { background: var(--color-menu-hover); }
+.option:has(.select:active) { background: var(--color-menu-pressed); }
+.option[data-selected="true"] .check { background: var(--red-500); border-color: var(--red-500); color: var(--color-text-inverse); }
+.meta { min-height: calc(var(--space-40) + var(--space-4)); display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-6); margin-top: var(--space-6); }
+.meta .directions { pointer-events: auto; margin-inline-start: 0; }
+.nearest { display: inline-flex; align-items: center; min-height: var(--space-24); padding-inline: var(--space-8); border: 0; border-radius: var(--radius-full); background: var(--color-location-nearest-bg); color: var(--color-location-nearest-text); font-size: var(--font-size-xs); font-weight: 500; line-height: var(--leading-body); white-space: nowrap; }

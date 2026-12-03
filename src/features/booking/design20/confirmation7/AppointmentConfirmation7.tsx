@@ -1,6 +1,7 @@
 "use client";
 
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
+import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
 import { useCallback, useId, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
@@ -47,11 +48,9 @@ export default function AppointmentConfirmation7({ doctor, draft, pricing, headi
   const travel = getDesign16HospitalPreview(selection.hospital);
   const profile = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: selection.hospital }));
   const distance = profile?.practiceLocations?.find(location => location.hospital === selection.hospital)?.distanceKm ?? travel?.distanceKm;
-  const distanceLabel = distance !== undefined ? `${distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km` : "Directions";
-  const directions = travel?.directionsUrl ?? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selection.hospital)}`;
   const calendarUrl = draft.receipt ? `data:text/calendar;charset=utf-8,${encodeURIComponent(receiptCalendar(draft.receipt, doctor.name))}` : undefined;
 
-  return <article className={styles.confirmation} aria-labelledby={`${id}-title`}>
+  return <article className={`${styles.confirmation} ${layout.confirmation}`} aria-labelledby={`${id}-title`}>
     <ConfirmationIntro titleId={`${id}-title`} headingRef={headingRef} onComplete={finishIntro} />
 
     <motion.div className={`${styles.receipt} ${layout.receipt}`}
@@ -89,7 +88,7 @@ export default function AppointmentConfirmation7({ doctor, draft, pricing, headi
                 <h3 className={styles.detailLabel}>Consultation details</h3>
                 <div className={styles.location}>
                   <p className={styles.locationText}>{hospitalVisit ? <ClinicLocationName location={selection.hospital} /> : "Video consultation"}
-                    {hospitalVisit && <a className={styles.distancePill} href={directions} target="_blank" rel="noopener noreferrer" title="Get directions" aria-label={`${distanceLabel}. Get directions to ${travel?.directionsDestination ?? selection.hospital} (opens in a new tab)`}>{distanceLabel}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m10.6 2.6-8 8a2 2 0 0 0 0 2.8l8 8a2 2 0 0 0 2.8 0l8-8a2 2 0 0 0 0-2.8l-8-8a2 2 0 0 0-2.8 0Z" /><path d="M8.5 15v-4h7m-3-3 3 3-3 3" /></svg></a>}
+                    {hospitalVisit && <HospitalDirections location={selection.hospital} distanceKm={distance} />}
                   </p>
                 </div>
               </div>

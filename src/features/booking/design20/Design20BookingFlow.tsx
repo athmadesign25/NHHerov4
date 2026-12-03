@@ -22,6 +22,7 @@ import { protectConfirmedBookingMember } from "./memberSelection";
 import BookingSummary5 from "./summary5/BookingSummary5";
 import summary5Styles from "./summary5/BookingSummary5.module.css";
 import styles from "../design17/Booking.module.css";
+import pageStyles from "./BookingPage.module.css";
 import summaryStyles from "./BookingSummary.module.css";
 import previousSummaryStyles from "./previous/BookingSummary.module.css";
 import confirmationStyles from "./AppointmentConfirmation.module.css";
@@ -53,8 +54,8 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
     if (needsSlotSelection) router.replace(slotEntry);
   }, [needsSlotSelection, router, slotEntry]);
   const pricing = design20Pricing(activeDoctor.fee, draft.discountCode, draft.sponsorshipId, draft.useHealthCredits);
-  return <div className={`${styles.page} ${summaryStyles.page} ${showConfirmation ? confirmationStyles.page : ""}`} data-design17-booking="d20" data-booking-confirmed={showConfirmation || undefined} data-confirmation-design={showConfirmation ? 7 : undefined}>
-    <div className={`${styles.container} ${previousSummaryStyles.container} ${summary5Styles.container}`}>
+  return <div className={`${styles.page} ${pageStyles.page} ${summaryStyles.page} ${showConfirmation ? confirmationStyles.page : ""}`} data-design17-booking="d20" data-booking-confirmed={showConfirmation || undefined} data-confirmation-design={showConfirmation ? 7 : undefined}>
+    <div className={`${styles.container} ${pageStyles.container} ${previousSummaryStyles.container} ${summary5Styles.container}`}>
       {!showConfirmation && !reserved && <header className={`${previousSummaryStyles.intro} ${summary5Styles.intro} ${previousSummaryStyles.introWithBack}`}>
         {confirmed || flow.missingReceipt
           ? <Link className={previousSummaryStyles.titleBack} href={flow.returnTo} aria-label="Back to doctors" title="Back to doctors"><ArrowLeft size={20} aria-hidden /></Link>

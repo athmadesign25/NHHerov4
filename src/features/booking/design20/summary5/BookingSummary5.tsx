@@ -1,6 +1,7 @@
 "use client";
 
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
+import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { CalendarDays, Check, MapPin, Video } from "lucide-react";
@@ -76,7 +77,7 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
         <div className={styles.detailItems}>
         {member && <div ref={memberIdentity} className={styles.identity} data-transferring={Boolean(transfer) || undefined}><BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials /><div><h3 ref={memberHeading} tabIndex={-1}><span className={styles.srOnly}>Booking for </span>{member.patient.name}</h3><p>{memberDescription(member.patient)}</p></div></div>}
         <div className={styles.identity}><BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" /><div><h3>{doctor.name}</h3><p>{doctor.speciality}</p></div></div>
-        <div className={styles.detailRow}><span className={styles.detailIcon}>{selection.mode === "hospital" ? <MapPin size={20} aria-hidden /> : <Video size={20} aria-hidden />}</span><div><p>{selection.mode === "hospital" ? <ClinicLocationName location={selection.hospital} /> : "Video consultation"}</p></div></div>
+        <div className={styles.detailRow}><span className={styles.detailIcon}>{selection.mode === "hospital" ? <MapPin size={20} aria-hidden /> : <Video size={20} aria-hidden />}</span><div><p>{selection.mode === "hospital" ? <><ClinicLocationName location={selection.hospital} /><HospitalDirections location={selection.hospital} /></> : "Video consultation"}</p></div></div>
         <div className={styles.detailRow}>
           <span className={styles.detailIcon}><CalendarDays size={20} aria-hidden /></span>
           <div>

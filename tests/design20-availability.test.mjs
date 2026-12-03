@@ -153,3 +153,24 @@ test("supplied per-practice availability is used for live doctors without borrow
   assert.equal(resolve({ ...live, hospital: "Practice B" }, "video"), null, "Missing practice video slot must not use Practice A's slot");
   assert.deepEqual(live, before);
 });
+
+
+test("hospital travel includes stable demo kilometres for every clinic and the correct destination", async () => {
+  const { getDesign16HospitalPreview } = await import("../src/features/search/design16HospitalPreview.ts");
+  const name = "Narayana ONE Clinic, Demo locality";
+  const first = getDesign16HospitalPreview(name);
+  assert.ok(first.distanceKm > 0);
+  assert.deepEqual(getDesign16HospitalPreview(name), first);
+  assert.equal(new URL(first.directionsUrl).searchParams.get("destination"), name);
+  assert.equal(getDesign16HospitalPreview(""), null);
+});
+
+test("nearest badge requires more than two locations and respects supplied distances", async () => {
+  const { nearestPreviewHospital } = await import("../src/features/search/design16HospitalPreview.ts");
+  const names = ["Clinic A", "Hospital B", "Hospital C"];
+  const practices = names.map((hospital, index) => ({ hospital, distanceKm: [8, 2, 5][index] }));
+  assert.equal(nearestPreviewHospital(names.slice(0, 2), practices), null);
+  assert.equal(nearestPreviewHospital(names, practices), "Hospital B");
+  assert.equal(nearestPreviewHospital([...names].reverse(), practices), "Hospital B");
+  assert.deepEqual(names, ["Clinic A", "Hospital B", "Hospital C"]);
+});

@@ -12,7 +12,7 @@ discovery and booking journey. It starts from `demo-no-tokens` at
 | Doctor profile | Design 2 |
 | Slot selection | Shared appointment panel; desktop overlay and mobile bottom sheet |
 | Member selection and new member | Latest Summary 5 flow |
-| Booking summary | Summary 5, including the reused Design 4 benefits and savings |
+| Booking summary | Summary 5, with ticket-style benefits, collapsible receipt and applied credit savings |
 | Payment and recovery | Current shared payment, cancellation, retry and reservation states |
 | Confirmation | Confirmation 7 |
 
@@ -115,3 +115,31 @@ switch designs, and check widths 320, 375, 768, 1024 and 1440.
   from the baseline, including reference scripts and speciality components.
   The original iteration workspace's files, Git status and diff were verified
   unchanged after the handoff work.
+
+## Booking refinements handoff — 3 December 2026
+
+This update includes the changes after `11778334`: shared hospital directions
+and nearest-location badges, profile FAQ/help styling and page gutters, coupon
+and sponsorship tickets, the updated payment receipt, consistent WEB/MWEB
+surfaces, and explicit health-credit savings. The vertical divider between the
+booking-summary columns has been removed. The final-only screen mapping above
+is retained; no design switchers were added.
+
+Source: the current `aditya4_work` working tree at source HEAD
+`4e0e043eb7a7fe12ba77a094da717cc3722cb56a`. Its corresponding source-file SHA-256
+manifest was saved locally at `/private/tmp/nh-final2-source-handoff-latest.json`.
+Existing final-branch route controllers, clinical-library imports and team
+baseline styling were preserved when applying the source changes.
+
+Validation for this handoff:
+
+- Production build and TypeScript passed.
+- All 75 targeted availability, pricing, booking-flow, member-selection,
+  navigation and payment-recovery tests passed.
+- ESLint passed for all 23 changed JavaScript/TypeScript files.
+- Booking/health module boundaries passed across 217 source files.
+- Earlier DOM checks covered summary alignment, benefit states, coloured fills,
+  keyboard disclosure and overflow at 320, 375, 639, 768, 1024 and 1440 pixels.
+  No screenshot passes were performed, per the design-review preference.
+- Full-repository lint still reports the existing 16 errors and 8 warnings in
+  unrelated baseline files. None of those files is modified by this update.

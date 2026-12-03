@@ -1,6 +1,7 @@
 "use client";
 
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
+import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
 import ExecutiveSlotTag from "./ExecutiveSlotTag";
 import { useId, type ReactNode, type RefObject } from "react";
@@ -68,7 +69,7 @@ export default function AppointmentBookingPanel({
           disabled={busy} aria-label="Change appointment date, time and consultation details" aria-expanded={false} aria-controls={panelId}>Change</button>}
       </div>
       {!expanded && <span className={presentation.consultationSummary}>
-        {selection.mode === "hospital" ? <ClinicLocationName location={selection.hospital} /> : "Video consultation"}
+        {selection.mode === "hospital" ? <><ClinicLocationName location={selection.hospital} /><HospitalDirections location={selection.hospital} /></> : "Video consultation"}
       </span>}
     </div>
   </div> : <button type="button" className={presentation.summaryPrompt} onClick={onOpen}

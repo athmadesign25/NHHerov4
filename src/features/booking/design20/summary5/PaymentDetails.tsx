@@ -64,8 +64,7 @@ export default function PaymentDetails({ pricing, mode, allowed, disabled, busy,
 
   return <section className={styles.paymentDetails} aria-labelledby={`${id}-heading`}>
     <MemberSuccessToast message={memberFeedback} onDismiss={onDismissMemberFeedback} dockRef={footer} docked={mobile} />
-    <h2 id={`${id}-heading`}>Payment details</h2>
-    <BookingReceipt pricing={pricing} />
+    <BookingReceipt pricing={pricing} headingId={`${id}-heading`} />
     <span className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{covered ? "Fully covered. No payment required." : pricing.hasDiscount ? `You save ${pricing.discount}. Total payable ${pricing.total}.` : `Total payable ${pricing.total}`}</span>
     <div ref={reserve} className={paymentStyles.reserve} data-docked={mobile || undefined}>
       {mobile ? createPortal(paymentActions, document.body) : paymentActions}
