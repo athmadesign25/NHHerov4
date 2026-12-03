@@ -49,7 +49,7 @@ import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import { DetailBulletList, DetailNumberedSteps, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
-import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import { duration, ease } from "@/lib/motion";
 import specialityStyles from "@/components/speciality/SpecialityDesign2.module.css";
 import styles from "./ProcedureDetail.module.css";

@@ -8,7 +8,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { Award } from "lucide-react";
 import { CsrHeroData } from "@/data/csrData";
-import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import styles from "./CsrHero.module.css";
 
 interface CsrHeroProps {

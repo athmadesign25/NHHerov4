@@ -129,7 +129,7 @@ export default function MobileMegaMenu({ onClose, onLogin, loginOpen, isLoggedIn
               })}
             </ul>
             {!cities.length && <p className={styles.empty}>No matches. Try another city or locality.</p>}
-            <Link className={styles.viewAll} href={availability ? availabilityHref() : "https://www.narayanahealth.org/hospitals-clinics"} onClick={onClose}>{availability ? (page === "sunday" ? "View all doctors available on Sunday" : "View all doctors available today") : "View all hospitals & clinics"}</Link>
+            <Link className={styles.viewAll} href={availability ? availabilityHref() : "/hospitals-clinics"} onClick={onClose}>{availability ? (page === "sunday" ? "View all doctors available on Sunday" : "View all doctors available today") : "View all hospitals & clinics"}</Link>
           </>}
           {page === "hospitals" && <>
             <ul className={styles.list} aria-label="Choose a facility type">

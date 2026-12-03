@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import FacilitySpecialityCard from "./FacilitySpecialityCard";
 import { X } from "lucide-react";
 import useFacilityOrganFilter from "@/components/facility/useFacilityOrganFilter";
-import LibraryDiscoveryDock from "@/features/hospital-directory/components/ui/LibraryDiscoveryDock";
+import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/features/hospital-directory/components/ui/OrganSystemChipsCarousel";
 import { LIBRARY_WHITE_PAGE_VARS } from "@/features/hospital-directory/lib/useHeroShrink";
 import { organs } from "@/app/hospitals-clinics/organPatterns";

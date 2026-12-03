@@ -3,7 +3,6 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
 import LoginModal from "@/features/auth/NavbarLoginModal";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import AccountMenu from "./AccountMenu";

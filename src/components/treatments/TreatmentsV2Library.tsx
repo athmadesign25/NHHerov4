@@ -21,7 +21,7 @@ import {
   Activity,
   Layers,
 } from "lucide-react";
-import ListingHeroSection from "@/features/clinical-library/components/ui/ListingHeroSection";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
 import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";

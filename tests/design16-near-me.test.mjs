@@ -54,7 +54,7 @@ test("a unit keeps its sample kilometres across doctors, aliases and repeated ev
   assert.equal(distance(doctors[0]), distance(doctors[1]));
 });
 
-test("directions use real unit destinations and route dummy units to the agreed Bangalore hospital", () => {
+test("directions use real unit destinations and retain each selected sample location", () => {
   const destinations = [
     ["Narayana Health City", "Narayana Health City, Bommasandra, Bengaluru"],
     ["Mazumdar Shaw Medical Centre, Bangalore", "Mazumdar Shaw Medical Center, Bommasandra, Bengaluru"],
@@ -75,11 +75,11 @@ test("directions use real unit destinations and route dummy units to the agreed 
       const fictional = getDesign16HospitalPreview(hospital);
       assert.ok(fictional.distanceKm > 0);
       const url = new URL(fictional.directionsUrl);
-      assert.equal(url.searchParams.get("destination"), "Narayana Health City, Bommasandra, Bengaluru");
+      assert.equal(url.searchParams.get("destination"), hospital);
       assert.equal(url.searchParams.has("origin"), false);
     }
   }
-  assert.equal(getDesign16HospitalPreview("An unknown hospital"), null);
+  assert.equal(new URL(getDesign16HospitalPreview("An unknown hospital").directionsUrl).searchParams.get("destination"), "An unknown hospital");
 });
 
 test("corrected D20 featured hospitals retain stable sample distances, their own directions and selected booking units", () => {

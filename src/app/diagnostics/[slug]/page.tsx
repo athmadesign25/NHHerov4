@@ -39,7 +39,7 @@ import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
-import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import {
   DetailBulletList,
   DetailNumberedSteps,

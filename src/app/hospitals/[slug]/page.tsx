@@ -34,7 +34,7 @@ import {
   DetailBulletList,
   DetailSimpleFactsRow,
 } from "@/components/ui/DetailReadingBlocks";
-import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/features/clinical-library/components/ui/StickyBreadcrumbBar";
 import styles from "./HospitalDetail.module.css";
 

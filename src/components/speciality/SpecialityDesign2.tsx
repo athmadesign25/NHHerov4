@@ -2558,6 +2558,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             { id: "hospitals", title: activeHospitalsInfo.title, desc: activeHospitalsInfo.desc },
             { id: "faqs", title: "FAQs", desc: "Find answers to common questions about our specialities, treatments, and patient care processes." }
           ]
+      // eslint-disable-next-line react-hooks/refs -- Ref access below is deferred to React ref callbacks and user event handlers.
       ).map((section, idx) => {
         if (section.id === "patient-stories") {
           return (

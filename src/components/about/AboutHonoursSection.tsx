@@ -2,7 +2,7 @@
 
 import { useAboutReducedMotion } from "./useAboutReducedMotion";
 import Image from "next/image";
-import { Fragment, useRef, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
+import { Fragment, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import { Pause, Play } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { useMedalOrbit } from "./useMedalOrbit";
@@ -44,8 +44,9 @@ export default function AboutHonoursSection({ sectionRef, items, heading = "Hono
   const tabs = useRef<HTMLDivElement>(null);
   const visible = useInView(ref, { amount: 0.22 });
   const reduced = useAboutReducedMotion();
+  const [paused, setPaused] = useState(false);
   const { medals, index, select, running, setKeyboard } =
-    useMedalOrbit(honours.length, tabs, visible, reduced);
+    useMedalOrbit(honours.length, tabs, visible && !paused, reduced);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
 
