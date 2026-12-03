@@ -1,6 +1,6 @@
 "use client";
 
-import { clinicalCardImage } from "@/lib/clinicalCardImage";
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
@@ -218,7 +218,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <ClinicalHeroBackdrop src={detail.heroImage} />
+          <ClinicalHeroBackdrop src={warmClinicalImage(detail.heroImage, "hero")} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
@@ -436,7 +436,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                 <ClinicalEditorialFigures
                   items={[
                     {
-                      src: detail.heroImage || "/images/procedures/procedure_surgery.png",
+                      src: warmClinicalImage(detail.heroImage, "hero") || "/images/procedures/procedure_surgery.png",
                       alt: `${detail.title} clinical illustration`,
                       caption: `Clinical Perspective · ${detail.category} Care at Narayana Health`,
                     },
@@ -525,7 +525,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                       className={styles.moreFromNhCard}
                     >
                       <Image
-                        src={clinicalCardImage(art.image || "/images/articles/sugar_free_sweets_diwali.jpg")}
+                        src={warmClinicalImage(art.image || "/images/articles/sugar_free_sweets_diwali.jpg", "card")}
                         alt={art.title}
                         fill
                         sizes="(max-width: 640px) 80vw, (max-width: 960px) 45vw, 300px"

@@ -26,8 +26,8 @@ export default function AboutTimelineSection() {
   function handleKey(event: KeyboardEvent<HTMLButtonElement>, current: number) {
     const last = milestones.length - 1;
     const destinations: Record<string, number> = {
-      ArrowLeft: Math.max(0, current - 1),
-      ArrowRight: Math.min(last, current + 1),
+      ArrowUp: Math.max(0, current - 1),
+      ArrowDown: Math.min(last, current + 1),
       Home: 0, End: last,
     };
     const next = destinations[event.key];
@@ -38,12 +38,12 @@ export default function AboutTimelineSection() {
   }
 
   return (
-    <section ref={scene} id="timeline" className={`${styles.scene} ${styles.horizontal}`}
+    <section ref={scene} id="timeline" className={styles.scene}
       data-nav-theme="light" aria-label="Narayana Health through the years">
       <TimelineBackdrop index={index} nearby={nearby} reduced={Boolean(reduced)} />
       <div className={styles.content}>
         <div className={styles.dial}>
-          <div ref={track} role="tablist" aria-label="Milestone year" aria-orientation="horizontal"
+          <div ref={track} role="tablist" aria-label="Milestone year" aria-orientation="vertical"
             className={styles.track} data-lenis-prevent onScroll={onScroll} onScrollEnd={settleFocus}
             onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endDrag} onPointerCancel={endDrag}
             onClickCapture={event => { if (dragged.current && event.detail > 0) event.stopPropagation(); }}>
@@ -52,6 +52,9 @@ export default function AboutTimelineSection() {
                 onSelect={() => select(i)} onKeyDown={event => handleKey(event, i)} />
             ))}
           </div>
+          <svg className={styles.curve} viewBox="0 0 40 400" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M36 0 V105 C36 163 5 171 5 200 S36 237 36 295 V400" vectorEffect="non-scaling-stroke" />
+          </svg>
           <span className={styles.needle} aria-hidden="true" />
         </div>
         <div id="timeline-story" className={styles.story} role="tabpanel" aria-labelledby={`timeline-${story.year}`} tabIndex={0}>

@@ -8,6 +8,7 @@ import styles from "@/features/clinical-library/components/blog/BlogCtaBanner.mo
 
 export interface BlogCtaBannerProps {
   bg?: "white" | "dark" | "transparent";
+  navTheme?: "light" | "dark";
   noPaddingTop?: boolean;
   eyebrow?: string | null;
   eyebrowIcon?: React.ReactNode;
@@ -32,6 +33,7 @@ export interface BlogCtaBannerProps {
 
 export default function BlogCtaBanner({
   bg = "white",
+  navTheme = bg === "white" ? "light" : "dark",
   noPaddingTop = false,
   eyebrow,
   eyebrowIcon,
@@ -172,8 +174,6 @@ export default function BlogCtaBanner({
       : bg === "transparent"
       ? styles.bgTransparent
       : styles.bgWhite;
-
-  const navTheme = bg === "white" ? "light" : "dark";
 
   return (
     <section

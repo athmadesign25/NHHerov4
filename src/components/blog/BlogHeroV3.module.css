@@ -1,9 +1,9 @@
 .heroSection {
   position: relative;
   width: 100%;
-  min-height: 70vh;
+  min-height: calc(70vh + var(--library-hero-extension, 0px));
   padding-top: calc(var(--nav-height, 72px) + clamp(48px, 7vh, 88px));
-  padding-bottom: clamp(88px, 11vh, 128px);
+  padding-bottom: calc(clamp(88px, 11vh, 128px) + var(--library-hero-extension, 0px));
   background-color: transparent;
   color: var(--white);
   overflow: hidden;
@@ -109,7 +109,7 @@
     align-items: flex-start !important;
     justify-content: flex-start !important;
     padding-top: calc(var(--nav-height, 56px) + 176px) !important;
-    padding-bottom: 40px !important;
+    padding-bottom: calc(40px + var(--library-hero-extension, 0px)) !important;
     box-sizing: border-box !important;
   }
 

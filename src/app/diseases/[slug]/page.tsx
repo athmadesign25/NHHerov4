@@ -1,5 +1,6 @@
 "use client";
 
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import React, { useState, useEffect } from "react";
@@ -171,7 +172,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
           data-nav-theme="dark"
           style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
         >
-          <ClinicalHeroBackdrop src={detail.heroImage} />
+          <ClinicalHeroBackdrop src={warmClinicalImage(detail.heroImage, "hero")} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
@@ -438,7 +439,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                 <ClinicalEditorialFigures
                   items={[
                     {
-                      src: detail.heroImage || "/images/procedures/procedure_mri.png",
+                      src: warmClinicalImage(detail.heroImage, "hero") || "/images/procedures/procedure_mri.png",
                       alt: `${detail.shortTitle} clinical overview`,
                       caption: `Pathophysiology & Clinical Assessment · ${detail.shortTitle}`,
                     },

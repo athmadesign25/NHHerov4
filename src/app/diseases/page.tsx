@@ -1,6 +1,6 @@
 "use client";
 
-import { clinicalCardImage } from "@/lib/clinicalCardImage";
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import React, { useState, useMemo, useEffect, useTransition } from "react";
@@ -170,7 +170,7 @@ export default function DiseasesLibraryPage() {
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/diseases.webp" alt="A physician discussing care with a patient" />
+          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/warm/diseases.webp" alt="A physician discussing care with a patient" />
 
         <div className={styles.heroInner}>
           {/* Left Column */}
@@ -340,7 +340,7 @@ export default function DiseasesLibraryPage() {
                     >
                       <div className={styles.cardImageWrap}>
                         <Image
-                          src={clinicalCardImage(item.image)}
+                          src={warmClinicalImage(item.image, "card")}
                           alt={item.title}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

@@ -1,6 +1,6 @@
 "use client";
 
-import { clinicalCardImage } from "@/lib/clinicalCardImage";
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import Image from "next/image";
@@ -224,7 +224,7 @@ export default function CommunityRadioPage() {
             data-nav-theme="dark"
             style={heroMotionStyle}
           >
-            <ClinicalHeroBackdrop src={COMMUNITY_RADIO_HERO.image} alt="Community radio presenter at the microphone" />
+            <ClinicalHeroBackdrop src={warmClinicalImage(COMMUNITY_RADIO_HERO.image, "hero")} alt="Community radio presenter at the microphone" />
 
           <div className={styles.heroInner}>
             <motion.div
@@ -336,7 +336,7 @@ export default function CommunityRadioPage() {
                         onClick={() => handlePlayEpisode(ep)}
                       >
                         <Image
-                          src={clinicalCardImage(ep.image)}
+                          src={warmClinicalImage(ep.image, "card")}
                           alt={ep.title}
                           fill
                           sizes="(max-width: 640px) 82vw, (max-width: 1024px) 45vw, 32vw"
@@ -525,7 +525,7 @@ export default function CommunityRadioPage() {
                 onClick={() => handlePlayEpisode(ep)}
               >
                 <Image
-                  src={clinicalCardImage(ep.image)}
+                  src={warmClinicalImage(ep.image, "card")}
                   alt={ep.title}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -778,7 +778,7 @@ export default function CommunityRadioPage() {
             {/* Large Card: 14 Hours Daily Airtime & Live Studio */}
             <div className={styles.bentoLargeCard}>
               <Image
-                src={COMMUNITY_RADIO_HERO.image}
+                src={warmClinicalImage(COMMUNITY_RADIO_HERO.image, "hero")}
                 alt="Broadcast studio"
                 fill
                 sizes="(max-width: 900px) 100vw, 60vw"

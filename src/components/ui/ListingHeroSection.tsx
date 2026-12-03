@@ -6,7 +6,8 @@ import Link from "next/link";
 import { motion, type MotionStyle } from "framer-motion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import RollingNumber from "@/components/ui/RollingNumber";
+import ListingHeroStats, { type ListingHeroStat } from "./ListingHeroStats";
+export type { ListingHeroStat } from "./ListingHeroStats";
 import { duration, ease } from "@/lib/motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import styles from "./ListingHeroSection.module.css";
@@ -19,12 +20,6 @@ export interface ListingHeroCta {
   icon?: React.ReactNode;
   ariaLabel?: string;
   external?: boolean;
-}
-
-export interface ListingHeroStat {
-  value: string | number;
-  label: string;
-  suffix?: string;
 }
 
 export interface ListingHeroSectionProps {
@@ -214,79 +209,7 @@ function ListingHeroContent({
 
           {/* And then below it - Stats */}
           {stats && stats.length > 0 && (
-            <motion.div
-              className={styles.statsContainer}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.8, ease: ease.spring }}
-            >
-              {/* Desktop Grid Layout (hidden on mweb) */}
-              <div data-hero-stats={rightFocal && stats.length === 4 ? "compact" : ""} className={styles.statsGrid}>
-                {stats.map((stat, idx) => (
-                  <div key={idx} className={styles.metricItem}>
-                    <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
-                      <div className={styles.metricValue}>
-                        <RollingNumber
-                          value={`${stat.value}${stat.suffix || ""}`}
-                          delay={0.15 + idx * 0.08}
-                          duration={1.2}
-                        />
-                      </div>
-                      <div className={styles.metricLabel}>
-                        {stat.label.split("\n").map((line, lIdx, arr) => (
-                          <React.Fragment key={lIdx}>
-                            {line}
-                            {lIdx !== arr.length - 1 && (
-                              <>
-                                <br className={styles.metricBreak} />
-                                <span className={styles.metricSpace}> </span>
-                              </>
-                            )}
-                          </React.Fragment>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Responsive Mweb Continuous Auto-Scrolling Ticker (<= 900px) */}
-              <div className={styles.mobileTickerContainer}>
-                <div className={styles.mobileTickerTrack}>
-                  {[1, 2].map((setNum) => (
-                    <div
-                      key={setNum}
-                      data-hero-stats
-                      className={styles.mobileTickerGroup}
-                      aria-hidden={setNum === 2 ? "true" : undefined}
-                    >
-                      {stats.map((stat, i) => (
-                        <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
-                          <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
-                            <div className={styles.metricValue}>
-                              <span>{`${stat.value}${stat.suffix || ""}`}</span>
-                            </div>
-                            <div className={styles.metricLabel}>
-                              {stat.label.split("\n").map((line, lIdx, arr) => (
-                                <React.Fragment key={lIdx}>
-                                  {line}
-                                  {lIdx !== arr.length - 1 && (
-                                    <>
-                                      <br className={styles.metricBreak} />
-                                      <span className={styles.metricSpace}> </span>
-                                    </>
-                                  )}
-                                </React.Fragment>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
+            <ListingHeroStats stats={stats} compact={rightFocal && stats.length === 4} />
           )}
 
           {/* Optional Extra Children */}

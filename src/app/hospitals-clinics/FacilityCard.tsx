@@ -9,6 +9,7 @@ import styles from "./Directory.module.css";
 
 export default function FacilityCard({ facility, nearby, selectedSpecialities }: { facility: DirectoryFacility; nearby: boolean; selectedSpecialities: readonly string[] }) {
   const [expanded, setExpanded] = useState(false);
+  const [useOriginalPhoto, setUseOriginalPhoto] = useState(false);
   const detailsId = useId();
   const params = new URLSearchParams({ hospitals: facility.name, location: facility.city });
   const services = [
@@ -17,7 +18,13 @@ export default function FacilityCard({ facility, nearby, selectedSpecialities }:
   ];
   return (
     <article className={styles.card} data-kind={facility.type} data-expanded={expanded || undefined}>
-      <Image src={facility.image} alt="" fill sizes="(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 33vw" />
+      <Image
+        src={useOriginalPhoto ? facility.image : `/images/hospitals/directory-cards/${facility.id}.webp`}
+        alt=""
+        fill
+        sizes="(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 33vw"
+        onError={useOriginalPhoto ? undefined : () => setUseOriginalPhoto(true)}
+      />
       <div className={styles.tags}>
         <span className={styles.kindTag}>
           {facility.type === "hospital" ? <Hospital size={14} aria-hidden /> : <Stethoscope size={14} aria-hidden />}

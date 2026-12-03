@@ -1,6 +1,6 @@
 "use client";
 
-import { clinicalCardImage } from "@/lib/clinicalCardImage";
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -248,7 +248,7 @@ export default function MoreFromOurBlogCarousel({
 
                     {/* Full Background Image */}
                     <Image
-                      src={clinicalCardImage(item.image || "/images/articles/blog_heart_health.png")}
+                      src={warmClinicalImage(item.image || "/images/articles/blog_heart_health.png", "card")}
                       alt={item.title}
                       fill
                       sizes="(max-width: 640px) 82vw, (max-width: 1100px) 340px, 380px"

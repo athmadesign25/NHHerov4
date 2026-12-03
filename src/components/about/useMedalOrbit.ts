@@ -14,10 +14,9 @@ export function useMedalOrbit(count: number, art: RefObject<HTMLDivElement | nul
   const index = medals.findIndex(medal => medal.turns % 2 === 1);
   const pending = useRef<number | null>(null);
   const exchanging = useRef(false);
-  const [paused, setPaused] = useState(false);
   const [keyboard, setKeyboard] = useState(false);
   const [background, setBackground] = useState(false);
-  const running = visible && !reduced && !paused && !keyboard && !background;
+  const running = visible && !reduced && !keyboard && !background;
 
   const select = useCallback((next: number) => {
     if (exchanging.current && !reduced) {
@@ -89,5 +88,5 @@ export function useMedalOrbit(count: number, art: RefObject<HTMLDivElement | nul
     return () => el.removeEventListener("wheel", wheel);
   }, [art, count, select]);
 
-  return { medals, index, select, running, paused, setPaused, setKeyboard };
+  return { medals, index, select, running, setKeyboard };
 }

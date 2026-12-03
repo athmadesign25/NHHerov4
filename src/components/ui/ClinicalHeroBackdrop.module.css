@@ -23,8 +23,61 @@
   object-position: 78% 35%;
 }
 
+/* Keep the portrait clear between the navigation and lower mobile copy. */
+.heroLeftScrim {
+  background: linear-gradient(to bottom,
+    rgba(var(--color-library-hero-scrim-rgb), .5),
+    rgba(var(--color-library-hero-scrim-rgb), .4) 16%,
+    transparent 27% 51%,
+    rgba(var(--color-library-hero-scrim-rgb), .4) 69%,
+    rgba(var(--color-library-hero-scrim-rgb), .5));
+}
+
+.heroBottomOverlay {
+  background: linear-gradient(to top,
+    var(--color-library-hero-base),
+    color-mix(in srgb, var(--color-library-hero-base) 85%, transparent) 4%,
+    color-mix(in srgb, var(--color-library-hero-base) 35%, transparent) 11%,
+    transparent 20%);
+}
+
+/* These daylit photographs have open space on the left for dark type. */
+section:has(> .daylight) {
+  --section-nav-theme: light;
+}
+
+.daylight ~ div {
+  --dyn-heading: var(--slate-900);
+  --dyn-subtitle: var(--slate-800);
+  --dyn-muted: var(--slate-700);
+  --stat-divider-color: rgba(var(--slate-900-rgb), .2);
+}
+
+.daylight ~ div :is(h1, p, [data-hero-stats] span, [data-hero-stats] div) {
+  color: var(--slate-900);
+  text-shadow: none;
+}
+
+@media (max-width: 900px) {
+  /* Some mobile hero templates set their dark colour with higher priority. */
+  .daylight ~ div :is(h1, p, [data-hero-stats] span, [data-hero-stats] div) {
+    color: var(--slate-900) !important;
+    text-shadow: none;
+  }
+}
+
 @media (min-width: 901px) {
-  .speciality.rightFocal ~ div [data-hero-stats="compact"] {
+  .heroLeftScrim {
+    background:
+      linear-gradient(90deg,
+        rgba(var(--color-library-hero-scrim-rgb), .5),
+        rgba(var(--color-library-hero-scrim-rgb), .5) 26%,
+        rgba(var(--color-library-hero-scrim-rgb), .2) 39%,
+        transparent 48%),
+      linear-gradient(to bottom, rgba(var(--color-library-hero-scrim-rgb), .5), transparent 12%);
+  }
+
+  :is(.daylight, .speciality.rightFocal) ~ div [data-hero-stats="compact"] {
     max-inline-size: min(100%, 36vw);
     column-gap: var(--space-12);
   }
@@ -38,6 +91,11 @@
 .speciality {
   --scrim-rgb: var(--color-speciality-scrim-rgb);
   --fold: var(--clinical-fold-edge, var(--color-speciality-fold));
+}
+
+.daylight {
+  --scrim-rgb: var(--white-rgb);
+  --fold: var(--color-library-hero-base);
 }
 
 .speciality .heroBgImage {
@@ -57,7 +115,19 @@
   mask-image: linear-gradient(90deg, var(--black), rgba(var(--black-rgb), .85) 24%, rgba(var(--black-rgb), .35) 42%, transparent 58%);
 }
 
-.speciality .heroLeftScrim {
+.speciality[data-clinical-scrim="v3"] {
+  --scrim-blur: var(--space-6);
+}
+
+.speciality[data-clinical-scrim="v3"] .heroLeftScrim {
+  opacity: .85;
+}
+
+.speciality[data-clinical-scrim="v3"] .heroEdges {
+  opacity: .4;
+}
+
+:is(.speciality, .daylight) .heroLeftScrim {
   background: linear-gradient(90deg,
     rgba(var(--scrim-rgb), .90),
     rgba(var(--scrim-rgb), .76) 24%,
@@ -72,7 +142,7 @@
     linear-gradient(180deg, rgba(var(--scrim-rgb), .65), transparent 32%);
 }
 
-.speciality .heroBottomOverlay {
+:is(.speciality, .daylight) .heroBottomOverlay {
   inset-block-start: auto;
   height: var(--speciality-fold-height);
   background: linear-gradient(to bottom, transparent,
@@ -87,7 +157,7 @@
     mask-image: linear-gradient(180deg, var(--black), rgba(var(--black-rgb), .95) 55%, rgba(var(--black-rgb), .3) 80%, transparent);
   }
 
-  .speciality .heroLeftScrim {
+  :is(.speciality, .daylight) .heroLeftScrim {
     background: linear-gradient(180deg,
       rgba(var(--scrim-rgb), .88),
       rgba(var(--scrim-rgb), .65) 60%,
@@ -95,8 +165,31 @@
   }
 
   .speciality .heroBottomOverlay {
-    height: var(--space-24);
+    height: var(--library-hero-extension, var(--space-24));
     background: linear-gradient(to bottom, transparent, var(--clinical-fold-edge, transparent));
   }
 
+  /* On the portrait crop the subject sits above the copy. */
+  .daylight .heroGlass {
+    mask-image: linear-gradient(to bottom, transparent 32%, var(--black) 68%);
+  }
+
+  .daylight .heroLeftScrim {
+    background: linear-gradient(to bottom,
+      rgba(var(--white-rgb), .65), transparent 20% 32%,
+      rgba(var(--white-rgb), .76) 52%, rgba(var(--white-rgb), .88) 90%, var(--fold));
+  }
+}
+
+@media (max-width: 768px) {
+  .speciality[data-warm-photo] .heroGlass {
+    mask-image: linear-gradient(to bottom, transparent 38%, var(--black) 74%);
+  }
+
+  .speciality[data-warm-photo] .heroLeftScrim {
+    background: linear-gradient(to bottom,
+      rgba(var(--scrim-rgb), .7), rgba(var(--scrim-rgb), .5) 14%,
+      rgba(var(--scrim-rgb), .08) 28%, rgba(var(--scrim-rgb), .12) 38%,
+      rgba(var(--scrim-rgb), .8) 64%, var(--fold));
+  }
 }

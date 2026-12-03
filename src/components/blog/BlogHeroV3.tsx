@@ -47,7 +47,7 @@ export default function BlogHeroV3() {
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/report.webp" alt="" />
+          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/warm/report.webp" alt="" />
 
         <div className={styles.heroInner}>
           <motion.div

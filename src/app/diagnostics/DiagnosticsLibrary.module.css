@@ -26,12 +26,12 @@
 /* ─── TWO-COLUMN HERO SECTION (COMPACT L1 BREATHING HERO) ──────────────────── */
 .hero {
   position: relative;
-  min-height: clamp(565px, calc(100vh - 175px), 735px);
+  min-height: calc(clamp(565px, calc(100vh - 175px), 735px) + var(--library-hero-extension, 0px));
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   padding-top: clamp(175px, 23vh, 245px);
-  padding-bottom: 56px;
+  padding-bottom: calc(56px + var(--library-hero-extension, 0px));
   overflow: hidden;
   background: transparent;
   color: var(--white);
@@ -2488,7 +2488,7 @@
     position: relative;
     min-height: auto !important;
     padding-top: 50dvh !important;
-    padding-bottom: 20px !important;
+    padding-bottom: calc(20px + var(--library-hero-extension, 0px)) !important;
     box-sizing: border-box !important;
   }
 

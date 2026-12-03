@@ -10,6 +10,7 @@ import sectionButton from "@/components/ui/SectionButton.module.css";
 export interface BlogCtaBannerProps {
   children?: React.ReactNode;
   bg?: "white" | "dark" | "transparent";
+  navTheme?: "light" | "dark";
   noPaddingTop?: boolean;
   eyebrow?: string | null;
   eyebrowIcon?: React.ReactNode;
@@ -36,6 +37,7 @@ export interface BlogCtaBannerProps {
 export default function BlogCtaBanner({
   children,
   bg = "white",
+  navTheme = bg === "white" ? "light" : "dark",
   noPaddingTop = false,
   eyebrow,
   eyebrowIcon,
@@ -181,8 +183,6 @@ export default function BlogCtaBanner({
       : bg === "transparent"
       ? styles.bgTransparent
       : styles.bgWhite;
-
-  const navTheme = bg === "white" ? "light" : "dark";
 
   return (
     <section
