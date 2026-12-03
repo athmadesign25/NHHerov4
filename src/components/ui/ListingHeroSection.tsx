@@ -155,7 +155,7 @@ export default function ListingHeroSection({
         alt={imageAlt}
         priority={imagePriority}
         rightFocal={rightFocal}
-        showMedia={!transparentHost}
+        showMedia={!hideBackdropMedia}
       />
 
       {/* ── 2. FOREGROUND CONTENT (265.92PX GUTTERS ON DESKTOP) ── */}
