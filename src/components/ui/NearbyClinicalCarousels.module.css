@@ -63,7 +63,7 @@
 }
 
 .resultsCountText {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-sm, 14px);
   font-weight: 400;
   color: var(--v2-muted, var(--slate-500));

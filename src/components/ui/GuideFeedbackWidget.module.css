@@ -9,7 +9,7 @@
 }
 
 .feedbackEyebrow {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-2xs);
   font-weight: 700;
   text-transform: uppercase;
@@ -42,7 +42,7 @@
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   color: var(--slate-600);
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 600;
   display: inline-flex;
@@ -78,7 +78,7 @@
   background: transparent;
   border: none;
   padding: 4px 2px;
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 600;
   color: var(--blue-brand);
@@ -96,7 +96,7 @@
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   line-height: 1.4;
   color: var(--slate-500);
@@ -123,7 +123,7 @@
   border: 1px solid rgba(var(--slate-900-rgb), 0.14);
   background: rgba(var(--white-rgb), 0.92);
   color: var(--slate-800);
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-sm);
   line-height: 1.45;
   padding: 9px 11px;
@@ -153,7 +153,7 @@
   background: transparent;
   border: none;
   padding: 5px 8px;
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 500;
   color: var(--slate-500);
@@ -174,7 +174,7 @@
   border: none;
   background: var(--blue-brand);
   color: var(--white);
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 600;
   cursor: pointer;

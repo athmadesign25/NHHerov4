@@ -137,7 +137,7 @@
 }
 
 .heroTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(28px, 4vw, 46px);
   font-weight: 800;
   color: var(--white);

@@ -1,8 +1,8 @@
-/* ─── Sticky scroll runway ───────────────────────────────────────────── */
+/* Natural scroll: grow on approach and shrink on exit, without a pinned runway. */
 .section {
   position: relative;
   width: 100%;
-  height: 260vh;
+  height: auto;
   background: var(--navy-900);
 }
 
@@ -16,10 +16,10 @@
    class — a React-state-driven class had just enough render lag to flash
    the wrong color on a fast scroll-up. */
 .stickyViewport {
-  position: sticky;
+  position: relative;
   top: 0;
   width: 100%;
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   display: flex;
   align-items: center;

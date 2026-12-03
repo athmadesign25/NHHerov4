@@ -215,7 +215,7 @@ export default function DsLab() {
         <div className={styles.block}>
           <h3 className={styles.h3}>Font weights</h3>
           <p className={styles.note}>
-            Typeface: <strong>Inter</strong> (self-hosted via <code>--font-inter</code> / <code>--font-sans</code>).
+            Typeface: <strong>Helvetica Neue</strong> (preferred through <code>--font-family</code>, with system and self-hosted fallbacks).
             These five weights form our core typographic contrast scale:
           </p>
           <div className={styles.weightGrid}>

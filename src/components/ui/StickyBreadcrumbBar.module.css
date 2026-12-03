@@ -100,7 +100,7 @@
   align-items: center;
   gap: 8px;
   width: 100%;
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
 }
 
 .breadcrumbLink,

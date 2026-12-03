@@ -474,7 +474,7 @@
 }
 
 .landingPlaceholder {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: clamp(18px, 1.6vw, 20px);
   font-weight: 400;
   color: rgba(255, 255, 255, 0.92);
@@ -770,7 +770,7 @@
 }
 
 .voiceLiveTranscript {
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: clamp(14px, 1.3vw, 16px);
   color: #FFFFFF;
   font-weight: 480;
@@ -783,7 +783,7 @@
 }
 
 .voiceLivePlaceholder {
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: clamp(13px, 1.2vw, 15px);
   color: rgba(255, 255, 255, 0.65);
   font-weight: 400;
@@ -898,7 +898,7 @@
 .voiceLastSecondsBlink {
   display: inline-flex;
   align-items: center;
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 600;
   color: #FF5A6B;
@@ -917,7 +917,7 @@
 .pulseLastSecondsBlink {
   display: inline-flex;
   align-items: center;
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 600;
   color: #FF5A6B;
@@ -1009,7 +1009,7 @@
 .transcribedInput {
   flex: 1;
   height: 28px;
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: clamp(15px, 1.4vw, 18px);
   font-weight: 480;
   color: #FFFFFF;
@@ -1052,7 +1052,7 @@
 
 /* ── Transcribed State Word Count Pill (Max 500 words) ── */
 .transcribedWordCount {
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1160,7 +1160,7 @@
 }
 
 .attachedDocPromptText {
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: clamp(14px, 1.3vw, 16px);
   color: rgba(255, 255, 255, 0.95);
   font-weight: 480;
@@ -1411,7 +1411,7 @@
   background: transparent;
   border: none;
   outline: none;
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 12px;
   color: #FFFFFF;
   width: 100%;
@@ -1647,7 +1647,7 @@
 }
 
 .outsideActionTitle {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: 13.5px;
   font-weight: 500;
   color: #FFFFFF;
@@ -1814,7 +1814,7 @@
 }
 
 .inputWordCountBadge {
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1843,7 +1843,7 @@
 
 /* ── Results Query Input Word Count Badge ── */
 .resultsWordCountBadge {
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1869,7 +1869,7 @@
 .resultsWordLimitError,
 .transcribedWordLimitError,
 .pulseWordLimitError {
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 600;
   color: #FF5A6B;
@@ -1899,7 +1899,7 @@
 
 /* ── Pulse AI View Word Count & Listening Timer Badges ── */
 .pulseWordCountBadge {
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
@@ -1924,7 +1924,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -1958,7 +1958,7 @@
   display: flex;
   align-items: center;
   pointer-events: none;
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: clamp(18px, 1.6vw, 20px);
   line-height: 1.4;
   letter-spacing: -0.01em;
@@ -2097,7 +2097,7 @@
 }
 
 .recentHistoryLabel {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 600;
   text-transform: uppercase;
@@ -2266,7 +2266,7 @@
 }
 
 .suggestionsHeader {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -2321,7 +2321,7 @@
 
 .suggestionText {
   flex: 1;
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: 15.5px;
   font-weight: 400;
   color: rgba(255, 255, 255, 0.88);
@@ -2456,7 +2456,7 @@
   background: #034EA2;
   border: 1px solid rgba(0, 196, 255, 0.45);
   color: #FFFFFF;
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -2758,7 +2758,7 @@
 }
 
 .sectionEyebrowTitle {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
@@ -2999,7 +2999,7 @@
 }
 
 .refDocName {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: 15.5px;
   font-weight: 700;
   color: #FFFFFF;
@@ -3085,7 +3085,7 @@
   justify-content: center;
   background: #FFFFFF;
   color: #034EA2;
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: 13px;
   font-weight: 600;
   padding: 8px 18px;
@@ -3113,7 +3113,7 @@
   justify-content: center;
   background: #034EA2;
   color: #FFFFFF;
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: 13px;
   font-weight: 600;
   padding: 8.5px 0;
@@ -3143,7 +3143,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: 13px;
   font-weight: 600;
   color: #034EA2;
@@ -3251,7 +3251,7 @@
 }
 
 .refPulseTitle {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: 13.5px;
   font-weight: 600;
   color: #FFFFFF;
@@ -3290,7 +3290,7 @@
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid rgba(255, 255, 255, 0.16);
   color: #FFFFFF;
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
@@ -3341,7 +3341,7 @@
 }
 
 .pulseNudgeText {
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 13px;
   font-weight: 500;
   color: #F1F5F9;
@@ -3383,7 +3383,7 @@
   background: rgba(0, 196, 255, 0.1);
   border: 1px solid rgba(0, 196, 255, 0.28);
   color: #00C4FF;
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -3440,7 +3440,7 @@
 }
 
 .pulseExpandedTitle {
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 14px;
   font-weight: 600;
   color: #FFFFFF;
@@ -3486,7 +3486,7 @@
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #CBD5E1;
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 500;
   cursor: pointer;
@@ -3600,7 +3600,7 @@
   background: rgba(0, 196, 255, 0.12);
   border: 1px solid rgba(0, 196, 255, 0.3);
   color: #38BDF8;
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
@@ -3622,7 +3622,7 @@
   background: rgba(237, 28, 36, 0.18);
   border: 1px solid rgba(237, 28, 36, 0.4);
   color: #FFA3A6;
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
@@ -3708,7 +3708,7 @@
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #CBD5E1;
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 500;
   cursor: pointer;
@@ -3769,7 +3769,7 @@
   background: transparent;
   border: none;
   outline: none;
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 12.5px;
   color: #FFFFFF;
 }
@@ -3872,7 +3872,7 @@
 }
 
 .pulseCuratedDocName {
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 12.5px;
   font-weight: 600;
   color: #FFFFFF;
@@ -3948,7 +3948,7 @@
   background: linear-gradient(135deg, #034EA2 0%, #0284C7 100%);
   border: 1px solid rgba(0, 196, 255, 0.35);
   color: #FFFFFF;
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 10.5px;
   font-weight: 600;
   text-decoration: none;
@@ -3996,7 +3996,7 @@
   background: rgba(255, 255, 255, 0.03);
   border: none;
   color: #CBD5E1;
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 12px;
   font-weight: 500;
   cursor: pointer;
@@ -4183,7 +4183,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 500;
   color: #7E8B9B;
@@ -4276,7 +4276,7 @@
 }
 
 .editorialItemTitle {
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 13.5px;
   font-weight: 500;
   color: #FFFFFF;
@@ -4324,7 +4324,7 @@
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.1);
   color: #CBD5E1;
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 400;
   cursor: pointer;
@@ -4557,7 +4557,7 @@
   background: rgba(3, 78, 162, 0.15);
   border: 1px solid rgba(56, 189, 248, 0.28);
   color: #38BDF8;
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 12.5px;
   font-weight: 500;
   letter-spacing: 0.01em;
@@ -5575,7 +5575,7 @@
 }
 
 .floatingPulseSearchText {
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.3;
@@ -5680,7 +5680,7 @@
 }
 
 .pulseHeaderTitle {
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family);
   font-size: 15px;
   font-weight: 600;
   color: #FFFFFF;
@@ -5800,7 +5800,7 @@
 }
 
 .pulseQueryText {
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family);
   font-size: 13px;
   font-weight: 500;
   color: #034EA2;
@@ -5828,7 +5828,7 @@
 }
 
 .pulseResponseText {
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family);
   font-size: 15px;
   font-weight: 600;
   color: #FFFFFF;
@@ -5973,7 +5973,7 @@
 }
 
 .pulseChipsSectionLabel {
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family);
   font-size: 12px;
   font-weight: 500;
   color: rgba(255, 255, 255, 0.65);
@@ -6072,7 +6072,7 @@
 }
 
 .pulseDocName {
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family);
   font-size: 13.5px;
   font-weight: 600;
   color: #FFFFFF;
@@ -6126,7 +6126,7 @@
   justify-content: center;
   background: #FFFFFF;
   color: #034EA2;
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family);
   font-size: 12px;
   font-weight: 600;
   padding: 6px 14px;
@@ -6151,7 +6151,7 @@
   justify-content: center;
   background: #034EA2;
   color: #FFFFFF;
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 600;
   padding: 5.5px 8px;
@@ -6270,7 +6270,7 @@
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #94A3B8;
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family);
   font-size: 12px;
   font-weight: 500;
   padding: 6px 14px;
@@ -6333,7 +6333,7 @@
   border: none;
   outline: none;
   color: #FFFFFF;
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family);
   font-size: 13px;
   font-weight: 400;
 }
@@ -8522,7 +8522,7 @@
   border: none;
   background: transparent;
   outline: none;
-  font-family: var(--font-inter, "Inter"), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: var(--font-family);
   font-size: 13.5px;
   font-weight: 500;
   color: #0F172A;
@@ -8920,7 +8920,7 @@
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid rgba(255, 255, 255, 0.16);
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 500;
   color: #FFFFFF;
@@ -8970,7 +8970,7 @@
 }
 
 .qrAppTitle {
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 13.5px;
   font-weight: 600;
   color: #FFFFFF;
@@ -8978,7 +8978,7 @@
 }
 
 .qrAppSubtitle {
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   color: rgba(255, 255, 255, 0.68);
   line-height: 1.3;
@@ -9037,7 +9037,7 @@
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #FFFFFF;
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 500;
   text-decoration: none;
@@ -9438,7 +9438,7 @@
   background: rgba(255, 255, 255, 0.94);
   border: 1px solid #d8e1f7;
   color: #244782;
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 500;
   line-height: 1.2;
@@ -9591,7 +9591,7 @@
   background: transparent;
   border: none;
   outline: none;
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: 14.5px;
   font-weight: 500;
   color: #0F172A;
@@ -10071,7 +10071,7 @@
 }
 
 .openEmptyTitle {
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-family: var(--font-family);
   font-size: clamp(23px, 3.2vw, 29px);
   font-weight: 600;
   color: #0F172A;

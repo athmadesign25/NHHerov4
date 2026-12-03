@@ -194,10 +194,10 @@ function FacilityTypeDirectory({ onNavigate, mobile, defaultCity, facilityType }
           {mobile ? cities.map(cityBlock) : <div className={type === "hospital" ? styles.hospitalColumns : styles.clinicColumns}>
             {columns.map((column, index) => <div key={index} className={styles.column}>{column.map(cityBlock)}</div>)}
           </div>}
-          {type === "hospital" && <div className={styles.viewAll}><MenuAction href="/hospitals-clinics" label="View all hospitals" context="View all hospitals" onClick={onNavigate} /></div>}
         </section>;
       })}
     </div>
+    <div className={styles.viewAll}><MenuAction href="/hospitals-clinics" label="View all hospitals & clinics" context="View all hospitals and clinics" onClick={onNavigate} /></div>
   </div>;
 }
 

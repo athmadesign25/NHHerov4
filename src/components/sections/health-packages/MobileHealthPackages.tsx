@@ -281,7 +281,7 @@ export default function MobileHealthPackages() {
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduced = mq.matches;
-    const isMobile = () => window.innerWidth < MOBILE_BREAKPOINT;
+    const isMobile = () => window.innerWidth <= MOBILE_BREAKPOINT;
 
     // Drives the card row + label + explore button + bottom overlay +
     // text-block parallax purely off elapsed ms within the reveal
@@ -296,7 +296,7 @@ export default function MobileHealthPackages() {
       if (scrimDull) scrimDull.style.opacity = String(overallT * 0.7);
       
       // Only do the left-column parallax on desktop. On mobile it's a single column layout, so translating it up overlaps the eyebrow.
-      const isMob = typeof window !== 'undefined' && window.innerWidth < MOBILE_BREAKPOINT;
+      const isMob = typeof window !== 'undefined' && window.innerWidth <= MOBILE_BREAKPOINT;
       if (leftCol && !isMob) {
         leftCol.style.transform = `translateY(${-34 * overallT}px)`;
       }
@@ -410,9 +410,9 @@ export default function MobileHealthPackages() {
       const cinemaOverlay = cinemaOverlayRef.current;
       if (!frame || !bgVideo || !grid) return;
 
-      const isMob = typeof window !== 'undefined' && window.innerWidth < MOBILE_BREAKPOINT;
+      const isMob = typeof window !== 'undefined' && window.innerWidth <= MOBILE_BREAKPOINT;
       const p1raw = isMob ? mobileP1 : clamp01(p / PHASE1_END);
-      const exitT = isMob ? 0 : clamp01(exitP / EXIT_DURATION);
+      const exitT = clamp01(exitP / EXIT_DURATION);
       
       if (cinemaOverlay && isMob) {
         // Fade in as it expands, fade out as the section leaves the screen
@@ -501,14 +501,23 @@ export default function MobileHealthPackages() {
       // Keep the dark backing until the grow transition has actually settled.
       // Scroll ticks must not cancel a pending handoff or apply it early.
       const stickyViewport = stickyViewportRef.current;
-      const nextIsLight = !isMob && p1 >= LIGHT_SWITCH_THRESHOLD;
+      const nextIsLight = p1 >= LIGHT_SWITCH_THRESHOLD;
       const applyBg = (light: boolean) => {
         stickyIsLightRef.current = light;
         if (stickyViewport) {
           stickyViewport.style.backgroundColor = light ? "var(--color-bg)" : "var(--navy-900)";
         }
       };
-      if (!nextIsLight) {
+      // Fast scrolling may begin the exit before the entry snap finishes.
+      // Reveal the light surface immediately instead of waiting on a frame
+      // that can no longer cover the full viewport once it has shrunk.
+      if (nextIsLight && exitT > 0) {
+        if (lightSwitchTimeoutRef.current !== null) {
+          cancelAnimationFrame(lightSwitchTimeoutRef.current);
+          lightSwitchTimeoutRef.current = null;
+        }
+        applyBg(true);
+      } else if (!nextIsLight) {
         if (lightSwitchTimeoutRef.current !== null) {
           cancelAnimationFrame(lightSwitchTimeoutRef.current);
           lightSwitchTimeoutRef.current = null;
@@ -558,6 +567,7 @@ export default function MobileHealthPackages() {
     let ticking = false;
     const tick = () => {
       ticking = false;
+      if (reduced) return;
       const { p, exitP, mobileP1 } = computeProgress();
       applyState(p, exitP, mobileP1);
     };
@@ -574,7 +584,7 @@ export default function MobileHealthPackages() {
     };
     const onMotionChange = () => {
       reduced = mq.matches;
-      if (reduced) applyState(1, 0);
+      if (reduced) applyState(1, 0, 1);
     };
 
     if (reduced) {

@@ -59,7 +59,7 @@
 }
 
 .sectionTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(30px, 4.1vw, 44px);
   font-weight: 800;
   letter-spacing: -0.025em;
@@ -69,7 +69,7 @@
 }
 
 .sectionSubtitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(15px, 1.9vw, 16px);
   line-height: 1.55;
   color: var(--slate-500);
@@ -346,7 +346,7 @@
 }
 
 .statNumber {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-lg);
   font-weight: 800;
   color: var(--sky-400);
@@ -402,7 +402,7 @@
 }
 
 .itemTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(21px, 2.7vw, 26px);
   font-weight: 800;
   color: var(--slate-900);
@@ -417,7 +417,7 @@
 }
 
 .itemDesc {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 14px;
   line-height: 1.54;
   color: var(--slate-600);
@@ -463,7 +463,7 @@
 }
 
 .pointHeading {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--slate-900);

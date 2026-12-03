@@ -108,7 +108,7 @@
 }
 
 .boxLabel {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 600;
   line-height: 1.25;

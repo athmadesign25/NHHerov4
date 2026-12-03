@@ -52,8 +52,8 @@
 .feature::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(var(--navy-900-rgb), 0.9), transparent); }
 .feature span { color: var(--color-text-inverse); position: absolute; z-index: 1; left: var(--space-16); top: var(--space-24); font-size: var(--font-size-lg); line-height: var(--leading-snug); font-weight: 600; }
 .viewAll { composes: action from "./MenuAction.module.css"; margin-top: var(--space-12); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: var(--space-4); transition: text-decoration-color var(--duration-base) var(--ease-out); }
-.viewAll:focus-visible { text-decoration-color: var(--red-500); }
-@media (hover: hover) and (pointer: fine) { .viewAll:hover { text-decoration-color: var(--red-500); } }
+.viewAll:focus-visible { text-decoration-color: currentColor; }
+@media (hover: hover) and (pointer: fine) { .viewAll:hover { text-decoration-color: currentColor; } }
 @media (prefers-reduced-motion: reduce) { .viewAll { transition: none; } }
 .viewAll svg { width: var(--space-16); height: var(--space-16); }
 .empty { padding-block: var(--space-32); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }

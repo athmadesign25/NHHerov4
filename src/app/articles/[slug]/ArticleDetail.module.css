@@ -1021,7 +1021,7 @@
 
 /* ─── RIGHT CONTENT AREA (UNBOXED EDITORIAL FLOW ON WHITE CANVAS) ───────── */
 .articleContent {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   display: flex;
   flex-direction: column;
   gap: 48px;
@@ -1354,7 +1354,7 @@
 }
 
 .eligibilityHeading {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1414,7 +1414,7 @@
 }
 
 .stepBadge {
-  font-family: var(--font-family, var(--font-inter, "Inter"), sans-serif);
+  font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--red-600);
@@ -1486,7 +1486,7 @@
 }
 
 .recoveryTrackTitle {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1526,7 +1526,7 @@
 }
 
 .milestoneNum {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 700;
   color: var(--color-primary, var(--blue-brand));
@@ -1611,7 +1611,7 @@
 }
 
 .costEstimateText {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(24px, 3.4vw, 34px);
   font-weight: 700;
   color: var(--slate-900);
@@ -2017,7 +2017,7 @@
 }
 
 .boxLabel {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-2xs);
   font-weight: 600;
   line-height: 1.25;
@@ -2327,7 +2327,7 @@
 }
 
 .editorialLeadParagraph {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, sans-serif);
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   line-height: var(--leading-relaxed);
   color: var(--slate-800);
@@ -2337,7 +2337,7 @@
 }
 
 .editorialBodyParagraph {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, sans-serif);
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   line-height: 1.85;
   color: var(--slate-700);
@@ -2983,7 +2983,7 @@
 }
 
 .moreFromNhItemTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--white);

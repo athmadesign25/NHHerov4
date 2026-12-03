@@ -209,12 +209,9 @@
   --color-success: var(--green-500);
 
   /* Typography */
-  /* Inter is self-hosted by next/font (see layout.tsx), which exposes it as
-     --font-inter. globals.css also @imported Inter from Google Fonts, so the
-     family was downloaded twice and the @import was a render-blocking
-     external request — exactly what next/font exists to avoid. The @import
-     is gone; this is now the single source. */
-  --font-family: var(--font-inter), 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  /* Prefer Helvetica Neue where available. Keep the self-hosted Inter
+     family as a fallback; every component uses this shared stack. */
+  --font-family: 'Helvetica Neue', Helvetica, Arial, var(--font-inter), sans-serif;
   --font-sans: var(--font-family);
   /* 10px, for the smallest badge and overline labels. The scale previously
      bottomed out at 12px, so everything below it was written as a literal. */

@@ -91,7 +91,7 @@
 }
 
 .modalTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 22px;
   font-weight: 800;
   margin: 0;
@@ -145,7 +145,7 @@
 }
 
 .metricVal {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-lg);
   font-weight: 800;
   color: var(--color-primary, var(--blue-brand));

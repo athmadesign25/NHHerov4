@@ -73,7 +73,7 @@
 }
 
 .ctaTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(24px, 3.2vw, 32px);
   font-weight: 800;
   color: var(--slate-900);
@@ -97,7 +97,7 @@
 }
 
 .ctaDesc {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   color: var(--slate-600);
   line-height: 1.5;

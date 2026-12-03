@@ -80,6 +80,8 @@ Hover should **step the ramp**, not brighten a glow.
 
 ### Type
 
+Use `var(--font-family)` for UI text. Helvetica Neue is the first choice, followed by Helvetica, Arial and the self-hosted Inter fallback. Keep the existing size, weight and leading tokens when changing a family.
+
 Size and leading travel together. Pick the leading for the size:
 
 ```css

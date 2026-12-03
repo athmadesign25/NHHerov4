@@ -648,7 +648,7 @@
   border: none;
   background: transparent;
   color: rgba(var(--white-rgb), 0.72);
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 500;
   padding: 4px 10px;
@@ -669,7 +669,7 @@
   border: none;
   background: #ffffff !important;
   color: var(--blue-brand, #034EA2) !important;
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 600;
   padding: 4px 10px;
@@ -716,7 +716,7 @@
 }
 
 .compactStatNumber {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(20px, 2.6vw, 24px);
   font-weight: 500;
   color: rgba(var(--white-rgb), 0.78);
@@ -800,7 +800,7 @@
 }
 
 .glassDeckNumber {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(20px, 2.6vw, 24px);
   font-weight: 500;
   color: rgba(var(--white-rgb), 0.82);
@@ -863,7 +863,7 @@
 }
 
 .floatingStatsLabel {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 10.5px;
   font-weight: 700;
   color: rgba(var(--white-rgb), 0.55);
@@ -882,7 +882,7 @@
   border: none;
   background: transparent;
   color: rgba(var(--white-rgb), 0.70);
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 500;
   padding: 3px 9px;
@@ -1069,7 +1069,7 @@
   border: 1px solid var(--dyn-red-sel-border, rgba(237, 28, 36, 0.72));
   background: var(--dyn-red-sel-bg, rgba(237, 28, 36, 0.12));
   color: var(--dyn-red-sel-text, #ef4444);
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
@@ -1428,7 +1428,7 @@
   border: 1px solid var(--dyn-filter-border, rgba(var(--white-rgb), 0.22));
   background: var(--dyn-filter-bg, rgba(var(--white-rgb), 0.06));
   color: var(--dyn-filter-text, rgba(var(--white-rgb), 0.88));
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 13.5px;
   font-weight: 500;
   line-height: 1.25;
@@ -1460,7 +1460,7 @@
   border: 1px solid var(--dyn-search-border, rgba(var(--white-rgb), 0.24));
   background: var(--dyn-search-bg, rgba(var(--white-rgb), 0.08));
   color: var(--dyn-heading, var(--white));
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -1527,7 +1527,7 @@
   background: none;
   border: none;
   padding: 4px 8px;
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 12.5px;
   font-weight: 600;
   color: var(--dyn-subtitle, rgba(var(--white-rgb), 0.78));
@@ -1566,7 +1566,7 @@
   border: none;
   background: transparent;
   color: var(--dyn-rail-letter, rgba(var(--white-rgb), 0.84));
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -1627,7 +1627,7 @@
 }
 
 .dynamicResultsTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(22px, 2.9vw, 28px);
   font-weight: 700;
   line-height: 1.22;
@@ -1644,7 +1644,7 @@
 }
 
 .dynamicResultsSubtitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 13.5px;
   line-height: 1.5;
   color: var(--dyn-subtitle, rgba(var(--white-rgb), 0.72));
@@ -1678,7 +1678,7 @@
   background: var(--dyn-red-sel-bg, rgba(237, 28, 36, 0.12));
   border: 1px solid var(--dyn-red-sel-border, rgba(237, 28, 36, 0.68));
   color: var(--dyn-red-sel-text, #ef4444);
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
@@ -2082,7 +2082,7 @@
   position: relative;
   z-index: 3;
   pointer-events: none;
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 600;
   text-transform: uppercase;
@@ -2111,7 +2111,7 @@
   position: relative;
   z-index: 3;
   pointer-events: none;
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xl);
   font-weight: 700;
   line-height: var(--leading-snug);
@@ -2143,7 +2143,7 @@
 }
 
 .cardSub {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 13px;
   font-weight: 400;
   line-height: 1.54;
@@ -3319,7 +3319,7 @@
   }
 
   .mobileFeedbackText {
-    font-family: Inter, var(--font-sans), sans-serif !important;
+    font-family: var(--font-family) !important;
     font-size: 13.5px !important;
     font-weight: 500 !important;
     color: #b7bec7 !important;

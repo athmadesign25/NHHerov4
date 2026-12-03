@@ -485,7 +485,16 @@ export default function HealthPackages() {
           stickyViewport.style.backgroundColor = light ? "var(--color-bg)" : "var(--navy-900)";
         }
       };
-      if (!nextIsLight) {
+      // Fast scrolling may begin the exit before the entry snap finishes.
+      // Reveal the light surface immediately instead of waiting on a frame
+      // that can no longer cover the full viewport once it has shrunk.
+      if (nextIsLight && exitT > 0) {
+        if (lightSwitchTimeoutRef.current !== null) {
+          cancelAnimationFrame(lightSwitchTimeoutRef.current);
+          lightSwitchTimeoutRef.current = null;
+        }
+        applyBg(true);
+      } else if (!nextIsLight) {
         if (lightSwitchTimeoutRef.current !== null) {
           cancelAnimationFrame(lightSwitchTimeoutRef.current);
           lightSwitchTimeoutRef.current = null;
@@ -520,8 +529,8 @@ export default function HealthPackages() {
       if (!section) return { p: 0, exitP: 0 };
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight;
-      const total = rect.height - vh;
-      const p = total <= 0 ? 0 : clamp01(-rect.top / total);
+      // Grow on approach, then let the page carry the section away normally.
+      const p = clamp01((vh - rect.top) / (vh * 0.4)) * PHASE1_END;
       const exitP = clamp01((vh - rect.bottom) / vh);
       return { p, exitP };
     };

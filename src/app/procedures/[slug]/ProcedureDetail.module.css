@@ -942,7 +942,7 @@
 }
 
 .topDoctorsTitle {
-  font-family: Inter, sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(30px, 4vw, 44px);
   font-weight: 700;
   letter-spacing: -0.025em;
@@ -2675,7 +2675,7 @@
 }
 
 .boxLabel {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-2xs);
   font-weight: 600;
   line-height: 1.25;

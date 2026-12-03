@@ -68,7 +68,7 @@
 }
 
 .title {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(var(--font-size-3xl), 4.1vw, calc(var(--font-size-display) + var(--space-2)));
   font-weight: 800;
   letter-spacing: -0.025em;
@@ -329,7 +329,7 @@
   position: relative;
   z-index: 3;
   pointer-events: none;
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 600;
   text-transform: uppercase;
@@ -359,7 +359,7 @@
   position: relative;
   z-index: 3;
   pointer-events: none;
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xl, 20px);
   font-weight: 700;
   line-height: 1.30;
@@ -392,7 +392,7 @@
 }
 
 .cardSub {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: 400;
   line-height: var(--leading-body);

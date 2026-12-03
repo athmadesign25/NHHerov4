@@ -189,7 +189,7 @@
 }
 
 .reviewerHeading {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xl);
   font-weight: 700;
   color: var(--slate-900);

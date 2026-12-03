@@ -43,7 +43,7 @@
   border: 1px solid var(--dyn-filter-border, rgba(var(--white-rgb), 0.16));
   background: var(--dyn-filter-bg, rgba(var(--white-rgb), 0.04));
   color: var(--dyn-filter-text, rgba(var(--white-rgb), 0.78));
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs, 12.5px);
   font-weight: 500;
   line-height: 1.25;

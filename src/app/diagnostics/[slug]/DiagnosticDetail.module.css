@@ -933,7 +933,7 @@
 
 /* ─── RIGHT CONTENT AREA (UNBOXED EDITORIAL FLOW ON WHITE CANVAS) ───────── */
 .articleContent {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   display: flex;
   flex-direction: column;
   gap: 48px;
@@ -1098,7 +1098,7 @@
 }
 
 .symptomTriageName {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1161,7 +1161,7 @@
 }
 
 .conditionDossierTitle {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1207,7 +1207,7 @@
 }
 
 .eligibilityHeading {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1227,7 +1227,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   line-height: var(--leading-relaxed);
   color: #374151;
@@ -1260,7 +1260,7 @@
 }
 
 .stepBadge {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-primary, var(--blue-brand));
@@ -1279,7 +1279,7 @@
 }
 
 .stepTitle {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1316,7 +1316,7 @@
 }
 
 .recoveryTrackTitle {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1356,7 +1356,7 @@
 }
 
 .milestoneNum {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 700;
   color: var(--color-primary, var(--blue-brand));
@@ -1371,7 +1371,7 @@
 }
 
 .milestoneName {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1424,7 +1424,7 @@
 }
 
 .costEstimateText {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(24px, 3.4vw, 34px);
   font-weight: 700;
   color: var(--slate-900);
@@ -1798,7 +1798,7 @@
 }
 
 .boxLabel {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-2xs);
   font-weight: 600;
   line-height: 1.25;
@@ -2208,7 +2208,7 @@
 }
 
 .symptomCheckText {
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   line-height: var(--leading-relaxed);
   color: var(--slate-800);
@@ -2236,7 +2236,7 @@
 }
 
 .clinicalItemTitle {
-  font-family: var(--font-inter, "Inter", -apple-system, sans-serif);
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 700;
   color: var(--slate-900);
