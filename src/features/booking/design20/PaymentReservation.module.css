@@ -81,13 +81,27 @@
 }
 .identity, .detail {
   display: grid;
-  grid-template-columns: var(--space-48) minmax(0, 1fr);
+  grid-template-columns: var(--space-40) minmax(0, 1fr);
   align-items: start;
   gap: var(--space-12);
   min-width: 0;
 }
+.avatar {
+  width: var(--space-40);
+  height: var(--space-40);
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  object-position: center top;
+  background: var(--color-primary-light);
+}
 .detailIcon {
-  composes: standard from "./BookingDetailIcon.module.css";
+  display: grid;
+  place-items: center;
+  width: var(--space-40);
+  height: var(--space-40);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--journey-paper-gold) 8%, var(--color-surface));
+  color: var(--color-text-secondary);
 }
 .value { composes: value from "./BookingTypography.module.css"; margin: 0; }
 .supporting, .label { composes: supporting from "./BookingTypography.module.css"; margin: 0; }
@@ -96,7 +110,7 @@
 .details { display: grid; gap: var(--space-24); }
 .slotLine { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); min-width: 0; }
 .time { white-space: nowrap; }
-.dot { padding-inline: var(--space-4); color: var(--color-text-secondary); }
+.dot { color: var(--color-text-secondary); }
 
 @media (max-width: 639px) {
   .reservation { padding: var(--space-24) var(--space-20); }

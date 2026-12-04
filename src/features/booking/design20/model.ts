@@ -51,7 +51,7 @@ export function design20SignedInDraft(draft: Design20Draft, identity: AuthIdenti
 export function design20WithBookingMember(draft: Design20Draft, preference: BookingMemberSelection): Design20Draft {
   if (!draft.identity || draft.receipt || draft.reservationSkipped) return draft;
   const missing = preference.members.filter(member => !draft.patients.some(entry => entry.id === member.id));
-  const patients = missing.length ? [...draft.patients, ...missing.map(({ id, ...profile }) => ({ id, patient: patientForIdentity(draft.identity!, { ...profile, phone: profile.phone ?? "", email: profile.email ?? "" }) }))] : draft.patients;
+  const patients = missing.length ? [...draft.patients, ...missing.map(({ id, ...profile }) => ({ id, patient: patientForIdentity(draft.identity!, { ...profile, phone: "", email: "" }) }))].slice(0, 10) : draft.patients;
   const member = patients.find(entry => entry.id === preference.selectedId);
   const changed = member && member.id !== draft.selectedPatientId;
   if (!changed && patients === draft.patients) return draft;
@@ -188,7 +188,7 @@ export function design20InlineUrl(draft: Design15Draft, returnTo: string): strin
   return `${url.pathname}?${url.searchParams}`;
 }
 
-/** Retain only this clinician's canonical local profile route. */
+/** Retain only this clinician's local profile route and its deliberate design preview. */
 export function design20ProfileEntryUrl(entry: string | null | undefined, doctorId: string): string | undefined {
   if (!entry?.startsWith("/") || entry.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(entry)) return undefined;
   try {
@@ -197,7 +197,7 @@ export function design20ProfileEntryUrl(entry: string | null | undefined, doctor
     const doctor = getDesign20DirectoryDoctor(doctorId);
     const source = match ? getDesign20DirectoryDoctor(decodeURIComponent(match[1])) : null;
     if (url.origin !== "https://nh.local" || !doctor || source?.id !== doctor.id) return undefined;
-    return doctorProfilePath(doctor);
+    return `${doctorProfilePath(doctor)}?profileDesign=2`;
   } catch { return undefined; }
 }
 

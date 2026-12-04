@@ -18,30 +18,26 @@
 .identity h1 { margin: 0; color: inherit; font: inherit; letter-spacing: inherit; }
 /* Reuse the listing's decorative wipe without hiding the readable heading. */
 .nameSweep { position: absolute; inset: 0; display: flex; align-items: flex-start; pointer-events: none; }
-.clinicalDetails { display: grid; gap: var(--space-12); min-width: 0; margin-top: var(--space-16); color: var(--slate-100); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 400; }
-.identityMeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-8); }
-.speciality { min-width: 0; margin: 0; font: inherit; font-weight: 500; overflow-wrap: anywhere; }
-.experience { display: inline-flex; align-items: baseline; gap: var(--space-8); font: inherit; font-weight: 500; white-space: nowrap; }
-.credentials { display: grid; gap: var(--space-8); min-width: 0; }
-.education, .language { margin: 0; font: inherit; overflow-wrap: anywhere; }
-.expertise { --card-muted: var(--slate-100); --card-ink: var(--color-text-inverse); --card-target: var(--space-48); min-width: 0; }
-.expertise > div { font: inherit; }
+.identityMeta { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-12); margin-top: var(--space-12); }
+.speciality { min-width: 0; margin: 0; color: var(--slate-100); font-size: var(--font-size-lg); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.experience { display: inline-flex; align-items: baseline; gap: var(--space-12); color: var(--slate-100); font-size: var(--font-size-sm); line-height: var(--leading-body); white-space: nowrap; }
+.experience strong { color: var(--color-text-inverse); font-weight: 600; }
+.expertise { --card-muted: var(--slate-100); --card-ink: var(--color-text-inverse); --card-target: var(--space-48); margin-top: var(--space-12); min-width: 0; }
+.language { margin: var(--space-8) 0 0; color: var(--slate-200); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .hero a:focus-visible, .hero button:focus-visible { outline-color: var(--white); }
 .srOnly { position: absolute; width: var(--space-1); height: var(--space-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hero[data-portrait="false"] .content { padding-top: var(--space-48); }
 @media (min-width: 768px) {
-  .clinicalDetails { font-size: var(--font-size-base); line-height: var(--leading-body); }
   .hero { min-height: calc(var(--space-128) * 4); }
   .portrait { left: 40%; }
   .photo { object-position: center 25%; }
   .photoFallback { place-content: center; padding: 0; }
   .scrim { background: linear-gradient(90deg, var(--navy-900) 40%, rgba(var(--navy-900-rgb), .7) 50%, rgba(var(--navy-900-rgb), .2) 65%, transparent 80%), linear-gradient(180deg, rgba(var(--navy-900-rgb), .6), transparent 30%, transparent 65%, rgba(var(--navy-900-rgb), .5)); }
-  .content { width: 58%; min-height: calc(var(--space-128) * 3); align-content: center; padding-block: var(--space-24) var(--space-32); }
+  .content { width: 58%; min-height: calc(var(--space-128) * 3); align-content: center; padding-block: var(--space-32) var(--space-48); }
   .hero[data-portrait="false"] .content { padding-top: var(--space-32); }
 }
-@media (min-width: 1024px) { .content { width: 54%; padding-block: var(--space-32) var(--space-40); } }
+@media (min-width: 1024px) { .content { width: 54%; padding-block: var(--space-40) var(--space-56); } }
 @media (max-width: 767px) {
-  .content { padding-block: var(--space-128) var(--space-24); }
   .portrait { bottom: 30%; }
   .hero[data-portrait="false"] .photoFallback { display: none; }
 }
@@ -53,3 +49,5 @@
   .hero :is(h1,p,dd,strong,a) { color: CanvasText; }
   .content { width: 100%; padding-top: var(--space-24); }
 }
+
+.education { margin: var(--space-16) 0 0; color: var(--slate-100); font-size: var(--font-size-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }

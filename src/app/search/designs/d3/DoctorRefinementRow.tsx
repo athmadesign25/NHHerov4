@@ -11,12 +11,7 @@ interface ScrollEdges {
   next: boolean;
 }
 
-export default function DoctorRefinementRow({ children, label = "Consultation and filters", wrap = false, resetScrollKey }: { children: ReactNode; label?: string; wrap?: boolean; resetScrollKey?: string }) {
-  if (wrap) return <div className={styles.wrapped} role="group" aria-label={label} data-d3-refinement-row>{children}</div>;
-  return <ScrollableRefinementRow label={label} resetScrollKey={resetScrollKey}>{children}</ScrollableRefinementRow>;
-}
-
-function ScrollableRefinementRow({ children, label, resetScrollKey }: { children: ReactNode; label: string; resetScrollKey?: string }) {
+export default function DoctorRefinementRow({ children, label = "Consultation and filters" }: { children: ReactNode; label?: string }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const spacerRef = useRef<HTMLSpanElement>(null);
@@ -52,16 +47,6 @@ function ScrollableRefinementRow({ children, label, resetScrollKey }: { children
     // Never call scrollIntoView: that also moves the document under the pinned header.
     if (shift) viewport.scrollTo({ left: Math.max(0, Math.min(maximum, viewport.scrollLeft + shift)), behavior: "instant" });
   }, []);
-
-  useEffect(() => {
-    if (resetScrollKey === undefined) return;
-    const frame = requestAnimationFrame(() => {
-      viewportRef.current?.scrollTo({ left: 0, behavior: "instant" });
-      // Keep keyboard focus visible when a shortcut moves into the applied group.
-      if (document.activeElement instanceof HTMLElement) revealControl(document.activeElement);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [resetScrollKey, revealControl]);
 
   useEffect(() => {
     const viewport = viewportRef.current;

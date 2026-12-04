@@ -188,13 +188,12 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
   };
   const addPatient = (patient: PatientDraft) => {
     const current = latest.current;
-    if (busy || committing.current || reviewing.current || current.receipt || !authenticated.current || !current.identity || Object.keys(patientErrors(patient, current.identity)).length) return null;
+    if (busy || committing.current || reviewing.current || current.receipt || !authenticated.current || !current.identity || current.patients.length >= 10 || Object.keys(patientErrors(patient, current.identity)).length) return;
     const id = crypto.randomUUID();
     const next = reconcileCoupon({ ...current, patients: [...current.patients, { id, patient }], selectedPatientId: id, stage: "appointment" as const, sponsorshipId: null });
     update(next);
     rememberBookingMembers(next.patients, id);
     setNotice("");
-    return id;
   };
   const selectTime = (incoming: AppointmentSelection) => {
     if (!loaded || busy || committing.current || reviewing.current || incoming.doctorId !== doctor.id) return;
@@ -303,7 +302,6 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     if (busy || committing.current || reviewing.current || !ready()) return;
     const intent = design20PaymentIntent(latest.current, payment, currentFee(latest.current), authenticated.current);
     if (!intent) return;
-    if (intent.destination !== "covered" && doctor.paymentMethods && !doctor.paymentMethods.includes(payment)) return;
     const next = intent.draft;
     if (intent.destination !== "gateway") {
       await finish(intent.destination === "covered" && payment === "online", next);

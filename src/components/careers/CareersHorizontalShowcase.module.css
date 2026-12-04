@@ -457,3 +457,191 @@
     mask-image: linear-gradient(to left, #000 0%, #000 40%, transparent 100%);
   }
 }
+
+/* ─── Web (> 1024px): static 3 × 1 grid (replaces the pinned side-scroll) ─ */
+@media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
+  .scrollRunway {
+    height: auto;
+  }
+
+  .stickyViewport {
+    position: relative;
+    top: auto;
+    height: auto;
+    padding: var(--space-48) 0 var(--space-64);
+  }
+
+  .edgeFades {
+    display: none;
+  }
+
+  .trackMask {
+    overflow: visible;
+    padding: 0;
+    touch-action: auto;
+    user-select: auto;
+    cursor: auto;
+  }
+
+  .trackMask:active {
+    cursor: auto;
+  }
+
+  .horizontalTrack {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-24);
+    width: 100%;
+    transform: none !important;
+  }
+
+  .panelInner {
+    width: auto;
+    min-width: 0;
+  }
+
+  .valueCard {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+    max-height: 560px;
+  }
+
+  .valueCard .valueContent {
+    padding: var(--space-24);
+  }
+
+  .valueCard .cardTitle {
+    font-size: var(--font-size-2xl);
+    line-height: var(--leading-snug);
+  }
+
+  .valueCard .cardDesc {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-body);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+
+  .bottomGlassOverlay,
+  .bottomScrimOverlay {
+    height: 75%;
+  }
+}
+
+/* Web hover reveal (like the Treatments cards): resting = title + 3-line subtext;
+ * on hover / keyboard focus a white action button slides in. */
+@media (min-width: 1025px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .valueCard .valueContentText {
+    gap: var(--space-12);
+  }
+
+  .valueCard .ctaWrap {
+    display: grid;
+    grid-template-rows: 0fr;
+    padding-top: 0;
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+    transition:
+      grid-template-rows 0.36s var(--ease-spring),
+      opacity 0.28s ease,
+      transform 0.36s var(--ease-spring);
+  }
+
+  .valueCard .ctaWrap > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .valueCard:hover .ctaWrap,
+  .valueCard:focus-within .ctaWrap {
+    grid-template-rows: 1fr;
+    padding-top: var(--space-16);
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .valueCard .cardAction {
+    justify-content: center;
+    width: 100%;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--white);
+    background: var(--white);
+    color: var(--color-primary, var(--blue-brand));
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(var(--black-rgb), 0.2);
+    box-sizing: border-box;
+    transition: background var(--duration-base) var(--ease-spring), box-shadow var(--duration-base) var(--ease-spring);
+  }
+
+  .valueCard .cardAction:hover {
+    background: var(--slate-100);
+    border-color: var(--slate-100);
+    color: #023877;
+    box-shadow: 0 4px 14px rgba(var(--black-rgb), 0.28);
+  }
+
+  .valueCard .actionUnderline {
+    display: none;
+  }
+}
+
+/* Web: same frosted scrim as the Treatments & Procedures cards
+ * (rest = soft dark glass behind the copy, hover = taller, blurrier, deeper). */
+@media (min-width: 1025px) and (prefers-reduced-motion: no-preference) {
+  .valueMedia {
+    --card-scrim-rest: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.14) 20%, rgba(var(--black-rgb), 0.44) 44%, rgba(var(--black-rgb), 0.66) 72%, rgba(var(--black-rgb), 0.78) 100%);
+    --card-scrim-hover: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.04) 22%, rgba(var(--slate-700-rgb), 0.28) 44%, rgba(var(--black-rgb), 0.60) 68%, rgba(var(--black-rgb), 0.78) 100%);
+    --card-scrim-mask: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.24) 16%, rgba(var(--black-rgb), 0.68) 36%, rgba(var(--black-rgb), 0.94) 54%, var(--black) 72%);
+    --card-scrim-hover-mask: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.04) 16%, rgba(var(--black-rgb), 0.18) 32%, rgba(var(--black-rgb), 0.48) 46%, rgba(var(--black-rgb), 0.84) 60%, var(--black) 74%);
+  }
+
+  .bottomGlassOverlay {
+    height: 250px;
+    max-height: 100%;
+    background: var(--card-scrim-rest);
+    backdrop-filter: blur(var(--space-6));
+    -webkit-backdrop-filter: blur(var(--space-6));
+    -webkit-mask-image: var(--card-scrim-mask);
+    mask-image: var(--card-scrim-mask);
+    transition: height 0.48s var(--ease-spring), backdrop-filter 0.36s ease;
+  }
+
+  .bottomScrimOverlay {
+    height: 250px;
+    max-height: 100%;
+    background: var(--card-scrim-hover);
+    -webkit-mask-image: var(--card-scrim-mask);
+    mask-image: var(--card-scrim-mask);
+    opacity: 0;
+    transition: height 0.48s var(--ease-spring), opacity 0.36s ease;
+  }
+
+  .valueCard:hover .bottomGlassOverlay,
+  .valueCard:focus-within .bottomGlassOverlay {
+    height: 100%;
+    backdrop-filter: blur(var(--space-8));
+    -webkit-backdrop-filter: blur(var(--space-8));
+    -webkit-mask-image: var(--card-scrim-hover-mask);
+    mask-image: var(--card-scrim-hover-mask);
+  }
+
+  .valueCard:hover .bottomScrimOverlay,
+  .valueCard:focus-within .bottomScrimOverlay {
+    height: 100%;
+    -webkit-mask-image: var(--card-scrim-hover-mask);
+    mask-image: var(--card-scrim-hover-mask);
+    opacity: 1;
+  }
+
+  .valueCard :is(.cardTitle, .cardDesc) {
+    text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--black-rgb), 0.44);
+  }
+}

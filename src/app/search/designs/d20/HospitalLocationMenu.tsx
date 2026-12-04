@@ -42,9 +42,7 @@ export default function HospitalLocationMenu({ id, label, anchorRef, triggerRef,
     const viewportTop = viewport?.offsetTop ?? 0;
     const viewportWidth = viewport?.width ?? window.innerWidth;
     const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
-    // Give location names and paired slot pills room beyond a narrow card.
-    const preferredWidth = panel.getBoundingClientRect().width;
-    const width = Math.min(Math.max(rect.width, preferredWidth), viewportWidth - gap * 2);
+    const width = Math.min(rect.width, viewportWidth - gap * 2);
     panel.style.width = `${width}px`;
     panel.style.left = `${Math.max(viewportLeft + gap, Math.min(rect.left, viewportLeft + viewportWidth - width - gap))}px`;
 

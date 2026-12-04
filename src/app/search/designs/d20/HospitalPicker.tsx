@@ -3,20 +3,12 @@
 import { useCallback, useId, useRef, useState } from "react";
 import { Check, ChevronDown, MapPin } from "lucide-react";
 import { getDesign16HospitalPreview } from "@/features/search/design16HospitalPreview";
-import { getDesign20Availability } from "@/features/search/design20Availability";
-import { withSelectedDoctorHospital, type DoctorListingItem } from "@/features/search/doctorListing";
 import cardStyles from "./DefaultDoctorCard.module.css";
 import HospitalLocationMenu from "./HospitalLocationMenu";
-import NextAvailableSlot from "./NextAvailableSlot";
-import ClinicBadge from "./ClinicBadge";
-import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import styles from "./HospitalPicker.module.css";
 
 interface Props {
-  doctor: DoctorListingItem | null;
   doctorName: string;
-  selectedDate: string;
-  now: number;
   locations: { name: string }[];
   value: string;
   onChange: (value: string) => void;
@@ -25,7 +17,7 @@ interface Props {
 }
 
 /** Keeps a single practice location quiet, with a glass picker when there are choices. */
-export default function HospitalPicker({ doctor, doctorName, selectedDate, now, locations, value, onChange, showDirections = false, distanceKm }: Props) {
+export default function HospitalPicker({ doctorName, locations, value, onChange, showDirections = false, distanceKm }: Props) {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -44,7 +36,7 @@ export default function HospitalPicker({ doctor, doctorName, selectedDate, now, 
 
   if (names.length <= 1) return (
     <div className={showDirections ? styles.hospitalRow : undefined}>
-      <p className={styles.hospital} data-appointment-hospital-control><ClinicLocationName location={hospital || "Contact NH for hospital details"} /></p>
+      <p className={styles.hospital} data-appointment-hospital-control><span>{hospital || "Contact NH for hospital details"}</span></p>
       {directions}
     </div>
   );
@@ -56,33 +48,24 @@ export default function HospitalPicker({ doctor, doctorName, selectedDate, now, 
       <div className={showDirections ? styles.hospitalRow : undefined}>
       <button ref={trigger} type="button" data-appointment-hospital-control className={`${styles.hospital} ${styles.trigger}`}
         aria-expanded={open} aria-controls={panelId}
-        aria-label={`${hospital}. Change hospital or clinic for ${doctorName}`}
+        aria-label={`${hospital}. Change hospital for ${doctorName}`}
         onClick={() => setOpen(previous => !previous)}>
-          <span><ClinicBadge location={hospital} />{hospital.slice(0, lastSpace + 1)}<span className={styles.nameEnd}>{hospital.slice(lastSpace + 1)}<ChevronDown className={styles.chevron} size={14} aria-hidden /></span></span>
+          <span>{hospital.slice(0, lastSpace + 1)}<span className={styles.nameEnd}>{hospital.slice(lastSpace + 1)}<ChevronDown className={styles.chevron} size={14} aria-hidden /></span></span>
       </button>
       {directions}
       </div>
-      {open && <HospitalLocationMenu id={panelId} label={`Hospitals and clinics for ${doctorName}`}
+      {open && <HospitalLocationMenu id={panelId} label={`Hospitals for ${doctorName}`}
         anchorRef={root} triggerRef={trigger} onClose={close}>
         {names.map(name => {
-          const practice = doctor?.practiceLocations?.find(location => location.hospital === name);
-          const practiceDoctor = doctor ? { ...withSelectedDoctorHospital(doctor, [name]), ...practice } : null;
-          const distance = practice?.distanceKm ?? getDesign16HospitalPreview(name)?.distanceKm;
-          const modes = (["hospital", "video"] as const).filter(mode => practiceDoctor?.modes[mode] === true);
+          const distance = getDesign16HospitalPreview(name)?.distanceKm;
           return <li key={name}>
           <button type="button" className={cardStyles.locationOption} aria-pressed={name === hospital} onClick={() => {
             onChange(name);
             setOpen(false);
             trigger.current?.focus({ preventScroll: true });
           }}>
-            <span className={cardStyles.locationMarker} aria-hidden><MapPin size={20} /></span><span className={cardStyles.locationCopy}><ClinicLocationName location={name} />{distance !== undefined && <span className={cardStyles.locationHint}>{distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km</span>}</span>
+            <MapPin size={16} aria-hidden /><span>{name}{distance !== undefined && <span className={cardStyles.locationHint}>{distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km</span>}</span>
             <span className={cardStyles.locationCheck} aria-hidden>{name === hospital && <Check size={12} strokeWidth={3} />}</span>
-            {practiceDoctor && modes.length > 0 && <span className={cardStyles.locationAvailability}>
-              <span className={cardStyles.srOnly}>Next available at </span>
-              {modes.map(mode => <NextAvailableSlot key={mode} mode={mode}
-                slot={getDesign20Availability(practiceDoctor, mode, selectedDate, "any", new Date(now))}
-                emptyLabel={selectedDate ? "No slots on this date" : "No upcoming slots"} />)}
-            </span>}
           </button>
         </li>;
         })}

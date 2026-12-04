@@ -23,9 +23,9 @@ import {
 } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import ListingHeroSection from "@/components/ui/ListingHeroSection";
-import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import ListingHeroSection from "@/components/speciality/presentation/ListingHeroSection";
+import LibraryDiscoveryDock from "@/components/speciality/presentation/LibraryDiscoveryDock";
+import { useLibraryHeroBlendShrink } from "@/components/speciality/presentation/useHeroShrink";
 import { ALL_SPECIALITIES, SPECIALITY_CATEGORIES, type SpecialityMeta } from "@/data/specialities";
 import { NH_CITIES } from "@/lib/searchService";
 import { SpecialityFilterDialog } from "./filters";

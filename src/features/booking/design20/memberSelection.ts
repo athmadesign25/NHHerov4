@@ -2,7 +2,7 @@ import { DEFAULT_MEMBERS } from "../familyMembers";
 import type { SavedPatient } from "../design14/patients";
 import type { PatientDraft } from "../design7/model";
 
-export type BookingMember = Pick<PatientDraft, "name" | "age" | "gender" | "relation"> & Partial<Pick<PatientDraft, "dateOfBirth" | "pincode" | "phone" | "email">> & { id: string };
+export type BookingMember = Pick<PatientDraft, "name" | "age" | "gender" | "relation"> & { id: string };
 export interface BookingMemberSelection { members: BookingMember[]; selectedId: string | null; confirmed?: boolean }
 export function bookingMemberAvatar(member: BookingMember): string | undefined {
   return DEFAULT_MEMBERS.find(entry => member.id === `existing-${entry.relation}` && member.name === entry.name)?.img;
@@ -60,9 +60,9 @@ export function rememberBookingMembers(patients: SavedPatient[], selectedId?: st
   const members = [...state.members];
   for (const entry of patients) {
     const { name, age, gender, relation } = entry.patient;
-    const member = { id: entry.id, name, age, gender, relation, ...(entry.patient.dateOfBirth ? { dateOfBirth: entry.patient.dateOfBirth, pincode: entry.patient.pincode, phone: entry.patient.phone, email: entry.patient.email } : {}) };
+    const member = { id: entry.id, name, age, gender, relation };
     const index = members.findIndex(item => item.id === entry.id);
     if (index === -1) members.push(member); else members[index] = member;
   }
-  publish({ ...state, members, selectedId: selectedId && members.some(member => member.id === selectedId) ? selectedId : state.selectedId });
+  publish({ ...state, members: members.slice(0, 10), selectedId: selectedId && members.some(member => member.id === selectedId) ? selectedId : state.selectedId });
 }

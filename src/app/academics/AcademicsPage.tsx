@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight, Check, ChevronDown, Clock, Filter, GraduationCap, MapPin, Search, Users, X } from "lucide-react";
-import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import ListingHeroSection from "@/components/speciality/presentation/ListingHeroSection";
 import SearchDialog from "@/app/search/designs/d3/SearchDialog";
 import chip from "@/app/search/doctors/DoctorControlChip.module.css";
 import doctor from "@/app/search/doctors/DoctorFilters.module.css";
@@ -20,7 +20,7 @@ import {
   ACADEMIC_PROGRAMS,
   type AcademicLocation,
 } from "@/data/academicsData";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import { useLibraryHeroBlendShrink } from "@/components/speciality/presentation/useHeroShrink";
 import careers from "../careers/Careers.module.css";
 import styles from "./Academics.module.css";
 
@@ -328,7 +328,7 @@ export default function AcademicsPage() {
                   <span><Clock aria-hidden="true" />{p.duration}</span>
                   <span><Users aria-hidden="true" />{p.audience}</span>
                 </div>
-                <Link href="/contact-us" className={styles.programLink}>
+                <Link href={`/academics/${p.id}`} className={styles.programLink}>
                   View details <ArrowRight aria-hidden="true" />
                 </Link>
               </li>

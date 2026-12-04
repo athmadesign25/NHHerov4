@@ -16,7 +16,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { CsrProgramItem } from "@/data/csrData";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import styles from "./CsrProgramsFlow.module.css";
 
 interface CsrProgramsFlowProps {

@@ -11,8 +11,6 @@ export function getDesign20Availability(
 ): Date | null {
   // An unknown consultation mode is not evidence that it can be booked.
   if (doctor.modes[mode] !== true) return null;
-  const practice = doctor.practiceLocations?.find(location => location.hospital === doctor.hospital);
-  const selectedDoctor = practice ? { ...doctor, availability: practice.availability } : doctor;
   const filters = {
     ...emptyDoctorFilters(),
     hospitals: mode === "hospital" ? [doctor.hospital] : [],
@@ -20,7 +18,7 @@ export function getDesign20Availability(
   };
   // Keep the original schedule boundary: only known preview doctors receive a
   // generated schedule; other IDs retain their supplied, future availability.
-  const [resolved] = refineDesign16Doctors([selectedDoctor], filters, mode, "relevance", chosenDate,
+  const [resolved] = refineDesign16Doctors([doctor], filters, mode, "relevance", chosenDate,
     false, new Set<string>(), now, {}, "d20");
   return resolved ? nextSlot(resolved, mode, now) : null;
 }

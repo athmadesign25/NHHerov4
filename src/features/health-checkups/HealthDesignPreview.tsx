@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronUp } from "lucide-react";
 import { HEALTH_DESIGNS, type HealthDesign } from "./healthDesigns";
 import styles from "./HealthDesignPreview.module.css";
@@ -17,22 +17,20 @@ export default function HealthDesignPreview({ design, hasSelection, onChange }: 
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const preview = root.current;
-    const dock = preview?.closest("[data-health-design]")?.querySelector<HTMLElement>("[data-health-selection-dock]");
-    if (!hasSelection || !preview || !dock) return;
-    // The preview is a separate tool. Move it clear of the booking action bar;
-    // never shift or resize the actual page controls to accommodate previews.
-    const sync = () => preview.style.setProperty("--health-preview-clearance", `${Math.ceil(window.innerHeight - dock.getBoundingClientRect().top)}px`);
-    sync();
-    const observer = new ResizeObserver(sync);
-    observer.observe(dock);
-    window.addEventListener("resize", sync);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", sync);
+    if (!preview) return;
+    const dock = preview.closest("[data-health-design]")?.querySelector<HTMLElement>("[data-health-selection-dock]");
+    if (!hasSelection || !dock) {
       preview.style.removeProperty("--health-preview-clearance");
-    };
+      return;
+    }
+    const measure = () => preview.style.setProperty("--health-preview-clearance", `${Math.max(0, innerHeight - dock.getBoundingClientRect().top)}px`);
+    const observer = new ResizeObserver(measure);
+    observer.observe(dock);
+    window.addEventListener("resize", measure);
+    measure();
+    return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
   }, [hasSelection]);
 
   useEffect(() => {

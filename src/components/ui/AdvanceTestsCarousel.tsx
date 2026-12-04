@@ -1,11 +1,12 @@
 "use client";
 
+import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AdvanceTestItem, ADVANCE_TESTS_DATA } from "@/data/advanceTestsData";
+import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./AdvanceTestsCarousel.module.css";
 
 interface AdvanceTestsCarouselProps {
@@ -16,46 +17,42 @@ interface AdvanceTestsCarouselProps {
 const CARD_STEP = 572; // 528px card width + 44px gap
 
 function AdvanceTestCard({ test }: { test: AdvanceTestItem }) {
-  const targetLink = test.link || `/procedures/${test.id}`;
-
   return (
-    <Link href={targetLink} className={styles.cardLink}>
-      <div className={styles.card}>
-        {/* Full Photographic Image with Zoom */}
-        <div className={styles.imageWrap}>
-          <Image
-            src={test.image}
-            alt={test.name}
-            fill
-            sizes="(max-width: 768px) 85vw, 528px"
-            className={styles.image}
-            loading="lazy"
-          />
-        </div>
+    <div className={styles.card}>
+      {/* Full Photographic Image with Zoom */}
+      <div className={styles.imageWrap}>
+        <Image
+          src={clinicalCardImage(test.image)}
+          alt={test.name}
+          fill
+          sizes="(max-width: 768px) 85vw, 528px"
+          className={styles.image}
+          loading="lazy"
+        />
+      </div>
 
-        {/* Top and Bottom Gradient Overlays */}
-        <div className={styles.topOverlay} />
-        <div className={styles.bottomOverlay} />
+      {/* Top and Bottom Gradient Overlays */}
+      <div className={styles.topOverlay} />
+      <div className={styles.bottomOverlay} />
 
-        {/* Card Body Layered over Image */}
-        <div className={styles.cardBody}>
-          <div className={styles.bottomContent}>
-            <div className={styles.cardContent}>
-              <span className={styles.cardAction}>
-                Explore
-                <span className={styles.actionUnderline} aria-hidden />
-              </span>
-              <h3 className={styles.testTitle} title={test.name}>
-                {test.name}
-              </h3>
-              <p className={styles.testDesc} title={test.desc}>
-                {test.desc}
-              </p>
-            </div>
+      {/* Card Body Layered over Image */}
+      <div className={styles.cardBody}>
+        <div className={styles.bottomContent}>
+          <div className={styles.cardContent}>
+            <span className={styles.cardAction}>
+              Explore
+              <span className={styles.actionUnderline} aria-hidden />
+            </span>
+            <h3 className={styles.testTitle} title={test.name}>
+              {test.name}
+            </h3>
+            <p className={styles.testDesc} title={test.desc}>
+              {test.desc}
+            </p>
           </div>
         </div>
       </div>
-    </Link>
+    </div>
   );
 }
 
@@ -98,6 +95,7 @@ export default function AdvanceTestsCarousel({
   const [direction, setDirection] = useState(1);
   const [mobileActiveIndex, setMobileActiveIndex] = useState(0);
   const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+  useCarouselPeekHint(scrollContainerRef, cardsCount);
 
   const goNext = () => {
     setDirection(1);
@@ -136,7 +134,7 @@ export default function AdvanceTestsCarousel({
         (items[index] as HTMLElement).scrollIntoView({
           behavior: "smooth",
           block: "nearest",
-          inline: "center",
+          inline: "start",
         });
       }
     }

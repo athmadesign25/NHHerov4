@@ -4,8 +4,8 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ChevronDown, FileText, Globe, Mail, MapPin, Phone } from "lucide-react";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import ListingHeroSection from "@/components/ui/ListingHeroSection";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import ListingHeroSection from "@/components/speciality/presentation/ListingHeroSection";
+import { useLibraryHeroBlendShrink } from "@/components/speciality/presentation/useHeroShrink";
 import { STAKEHOLDER_RELATIONS_HERO, STAKEHOLDER_RELATIONS_SECTIONS, type ContactLink, type YearGroup } from "@/data/stakeholderRelationsData";
 import styles from "./StakeholderRelations.module.css";
 

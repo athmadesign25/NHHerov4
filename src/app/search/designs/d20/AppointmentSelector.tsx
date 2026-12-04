@@ -1,10 +1,9 @@
 "use client";
 
-import { Fragment, useEffect, useId, useRef, useState } from "react";
-import Image from "next/image";
+import { useEffect, useId, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { getDesign20ProfileDoctor } from "@/features/clinical-library/features/search/design20Directory";
+import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { appointmentDates, DESIGN16_BOOKING_DAYS, indiaDate } from "@/features/booking/appointmentTime";
 import { getDesign3BookingSlots } from "@/features/booking/design3Availability";
 import { formatBookingDate } from "@/features/booking/format";
@@ -90,7 +89,7 @@ export default function AppointmentSelector({ doctor, selection, now, onChange, 
   }, [selection.date, selection.mode, selection.hospital, slots.length]);
   useEffect(() => {
     const strip = dateStrip.current;
-    const selected = strip?.querySelector<HTMLElement>('[aria-pressed="true"], [data-unavailable-active]');
+    const selected = strip?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (strip && selected) {
       const bounds = strip.getBoundingClientRect();
       const item = selected.getBoundingClientRect();
@@ -115,60 +114,36 @@ export default function AppointmentSelector({ doctor, selection, now, onChange, 
     if (mode === selection.mode && hospital === selection.hospital) return;
     onChange({ ...selection, mode, hospital, time: "" });
   };
-  const chooseDate = (date: string) => {
-    // A closed date can be inspected, but it clears the previous time and
-    // cannot continue to booking. Only the visitor chooses another date.
-    if (date !== selection.date) onChange({ ...selection, date, time: "" });
-  };
   return <div className={styles.picker} data-appointment-selector data-preserve-mode-height={preserveModeHeight || undefined}>
     {availableModes.length > 1 && <div className={styles.consultationControl}><DoctorConsultationToggle mode={selection.mode} availableModes={availableModes} iconVariant="availability" onModeChange={mode => setContext(mode, selection.hospital)} /></div>}
     <AnimatePresence initial={false} mode="popLayout">{(selection.mode === "hospital" || (preserveModeHeight && availableModes.includes("hospital"))) && <motion.section key="hospital" className={styles.fieldset} data-appointment-hospital data-reserved={preserveModeHeight && selection.mode === "video" || undefined} aria-hidden={selection.mode === "video" || undefined} inert={selection.mode === "video" || undefined} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .16 }} aria-labelledby={`${id}-hospital-title`}><h3 className={styles.fieldTitle} data-appointment-field-heading id={`${id}-hospital-title`}>Hospital</h3>
-      <HospitalPicker key={selection.mode} doctor={profile} selectedDate={selection.date} now={now} showDirections={showHospitalDirections} distanceKm={profile?.practiceLocations?.find(location => location.hospital === selection.hospital)?.distanceKm} doctorName={doctor.name} locations={locations} value={selection.hospital} onChange={hospital => setContext(selection.mode, hospital)} />
+      <HospitalPicker key={selection.mode} showDirections={showHospitalDirections} distanceKm={profile?.practiceLocations?.find(location => location.hospital === selection.hospital)?.distanceKm} doctorName={doctor.name} locations={locations} value={selection.hospital} onChange={hospital => setContext(selection.mode, hospital)} />
     </motion.section>}</AnimatePresence>
     <motion.section layout={reduced ? false : "position"} layoutDependency={`${selection.mode}:${selection.hospital}`} transition={{ layout: cardLayoutTransition }} className={styles.fieldset} aria-labelledby={`${id}-date-title`}><div className={styles.timeHeading} data-appointment-field-heading><h3 id={`${id}-date-title`}>Select date</h3></div><div className={styles.scrollRow} data-date-row data-fade-start={dateEdges.start} data-lenis-prevent-horizontal><div className={styles.dates} id={`${id}-dates`} ref={dateStrip} onScroll={updateDateEdges} data-fade-start={dateEdges.start} data-fade-end={dateEdges.end} data-lenis-prevent-horizontal>{months.map(month => <div key={month.key} className={styles.monthGroup}>
       <span className={styles.monthPill} data-month-pill data-month-label={month.label} aria-hidden><span>{month.label}</span></span>{month.dates.map(date => {
       const available = availableSlots(date).length > 0;
-      const unavailableActive = !available && selection.date === date;
       const value = new Date(`${date}T12:00:00Z`);
-      return <button key={date} type="button" aria-disabled={!available || undefined} aria-pressed={available && selection.date === date} aria-current={date === indiaDate(now) ? "date" : undefined}
-        data-unavailable-active={unavailableActive || undefined}
-        aria-describedby={unavailableActive ? `${id}-unavailable-date` : undefined}
-        aria-label={`${formatBookingDate(date)}${available ? "" : ", no slots available"}`} onClick={() => chooseDate(date)}>
+      return <button key={date} type="button" disabled={!available} aria-pressed={selection.date === date} aria-current={date === indiaDate(now) ? "date" : undefined}
+        aria-label={`${formatBookingDate(date)}${available ? "" : ", no available times"}`} onClick={() => { if (date !== selection.date) onChange({ ...selection, date, time: "" }); }}>
         <span>{value.toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" })}</span><strong>{value.getUTCDate()}</strong>
       </button>;
-    })}</div>)}</div><span className={styles.stickyMonth} data-appointment-sticky-month aria-hidden><span>{activeMonth}</span></span>{scrollControls("dates", dateEdges)}</div>
-      <div id={`${id}-unavailable-date`} role="status" aria-atomic="true">
-        {slots.length === 0 && <NoSlotsAvailable />}
-      </div>
-    </motion.section>
-    {slots.length > 0 && <motion.section layout={reduced ? false : "position"} layoutDependency={`${selection.mode}:${selection.hospital}`} transition={{ layout: cardLayoutTransition }} className={styles.fieldset} aria-labelledby={`${id}-time-title`}>
+    })}</div>)}</div><span className={styles.stickyMonth} data-appointment-sticky-month aria-hidden><span>{activeMonth}</span></span>{scrollControls("dates", dateEdges)}</div></motion.section>
+    <motion.section layout={reduced ? false : "position"} layoutDependency={`${selection.mode}:${selection.hospital}`} transition={{ layout: cardLayoutTransition }} className={styles.fieldset} aria-labelledby={`${id}-time-title`}>
       <div className={styles.timeHeading} data-appointment-field-heading><h3 id={`${id}-time-title`}>Select time</h3>{firstExecutiveTime && <ExecutiveSlotTag discovery selection={{ ...selection, time: firstExecutiveTime }} />}</div>
-      <div className={styles.scrollRow} data-appointment-time-body data-lenis-prevent-horizontal>
+      {slots.length ? <div className={styles.scrollRow} data-appointment-time-body data-lenis-prevent-horizontal>
         <div className={styles.times} ref={times} id={`${id}-times`} data-d20-times data-rows={slots.length > 4 ? 2 : 1} data-fade-start={timeEdges.start} data-fade-end={timeEdges.end} onScroll={updateTimeEdges} data-lenis-prevent-horizontal role="group" aria-labelledby={`${id}-time-title`}>
-          {slots.map((slot, index) => {
+          {slots.map(slot => {
             const selected = selection.time === slot.time;
-            return <Fragment key={slot.time}>
-              {(index === 0 || slots[index - 1].period !== slot.period) && <h4 className={styles.timePeriod}>
-                <Image className={styles.timePeriodIcon} src={`/booking/time-periods/${slot.period}.svg`} width={27} height={20} sizes="24px" alt="" aria-hidden />
-                {slot.period}
-              </h4>}
-              <button className={`${chip.chip} ${slot.isExecutive ? executiveStyles.slot : ""}`} type="button" data-executive={slot.isExecutive || undefined} aria-pressed={selected} aria-label={`Choose ${slot.time}${slot.isExecutive ? ", executive slot" : ""} on ${formatBookingDate(selection.date)}`} onClick={() => onChange({ ...selection, time: slot.time })}>
+            return <button key={slot.time} className={`${chip.chip} ${slot.isExecutive ? executiveStyles.slot : ""}`} type="button" data-executive={slot.isExecutive || undefined} aria-pressed={selected} aria-label={`Choose ${slot.time}${slot.isExecutive ? ", executive slot" : ""} on ${formatBookingDate(selection.date)}`} onClick={() => onChange({ ...selection, time: slot.time })}>
               {slot.isExecutive && <ExecutiveIcon selected={selected} />}
               <span className={executiveStyles.slotLabel}>{slot.time}</span>
               {slot.isExecutive && selected && <span key={`${selection.date}:${selection.hospital}:${slot.time}`} className={executiveStyles.shimmer} aria-hidden />}
-            </button></Fragment>;
+            </button>;
           })}
         </div>
         {scrollControls("times", timeEdges)}
       </div>
-    </motion.section>}
-  </div>;
-}
-
-function NoSlotsAvailable() {
-  return <div className={styles.unavailableNotice}>
-    <h4>No slots available for this date</h4>
-    <p>Please select another date.</p>
-    <p>For walk-in appointments, call <a href="tel:18003090309">180 0309 0309</a>.</p>
+        : <p className={styles.hint} data-appointment-time-body>No times available. Choose another date.</p>}
+    </motion.section>
   </div>;
 }

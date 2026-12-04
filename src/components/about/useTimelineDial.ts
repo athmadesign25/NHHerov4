@@ -16,8 +16,8 @@ export function useTimelineDial(count: number) {
     if (!el || next < 0 || next >= count) return;
     const item = el.children[next] as HTMLButtonElement;
     const bounds = item.getBoundingClientRect();
-    const offset = next * bounds.width;
-    el.scrollTo({ left: offset, behavior: reduced || instant ? "instant" : "smooth" });
+    const offset = next * bounds.height;
+    el.scrollTo({ top: offset, behavior: reduced || instant ? "instant" : "smooth" });
   }, [count, reduced]);
 
   function onScroll() {
@@ -25,8 +25,8 @@ export function useTimelineDial(count: number) {
     if (!el || !step.current) return;
     // A resize can trigger native re-snapping before the ResizeObserver remeasures the dial.
     const bounds = el.firstElementChild?.getBoundingClientRect();
-    if (!bounds || bounds.width !== step.current) return;
-    const value = Math.max(0, Math.min(count - 1, el.scrollLeft / step.current));
+    if (!bounds || bounds.height !== step.current) return;
+    const value = Math.max(0, Math.min(count - 1, el.scrollTop / step.current));
     position.set(value);
     setIndex(Math.round(value));
   }
@@ -38,7 +38,7 @@ export function useTimelineDial(count: number) {
     function measure() {
       if (!(item instanceof HTMLButtonElement)) return;
       const bounds = item.getBoundingClientRect();
-      const size = bounds.width;
+      const size = bounds.height;
       if (size !== step.current) {
         step.current = size;
         select(Math.round(position.get()), true);
@@ -54,14 +54,14 @@ export function useTimelineDial(count: number) {
     dragged.current = false;
     if (event.pointerType !== "mouse" || event.button !== 0) return;
     drag.current = {
-      start: event.clientX,
-      scroll: event.currentTarget.scrollLeft,
+      start: event.clientY,
+      scroll: event.currentTarget.scrollTop,
     };
   }
 
   function onPointerMove(event: PointerEvent<HTMLDivElement>) {
     if (!drag.current || event.buttons !== 1) return;
-    const distance = drag.current.start - (event.clientX);
+    const distance = drag.current.start - event.clientY;
     if (!dragged.current && Math.abs(distance) < 4) return;
     const el = event.currentTarget;
     if (!dragged.current) {
@@ -69,7 +69,7 @@ export function useTimelineDial(count: number) {
       el.dataset.dragging = "true";
       el.setPointerCapture(event.pointerId);
     }
-    el.scrollLeft = drag.current.scroll + distance;
+    el.scrollTop = drag.current.scroll + distance;
   }
 
   function endDrag(event: PointerEvent<HTMLDivElement>) {
@@ -77,7 +77,7 @@ export function useTimelineDial(count: number) {
     const el = event.currentTarget;
     if (!el.hasPointerCapture(event.pointerId)) return;
     el.releasePointerCapture(event.pointerId);
-    const offset = el.scrollLeft;
+    const offset = el.scrollTop;
     delete el.dataset.dragging;
     select(Math.round(offset / step.current));
   }

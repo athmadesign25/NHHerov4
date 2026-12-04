@@ -216,7 +216,7 @@ export default function CareersHorizontalShowcase({
           <motion.div
             ref={trackRef}
             className={styles.horizontalTrack}
-            style={isDesktop && !prefersReducedMotion ? { x } : undefined}
+            
           >
             {CAREERS_SHOWCASE_CARDS.map((card) => (
               <div

@@ -5,42 +5,37 @@ import type Lenis from "lenis";
 
 export default function SmoothScroll() {
   useEffect(() => {
+    const scrollWindow = window as unknown as { lenis?: Lenis; __lenis?: Lenis };
+    let active = true;
     let lenis: Lenis | undefined;
     let rafId = 0;
-    let disposed = false;
-    const scrollWindow = window as unknown as { lenis?: Lenis; __lenis?: Lenis };
 
-    const initLenis = async () => {
-      const { default: Lenis } = await import("lenis");
-      // Strict Mode can clean up this effect before the import resolves. Never
-      // leave a second scroll controller and RAF loop running after remount.
-      if (disposed) return;
-      lenis = new Lenis({
+    async function initLenis() {
+      const { default: SmoothScroller } = await import("lenis");
+      // An effect can be cleaned up before its import resolves, including during a development remount.
+      if (!active) return;
+      const instance = new SmoothScroller({
         duration: 1.2,
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         touchMultiplier: 2,
         infinite: false,
       });
-      scrollWindow.lenis = lenis;
+      lenis = instance;
+      scrollWindow.lenis = instance;
+      scrollWindow.__lenis = instance;
 
       function raf(time: number) {
-        if (disposed) return;
-        lenis?.raf(time);
+        instance.raf(time);
         rafId = requestAnimationFrame(raf);
       }
       rafId = requestAnimationFrame(raf);
+    }
 
-      // Exposed so other components (e.g. the draggable scroll-progress pill)
-      // can drive scroll position through Lenis instead of fighting its own
-      // smoothing loop with a raw window.scrollTo().
-      scrollWindow.__lenis = lenis;
-    };
-
-    initLenis();
+    void initLenis();
     return () => {
-      disposed = true;
-      lenis?.destroy();
+      active = false;
       cancelAnimationFrame(rafId);
+      lenis?.destroy();
       if (scrollWindow.lenis === lenis) delete scrollWindow.lenis;
       if (scrollWindow.__lenis === lenis) delete scrollWindow.__lenis;
     };

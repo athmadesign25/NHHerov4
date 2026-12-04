@@ -1,17 +1,14 @@
 "use client";
 
-import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
-import ExecutiveSlotTag from "./ExecutiveSlotTag";
 import { useId, type ReactNode, type RefObject } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { X } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import AppointmentSelector from "@/app/search/designs/d20/AppointmentSelector";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { formatBookingDate } from "@/features/booking/format";
-import { EXECUTIVE_SLOT_PREVIEW, getExecutiveSlot } from "@/features/booking/executiveSlots";
 import type { BookingDoctorSummary } from "@/features/booking/types";
-import BookingAvatar from "@/features/booking/shared/BookingAvatar";
 import { duration, ease } from "@/lib/motion";
 // Both entry points intentionally share the profile's existing visual styles.
 import presentation from "@/app/doctors/[slug]/DoctorProfileBooking.module.css";
@@ -34,7 +31,6 @@ export interface AppointmentBookingPanelProps {
   onClose: () => void;
   closeLabel?: string;
   showDoctorImage?: boolean;
-  inMobileSheet?: boolean;
   id?: string;
   headingRef?: RefObject<HTMLHeadingElement | null>;
   actionRef?: RefObject<HTMLButtonElement | null>;
@@ -48,9 +44,8 @@ export interface AppointmentBookingPanelProps {
 export default function AppointmentBookingPanel({
   doctor, selection, now, loaded, notice, autoSelectFirst, onChange,
   price, showOnwards = true, busy, disabled, onContinue, onClose,
-  closeLabel = "Close appointment options",
+  closeLabel = "Minimise appointment options",
   showDoctorImage = false,
-  inMobileSheet = false,
   id, headingRef, actionRef, editActionRef, expanded = true, onOpen,
   secondaryAction,
 }: AppointmentBookingPanelProps) {
@@ -58,42 +53,23 @@ export default function AppointmentBookingPanel({
   const panelId = id ?? generatedId;
   const reduced = useReducedMotion();
   const showContinue = expanded || Boolean(selection.time);
-  const appointmentDetails = expanded || selection.time ? <div className={presentation.selected}>
-    <div className={presentation.selectionDetails}>
-      <div className={`${presentation.slotLine} ${styles.slotLine}`}>
-        <SlotSelectionValue selection={selection} reserveExecutiveSpace={expanded && selection.mode === "hospital" && Boolean(EXECUTIVE_SLOT_PREVIEW[selection.doctorId])}><strong aria-live="polite" aria-atomic="true">{selection.time
-          ? <>{formatBookingDate(selection.date, "compact")}<span aria-hidden>·</span>{selection.time}</>
-          : "Choose an available time"}</strong></SlotSelectionValue>
-        {!expanded && <button ref={editActionRef} type="button" className={presentation.editSelection} onClick={onOpen}
-          disabled={busy} aria-label="Change appointment date, time and consultation details" aria-expanded={false} aria-controls={panelId}>Change</button>}
-      </div>
-      {!expanded && <span className={presentation.consultationSummary}>
-        {selection.mode === "hospital" ? <ClinicLocationName location={selection.hospital} /> : "Video consultation"}
-      </span>}
-    </div>
-  </div> : <button type="button" className={presentation.summaryPrompt} onClick={onOpen}
-    disabled={busy} aria-expanded={false} aria-controls={panelId}>Choose date &amp; time</button>;
-  const appointmentPrice = <div className={presentation.price}>
-    <strong>{price}</strong>{showOnwards && !selection.time && <span>onwards</span>}
-    {getExecutiveSlot(selection) && <span className={styles.mobileExecutive}><ExecutiveSlotTag selection={selection} /></span>}
-  </div>;
 
   return <div className={styles.root} data-appointment-booking-panel data-expanded={expanded}>
     <AnimatePresence initial={false} mode="popLayout">
       {expanded && <motion.div key="options" id={panelId}
-        className={`${presentation.panel} ${styles.panel}`} data-appointment-options layout={reduced || inMobileSheet ? false : "position"}
+        className={`${presentation.panel} ${styles.panel}`} data-appointment-options layout={reduced ? false : "position"}
         initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : duration.base, ease: ease.out, layout: { duration: reduced ? 0 : duration.emphasis, ease: ease.out } }}>
         <header className={`${presentation.header} ${showDoctorImage ? styles.doctorHeader : ""}`} data-appointment-header>
           {showDoctorImage ? <div className={styles.identity}>
-            <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
+            <span className={styles.portrait}><Image src={doctor.img} alt="" fill sizes="48px" /></span>
             <div className={styles.identityText}>
               <h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>{doctor.name}</h2>
               {doctor.speciality && <p title={doctor.speciality}>{doctor.speciality}</p>}
             </div>
           </div> : <div><h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>Choose your appointment</h2><p>{doctor.name}</p></div>}
           <button type="button" className={presentation.collapse} onClick={onClose} aria-label={closeLabel}>
-            <X className={styles.closeIcon} aria-hidden />
+            <ChevronDown className={styles.closeIcon} aria-hidden />
           </button>
         </header>
         <div className={presentation.options} data-appointment-scroll data-lenis-prevent aria-busy={!loaded || undefined}>
@@ -107,14 +83,24 @@ export default function AppointmentBookingPanel({
         </div>
       </motion.div>}
     </AnimatePresence>
-    <motion.div layout={reduced || inMobileSheet ? false : "position"} layoutId={inMobileSheet ? undefined : `${panelId}-summary`}
-      className={`${presentation.summary} ${styles.summary}`}
-      data-appointment-summary
+    <motion.div layout={reduced ? false : "position"} layoutId={`${panelId}-summary`}
+      className={`${presentation.summary} ${styles.summary}`} data-appointment-summary
       transition={{ layout: { duration: reduced ? 0 : duration.emphasis, ease: ease.out } }}>
-      <div className={presentation.summaryDetails}>
-        {appointmentPrice}
-        {appointmentDetails}
-      </div>
+      {expanded || selection.time ? <div className={presentation.selected}>
+        <div className={presentation.selectionDetails}>
+          <div className={`${presentation.slotLine} ${styles.slotLine}`}>
+            <SlotSelectionValue selection={selection}><strong aria-live="polite" aria-atomic="true">{selection.time
+              ? <>{formatBookingDate(selection.date, "short")} <span aria-hidden>·</span> {selection.time}</>
+              : "Choose an available time"}</strong></SlotSelectionValue>
+            {!expanded && <button ref={editActionRef} type="button" className={presentation.editSelection} onClick={onOpen}
+              disabled={busy} aria-label="Edit appointment date, time and consultation details" aria-expanded={false} aria-controls={panelId}>Edit</button>}
+          </div>
+          {!expanded && <span>{selection.mode === "hospital" ? selection.hospital : "Video consultation"}</span>}
+        </div>
+      </div> : <div className={presentation.doctor}>
+        <strong>{doctor.name}</strong><span>{selection.mode === "hospital" ? "Hospital visit" : "Video consultation"}</span>
+      </div>}
+      <div className={presentation.price}><strong>{price}</strong>{showOnwards && <span>onwards</span>}</div>
       <div className={presentation.actionGroup}>
         {secondaryAction}
         <button ref={actionRef} type="button" className={presentation.primary}

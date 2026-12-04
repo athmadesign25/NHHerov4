@@ -3,19 +3,8 @@
   place-items: center;
   width: var(--space-40);
   height: var(--space-40);
-  flex: 0 0 var(--space-40);
-  justify-self: center;
-  border-radius: var(--radius-md);
+  margin-top: var(--space-4);
+  border-radius: var(--radius-full);
   background: var(--journey-paper-icon-bg);
   color: var(--color-text-secondary);
-}
-
-.icon > svg { width: var(--space-20); height: var(--space-20); stroke-width: 2; }
-
-/* Current journey: match portrait bounds without resizing legacy preview grids. */
-.standard {
-  composes: icon;
-  width: var(--space-48);
-  height: var(--space-48);
-  flex-basis: var(--space-48);
 }

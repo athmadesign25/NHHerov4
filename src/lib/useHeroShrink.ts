@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
 import type React from "react";
 import {
   useMotionValue,
-  useScroll,
+  useReducedMotion,
   useSpring,
   useTransform,
   type MotionStyle,
@@ -67,6 +68,16 @@ export const LIBRARY_WHITE_PAGE_VARS: React.CSSProperties = {
   ["--dyn-border" as string]: "rgba(15, 23, 42, 0.12)",
   ["--dyn-search-bg" as string]: "#ffffff",
   ["--dyn-search-border" as string]: "rgba(15, 23, 42, 0.18)",
+  ["--dyn-search-outline-opacity" as string]: 0,
+  ["--dyn-search-outline-hover-opacity" as string]: 0,
+  ["--dyn-search-icon-grad-opacity" as string]: 0,
+  ["--dyn-search-icon-plain-opacity" as string]: 1,
+  ["--dyn-search-icon-color" as string]: "var(--slate-600)",
+  ["--dyn-search-border-hover" as string]: "var(--slate-400)",
+  ["--dyn-search-border-focus" as string]: "var(--blue-brand)",
+  ["--dyn-search-shadow-focus" as string]: "var(--shadow-focus-ring)",
+  ["--dyn-search-clear-hover-text" as string]: "var(--slate-900)",
+  ["--dyn-search-clear-hover-bg" as string]: "var(--slate-100)",
   ["--dyn-search-text" as string]: "#0f172a",
   ["--dyn-search-placeholder" as string]: "#475569",
   ["--dyn-red-sel-bg" as string]: "rgba(237, 28, 36, 0.06)",
@@ -79,6 +90,7 @@ export const LIBRARY_WHITE_PAGE_VARS: React.CSSProperties = {
   ["--dyn-alpha-badge-color" as string]: "#ffffff",
   ["--dyn-alpha-letter-active-bg" as string]: "#fef2f2",
   ["--dyn-alpha-letter-active-text" as string]: "#b91c1c",
+  ["--dyn-search-divider" as string]: "var(--color-border)",
   ["--featured-title-color" as string]: "#0f172a",
 };
 
@@ -92,12 +104,13 @@ export const HERO_DARK_SURFACE_VARS: React.CSSProperties = {
   ["--v2-subtitle" as string]: "rgba(255, 255, 255, 0.84)",
   ["--v2-muted" as string]: "rgba(255, 255, 255, 0.72)",
   ["--v2-border" as string]: "rgba(255, 255, 255, 0.16)",
-  ["--dyn-heading" as string]: "#ffffff",
-  ["--dyn-subtitle" as string]: "rgba(255, 255, 255, 0.84)",
+  ["--dyn-heading" as string]: "var(--white)",
+  ["--dyn-subtitle" as string]: "var(--white)",
   ["--dyn-muted" as string]: "rgba(255, 255, 255, 0.70)",
   ["--dyn-eyebrow" as string]: "rgba(255, 255, 255, 0.66)",
   ["--dyn-search-bg" as string]: "rgba(255, 255, 255, 0.09)",
   ["--dyn-search-border" as string]: "rgba(255, 255, 255, 0.28)",
+  ["--dyn-search-divider" as string]: "rgba(255, 255, 255, 0.12)",
   ["--dyn-search-text" as string]: "#ffffff",
   ["--dyn-search-placeholder" as string]: "rgba(255, 255, 255, 0.78)",
   ["--dyn-red-sel-bg" as string]: "rgba(237, 28, 36, 0.16)",
@@ -110,23 +123,19 @@ export const HERO_DARK_SURFACE_VARS: React.CSSProperties = {
   ["--dyn-alpha-badge-color" as string]: "#060c18",
   ["--dyn-alpha-letter-active-bg" as string]: "rgba(255, 255, 255, 0.18)",
   ["--dyn-alpha-letter-active-text" as string]: "#ffffff",
-  ["--stat-num-color" as string]: "rgba(255, 255, 255, 0.86)",
-  ["--stat-label-color" as string]: "rgba(255, 255, 255, 0.56)",
-  ["--stat-divider-color" as string]: "rgba(255, 255, 255, 0.14)",
+  ["--stat-num-color" as string]: "#ffffff",
+  ["--stat-label-color" as string]: "rgba(255, 255, 255, 0.75)",
+  ["--stat-divider-color" as string]: "rgba(255, 255, 255, 0.1)",
 };
 
-/**
- * Shared scroll-driven shrink + dark-to-white blend progress hook (`8px -> 280px`).
- * Keeps rest stage at `scrollY = 0` dark `#060c18` with zero seam, then cleanly scales
- * and rounds the hero card over pure `#ffffff` while transitioning below-hero tokens.
- */
+/** Track native scroll to inset the hero as it leaves the fold. */
 function useBlendScrollMetrics(mode: HeroShrinkMode) {
   const [isMobile, setIsMobile] = useState(false);
   const rawProgress = useMotionValue(0);
   const targetScaleVal = useMotionValue(mode === "detail" ? 0.88 : 0.92);
   const smoothProgress = useSpring(rawProgress, {
-    stiffness: 220,
-    damping: 32,
+    stiffness: 175,
+    damping: 28,
     mass: 0.45,
     restDelta: 0.001,
   });
@@ -153,7 +162,7 @@ function useBlendScrollMetrics(mode: HeroShrinkMode) {
     const updateScroll = () => {
       const sy = window.scrollY || 0;
       const startScroll = 8;
-      const endScroll = 280;
+      const endScroll = window.innerWidth <= 768 ? 220 : 300;
       const clamped = Math.max(0, Math.min(1, (sy - startScroll) / (endScroll - startScroll)));
       rawProgress.set(clamped);
     };
@@ -170,16 +179,6 @@ function useBlendScrollMetrics(mode: HeroShrinkMode) {
     };
   }, [rawProgress, smoothProgress]);
 
-  const pageBgColor = useTransform(
-    smoothProgress,
-    [0, 0.22, 0.65, 1],
-    ["#060c18", "#0b1426", "#eef3f9", "#ffffff"]
-  );
-  const heroCardBg = useTransform(
-    smoothProgress,
-    [0, 0.16, 0.55, 1],
-    ["rgba(6, 14, 27, 0)", "#060e1b", "#060e1b", "#060e1b"]
-  );
   const heroScale = useTransform([smoothProgress, targetScaleVal], ([p, target]: number[]) => {
     const progress = Math.min(1, Math.max(0, p / 0.9));
     return 1 - (1 - target) * progress;
@@ -202,20 +201,13 @@ function useBlendScrollMetrics(mode: HeroShrinkMode) {
   return {
     isMobile,
     smoothProgress,
-    pageBgColor,
-    heroCardBg,
     heroScale,
     heroRadius,
     heroShadow,
   };
 }
 
-/**
- * Detail Hero inset shrink over seamless `#060c18 -> #ffffff` dark-to-white page transition:
- * - At rest (`scrollY = 0`): cohesive `#060c18` canvas behind hero and initial below-hero fold.
- * - On scroll (`8px -> 280px`): hero solidifies, scales down with rounded corners over `#ffffff`,
- *   while all below-hero `--v2-*` typography/surfaces transition cleanly from light-on-dark to dark-on-white.
- */
+/** Inset the detail hero over a steady white reading surface. */
 export function useHeroShrink(mode: HeroShrinkMode) {
   const containerRef = useRef<HTMLDivElement>(null);
   const {
@@ -237,6 +229,7 @@ export function useHeroShrink(mode: HeroShrinkMode) {
     position: "relative",
     backgroundColor: "#ffffff",
     width: "100%",
+    overflowX: "clip",
   };
 
   const heroMotionStyle: MotionStyle = {
@@ -262,141 +255,123 @@ export function useHeroShrink(mode: HeroShrinkMode) {
   };
 }
 
-/**
- * Blended Dark Landing -> CoE-Style Hero Shrink Over White -> Smooth Dark-to-White Below-Fold
- * for mixed Hero + Search/Filter/Cards Library pages:
- *
- * 1. At scrollY = 0: seamless `#060c18` dark canvas across Hero and top of Filter/Card peek (zero sharp cut).
- * 2. Immediately on scroll (`8px -> 280px`):
- *    - Page background behind hero & below transitions `#060c18 -> #ffffff`.
- *    - Hero card solidifies cleanly to `#060e1b`, scales down crisply over `#ffffff`, and rounds all edges.
- *    - Below-hero headings, filter chips, A-Z rail, and search smoothly morph from light-on-dark to dark-on-white.
- */
+/* Palette of the speciality directory at either end of the fold transition. */
+const SPECIALITY_LISTING_VARS = {
+  ...LIBRARY_WHITE_PAGE_VARS,
+  color: "var(--dyn-heading)",
+  "--dyn-heading": "light-dark(#0f172a, #ffffff)",
+  "--dyn-subtitle": "light-dark(#475569, rgba(255, 255, 255, 0.78))",
+  "--dyn-muted": "light-dark(#64748b, rgba(255, 255, 255, 0.60))",
+  "--dyn-eyebrow": "light-dark(#64748b, rgba(255, 255, 255, 0.58))",
+  "--dyn-bubble-label": "light-dark(#1e293b, rgba(255, 255, 255, 0.86))",
+  "--dyn-bubble-hover": "light-dark(#0f172a, #ffffff)",
+  "--dyn-bubble-active": "light-dark(#b91c1c, #ff6b72)",
+  "--dyn-bubble-border": "light-dark(#cbd5e1, rgba(255, 255, 255, 0.22))",
+  "--dyn-bubble-bg": "light-dark(#f8fafc, rgba(255, 255, 255, 0.06))",
+  "--dyn-arrow": "light-dark(#334155, rgba(255, 255, 255, 0.80))",
+  "--dyn-arrow-hover": "light-dark(#0f172a, #ffffff)",
+  "--dyn-filter-border": "light-dark(#cbd5e1, rgba(255, 255, 255, 0.22))",
+  "--dyn-filter-bg": "light-dark(#ffffff, rgba(255, 255, 255, 0.06))",
+  "--dyn-filter-text": "light-dark(#334155, rgba(255, 255, 255, 0.88))",
+  "--dyn-filter-bg-hover": "light-dark(#f8fafc, rgba(255, 255, 255, 0.12))",
+  "--dyn-filter-text-hover": "light-dark(#0f172a, #ffffff)",
+  "--dyn-rail-all": "light-dark(#1e293b, rgba(255, 255, 255, 0.82))",
+  "--dyn-rail-letter": "light-dark(#334155, rgba(255, 255, 255, 0.78))",
+  "--dyn-rail-hover-bg": "light-dark(rgba(15, 23, 42, 0.06), rgba(255, 255, 255, 0.10))",
+  "--dyn-rail-hover-text": "light-dark(#0f172a, #ffffff)",
+  "--dyn-border": "light-dark(#e2e8f0, rgba(255, 255, 255, 0.14))",
+  "--dyn-search-bg": "light-dark(#ffffff, rgba(255, 255, 255, 0.08))",
+  "--dyn-search-border": "light-dark(#cbd5e1, rgba(255, 255, 255, 0.26))",
+  "--dyn-search-border-hover": "light-dark(#94a3b8, rgba(255, 255, 255, 0.42))",
+  "--dyn-search-border-focus": "light-dark(#034EA2, rgba(255, 255, 255, 0.48))",
+  "--dyn-search-text": "light-dark(#0f172a, #ffffff)",
+  "--dyn-search-placeholder": "light-dark(#475569, rgba(255, 255, 255, 0.78))",
+  "--dyn-search-icon-color": "light-dark(#475569, #00C4FF)",
+  "--dyn-search-grad-1": "light-dark(#475569, #ED1C24)",
+  "--dyn-search-grad-2": "light-dark(#475569, #8B5CF6)",
+  "--dyn-search-grad-3": "light-dark(#475569, #00C4FF)",
+  "--dyn-search-clear-hover-text": "light-dark(#0f172a, #ffffff)",
+  "--dyn-search-clear-hover-bg": "light-dark(#f1f5f9, rgba(255, 255, 255, 0.15))",
+  "--dyn-red-sel-bg": "light-dark(#fef2f2, rgba(237, 28, 36, 0.16))",
+  "--dyn-red-sel-border": "light-dark(#dc2626, rgba(248, 113, 113, 0.80))",
+  "--dyn-red-sel-text": "light-dark(#b91c1c, #ff8a90)",
+  "--dyn-alpha-trigger-active-bg": "light-dark(#fef2f2, rgba(255, 255, 255, 0.16))",
+  "--dyn-alpha-trigger-active-border": "light-dark(#dc2626, rgba(255, 255, 255, 0.45))",
+  "--dyn-alpha-trigger-active-text": "light-dark(#b91c1c, #ffffff)",
+  "--dyn-alpha-badge-bg": "light-dark(#ED1C24, #ffffff)",
+  "--dyn-alpha-badge-color": "light-dark(#ffffff, #060c18)",
+  "--dyn-alpha-letter-active-bg": "light-dark(#fef2f2, rgba(255, 255, 255, 0.18))",
+  "--dyn-alpha-letter-active-text": "light-dark(#b91c1c, #ffffff)",
+  "--featured-title-color": "light-dark(#0f172a, #ffffff)",
+};
+
+/** Inset the hero while the surrounding listing changes colour. */
 export function useLibraryHeroBlendShrink() {
-  const {
-    isMobile,
-    smoothProgress,
-    pageBgColor,
-    heroCardBg,
-    heroScale,
-    heroRadius,
-    heroShadow,
-  } = useBlendScrollMetrics("library");
-
-  // Smooth dark -> light color transitions for below-hero sections (reaches crisp white visibility by 0.52)
-  const dynHeading = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#e2e8f0", "#0f172a", "#0f172a"]);
-  const dynSubtitle = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.78)", "rgba(255, 255, 255, 0.72)", "#475569", "#475569"]);
-  const dynMuted = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.60)", "rgba(255, 255, 255, 0.58)", "#64748b", "#64748b"]);
-  const dynEyebrow = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.58)", "rgba(255, 255, 255, 0.58)", "#64748b", "#64748b"]);
-  const dynBubbleLabel = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.86)", "rgba(255, 255, 255, 0.80)", "#1e293b", "#1e293b"]);
-  const dynBubbleHover = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#0f172a", "#0f172a"]);
-  const dynBubbleActive = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ff6b72", "#ff6b72", "#b91c1c", "#b91c1c"]);
-  const dynBubbleBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.22)", "rgba(255, 255, 255, 0.20)", "#cbd5e1", "#cbd5e1"]);
-  const dynBubbleBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.06)", "rgba(255, 255, 255, 0.08)", "#f8fafc", "#f8fafc"]);
-  const dynArrow = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.80)", "rgba(255, 255, 255, 0.76)", "#334155", "#334155"]);
-  const dynArrowHover = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#0f172a", "#0f172a"]);
-  const dynFilterBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.22)", "rgba(255, 255, 255, 0.20)", "#cbd5e1", "#cbd5e1"]);
-  const dynFilterBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.06)", "rgba(255, 255, 255, 0.08)", "#ffffff", "#ffffff"]);
-  const dynFilterText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.88)", "rgba(255, 255, 255, 0.82)", "#334155", "#334155"]);
-  const dynFilterBgHover = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.12)", "rgba(255, 255, 255, 0.12)", "#f8fafc", "#f8fafc"]);
-  const dynFilterTextHover = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#0f172a", "#0f172a"]);
-  const dynRailAll = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.82)", "rgba(255, 255, 255, 0.76)", "#1e293b", "#1e293b"]);
-  const dynRailLetter = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.78)", "rgba(255, 255, 255, 0.72)", "#334155", "#334155"]);
-  const dynRailHoverBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.10)", "rgba(255, 255, 255, 0.10)", "rgba(15, 23, 42, 0.06)", "rgba(15, 23, 42, 0.06)"]);
-  const dynRailHoverText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#0f172a", "#0f172a"]);
-  const dynBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.14)", "rgba(255, 255, 255, 0.14)", "#e2e8f0", "#e2e8f0"]);
-  const dynSearchBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.08)", "rgba(255, 255, 255, 0.16)", "#ffffff", "#ffffff"]);
-  const dynSearchBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.26)", "rgba(255, 255, 255, 0.26)", "#cbd5e1", "#cbd5e1"]);
-  const dynSearchBorderHover = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.42)", "rgba(255, 255, 255, 0.38)", "#94a3b8", "#94a3b8"]);
-  const dynSearchBorderFocus = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.48)", "rgba(255, 255, 255, 0.45)", "#034EA2", "#034EA2"]);
-  const dynSearchText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#0f172a", "#0f172a"]);
-  const dynSearchPlaceholder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.78)", "rgba(255, 255, 255, 0.72)", "#475569", "#475569"]);
-  const dynSearchOutlineOpacity = useTransform(smoothProgress, [0, 0.18, 0.46, 1], [0.38, 0.22, 0, 0]);
-  const dynSearchOutlineHoverOpacity = useTransform(smoothProgress, [0, 0.18, 0.46, 1], [0.56, 0.32, 0, 0]);
-  const dynSearchIconGradOpacity = useTransform(smoothProgress, [0, 0.20, 0.48, 1], [1, 0.5, 0, 0]);
-  const dynSearchIconPlainOpacity = useTransform(smoothProgress, [0, 0.20, 0.48, 1], [0, 0.5, 1, 1]);
-  const dynSearchIconColor = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#00C4FF", "#38bdf8", "#475569", "#475569"]);
-  const dynSearchGrad1 = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ED1C24", "#ED1C24", "#475569", "#475569"]);
-  const dynSearchGrad2 = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#8B5CF6", "#8B5CF6", "#475569", "#475569"]);
-  const dynSearchGrad3 = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#00C4FF", "#00C4FF", "#475569", "#475569"]);
-  const dynSearchClearHoverText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#0f172a", "#0f172a"]);
-  const dynSearchClearHoverBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.15)", "rgba(255, 255, 255, 0.15)", "#f1f5f9", "#f1f5f9"]);
-  const dynSearchShadowRest = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["none", "none", "0 1px 3px rgba(15, 23, 42, 0.07)", "0 1px 3px rgba(15, 23, 42, 0.07)"]);
-  const dynSearchShadowFocus = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["none", "none", "0 0 0 3px rgba(3, 78, 162, 0.14)", "0 0 0 3px rgba(3, 78, 162, 0.14)"]);
-  const dynRedSelBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(237, 28, 36, 0.16)", "rgba(237, 28, 36, 0.14)", "#fef2f2", "#fef2f2"]);
-  const dynRedSelBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(248, 113, 113, 0.80)", "rgba(248, 113, 113, 0.75)", "#dc2626", "#dc2626"]);
-  const dynRedSelText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ff8a90", "#ff8a90", "#b91c1c", "#b91c1c"]);
-  const dynAlphaTriggerActiveBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.16)", "rgba(255, 255, 255, 0.16)", "#fef2f2", "#fef2f2"]);
-  const dynAlphaTriggerActiveBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.45)", "rgba(255, 255, 255, 0.40)", "#dc2626", "#dc2626"]);
-  const dynAlphaTriggerActiveText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#b91c1c", "#b91c1c"]);
-  const dynAlphaBadgeBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#ED1C24", "#ED1C24"]);
-  const dynAlphaBadgeColor = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#060c18", "#060c18", "#ffffff", "#ffffff"]);
-  const dynAlphaLetterActiveBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.18)", "rgba(255, 255, 255, 0.18)", "#fef2f2", "#fef2f2"]);
-  const dynAlphaLetterActiveText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#b91c1c", "#b91c1c"]);
-
+  const { isMobile, smoothProgress, heroScale, heroRadius, heroShadow } = useBlendScrollMetrics("library");
+  const reduceMotion = useReducedMotion();
+  const version = useClinicalScrim();
+  const whitePage = useTransform(smoothProgress, p =>
+    `color-mix(in srgb, var(--white), var(--slate-50) ${reduceMotion ? 0 : Math.max(0, Math.min(1, p)) * 100}%)`
+  );
+  const specialityPage = useTransform(smoothProgress, [0, .22, .65, 1], ["#060c18", "#0b1426", "#eef3f9", "#ffffff"]);
+  const surfaceLightness = useTransform(smoothProgress, [0, .18, .65, 1], [0, 8, 94, 100]);
+  const softerPage = useTransform(surfaceLightness, amount =>
+    `color-mix(in srgb, var(--color-library-v3-surface), var(--white) ${amount}%)`
+  );
+  const scheme = useTransform(smoothProgress, p => {
+    const threshold = version === "v4" || version === "v5" ? .32 : version === "v3" ? .24 : .32;
+    return p < threshold ? "dark" : "light";
+  });
+  const v4SurfaceLightness = useTransform(smoothProgress, [0, .1, .34, .62, .84], [0, 14, 54, 92, 100]);
+  const v4Page = useTransform(v4SurfaceLightness, amount =>
+    `color-mix(in srgb, var(--color-library-v3-surface), var(--white) ${amount}%)`
+  );
+  const v5Page = useTransform(v4SurfaceLightness, amount =>
+    `color-mix(in srgb, color-mix(in srgb, var(--color-library-v3-surface) 80%, rgb(var(--color-speciality-scrim-rgb))), var(--white) ${amount}%)`
+  );
+  const isFullFoldVariant = version === "v4" || version === "v5";
+  const isSofterFold = version === "v3" || isFullFoldVariant;
+  const pageBgColor = { v1: whitePage, v2: specialityPage, v3: softerPage, v4: v4Page, v5: v5Page }[version];
   const pageMotionStyle: MotionStyle = {
+    ...(version === "v1" ? LIBRARY_WHITE_PAGE_VARS : SPECIALITY_LISTING_VARS),
+    ...(isFullFoldVariant && {
+      "--dyn-search-bg": "light-dark(#ffffff, rgba(22, 28, 36, 0.42))",
+      "--dyn-search-border": "light-dark(#cbd5e1, rgba(255, 255, 255, 0.16))",
+      "--dyn-search-border-hover": "light-dark(#94a3b8, rgba(255, 255, 255, 0.30))",
+      "--dyn-search-border-focus": "light-dark(#034EA2, rgba(255, 255, 255, 0.42))",
+      "--dyn-search-shadow-rest": "light-dark(none, 0 16px 40px -10px rgba(0, 0, 0, 0.35), inset 0 1px 1.5px rgba(255, 255, 255, 0.14))",
+      "--dyn-search-outline-opacity": "light-dark(0.38, 0.45)",
+      "--dyn-search-outline-hover-opacity": "light-dark(0.56, 0.85)",
+      "--dyn-filter-bg": "light-dark(#ffffff, rgba(22, 28, 36, 0.42))",
+      "--dyn-filter-border": "light-dark(#cbd5e1, rgba(255, 255, 255, 0.16))",
+      "--dyn-filter-bg-hover": "light-dark(#f8fafc, rgba(22, 28, 36, 0.56))",
+      "--dyn-bubble-bg": "light-dark(#f8fafc, rgba(22, 28, 36, 0.42))",
+      "--dyn-bubble-border": "light-dark(#cbd5e1, rgba(255, 255, 255, 0.18))",
+    }),
+    colorScheme: version === "v1" ? "light" : scheme,
     backgroundColor: pageBgColor,
-    color: dynHeading,
-    ["--dyn-heading" as string]: dynHeading,
-    ["--dyn-subtitle" as string]: dynSubtitle,
-    ["--dyn-muted" as string]: dynMuted,
-    ["--dyn-eyebrow" as string]: dynEyebrow,
-    ["--dyn-bubble-label" as string]: dynBubbleLabel,
-    ["--dyn-bubble-hover" as string]: dynBubbleHover,
-    ["--dyn-bubble-active" as string]: dynBubbleActive,
-    ["--dyn-bubble-border" as string]: dynBubbleBorder,
-    ["--dyn-bubble-bg" as string]: dynBubbleBg,
-    ["--dyn-arrow" as string]: dynArrow,
-    ["--dyn-arrow-hover" as string]: dynArrowHover,
-    ["--dyn-filter-border" as string]: dynFilterBorder,
-    ["--dyn-filter-bg" as string]: dynFilterBg,
-    ["--dyn-filter-text" as string]: dynFilterText,
-    ["--dyn-filter-bg-hover" as string]: dynFilterBgHover,
-    ["--dyn-filter-text-hover" as string]: dynFilterTextHover,
-    ["--dyn-rail-all" as string]: dynRailAll,
-    ["--dyn-rail-letter" as string]: dynRailLetter,
-    ["--dyn-rail-hover-bg" as string]: dynRailHoverBg,
-    ["--dyn-rail-hover-text" as string]: dynRailHoverText,
-    ["--dyn-border" as string]: dynBorder,
-    ["--dyn-search-bg" as string]: dynSearchBg,
-    ["--dyn-search-border" as string]: dynSearchBorder,
-    ["--dyn-search-border-hover" as string]: dynSearchBorderHover,
-    ["--dyn-search-border-focus" as string]: dynSearchBorderFocus,
-    ["--dyn-search-shadow-rest" as string]: dynSearchShadowRest,
-    ["--dyn-search-text" as string]: dynSearchText,
-    ["--dyn-search-placeholder" as string]: dynSearchPlaceholder,
-    ["--dyn-search-outline-opacity" as string]: dynSearchOutlineOpacity,
-    ["--dyn-search-outline-hover-opacity" as string]: dynSearchOutlineHoverOpacity,
-    ["--dyn-search-icon-grad-opacity" as string]: dynSearchIconGradOpacity,
-    ["--dyn-search-icon-plain-opacity" as string]: dynSearchIconPlainOpacity,
-    ["--dyn-search-icon-color" as string]: dynSearchIconColor,
-    ["--dyn-search-grad-1" as string]: dynSearchGrad1,
-    ["--dyn-search-grad-2" as string]: dynSearchGrad2,
-    ["--dyn-search-grad-3" as string]: dynSearchGrad3,
-    ["--dyn-search-clear-hover-text" as string]: dynSearchClearHoverText,
-    ["--dyn-search-clear-hover-bg" as string]: dynSearchClearHoverBg,
-    ["--dyn-search-shadow-focus" as string]: dynSearchShadowFocus,
-    ["--dyn-red-sel-bg" as string]: dynRedSelBg,
-    ["--dyn-red-sel-border" as string]: dynRedSelBorder,
-    ["--dyn-red-sel-text" as string]: dynRedSelText,
-    ["--dyn-alpha-trigger-active-bg" as string]: dynAlphaTriggerActiveBg,
-    ["--dyn-alpha-trigger-active-border" as string]: dynAlphaTriggerActiveBorder,
-    ["--dyn-alpha-trigger-active-text" as string]: dynAlphaTriggerActiveText,
-    ["--dyn-alpha-badge-bg" as string]: dynAlphaBadgeBg,
-    ["--dyn-alpha-badge-color" as string]: dynAlphaBadgeColor,
-    ["--dyn-alpha-letter-active-bg" as string]: dynAlphaLetterActiveBg,
-    ["--dyn-alpha-letter-active-text" as string]: dynAlphaLetterActiveText,
-    ["--featured-title-color" as string]: dynHeading,
+    ["--clinical-fold-edge" as string]: version === "v5"
+      ? "color-mix(in srgb, var(--color-library-v3-surface) 80%, rgb(var(--color-speciality-scrim-rgb)))"
+      : isSofterFold
+      ? "var(--color-library-v3-surface)"
+      : "rgb(var(--color-speciality-scrim-rgb))",
+    ...(isSofterFold && {
+      "--scrim-foot-rgb": "var(--color-library-v3-surface-rgb)",
+      "--library-hero-extension": "var(--library-title-pair)",
+      "--library-search-margin": "calc(-1 * var(--space-48))",
+      "--speciality-fold-height": "var(--library-title-pair)",
+    }),
+    ["--color-library-hero-base" as string]: pageBgColor,
   };
 
   const heroMotionStyle: MotionStyle = {
     ...HERO_DARK_SURFACE_VARS,
     position: "relative",
     zIndex: 1,
-    backgroundColor: heroCardBg,
-    scale: heroScale,
-    borderRadius: heroRadius,
-    boxShadow: heroShadow,
+    backgroundColor: "var(--color-library-hero-base)",
+    scale: reduceMotion ? 1 : heroScale,
+    borderRadius: reduceMotion ? 0 : heroRadius,
+    boxShadow: reduceMotion ? "none" : heroShadow,
     overflow: "hidden",
     transformOrigin: "center top",
     willChange: "transform, border-radius, box-shadow, background-color",
@@ -405,9 +380,24 @@ export function useLibraryHeroBlendShrink() {
   return {
     progress: smoothProgress,
     isMobile,
+    heroScale: reduceMotion ? 1 : heroScale,
+    heroRadius: reduceMotion ? 0 : heroRadius,
+    heroShadow: reduceMotion ? "none" : heroShadow,
     pageMotionStyle,
-    heroMotionStyle,
-    dynHeading,
-    dynSubtitle,
+    heroMotionStyle:
+      version === "v4" || version === "v5"
+        ? ({
+            ...heroMotionStyle,
+            backgroundColor: "transparent",
+            boxShadow: "none",
+            "--dyn-heading": "var(--white)",
+            "--dyn-subtitle": "var(--white)",
+            "--hero-parameter-value": "var(--white)",
+            "--hero-parameter-label": "rgba(var(--white-rgb), 0.78)",
+            "--stat-divider-color": "rgba(var(--white-rgb), 0.14)",
+          } as MotionStyle)
+        : heroMotionStyle,
+    pageBgColor,
+    isFullFoldStage: version === "v4" || version === "v5",
   };
 }

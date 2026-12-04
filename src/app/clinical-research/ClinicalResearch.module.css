@@ -71,18 +71,29 @@
   filter: brightness(0.84) saturate(1.06) contrast(1.03);
 }
 
-/* Bottom gradient that grows to cover the card on hover (same as Treatment cards) */
+/* Frosted scrim — same blur & overlay as the Treatments & Procedures cards */
+.card {
+  --card-scrim-rest: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.14) 20%, rgba(var(--black-rgb), 0.44) 44%, rgba(var(--black-rgb), 0.66) 72%, rgba(var(--black-rgb), 0.78) 100%);
+  --card-scrim-hover: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.04) 22%, rgba(var(--slate-700-rgb), 0.28) 44%, rgba(var(--black-rgb), 0.60) 68%, rgba(var(--black-rgb), 0.78) 100%);
+  --card-scrim-mask: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.24) 16%, rgba(var(--black-rgb), 0.68) 36%, rgba(var(--black-rgb), 0.94) 54%, var(--black) 72%);
+  --card-scrim-hover-mask: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.04) 16%, rgba(var(--black-rgb), 0.18) 32%, rgba(var(--black-rgb), 0.48) 46%, rgba(var(--black-rgb), 0.84) 60%, var(--black) 74%);
+}
+
 .cardGradient {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 85%;
+  height: 250px;
   max-height: 100%;
   z-index: 2;
   pointer-events: none;
-  background: linear-gradient(180deg, rgba(7, 19, 34, 0) 7.95%, rgba(7, 19, 34, 0.677) 46.73%, rgba(7, 19, 34, 0.859) 73.41%, rgba(7, 19, 34, 0.94) 100%);
-  transition: height 0.48s var(--ease-spring, cubic-bezier(0.16, 1, 0.3, 1));
+  background: var(--card-scrim-rest);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-scrim-mask);
+  mask-image: var(--card-scrim-mask);
+  transition: height 0.48s var(--ease-spring, cubic-bezier(0.16, 1, 0.3, 1)), backdrop-filter 0.36s ease;
 }
 
 .cardGradient::after {
@@ -91,7 +102,7 @@
   inset: 0;
   opacity: 0;
   transition: opacity 0.36s ease;
-  background: linear-gradient(180deg, rgba(3, 78, 162, 0) 0%, rgba(3, 78, 162, 0.14) 24%, rgba(4, 48, 106, 0.64) 52%, rgba(5, 24, 58, 0.9) 76%, rgba(4, 15, 36, 0.97) 100%);
+  background: var(--card-scrim-hover);
 }
 
 .cardContent {
@@ -104,6 +115,7 @@
   gap: 6px;
   width: 100%;
   box-sizing: border-box;
+  text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--black-rgb), 0.44);
 }
 
 .cardTitle {
@@ -186,6 +198,10 @@
 .card:hover .cardGradient,
 .card:focus-visible .cardGradient {
   height: 100%;
+  backdrop-filter: blur(var(--space-8));
+  -webkit-backdrop-filter: blur(var(--space-8));
+  -webkit-mask-image: var(--card-scrim-hover-mask);
+  mask-image: var(--card-scrim-hover-mask);
 }
 
 .card:hover .cardGradient::after,
@@ -209,7 +225,7 @@
   .card { aspect-ratio: auto; min-height: 320px; }
   .cardContent { padding: 16px 18px 18px; }
   .cardSub { -webkit-line-clamp: 4; line-clamp: 4; }
-  .cardGradient { height: 100%; }
+  .cardGradient { height: 240px; max-height: 85%; backdrop-filter: blur(var(--space-4)); -webkit-backdrop-filter: blur(var(--space-4)); }
   .cardBtn {
     opacity: 1;
     transform: none;
@@ -400,11 +416,11 @@
   transition: transform var(--duration-base, 0.2s) ease, color var(--duration-base, 0.2s) ease;
 }
 
-.triageItem:hover .triageName,
-.triageItem:hover .triageArrow {
+.triageItem:hover .triageName {
   color: var(--color-primary, var(--blue-brand));
 }
 
 .triageItem:hover .triageArrow {
+  color: var(--red-500);
   transform: translate(2px, -2px);
 }

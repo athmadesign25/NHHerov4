@@ -1,24 +1,37 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { X } from "lucide-react";
+import controls from "@/components/ui/ListingControls.module.css";
+
+import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
+
+import { useState } from "react";
+import FacilitySpecialityCard from "./FacilitySpecialityCard";
 import useFacilityOrganFilter from "@/components/facility/useFacilityOrganFilter";
-import LibraryDiscoveryDock from "@/features/hospital-directory/components/ui/LibraryDiscoveryDock";
-import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/features/hospital-directory/components/ui/OrganSystemChipsCarousel";
-import { LIBRARY_WHITE_PAGE_VARS } from "@/features/hospital-directory/lib/useHeroShrink";
+import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
+import type { BreadcrumbSiblingPage } from "@/components/ui/StickyBreadcrumbBar";
+import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/components/ui/OrganSystemChipsCarousel";
+import { LIBRARY_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
 import { organs } from "@/app/hospitals-clinics/organPatterns";
 import type { ServiceCard } from "./serviceDirectory";
 import FacilityHeading from "./FacilityHeading";
 import styles from "./FacilityProfile.module.css";
 
-export default function FacilityServices({ cards }: { cards: ServiceCard[] }) {
+interface FacilityServicesProps {
+  cards: ServiceCard[];
+  unitName?: string;
+  siblingPages?: BreadcrumbSiblingPage[];
+}
+
+export default function FacilityServices({
+  cards,
+  unitName = "Services we offer",
+  siblingPages,
+}: FacilityServicesProps) {
   const [query, setQuery] = useState("");
   const [letter, setLetter] = useState<string | null>(null);
   const { showOrganFilters, organ, setOrgan } = useFacilityOrganFilter();
   const [limit, setLimit] = useState(6);
-  const picker = useRef<HTMLDialogElement>(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const options = DEFAULT_ORGAN_FILTER_OPTIONS.filter(option => cards.some(card => organs[option.value]?.test(card.title)));
   const terms = query.toLowerCase().trim().split(/\s+/);
   const matches = cards.filter(card => (!organ || organs[organ]?.test(card.title))
@@ -30,34 +43,33 @@ export default function FacilityServices({ cards }: { cards: ServiceCard[] }) {
   function selectOrgan(value: string | null) { setOrgan(value); selectLetter(null); }
   function reset() { setQuery(""); selectOrgan(null); }
 
-  return <section id="services" className={`${styles.section} ${styles.services}`} style={LIBRARY_WHITE_PAGE_VARS}>
+  return <section id="services" className={styles.section} style={LIBRARY_WHITE_PAGE_VARS}>
     <FacilityHeading centered>Services we offer</FacilityHeading>
-    <LibraryDiscoveryDock id="facility-services-directory" currentTitle="Services we offer"
-      parentLabel="Hospitals & Clinics" parentHref="/hospitals-clinics" showBreadcrumbSwitcher={false}
+    <LibraryDiscoveryDock id="facility-services-directory" currentTitle={unitName}
+      parentLabel="Hospitals & Clinics" parentHref="/hospitals-clinics"
+      siblingPages={siblingPages} breadcrumbStartId="facility-breadcrumb-start" stickyElevated
       searchPlaceholder="Search specialities" searchAriaLabel="Search specialities" searchQuery={query}
       onSearchChange={value => { setQuery(value); selectLetter(null); }} gradId="facility-services-search"
       showOrgans={showOrganFilters && options.length > 0} organOptions={options} selectedOrgan={organ}
       onToggleOrgan={value => selectOrgan(value === organ ? null : value)} onClearOrgan={() => selectOrgan(null)}
-      onOpenMobileFilters={() => picker.current?.showModal()}
-      availableLetters={letters} selectedLetter={letter} onSelectLetter={selectLetter}
-      headingText="Specialities" resultCount={results.length} onResetAll={reset}>
+      onOpenMobileFilters={() => setPickerOpen(true)}
+      availableLetters={cards.length > 2 ? letters : undefined} selectedLetter={letter} onSelectLetter={selectLetter}
+      headingText="Specialities" centeredHeading resultCount={results.length} onResetAll={reset}>
       <div className={styles.container}>
-        <div className={styles.grid}>{results.slice(0, limit).map(card => <Link key={card.title} href={card.href} className={styles.photoCard}>
-          <Image src={card.image} alt="" fill sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 31vw" />
-          <div className={styles.cardScrim} />
-          <div className={styles.cardCopy}><h3>{card.title}</h3><div className={styles.cardSlot}>
-            <span className={styles.cardRest}>Clinical speciality</span><span className={styles.cardCta}>{card.actionLabel}</span>
-          </div></div>
-        </Link>)}</div>
-        {!results.length && <p role="status">No matching specialities. Try another search or reset the filters.</p>}
-        {results.length > limit && <button className={styles.loadMore} onClick={() => setLimit(limit + 6)}>Show more specialities</button>}
+        {results.length > 0 ? (
+          <div className={styles.specialitiesGrid} data-count={Math.min(Math.min(results.length, limit), 3)}>
+            {results.slice(0, limit).map(card => <FacilitySpecialityCard key={card.title} card={card} />)}
+          </div>
+        ) : (
+          <div className={styles.emptyState} role="status">
+            <p>No matching specialities found. Try another search or clear your filters.</p>
+            <button type="button" className={controls.secondary} onClick={reset}>Reset filters</button>
+          </div>
+        )}
+        {results.length > limit && <button className={controls.more} onClick={() => setLimit(limit + 6)}>Show more specialities</button>}
       </div>
     </LibraryDiscoveryDock>
-    {showOrganFilters && <dialog ref={picker} data-lenis-prevent className={styles.organSheet} aria-labelledby="organ-sheet-title">
-      <header><h3 id="organ-sheet-title">Filter by organ system</h3><button className={styles.close} onClick={() => picker.current?.close()} aria-label="Close organ filters"><X /></button></header>
-      <div className={styles.organOptions}>{[{ value: "", label: "All organs" }, ...options].map(option =>
-        <button key={option.value} aria-pressed={(organ ?? "") === option.value} onClick={() => { selectOrgan(option.value || null); picker.current?.close(); }}>{option.label}</button>
-      )}</div>
-    </dialog>}
+    {pickerOpen && <LibraryFilterSheet title="Filter by organ system" allLabel="All organ systems"
+      options={options} selected={organ} onSelect={selectOrgan} onDismiss={() => setPickerOpen(false)} />}
   </section>;
 }

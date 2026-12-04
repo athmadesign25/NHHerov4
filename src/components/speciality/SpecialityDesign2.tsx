@@ -15,10 +15,10 @@ import SpecialityPatientStories from "@/components/sections/patient-stories/Spec
 import WhyChooseNHBento from "@/components/sections/why-choose-nh/WhyChooseNHBento";
 import FloatingTOC, { TOCItem } from "@/components/ui/FloatingTOC";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
-import HospitalCarousel from "@/components/ui/HospitalCarousel";
-import AdvanceTechnology from "@/components/sections/advance-technology/AdvanceTechnology";
-import AdvanceTestsCarousel from "@/components/ui/AdvanceTestsCarousel";
-import DoctorOverviewCarousel from "@/components/ui/DoctorOverviewCarousel";
+import HospitalCarousel from "@/components/speciality/presentation/HospitalCarousel";
+import AdvanceTechnology from "@/components/speciality/presentation/AdvanceTechnology";
+import AdvanceTestsCarousel from "@/components/speciality/presentation/AdvanceTestsCarousel";
+import DoctorOverviewCarousel from "@/components/speciality/presentation/DoctorOverviewCarousel";
 import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import AboutSpecialitySection from "./AboutSpecialitySection";

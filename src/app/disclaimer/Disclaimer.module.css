@@ -1,0 +1,21 @@
+.page {
+  background: var(--white);
+  color: var(--slate-900);
+  padding-top: calc(var(--nav-height) + var(--section-y-sm));
+}
+
+.content {
+  composes: container from "../../components/blog/BlogCtaBanner.module.css";
+}
+
+.content h1 {
+  margin: 0 0 var(--space-24);
+  font-size: clamp(var(--font-size-3xl), 4vw, var(--font-size-display));
+  line-height: var(--leading-tight);
+}
+
+.content p {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
+}

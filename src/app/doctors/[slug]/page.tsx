@@ -32,7 +32,6 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function DoctorPage({ params, searchParams }: Props) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const values = doctorProfileQuery(query);
-  values.delete("profileDesign");
   const captured = getCapturedDoctorProfileBySlug(slug);
   if (captured) values.delete("name");
   const doctor = getDesign20ProfileDoctor(slug, values) ?? (captured ? capturedProfileToDoctor(captured) : null);

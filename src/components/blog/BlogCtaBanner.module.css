@@ -110,19 +110,25 @@
 
 .ctaTitle {
   font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(28px, 3.4vw, 42px);
+  font-size: clamp(var(--font-size-3xl), 4.1vw, var(--font-size-display));
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--white);
   margin: 0;
-  line-height: 1.18;
+  line-height: var(--leading-tight);
 }
 
 .ctaSubtitle {
-  font-size: clamp(14px, 1.4vw, 16px);
+  font: var(--listing-body-font);
   color: rgba(241, 245, 249, 0.9);
-  line-height: 1.6;
   margin: 0 0 12px 0;
+}
+
+@media (max-width: 768px) {
+  .ctaTitle {
+    font-size: var(--font-size-2xl);
+    line-height: var(--leading-snug);
+  }
 }
 
 .actionsRow {
@@ -236,3 +242,4 @@
     display: inline;
   }
 }
+

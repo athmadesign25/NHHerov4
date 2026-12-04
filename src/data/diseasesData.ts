@@ -43,7 +43,7 @@ export const DISEASES_DATA: DiseaseItem[] = [
     stageOrType: "Chronic & Acute Stages",
     summary: "Narrowing or blockage of coronary arteries by atherosclerotic plaque restricting oxygen supply to heart muscle.",
     overview: "Coronary Artery Disease is the leading cardiovascular condition globally. Plaque buildup can cause angina, ischemia, or sudden myocardial infarction (heart attack). Multidisciplinary heart teams provide medical therapy, angioplasty, or CABG surgery.",
-    image: "/Specialities icons/Cardiology.jpeg",
+    image: "/images/clinical-library/nh-palette/heart.webp",
     symptoms: ["Chest pressure radiating to arm or jaw", "Exertional breathlessness", "Extreme fatigue during mild exertion", "Cold sweats and nausea"],
     riskFactors: ["Hypertension", "Dyslipidemia (High LDL)", "Diabetes Mellitus", "Smoking & Sedentary Lifestyle", "Family History of CAD"],
     diagnosticProcedures: ["Coronary Angiogram", "Cardiac CT Angiography", "Treadmill Stress Test (TMT)", "2D Echocardiogram"],
@@ -62,7 +62,7 @@ export const DISEASES_DATA: DiseaseItem[] = [
     stageOrType: "Mild to Severe Calcific",
     summary: "Narrowing of aortic valve orifice restricting blood flow from the left ventricle into the systemic circulation.",
     overview: "Severe calcific aortic stenosis increases heart workload and can lead to syncope, heart failure, and sudden death. Minimally invasive catheter-based TAVR allows valve replacement without opening the chest.",
-    image: "/images/procedures/heart_transplant_hero.jpg",
+    image: "/images/clinical-library/nh-palette/vascular.webp",
     symptoms: ["Chest tightness during walking", "Episodes of lightheadedness or syncope (blackouts)", "Shortness of breath on lying down", "Heart murmur heard on stethoscope"],
     riskFactors: ["Aging & Valve Calcification", "Bicuspid Aortic Valve (Congenital)", "History of Rheumatic Heart Disease", "Chronic Renal Failure"],
     diagnosticProcedures: ["Transthoracic Echocardiogram (TTE / TEE)", "Cardiac Catheterization", "Cardiac MRI", "CT Aorta TAVR Protocol"],
@@ -81,7 +81,7 @@ export const DISEASES_DATA: DiseaseItem[] = [
     stageOrType: "Hyperacute (0-24h Window)",
     summary: "Sudden neurological deficit caused by blood clot occluding a cerebral artery supplying brain tissue.",
     overview: "Time is brain—millions of neurons die each minute of arterial occlusion. Immediate intravenous thrombolysis (clot buster) and mechanical thrombectomy within the golden window can reverse paralysis completely.",
-    image: "/Specialities icons/Neurology.jpeg",
+    image: "/images/clinical-library/nh-palette/neuro.webp",
     symptoms: ["Face drooping on one side", "Arm or leg weakness / paralysis", "Slurred or unintelligible speech (dysphasia)", "Sudden loss of balance or double vision"],
     riskFactors: ["Hypertension", "Atrial Fibrillation (Cardiac Clots)", "Carotid Artery Atherosclerosis", "Diabetes & High Cholesterol", "Smoking"],
     diagnosticProcedures: ["Hyperacute CT Brain / CT Perfusion", "MRI Brain Stroke Protocol (DWI/FLAIR)", "Carotid & Vertebral Doppler Ultrasound", "Digital Subtraction Angiography (DSA)"],
@@ -100,7 +100,7 @@ export const DISEASES_DATA: DiseaseItem[] = [
     stageOrType: "Stages 1 to 5 (End-Stage)",
     summary: "Progressive, irreversible loss of renal function resulting in fluid retention, electrolyte imbalances, and toxin accumulation.",
     overview: "CKD develops silently over years due to diabetes and hypertension. Early nephrology management slows progression; advanced stage 5 is treated with hemodialysis, peritoneal dialysis, or kidney transplantation.",
-    image: "/images/procedures/kidney_transplant.jpg",
+    image: "/images/clinical-library/nh-palette/renal.webp",
     symptoms: ["Bilateral ankle and leg swelling", "Nausea, metallic taste, and loss of appetite", "Foamy urine or altered frequency", "Severe fatigue from anemia"],
     riskFactors: ["Longstanding Type 2 Diabetes", "Uncontrolled Hypertension", "Chronic Glomerulonephritis", "Polycystic Kidney Disease (PKD)", "NSAID Overuse"],
     diagnosticProcedures: ["Serum Creatinine & eGFR Calculation", "Urine Albumin-to-Creatinine Ratio (UACR)", "Renal Ultrasound with Doppler", "Renal Core Needle Biopsy"],
@@ -119,7 +119,7 @@ export const DISEASES_DATA: DiseaseItem[] = [
     stageOrType: "Compensated to Decompensated",
     summary: "Late-stage fibrosis (scarring) of the liver caused by chronic liver diseases, impeding vital metabolic function and portal blood flow.",
     overview: "Cirrhosis leads to portal hypertension, ascites (fluid in abdomen), variceal bleeding, and hepatic encephalopathy. Living donor liver transplantation is the definitive cure for end-stage liver failure.",
-    image: "/Specialities icons/Gastroenterology.jpeg",
+    image: "/images/clinical-library/nh-palette/liver.webp",
     symptoms: ["Abdominal swelling (ascites)", "Deep jaundice (yellow eyes and skin)", "Vomiting blood (esophageal varices)", "Mental confusion and disorientation (encephalopathy)"],
     riskFactors: ["Chronic Hepatitis B or C Infection", "Non-Alcoholic Steatohepatitis (NASH / MASH)", "Chronic Alcohol Consumption", "Autoimmune Hepatitis", "Wilson's Disease"],
     diagnosticProcedures: ["FibroScan (Transient Elastography)", "Triple Phase Liver CT / MRI", "Upper GI Endoscopy for Varices", "Serum Alpha-Fetoprotein (AFP) Screen"],
@@ -138,7 +138,7 @@ export const DISEASES_DATA: DiseaseItem[] = [
     stageOrType: "GOLD Stages 1 - 4",
     summary: "Chronic progressive lung disease causing airflow limitation, airway inflammation, and alveolar destruction.",
     overview: "COPD encompasses chronic bronchitis and emphysema. Symptoms include chronic cough with sputum, wheezing, and progressive dyspnoea. Comprehensive management includes modern bronchodilators, oxygen therapy, and pulmonary rehab.",
-    image: "/Specialities icons/Pulmonology.jpeg",
+    image: "/images/clinical-library/nh-palette/lungs.webp",
     symptoms: ["Progressive shortness of breath on climbing stairs", "Chronic morning productive cough", "Frequent chest infections", "Tightness across chest and wheezing"],
     riskFactors: ["Tobacco Smoking (Cigarettes/Bidis)", "Biomass Fuel Smoke Exposure", "Occupational Dust & Chemical Fumes", "Alpha-1 Antitrypsin Deficiency"],
     diagnosticProcedures: ["Post-Bronchodilator Spirometry", "High-Resolution CT Chest (HRCT)", "Arterial Blood Gas Analysis (ABG)", "6-Minute Walk Test (6MWT)"],
@@ -157,7 +157,7 @@ export const DISEASES_DATA: DiseaseItem[] = [
     stageOrType: "Kellgren-Lawrence Grades 1 to 4",
     summary: "Gradual breakdown of protective articular knee cartilage resulting in bone friction, pain, and angular deformity.",
     overview: "Knee osteoarthritis causes stiffness, crepitus (grating sound), and bowing of legs. Advanced stage 4 bone-on-bone arthritis is permanently relieved with precision robotic total or partial knee replacement.",
-    image: "/Specialities icons/Orthopedics.jpeg",
+    image: "/images/clinical-library/nh-palette/joint.webp",
     symptoms: ["Deep aching knee pain aggravated by weight-bearing", "Morning stiffness lasting 15-30 minutes", "Crepitus or grinding feeling when bending knee", "Bowing of knees (varus deformity)"],
     riskFactors: ["Age over 50 years", "Obesity & Excess Joint Load", "Prior Meniscus or ACL Ligament Tears", "Occupations Requiring Repetitive Squatting"],
     diagnosticProcedures: ["Weight-Bearing Standing Knee X-Rays", "3T MRI Knee for Cartilage Mapping", "CT Bone Scan for Robotic Alignment"],
@@ -176,7 +176,7 @@ export const DISEASES_DATA: DiseaseItem[] = [
     stageOrType: "Stages 0 to IV (ER/PR/HER2 Subtypes)",
     summary: "Malignant growth originating in breast ductal or lobular epithelium with potential for lymphatic spread.",
     overview: "Breast cancer is the most common cancer in women. When caught early through digital mammography, 5-year survival exceeds 90%. Comprehensive care integrates breast-conserving surgery, targeted therapies, and precision immunotherapy.",
-    image: "/Specialities icons/Cancer Care.jpeg",
+    image: "/images/clinical-library/nh-palette/infusion.webp",
     symptoms: ["Painless firm lump in breast or underarm armpit", "Skin dimpling resembling orange peel (peau d'orange)", "Nipple retraction or bloody discharge", "Persistent focal breast tenderness or swelling"],
     riskFactors: ["BRCA1 or BRCA2 Genetic Mutations", "Increasing Age and Female Gender", "Dense Breast Tissue", "Family History of Breast or Ovarian Cancer", "Late Menopause / Early Menarche"],
     diagnosticProcedures: ["Digital 3D Breast Tomosynthesis (Mammogram)", "High-Resolution Breast Ultrasound", "Image-Guided Core Needle Biopsy", "IHC Biomarker Assay (ER/PR/HER2/Ki-67)"],
@@ -195,7 +195,7 @@ export const DISEASES_DATA: DiseaseItem[] = [
     stageOrType: "Focal, Generalized & Drug-Resistant",
     summary: "Chronic neurological disorder characterized by recurrent unprovoked seizures due to abnormal cortical electrical activity.",
     overview: "Epilepsy affects over 50 million people worldwide. For drug-resistant epilepsy, robotic stereotactic neurosurgery, Vagus Nerve Stimulation (VNS), and ketogenic dietary therapies offer seizure freedom.",
-    image: "/Specialities icons/Neurology.jpeg",
+    image: "/images/clinical-library/nh-palette/neuro.webp",
     symptoms: ["Involuntary jerking of limbs", "Transient loss of consciousness or blank staring", "Aura of unusual smell, taste, or rising epigastric sensation", "Post-ictal confusion, headache, and drowsiness"],
     riskFactors: ["Past Traumatic Brain Injury (TBI)", "Birth Asphyxia & Neonatal Infections", "Mesial Temporal Sclerosis", "Cerebral Cavernous Malformations", "Genetic Predisposition"],
     diagnosticProcedures: ["Video Electroencephalography (Video EEG)", "Epilepsy-Protocol 3.0T Brain MRI", "Functional MRI (fMRI) & PET-CT Brain", "Neuropsychological Cognitive Mapping"],
@@ -214,7 +214,7 @@ export const DISEASES_DATA: DiseaseItem[] = [
     stageOrType: "Biliary Colic to Acute Cholecystitis",
     summary: "Hardened deposits of digestive fluid and cholesterol in the gallbladder causing acute inflammation or biliary duct blockages.",
     overview: "Gallstones can cause severe right upper quadrant colic after fatty meals. If a stone blocks the cystic or common bile duct, acute cholecystitis, pancreatitis, or cholangitis can occur. Laparoscopic cholecystectomy is the gold standard cure.",
-    image: "/Specialities icons/Gastroenterology.jpeg",
+    image: "/images/clinical-library/nh-palette/digestive.webp",
     symptoms: ["Sudden intense pain in upper right abdomen", "Pain radiating to right shoulder blade or back", "Nausea, vomiting, and bloating after oily meals", "Low-grade fever with chills in acute inflammation"],
     riskFactors: ["Female Gender, Forty, Fertile, Fair (4 Fs)", "Rapid Weight Loss or Obesity", "High-Cholesterol Diet", "Diabetes Mellitus", "Family History"],
     diagnosticProcedures: ["Abdominal Ultrasound (98% Sensitivity)", "MRCP (Magnetic Resonance Cholangiopancreatography)", "Serum Bilirubin, Amylase & Lipase", "Liver Function Panel"],
@@ -233,7 +233,7 @@ export const DISEASES_DATA: DiseaseItem[] = [
     stageOrType: "Metabolic Syndrome & Organ Risk",
     summary: "Chronic metabolic condition characterized by insulin resistance and relative insulin deficiency resulting in chronic hyperglycemia.",
     overview: "Uncontrolled diabetes damages microvascular and macrovascular beds leading to diabetic nephropathy, retinopathy, neuropathy, and accelerated coronary disease. Modern diabetes management emphasizes cardio-renal metabolic protection.",
-    image: "/Specialities icons/Endocrinology.jpeg",
+    image: "/images/clinical-library/nh-palette/diabetes.webp",
     symptoms: ["Frequent urination, especially at night (polyuria)", "Excessive thirst and dry mouth (polydipsia)", "Unexplained weight loss despite constant hunger", "Tingling, burning, or numbness in feet (neuropathy)"],
     riskFactors: ["Obesity and Visceral Abdominal Fat", "Sedentary Physical Inactivity", "Family History of Diabetes", "Polycystic Ovary Syndrome (PCOS)", "History of Gestational Diabetes"],
     diagnosticProcedures: ["Fasting Plasma Glucose (FPG)", "Glycated Hemoglobin (HbA1c Test)", "Oral Glucose Tolerance Test (OGTT)", "Urine Microalbumin & eGFR Screen"],
@@ -252,7 +252,7 @@ export const DISEASES_DATA: DiseaseItem[] = [
     stageOrType: "Acyanotic & Cyanotic Defects",
     summary: "Structural heart anomalies present at birth affecting the heart walls, valves, or great arteries.",
     overview: "Narayana Health is a global pioneer in paediatric cardiac surgery. Defects like Ventricular Septal Defect (VSD), Atrial Septal Defect (ASD), and Tetralogy of Fallot (TOF) are corrected with high success rates using minimally invasive catheter devices or open-heart surgery.",
-    image: "/Specialities icons/Paediatrics.jpeg",
+    image: "/images/clinical-library/nh-palette/pediatric.webp",
     symptoms: ["Poor feeding, sweating during feeds, and failure to gain weight", "Bluish tint to skin, lips, or fingernails (cyanosis)", "Rapid breathing or recurrent chest infections", "Heart murmur detected on routine examination"],
     riskFactors: ["Maternal Rubella or Diabetes During Pregnancy", "Chromosomal Abnormalities (Down Syndrome)", "Maternal Medications or Alcohol Exposure", "Family History of Congenital Heart Defects"],
     diagnosticProcedures: ["Paediatric Transthoracic Echocardiogram (TTE)", "Fetal Echocardiography during Pregnancy", "Cardiac MRI & CT Angiography", "Diagnostic Cardiac Catheterization"],
@@ -290,93 +290,7 @@ export interface DiseaseDetailData {
 }
 
 export function getDiseaseDetailData(slug: string): DiseaseDetailData {
-  const normalizedSlug = slug.toLowerCase();
-  const existingMatch =
-    DISEASES_DATA.find((d) => d.slug === normalizedSlug) ||
-    DISEASES_DATA.find((d) => d.slug.includes(normalizedSlug) || normalizedSlug.includes(d.slug)) ||
-    DISEASES_DATA.find((d) => d.title.toLowerCase().replace(/[^a-z0-9]+/g, "-") === normalizedSlug);
-
-  let match: DiseaseItem;
-
-  if (existingMatch) {
-    match = existingMatch;
-  } else {
-    const words = normalizedSlug.split("-").filter(Boolean);
-    const formattedTitle = words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-    const isCancer = normalizedSlug.includes("cancer") || normalizedSlug.includes("tumour") || normalizedSlug.includes("sarcoma") || normalizedSlug.includes("leukaemia") || normalizedSlug.includes("lymphoma") || normalizedSlug.includes("melanoma");
-    const isCardiac = normalizedSlug.includes("heart") || normalizedSlug.includes("cardiac") || normalizedSlug.includes("artery") || normalizedSlug.includes("valve") || normalizedSlug.includes("arrhythmia") || normalizedSlug.includes("angina") || normalizedSlug.includes("cad");
-    const isNeuro = normalizedSlug.includes("brain") || normalizedSlug.includes("spine") || normalizedSlug.includes("stroke") || normalizedSlug.includes("neuro") || normalizedSlug.includes("epilepsy");
-    const isGI = normalizedSlug.includes("stomach") || normalizedSlug.includes("oesophagus") || normalizedSlug.includes("colon") || normalizedSlug.includes("pancrea") || normalizedSlug.includes("bowel") || normalizedSlug.includes("liver") || normalizedSlug.includes("gall") || normalizedSlug.includes("gastro");
-
-    let speciality = "Multidisciplinary Clinical Care";
-    let specialitySlug = "oncology";
-    let organ: DiseaseItem["organ"] = "other";
-
-    if (isCancer) {
-      speciality = "Oncology & Surgical Oncology";
-      specialitySlug = "oncology";
-      organ = "cancer";
-    } else if (isCardiac) {
-      speciality = "Cardiology & Cardiac Surgery";
-      specialitySlug = "cardiology";
-      organ = "heart";
-    } else if (isNeuro) {
-      speciality = "Neurology & Neurosurgery";
-      specialitySlug = "neurology";
-      organ = "brain";
-    } else if (isGI) {
-      speciality = "Gastroenterology & GI Surgery";
-      specialitySlug = "gastroenterology";
-      organ = "stomach";
-    }
-
-    if (normalizedSlug.includes("stomach")) organ = "stomach";
-    else if (normalizedSlug.includes("lung") || normalizedSlug.includes("thoracic")) organ = "lungs";
-    else if (normalizedSlug.includes("liver")) organ = "liver";
-    else if (normalizedSlug.includes("kidney") || normalizedSlug.includes("renal")) organ = "kidney";
-    else if (normalizedSlug.includes("brain")) organ = "brain";
-    else if (normalizedSlug.includes("heart")) organ = "heart";
-    else if (normalizedSlug.includes("bone")) organ = "bones";
-
-    match = {
-      id: normalizedSlug,
-      slug: normalizedSlug,
-      letter: formattedTitle.charAt(0).toUpperCase() || "A",
-      title: formattedTitle.includes("Cancer") || formattedTitle.includes("Disease") || formattedTitle.includes("Disorder") || formattedTitle.includes("Tumour")
-        ? formattedTitle
-        : `${formattedTitle} Disorder`,
-      shortTitle: formattedTitle,
-      speciality,
-      specialitySlug,
-      organ,
-      stageOrType: isCancer ? "Stage I - IV Staging" : "Primary Clinical Staging",
-      image: isCancer ? "/assets/patient_in_1.png" : "/assets/hospital_1.png",
-      summary: `Comprehensive multidisciplinary diagnosis, surgical precision, and evidence-based protocols for ${formattedTitle}.`,
-      overview: `${formattedTitle} is treated with high-precision diagnostics and organ-specific specialist boards at Narayana Health. Our clinical teams collaborate across medical, surgical, and supportive disciplines to formulate individualised care pathways delivering high clinical outcomes and long-term quality of life.`,
-      symptoms: [
-        "Persistent localized discomfort or unexplained pain",
-        "Unexplained weight changes, weakness, or systemic fatigue",
-        "Functional limitations impacting daily activities",
-        "Observable metabolic, physiological, or anatomical changes",
-      ],
-      riskFactors: [
-        "Genetic predispositions and family clinical history",
-        "Environmental exposures, chronic inflammation, or lifestyle risk factors",
-        "Age-associated physiological changes and comorbidities",
-        "Delayed early clinical screening or unmonitored symptoms",
-      ],
-      diagnosticProcedures: [
-        "High-definition cross-sectional imaging (CT / MRI / Ultrasound)",
-        "Advanced laboratory biomarker profiling and histopathology",
-        "Functional organ assessments and minimally invasive evaluations",
-      ],
-      treatments: [
-        "Minimally invasive and robotic-assisted surgical interventions",
-        "Targeted medical therapies and evidence-based pharmacological protocols",
-        "Structured multidisciplinary post-treatment rehabilitation and surveillance",
-      ],
-    };
-  }
+  const match = DISEASES_DATA.find((d) => d.slug === slug) || DISEASES_DATA[0];
 
   const matched = doctorsData.filter((d: DoctorData) =>
     d.speciality.toLowerCase().includes(match.specialitySlug) ||
@@ -419,6 +333,7 @@ export function getDiseaseDetailData(slug: string): DiseaseDetailData {
       { id: "diagnostics", label: "Diagnostic Protocols" },
       { id: "treatments", label: "Treatment Protocols" },
       { id: "specialists", label: "Consult Specialists" },
+      { id: "hospitals", label: "Care Centres" },
       { id: "faqs", label: "Frequently Asked Questions" },
     ],
     symptoms: match.symptoms,

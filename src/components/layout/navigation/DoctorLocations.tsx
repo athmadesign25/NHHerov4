@@ -42,7 +42,7 @@ export default function DoctorLocations({ onNavigate }: { onNavigate: () => void
         ))}
       </ul>
       <div className={styles.footer}>
-        <a className={styles.credits} href="/navigation/cities/credits.json" target="_blank" rel="noopener noreferrer"><span data-nav-text>Photo credits</span></a>
+        <a className={styles.credits} href="/navigation/cities/credits.json" target="_blank" rel="noopener noreferrer">Photo credits</a>
         <MenuAction label="View All Locations" href={doctorNavUrl()} context="View all doctor locations" onClick={onNavigate} />
       </div>
     </div>

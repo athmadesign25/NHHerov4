@@ -8,7 +8,6 @@ import ServicesMegaMenu from "./ServicesMegaMenu";
 import HospitalMegaMenu from "./HospitalMegaMenu";
 import EditorialMegaMenu from "./EditorialMegaMenu";
 import styles from "./DesktopMegaMenu.module.css";
-import navigation from "./NavigationPreview.module.css";
 
 function MenuBody({ children }: { children: ReactNode }) {
   const present = useIsPresent();
@@ -23,18 +22,15 @@ export default function DesktopMegaMenu({ activeMenu, direction, onNavigate }: {
     : <EditorialMegaMenu kind={activeMenu === "health-library" ? "health-library" : "about-us"} onNavigate={onNavigate} />;
 
   return (
-    <div className={`${styles.shell} ${navigation.shell}`} id="desktop-navigation-panel" data-desktop-menu={activeMenu}>
+    <div className={styles.shell} id="desktop-navigation-panel" data-desktop-menu={activeMenu}>
       <AnimatePresence initial={false} mode="popLayout" custom={direction}>
         <motion.div key={activeMenu} className={styles.slide} custom={direction}
           variants={{
-            enter: (travel: number) => ({ x: reduced ? 0 : travel * 48, opacity: reduced ? 1 : 0 }),
+            enter: (travel: number) => ({ x: reduced ? 0 : travel * 32, opacity: reduced ? 1 : 0 }),
             centre: { x: 0, opacity: 1 },
-            leave: (travel: number) => ({ x: reduced ? 0 : travel * -24, opacity: 0 }),
+            leave: (travel: number) => ({ x: reduced ? 0 : travel * -32, opacity: 0 }),
           }} initial="enter" animate="centre" exit="leave"
-          transition={{
-            x: { duration: reduced ? 0 : duration.slowest, ease: ease.out },
-            opacity: { duration: reduced ? 0 : duration.slow, ease: ease.out },
-          }}>
+          transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }}>
           <MenuBody>{content}</MenuBody>
         </motion.div>
       </AnimatePresence>

@@ -3,16 +3,16 @@
 .bentoSection {
   position: relative;
   width: 100%;
-  padding-block: 84px 96px;
+  padding-block: var(--section-y-sm) var(--space-80);
   background-color: transparent;
-  color: var(--white);
+  color: var(--color-text);
   overflow: hidden;
   box-sizing: border-box;
 }
 
 @media (max-width: 768px) {
   .bentoSection {
-    padding-block: 56px 64px;
+    padding-block: var(--space-48) var(--space-56);
   }
 }
 
@@ -61,26 +61,31 @@
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb), 0.72);
-  margin-bottom: 2px;
+  color: var(--blue-brand);
+  margin-bottom: var(--space-2);
 }
 
 .sectionTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
-  font-size: clamp(30px, 4.1vw, 44px);
+  font-family: var(--font-family);
+  font-size: clamp(var(--font-size-3xl), 4.1vw, calc(var(--font-size-display) + var(--space-2)));
   font-weight: 800;
   letter-spacing: -0.025em;
-  color: var(--white);
+  color: var(--color-text);
   margin: 0;
   line-height: 1.18;
 }
 
 .sectionSubtitle {
-  font-size: clamp(15px, 1.9vw, 16px);
-  color: rgba(var(--slate-200-rgb), 0.85);
+  font: var(--listing-body-font);
+  color: var(--color-text-secondary);
   margin: 0;
   max-width: 680px;
-  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .sectionTitle {
+    font-size: clamp(var(--font-size-2xl), 6.2vw, var(--font-size-3xl));
+  }
 }
 
 /* ── Scroll-Linked Expansion Wrapper ── */
@@ -107,6 +112,7 @@
   0% {
     background-position: 100% 0;
   }
+
   100% {
     background-position: 0% 0;
   }
@@ -119,15 +125,16 @@
   position: relative;
   height: 100%;
   min-height: 788px;
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  box-shadow: 0 12px 36px rgba(var(--black-rgb), 0.4);
-  background: #19100E;
+  box-shadow: var(--elevation-3);
+  background: var(--slate-800);
   box-sizing: border-box;
-  border: 1px solid rgba(var(--white-rgb), 0.1);
+  border: var(--space-1) solid rgba(var(--slate-200-rgb), 0.7);
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
 }
 
 
@@ -138,7 +145,12 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
+  filter: brightness(0.95) saturate(1.04);
   transition: transform var(--duration-slowest) var(--ease-spring);
+}
+
+.heroCard:hover {
+  box-shadow: var(--elevation-4);
 }
 
 .heroCard:hover .heroBgImage {
@@ -150,8 +162,12 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 300px;
-  background: linear-gradient(180deg, rgba(26, 17, 11, 0.92) 0%, rgba(26, 17, 11, 0.50) 45%, rgba(19, 16, 14, 0.00) 100%);
+  height: 230px;
+  background: linear-gradient(180deg, rgba(var(--black-rgb), 0.50) 0%, rgba(var(--black-rgb), 0.22) 52%, transparent 100%);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: linear-gradient(180deg, var(--black) 0%, rgba(var(--black-rgb), 0.45) 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, var(--black) 0%, rgba(var(--black-rgb), 0.45) 58%, transparent 100%);
   pointer-events: none;
   z-index: 2;
 }
@@ -161,8 +177,12 @@
   bottom: 0;
   left: 0;
   right: 0;
-  height: 260px;
-  background: linear-gradient(0deg, rgba(19, 16, 14, 0.95) 0%, rgba(19, 16, 14, 0.55) 45%, rgba(19, 16, 14, 0.00) 100%);
+  height: 195px;
+  background: linear-gradient(0deg, rgba(var(--black-rgb), 0.56) 0%, rgba(var(--black-rgb), 0.22) 50%, transparent 100%);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: linear-gradient(0deg, var(--black) 0%, rgba(var(--black-rgb), 0.45) 58%, transparent 100%);
+  mask-image: linear-gradient(0deg, var(--black) 0%, rgba(var(--black-rgb), 0.45) 58%, transparent 100%);
   pointer-events: none;
   z-index: 2;
 }
@@ -178,36 +198,17 @@
 }
 
 .heroTitle {
-  color: var(--grey-100);
-  font-size: 28px;
+  color: var(--white);
+  font-size: clamp(var(--font-size-2xl), 2.2vw, 28px);
   font-weight: 700;
   line-height: 1.25;
   margin: 0;
-  background: linear-gradient(
-    90deg,
-    var(--grey-100) 0%,
-    var(--grey-100) 35%,
-    var(--red-emergency) 50%,
-    #FFA8AB 55%,
-    var(--grey-100) 65%,
-    var(--grey-100) 100%
-  );
-  background-size: 300% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.heroCard:hover .heroTitle {
-  animation: redFleetingShimmerRightToLeft 0.75s ease-in-out 1 forwards;
+  text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--navy-900-rgb), 0.35);
 }
 
 .heroSubtitle {
-  color: #D1D1D1;
-  font-size: var(--font-size-base);
-  font-weight: 400;
-  line-height: 1.45;
+  color: rgba(var(--white-rgb), 0.88);
+  font: var(--listing-preview-font);
   margin: 0;
 }
 
@@ -238,7 +239,7 @@
 }
 
 .heroStatLabel {
-  color: #E1E1E1;
+  color: rgba(var(--white-rgb), 0.84);
   font-size: var(--font-size-sm);
   font-weight: 400;
   line-height: 1.35;
@@ -248,14 +249,15 @@
 .cardRow1Equal {
   position: relative;
   height: 390px;
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 28px rgba(var(--black-rgb), 0.3);
-  background: var(--slate-900);
+  box-shadow: var(--elevation-3);
+  background: var(--slate-800);
   box-sizing: border-box;
-  border: 1px solid rgba(var(--white-rgb), 0.08);
+  border: var(--space-1) solid rgba(var(--slate-200-rgb), 0.7);
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
 }
 
 .cardRow1Col2 {
@@ -273,16 +275,22 @@
   grid-row: 2;
   position: relative;
   height: 390px;
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 28px rgba(var(--black-rgb), 0.3);
-  background: var(--slate-900);
+  box-shadow: var(--elevation-3);
+  background: var(--slate-800);
   box-sizing: border-box;
-  border: 1px solid rgba(var(--white-rgb), 0.08);
+  border: var(--space-1) solid rgba(var(--slate-200-rgb), 0.7);
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
 }
 
+.cardRow1Equal:hover,
+.cardRow2Wider:hover,
+.accreditationsCard:hover {
+  box-shadow: var(--elevation-4);
+}
 
 .cardBgImage {
   position: absolute;
@@ -291,6 +299,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
+  filter: brightness(0.95) saturate(1.04);
   transition: transform var(--duration-slowest) var(--ease-spring);
 }
 
@@ -301,13 +310,19 @@
 
 .topBlurOverlay {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(var(--black-rgb), 0.82) 0%,
-    rgba(var(--black-rgb), 0.42) 48%,
-    rgba(var(--black-rgb), 0.12) 100%
-  );
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 215px;
+  max-height: 68%;
+  background: linear-gradient(180deg,
+      rgba(var(--black-rgb), 0.52) 0%,
+      rgba(var(--black-rgb), 0.22) 52%,
+      transparent 100%);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: linear-gradient(180deg, var(--black) 0%, rgba(var(--black-rgb), 0.48) 56%, transparent 100%);
+  mask-image: linear-gradient(180deg, var(--black) 0%, rgba(var(--black-rgb), 0.48) 56%, transparent 100%);
   pointer-events: none;
   z-index: 2;
 }
@@ -323,38 +338,15 @@
 }
 
 .cardTitle {
-  color: var(--grey-100);
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.25;
+  color: var(--white);
+  font: var(--listing-card-title-font);
   margin: 0;
-  background: linear-gradient(
-    90deg,
-    var(--grey-100) 0%,
-    var(--grey-100) 35%,
-    var(--red-emergency) 50%,
-    #FFA8AB 55%,
-    var(--grey-100) 65%,
-    var(--grey-100) 100%
-  );
-  background-size: 300% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.cardRow1Equal:hover .cardTitle,
-.cardRow2Wider:hover .cardTitle,
-.accreditationsCard:hover .cardTitle {
-  animation: redFleetingShimmerRightToLeft 0.75s ease-in-out 1 forwards;
+  text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--navy-900-rgb), 0.35);
 }
 
 .cardSubtitle {
-  color: #D1D1D1;
-  font-size: 14.5px;
-  font-weight: 400;
-  line-height: 1.45;
+  color: rgba(var(--white-rgb), 0.88);
+  font: var(--listing-preview-font);
   margin: 0;
 }
 
@@ -364,14 +356,15 @@
   grid-row: 2;
   position: relative;
   height: 390px;
-  border-radius: 12px;
+  border-radius: var(--radius-xl);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 8px 28px rgba(var(--black-rgb), 0.3);
-  background: var(--slate-900);
+  box-shadow: var(--elevation-3);
+  background: var(--slate-800);
   box-sizing: border-box;
-  border: 1px solid rgba(var(--white-rgb), 0.08);
+  border: var(--space-1) solid rgba(var(--slate-200-rgb), 0.7);
+  transition: transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
 }
 
 .accreditationsCard:hover .cardBgImage {
@@ -380,13 +373,19 @@
 
 .accreditationsDarkOverlay {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(var(--black-rgb), 0.85) 0%,
-    rgba(var(--black-rgb), 0.45) 48%,
-    rgba(var(--black-rgb), 0.15) 100%
-  );
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 215px;
+  max-height: 68%;
+  background: linear-gradient(180deg,
+      rgba(var(--black-rgb), 0.52) 0%,
+      rgba(var(--black-rgb), 0.22) 52%,
+      transparent 100%);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: linear-gradient(180deg, var(--black) 0%, rgba(var(--black-rgb), 0.48) 56%, transparent 100%);
+  mask-image: linear-gradient(180deg, var(--black) 0%, rgba(var(--black-rgb), 0.48) 56%, transparent 100%);
   pointer-events: none;
   z-index: 2;
 }
@@ -436,11 +435,6 @@
     font-size: var(--font-size-3xl) !important;
   }
 
-  .heroSubtitle {
-    font-size: var(--font-size-sm) !important;
-    line-height: 1.4 !important;
-  }
-
   .heroStatUnit {
     padding: 0 24px 24px 24px !important;
   }
@@ -460,13 +454,7 @@
   }
 
   .cardTitle {
-    font-size: var(--font-size-xl) !important;
-    line-height: 1.25 !important;
     text-shadow: 0 2px 4px rgba(var(--black-rgb), 0.4);
-  }
-
-  .cardSubtitle {
-    font-size: var(--font-size-sm) !important;
   }
 }
 
@@ -484,10 +472,6 @@
   .cardHeaderUnit {
     padding: 16px 16px 0 16px !important;
     gap: 4px !important;
-  }
-
-  .cardTitle {
-    font-size: var(--font-size-lg) !important;
   }
 
   .cardSubtitle {
@@ -512,10 +496,6 @@
 
   .heroTitle {
     font-size: 21px !important;
-  }
-
-  .cardTitle {
-    font-size: var(--font-size-base) !important;
   }
 
   .heroStatValue {

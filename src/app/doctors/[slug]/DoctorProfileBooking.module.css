@@ -100,73 +100,36 @@
 .header > div { flex: 1; min-width: 0; }
 .header h2 { margin: 0; font-size: clamp(var(--font-size-base), 1.5vw, var(--font-size-lg)); font-weight: 600; line-height: 1.4; outline: none; }
 .header p { margin: calc(var(--sp-1) / 2) 0 0; font-size: var(--font-size-sm); line-height: 1.5; color: var(--d7-muted); overflow-wrap: anywhere; }
-.collapse {
-  --disclosure-icon-hover: transparent;
-  position: relative;
-  display: grid;
-  place-items: center;
-  flex: 0 0 var(--target);
-  width: var(--target);
-  height: var(--target);
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--d7-muted);
-  cursor: pointer;
-}
-/* A small visible circle within the full touch target. */
-.collapse::before {
-  content: "";
-  position: absolute;
-  width: var(--space-32);
-  height: var(--space-32);
-  border-radius: var(--radius-full);
-  background: var(--journey-paper-icon-bg);
-  transition: background-color var(--duration-fast) var(--ease-out);
-}
-.collapse > svg { position: relative; }
-@media (hover: hover) { .collapse:hover::before { background: var(--journey-paper-raised); } }
+.collapse { --disclosure-icon-hover: transparent; display: grid; place-items: center; flex: 0 0 var(--target); width: var(--target); height: var(--target); padding: 0; border: 0; border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-bg-card) 55%, transparent); color: var(--d7-muted); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out); }
+@media (hover: hover) { .collapse:hover { background-color: color-mix(in srgb, var(--color-bg-card) 88%, var(--color-primary)); color: var(--color-primary); } }
 .options { container: profile-slots / inline-size; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--d7-muted) 28%, transparent) transparent; padding: var(--sp-1) var(--sp-2) var(--sp-2); }
-.summary { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: center; padding: var(--space-12) var(--space-16); }
-.summaryDetails { display: flex; flex-direction: column; flex: 1 1 var(--space-128); gap: var(--space-2); min-width: 0; }
-.summaryPrompt { position: relative; margin: 0; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; text-align: start; cursor: pointer; }
-/* Extend the hit area without moving the footer's text or price alignment. */
-.summaryPrompt::before { content: ""; position: absolute; inset-inline: 0; top: 50%; min-height: var(--target); height: 100%; transform: translateY(-50%); }
-.summaryPrompt:disabled { cursor: not-allowed; }
-@media (hover: hover) { .summaryPrompt:not(:disabled):hover { text-decoration: underline; text-underline-offset: var(--space-4); } }
+.summary { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-1) var(--sp-3); align-items: center; padding: calc(var(--sp-1) * 1.5) var(--sp-2); }
 .dock[data-expanded="true"] .summary { border-top: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent); }
-.summaryPrompt,
-.selectionDetails strong { color: var(--d7-text); font-size: var(--font-size-sm); font-weight: 600; line-height: var(--leading-normal); }
-.selectionDetails strong { display: block; }
-.consultationSummary,
-.price > span { color: var(--d7-muted); font-size: var(--font-size-xs); font-weight: 400; line-height: var(--leading-normal); }
-.consultationSummary { display: none; }
-.selected { display: flex; align-items: flex-start; gap: var(--space-12); min-width: 0; }
-.selectionDetails { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.slotLine { --slot-summary-font-size: var(--font-size-sm); display: flex; align-items: baseline; gap: var(--space-8); font-size: var(--slot-summary-font-size); line-height: var(--leading-normal); }
-/* Keep the action close to the visible slot/tier group; reserve height, not
-   an invisible badge's width, when the collapsed FAB has a standard slot. */
-.slotLine:has(.editSelection) { column-gap: var(--space-12); }
-.slotLine > div { min-height: var(--space-24); align-items: center; }
-.slotLine strong { min-width: 0; font-variant-numeric: tabular-nums; }
+.doctor { display: none; min-width: 0; }
+.doctor strong, .selectionDetails strong { display: block; font-size: var(--font-size-sm); font-weight: 600; line-height: var(--leading-body); }
+.doctor strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.doctor > span, .selectionDetails > span { display: block; font-size: var(--font-size-xs); line-height: var(--leading-body); color: var(--d7-muted); }
+.selected { display: flex; align-items: flex-start; gap: var(--space-12); grid-column: 1 / -1; min-width: 0; }
+.selectionDetails { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.slotLine { display: flex; align-items: flex-start; gap: var(--space-8); }
+.slotLine strong { min-width: 0; }
 .selectionDetails strong > span { margin-inline: var(--space-4); color: var(--d7-muted); }
-.editSelection { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; min-height: var(--target); min-width: var(--target); margin-block: calc((var(--slot-summary-font-size) * var(--leading-normal) - var(--target)) / 2); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-primary); font-size: inherit; font-weight: 500; line-height: inherit; cursor: pointer; transition: color var(--duration-fast) var(--ease-out); }
+.editSelection { display: grid; place-items: center; flex-shrink: 0; min-height: var(--target); min-width: var(--target); margin-block: calc((var(--font-size-sm) * var(--leading-body) - var(--target)) / 2); padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-primary); font-size: var(--font-size-sm); font-weight: 500; line-height: var(--leading-body); cursor: pointer; transition: color var(--duration-fast) var(--ease-out); }
 .editSelection:disabled { opacity: .5; cursor: not-allowed; }
 @media (hover: hover) { .editSelection:not(:disabled):hover { color: var(--color-primary-dark); } }
 @media (prefers-reduced-motion: reduce) { .editSelection { transition: none; } }
-.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: calc(var(--space-4) + var(--space-1)); }
-.price strong { color: var(--d7-text); font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-none); white-space: nowrap; }
-.price > span { line-height: var(--leading-snug); }
+.price { display: flex; flex-direction: column; }
+.price strong { font-size: var(--font-size-base); font-weight: 600; line-height: 1.25; white-space: nowrap; }
+.price > span { color: var(--d7-muted); font-size: var(--font-size-xs); line-height: 1.5; }
 .primary { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: var(--sp-6); border: 0; border-radius: var(--radius-md); padding: var(--sp-1) var(--sp-2); background: var(--color-primary); color: var(--color-text-inverse); font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; text-align: center; text-decoration: none; cursor: pointer; transition: background-color var(--transition-fast), opacity var(--transition-fast); }
 .primary:disabled { opacity: .5; cursor: not-allowed; }
 .primary { gap: var(--space-8); }
 .notice { margin: 0 0 var(--sp-1); padding: var(--sp-1); border-radius: var(--radius-sm); background: var(--color-primary-light); font-size: var(--font-size-sm); line-height: 1.5; }
 .dock :is(a, button):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 @container profile-slots (max-width: 320px) { .options fieldset label > span { white-space: normal; font-size: var(--font-size-xs); padding-inline: calc(var(--sp-1) / 2); gap: calc(var(--sp-1) / 2); text-align: center; } }
-@media (min-width: 640px) { .summary { padding: var(--space-16) var(--space-24); gap: var(--space-24); } .header { padding: var(--sp-3) var(--sp-3) var(--sp-1); } .options { padding: var(--sp-1) var(--sp-3) var(--sp-3); } }
+@media (min-width: 640px) { .summary { grid-template-columns: minmax(0, 1fr) auto minmax(calc(var(--sp-12) * 2), auto); padding: var(--sp-2) var(--sp-3); gap: var(--sp-3); } .doctor { display: block; } .selected { grid-column: auto; } .header { padding: var(--sp-3) var(--sp-3) var(--sp-1); } .options { padding: var(--sp-1) var(--sp-3) var(--sp-3); } }
 @media (hover: hover) { .primary:not(:disabled):hover { background: var(--color-primary-dark); } }
-@media (prefers-reduced-motion: reduce) { .primary, .collapse::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .primary, .collapse { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .surface { background: var(--color-bg-card); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 @media (forced-colors: active) { .surface { background: Canvas; border-color: CanvasText; } .primary { border: 1px solid ButtonText; } }
 
@@ -179,8 +142,8 @@
 @media (prefers-reduced-transparency: reduce) { .dock[data-tone="dark"][data-expanded="false"] .surface { background: var(--navy-900); } }
 @media (forced-colors: active) { .dock[data-tone="dark"][data-expanded="false"] .surface { color: CanvasText; background: Canvas; } }
 
-.actionGroup { display: grid; flex: 1 1 calc(var(--space-128) + var(--space-16)); min-width: 0; gap: var(--space-4); }
-.actionGroup:has(.callAction) { flex-basis: calc(var(--space-128) + var(--space-64)); grid-template-columns: var(--space-48) minmax(0, 1fr); gap: var(--space-8); }
+.actionGroup { display: grid; min-width: 0; gap: var(--space-4); }
+.actionGroup:has(.callAction) { grid-template-columns: var(--space-48) minmax(0, 1fr); gap: var(--space-8); }
 .callAction { display: grid; place-items: center; min-height: var(--space-48); border: var(--space-1) solid rgba(var(--slate-800-rgb), 0.12); border-radius: var(--radius-md); color: var(--color-primary); background: rgba(var(--white-rgb), 0.8); backdrop-filter: blur(var(--space-20)); -webkit-backdrop-filter: blur(var(--space-20)); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out); }
 .callAction svg { width: var(--space-20); height: var(--space-20); fill: currentColor; stroke-width: 0; }
 .callAction:active { background: rgba(var(--white-rgb), 0.95); }
@@ -188,43 +151,14 @@
 .dock[data-profile-booking] .summary[data-appointment-summary] { padding: var(--space-16); }
 @media (max-width: 639px) {
   .dock[data-profile-booking] .summary[data-appointment-summary] { padding: var(--space-12); }
-  .summaryDetails { align-self: center; flex-basis: calc(var(--space-128) + var(--space-48)); }
-  .summaryDetails .price { min-height: var(--space-24); align-items: center; gap: var(--space-4); }
-  .dock[data-profile-booking] .summaryDetails .price { align-items: baseline; align-content: center; }
-  .slotLine { --slot-summary-font-size: var(--font-size-xs); }
-  .slotLine > div { min-height: var(--space-20); }
-  .summaryPrompt,
-  .slotLine strong { color: var(--d7-muted); font-size: var(--font-size-xs); font-weight: 500; line-height: var(--leading-normal); }
-  .summaryPrompt { display: flex; align-items: center; min-height: var(--space-20); }
-  .slotLine:has(.editSelection) { column-gap: var(--space-8); align-items: center; }
-  .editSelection { justify-content: flex-start; margin-block: calc((var(--space-20) - var(--target)) / 2); }
-  /* Keep room for the full booking label alongside the call action. On narrow
-     phones the action group takes its own row instead of squeezing the CTA. */
-  .actionGroup:has(.callAction) { flex-basis: calc(var(--space-128) + var(--space-96)); grid-template-columns: var(--target) minmax(0, 1fr); }
-  .actionGroup:has(.callAction) > .primary { white-space: nowrap; }
-  .actionGroup > .primary { padding-inline: var(--space-8); }
 }
 @media (min-width: 640px) {
-  .actionGroup { flex: 0 0 calc(var(--space-96) * 2); }
-  .actionGroup:has(.callAction) {
-    flex-basis: calc(var(--space-96) * 2 + var(--space-48) + var(--space-8));
+  .dock[data-profile-booking] .summary:has(.callAction) {
+    grid-template-columns: minmax(0, 1fr) auto calc(var(--space-96) * 2 + var(--space-48) + var(--space-8));
   }
-  /* Share the slot-left, price-and-actions-right layout between the listing
-     and profile. Mobile retains its compact stacked grouping. */
-  .summaryDetails { display: contents; }
-  :is(.selected, .summaryPrompt) { flex: 1 1 var(--space-128); min-width: 0; }
-  /* The summary centres each complete text group against the CTA, including
-     a single-line prompt or slot opposite the two-line price. */
-  .summaryDetails .price {
-    order: 1;
-    margin-inline-start: auto;
-    flex-direction: column;
-    align-items: flex-end;
-    text-align: right;
-    gap: var(--space-2);
-  }
-  .actionGroup { order: 2; }
-  .dock[data-expanded="false"] .consultationSummary { display: block; }
+}
+@media (max-width: 374px) {
+  .dock[data-profile-booking][data-bookable="true"] .summary { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); }
 }
 @media (hover: hover) { .callAction:hover { background: rgba(var(--white-rgb), 0.9); } }
 @media (prefers-reduced-motion: reduce) { .callAction { transition: none; } }

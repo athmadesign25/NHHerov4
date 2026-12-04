@@ -5,8 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import ListingHeroSection from "@/components/ui/ListingHeroSection";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import ListingHeroSection from "@/components/speciality/presentation/ListingHeroSection";
+import { useLibraryHeroBlendShrink } from "@/components/speciality/presentation/useHeroShrink";
 import { CLINICAL_RESEARCH_HERO, CLINICAL_RESEARCH_PAGES, getClinicalResearchHref } from "@/data/clinicalResearchData";
 import styles from "./ClinicalResearch.module.css";
 

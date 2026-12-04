@@ -4,8 +4,12 @@
   width: 100%;
   max-width: 100%;
   box-sizing: border-box;
-  margin-top: 18px;
-  margin-bottom: clamp(40px, 5vh, 52px);
+  margin-top: 0;
+  margin-bottom: var(--space-20, 20px);
+}
+
+.summaryEditorialSection:last-child {
+  margin-bottom: 0;
 }
 
 .summaryHeaderRow {
@@ -38,13 +42,13 @@
   line-height: var(--leading-relaxed, 1.6);
   margin: 0;
   font-weight: 400;
-  letter-spacing: -0.01em;
+  letter-spacing: normal;
 }
 
 @media (max-width: 768px) {
   .summaryLeadText {
-    font-size: var(--font-size-sm, 14px);
-    line-height: var(--leading-relaxed, 1.6);
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
   }
 }
 

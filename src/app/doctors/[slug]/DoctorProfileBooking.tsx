@@ -3,11 +3,9 @@
 import { getAppointmentFee } from "@/features/booking/executiveSlots";
 import { useCallback, useEffect, useId, useRef, useState, type RefObject } from "react";
 import { useSearchParams } from "next/navigation";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Phone } from "lucide-react";
 import AppointmentBookingPanel from "@/features/booking/components/AppointmentBookingPanel";
-import MobileAppointmentSheet from "@/features/booking/components/MobileAppointmentSheet";
-import useMobileBookingSheet from "@/features/booking/components/useMobileBookingSheet";
 import LoginModal from "@/features/auth/LoginModal";
 import useDesign20Booking from "@/features/booking/design20/useDesign20Booking";
 import { design20RequestedSelection } from "@/features/booking/design20/model";
@@ -23,9 +21,9 @@ import useProfileBookingModal from "./useProfileBookingModal";
 
 export interface ProfileBookingRequest { id: number; mode: ConsultationMode; hospital: string }
 
-interface Props { bookingRequest?: ProfileBookingRequest; openRequest?: number; doctor: DoctorListingItem; initialMode: ConsultationMode; date: string; returnTo: string; tone?: "light" | "dark" }
+interface Props { bookingRequest?: ProfileBookingRequest; doctor: DoctorListingItem; initialMode: ConsultationMode; date: string; returnTo: string; tone?: "light" | "dark" }
 
-export default function DoctorProfileBooking({ doctor, initialMode, date, returnTo, tone = "light", bookingRequest, openRequest = 0 }: Props) {
+export default function DoctorProfileBooking({ doctor, initialMode, date, returnTo, tone = "light", bookingRequest }: Props) {
   const params = useSearchParams();
   const resume = params.get("booking") === doctor.id && params.get("bookingResume") === "1";
   const [started, setStarted] = useState(resume);
@@ -35,13 +33,11 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
   const action = useRef<HTMLButtonElement>(null);
   const editAction = useRef<HTMLButtonElement>(null);
   const dock = useRef<HTMLElement>(null);
-  const externalTrigger = useRef<HTMLElement | null>(null);
   const reduced = useReducedMotion();
-  const mobile = useMobileBookingSheet();
   const bookingDoctor = getDesign20BookingDoctor(doctor.id);
   const available = !!bookingDoctor && Object.values(doctor.modes).some(Boolean);
   const id = useId();
-  useProfileBookingModal(expanded && !mobile, dock);
+  useProfileBookingModal(expanded, dock);
   useEffect(() => {
     if (!bookingRequest || !available) return;
     setStarted(true);
@@ -49,33 +45,19 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
     setExpanded(true);
   }, [bookingRequest, available]);
   const open = useCallback(() => {
-    const focused = document.activeElement;
-    externalTrigger.current = focused instanceof HTMLElement && !dock.current?.contains(focused) ? focused : null;
     setStarted(true);
     setHighlightOpening(true);
     setExpanded(true);
   }, []);
-  // A hero request only opens the picker; it must not reset an existing slot.
-  useEffect(() => {
-    if (openRequest && available) open();
-  }, [openRequest, available, open]);
-  const restoreFocus = useCallback(() => {
-    requestAnimationFrame(() => {
-      const target = externalTrigger.current?.isConnected ? externalTrigger.current : editAction.current ?? action.current;
-      target?.focus({ preventScroll: true });
-      externalTrigger.current = null;
-    });
-  }, []);
   const close = () => {
     setHighlightOpening(false);
     setExpanded(false);
-    if (!mobile) restoreFocus();
+    requestAnimationFrame(() => (editAction.current ?? action.current)?.focus({ preventScroll: true }));
   };
   return <>
-    <BookingBackdrop open={expanded && !mobile} suspended={authOpen} onDismiss={close} />
+    <BookingBackdrop open={expanded} suspended={authOpen} onDismiss={close} />
     <motion.aside ref={dock} className={styles.dock} layoutRoot data-booking-focus data-profile-booking data-expanded={expanded} data-started={started} data-bookable={available} data-tone={tone}
-    hidden={mobile && expanded}
-    role={expanded && !mobile ? "dialog" : undefined} aria-modal={(expanded && !mobile) || undefined} tabIndex={-1}
+    role={expanded ? "dialog" : undefined} aria-modal={expanded || undefined} tabIndex={-1}
     onKeyDown={event => {
       if (event.key === "Escape" && !event.defaultPrevented && expanded && !document.querySelector(':popover-open, dialog[open], [role="dialog"][aria-modal="true"]:not([data-profile-booking])')) {
         event.preventDefault(); close();
@@ -91,12 +73,10 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
     <div className={styles.surface}>
     {started && bookingDoctor ? <BookingControls doctor={bookingDoctor}
       initialSelection={design20RequestedSelection(bookingDoctor, new URLSearchParams({ mode: bookingRequest?.mode ?? initialMode, hospital: bookingRequest?.hospital ?? doctor.hospital, ...(date ? { date } : {}) }))}
-      returnTo={returnTo} bookingRequest={bookingRequest} resume={resume} expanded={expanded} mobile={mobile} open={open} close={close} restoreFocus={restoreFocus} action={action} editAction={editAction} panelId={id} onAuthChange={setAuthOpen} />
+      returnTo={returnTo} bookingRequest={bookingRequest} resume={resume} expanded={expanded} open={open} close={close} action={action} editAction={editAction} panelId={id} onAuthChange={setAuthOpen} />
       : <motion.div layout={reduced ? false : "position"} layoutId={`${id}-summary`} className={styles.summary} data-appointment-summary>
-        <div className={styles.summaryDetails}>
-          <Price fee={doctor.fee} />
-          {available && <button type="button" className={styles.summaryPrompt} onClick={open} aria-expanded={false} aria-controls={id}>Choose date &amp; time</button>}
-        </div>
+        <div className={styles.doctor}><strong>{doctor.name}</strong><span>Choose a time that works for you</span></div>
+        <Price fee={doctor.fee} />
         <div className={styles.actionGroup}>{available && <CallAction />}{available ? <button ref={action} type="button" className={styles.primary} onClick={open} aria-expanded={false} aria-controls={id}>Book appointment</button>
           : <a href="tel:08067506836" className={styles.primary}>Contact hospital</a>}</div>
       </motion.div>}
@@ -114,9 +94,9 @@ function Price({ fee }: { fee: string }) {
   return <div className={styles.price}><strong>{priced ? appointmentPricing(fee).base : "Confirm fee"}</strong>{priced && <span>onwards</span>}</div>;
 }
 
-function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, resume, expanded, mobile, open, close, restoreFocus, action, editAction, panelId, onAuthChange }: {
+function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, resume, expanded, open, close, action, editAction, panelId, onAuthChange }: {
   doctor: BookingDoctorSummary; initialSelection: AppointmentSelection; returnTo: string; bookingRequest?: ProfileBookingRequest; resume: boolean;
-  expanded: boolean; mobile: boolean; open: () => void; close: () => void; restoreFocus: () => void; action: RefObject<HTMLButtonElement | null>; editAction: RefObject<HTMLButtonElement | null>; panelId: string;
+  expanded: boolean; open: () => void; close: () => void; action: RefObject<HTMLButtonElement | null>; editAction: RefObject<HTMLButtonElement | null>; panelId: string;
   onAuthChange: (open: boolean) => void;
 }) {
   const flow = useDesign20Booking(doctor, { initialSelection, returnTo, inline: true, preserveEntry: true, resume });
@@ -151,8 +131,9 @@ function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, r
   useEffect(() => {
     if (expanded) heading.current?.focus({ preventScroll: true });
   }, [expanded]);
-  const panel = <AppointmentBookingPanel
-      inMobileSheet={mobile && expanded} showDoctorImage id={panelId} doctor={doctor} selection={selection} now={flow.now}
+  return <>
+    <AppointmentBookingPanel
+      showDoctorImage id={panelId} doctor={doctor} selection={selection} now={flow.now}
       loaded={flow.loaded} notice={flow.notice}
       autoSelectFirst={flow.phase === "slots" && !flow.busy && !flow.expired}
       onChange={flow.selectTime}
@@ -162,16 +143,7 @@ function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, r
       onContinue={continueBooking} onClose={close} onOpen={open} expanded={expanded}
       headingRef={heading} actionRef={action} editActionRef={editAction}
       secondaryAction={<CallAction />}
-    />;
-  return <>
-    {(!mobile || !expanded) && panel}
-    <AnimatePresence onExitComplete={() => {
-      if (mobile && !expanded) restoreFocus();
-    }}>
-      {mobile && expanded && <MobileAppointmentSheet key="mobile-slots" labelledBy={`${panelId}-heading`} onClose={close} suspended={signingIn}>
-        {panel}
-      </MobileAppointmentSheet>}
-    </AnimatePresence>
-    <LoginModal previewOtp isOpen={signingIn} onClose={() => { continuationRequested.current = false; flow.setLoginOpen(false); }} onLoginSuccess={identity => flow.onSignedIn(identity)} manageFocus />
+    />
+    <LoginModal previewOtp isOpen={signingIn} onClose={() => { continuationRequested.current = false; flow.setLoginOpen(false); }} onLoginSuccess={() => flow.onSignedIn()} manageFocus />
   </>;
 }

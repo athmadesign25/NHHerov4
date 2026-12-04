@@ -1,5 +1,4 @@
 import { SearchX, WifiOff } from "lucide-react";
-import DoctorResultSkeleton from "../d21/DoctorResultSkeleton";
 import styles from "./SearchState.module.css";
 
 interface Props { error?: boolean; filtered?: boolean; onReset: () => void; onRetry: () => void; recovery?: { message: string; label: string; onApply: () => void }; emptyState?: { title: string; message: string; action: string } }
@@ -16,7 +15,6 @@ export default function SearchState({ error, filtered, onReset, onRetry, recover
 }
 
 export function ResultSkeletons({ doctors }: { doctors: boolean }) {
-  if (doctors) return <>{Array.from({ length: 6 }, (_, index) => <DoctorResultSkeleton key={index}/>)}</>;
   return <>{Array.from({ length: 6 }, (_, index) => <div key={index} className={styles.skeleton} aria-hidden>
     <div className={doctors ? styles.portrait : styles.picture} /><div className={styles.lines}><span /><span /><div /><span /></div>
   </div>)}</>;

@@ -107,17 +107,21 @@
 
 /* A single video is an editorial media row rather than an incomplete rail. */
 .editorial .videoRail.singleRail { grid-auto-columns: 100%; }
+.editorial[data-profile-sample-video] > button { max-width: 100%; }
 .horizontalVideo .cardCopy { min-width: 0; }
 .horizontalVideo .cardCopy .videoDescription { font-size: var(--font-size-sm); line-height: var(--leading-body); }
 
 @media (min-width: 768px) {
-  .horizontalVideo {
+  .horizontalVideo,
+  .editorial[data-profile-sample-video] > button {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     align-items: center;
     gap: var(--space-32);
   }
-  .horizontalVideo .cardCopy { padding: 0; }
-  .horizontalVideo .cardCopy strong { font-size: var(--font-size-lg); line-height: var(--leading-snug); }
+  .horizontalVideo .cardCopy,
+  .editorial[data-profile-sample-video] > button .cardCopy { padding: 0; }
+  .horizontalVideo .cardCopy strong,
+  .editorial[data-profile-sample-video] > button .cardCopy strong { font-size: var(--font-size-lg); line-height: var(--leading-snug); }
   .horizontalVideo .videoDescription { margin-top: var(--space-4); }
 }

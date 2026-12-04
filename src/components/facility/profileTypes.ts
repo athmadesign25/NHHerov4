@@ -1,4 +1,4 @@
-import type { TechnologyItem } from "@/features/hospital-directory/components/sections/advance-technology/AdvanceTechnology";
+import type { TechnologyItem } from "@/components/sections/advance-technology/AdvanceTechnology";
 
 export interface FacilityPublication {
   kind: string;
@@ -18,6 +18,8 @@ export interface FacilityProfile {
   directions: string;
   map: string;
   overview: string[];
+  heroImage?: string;
+  heroAlternates?: string[];
   gallery: string[];
   stats: { label: string; value: string }[];
   technologies: TechnologyItem[];

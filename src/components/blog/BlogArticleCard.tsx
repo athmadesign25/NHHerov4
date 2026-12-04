@@ -5,7 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Play } from "lucide-react";
 import styles from "./BlogArticleCard.module.css";
-import sectionButton from "@/components/ui/SectionButton.module.css";
 
 export interface BlogArticleCardProps {
   title: string;
@@ -20,8 +19,8 @@ export interface BlogArticleCardProps {
   className?: string;
   mediaType?: "article" | "video";
   landscape?: boolean;
-  readingPreview?: boolean;
-  sectionActions?: boolean;
+  showArrow?: boolean;
+  spotlight?: boolean;
   onPlay?: () => void;
   previewVideoId?: string;
 }
@@ -48,8 +47,8 @@ export default function BlogArticleCard({
   className,
   mediaType = "article",
   landscape = false,
-  readingPreview = false,
-  sectionActions = false,
+  showArrow = true,
+  spotlight = false,
   onPlay,
   previewVideoId,
 }: BlogArticleCardProps) {
@@ -88,7 +87,7 @@ export default function BlogArticleCard({
   const isVideo = mediaType === "video";
   const play = isVideo ? onPlay : undefined;
   const interactive = Boolean(href || play);
-  const surfaceClass = `${styles.surface}${landscape ? ` ${styles.landscape}` : ""}${isVideo ? ` ${styles.video}` : ""}${readingPreview ? ` ${styles.readingPreview}` : ""}${interactive ? ` ${styles.interactive}` : ""}${hasImage ? "" : ` ${styles.withoutImage}`}`;
+  const surfaceClass = `${styles.surface}${landscape ? ` ${styles.landscape}` : ""}${isVideo ? ` ${styles.video}` : ""}${interactive ? ` ${styles.interactive}` : ""}${hasImage ? "" : ` ${styles.withoutImage}`}`;
   const actionLabel = isVideo ? `Play ${title}` : title;
 
   const content = (
@@ -118,9 +117,8 @@ export default function BlogArticleCard({
       )}
       {hasImage && <div className={styles.overlay} aria-hidden="true" />}
       {isVideo && interactive && <span className={styles.play} aria-hidden="true"><Play fill="currentColor" /></span>}
-      {readingPreview && date && <span className={styles.dateBadge}>{date}</span>}
       <div className={styles.content}>
-        {!readingPreview && (category || date) && (
+        {(category || date) && (
           <div className={styles.meta}>
             {category && <span className={styles.category}>{category}</span>}
             {category && date && <span className={styles.dot} aria-hidden="true">•</span>}
@@ -129,10 +127,9 @@ export default function BlogArticleCard({
         )}
         <div className={styles.titleRow}>
           <Heading className={styles.title} title={title}>{title}</Heading>
-          {href && !isVideo && !readingPreview && <ArrowRight className={styles.arrow} strokeWidth={2.5} aria-hidden="true" />}
+          {showArrow && href && !isVideo && <ArrowRight className={styles.arrow} strokeWidth={2.5} aria-hidden="true" />}
         </div>
-        {readingPreview && href && <span className={`${styles.readMore} ${sectionActions ? sectionButton.dark : ""}`} data-section-action={sectionActions || undefined}>Read more</span>}
-        {!readingPreview && authorName && (
+        {authorName && (
           <div className={styles.authorRow}>
             <span className={`${styles.avatar} ${initials === "NH" ? styles.nhAvatar : styles.doctorAvatar}`} aria-hidden="true">
               {initials}
@@ -153,7 +150,7 @@ export default function BlogArticleCard({
     >
       {href ? (
         external ? (
-          <a href={href} className={surfaceClass} target="_blank" rel="noopener noreferrer" draggable={false} aria-label={play ? actionLabel : `${actionLabel} (opens in a new tab)`} aria-haspopup={play ? "dialog" : undefined} onClick={event => {
+          <a href={href} className={surfaceClass} data-spotlight={spotlight || undefined} target="_blank" rel="noopener noreferrer" draggable={false} aria-label={play ? actionLabel : `${actionLabel} (opens in a new tab)`} aria-haspopup={play ? "dialog" : undefined} onClick={event => {
             if (!play || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             play();
@@ -161,14 +158,14 @@ export default function BlogArticleCard({
             {content}
           </a>
         ) : (
-          <Link href={href} className={surfaceClass} draggable={false} aria-label={isVideo ? actionLabel : undefined} aria-haspopup={play ? "dialog" : undefined} onClick={event => {
+          <Link href={href} className={surfaceClass} data-spotlight={spotlight || undefined} draggable={false} aria-label={isVideo ? actionLabel : undefined} aria-haspopup={play ? "dialog" : undefined} onClick={event => {
             if (!play || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             play();
           }}>{content}</Link>
         )
       ) : (
-        <div className={surfaceClass}>
+        <div className={surfaceClass} data-spotlight={spotlight || undefined}>
           {content}
           {play && <button type="button" className={styles.playAction} onClick={play} aria-label={actionLabel} aria-haspopup="dialog" />}
         </div>

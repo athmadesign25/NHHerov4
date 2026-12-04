@@ -11,7 +11,7 @@ import {
   ArrowRight,
   Clock,
 } from "lucide-react";
-import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import ListingHeroSection from "@/components/speciality/presentation/ListingHeroSection";
 import CareersHorizontalShowcase from "@/components/careers/CareersHorizontalShowcase";
 import SearchDialog from "@/app/search/designs/d3/SearchDialog";
 import chip from "@/app/search/doctors/DoctorControlChip.module.css";
@@ -24,7 +24,7 @@ import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import RewriteHeadingText from "@/components/ui/RewriteHeadingText";
 import { Button } from "@/components/ui/Button";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import { useLibraryHeroBlendShrink } from "@/components/speciality/presentation/useHeroShrink";
 import {
   NH_CAREER_STATS,
   OPEN_ROLES,

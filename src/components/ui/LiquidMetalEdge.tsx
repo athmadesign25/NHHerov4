@@ -2,8 +2,7 @@
 
 import React, { memo, useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
-// Fallback component when @paper-design/shaders-react is not available in environment
-const LiquidMetal = (_props: Record<string, unknown>) => null;
+import { LiquidMetal } from "@paper-design/shaders-react";
 import styles from "./LiquidMetalEdge.module.css";
 
 export interface LiquidMetalEdgeProps {

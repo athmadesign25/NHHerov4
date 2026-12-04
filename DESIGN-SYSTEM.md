@@ -111,17 +111,6 @@ them holds at every width. You do not need to write a media query for it.
 For spacing *inside* a section — between cards, rows, labels — use the
 `--space-*` ramp instead.
 
-### Booking and health-checkup action docks
-
-Use `--booking-dock-max-width` (896px) and `--booking-dock-gutter`
-(16px each side) for booking, payment, outcome and cart FABs.
-A viewport-anchored dock uses `width: var(--booking-dock-width)` and
-`margin-inline: auto`. Expanded and collapsed states keep the same width.
-If an outer wrapper already supplies the gutters, its inner surface uses
-only `max-width: var(--booking-dock-max-width)` to avoid double insets.
-Do not override these dimensions at mobile breakpoints. This rule excludes
-small call-support and design-preview controls.
-
 ### Motion
 
 ```css
@@ -130,6 +119,47 @@ transition: opacity var(--duration-base) var(--ease-out);
 
 Duration scales with distance travelled: small/local is fast, large/entrance
 is slow.
+
+### Universal Library Cards
+
+For all card libraries, catalogues, and editorial grids (Treatments, Diagnostics, CSR Editorials, Health Blogs, Articles, Symptoms, Diseases, Hospitals):
+
+- **No borders or strokes**: `border: none !important; outline: none !important;`
+- **No drop shadows**: `box-shadow: none !important;` (neither at rest nor on hover). Elevation is carried purely by photographic depth, contrast, and subtle hover lift (`transform: translateY(-5px)`)
+- **Atmospheric scrim (Figma Node 468:385)**: Bottom 281px gradient:
+  ```css
+  background: linear-gradient(
+    180deg,
+    rgba(7, 19, 34, 0) 7.95%,
+    rgba(7, 19, 34, 0.677) 46.73%,
+    rgba(7, 19, 34, 0.859) 73.41%,
+    rgba(7, 19, 34, 0.94) 100%
+  );
+  ```
+  Keeps the top half of the photo crisp and warm while guaranteeing 100% WCAG contrast for typography below.
+- **Strict line clamps**: Title is 20px bold clamped to 2 lines (`-webkit-line-clamp: 2`); description is 13–14px clamped to 2 lines.
+- **Dual-slot bottom CTA (38px height)**: Resting state shows metadata / author / subtle icon (`opacity: 1`). Hover state smoothly reveals the full-width solid white CTA button with brand blue text (`#034EA2`), `border-radius: 8px` (square with rounded corners, never pill/capsule), matching the Doctor Card Book button (`.refBookBtnWhite`).
+
+### Container Width & Edge Margins (1320px Alignment)
+
+All full-width content blocks (Library card grids, editorials, Bento sections, featured carousels, and the pre-footer CTA banner `<BlogCtaBanner />`) share one unified container definition:
+
+```css
+.container {
+  width: calc(100% - max(4vw, 40px) * 2);
+  max-width: 1320px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+@media (max-width: 768px) {
+  .container {
+    width: calc(100% - 32px);
+  }
+}
+```
+
+- **Why it matters**: In web viewports, if a pre-footer CTA banner has `max-width: 1240px` and extra side padding while card sections above it have `1320px`, the banner looks shrunken and indented. Setting `max-width: 1320px` with `width: calc(100% - max(4vw, 40px) * 2)` guarantees pixel-perfect edge alignment between card grids and banners.
 
 ---
 

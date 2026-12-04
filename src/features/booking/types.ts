@@ -65,8 +65,6 @@ export interface BookingPayload {
 // ─── DOCTOR SUMMARY (minimal shape used inside booking components) ────────────
 
 export interface BookingDoctorSummary {
-  /** Optional payment eligibility supplied by the appointment service. */
-  paymentMethods?: readonly ("online" | "hospital")[];
   id: string;
   name: string;
   speciality: string;

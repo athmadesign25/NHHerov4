@@ -79,7 +79,7 @@
 .heroBgOverlay {
   position: absolute;
   inset: 0;
-  background:
+  background: 
     linear-gradient(90deg, rgba(0, 0, 0, 0.90) 0%, rgba(0, 0, 0, 0.82) 28%, rgba(0, 0, 0, 0.42) 42%, rgba(0, 0, 0, 0.10) 55%, transparent 68%, transparent 100%),
     linear-gradient(0deg, #060e1b 0%, #060e1b 8%, rgba(6, 14, 27, 0.95) 18%, rgba(6, 14, 27, 0.78) 32%, rgba(6, 14, 27, 0.48) 48%, rgba(6, 14, 27, 0.20) 64%, rgba(6, 14, 27, 0.04) 78%, transparent 90%),
     linear-gradient(180deg, rgba(0, 0, 0, 0.50) 0%, rgba(0, 0, 0, 0.10) 14%, transparent 24%);
@@ -195,18 +195,6 @@
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
   }
 
-  .heroSubtitle {
-    font-size: var(--font-size-sm, 14px) !important;
-    line-height: 1.5 !important;
-    color: rgba(var(--white-rgb, 255, 255, 255), 0.86) !important;
-    margin: 0 0 18px 0 !important;
-    display: -webkit-box !important;
-    -webkit-line-clamp: 3 !important;
-    -webkit-box-orient: vertical !important;
-    overflow: hidden !important;
-    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5);
-  }
-
   .metricsBottomWrap {
     display: none !important;
   }
@@ -234,13 +222,7 @@
 }
 
 .heroSubtitle {
-  font-family: var(--font-family, inherit);
-  font-size: var(--font-size-lg, 18px);
-  color: var(--slate-50, #f8fafc);
-  line-height: 1.45;
-  margin: 0 0 28px 0;
-  max-width: 680px;
-  text-shadow: 0 1px 4px rgba(var(--black-rgb), 0.5);
+  composes: introduction from "../../components/ui/ListingIntroduction.module.css";
 }
 
 /* ─── SEARCH INPUT (COMPACT PULSE SEARCH WITH CONIC MOTION GRADIENT & SPOTLIGHT) ─── */
@@ -721,10 +703,8 @@
 }
 
 .feedbackText {
-  font-size: 14.5px;
-  line-height: 1.6;
+  font: var(--listing-body-font);
   color: rgba(var(--white-rgb), 0.85);
-  font-weight: 400;
   letter-spacing: -0.01em;
   margin: 0;
 }
@@ -992,41 +972,32 @@
 
 .procedureCard:hover .cardBgImage {
   transform: scale(1.05);
-  filter: brightness(0.84) saturate(1.06) contrast(1.03);
+  filter: brightness(0.92) saturate(1.06) contrast(1.02);
 }
 
-/* Atmospheric Gradient Scrim — seamless fade from transparent top, expands full-card on hover */
+/* Atmospheric Frosted Scrim — slight neutral dark glass at rest, expands softly on hover */
 .cardGradient {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 225px;
+  height: 250px;
   max-height: 100%;
-  background: linear-gradient(
-    180deg,
-    rgba(7, 19, 34, 0) 0%,
-    rgba(7, 19, 34, 0.22) 26%,
-    rgba(7, 19, 34, 0.68) 56%,
-    rgba(7, 19, 34, 0.94) 100%
-  );
+  background: var(--card-scrim-rest);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-scrim-mask);
+  mask-image: var(--card-scrim-mask);
   pointer-events: none;
   z-index: 2;
-  transition: height 0.48s var(--ease-spring);
+  transition: height 0.48s var(--ease-spring), backdrop-filter 0.36s ease;
 }
 
 .cardGradient::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(3, 78, 162, 0) 0%,
-    rgba(3, 78, 162, 0.14) 24%,
-    rgba(4, 48, 106, 0.64) 52%,
-    rgba(5, 24, 58, 0.90) 76%,
-    rgba(4, 15, 36, 0.97) 100%
-  );
+  background: var(--card-scrim-hover);
   opacity: 0;
   transition: opacity 0.36s ease;
 }
@@ -1058,9 +1029,9 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: rgba(var(--white-rgb), 0.88);
+  color: rgba(var(--white-rgb), 0.94);
   margin-bottom: 8px;
-  text-shadow: none;
+  text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--black-rgb), 0.44);
   transition: color var(--duration-base) ease;
 }
 
@@ -1082,9 +1053,7 @@
   position: relative;
   z-index: 3;
   pointer-events: none;
-  font-size: 18.5px;
-  font-weight: 700;
-  line-height: 1.30;
+  font: var(--listing-card-title-font);
   letter-spacing: -0.015em;
   color: var(--white);
   margin: 0;
@@ -1094,7 +1063,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   min-height: 48px;
-  text-shadow: none;
+  text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--black-rgb), 0.44);
 }
 
 .cardSubReveal {
@@ -1113,8 +1082,7 @@
 }
 
 .cardSub {
-  font-size: 13px;
-  line-height: 1.54;
+  font: var(--listing-preview-font);
   color: rgba(var(--white-rgb), 0.84);
   margin: 8px 0 6px 0;
   display: -webkit-box;
@@ -1187,6 +1155,10 @@
   .procedureCard:focus-within .cardGradient {
     height: 100%;
     max-height: 100%;
+    backdrop-filter: blur(var(--space-8));
+    -webkit-backdrop-filter: blur(var(--space-8));
+    -webkit-mask-image: var(--card-scrim-hover-mask);
+    mask-image: var(--card-scrim-hover-mask);
   }
 
   .procedureCard:hover .cardGradient::after,
@@ -1196,7 +1168,7 @@
 
   .procedureCard:hover .cardEyebrow,
   .procedureCard:focus-within .cardEyebrow {
-    color: #7dd3fc;
+    color: rgba(var(--white-rgb), 0.96);
   }
 
   .procedureCard:hover .cardSubReveal,
@@ -1378,11 +1350,10 @@
 }
 
 .emptyDesc {
-  font-size: var(--font-size-sm);
+  font: var(--listing-body-font);
   color: rgba(var(--white-rgb), 0.65);
   max-width: 440px;
   margin: 0 auto 24px auto;
-  line-height: 1.5;
 }
 
 .resetFiltersBtn {
@@ -1443,7 +1414,7 @@
 .trustGradientOverlay {
   position: absolute;
   inset: 0;
-  background:
+  background: 
     linear-gradient(90deg, var(--slate-900) 0%, var(--slate-900) 16%, rgba(7, 21, 43, 0.85) 45%, rgba(7, 21, 43, 0.35) 75%, transparent 100%),
     linear-gradient(0deg, rgba(7, 21, 43, 0.6) 0%, transparent 40%);
   pointer-events: none;
@@ -1657,15 +1628,13 @@
     left: 0;
     right: 0;
     bottom: 0;
-    height: 281px;
-    max-height: 88%;
-    background: linear-gradient(
-      180deg,
-      rgba(7, 19, 34, 0) 7.95%,
-      rgba(7, 19, 34, 0.677) 46.73%,
-      rgba(7, 19, 34, 0.859) 73.41%,
-      rgba(7, 19, 34, 0.94) 100%
-    );
+    height: 240px;
+    max-height: 85%;
+    background: var(--card-scrim-rest);
+    backdrop-filter: blur(var(--space-4));
+    -webkit-backdrop-filter: blur(var(--space-4));
+    -webkit-mask-image: var(--card-scrim-mask);
+    mask-image: var(--card-scrim-mask);
     pointer-events: none;
     z-index: 2;
   }
@@ -1686,32 +1655,9 @@
     pointer-events: none;
   }
 
-  /* Top-left speciality text pinned to the true top-left corner (NO chip / pill format) */
   .cardEyebrow {
-    position: absolute;
-    top: 18px;
-    left: 18px;
-    z-index: 5;
-    display: block;
-    background: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border: none !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    color: rgba(var(--white-rgb), 0.85);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-shadow: none !important;
     margin: 0;
-    max-width: calc(100% - 36px);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    pointer-events: none;
+    line-height: var(--leading-snug);
   }
 
   .cardTextGroup {
@@ -1729,9 +1675,6 @@
 
   /* Prominent, bold title */
   .cardTitle {
-    font-size: clamp(18px, 4.8vw, 21px);
-    font-weight: 700;
-    line-height: 1.25;
     letter-spacing: -0.015em;
     color: var(--white);
     margin: 0;
@@ -1875,179 +1818,6 @@
   .skeletonBadges {
     display: none;
   }
-}
-
-/* Aliases for filter sheet names across library templates */
-
-.filterSheetOverlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(var(--slate-900-rgb), 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  z-index: 9998;
-  display: flex;
-  align-items: flex-end;
-}
-
-.filterSheetContent {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  max-height: 82vh;
-  background: var(--white);
-  border-top-left-radius: 24px;
-  border-top-right-radius: 24px;
-  border-top: 1px solid var(--slate-200);
-  box-shadow: 0 -16px 40px rgba(var(--slate-900-rgb), 0.14);
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.filterSheetHeader {
-  padding: 12px 20px 14px;
-  border-bottom: 1px solid var(--slate-100);
-  display: flex;
-  flex-direction: column;
-}
-
-.filterSheetHandle {
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--slate-300);
-  margin: 0 auto 10px;
-}
-
-.filterSheetTitleRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.filterSheetTitle {
-  font-size: var(--font-size-base);
-  font-weight: 700;
-  color: var(--slate-900);
-  margin: 0;
-}
-
-.filterSheetCloseBtn {
-  background: var(--slate-100);
-  border: none;
-  color: var(--slate-700);
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background var(--duration-fast) ease;
-}
-
-.filterSheetCloseBtn:hover {
-  background: var(--slate-200);
-}
-
-.filterSheetBody {
-  padding: 16px 20px;
-  overflow-y: auto;
-  max-height: calc(82vh - 140px);
-  -webkit-overflow-scrolling: touch;
-}
-
-.filterSheetGrid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
-}
-
-.filterSheetItem {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--white);
-  border: 1px solid var(--slate-200);
-  color: var(--slate-800);
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--duration-fast) ease, background-color var(--duration-fast) ease;
-}
-
-.filterSheetItem:hover {
-  background: var(--slate-50);
-  border-color: var(--slate-300);
-}
-
-.filterSheetItemActive {
-  background: rgba(var(--blue-brand-rgb), 0.06) !important;
-  border-color: var(--blue-brand) !important;
-  color: var(--blue-brand) !important;
-  box-shadow: none !important;
-}
-
-.filterSheetImgWrap {
-  position: relative;
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  overflow: hidden;
-  background: var(--slate-100);
-  flex-shrink: 0;
-  border: 1px solid var(--slate-200);
-}
-
-.filterSheetImg {
-  object-fit: cover;
-}
-
-.filterSheetLabel {
-  font-size: var(--font-size-sm);
-  font-weight: 500;
-  color: var(--slate-800);
-  flex: 1;
-}
-
-.filterSheetFooter {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px));
-  border-top: 1px solid var(--slate-100);
-  background: var(--white);
-}
-
-.filterSheetResetBtn {
-  background: none;
-  border: none;
-  color: var(--slate-600);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  cursor: pointer;
-  padding: 8px 12px;
-}
-
-.filterSheetApplyBtn {
-  background: var(--color-primary, var(--blue-brand));
-  color: var(--white);
-  border: none;
-  border-radius: var(--radius-md, 8px);
-  padding: 11px 22px;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: none;
-  transition: background var(--duration-base) ease;
-}
-
-.filterSheetApplyBtn:hover {
-  background: var(--color-primary-dark, var(--blue-900));
 }
 
 /* ─── MOBILE FILTER BOTTOM SHEET DRAWER ───────────────────────────────────── */
@@ -2237,3 +2007,5 @@
 .sheetApplyBtn:hover {
   background: var(--color-primary-dark, var(--blue-900));
 }
+
+.hospitalDirectory { background: var(--color-surface); color: var(--color-text); padding-block: var(--section-y-sm); }

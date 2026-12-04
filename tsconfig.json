@@ -30,11 +30,5 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts"
   ],
-  "exclude": [
-    "node_modules",
-    "_archive",
-    "src/stories",
-    "vitest.config.ts",
-    "vitest.shims.d.ts"
-  ]
+  "exclude": ["node_modules", "_archive"]
 }

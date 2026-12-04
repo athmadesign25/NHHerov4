@@ -82,11 +82,11 @@
   }
 
   .chevron {
-    display: inline-flex !important;
+    display: none !important;
   }
 
   .slash {
-    display: none !important;
+    display: inline-flex !important;
   }
 
   .hideOnMobile {

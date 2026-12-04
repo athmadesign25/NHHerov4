@@ -1,8 +1,8 @@
 "use client";
 
 import React from "react";
-import { doctorNameSlug } from "@/features/search/doctorProfileUrl";
 import Image from "next/image";
+import { doctorNameSlug } from "@/features/search/doctorProfileUrl";
 import Link from "next/link";
 import { ShieldCheck, CheckCircle2, ChevronRight } from "lucide-react";
 import styles from "./ClinicalReviewedBySection.module.css";
@@ -17,16 +17,8 @@ export interface ClinicalSummaryBannerProps {
 
 export function ClinicalSummaryBanner({
   summary,
-  reviewerName,
-  reviewAnchorId = "medically-reviewed-by",
   theme = "white",
 }: ClinicalSummaryBannerProps) {
-  const formattedReviewer = reviewerName
-    ? reviewerName.startsWith("Dr.")
-      ? reviewerName
-      : `Dr. ${reviewerName}`
-    : "Dr. Devi Prasad Shetty";
-
   return (
     <div 
       className={`${styles.summaryEditorialSection} ${
@@ -37,12 +29,6 @@ export function ClinicalSummaryBanner({
       role="region" 
       aria-label="Clinical Summary"
     >
-      <div className={styles.summaryHeaderRow}>
-        <a href={`#${reviewAnchorId}`} className={styles.inlineReviewerBadge}>
-          <CheckCircle2 size={13} className={styles.inlineCheckIcon} />
-          <span>Medically Reviewed by {formattedReviewer}</span>
-        </a>
-      </div>
       <p className={styles.summaryLeadText}>{summary}</p>
     </div>
   );

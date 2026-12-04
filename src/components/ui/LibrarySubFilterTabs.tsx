@@ -4,43 +4,45 @@ import React from "react";
 import { X } from "lucide-react";
 import styles from "./LibrarySubFilterTabs.module.css";
 
-export interface SubFilterTabOption {
-  id: string;
+export interface SubFilterTabOption<Id extends string = string> {
+  id: Id;
   label: string;
   shortLabel?: string;
   count?: number;
   icon?: React.ReactNode;
 }
 
-interface LibrarySubFilterTabsProps {
-  tabs: SubFilterTabOption[];
-  activeTab: string;
-  onTabChange: (id: string) => void;
+interface LibrarySubFilterTabsProps<Id extends string> {
+  tabs: readonly SubFilterTabOption<Id>[];
+  activeTab: Id;
+  onTabChange: (id: Id) => void;
   className?: string;
   ariaLabel?: string;
-  defaultTab?: string;
+  controls?: string;
+  defaultTab?: Id;
   allowDeselect?: boolean;
   eyebrow?: string;
 }
 
-export default function LibrarySubFilterTabs({
+export default function LibrarySubFilterTabs<Id extends string>({
   tabs,
   activeTab,
   onTabChange,
   className = "",
   ariaLabel = "Filter category tabs",
+  controls,
   defaultTab,
   allowDeselect = true,
   eyebrow,
-}: LibrarySubFilterTabsProps) {
+}: LibrarySubFilterTabsProps<Id>) {
   const resolvedDefaultTab =
     defaultTab !== undefined
       ? defaultTab
-      : tabs.find((t) => t.id === "all")?.id || tabs[0]?.id || "";
+      : tabs.find((t) => t.id === "all")?.id || tabs[0]?.id;
 
-  const handleTabClick = (tabId: string) => {
+  const handleTabClick = (tabId: Id) => {
     if (activeTab === tabId) {
-      if (allowDeselect && tabId !== resolvedDefaultTab) {
+      if (allowDeselect && resolvedDefaultTab !== undefined && tabId !== resolvedDefaultTab) {
         onTabChange(resolvedDefaultTab);
       }
     } else {
@@ -67,10 +69,11 @@ export default function LibrarySubFilterTabs({
               type="button"
               className={`${styles.chip} ${isActive ? styles.chipActive : ""}`}
               aria-pressed={isActive}
+              aria-controls={controls}
               title={
                 showClear
                   ? `Remove ${tab.label} filter`
-                  : `Filter by ${tab.label}`
+                  : tab.label
               }
               onClick={() => handleTabClick(tab.id)}
             >

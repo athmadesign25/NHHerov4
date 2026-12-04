@@ -5,7 +5,7 @@
 .columns li { break-inside: avoid; min-width: 0; }
 .item { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: var(--space-8) 0; color: var(--color-text); font-size: var(--font-size-sm); font-weight: 400; line-height: var(--leading-body); transition: color var(--duration-fast) var(--ease-out); }
 .item strong { font-weight: 700; }
-.item:hover { color: var(--color-text); }
+.item:hover { color: var(--color-primary); }
 .panel.singlePanel { display: block; padding: 0; }
 .conditionPanel .item { white-space: normal; overflow-wrap: break-word; }
 .panel.conditionPanel .imageCard img { object-position: 80% center; }

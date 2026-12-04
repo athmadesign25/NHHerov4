@@ -17,11 +17,14 @@
 :root {
   --color-speciality-scrim-rgb: 6, 14, 27;
   --color-speciality-fold: #060c18;
+  --color-library-v3-surface-rgb: 45, 56, 67;
+  --color-library-v3-surface: rgb(var(--color-library-v3-surface-rgb));
+  --library-listing-hero-height: 620px;
+  /* Two lines of the fluid clinical library heading. */
+  --library-title-pair: calc(2 * 1.18 * clamp(28px, 3.2vw, 44px));
   --speciality-fold-height: clamp(140px, 24vh, 240px);
   --color-library-hero-base: var(--white);
   --color-library-hero-scrim-rgb: var(--black-rgb);
-  --slate-700-rgb: 51, 65, 85;
-  --search-doctor-card-height: 275px;
   /* Executive appointments: distinct from ordinary NH-red selections. */
   --color-executive: #BE7C00;
   --color-executive-text: #7B5700;
@@ -72,7 +75,8 @@
   --slate-450: #6a7890;
   --slate-500: #64748b;
   --slate-600: #475569;
-  --slate-700: #334155;
+  --slate-700-rgb: 51, 65, 85;
+  --slate-700: rgb(var(--slate-700-rgb));
   --slate-800-rgb: 30, 41, 59;
   --slate-800: rgb(var(--slate-800-rgb));
   --slate-900-rgb: 15, 23, 42;
@@ -170,10 +174,6 @@
 
   /* ── SEMANTIC ────────────────────────────────────────────────────────── */
 
-  --color-clinic-badge: #FFE4F3;
-  --color-clinic-badge-accent-rgb: 235, 41, 136;
-  --color-clinic-badge-accent: rgb(var(--color-clinic-badge-accent-rgb));
-
   --color-primary: var(--blue-brand);
   --color-primary-dark: var(--blue-900);
   --color-primary-light: #EEF3FA;
@@ -190,7 +190,6 @@
   --color-text-secondary: var(--slate-600);
   --color-text-muted: #718096;
   --color-text-inverse: var(--white);
-  --background-care-banner: linear-gradient(135deg, #0b1a33 0%, var(--blue-brand) 55%, #022d61 100%);
 
   --color-bg: #fafcfc;
   --color-bg-alt: #F3F5F9;
@@ -249,6 +248,12 @@
   --leading-normal: 1.4;
   --leading-body: 1.5;
   --leading-relaxed: 1.65;
+
+  /* Listing text roles follow the Treatments & Procedures directory. */
+  --listing-intro-font: 400 var(--font-size-lg)/1.45 var(--font-family);
+  --listing-body-font: 400 var(--font-size-base)/var(--leading-body) var(--font-family);
+  --listing-card-title-font: 700 var(--font-size-xl)/var(--leading-snug) var(--font-family);
+  --listing-preview-font: 400 13px/20px var(--font-family);
 
   /* ── SPACING ──────────────────────────────────────────────────────────
      Named by the pixel value, so there is never a question of which token
@@ -349,13 +354,15 @@
 
   /* Layout */
   --max-width: 1240px;
+  --library-gutter: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56));
   /* Shared booking and health-checkup docks retain one width in every state. */
   --booking-dock-max-width: calc(var(--space-128) * 7);
   --booking-dock-gutter: var(--space-16);
   --booking-dock-width: min(calc(100% - var(--booking-dock-gutter) * 2), var(--booking-dock-max-width));
   --doctor-listing-max-width: 1600px;
   --doctor-listing-card-min-width: 360px;
-  --nav-height: var(--space-80);
+  --search-doctor-card-height: 275px;
+  --nav-height: 72px;
 
   /* Radius */
   --radius-sm: 6px;
@@ -395,6 +402,63 @@
   --shadow-focus-ring: 0 0 0 3px rgba(var(--blue-brand-rgb), 0.16);
   --shadow-inset-highlight: inset 0 1px 0 rgba(var(--white-rgb), 0.16);
 
+  /* Card frosted scrim tokens — slight neutral dark glass at rest & hover (no royal-blue wash) */
+  --contributor-card-height: 310px;
+  --contributor-card-phone-height: 320px;
+  --library-card-height: 440px;
+  --library-card-phone-min-height: 350px;
+  --library-card-scrim-height: 250px;
+  --library-card-phone-scrim-height: 240px;
+  --library-card-action-height: 38px;
+  --library-card-touch-target: 44px;
+  --card-scrim-rest: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--black-rgb), 0.14) 20%,
+    rgba(var(--black-rgb), 0.44) 44%,
+    rgba(var(--black-rgb), 0.66) 72%,
+    rgba(var(--black-rgb), 0.78) 100%
+  );
+  --card-scrim-hover: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--black-rgb), 0.04) 22%,
+    rgba(var(--color-library-v3-surface-rgb), 0.28) 44%,
+    rgba(var(--black-rgb), 0.60) 68%,
+    rgba(var(--black-rgb), 0.78) 100%
+  );
+  --card-scrim-mask: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--black-rgb), 0.24) 16%,
+    rgba(var(--black-rgb), 0.68) 36%,
+    rgba(var(--black-rgb), 0.94) 54%,
+    var(--black) 72%
+  );
+  --card-scrim-hover-mask: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--black-rgb), 0.04) 16%,
+    rgba(var(--black-rgb), 0.18) 32%,
+    rgba(var(--black-rgb), 0.48) 46%,
+    rgba(var(--black-rgb), 0.84) 60%,
+    var(--black) 74%
+  );
+  --card-doctor-scrim: linear-gradient(
+    to top,
+    rgba(var(--black-rgb), 0.76) 0%,
+    rgba(var(--black-rgb), 0.54) 32%,
+    rgba(var(--black-rgb), 0.24) 52%,
+    transparent 74%
+  );
+  --card-doctor-mask: linear-gradient(
+    to top,
+    var(--black) 0%,
+    var(--black) 36%,
+    rgba(var(--black-rgb), 0.64) 54%,
+    transparent 72%
+  );
+
   /* Shadows */
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 4px 16px rgba(3, 78, 162, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
@@ -419,6 +483,8 @@
   --duration-slow: 0.4s;
   --duration-slower: 0.5s;
   --duration-slowest: 0.6s;
+  --duration-hero-ticker: 24s;
+  --featured-story-dwell: 7s;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
@@ -565,11 +631,17 @@ body:has([data-design7-shell]) #main-content { margin-bottom: 0 !important; back
 body:has([data-design7-shell][data-journey-tone="light"]) { --d7-bg: var(--journey-paper-bg); }
 
 /* Specialities Listing Page: Initial dark blue background at rest matching cards & hero canvas */
-body:has([data-specialities-page]) { background-color: #060c18; }
+body:has([data-specialities-page]) { background-color: var(--color-library-hero-base); }
 body:has([data-specialities-page]) #main-content { background-color: transparent !important; }
 
 /* Section rhythm steps down together, so the relationship between the
    three holds at every width rather than only on desktop. */
+@media (max-width: 1099px) {
+  :root {
+    --nav-height: 56px;
+  }
+}
+
 @media (max-width: 1024px) {
   :root {
     --section-y-lg: 128px;
@@ -577,14 +649,11 @@ body:has([data-specialities-page]) #main-content { background-color: transparent
     --section-y-sm: 48px;
   }
 }
-
-@media (max-width: 1099px) {
-  :root {
-    --nav-height: calc(var(--space-64) + var(--space-8));
-  }
-}
 @media (max-width: 768px) {
   :root {
+    --library-title-pair: calc(2 * var(--leading-tight) * clamp(25px, 6.8vw, 30px));
+    --listing-intro-font: 400 var(--font-size-sm)/var(--leading-body) var(--font-family);
+    --listing-card-title-font: 700 clamp(var(--font-size-lg), 4.8vw, 21px)/1.25 var(--font-family);
     --section-y-lg: 96px;
     --section-y: 72px;
     --section-y-sm: 40px;
@@ -690,11 +759,11 @@ ul, ol {
   width: 100%;
   max-width: var(--max-width, 1240px);
   margin: 0 auto;
-  padding: 0 clamp(16px, 4vw, 48px);
+  padding: 0 clamp(20px, 4vw, 48px);
   box-sizing: border-box;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
   .container {
     padding: 0 16px;
   }
@@ -724,15 +793,15 @@ ul, ol {
 
 /* ─── SECTION SPACING ────────────────────────────────────────────────────── */
 .section {
-  padding: calc(var(--sp-10) * 1.25) 0;
+  padding: var(--section-y) 0;
 }
 
 .section-sm {
-  padding: calc(var(--sp-6) * 1.25) 0;
+  padding: var(--section-y-sm) 0;
 }
 
 .section-lg {
-  padding: calc(var(--sp-16) * 1.25) 0;
+  padding: var(--section-y-lg) 0;
 }
 
 /* ─── GRID ───────────────────────────────────────────────────────────────── */
@@ -799,7 +868,7 @@ ul, ol {
 }
 
 .section-title {
-  font-size: clamp(28px, 3.2vw, 44px);
+  font-size: clamp(30px, 4vw, 44px);
   font-weight: 800;
   color: var(--color-text);
   line-height: 1.18;
@@ -961,4 +1030,11 @@ body.pulse-maximized nav { display: none !important; opacity: 0; pointer-events:
     letter-spacing: 0.1em;
     text-transform: uppercase;
   }
+}
+
+@media (max-width: 1100px) {
+  :root { --library-gutter: clamp(var(--space-16), 4vw, var(--space-32)); }
+}
+@media (max-width: 640px) {
+  :root { --library-gutter: var(--space-16); }
 }

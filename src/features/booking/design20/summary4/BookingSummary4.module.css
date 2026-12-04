@@ -27,7 +27,7 @@ section.summary[data-summary-design="4"] [data-summary-timezone] {
 section.summary[data-summary-design="4"] [data-summary-day] {
   display: inline-flex;
   align-items: baseline;
-  gap: var(--space-4);
+  gap: var(--space-8);
 }
 
 section.summary[data-summary-design="4"] [data-summary-location] a {

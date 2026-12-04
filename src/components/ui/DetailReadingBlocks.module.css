@@ -1,5 +1,13 @@
 /* ─── SHARED CMS DETAIL READING BLOCKS (SOURCED FROM PROCEDUREDETAIL DNA) ─── */
 
+.paragraph {
+  margin: 0;
+  font: 400 var(--font-size-base)/var(--leading-relaxed) var(--font-family);
+  color: var(--v2-body, var(--color-text-secondary));
+}
+
+.spaceAfter { margin-block-end: var(--space-16); }
+
 /* 1. Clean Unboxed Bullet List (No outline card, no green check icons) */
 .bulletList {
   display: flex;

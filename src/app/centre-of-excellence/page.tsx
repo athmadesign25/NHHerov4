@@ -14,8 +14,8 @@ import {
 } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import ListingHeroSection from "@/components/ui/ListingHeroSection";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import ListingHeroSection from "@/components/speciality/presentation/ListingHeroSection";
+import { useLibraryHeroBlendShrink } from "@/components/speciality/presentation/useHeroShrink";
 import { ALL_SPECIALITIES, type SpecialityMeta } from "@/data/specialities";
 import themeStyles from "../specialities/toolbar/DoctorSearchTheme.module.css";
 import styles from "../specialities/page.module.css";

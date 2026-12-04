@@ -814,8 +814,8 @@
   outline-offset: 2px;
 }
 
-/* ─── Mobile: no sticky pin, single column, static (not scroll-linked) ── */
-@media (max-width: 900px) {
+/* ─── Tablet + Mobile: no sticky pin, single/2-col, static ── */
+@media (max-width: 1024px) {
   .section {
     height: auto;
   }
@@ -880,9 +880,36 @@
   }
 
   .cardStack {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
-    align-items: center;
+    max-width: 780px;
+    gap: var(--space-16);
+    align-items: stretch;
+  }
+
+  .cardStack .packageCardSlot:last-child {
+    grid-column: 1 / -1;
+    max-width: calc(50% - var(--space-8));
+    justify-self: center;
+  }
+
+  .packageCardCompact .packageCardTitle,
+  .packageCardAudience {
+    white-space: normal;
+  }
+
+  @media (max-width: 640px) {
+    .cardStack {
+      display: flex;
+      flex-direction: column;
+      max-width: none;
+      align-items: center;
+    }
+
+    .cardStack .packageCardSlot:last-child {
+      max-width: none;
+    }
   }
 
   /* No hover-expand on mobile (touch has no reliable hover state, and the

@@ -1,6 +1,6 @@
 import {
   BookCheck, Stethoscope, Gauge, HeartHandshake, Play, BookOpen,
-  FileText, NotebookPen, Cpu, ScrollText, Users, GraduationCap,
+  FileText, NotebookPen, Cpu, ScrollText, Users, GraduationCap, Radio,
   ChartNoAxesCombined, Waypoints, BriefcaseBusiness, Newspaper, Handshake,
   type LucideIcon,
 } from "lucide-react";
@@ -57,22 +57,23 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
       id: "who-we-are", label: "Who we are",
       links: [
         { label: "Narayana Health Story", href: "/about-us", description: "How we started and where we're going", icon: ScrollText },
-        { label: "Leadership", href: "/about-us/leadership", description: "The people behind Narayana Health", icon: Users },
+        { label: "Leadership", href: "/leadership", description: "The people behind Narayana Health", icon: Users },
         { label: "CSR & Sustainability", href: "/csr", description: "Our commitment to communities", icon: HeartHandshake },
+        { label: "Community Radio (90.4 FM)", href: "/community-radioprogram", description: "Namma Naadi grassroots health broadcasts", icon: Radio },
       ],
     },
     {
       id: "work-with-us", label: "Work with us",
       links: [
         { label: "Careers", href: "/careers", description: "Join our teams", icon: BriefcaseBusiness },
-        { label: "News & Articles", href: "https://www.narayanahealth.org/news-and-media-relations", description: "Press releases and media", icon: Newspaper },
-        { label: "Stakeholder Relations", href: "https://www.narayanahealth.org/stakeholder-relations", description: "Reports and disclosures", icon: Handshake },
+        { label: "News & Articles", href: "/news-media", description: "Press releases and media", icon: Newspaper },
+        { label: "Stakeholder Relations", href: "/stakeholder-relations", description: "Reports and disclosures", icon: Handshake },
       ],
     },
     {
       id: "ecosystem", label: "Our ecosystem",
       links: [
-        { label: "Academics & Research", href: "https://www.narayanahealth.org/academics", description: "Training and research programmes", icon: GraduationCap, visual: { src: "/navigation/ecosystem/academics.webp", kind: "photo" } },
+        { label: "Academics & Research", href: "/academics", description: "Training and research programmes", icon: GraduationCap, visual: { src: "/navigation/ecosystem/academics.webp", kind: "photo" } },
         { label: "Medha Analytics", href: "https://www.medha-analytics.ai/", description: "Data and analytics in healthcare", icon: ChartNoAxesCombined, visual: { src: "/navigation/ecosystem/medha-logo.webp", kind: "logo" } },
         { label: "Athma", href: "https://demo.athma.health/", description: "Connected systems for healthcare", icon: Waypoints, visual: { src: "/navigation/ecosystem/athma-logo.webp", kind: "logo" } },
       ],

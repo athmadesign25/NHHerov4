@@ -55,8 +55,7 @@ export default function AccountMenu({ memberId, onMemberChange, onLogout, onNavi
       const width = panel.getBoundingClientRect().width;
       const height = panel.getBoundingClientRect().height;
       const above = mobile || rect.bottom + gap + height > innerHeight;
-      const left = mobile ? rect.left + (rect.width - width) / 2 : rect.right - width;
-      panel.style.left = `${Math.max(gap, Math.min(left, innerWidth - width - gap))}px`;
+      panel.style.left = `${Math.max(gap, Math.min(rect.right - width, innerWidth - width - gap))}px`;
       panel.style.top = `${above ? Math.max(gap, rect.top - height - gap) : rect.bottom + gap}px`;
     };
     position();

@@ -1,6 +1,6 @@
 export const DESKTOP_NAV_ITEMS = [
   { id: "find-a-doctor", label: "Find a Doctor", href: "/search/doctors?design=d21" },
-  { id: "hospitals", label: "Hospitals & Clinics", href: "/hospitals" },
+  { id: "hospitals", label: "Hospitals & Clinics", href: "/hospitals-clinics" },
   { id: "specialities", label: "Services", href: "/specialities" },
   { id: "health-library", label: "Health Library", href: "/health-library" },
   { id: "about-us", label: "About Us", href: "/about-us" },
@@ -14,7 +14,7 @@ export const OTHER_MENU_GROUPS = {
   ] }],
   "about-us": [{ label: "About Us", links: [
     { label: "About Narayana Health", href: "/about-us" },
-    { label: "Our Leadership", href: "/about-us/leadership" },
+    { label: "Our Leadership", href: "/leadership" },
     { label: "Contact Us", href: "/contact-us" },
   ] }],
 };

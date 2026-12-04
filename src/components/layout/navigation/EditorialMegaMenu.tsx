@@ -13,12 +13,11 @@ import MenuImageCard from "./MenuImageCard";
 import mobilePatterns from "./MobileMenuPatterns.module.css";
 import { mobileMenuLabel } from "./mobile-menu-label";
 
-function MenuGroup({ group, id, mobile, initiallyOpen, showIcons, onNavigate }: {
+function MenuGroup({ group, id, mobile, initiallyOpen, onNavigate }: {
   group: EditorialGroupData;
   id: string;
   mobile: boolean;
   initiallyOpen: boolean;
-  showIcons: boolean;
   onNavigate: () => void;
 }) {
   const [expanded, setExpanded] = useState(initiallyOpen);
@@ -34,7 +33,7 @@ function MenuGroup({ group, id, mobile, initiallyOpen, showIcons, onNavigate }: 
             item.visual?.kind === "logo" ? <span className={styles.ecosystemVisual}>
               <Image src={item.visual.src} alt="" aria-hidden="true" fill sizes="160px" className={styles.ecosystemLogo} />
             </span> : <span className={styles.ecosystemAcademicMark}><span>Academics &amp;<br />Research</span></span>
-          ) : <span className={styles.itemCopy}>{showIcons && item.label !== "Academics & Research" && <span className={styles.iconBox} aria-hidden="true"><Icon strokeWidth={1.5} className={styles.itemIcon} /></span>}<span className={styles.label} data-nav-text data-nav-label={item.label}>{mobile ? mobileMenuLabel(item.label) : item.label}</span></span>}
+          ) : <span className={styles.itemCopy}>{item.label !== "Academics & Research" && <span className={styles.iconBox} aria-hidden="true"><Icon className={styles.itemIcon} /></span>}<span className={styles.label}>{mobile ? mobileMenuLabel(item.label) : item.label}</span></span>}
         </Link>
       </li>
     ))}
@@ -42,7 +41,7 @@ function MenuGroup({ group, id, mobile, initiallyOpen, showIcons, onNavigate }: 
 
   return (
     <section className={styles.group} aria-labelledby={headingId}>
-      <h3 id={headingId} className={mobile ? mobilePatterns.heading : styles.groupTitle}>
+      <h3 id={headingId} className={mobile ? mobilePatterns.heading : `section-eyebrow ${styles.groupTitle}`}>
         {mobile ? (
           <button type="button" className={mobilePatterns.toggle} aria-expanded={expanded} aria-controls={linksId} onClick={() => setExpanded(!expanded)}>
             {mobileMenuLabel(group.label)}<ChevronDown aria-hidden="true" />
@@ -62,7 +61,7 @@ export default function EditorialMegaMenu({ kind, onNavigate, mobile = false }: 
   const id = useId();
   const feature = EDITORIAL_FEATURES[kind];
   const groups = EDITORIAL_MENU_GROUPS[kind].map((group, index) => (
-    <MenuGroup key={group.id} group={group} id={`${id}-${group.id}`} mobile={mobile} initiallyOpen={mobile || index === 0} showIcons={!mobile || kind !== "about-us"} onNavigate={onNavigate} />
+    <MenuGroup key={group.id} group={group} id={`${id}-${group.id}`} mobile={mobile} initiallyOpen={mobile || index === 0} onNavigate={onNavigate} />
   ));
   const featuredCard = kind === "health-library" ? (
     <MenuImageCard title="Health Library" image={feature.image} imageSizes="(min-width: 1100px) 1000px, 100vw" imageLoading="eager" alt={feature.alt} portrait className={`${styles.feature} ${styles.learningFeature}`} />
@@ -80,7 +79,7 @@ export default function EditorialMegaMenu({ kind, onNavigate, mobile = false }: 
       <div className={`${styles.content} ${styles.editorialContent}`}>
         {!mobile && featuredCard}
         {mobile ? groups : (
-          <div className={`${styles.editorialColumns} ${kind === "about-us" ? styles.aboutColumns : ""}`} data-editorial-columns>
+          <div className={`${styles.editorialColumns} ${kind === "about-us" ? styles.aboutColumns : ""}`}>
             {groups}
           </div>
         )}

@@ -4,7 +4,7 @@ import { getDesign3BookingSlots } from "@/features/booking/design3Availability";
 import { design3CityDoctors } from "./design3CityDoctors";
 import { getCityId } from "@/lib/searchService";
 import { getDesign16HospitalPreview } from "./design16HospitalPreview";
-import { getDesign20VerifiedDoctor } from "@/features/clinical-library/features/search/design20Directory";
+import { getDesign20VerifiedDoctor } from "./design20Directory";
 import {
   doctorHospitals, filterDoctors, nextSlot, sortDoctors, withSelectedDoctorHospital,
   type ConsultationMode, type DoctorFilters, type DoctorListingItem, type DoctorSort,

@@ -1,9 +1,9 @@
 "use client";
 
-import { clinicalCardImage } from "@/lib/clinicalCardImage";
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import Link from "next/link";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import {
@@ -16,28 +16,24 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
-import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
-import RollingNumber from "@/components/ui/RollingNumber";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
-import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import { useHeroShrink } from "@/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import { getArticleDetailData, ArticleDetailData, ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import MoreFromOurBlogCarousel from "@/components/blog/MoreFromOurBlogCarousel";
-import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
-import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
+} from "@/components/ui/ClinicalReviewedBySection";
 import { NearbySpecialistsCarousel } from "@/components/ui/NearbyClinicalCarousels";
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
-import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
-import { DetailBulletList, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
+import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+import { DetailParagraph, DetailBulletList, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
 import styles from "./ArticleDetail.module.css";
 
 interface PageProps {
@@ -212,137 +208,49 @@ export default function ArticleDetailPage({ params }: PageProps) {
     >
       {/* ─── DETAIL HERO (MATCHING PROCEDURE DETAIL ARCHITECTURE WITH IMAGE CANVAS) ───── */}
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
-        <motion.section
-          className={`${styles.detailHero} ${styles.detailHeroV2}`}
-          data-nav-theme="dark"
+        <DetailReadingHero
           style={heroMotionStyle}
-        >
-          <ClinicalHeroBackdrop src={detail.heroImage} />
-
-          <div className={styles.heroInner}>
-            <div className={styles.heroSplitLayout}>
-              <div className={styles.heroContent}>
-                {/* Top Utility Row */}
-                <div className={styles.topUtilityRow}>
-                  <div className={styles.heroBreadcrumbs}>
-                    <Breadcrumbs
-                      items={[
-                        { label: "Home", href: "/" },
-                        { label: "Blog", href: "/blog" },
-                        { label: detail.title },
-                      ]}
-                      theme="dark"
-                    />
-                  </div>
-
-                  <BlogLanguageChanger theme="dark" />
-                </div>
-
-                <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.title]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
-                </h1>
-
-                {/* Author Attribution */}
-                <div className={styles.heroAuthorRow}>
-                  <div className={styles.heroAuthorAvatarWrap}>
-                    <Image
-                      src={detail.authorAvatar}
-                      alt={detail.author}
-                      fill
-                      sizes="42px"
-                      style={{ objectFit: "cover" }}
-                    />
-                  </div>
-                  <div className={styles.heroAuthorInfo}>
-                    <span className={styles.heroAuthorName}>{detail.author}</span>
-                    <span className={styles.heroAuthorRole}>{detail.authorRole}</span>
-                  </div>
-                </div>
-
-                {/* Subtext */}
-                {detail.summary && (
-                  <p className={styles.heroDesc}>
-                    {detail.summary}
-                  </p>
-                )}
-
-                {/* Actions: Consult Specialist + Share */}
-                <div className={styles.heroActionsRow}>
-                  <Link 
-                    href={`/doctors?speciality=${encodeURIComponent(detail.categorySlug)}`} 
-                    className={styles.heroButton}
-                  >
-                    Book Consultation
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={handleShare}
-                    className={styles.heroShareBtn}
-                  >
-                    <Share2 size={15} />
-                    <span>{copyToast ? "Link Copied!" : "Share Article"}</span>
-                  </button>
-                </div>
-
-                {/* Desktop Horizontal Stats Grid (> 1100px) */}
-                <div className={styles.desktopStatsContainer}>
-                  <div data-hero-stats className={styles.desktopStatsGrid}>
-                    {statsList.map((stat, i) => (
-                      <div className={styles.desktopMetricItem} key={i}>
-                        <div className={styles.desktopMetricInner}>
-                          <div className={styles.desktopMetricValue}>
-                            <RollingNumber value={stat.value} delay={0.15 + i * 0.08} duration={1.2} />
-                          </div>
-                          <div className={styles.desktopMetricLabel}>
-                            {stat.label}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+          image={warmClinicalImage(detail.heroImage, "hero")}
+          parent={{ label: "Blog", href: "/blog" }}
+          title={detail.title}
+          introduction={detail.summary}
+          primaryAction={{ label: "Book Consultation", href: `/doctors?speciality=${encodeURIComponent(detail.categorySlug)}` }}
+          byline={
+            <div className={styles.heroAuthorRow}>
+              <div className={styles.heroAuthorAvatarWrap}>
+                <Image
+                  src={detail.authorAvatar}
+                  alt={detail.author}
+                  fill
+                  sizes="42px"
+                  style={{ objectFit: "cover" }}
+                />
               </div>
-
-              {/* Responsive mweb side panel & auto-scrolling ticker (<= 1100px) */}
-              <div className={styles.heroSidePanelWrap}>
-                <div className={styles.statsGlassContainer}>
-                  <div className={styles.mobileTickerContainer}>
-                    <div className={styles.mobileTickerTrack}>
-                      {[1, 2].map((setNum) => (
-                        <div
-                          key={setNum}
-                          data-hero-stats
-                          className={styles.mobileTickerGroup}
-                          aria-hidden={setNum === 2 ? "true" : undefined}
-                        >
-                          {statsList.map((stat, i) => (
-                            <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
-                              <div className={styles.metricItemInner}>
-                                <div className={styles.metricValue}>
-                                  <RollingNumber value={stat.value} delay={0.15 + i * 0.08} duration={1.2} />
-                                </div>
-                                <div className={styles.metricLabel}>
-                                  {stat.label}
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+              <div className={styles.heroAuthorInfo}>
+                <span className={styles.heroAuthorName}>{detail.author}</span>
+                <span className={styles.heroAuthorRole}>{detail.authorRole}</span>
               </div>
             </div>
-          </div>
-        </motion.section>
+          }
+          secondaryAction={
+            <button
+              type="button"
+              onClick={handleShare}
+              className={styles.heroShareBtn}
+            >
+              <Share2 size={15} />
+              <span>{copyToast ? "Link Copied!" : "Share Article"}</span>
+            </button>
+          }
+          metrics={statsList}
+        />
       </div>
 
       <DetailStickyBreadcrumb
         currentTitle={detail.title}
         parentLabel="Blog"
         parentHref="/blog"
+        showLanguageChanger
         motionKey={`blog-sticky-breadcrumb-${detail.slug}`}
       />
 
@@ -435,7 +343,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                 <ClinicalEditorialFigures
                   items={[
                     {
-                      src: detail.heroImage || "/images/procedures/procedure_surgery.png",
+                      src: warmClinicalImage(detail.heroImage, "hero") || "/images/procedures/procedure_surgery.png",
                       alt: `${detail.title} clinical illustration`,
                       caption: `Clinical Perspective · ${detail.category} Care at Narayana Health`,
                     },
@@ -451,9 +359,9 @@ export default function ArticleDetailPage({ params }: PageProps) {
               {/* SECTION: Key Takeaways (Clean unboxed editorial bullet points) */}
               <section id="key-takeaways" className={styles.sectionBlock}>
                 <h2 className={styles.mainSectionTitle}>Doctor&apos;s Key Takeaways</h2>
-                <p className={styles.leadParagraph}>
+                <DetailParagraph spaceAfter>
                   Essential medical advice summarized by our clinical panel for everyday health management:
-                </p>
+                </DetailParagraph>
                 <DetailBulletList items={detail.keyTakeaways} marginTop="sm" />
               </section>
 
@@ -464,9 +372,9 @@ export default function ArticleDetailPage({ params }: PageProps) {
                     <span className={styles.stepBadge}>0{idx + 1}</span>
                     <span>{sec.heading.replace(/^\d+\.\s*/, "")}</span>
                   </h2>
-                  <p className={styles.bodyParagraph}>
+                  <DetailParagraph spaceAfter>
                     {sec.body}
-                  </p>
+                  </DetailParagraph>
                 </section>
               ))}
 
@@ -524,7 +432,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                       className={styles.moreFromNhCard}
                     >
                       <Image
-                        src={clinicalCardImage(art.image || "/images/articles/sugar_free_sweets_diwali.jpg")}
+                        src={warmClinicalImage(art.image || "/images/articles/sugar_free_sweets_diwali.jpg", "card")}
                         alt={art.title}
                         fill
                         sizes="(max-width: 640px) 80vw, (max-width: 960px) 45vw, 300px"

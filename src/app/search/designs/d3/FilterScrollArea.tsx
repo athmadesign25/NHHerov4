@@ -31,24 +31,34 @@ export default function FilterScrollArea({ children }: { children: ReactNode }) 
     let toolbarMoving = false;
     let pinnedHeader: HTMLElement | null = null;
     const measure = () => {
-      // Read geometry together, then write. Interleaving sticky-inset writes
-      // with getBoundingClientRect forced repeated layouts on every scroll frame.
-      const toolbarBottom = toolbar ? `${Math.max(0, toolbar.getBoundingClientRect().bottom)}px` : null;
-      let headerHeight: string | undefined;
-      let panelHeight: string | undefined;
+      // Measure the shared toolbar, including active chips and the navbar's
+      // reveal motion. The panel and keyboard scroll offset use the same edge.
+      if (toolbar && page) {
+        const bottom = `${Math.max(0, toolbar.getBoundingClientRect().bottom)}px`;
+        if (page.style.getPropertyValue("--d3-toolbar-bottom") !== bottom) {
+          page.style.setProperty("--d3-toolbar-bottom", bottom);
+        }
+      }
       if (sidebar && sidebar.getClientRects().length) {
         const styles = getComputedStyle(sidebar);
-        if (tools) headerHeight = `${Math.max(0, tools.offsetHeight - parseFloat(styles.paddingTop))}px`;
+        if (tools) {
+          const headerHeight = `${Math.max(0, tools.offsetHeight - parseFloat(styles.paddingTop))}px`;
+          if (sidebar.style.getPropertyValue("--filter-header-height") !== headerHeight) sidebar.style.setProperty("--filter-header-height", headerHeight);
+        }
+        // Before the panel sticks, its actual top is lower than the sticky inset.
         const top = Math.max(sidebar.getBoundingClientRect().top, parseFloat(styles.top) || 0);
         const bottom = visualViewport ? visualViewport.offsetTop + visualViewport.height : window.innerHeight;
         const gap = parseFloat(styles.getPropertyValue("--filter-bottom-gap") || styles.getPropertyValue("--sp-4"));
-        panelHeight = `${Math.max(0, Math.floor(bottom - top - gap))}px`;
+        const height = `${Math.max(0, Math.floor(bottom - top - gap))}px`;
+        if (sidebar.style.getPropertyValue("--filter-panel-max-height") !== height) {
+          sidebar.style.setProperty("--filter-panel-max-height", height);
+        }
       }
+      // Exiting panels and layout transforms inflate native scrollHeight briefly.
+      // Only normal-flow content determines whether the options need scrolling.
       const contentHeight = content.offsetHeight;
-      const viewportHeight = viewport.clientHeight;
-      const railHeight = rail.clientHeight;
-      const range = Math.max(0, contentHeight - viewportHeight);
-      const scrollTop = Math.min(viewport.scrollTop, range);
+      const range = Math.max(0, contentHeight - viewport.clientHeight);
+      if (viewport.scrollTop > range) viewport.scrollTop = range;
       const headerOverlap = parseFloat(getComputedStyle(content).paddingBlockStart) || 0;
       const pinTop = viewport.getBoundingClientRect().top + headerOverlap;
       const pinnedCategory = Array.from(content.querySelectorAll<HTMLElement>('[data-filter-group][data-expanded="true"] > [data-filter-category-header]'))
@@ -56,30 +66,33 @@ export default function FilterScrollArea({ children }: { children: ReactNode }) 
           const box = header.getBoundingClientRect();
           return box.top <= pinTop + 1 && box.bottom > pinTop;
         }) ?? null;
-      const pinnedBox = pinnedCategory?.getBoundingClientRect();
-      const visibleHeight = pinnedBox ? Math.max(0, Math.min(pinnedBox.height, pinnedBox.bottom - pinTop)) : 0;
-      const minimum = parseFloat(getComputedStyle(rail).getPropertyValue("--thumb-min"));
-      const height = Math.min(railHeight, Math.max(minimum, railHeight * Math.max(0, viewportHeight - headerOverlap) / Math.max(1, contentHeight - headerOverlap)));
-
-      const setProperty = (element: HTMLElement | null, name: string, value: string | null | undefined) => {
-        if (element && value != null && element.style.getPropertyValue(name) !== value) element.style.setProperty(name, value);
-      };
-      setProperty(page ?? null, "--d3-toolbar-bottom", toolbarBottom);
-      setProperty(sidebar, "--filter-header-height", headerHeight);
-      setProperty(sidebar, "--filter-panel-max-height", panelHeight);
-      setProperty(sidebar, "--filter-pinned-height", `${visibleHeight}px`);
-      if (viewport.scrollTop !== scrollTop) viewport.scrollTop = scrollTop;
+      // Join only the pinned heading to the glass; headings in the list stay plain.
       if (pinnedHeader !== pinnedCategory) {
         pinnedHeader?.removeAttribute("data-pinned");
         pinnedHeader?.style.removeProperty("--filter-pinned-clip");
         pinnedCategory?.setAttribute("data-pinned", "");
         pinnedHeader = pinnedCategory;
       }
-      if (pinnedBox) setProperty(pinnedHeader, "--filter-pinned-clip", `${Math.max(0, pinTop - pinnedBox.top)}px`);
+      // The shared backdrop follows the visible part of the outgoing heading.
+      // This keeps one continuous surface during category hand-offs and collapse.
+      const pinnedBox = pinnedCategory?.getBoundingClientRect();
+      const visibleHeight = pinnedBox ? Math.max(0, Math.min(pinnedBox.height, pinnedBox.bottom - pinTop)) : 0;
+      const glassExtent = `${visibleHeight}px`;
+      if (sidebar?.style.getPropertyValue("--filter-pinned-height") !== glassExtent) {
+        sidebar?.style.setProperty("--filter-pinned-height", glassExtent);
+      }
+      if (pinnedHeader && pinnedBox) {
+        const clip = `${Math.max(0, pinTop - pinnedBox.top)}px`;
+        if (pinnedHeader.style.getPropertyValue("--filter-pinned-clip") !== clip) {
+          pinnedHeader.style.setProperty("--filter-pinned-clip", clip);
+        }
+      }
       sidebar?.toggleAttribute("data-pinned-filter-category", pinnedCategory !== null);
+      const minimum = parseFloat(getComputedStyle(rail).getPropertyValue("--thumb-min"));
+      const height = Math.min(rail.clientHeight, Math.max(minimum, rail.clientHeight * Math.max(0, viewport.clientHeight - headerOverlap) / Math.max(1, contentHeight - headerOverlap)));
       setOverflow(range > 1);
       thumbHeight.set(height);
-      thumbY.set(range > 0 ? (railHeight - height) * scrollTop / range : 0);
+      thumbY.set(range > 0 ? (rail.clientHeight - height) * viewport.scrollTop / range : 0);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(() => {

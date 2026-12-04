@@ -18,13 +18,12 @@ export async function GET(request: NextRequest) {
         rheumatology: /joint|bone|arthritis|rheuma|ortho/,
         surgery: /surg|hernia|gallbladder|gastro|stomach|colon/,
       };
-      const matched = results.filter((item) => {
+      results = results.filter((item) => {
         if (item.organ === organ) return true;
         const fullContent = `${item.title} ${item.shortTitle} ${item.speciality} ${item.summary} ${item.overview}`.toLowerCase();
         if (aliasMap[organ] && aliasMap[organ].test(fullContent)) return true;
         return fullContent.includes(organ);
       });
-      if (matched.length > 0) results = matched;
     }
 
     if (query) {

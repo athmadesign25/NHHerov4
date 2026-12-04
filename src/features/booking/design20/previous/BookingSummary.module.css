@@ -28,9 +28,8 @@
 .detailRow { display: grid; grid-template-columns: var(--space-24) minmax(0, 1fr) auto; align-items: start; gap: var(--space-8); }
 .detailRow > svg { margin-top: calc(var(--space-8) / 4); color: var(--d7-muted); }
 .label { display: block; font-size: var(--font-size-xs); line-height: var(--leading-body); color: var(--d7-muted); margin-bottom: calc(var(--space-8) / 2); }
-.selectedSlot { display: flex; flex-wrap: wrap; column-gap: var(--space-4); row-gap: calc(var(--space-8) / 2); font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 600; }
-.selectedSlot [data-summary-day] { display: inline-flex; align-items: baseline; gap: var(--space-4); }
-.slotTime { display: inline-flex; align-items: baseline; gap: var(--space-4); white-space: nowrap; }
+.selectedSlot { display: flex; flex-wrap: wrap; column-gap: var(--space-8); row-gap: calc(var(--space-8) / 2); font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 600; }
+.slotTime { display: inline-flex; align-items: baseline; gap: var(--space-8); white-space: nowrap; }
 .slotSeparator { color: var(--d7-muted); font-weight: 400; }
 .detailRow p { color: var(--d7-text); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .edit { display: inline-flex; align-items: center; justify-content: flex-start; min-height: calc(var(--space-8) * 5.5); min-width: calc(var(--space-8) * 5.5); padding: 0; border: 0; border-radius: var(--radius-md); background: none; color: var(--color-primary); font: inherit; font-weight: 500; font-size: var(--font-size-sm); cursor: pointer; transition: color var(--transition-fast); }
@@ -73,8 +72,8 @@
 @media (prefers-reduced-motion: reduce) { .savingsShimmer { display: none; animation: none; } }
 .savingsValue { display: inline-grid; font-variant-numeric: tabular-nums; }
 .savingsValue > strong { grid-area: 1 / 1; font-weight: 600; white-space: nowrap; }
-.panel button:disabled, .sharedBenefits button:disabled { opacity: .5; cursor: not-allowed; }
-.panel :is(button, input, summary, a):focus-visible, .sharedBenefits button:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(var(--space-2) + var(--space-1)); }
+.panel button:disabled { opacity: .5; cursor: not-allowed; }
+.panel :is(button, input, summary, a):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(var(--space-2) + var(--space-1)); }
 .panel :is(button, h2) { scroll-margin-top: calc(var(--nav-height) + var(--space-24)); scroll-margin-bottom: var(--booking-dock-space); }
 @media (hover: hover) {
   .edit:hover:not(:disabled) { color: var(--color-primary-dark); }
@@ -88,9 +87,9 @@
   .panel { padding: var(--space-16); }
   .doctor { display: grid; grid-template-columns: var(--space-48) minmax(0, 1fr); gap: var(--space-8) var(--space-16); }
   .doctorPhoto { width: var(--space-48); height: var(--space-48); }
-  .selectedSlot { font-size: var(--font-size-sm); gap: calc(var(--space-8) / 2) var(--space-4); }
+  .selectedSlot { font-size: var(--font-size-sm); gap: calc(var(--space-8) / 2) var(--space-8); }
 }
-@media (prefers-reduced-motion: reduce) { .panel *, .sharedBenefits *, .switch > span { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .panel *, .switch > span { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .panel { background: var(--color-bg-card); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 
 .appointmentHeading { display: flex; align-items: baseline; justify-content: flex-start; gap: var(--space-16); margin-bottom: var(--space-8); }
@@ -117,7 +116,7 @@
 .panel:is([data-summary-design="3"], [data-summary-design="4"]) { container: booking-review / inline-size; padding: var(--space-24); background: radial-gradient(ellipse at 100% 100%, color-mix(in srgb, var(--color-primary) 3%, transparent), transparent 65%), color-mix(in srgb, var(--color-bg-card) 90%, transparent); border-color: color-mix(in srgb, var(--d17-lite-ink) 10%, transparent); box-shadow: var(--shadow-inset-highlight), var(--elevation-1); }
 .panel:is([data-summary-design="3"], [data-summary-design="4"]) > .content { padding-top: 0; gap: var(--space-24); }
 .panel:is([data-summary-design="3"], [data-summary-design="4"]) .payment { padding-left: var(--space-24); }
-.panel:is([data-summary-design="3"], [data-summary-design="4"]) :is(.section > h2, .appointmentHeading h2, .payment h2), .sharedBenefits > h2 { margin: 0 0 var(--space-12); font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-body); }
+.panel:is([data-summary-design="3"], [data-summary-design="4"]) :is(.section > h2, .appointmentHeading h2, .payment h2) { margin: 0 0 var(--space-12); font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-body); }
 .panel:is([data-summary-design="3"], [data-summary-design="4"]) .appointmentHeading { margin-bottom: 0; }
 .panel:is([data-summary-design="3"], [data-summary-design="4"]) .paymentDetails { padding-top: var(--space-24); }
 .panel:is([data-summary-design="3"], [data-summary-design="4"]) .detailRow { grid-template-columns: var(--space-40) minmax(0, 1fr); column-gap: var(--space-12); }
@@ -137,18 +136,17 @@
 .slotDetails .edit { flex-shrink: 0; margin-block: calc(var(--space-8) * -1); line-height: var(--leading-body); }
 .feedbackCheck { display: inline-flex; flex-shrink: 0; }
 .feedbackCheck > svg { width: var(--font-size-sm); height: var(--font-size-sm); }
-:is(.panel:is([data-summary-design="3"], [data-summary-design="4"]), .sharedBenefits) .benefit { position: relative; --benefit-accent: var(--color-primary); background: color-mix(in srgb, var(--benefit-accent) 5%, var(--color-bg-card)); transition: background-color var(--duration-base) var(--ease-out); }
-:is(.panel:is([data-summary-design="3"], [data-summary-design="4"]), .sharedBenefits) .coupon { --benefit-accent: var(--journey-paper-success); }
-:is(.panel:is([data-summary-design="3"], [data-summary-design="4"]), .sharedBenefits) .credits { --benefit-accent: var(--color-warning); }
-:is(.panel:is([data-summary-design="3"], [data-summary-design="4"]), .sharedBenefits) .benefit[data-applied] { background: color-mix(in srgb, var(--benefit-accent) 10%, var(--color-bg-card)); }
-.sharedBenefits .credits[aria-checked="true"] .switch { background: var(--red-500); }
+.panel:is([data-summary-design="3"], [data-summary-design="4"]) .benefit { position: relative; --benefit-accent: var(--color-primary); background: color-mix(in srgb, var(--benefit-accent) 5%, var(--color-bg-card)); transition: background-color var(--duration-base) var(--ease-out); }
+.panel:is([data-summary-design="3"], [data-summary-design="4"]) .coupon { --benefit-accent: var(--journey-paper-success); }
+.panel:is([data-summary-design="3"], [data-summary-design="4"]) .credits { --benefit-accent: var(--color-warning); }
+.panel:is([data-summary-design="3"], [data-summary-design="4"]) .benefit[data-applied] { background: color-mix(in srgb, var(--benefit-accent) 10%, var(--color-bg-card)); }
 .benefitFlash { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: color-mix(in srgb, var(--benefit-accent) 12%, transparent); }
-:is(.panel:is([data-summary-design="3"], [data-summary-design="4"]), .sharedBenefits) .benefitMain > svg:last-child { transition: transform var(--duration-base) var(--ease-out); }
+.panel:is([data-summary-design="3"], [data-summary-design="4"]) .benefitMain > svg:last-child { transition: transform var(--duration-base) var(--ease-out); }
 .panel:is([data-summary-design="3"], [data-summary-design="4"]) .savingsShimmer { animation-delay: var(--duration-fast); }
 @media (hover: hover) {
-  :is(.panel:is([data-summary-design="3"], [data-summary-design="4"]), .sharedBenefits) .benefit:has(.benefitMain:hover:not(:disabled)), :is(.panel:is([data-summary-design="3"], [data-summary-design="4"]), .sharedBenefits) .credits:hover:not(:disabled) { background: color-mix(in srgb, var(--benefit-accent) 12%, var(--color-bg-card)); }
+  .panel:is([data-summary-design="3"], [data-summary-design="4"]) .benefit:has(.benefitMain:hover:not(:disabled)), .panel:is([data-summary-design="3"], [data-summary-design="4"]) .credits:hover:not(:disabled) { background: color-mix(in srgb, var(--benefit-accent) 12%, var(--color-bg-card)); }
 }
-@media (prefers-reduced-motion: reduce) { :is(.panel:is([data-summary-design="3"], [data-summary-design="4"]), .sharedBenefits) .benefit, :is(.panel:is([data-summary-design="3"], [data-summary-design="4"]), .sharedBenefits) .benefitMain > svg:last-child { transition: none; } :is(.panel:is([data-summary-design="3"], [data-summary-design="4"]), .sharedBenefits) .benefitMain:hover:not(:disabled) > svg:last-child { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .panel:is([data-summary-design="3"], [data-summary-design="4"]) .benefit, .panel:is([data-summary-design="3"], [data-summary-design="4"]) .benefitMain > svg:last-child { transition: none; } .panel:is([data-summary-design="3"], [data-summary-design="4"]) .benefitMain:hover:not(:disabled) > svg:last-child { transform: none; } }
 @media (prefers-reduced-transparency: reduce) { .panel:is([data-summary-design="3"], [data-summary-design="4"]) { background: var(--color-bg-card); } }
 @container booking-review (max-width: 767px) {
   .panel:is([data-summary-design="3"], [data-summary-design="4"]) > .content { grid-template-columns: minmax(0, 1fr); }

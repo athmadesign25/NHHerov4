@@ -13,7 +13,7 @@ export function design17Patients(identity: AuthIdentity, existing: SavedPatient[
     const legacy = (entry.id === "existing-self" && entry.patient.name === "Alex Morgan") || (entry.id === "existing-child" && entry.patient.name === "Jamie Morgan");
     return legacy ? defaults.find(item => item.id === entry.id)! : entry;
   });
-  return [...upgraded, ...defaults.filter(item => !upgraded.some(entry => entry.id === item.id))];
+  return [...upgraded, ...defaults.filter(item => !upgraded.some(entry => entry.id === item.id))].slice(0, 10);
 }
 
 export function design17PatientAvatar(entry: SavedPatient | undefined): string | undefined {

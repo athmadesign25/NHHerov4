@@ -3,16 +3,18 @@
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import styles from "./BlogCtaBanner.module.css";
-import sectionButton from "@/components/ui/SectionButton.module.css";
 
 export interface BlogCtaBannerProps {
   children?: React.ReactNode;
   bg?: "white" | "dark" | "transparent";
+  navTheme?: "light" | "dark";
   noPaddingTop?: boolean;
   eyebrow?: string | null;
   eyebrowIcon?: React.ReactNode;
   title?: string;
+  sweepTitle?: boolean;
   subtitle?: string;
   primaryBtn?: {
     href: string;
@@ -23,21 +25,22 @@ export interface BlogCtaBannerProps {
     href: string;
     text: string;
     icon?: React.ReactNode;
-  } | null;
+  };
   phoneText?: string;
   phoneMobileLabel?: string;
   phoneHref?: string;
   className?: string;
-  sectionActions?: boolean;
 }
 
 export default function BlogCtaBanner({
   children,
   bg = "white",
+  navTheme = bg === "white" ? "light" : "dark",
   noPaddingTop = false,
   eyebrow,
   eyebrowIcon,
   title,
+  sweepTitle = false,
   subtitle,
   primaryBtn,
   secondaryBtn,
@@ -45,7 +48,6 @@ export default function BlogCtaBanner({
   phoneMobileLabel,
   phoneHref = "tel:18003090309",
   className,
-  sectionActions = false,
 }: BlogCtaBannerProps) {
   const pathname = usePathname() || "/";
 
@@ -93,7 +95,7 @@ export default function BlogCtaBanner({
         subtitle:
           "High-precision imaging, pathology, and preventive health screenings with rapid turnaround times and specialist clinical review.",
         primary: { href: "/book-an-appointment", text: "Find a Specialist" },
-        secondary: { href: "/health-checkups", text: "Explore Health Packages" },
+        secondary: { href: "/health-packages", text: "Explore Health Packages" },
         phoneDesktop: "Call 24×7: 1800 309 0309",
         phoneMobile: "Call Diagnostics Desk",
       };
@@ -141,7 +143,7 @@ export default function BlogCtaBanner({
         subtitle:
           "Whether you are seeking a primary clinical opinion, advanced surgery evaluation, or preventive screening — our specialists are here to guide you.",
         primary: { href: "/book-an-appointment", text: "Find a Specialist" },
-        secondary: { href: "/health-checkups", text: "Explore Health Packages" },
+        secondary: { href: "/health-packages", text: "Explore Health Packages" },
         phoneDesktop: "Call 24×7: 1800 309 0309",
         phoneMobile: "Call 24×7 Helpline",
       };
@@ -152,7 +154,7 @@ export default function BlogCtaBanner({
       subtitle:
         "Whether you are seeking a primary clinical opinion, advanced surgery evaluation, or specialized preventive health screening — our 4,500+ world-class consultants are here for you.",
       primary: { href: "/book-an-appointment", text: "Find a Specialist" },
-      secondary: { href: "/health-checkups", text: "Explore Health Packages" },
+      secondary: { href: "/health-packages", text: "Explore Health Packages" },
       phoneDesktop: "Call 24×7: 1800 309 0309",
       phoneMobile: "Call 24×7 Helpline",
     };
@@ -163,8 +165,8 @@ export default function BlogCtaBanner({
   const resolvedSubtitle = subtitle || defaults.subtitle;
   const resolvedPrimaryBtn: { href: string; text: string; icon?: React.ReactNode } =
     primaryBtn || defaults.primary;
-  const resolvedSecondaryBtn: { href: string; text: string; icon?: React.ReactNode } | null =
-    secondaryBtn === undefined ? defaults.secondary : secondaryBtn;
+  const resolvedSecondaryBtn: { href: string; text: string; icon?: React.ReactNode } =
+    secondaryBtn || defaults.secondary;
   const resolvedPhoneDesktop = phoneText || defaults.phoneDesktop;
   const resolvedPhoneMobile = phoneMobileLabel || defaults.phoneMobile;
 
@@ -174,8 +176,6 @@ export default function BlogCtaBanner({
       : bg === "transparent"
       ? styles.bgTransparent
       : styles.bgWhite;
-
-  const navTheme = bg === "white" ? "light" : "dark";
 
   return (
     <section
@@ -195,19 +195,21 @@ export default function BlogCtaBanner({
               </div>
             )}
 
-            <h2 className={styles.ctaTitle}>{resolvedTitle}</h2>
+            <h2 className={styles.ctaTitle}>
+              {sweepTitle ? <TextSweepEffect words={[resolvedTitle]} sweepMs={1200} finalColor="var(--white)" /> : resolvedTitle}
+            </h2>
 
             <p className={styles.ctaSubtitle}>{resolvedSubtitle}</p>
 
             {children ?? <div className={styles.actionsRow}>
               {resolvedPrimaryBtn && (
-                <Link href={resolvedPrimaryBtn.href} className={sectionActions ? (resolvedPrimaryBtn.href.startsWith("tel:") ? sectionButton.emergency : sectionButton.dark) : styles.primaryBtn}>
+                <Link href={resolvedPrimaryBtn.href} className={styles.primaryBtn}>
                   <span>{resolvedPrimaryBtn.text}</span>
                 </Link>
               )}
 
               {resolvedSecondaryBtn && (
-                <Link href={resolvedSecondaryBtn.href} className={sectionActions ? sectionButton.dark : styles.secondaryBtn}>
+                <Link href={resolvedSecondaryBtn.href} className={styles.secondaryBtn}>
                   <span>{resolvedSecondaryBtn.text}</span>
                 </Link>
               )}
@@ -218,3 +220,4 @@ export default function BlogCtaBanner({
     </section>
   );
 }
+

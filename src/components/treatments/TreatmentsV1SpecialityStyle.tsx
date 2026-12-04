@@ -26,8 +26,8 @@ import {
 import {
   TREATMENTS_PROCEDURES_DATA,
   TreatmentProcedureItem
-} from "@/features/clinical-library/data/treatmentsProceduresData";
-import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
+} from "@/data/treatmentsProceduresData";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import { NH_CITIES } from "@/lib/searchService";
 import styles from "./TreatmentsV1SpecialityStyle.module.css";

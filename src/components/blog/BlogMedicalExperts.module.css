@@ -62,7 +62,7 @@
 
 .sectionTitle {
   font-family: var(--font-family);
-  font-size: clamp(24px, 3vw, 40px);
+  font-size: clamp(var(--font-size-3xl), 4.1vw, calc(var(--font-size-display) + var(--space-2)));
   font-weight: 800;
   letter-spacing: -0.025em;
   color: var(--color-text, var(--slate-900));
@@ -71,23 +71,16 @@
 }
 
 .sectionSubtitle {
-  font-family: var(--font-family);
-  font-size: var(--font-size-base, 16px);
+  font: var(--listing-body-font);
   color: var(--color-text-secondary, var(--slate-500));
   margin: 0;
-  line-height: var(--leading-relaxed, 1.6);
   max-width: 680px;
 }
 
 @media (max-width: 768px) {
   .sectionTitle {
-    font-size: var(--font-size-2xl, 24px);
-    line-height: var(--leading-snug, 1.25);
-  }
-
-  .sectionSubtitle {
-    font-size: var(--font-size-sm, 14px);
-    line-height: var(--leading-relaxed, 1.6);
+    font-size: clamp(var(--font-size-2xl), 6.2vw, var(--font-size-3xl));
+    line-height: var(--leading-snug);
   }
 }
 
@@ -155,186 +148,10 @@
     display: none !important;
   }
 
-  .doctorsGrid > * {
+  .doctorsGrid>* {
     flex: 0 0 76vw !important;
     max-width: 300px !important;
     min-width: 250px !important;
     scroll-snap-align: start !important;
   }
-
-  .refDoctorCard {
-    height: 320px !important;
-    min-height: 320px !important;
-    border-radius: 16px !important;
-  }
-
-  .refDocOverlayContent {
-    padding: 16px !important;
-  }
-
-  .refDocName {
-    font-size: var(--font-size-base) !important;
-  }
-
-  .refDocSpecialty {
-    font-size: var(--font-size-xs) !important;
-  }
-
-  .refDocExpRow {
-    font-size: var(--font-size-xs) !important;
-  }
-
-  .refDocHospital {
-    display: -webkit-box !important;
-    -webkit-line-clamp: 1 !important;
-    line-clamp: 1 !important;
-    font-size: var(--font-size-xs) !important;
-  }
-
-  .refBookBtnWhite {
-    padding: 7px 16px !important;
-    font-size: var(--font-size-xs) !important;
-  }
-}
-
-.refDoctorCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  border-radius: 16px;
-  background: #0b111e;
-  border: none !important;
-  outline: none !important;
-  box-shadow: none !important;
-  overflow: hidden;
-  height: 310px;
-  min-height: 310px;
-  transition: transform var(--duration-moderate) var(--ease-spring);
-}
-
-.refDoctorCard:hover {
-  transform: translateY(-4px);
-}
-
-.refDocFullImage {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 20%;
-  transition: transform var(--duration-slow) ease;
-}
-
-.refDoctorCard:hover .refDocFullImage {
-  transform: scale(1.06);
-}
-
-.refDocFullGradient {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(6, 11, 20, 0.96) 0%,
-    rgba(6, 11, 20, 0.72) 42%,
-    rgba(6, 11, 20, 0.35) 65%,
-    rgba(6, 11, 20, 0) 80%
-  );
-  pointer-events: none;
-  z-index: 1;
-}
-
-.refDocOverlayContent {
-  position: relative;
-  z-index: 2;
-  margin-top: auto;
-  padding: 16px 16px 16px;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.refDocBottomFlex {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  width: 100%;
-}
-
-.refDocTextCol {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.refDocName {
-  font-family: inherit;
-  font-size: var(--font-size-base);
-  font-weight: 700;
-  color: var(--white);
-  letter-spacing: -0.015em;
-  line-height: 1.25;
-  margin: 0;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.refDocSpecialty {
-  font-size: var(--font-size-xs);
-  font-weight: 500;
-  color: rgba(var(--white-rgb), 0.92);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin-top: 1px;
-}
-
-.refDocExpRow {
-  font-size: var(--font-size-xs);
-  font-weight: 400;
-  color: rgba(var(--white-rgb), 0.80);
-  margin-top: 2px;
-}
-
-.refDocHospital {
-  font-size: var(--font-size-xs);
-  font-weight: 400;
-  color: rgba(var(--white-rgb), 0.72);
-  line-height: 1.35;
-  margin-top: 2px;
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.refBookBtnWhite {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--white);
-  color: var(--color-primary, var(--blue-brand));
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  padding: 7px 16px;
-  border-radius: 8px;
-  text-decoration: none;
-  flex-shrink: 0;
-  align-self: flex-end;
-  box-shadow: 0 2px 8px rgba(var(--black-rgb), 0.25);
-  transition: transform var(--duration-fast) ease, background var(--duration-fast) ease, color var(--duration-fast) ease;
-  white-space: nowrap;
-}
-
-.refBookBtnWhite:hover {
-  background: var(--slate-100);
-  color: #023877;
-  transform: translateY(-1px);
 }

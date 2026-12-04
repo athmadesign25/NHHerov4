@@ -34,7 +34,6 @@ export default function AppliedFilterList({ chips, focusFallback }: {
       <DoctorRefinementRow label="Applied filters">
         <AnimatePresence initial={false} mode="popLayout">{chips.map(chip =>
           <AppliedFilterChip key={chip.key} label={chip.label} accessibleLabel={chip.accessibleLabel} tone="neutral" reducedMotion={reducedMotion}
-            hospitalLocation={chip.key.startsWith("hospitals-") ? chip.label : undefined}
             onRemove={button => remove(button, chip.remove)} />
         )}</AnimatePresence>
       </DoctorRefinementRow>

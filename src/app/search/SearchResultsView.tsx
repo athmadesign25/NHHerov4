@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import Design21SearchResults from "./designs/d21/Design21SearchResults";
-import DoctorListingLoading from "./designs/d21/DoctorListingLoading";
+import styles from "./search.module.css";
 
 const hospitalsData = [
   {
@@ -330,7 +330,7 @@ const articlesData = [
 // TABS imported from searchTabs
 
 export default function SearchResultsPage() {
-  return <Suspense fallback={<DoctorListingLoading/>}>
+  return <Suspense fallback={<div className={styles.previewLoading} role="status">Loading search results…</div>}>
     <Design21SearchResults catalogs={{ hospitals: hospitalsData, treatments: treatmentsData, packages: packagesData, labs: labsData, articles: articlesData }} />
   </Suspense>;
 }

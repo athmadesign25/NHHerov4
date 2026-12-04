@@ -6,14 +6,12 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, ChevronLeft, ChevronRight } from "lucide-react";
 import { HospitalItem } from "@/data/hospitalsData";
-import WholeCardCarousel from "./WholeCardCarousel";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./HospitalCarousel.module.css";
 
 interface HospitalCarouselProps {
   hospitals: HospitalItem[];
   theme?: "dark" | "light";
-  compact?: boolean;
 }
 
 const CARD_STEP = 572; // 528px card width + 44px gap
@@ -147,19 +145,7 @@ export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = 
   );
 }
 
-/** Native, compact variation of the specialty hospital carousel. */
-function CompactHospitalCarousel({ hospitals, theme }: HospitalCarouselProps) {
-  if (!hospitals.length) return null;
-  return <WholeCardCarousel label="Hospitals">
-    {hospitals.map(hospital => <HospitalCard key={hospital.id} hosp={hospital} isLight={theme === "light"} className={styles.cardCompact} />)}
-  </WholeCardCarousel>;
-}
-
-export default function HospitalCarousel(props: HospitalCarouselProps) {
-  return props.compact ? <CompactHospitalCarousel {...props} /> : <SpecialtyHospitalCarousel {...props} />;
-}
-
-function SpecialtyHospitalCarousel({ hospitals, theme = "dark" }: HospitalCarouselProps) {
+export default function HospitalCarousel({ hospitals, theme = "dark" }: HospitalCarouselProps) {
   const isLight = theme === "light";
   const cardsCount = hospitals.length;
   // By default, card 1 (2nd card) sits at center slot (slot 2)

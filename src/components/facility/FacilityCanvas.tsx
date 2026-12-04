@@ -1,53 +1,59 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import { motion, useMotionValue, useTransform } from "framer-motion";
-import { useLibraryHeroBlendShrink } from "@/features/hospital-directory/lib/useHeroShrink";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { motion, useInView, useReducedMotion } from "framer-motion";
+import { useHeroShrink } from "@/lib/useHeroShrink";
 import FacilityHero, { type FacilityHeroProps } from "./FacilityHero";
 import styles from "./FacilityProfile.module.css";
 
+const HERO_AUTO_ADVANCE_MS = 5500;
+
 export default function FacilityCanvas({ hero, children }: { hero: FacilityHeroProps; children: ReactNode }) {
-  const frame = useRef<HTMLDivElement>(null);
-  const { pageBgColor, pageMotionStyle, heroMotionStyle, progress } = useLibraryHeroBlendShrink();
-  const accreditation = useMotionValue(0);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const { containerRef: heroShrinkRef, wrapperStyle: heroWrapperStyle, heroMotionStyle, pageMotionStyle } =
+    useHeroShrink("detail");
+  const inView = useInView(heroShrinkRef);
+  const reduced = useReducedMotion();
+
+  const count = hero.gallery.length;
+  const safeIndex = count ? photoIndex % count : 0;
 
   useEffect(() => {
-    const page = frame.current;
-    const awards = page?.querySelector("#honours");
-    if (!page || !awards) return;
+    if (reduced || !inView || isPaused || isFocused || count < 2) return;
+    const timer = window.setTimeout(() => {
+      setPhotoIndex((prev) => (prev + 1) % count);
+    }, HERO_AUTO_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [safeIndex, inView, isPaused, isFocused, reduced, count]);
 
-    // Match the blog bento's 72% to 28% viewport crossing at both boundaries.
-    const update = () => {
-      const { top, bottom } = awards.getBoundingClientRect();
-      const height = window.innerHeight;
-      const enter = (height * .72 - top) / (height * .44);
-      const leave = (bottom - height * .28) / (height * .44);
-      accreditation.set(Math.max(0, Math.min(1, enter, leave)));
-    };
-    const observer = new ResizeObserver(update);
-    observer.observe(page);
-    observer.observe(awards);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update);
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
-    };
-  }, [accreditation]);
-
-  const background = useTransform(() =>
-    `color-mix(in srgb, ${pageBgColor.get()}, var(--navy-900) ${accreditation.get() * 100}%)`
+  return (
+    <motion.div
+      className={styles.page}
+      style={pageMotionStyle}
+    >
+      <div
+        ref={heroShrinkRef}
+        data-nav-theme="light"
+        style={heroWrapperStyle}
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onFocus={(e) => {
+          if (e.target.matches(":focus-visible")) setIsFocused(true);
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setIsFocused(false);
+        }}
+      >
+        <FacilityHero
+          {...hero}
+          index={safeIndex}
+          onSelect={setPhotoIndex}
+          motionStyle={heroMotionStyle}
+        />
+      </div>
+      {children}
+    </motion.div>
   );
-  const scheme = useTransform([progress, accreditation], ([fold, award]: number[]) =>
-    fold < .34 || award > .54 ? "dark" : "light"
-  );
-
-  return <motion.div ref={frame} className={styles.page} style={{
-    ...pageMotionStyle, backgroundColor: background, color: "var(--facility-ink)", colorScheme: scheme,
-  }}>
-    <FacilityHero {...hero} motionStyle={heroMotionStyle} />
-    {children}
-  </motion.div>;
 }

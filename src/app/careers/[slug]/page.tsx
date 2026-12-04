@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import DetailStickyBreadcrumb from "@/components/speciality/presentation/DetailStickyBreadcrumb";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { Button } from "@/components/ui/Button";
 import {
