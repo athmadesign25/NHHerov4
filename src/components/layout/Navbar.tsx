@@ -130,6 +130,13 @@ export default function Navbar() {
         return;
       }
 
+      // A page may briefly lock the nav state while it repositions scroll itself (e.g. tab switches
+      // under a pinned bar) so the nav — and anything docked to it — does not slide.
+      if (typeof document !== "undefined" && document.documentElement.dataset.navLock === "true") {
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
       const delta = currentScrollY - lastScrollY.current;
 
       // Dead zone: ignore tiny scroll movements / Lenis momentum jitter (less than 12px)
@@ -155,6 +162,12 @@ export default function Navbar() {
       lastScrollY.current = currentScrollY;
     };
 
+    // Lets a page ask for the nav to be revealed without the page itself moving
+    const showNav = () => {
+      setIsVisible(true);
+      document.documentElement.setAttribute("data-nav-visible", "true");
+    };
+    window.addEventListener("nh:show-nav", showNav);
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", probeTheme);
     const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
@@ -163,6 +176,7 @@ export default function Navbar() {
     }
     handleScroll();
     return () => {
+      window.removeEventListener("nh:show-nav", showNav);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", probeTheme);
       if (lenis && typeof lenis.off === "function") {
