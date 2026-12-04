@@ -72,5 +72,6 @@ export function resetAllMobileFiltersParams(applied: URLSearchParams): URLSearch
   const next = mobileFilterCategories.reduce((params, category) => resetMobileFilterCategoryParams(category.key, params), new URLSearchParams(applied));
   next.delete("sort");
   next.delete("nearby");
+  next.delete("oneClinic");
   return next;
 }

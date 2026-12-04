@@ -28,7 +28,7 @@ registerHooks({
 
 const { refineDesign21Doctors, design21CardMode, design21FilterRecovery, findDesign21NextAvailability, matchesDesign21Filter, incompatibleHospitalFilters } = await import("../src/features/search/design21Filters.ts");
 const { matchesFilterOption, matchingAvailabilityOptions, design21FilterSearchGroups } = await import("../src/features/search/design21FilterSearch.ts");
-const { emptyDoctorFilters, filterDoctors, doctorFilterOptions } = await import("../src/features/search/doctorListing.ts");
+const { emptyDoctorFilters, filterDoctors, doctorFilterOptions, readListingParams, activeFilterCount } = await import("../src/features/search/doctorListing.ts");
 const { appliedMobileFilterCategories, mobileFilterCategories, mobileFilterCategoryCount, resetMobileFilterCategory, resetMobileFilterCategoryParams, resetAllMobileFiltersParams } = await import("../src/features/search/mobileDoctorFilters.ts");
 const { design20ListingReturnTo, design20InlineUrl, design20FlowUrl } = await import("../src/features/booking/design20/model.ts");
 const { design20BookingEntryUrl } = await import("../src/features/search/design20BookingEntry.ts");
@@ -278,4 +278,30 @@ test("clear all immediately removes applied refinements while preserving search 
   const url = doctorListingUrl("/book-an-appointment/cardiologist/bangalore", cleared);
   assert.equal(url, "/search/doctors?design=d21&q=heart&location=Bangalore");
   assert.equal(resetAllMobileFiltersParams(cleared).toString(), cleared.toString());
+});
+
+
+test("ONE Clinic scopes card locations and composes with other filters", () => {
+  const clinic = "Narayana Clinic, HSR Layout";
+  const mixed = make("test-mixed-clinic", { hospital: true, video: true }, { hospital: "2026-11-02, 11:00 AM", video: "2026-11-02, 11:00 AM" }, { hospitals: ["Hospital A", clinic] });
+  const filters = { ...emptyDoctorFilters(), oneClinic: true };
+  for (const mode of ["hospital", "video"]) {
+    const results = refineDesign21Doctors([hospital, mixed], filters, mode, "relevance", "", false, new Set(), now);
+    assert.deepEqual(results.map(doctor => doctor.id), [mixed.id]);
+    assert.equal(results[0].hospital, clinic);
+    assert.deepEqual(results[0].hospitals, [clinic]);
+  }
+  assert.equal(filterDoctors([mixed], { ...filters, hospitals: ["Hospital A"] }, "all", now).length, 0);
+  assert.equal(filterDoctors([mixed], { ...filters, hospitals: [clinic], specialties: ["Cardiology"] }, "all", now).length, 1);
+  assert.equal(filterDoctors([mixed], { ...filters, specialties: ["Neurology"] }, "all", now).length, 0);
+});
+
+test("ONE Clinic persists as one filter and Clear all removes it", () => {
+  const params = new URLSearchParams("design=d21&oneClinic=true&location=Bangalore");
+  assert.equal(readListingParams(params).filters.oneClinic, true);
+  assert.equal(activeFilterCount(readListingParams(params).filters), 1);
+  const reset = resetAllMobileFiltersParams(params);
+  assert.equal(reset.has("oneClinic"), false);
+  assert.equal(reset.get("location"), "Bangalore");
+  assert.equal(readListingParams(reset).filters.oneClinic, false);
 });

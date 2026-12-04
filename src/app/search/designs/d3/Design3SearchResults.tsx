@@ -257,6 +257,8 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
             next.delete(key);
             nextFilters[key].forEach((value) => next.append(key, value));
         }
+        next.delete("oneClinic");
+        if (nextFilters.oneClinic) next.set("oneClinic", "true");
         next.delete("availability");
         if (nextFilters.availability !== "any")
             next.set("availability", nextFilters.availability);
@@ -561,6 +563,8 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
                                 next.delete(key);
                                 draftDoctors[key].forEach(value => next.append(key, value));
                             }
+                            next.delete("oneClinic");
+                            if (draftDoctors.oneClinic) next.set("oneClinic", "true");
                             next.delete("availability");
                             next.delete("appointmentDate");
                             next.delete("previouslyBooked");

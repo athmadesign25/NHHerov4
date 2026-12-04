@@ -17,7 +17,6 @@ import HospitalLocationMenu from "./HospitalLocationMenu";
 import HospitalLocationOption from "./HospitalLocationOption";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import NextAvailableSlot, { formatNextAppointment } from "./NextAvailableSlot";
-import ClinicBadge from "./ClinicBadge";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import ExpertiseSummary from "./ExpertiseSummary";
 import SpecialitySummary from "./SpecialitySummary";
@@ -157,7 +156,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
           {locations.length > 1 ? <button ref={locationButtonRef} type="button" className={`${styles.hospital} ${styles.hospitalSelector}`}
             aria-expanded={locOpen} aria-controls={popId}
             aria-label={`${activeHospital}. Change hospital or clinic for ${doc.name}, ${locations.length} locations`} onClick={() => setLocOpen(previous => !previous)}>
-            <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}><ClinicBadge location={activeHospital} />{activeHospital.slice(0, hospitalNameSplit + 1)}<span className={styles.hospitalNameEnd}>{activeHospital.slice(hospitalNameSplit + 1)}{" "}<span className={styles.moreLocations} aria-hidden>· +{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span></span></span>
+            <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}>{activeHospital.slice(0, hospitalNameSplit + 1)}<span className={styles.hospitalNameEnd}>{activeHospital.slice(hospitalNameSplit + 1)}{" "}<span className={styles.moreLocations} aria-hidden>· +{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span></span></span>
             {mobileHospitalName}
           </button> : <p className={styles.hospital} title={activeHospital}><Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}><ClinicLocationName location={activeHospital || "Contact NH for hospital details"} /></span>{mobileHospitalName}</p>}
           <HospitalDirections location={activeHospital} distanceKm={activePractice?.distanceKm} />

@@ -102,3 +102,5 @@
   .review .quickRow > [data-d3-refinement-row] { gap: var(--space-16); }
   .review .chipGroup { width: 100%; }
 }
+
+.clinicLogo { display: block; flex-shrink: 0; width: auto; height: var(--space-16); object-fit: contain; }

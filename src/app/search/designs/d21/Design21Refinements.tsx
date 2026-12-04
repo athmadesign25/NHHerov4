@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import { useState, useSyncExternalStore, type ComponentProps } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpDown, ChevronDown, SlidersHorizontal, History, Video, X } from "lucide-react";
@@ -26,9 +27,14 @@ export default function Design21Refinements(props: ComponentProps<typeof Design1
   const [feedback, setFeedback] = useState("");
   const unavailable = !props.hasDates || props.loading || props.error;
   const appliedCategories = appliedMobileFilterCategories({ filters: props.filters, date: props.date, video: props.mode === "video", sort: props.sort, history: props.historySelected });
-  const appliedCount = appliedCategories.reduce((total, category) => total + category.count, 0);
+  const appliedCount = appliedCategories.reduce((total, category) => total + category.count, 0) + Number(Boolean(props.filters.oneClinic));
   const represented = (category: MobileFilterCategory) => appliedCategories.some(item => item.key === category) || undefined;
   const careControls = [
+    { key: "clinic", selected: Boolean(props.filters.oneClinic), control: <button key="clinic" type="button" className={chip.chip} aria-label="ONE Clinic" aria-pressed={Boolean(props.filters.oneClinic)}
+      onClick={() => props.onFiltersChange({ ...props.filters, oneClinic: !props.filters.oneClinic })}>
+      <Image className={styles.clinicLogo} src="/icons/doctor-card/one-logo.svg" alt="" width={37} height={13} sizes="37px" unoptimized />Clinic
+      <span className={chip.selectionClear} data-selected={Boolean(props.filters.oneClinic)} aria-hidden><X size={14} /></span>
+    </button> },
     { key: "nearby", selected: nearbySelected, control: <NearMeLocation key="nearby" reserveSelectionClear cityOnly label="Near me" location={props.location} selected={nearbySelected} disabled={props.loading || props.error} onLocated={props.onNearMe} onClear={() => props.onNearMe("")} onFeedback={setFeedback} /> },
     { key: "video", selected: props.mode === "video", control: <button key="video" type="button" className={chip.chip} aria-pressed={props.mode === "video"} onClick={() => props.onModeChange(props.mode === "video" ? "hospital" : "video")}>
       <Video size={16} aria-hidden />Video consultation
