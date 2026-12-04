@@ -15,7 +15,7 @@ import { defaultSponsorshipForPatient, isDesign20CouponEligible, isSponsorshipId
 import { design17Patients } from "../design17/patients";
 import { getBookingMemberSelection, getServerBookingMemberSelection, rememberBookingMembers, resetBookingMemberSelection, subscribeBookingMembers } from "./memberSelection";
 import { loadDesign20Draft, rememberDesign20Draft, saveDesign20Draft } from "./draft";
-import { design20CanChooseSlot, design20WithBookingMember, design20BackUrl, design20ProfileEntryUrl, confirmDesign20, design20Available, design20RequestedSelection, design20CanRestoreSelection, design20ChangedSelection, design20ContinuePhase, design20DefaultMember, design20FlowUrl, design20HealthCreditDraft, design20InlineUrl, design20ListingReturnTo, design20PaymentIntent, design20SavedAppointment, design20SignedInDraft, design20SummaryDraft, design20SafeStep, type Design20Draft, type Design20Phase } from "./model";
+import { design20ConfirmedDraft, design20CanChooseSlot, design20WithBookingMember, design20BackUrl, design20ProfileEntryUrl, confirmDesign20, design20Available, design20RequestedSelection, design20CanRestoreSelection, design20ChangedSelection, design20ContinuePhase, design20DefaultMember, design20FlowUrl, design20HealthCreditDraft, design20InlineUrl, design20ListingReturnTo, design20PaymentIntent, design20SavedAppointment, design20SignedInDraft, design20SummaryDraft, design20SafeStep, type Design20Draft, type Design20Phase } from "./model";
 
 import { interruptDesign20Payment, skipDesign20Payment } from "./paymentRecovery";
 
@@ -194,11 +194,11 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
       setNotice(current.discountCode && !next.discountCode ? "The coupon no longer meets its minimum amount after this benefit. Choose another coupon." : "");
     }
   };
-  const addPatient = (patient: PatientDraft) => {
+  const addPatient = (patient: PatientDraft, registrationFeeDue = true) => {
     const current = latest.current;
     if (busy || committing.current || reviewing.current || current.receipt || !authenticated.current || !current.identity || Object.keys(patientErrors(patient, current.identity)).length) return null;
     const id = crypto.randomUUID();
-    const next = reconcileCoupon({ ...current, patients: [...current.patients, { id, patient }], selectedPatientId: id, memberSelectionComplete: true, stage: "appointment" as const, sponsorshipId: null });
+    const next = reconcileCoupon({ ...current, patients: [...current.patients, { id, patient, registrationFeeDue }], selectedPatientId: id, memberSelectionComplete: true, stage: "appointment" as const, sponsorshipId: null });
     update(next);
     rememberBookingMembers(next.patients, id);
     setNotice("");
@@ -309,7 +309,8 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     const receipt = confirmDesign20(current, authenticated.current, paid);
     if (!receipt) return;
     committing.current = true; setBusy(true);
-    const next: Design20Draft = { ...current, receipt, failureHold: null, paymentRecovery: undefined, reservationSkipped: undefined, stage: "confirmation" };
+    const next = design20ConfirmedDraft(current, receipt);
+    rememberBookingMembers(next.patients, next.selectedPatientId);
     const saved = await saveDesign20Draft(next);
     setRecoveryUnavailable(!saved); update(next); setNotice("");
     if (saved) router.replace(design20FlowUrl(next, returnTo, bookingEntry.current));

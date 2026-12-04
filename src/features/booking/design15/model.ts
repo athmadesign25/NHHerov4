@@ -76,7 +76,8 @@ export function parseDesign15Draft(value: unknown, doctorId: string): Design15Dr
       patient.pincode = p.pincode;
     }
     if (Object.keys(patientErrors(patient, identity)).length) return null;
-    patients.push({ id: entry.id, patient }); ids.add(entry.id);
+    if (entry.registrationFeeDue !== undefined && typeof entry.registrationFeeDue !== "boolean") return null;
+    patients.push({ id: entry.id, patient, ...(entry.registrationFeeDue !== undefined ? { registrationFeeDue: entry.registrationFeeDue } : {}) }); ids.add(entry.id);
   }
   if (value.selectedPatientId !== null && !ids.has(value.selectedPatientId)) return null;
   if (!identity && (patients.length || value.selectedPatientId || checkout.hold || checkout.receipt || !emptyTime)) return null;

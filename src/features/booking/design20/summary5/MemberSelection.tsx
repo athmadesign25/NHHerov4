@@ -87,7 +87,7 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose 
         // Reuse the presentation fixture if it has already been linked in this session.
         const existing = draft.patients.find(entry => entry.patient.name === patient.name && entry.patient.dateOfBirth === patient.dateOfBirth && entry.patient.email === patient.email);
         if (existing) flow.selectPatient(existing.id);
-        else if (!flow.addPatient(patient)) return false;
+        else if (!flow.addPatient(patient, false)) return false;
         onContinue(undefined, existing ? "Member selected" : "Member added successfully");
         return true;
       }} />}</> : <>

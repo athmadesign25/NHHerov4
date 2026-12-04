@@ -1,5 +1,7 @@
 "use client";
 
+import { design20RegistrationDue } from "../model";
+
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -45,7 +47,7 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
   const reducedMotion = useReducedMotion();
   const member = draft.patients.find(entry => entry.id === draft.selectedPatientId);
   const choosingMember = draft.stage !== "payment" && (!member || reviewed !== memberReviewRequest);
-  const pricing = design20Pricing(doctor.fee, draft.discountCode, draft.sponsorshipId, draft.useHealthCredits);
+  const pricing = design20Pricing(doctor.fee, draft.discountCode, draft.sponsorshipId, draft.useHealthCredits, design20RegistrationDue(draft));
   const locked = busy || draft.stage === "payment";
   useEffect(() => {
     onEditingChange(choosingMember || editor || Boolean(benefits));

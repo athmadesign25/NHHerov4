@@ -30,7 +30,7 @@ export default function BookingReceipt({ pricing, headingId, payment, showHeadin
               <span className={styles.inlineTotal}>
                 <span className={styles.totalLabel}>{amountLabel}</span>
                 <span className={styles.amounts}>
-                  {pricing.hasDiscount && <s className={styles.originalAmount} aria-label={`Original amount ${pricing.base}`}>{pricing.base}</s>}
+                  {pricing.hasDiscount && <s className={styles.originalAmount} aria-label={`Original amount ${pricing.originalTotal}`}>{pricing.originalTotal}</s>}
                   <strong className={styles.totalAmount}><BookingAmount value={pricing.total} animated /></strong>
                 </span>
               </span>
@@ -44,10 +44,11 @@ export default function BookingReceipt({ pricing, headingId, payment, showHeadin
             aria-hidden={!expanded} inert={!expanded}>
           <dl className={styles.breakdown} aria-label="Bill details">
             <div><dt>Consultation fee</dt><dd>{pricing.base}</dd></div>
+            {pricing.hasRegistrationFee && <div><dt>One-time registration fee</dt><dd>{pricing.registrationFee}</dd></div>}
             {pricing.hasSponsorship && <div className={styles.saving}><dt>{pricing.sponsorship?.label} benefit</dt><dd>−{pricing.sponsorshipDiscount}</dd></div>}
             {pricing.hasCoupon && <div className={styles.saving}><dt>Coupon savings</dt><dd>−{pricing.couponDiscount}</dd></div>}
             {pricing.hasHealthCredits && <div className={styles.saving}><dt>Health credits</dt><dd>−{pricing.healthCreditsDiscount}</dd></div>}
-            {pricing.hasDiscount && <div className={styles.breakdownTotal}><dt>Total amount</dt><dd>{pricing.total}</dd></div>}
+            {(pricing.hasDiscount || pricing.hasRegistrationFee) && <div className={styles.breakdownTotal}><dt>Total amount</dt><dd>{pricing.total}</dd></div>}
           </dl>
           </motion.div>
         </div>

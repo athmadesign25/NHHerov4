@@ -442,3 +442,22 @@ test('1111111111 starts without patients and registration unlocks the normal boo
   assert.ok(design20PaymentDraft(registered, 'online', true, now));
   assert.ok(design20SignedInDraft(registered, identity).patients.some(entry => entry.id === 'existing-self'));
 });
+
+
+test("registration is patient-specific, survives restore and is only included once", async () => {
+  const { design20RegistrationDue, design20ConfirmedDraft } = await import("../src/features/booking/design20/model.ts");
+  const newPatient = { ...patients[0], id: "new-registration", registrationFeeDue: true };
+  const draft = { ...member, patients: [...patients, newPatient], selectedPatientId: newPatient.id };
+  assert.equal(design20RegistrationDue(draft), true);
+  assert.equal(design20RegistrationDue(parseDesign20Draft(draft)), true);
+  assert.equal(design20RegistrationDue({ ...draft, selectedPatientId: patients[0].id }), false);
+  assert.equal(design20RegistrationDue({ ...draft, patients: [{ ...newPatient, registrationFeeDue: false }] }), false);
+  const payable = { ...draft, useHealthCredits: true, stage: "payment" };
+  assert.equal(design20PaymentIntent(payable, "online", "₹250", true, now).destination, "gateway");
+  const receipt = confirmDesign20(payable, true, true, now);
+  assert.ok(receipt);
+  const confirmed = design20ConfirmedDraft(payable, receipt);
+  assert.equal(design20RegistrationDue(parseDesign20Draft(confirmed)), true);
+  assert.equal(confirmed.patients.find(entry => entry.id === newPatient.id).registrationFeeDue, false);
+  assert.equal(design20RegistrationDue({ ...confirmed, receipt: null }), false);
+});
