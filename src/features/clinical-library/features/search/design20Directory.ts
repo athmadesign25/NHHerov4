@@ -9,7 +9,7 @@ import { withDesign3DemoMetadata } from "@/features/search/design3DoctorMetadata
 import { selectDesign17ProfileHospital } from "@/features/search/design17Profile";
 import { design20DirectorySource } from "@/features/search/design20DirectoryData";
 import { withDesign20FeaturedClinicalMetadata } from "@/features/search/design20FeaturedClinicalMetadata";
-import { withDoctorProfileSlugs } from "@/features/search/doctorProfileUrl";
+import { doctorProfileSlug, withDoctorProfileSlugs } from "@/features/search/doctorProfileUrl";
 import { design20PreviewPortrait } from "@/features/search/design20PreviewPortrait";
 import { withPublishedProfileLocations } from "@/features/search/doctorProfileLocations";
 import { fromDirectoryDoctor, type ConsultationMode, type DoctorListingItem } from "@/features/search/doctorListing";
@@ -74,6 +74,8 @@ export const design20Directory = withDoctorProfileSlugs([
   ...design20BangaloreDoctors,
   ...legacyDirectory.filter(doctor => getCityId(doctor.city) !== getCityId("Bangalore")),
 ].map(withPreviewExperience).map(doctor => {
+  // Stakeholder demo: show both Executive and booking history on this card.
+  if (doctor.id === "d20-dr-abhishek-s") doctor = { ...doctor, isExecutive: true };
   // Requested preview-only location swap; keep source clinical data and all other fields intact.
   const locationSource = previewLocations.get(doctor.id);
   if (!locationSource) return doctor;
@@ -144,6 +146,9 @@ export function getDesign20BookingDoctor(id: string, name?: string | null): Book
   return {
     id: doctor.id, name: presentationDoctorName(doctor.name), speciality: doctor.speciality,
     subSpeciality: doctor.degrees, hospital: doctor.hospital, city: doctor.city,
+    // Explicit stakeholder demo payment scenarios, resolved from the canonical doctor.
+    paymentMethods: doctorProfileSlug(doctor) === "dr-abhinandan-s-punit" ? ["hospital"]
+      : doctorProfileSlug(doctor) === "dr-abhishek-s" ? ["online"] : undefined,
     locations: [...new Set([doctor.hospital, ...(doctor.hospitals ?? [])])].map(name => ({ name, city: doctor.city })),
     experienceYears: doctor.experience, rating: doctor.rating, reviews: doctor.reviews,
     img: doctor.img, fee: doctor.fee, languages: [...(doctor.languages ?? [])],

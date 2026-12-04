@@ -20,7 +20,7 @@ export default function AppliedFilterSummary({ value, extraChips, smartLanguage,
   const root = useRef<HTMLDivElement>(null);
   const reducedMotion = Boolean(useReducedMotion());
   const chips = design21AppliedFilters(value, onChange, extraChips, [
-    "appointmentDate", "mode", "previouslyBooked",
+    "appointmentDate", "mode", "previouslyBooked", "oneClinic",
     ...(value.availability === "today" || value.availability === "tomorrow" ? ["availability"] : []),
     ...(smartLanguage ? [`languages-${smartLanguage}`] : []),
   ]);

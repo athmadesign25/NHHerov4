@@ -13,7 +13,7 @@
   .layout { display: grid; grid-template-columns: minmax(0, 34%) minmax(0, 1fr); height: 100%; min-height: 0; }
   .categories { min-width: 0; overflow-y: auto; overscroll-behavior: contain; background: var(--slate-50); border-inline-end: var(--space-1) solid var(--color-border-light); }
   .categories button { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); width: 100%; min-height: var(--space-56); padding: var(--space-12); border: 0; border-inline-start: var(--space-2) solid transparent; background: transparent; color: var(--color-text-secondary); font: inherit; font-size: var(--font-size-sm); line-height: var(--leading-normal); text-align: start; overflow-wrap: anywhere; cursor: pointer; }
-  .categories button[aria-selected="true"] { background: var(--white); border-inline-start-color: var(--red-600); color: var(--red-600); font-weight: 600; }
+  .categories button[aria-selected="true"] { background: linear-gradient(to right, var(--red-50), var(--white) 85%); border-inline-start-color: var(--red-600); color: var(--red-600); font-weight: 600; }
   .count { display: grid; place-items: center; flex-shrink: 0; min-width: var(--space-16); height: var(--space-16); border-radius: var(--radius-full); color: var(--red-600); background: var(--red-50); font-size: var(--font-size-2xs); line-height: var(--leading-none); }
   .panel { min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-12); background: var(--white); }
   .search { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: var(--space-6); min-height: var(--space-48); margin-bottom: var(--space-8); padding-inline: var(--space-8); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); background: var(--white); color: var(--color-primary); }
@@ -33,7 +33,7 @@
   .srOnly { position: absolute; width: var(--space-1); height: var(--space-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (forced-colors: active) {
-  .categories button[aria-selected="true"] { color: Highlight; border-color: Highlight; }
+  .categories button[aria-selected="true"] { background: Canvas; color: Highlight; border-color: Highlight; }
   .categories, .panel, .search { background: Canvas; color: CanvasText; }
 }
 

@@ -42,7 +42,7 @@ export default function MobileDoctorFilters({ filters, preferences: prefs, resul
   const category = categories.find(item => item.key === active)!;
   const facet = active in filters.value && active !== "availability" ? active as DoctorMultiFilterKey : null;
   const options = facet ? design21FilterOptions(filters.doctors, filters.matchingDoctors, filters.value, filters.mode ?? "all", facet)
-    .filter(option => (option.count > 0 || filters.value[facet].includes(option.value)) && matchesDesign21Filter(option.value, query)) : [];
+    .filter(option => (facet === "genders" || option.count > 0 || filters.value[facet].includes(option.value)) && matchesDesign21Filter(option.value, query)) : [];
   const count = (key: MobileFilterCategory) => mobileFilterCategoryCount(key, {
     filters: filters.value, date: prefs.date, video: prefs.video, history: prefs.history, sort: prefs.earliest ? "earliest" : "relevance",
   });

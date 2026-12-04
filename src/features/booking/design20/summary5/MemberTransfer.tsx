@@ -9,10 +9,11 @@ import BookingAvatar from "../../shared/BookingAvatar";
 import { design17PatientAvatar } from "../../design17/patients";
 import { memberDescription } from "./presentation";
 import styles from "./MemberTransfer.module.css";
-import panelStyles from "../../components/AppointmentBookingPanel.module.css";
+import AppointmentPatientRow from "../../components/AppointmentPatientRow";
 
 export interface MemberTransferOrigin {
   identity: DOMRect;
+  name?: DOMRect;
   surface: DOMRect;
 }
 
@@ -39,6 +40,7 @@ export default function MemberTransfer({ origin, member, destination, onComplete
     if (slotHandoff) layer?.showPopover();
     if (slotHandoff) target.setAttribute("data-member-handoff", "true");
     const to = target.getBoundingClientRect();
+    const from = slotHandoff ? origin.name ?? origin.identity : origin.identity;
     // Geometry comes from the live elements, so zoom, wrapping and responsive layouts agree.
     Object.assign(identity.style, { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px` });
     Object.assign(shell.style, { left: `${origin.surface.left}px`, top: `${origin.surface.top}px`, width: `${origin.surface.width}px`, height: `${origin.surface.height}px` });
@@ -53,7 +55,7 @@ export default function MemberTransfer({ origin, member, destination, onComplete
     const move = animate(0, 1, { ...transition,
       onUpdate: progress => {
         const live = slotHandoff ? target.getBoundingClientRect() : to;
-        identity.style.transform = `translate(${origin.identity.left + (live.left - origin.identity.left) * progress - to.left}px, ${origin.identity.top + (live.top - origin.identity.top) * progress - to.top}px)`;
+        identity.style.transform = `translate(${from.left + (live.left - from.left) * progress - to.left}px, ${from.top + (live.top - from.top) * progress - to.top}px)`;
         identity.style.opacity = "1";
       },
       onComplete,
@@ -67,12 +69,11 @@ export default function MemberTransfer({ origin, member, destination, onComplete
   return createPortal(<div ref={overlay} popover={slotHandoff ? "manual" : undefined} className={styles.overlay} aria-hidden>
     <div ref={scrim} className={styles.scrim} />
     <div ref={surface} className={styles.surface} />
-    <div ref={traveler} className={`${styles.identity} ${slotHandoff ? panelStyles.doctorHeader : ""}`}>
-      <BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials />
-      {slotHandoff ? <div className={panelStyles.identityText}>
-        <div className={panelStyles.patientNameRow}><h3>{member.patient.name}</h3><button type="button" tabIndex={-1}>Change</button></div>
-        <p>{memberDescription(member.patient)}</p>
-      </div> : <div><strong>{member.patient.name}</strong><span>{memberDescription(member.patient)}</span></div>}
+    <div ref={traveler} className={styles.identity}>
+      {slotHandoff ? <AppointmentPatientRow patient={member.patient} presentationOnly /> : <>
+        <BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials />
+        <div><strong>{member.patient.name}</strong><span>{memberDescription(member.patient)}</span></div>
+      </>}
     </div>
   </div>, document.body);
 }

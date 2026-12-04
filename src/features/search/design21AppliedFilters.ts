@@ -15,6 +15,8 @@ export function design21AppliedFilters(value: DoctorFilters, onChange: (value: D
       remove: () => onChange({ ...value, [key]: value[key].filter(item => item !== label) }) })));
   if (value.availability !== "any") chips.push({ key: "availability", label: availabilityLabels[value.availability],
     accessibleLabel: `Remove date filter: ${availabilityLabels[value.availability]}`, remove: () => onChange({ ...value, availability: "any" }) });
+  if (value.oneClinic) chips.push({ key: "oneClinic", label: "ONE Clinic", accessibleLabel: "Remove ONE Clinic filter",
+    remove: () => onChange({ ...value, oneClinic: false }) });
   const represented = new Set(representedKeys);
   return [...chips, ...extras].filter(chip => !represented.has(chip.key));
 }

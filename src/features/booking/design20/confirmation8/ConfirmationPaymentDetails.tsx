@@ -5,11 +5,12 @@ import type { design20Pricing } from "../pricing";
 import BookingReceipt from "../summary5/BookingReceipt";
 import styles from "./AppointmentConfirmation8.module.css";
 
-export default function ConfirmationPaymentDetails({ pricing, headingId, payment, children }: {
+export default function ConfirmationPaymentDetails({ pricing, headingId, payment, savingsCopy, children }: {
   pricing: ReturnType<typeof design20Pricing>;
   headingId: string;
   payment?: "online" | "hospital";
   children?: ReactNode;
+  savingsCopy?: string;
 }) {
   const space = useRef<HTMLDivElement>(null);
   const actions = useRef<HTMLDivElement>(null);
@@ -35,7 +36,7 @@ export default function ConfirmationPaymentDetails({ pricing, headingId, payment
   return <section aria-labelledby={headingId}>
     <h2 id={headingId} className={styles.ticketHeading}>Payment details</h2>
     <div ref={space} className={styles.receiptSpace}>
-      <BookingReceipt pricing={pricing} headingId={headingId} payment={payment} showHeading={false} collapsible={false} />
+      <BookingReceipt pricing={pricing} headingId={headingId} payment={payment} savingsCopy={savingsCopy} showHeading={false} collapsible={false} />
       {children && <div ref={actions} className={styles.receiptActions}>{children}</div>}
     </div>
   </section>;

@@ -43,9 +43,8 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
   const confirmed = Boolean(draft.receipt);
   const showConfirmation = confirmed && flow.isUserLoggedIn;
   const reserved = Boolean(draft.reservationSkipped && !draft.receipt && flow.isUserLoggedIn);
-  // Interrupted payments return to review; only an explicit Skip opens the reserved ticket.
-  const pendingOutcome = reserved;
-  const outcome = showConfirmation ? "confirmed" : pendingOutcome ? flow.expired ? "expired" : reserved ? "reserved" : draft.paymentRecovery : undefined;
+  const pendingOutcome = Boolean(!draft.receipt && flow.isUserLoggedIn && draft.failureHold && (draft.paymentRecovery || reserved));
+  const outcome = showConfirmation ? "confirmed" : pendingOutcome ? flow.expired ? "expired" : draft.paymentRecovery ?? "cancelled" : undefined;
   useEffect(() => {
     if (flow.isUserLoggedIn) return protectConfirmedBookingMember();
   }, [flow.isUserLoggedIn]);
@@ -81,11 +80,11 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
           {flow.notice && <p className={styles.notice} role="status">{flow.notice}</p>}
           {draft.paymentRecovery && !pendingOutcome && draft.stage !== "payment" && !draft.receipt && <PaymentRecoveryNotice status={draft.paymentRecovery} expired={flow.expired} covered={pricing.amounts.total === 0} />}
           {pendingOutcome && <AppointmentConfirmation8 doctor={activeDoctor} draft={draft} pricing={pricing} headingRef={heading}
-            recovery={{ status: reserved ? "reserved" : draft.paymentRecovery ?? "cancelled", seconds: flow.seconds, expired: flow.expired, busy: flow.busy,
-              onRetry: () => { void flow.submitReview("online"); }, onChooseSlot: () => { void flow.backToSlots(); }, onSkip: flow.skipPayment }} />}
+            recovery={{ status: draft.paymentRecovery ?? "cancelled", seconds: flow.seconds, expired: flow.expired, busy: flow.busy,
+              onRetry: () => { void flow.submitReview("online"); }, onChooseSlot: () => { void flow.backToSlots(); }, onBookAgain: () => { void flow.backToSlots(); }, onSkip: flow.skipPayment }} />}
           {!draft.receipt && !pendingOutcome && <BookingSummary5 doctor={activeDoctor} flow={flow} memberReviewRequest={memberReviewRequest} onAppointmentBackChange={onAppointmentBackChange} onEditingChange={setEditingSummary} />}
           {draft.stage === "payment" && <RazorpayDemo fee={pricing.total} busy={flow.busy} expired={flow.expired} onPay={() => { void flow.pay(); }} onClose={flow.closePayment} />}
-          {draft.receipt && <AppointmentConfirmation8 key={draft.receipt.ref} doctor={activeDoctor} draft={draft} pricing={pricing} headingRef={heading} />}
+          {draft.receipt && <AppointmentConfirmation8 key={draft.receipt.ref} doctor={activeDoctor} draft={draft} pricing={pricing} headingRef={heading} busy={flow.busy} onPayOnline={flow.payConfirmedOnline} onPayAtHospital={flow.keepHospitalPayment} />}
         </div></div>}
     </div>
     <LoginModal previewOtp isOpen={flow.loaded && !needsSlotSelection && !flow.isUserLoggedIn && !flow.missingReceipt && (flow.loginOpen || !loginDismissed)} onClose={() => { setLoginDismissed(true); flow.setLoginOpen(false); }} onLoginSuccess={identity => flow.onSignedIn(identity)} manageFocus />

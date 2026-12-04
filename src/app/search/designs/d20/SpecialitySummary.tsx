@@ -5,7 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import styles from "./DefaultDoctorCard.module.css";
 import { cardLayoutTransition } from "./cardMotion";
 
-export default function SpecialitySummary({ text, layoutId }: { text: string; layoutId?: string }) {
+export default function SpecialitySummary({ text, layoutId, animateLayout = true }: { text: string; layoutId?: string; animateLayout?: boolean }) {
   const reduced = useReducedMotion();
   const label = useRef<HTMLSpanElement>(null);
   const id = useId();
@@ -26,7 +26,7 @@ export default function SpecialitySummary({ text, layoutId }: { text: string; la
     onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}
     onFocus={() => setOpen(true)} onBlur={() => setOpen(false)}
     onKeyDown={event => { if (event.key === "Escape") setOpen(false); }}>
-    <motion.span ref={label} className={styles.speciality} layout={reduced ? false : "position"} layoutId={layoutId} transition={{ layout: cardLayoutTransition }}
+    <motion.span ref={label} className={styles.speciality} layout={reduced || !animateLayout ? false : "position"} layoutId={layoutId} transition={{ layout: cardLayoutTransition }}
       tabIndex={overflow ? 0 : undefined} aria-describedby={overflow && open ? id : undefined}>
       {text}
     </motion.span>

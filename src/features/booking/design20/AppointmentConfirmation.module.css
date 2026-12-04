@@ -16,8 +16,8 @@
 .page.page[data-confirmation-design="8"] {
   --outcome-fade: var(--color-success);
   background: linear-gradient(to bottom,
-    color-mix(in srgb, var(--outcome-fade) 16%, var(--color-surface)) 0,
-    color-mix(in srgb, var(--outcome-fade) 10%, var(--color-surface)) calc(var(--nav-height) + var(--space-128)),
+    color-mix(in srgb, var(--outcome-fade) 5%, var(--slate-100)) 0,
+    color-mix(in srgb, var(--outcome-fade) 3%, var(--slate-100)) calc(var(--nav-height) + var(--space-128)),
     transparent calc(var(--nav-height) + var(--space-128) * 3)),
     var(--booking-page-background);
 }

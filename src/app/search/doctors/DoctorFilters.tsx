@@ -57,7 +57,7 @@ export default function DoctorFilters({ doctors, matchingDoctors, value, onChang
     const counts = !smartSearch && matchingDoctors ? new Map(doctorFilterOptions(matchingDoctors, value, mode, group.key).map(option => [option.value, option.count])) : null;
     const allOptions = smartSearch ? design21FilterOptions(doctors, matchingDoctors, value, mode, group.key)
       : doctorFilterOptions(doctors, value, mode, group.key).map(option => counts ? { ...option, count: counts.get(option.value) ?? 0 } : option);
-    const options = smartSearch ? allOptions.filter(option => option.count > 0 || value[group.key].includes(option.value)) : allOptions;
+    const options = smartSearch ? allOptions.filter(option => group.key === "genders" || option.count > 0 || value[group.key].includes(option.value)) : allOptions;
     const search = filterQuery ?? searches[group.key] ?? "";
     const matching = options.filter(option => combinedSearch ? matchesFilterOption(label, option.value, search)
       : smartSearch ? matchesDesign21Filter(option.value, search) : option.value.toLowerCase().includes(search.trim().toLowerCase()));
@@ -106,7 +106,7 @@ export default function DoctorFilters({ doctors, matchingDoctors, value, onChang
               return <motion.label key={option.value} className={styles.option} tabIndex={-1} layout={reducedMotion ? false : "position"}
                 initial={reducedMotion ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={transition}>
                 <span className={styles.checkControl}>
-                  <input type="checkbox" checked={selected} disabled={!selected && option.count === 0}
+                  <input type="checkbox" checked={selected} disabled={group.key !== "genders" && !selected && option.count === 0}
                     onChange={() => {
                       if (smartSearch && selected && option.count === 0) {
                         const heading = document.getElementById(triggerId);

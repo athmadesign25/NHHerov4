@@ -30,6 +30,8 @@
   /* Executive appointments: distinct from ordinary NH-red selections. */
   --color-executive: #BE7C00;
   --color-executive-text: #7B5700;
+  --color-booked-text: color-mix(in srgb, var(--violet-600) 75%, var(--color-primary-dark));
+  --color-booked-badge-surface: color-mix(in srgb, var(--violet-600) 10%, var(--color-bg-card));
   --color-executive-surface: color-mix(in srgb, var(--color-executive) 10%, transparent);
   --color-executive-slot-surface: var(--color-executive-surface);
   --color-executive-badge-surface: color-mix(in srgb, var(--color-executive) 10%, var(--color-bg-card));
@@ -534,14 +536,14 @@
   --d17-lite-ink: color-mix(in srgb, var(--d17-card-surface) 90%, var(--color-primary-dark));
   --d17-lite-accent: var(--color-primary);
 
-  /* Keep the booking canvas consistent without stretching the glow on long profiles. */
+  /* Separate light cards from the canvas while preserving the bounded blue glow on long pages. */
   --booking-page-background:
     radial-gradient(ellipse 100% clamp(calc(var(--sp-16) * 3), 65vw, calc(var(--sp-16) * 6)) at 15% 0,
       color-mix(in srgb, var(--color-primary) 8%, transparent),
       color-mix(in srgb, var(--color-primary) 4%, transparent) 40%,
       color-mix(in srgb, var(--color-primary) 1%, transparent) 72%,
       transparent 100%),
-    var(--d17-lite-surface);
+    var(--slate-100);
 
   /* Immutable journey palettes: islands never inherit a surrounding palette. */
   --journey-ink-bg: #0a101c;

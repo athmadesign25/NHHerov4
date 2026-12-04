@@ -113,6 +113,14 @@ them holds at every width. You do not need to write a media query for it.
 For spacing *inside* a section — between cards, rows, labels — use the
 `--space-*` ramp instead.
 
+### Page headings and supporting copy
+
+Doctor listing, booking summary and payment outcomes use `--space-8` between
+the heading and its supporting copy on desktop and mobile, including when a
+heading wraps. Subtext uses `--leading-body`. Apply the gap once: either a
+container gap or a paragraph margin, never both. Keep spacing below the whole
+heading group separate from this internal gap.
+
 ### Booking and health-checkup action docks
 
 Use `--booking-dock-max-width` (896px) and `--booking-dock-gutter`

@@ -9,7 +9,6 @@ import HospitalLocationMenu from "./HospitalLocationMenu";
 import HospitalLocationOption from "./HospitalLocationOption";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import NextAvailableSlot from "./NextAvailableSlot";
-import ClinicBadge from "./ClinicBadge";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import styles from "./HospitalPicker.module.css";
 
@@ -55,7 +54,7 @@ export default function HospitalPicker({ doctor, doctorName, selectedDate, now, 
         aria-expanded={open} aria-controls={panelId}
         aria-label={`${hospital}. Change hospital or clinic for ${doctorName}`}
         onClick={() => setOpen(previous => !previous)}>
-          <span><ClinicBadge location={hospital} />{hospital.slice(0, lastSpace + 1)}<span className={styles.nameEnd}>{hospital.slice(lastSpace + 1)}<ChevronDown className={styles.chevron} size={14} aria-hidden /></span></span>
+          <span>{hospital.slice(0, lastSpace + 1)}<span className={styles.nameEnd}>{hospital.slice(lastSpace + 1)}<ChevronDown className={styles.chevron} size={14} aria-hidden /></span></span>
       </button>
       {directions}
       </div>

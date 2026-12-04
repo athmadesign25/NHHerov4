@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { Check, ChevronRight, Plus, X } from "lucide-react";
+import { Check, ChevronRight, Link as LinkIcon, Plus, X } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import type Lenis from "lenis";
 import { duration, ease } from "@/lib/motion";
@@ -60,7 +60,7 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose 
     if (busy || choosing.current || !draft.patients.some(entry => entry.id === patientId)) return;
     choosing.current = true;
     const identity = row.querySelector<HTMLElement>("[data-member-identity]");
-    const origin = !reduced && identity && surface.current ? { identity: identity.getBoundingClientRect(), surface: surface.current.getBoundingClientRect() } : undefined;
+    const origin = !reduced && identity && surface.current ? { identity: identity.getBoundingClientRect(), name: identity.querySelector("strong")?.getBoundingClientRect(), surface: surface.current.getBoundingClientRect() } : undefined;
     flow.selectPatient(patientId);
     onContinue(origin);
   };
@@ -79,11 +79,11 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose 
         <h2 ref={title} tabIndex={-1} id={`${id}-title`}>{linking ? "Link member using MRN" : adding ? needsFirstMember ? "Add patient details" : "Add new member" : "Who are you booking for?"}</h2>
         <button type="button" className={styles.close} aria-label={linking ? "Close MRN linking" : adding ? "Close add member form" : "Close member selection"} disabled={busy} onClick={back}><X className={styles.closeIcon} aria-hidden /></button>
       </header>
-      {adding && draft.identity ? <><NewMemberForm firstMember={needsFirstMember} identity={draft.identity} accountPhone={draft.patients.find(entry => entry.patient.relation === "self")?.patient.phone} busy={busy} active={!linking} onLinkUsingMrn={() => { setLinking(true); requestAnimationFrame(() => title.current?.focus()); }} onSave={patient => {
+      {(adding || linking) && draft.identity ? <><NewMemberForm firstMember={needsFirstMember} identity={draft.identity} accountPhone={draft.patients.find(entry => entry.patient.relation === "self")?.patient.phone} busy={busy} active={!linking} onLinkUsingMrn={() => { setLinking(true); requestAnimationFrame(() => title.current?.focus()); }} onSave={patient => {
         if (!flow.addPatient(patient)) return false;
         onContinue(undefined, "Member added successfully");
         return true;
-      }} />{linking && <LinkMemberForm identity={draft.identity} busy={busy} onRegister={() => { setLinking(false); requestAnimationFrame(() => title.current?.focus()); }} onLink={patient => {
+      }} />{linking && <LinkMemberForm identity={draft.identity} busy={busy} onRegister={() => { setAdding(true); setLinking(false); requestAnimationFrame(() => title.current?.focus()); }} onLink={patient => {
         // Reuse the presentation fixture if it has already been linked in this session.
         const existing = draft.patients.find(entry => entry.patient.name === patient.name && entry.patient.dateOfBirth === patient.dateOfBirth && entry.patient.email === patient.email);
         if (existing) flow.selectPatient(existing.id);
@@ -102,7 +102,13 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose 
             </button>)}
           </div>
         </div>
-        <div className={styles.addSection}><button type="button" className={styles.add} disabled={busy} onClick={() => { setAdding(true); requestAnimationFrame(() => title.current?.focus()); }}><span className={styles.addIcon} aria-hidden><Plus size={20} /></span>Add new member</button></div>
+        <div className={styles.addSection}>
+          <button type="button" className={styles.add} disabled={busy} onClick={() => { setAdding(true); requestAnimationFrame(() => title.current?.focus()); }}><span className={styles.addIcon} aria-hidden><Plus size={20} /></span><span className={styles.memberCopy}><strong>Add new member</strong><small>Create new profile</small></span></button>
+          <button type="button" className={styles.add} disabled={busy} onClick={() => { setLinking(true); requestAnimationFrame(() => title.current?.focus()); }}>
+            <span className={styles.addIcon} aria-hidden><LinkIcon size={20} /></span>
+            <span className={styles.memberCopy}><strong>Link an existing patient</strong><small>Enter MRN to retrieve patient records</small></span>
+          </button>
+        </div>
       </>}
     </motion.div>
   </dialog>;

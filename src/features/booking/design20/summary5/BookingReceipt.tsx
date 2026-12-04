@@ -9,7 +9,7 @@ import type { design20Pricing } from "../pricing";
 import BookingAmount from "../previous/BookingAmount";
 import styles from "./BookingReceipt.module.css";
 
-export default function BookingReceipt({ pricing, headingId, payment, showHeading = true, defaultExpanded = false, collapsible = true }: { pricing: ReturnType<typeof design20Pricing>; headingId: string; showHeading?: boolean; defaultExpanded?: boolean; collapsible?: boolean; payment?: "online" | "hospital" }) {
+export default function BookingReceipt({ pricing, headingId, payment, showHeading = true, defaultExpanded = false, collapsible = true, savingsCopy }: { pricing: ReturnType<typeof design20Pricing>; headingId: string; showHeading?: boolean; defaultExpanded?: boolean; collapsible?: boolean; payment?: "online" | "hospital"; savingsCopy?: string }) {
   const reduced = useReducedMotion();
   const [disclosed, setExpanded] = useState(defaultExpanded);
   const expanded = !collapsible || disclosed;
@@ -64,7 +64,7 @@ export default function BookingReceipt({ pricing, headingId, payment, showHeadin
         exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : duration.base, ease: ease.out }}
       >
-        <p className={styles.savingsRow}>{payment ? "You saved " : "You’re saving "}<BookingAmount value={pricing.discount} animated /> on this booking!</p>
+        <p className={styles.savingsRow}>{savingsCopy ?? <>{payment ? "You saved " : "You’re saving "}<BookingAmount value={pricing.discount} animated /> on this booking!</>}</p>
         {covered && <p className={styles.coverage}>No payment required. {coveredBy ? `Covered by ${coveredBy}.` : "Your appointment is fully covered."}</p>}
       </motion.div>}
     </AnimatePresence>

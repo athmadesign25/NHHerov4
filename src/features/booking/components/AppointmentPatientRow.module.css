@@ -1,0 +1,9 @@
+.row { display: flex; align-items: center; gap: var(--space-8); min-width: 0; width: 100%; color: var(--color-text); font-size: var(--font-size-sm); line-height: var(--leading-body); white-space: nowrap; }
+.name { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: inherit; font-weight: 500; }
+.separator, .description { flex-shrink: 0; color: var(--color-text-secondary); }
+.row button { position: relative; flex-shrink: 0; border: 0; padding: 0; background: transparent; color: var(--color-primary); font: inherit; font-weight: 400; cursor: pointer; text-underline-offset: var(--space-4); }
+.row button::before { content: ""; position: absolute; inset: calc(var(--space-12) * -1) calc(var(--space-4) * -1); }
+.row button:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
+.row button:disabled { opacity: .5; cursor: default; }
+.row[data-member-handoff="true"] { opacity: 0; }
+@media (hover: hover) and (pointer: fine) { .row button:hover { text-decoration: underline; } }

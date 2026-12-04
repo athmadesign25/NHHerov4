@@ -88,7 +88,7 @@
 
 /* Measure spacing from the visible controls, not their invisible touch areas. */
 .root[data-expanded="true"] [data-appointment-field-heading] {
-  margin-bottom: var(--space-8);
+  margin-bottom: var(--space-4);
 }
 .root[data-expanded="true"] [data-appointment-hospital-control] {
   position: relative;
@@ -178,25 +178,12 @@
   }
 }
 
-@media (hover: hover) { .memberRow button:hover { text-decoration: underline; } }
+.headerIdentities { flex: 1; min-width: 0; }
 
-/* Doctor and patient share one identity header, with a nearby member action. */
-.headerIdentities { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-16); flex: 1; min-width: 0; }
-.patientIdentity { padding-top: var(--space-16); border-top: var(--space-1) dashed var(--slate-300); }
-.patientNameRow { display: flex; align-items: center; flex-wrap: wrap; gap: 0 var(--space-12); }
-.patientNameRow h3 { margin: 0; font-size: var(--font-size-base); line-height: var(--leading-snug); font-weight: 600; overflow-wrap: anywhere; }
-.patientNameRow button { min-height: var(--space-32); margin-block: calc(-1 * var(--space-4)); padding: var(--space-4) 0; border: 0; background: transparent; color: var(--color-primary); font: inherit; font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 400; cursor: pointer; text-underline-offset: var(--space-4); }
-.patientNameRow button:hover { text-decoration: underline; }
-.patientNameRow button:disabled { opacity: .5; cursor: default; }
-.srOnly { position: absolute; width: var(--space-1); height: var(--space-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-@media (min-width: 640px) {
-  .headerIdentities { grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: var(--space-24); }
-  .headerIdentities:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
-  .patientIdentity { border-top: 0; border-left: var(--space-1) dashed var(--slate-300); padding-top: 0; padding-left: var(--space-24); }
-}
+/* Guest login stays within the mobile sheet's bottom edge, outside its content. */
+.guestFooter { display: none; }
 @media (max-width: 639px) {
-  .doctorHeader { align-items: flex-start; }
-  .patientNameRow button { min-height: calc(var(--space-48) - var(--space-4)); margin-block: calc(-1 * var(--space-8)); }
+  .guestFooter { display: flex; flex-shrink: 0; margin-top: auto; padding: var(--space-16) var(--appointment-panel-inset) max(var(--space-16), env(safe-area-inset-bottom)); border-top: var(--space-1) solid var(--color-border-light); background: var(--color-bg-card); }
+  .guestFooter > button { width: 100%; }
+  .root[data-slot-access] [data-appointment-selector] { gap: var(--space-16); }
 }
-
-.identity[data-member-handoff="true"] { opacity: 0; }
