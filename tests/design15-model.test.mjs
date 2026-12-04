@@ -311,7 +311,7 @@ test("new member requires contact and pincode and survives booking draft restora
   const current = draft();
   const patient = { ...current.patients[0].patient, dateOfBirth: "2000-01-01", pincode: "560001", email: "member@example.test" };
   assert.deepEqual(model.patientErrors(patient, mobile), {});
-  for (const [field, value] of [["dateOfBirth", ""], ["dateOfBirth", "2999-01-01"], ["pincode", ""], ["pincode", "012345"], ["phone", ""], ["email", ""], ["email", "not-an-email"]]) {
+  for (const [field, value] of [["dateOfBirth", ""], ["dateOfBirth", "2999-01-01"], ["pincode", ""], ["pincode", "012345"], ["phone", ""], ["email", "not-an-email"]]) {
     assert.ok(model.patientErrors({ ...patient, [field]: value }, mobile)[field]);
   }
   assert.deepEqual(model.patientForIdentity(email, patient), patient);
@@ -319,4 +319,13 @@ test("new member requires contact and pincode and survives booking draft restora
   const restored = model.parseDesign15Draft(current, selection.doctorId);
   assert.deepEqual(restored.patients[0].patient, patient);
   assert.equal(model.parseDesign15Draft({ ...current, patients: [{ ...current.patients[0], patient: { ...patient, pincode: "123" } }] }, selection.doctorId), null);
+});
+
+
+test("new members can register without email for mobile and email accounts", () => {
+  for (const identity of [mobile, email]) {
+    const patient = { name: "New Member", age: "26", gender: "female", relation: "other", phone: "9876543210", dateOfBirth: "2000-01-01", pincode: "560001", email: "" };
+    assert.deepEqual(model.patientErrors(patient, identity), {});
+    assert.equal(model.patientErrors({ ...patient, email: "invalid" }, identity).email, "Enter a valid email address.");
+  }
 });

@@ -75,8 +75,8 @@ export default function NewMemberForm({ identity, accountPhone, busy, active, fi
       <div className={formStyles.contactRow} role="group" aria-label="Contact details">
       {([
         { name: "phone", label: "Mobile number", type: "tel", autoComplete: "tel-national", maxLength: 10 },
-        { name: "email", label: "Email address", type: "email", autoComplete: "email", maxLength: 160 },
-      ] as const).map(field => <MemberTextField key={field.name} id={`${id}-${field.name}`} name={field.name} label={field.label} type={field.type} autoComplete={field.autoComplete} inputMode={field.name === "email" ? "email" : "numeric"} required maxLength={field.maxLength} readOnly={field.name === "phone"} value={patient[field.name]} disabled={busy || field.name === "phone"} error={errors[field.name]}
+        { name: "email", label: "Email address (optional)", type: "email", autoComplete: "email", maxLength: 160 },
+      ] as const).map(field => <MemberTextField key={field.name} id={`${id}-${field.name}`} name={field.name} label={field.label} type={field.type} autoComplete={field.autoComplete} inputMode={field.name === "email" ? "email" : "numeric"} required={field.name === "phone"} maxLength={field.maxLength} readOnly={field.name === "phone"} value={patient[field.name]} disabled={busy || field.name === "phone"} error={errors[field.name]}
         prefix={field.name === "phone" ? <><span>🇮🇳</span> +91</> : undefined}
         helper={field.name === "phone" ? "All communications will be done on this mobile number." : undefined}
         onChange={field.name === "email" ? event => setPatient({ ...patient, email: event.target.value }) : undefined} />)}
