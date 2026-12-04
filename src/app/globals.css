@@ -25,6 +25,8 @@
   /* Executive appointments: distinct from ordinary NH-red selections. */
   --color-executive: #BE7C00;
   --color-executive-text: #7B5700;
+  --color-booked-text: color-mix(in srgb, var(--violet-600) 75%, var(--color-primary-dark));
+  --color-booked-badge-surface: color-mix(in srgb, var(--violet-600) 10%, var(--color-bg-card));
   --color-executive-surface: color-mix(in srgb, var(--color-executive) 10%, transparent);
   --color-executive-slot-surface: var(--color-executive-surface);
   --color-executive-badge-surface: color-mix(in srgb, var(--color-executive) 10%, var(--color-bg-card));

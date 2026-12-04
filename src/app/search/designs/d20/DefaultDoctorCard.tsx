@@ -4,8 +4,8 @@ import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronDown, ChevronRight, History, UserRound } from "lucide-react";
-import ExecutiveIcon from "@/features/booking/components/ExecutiveIcon";
+import { ArrowRight, ChevronDown, ChevronRight, UserRound } from "lucide-react";
+import DoctorCardTags from "./DoctorCardTags";
 import { indiaDate } from "@/features/booking/appointmentTime";
 import { doctorHospitals, readListingParams, withSelectedDoctorHospital, type ConsultationMode, type DoctorListingItem } from "@/features/search/doctorListing";
 import { presentationDoctorName } from "@/features/design-preview/presentationCopy";
@@ -114,6 +114,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   return <motion.article aria-labelledby={nameId} className={styles.card} data-doctor-card data-locations-open={locOpen || undefined} data-expanding-preview={expandFromSurface || undefined}
     layoutId={cardDesign === "d20" && !reduced && !expandFromSurface ? `d20-card-${doc.id}` : undefined}
     initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25, ease: [.22, 1, .36, 1] }}>
+    <DoctorCardTags executive={doc.isExecutive} previouslyBooked={bookedEarlier} />
     <div className={styles.overview}>
     <div className={styles.portraitStack}>
     <div className={`${styles.portrait} ${officialPortrait ? styles.officialPortrait : ""} ${thumbnailPortrait ? styles.thumbnailPortrait : ""}`}>
@@ -121,17 +122,12 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
         ? <><div className={styles.photoFrame}><Image src={doc.img} alt="" fill sizes={isDesign21 ? "(max-width: 767px) 60vw, (max-width: 1199px) 48vw, (max-width: 1519px) 36vw, 408px" : "(max-width: 639px) calc(100vw - 32px), (max-width: 1199px) 48vw, (max-width: 1519px) 36vw, 408px"} loading={priority ? "eager" : "lazy"} className={styles.photo} onError={() => setFailedImage(doc.img)} /></div>
           {thumbnailPortrait && <Image src={doc.img} alt="" fill sizes={isDesign21 ? "(max-width: 767px) 100vw, 408px" : "(max-width: 639px) 100vw, 408px"} className={styles.photoAmbient} aria-hidden />}</>
         : <div className={styles.portraitFallback}><UserRound size={64} strokeWidth={1} aria-hidden /><span>Photo unavailable</span></div>}
-      {doc.isExecutive && <span className={`${styles.tag} ${styles.tagExecutive} ${styles.imageExecutive}`}><ExecutiveIcon />Executive</span>}
     </div>
     <Link href={profileUrl} className={styles.mobileProfileLink} aria-label={`View profile of ${doc.name}`}><span>View profile</span><ChevronRight size={14} aria-hidden /></Link>
     </div>
     <span className={styles.scrim} aria-hidden />
     <ProfileShare className={styles.share} doctorName={doc.name} profileUrl={profileUrl} />
     <header className={styles.identity}>
-      {(doc.isExecutive || bookedEarlier) && <div className={styles.tags}>
-        {doc.isExecutive && <span className={`${styles.tag} ${styles.tagExecutive}`}><ExecutiveIcon />Executive</span>}
-        {bookedEarlier && <span className={`${styles.tag} ${styles.tagBooked}`}><History size={13} aria-hidden />{isDesign21 ? "Previously booked" : "Previously consulted"}</span>}
-      </div>}
       <div className={styles.identityText}>
         <h2 id={nameId} className={styles.name} aria-label={doc.name}>
           <motion.span layout={reduced ? false : "position"} layoutId={cardDesign === "d20" && !reduced ? `d20-name-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}><Link href={profileUrl} className={styles.nameLink} aria-label={`View profile of ${doc.name}`}><span>{doc.name}</span><ArrowRight size={14} className={styles.nameCue} aria-hidden /></Link><span className={styles.mobileName}>{doc.name}</span></motion.span>

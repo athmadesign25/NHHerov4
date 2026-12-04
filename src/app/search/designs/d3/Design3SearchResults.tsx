@@ -1,6 +1,8 @@
 "use client";
 import LoginModal from "@/features/auth/LoginModal";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
+import { isNewPatientDemoSession } from "@/features/auth/demo-session";
+import { getBookingMemberSelection, getServerBookingMemberSelection, subscribeBookingMembers } from "@/features/booking/design20/memberSelection";
 import { DESIGN16_BOOKING_DAYS,indiaDate } from "@/features/booking/appointmentTime";
 import { design20ListingReturnTo,design20RequestedSelection } from "@/features/booking/design20/model";
 import { bookingHistoryEntryState } from "@/features/booking/designA/bookingHistoryLease";
@@ -24,7 +26,7 @@ import { useDesign3Search } from "@/features/search/useDesign3Search";
 import { AnimatePresence } from "framer-motion";
 import { ArrowRight,Filter,Info,PhoneCall,X } from "lucide-react";
 import { usePathname,useRouter,useSearchParams } from "next/navigation";
-import { useCallback,useEffect,useMemo,useRef,useState,type ComponentProps,type ComponentType,type MouseEvent } from "react";
+import { useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ComponentProps,type ComponentType,type MouseEvent } from "react";
 import DoctorFilters from "../../doctors/DoctorFilters";
 import DoctorCallToBook from "../../doctors/DoctorCallToBook";
 import LanguageShortcut from "../d16/LanguageShortcut";
@@ -127,9 +129,11 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     }
     const { isUserLoggedIn } = useAuthState();
     const sessionBookedDoctors = useDesign3BookedDoctors(doctorTab && true && isUserLoggedIn);
+    const historyMember = useSyncExternalStore(subscribeBookingMembers, getBookingMemberSelection, getServerBookingMemberSelection);
+    const firstMemberDemo = isUserLoggedIn && isNewPatientDemoSession();
     const bookedDoctors = useMemo(() => design17ConsultationHistory(sessionBookedDoctors, {
-        variant: "d21", live, authenticated: doctorTab && isUserLoggedIn,
-    }), [sessionBookedDoctors, live, doctorTab, isUserLoggedIn]);
+        variant: "d21", live, authenticated: doctorTab && isUserLoggedIn, memberId: historyMember.selectedId, firstMemberDemo,
+    }), [sessionBookedDoctors, live, doctorTab, isUserLoggedIn, historyMember.selectedId, firstMemberDemo]);
     const historyLabel = "Previously booked";
     const [pendingUrl, setPendingUrl] = useState<string | null>(null);
     const detailsBookingUrl = useRef<string | null>(null);

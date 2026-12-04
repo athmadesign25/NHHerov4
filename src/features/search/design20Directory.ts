@@ -74,6 +74,8 @@ export const design20Directory = withDoctorProfileSlugs([
   ...design20BangaloreDoctors,
   ...legacyDirectory.filter(doctor => getCityId(doctor.city) !== getCityId("Bangalore")),
 ].map(withPreviewExperience).map(doctor => {
+  // Stakeholder demo: show both the Executive and booking-history states on this card.
+  if (doctor.id === "d20-dr-abhishek-s") doctor = { ...doctor, isExecutive: true };
   // Requested preview-only location swap; keep source clinical data and all other fields intact.
   const locationSource = previewLocations.get(doctor.id);
   if (!locationSource) return doctor;

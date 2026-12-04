@@ -1,0 +1,30 @@
+.corner {
+  position: absolute;
+  inset-block-start: calc(var(--space-16) * -1);
+  inset-inline-end: 0;
+  z-index: 7;
+  display: flex;
+  align-items: stretch;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm) var(--radius-lg) 0 var(--radius-lg);
+  pointer-events: none;
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  min-height: var(--space-24);
+  padding: var(--space-2) var(--space-10);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+}
+.tag > svg { width: var(--space-12); height: var(--space-12); flex: none; }
+.executive { color: var(--color-executive-text); background: var(--color-executive-badge-surface); }
+.booked { color: var(--color-booked-text); background: var(--color-booked-badge-surface); }
+@media (forced-colors: active) {
+  .tag { color: CanvasText; background: Canvas; outline: var(--space-1) solid CanvasText; outline-offset: calc(var(--space-1) * -1); }
+}
