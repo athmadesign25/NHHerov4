@@ -8,7 +8,10 @@
 .couponGradientEnd { stop-color: var(--journey-paper-success); }
 .sponsorGradientStart { stop-color: var(--blue-500); }
 .sponsorGradientEnd { stop-color: var(--color-primary); }
-.coin { display: grid; place-items: center; width: var(--space-20); height: var(--space-20); border: var(--space-1) solid var(--color-warning); border-radius: var(--radius-full); background: linear-gradient(to bottom right, var(--journey-ink-gold), var(--color-warning)); color: var(--journey-paper-gold); box-shadow: inset 0 0 0 var(--space-1) color-mix(in srgb, var(--color-bg-card) 55%, transparent); }
 .brand img { display: block; object-fit: contain; }
 .oneHealth { width: calc(var(--sp-4) + var(--sp-1) / 2); max-width: none; height: auto; }
 .nh { width: var(--benefit-icon-size, var(--space-20)); height: var(--benefit-icon-size, var(--space-20)); }
+.coin { display: block; flex: none; width: var(--benefit-icon-size, var(--space-20)); height: var(--benefit-icon-size, var(--space-20)); }
+.coinGradientStart { stop-color: color-mix(in srgb, var(--color-warning) 75%, var(--color-text-inverse)); }
+.coinGradientEnd { stop-color: var(--color-warning); }
+.coinSymbol { fill: color-mix(in srgb, var(--journey-ink-gold) 45%, var(--color-text-inverse)); }
