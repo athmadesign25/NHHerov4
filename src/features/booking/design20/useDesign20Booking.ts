@@ -3,11 +3,12 @@
 import { getAppointmentFee } from "@/features/booking/executiveSlots";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { isNewPatientDemoSession } from "@/features/auth/demo-session";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import type { BookingDoctorSummary } from "../types";
 import type { AppointmentSelection, PatientDraft, PaymentChoice } from "../design7/model";
 import { remainingHoldSeconds, sameSelection } from "../design7/model";
-import type { AuthIdentity } from "../design15/auth";
+import { isNewPatientDemoIdentity, NEW_PATIENT_DEMO_PHONE, type AuthIdentity } from "../design15/auth";
 import { failureHoldExpired, patientErrors, type Design15Step } from "../design15/model";
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { defaultSponsorshipForPatient, isDesign20CouponEligible, isSponsorshipId, normalizeDesign20Coupon, type SponsorshipId } from "./pricing";
@@ -19,6 +20,7 @@ import { design20CanChooseSlot, design20WithBookingMember, design20BackUrl, desi
 import { interruptDesign20Payment, skipDesign20Payment } from "./paymentRecovery";
 
 const ACCOUNT: AuthIdentity = { method: "email", value: "signed-in@nh.example" };
+const sessionAccount = (): AuthIdentity => isNewPatientDemoSession() ? { method: "mobile", value: NEW_PATIENT_DEMO_PHONE } : ACCOUNT;
 export interface Design20BookingOptions {
   initialSelection?: AppointmentSelection;
   returnTo: string;
@@ -78,8 +80,9 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
   useEffect(() => {
     if (!authReady) return;
     let cancelled = false;
-    void loadDesign20Draft(doctor.id).then(saved => {
+    void loadDesign20Draft(doctor.id).then(stored => {
       if (cancelled) return;
+      const saved = isNewPatientDemoIdentity(stored?.identity) === isNewPatientDemoSession() ? stored : null;
       const query = new URLSearchParams(initial.current.query);
       const requested = latest.current.selection;
       const returnFromSummary = options.inline === true && query.get("bookingResume") === "1" && query.get("booking") === doctor.id;
@@ -94,7 +97,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
         next = { ...next, identity: saved.identity, patients: saved.patients, selectedPatientId: saved.selectedPatientId, memberSelectionComplete: saved.memberSelectionComplete, useHealthCredits: saved.useHealthCredits };
       }
       if (!authenticated.current && !next.receipt) next = { ...next, identity: null, patients: [], selectedPatientId: null, memberSelectionComplete: false, selection: { ...next.selection, time: "" }, stage: "patient", failureHold: null, paymentRecovery: undefined, reservationSkipped: undefined, sponsorshipId: undefined, discountCode: undefined, useHealthCredits: undefined };
-      if (authenticated.current && !next.identity) next = design20SignedInDraft(next, ACCOUNT);
+      if (authenticated.current && !next.identity) next = design20SignedInDraft(next, sessionAccount());
       if (next.identity && !next.receipt) next = { ...next, patients: design17Patients(next.identity, next.patients) };
       next = design20DefaultMember(design20WithBookingMember(next, getBookingMemberSelection()), authenticated.current);
       if (authenticated.current) rememberBookingMembers(next.patients, next.selectedPatientId);
@@ -135,9 +138,11 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
   }, [doctor.id, options.inline]);
 
   const cancelSignIn = () => { changePhase("slots"); setNotice(""); };
-  const onSignedIn = (identity: AuthIdentity = ACCOUNT) => {
+  const onSignedIn = (identity: AuthIdentity = sessionAccount()) => {
     authenticated.current = true;
-    const current = latest.current;
+    const current = isNewPatientDemoIdentity(identity)
+      ? { ...latest.current, identity: null, patients: [], selectedPatientId: null, receipt: null }
+      : latest.current;
     // Reauthentication reveals the completed receipt as booked. It must not
     // turn the receipt back into an editable draft or recheck a past slot.
     if (current.receipt) {
@@ -279,8 +284,8 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     if (current.receipt) { rememberBookingMembers(current.patients, current.selectedPatientId); return; }
     // An auth event may arrive before or after the shared dialog's callback.
     // Both paths use the same continuation; its synchronous lock prevents double navigation.
-    if (currentPhase.current === "auth") onSignedIn(current.identity ?? ACCOUNT);
-    else if (!current.identity) update(reconcileCoupon(design20WithBookingMember(design20SignedInDraft(current, ACCOUNT), getBookingMemberSelection())));
+    if (currentPhase.current === "auth") onSignedIn(current.identity ?? sessionAccount());
+    else if (!current.identity) update(reconcileCoupon(design20WithBookingMember(design20SignedInDraft(current, sessionAccount()), getBookingMemberSelection())));
   }, [loaded, isUserLoggedIn]);
   useEffect(() => {
     if (!loaded || !isUserLoggedIn || busy || committing.current || reviewing.current) return;

@@ -29,7 +29,7 @@ registerHooks({
 const { refineDesign21Doctors, design21CardMode, design21FilterRecovery, findDesign21NextAvailability, matchesDesign21Filter, incompatibleHospitalFilters } = await import("../src/features/search/design21Filters.ts");
 const { matchesFilterOption, matchingAvailabilityOptions, design21FilterSearchGroups } = await import("../src/features/search/design21FilterSearch.ts");
 const { emptyDoctorFilters, filterDoctors, doctorFilterOptions } = await import("../src/features/search/doctorListing.ts");
-const { appliedMobileFilterCategories, mobileFilterCategories, mobileFilterCategoryCount, resetMobileFilterCategory, resetMobileFilterCategoryParams } = await import("../src/features/search/mobileDoctorFilters.ts");
+const { appliedMobileFilterCategories, mobileFilterCategories, mobileFilterCategoryCount, resetMobileFilterCategory, resetMobileFilterCategoryParams, resetAllMobileFiltersParams } = await import("../src/features/search/mobileDoctorFilters.ts");
 const { design20ListingReturnTo, design20InlineUrl, design20FlowUrl } = await import("../src/features/booking/design20/model.ts");
 const { design20BookingEntryUrl } = await import("../src/features/search/design20BookingEntry.ts");
 const { design17ProfileUrl } = await import("../src/features/search/design17Profile.ts");
@@ -266,4 +266,16 @@ test("panel-only availability and languages stay visible when no smart chip repr
   const filters = { ...emptyDoctorFilters(), availability: "week", languages: ["English"] };
   const chips = design21AppliedFilters(filters, () => {}, [], ["mode", "appointmentDate", "previouslyBooked"]);
   assert.deepEqual(chips.map(chip => chip.key), ["languages-English", "availability"]);
+});
+
+
+test("clear all immediately removes applied refinements while preserving search and city", () => {
+  const applied = new URLSearchParams("design=d21&discoveryPreview=v1&q=heart&location=Bangalore&specialties=Cardiology&specialties=Neurology&hospitals=Hospital+A&languages=English&genders=Female&expertise=Heart+failure&availability=today&appointmentDate=2026-12-04&mode=video&previouslyBooked=true&sort=nearest&nearby=Bangalore");
+  const original = applied.toString();
+  const cleared = resetAllMobileFiltersParams(applied);
+  assert.equal(cleared.toString(), "design=d21&discoveryPreview=v1&q=heart&location=Bangalore");
+  assert.equal(applied.toString(), original);
+  const url = doctorListingUrl("/book-an-appointment/cardiologist/bangalore", cleared);
+  assert.equal(url, "/search/doctors?design=d21&q=heart&location=Bangalore");
+  assert.equal(resetAllMobileFiltersParams(cleared).toString(), cleared.toString());
 });

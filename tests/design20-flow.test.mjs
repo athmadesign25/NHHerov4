@@ -417,3 +417,28 @@ test("slots unlock only after an explicit valid member choice and survive draft 
   assert.equal(parseDesign20Draft({...selected, memberSelectionComplete: "yes"}), null);
   assert.equal(design20CanChooseSlot(design20SignedInDraft(selected, {method: "email", value: "other@example.com"}), true), false);
 });
+
+test('1111111111 starts without patients and registration unlocks the normal booking flow', async () => {
+  const { normalizeAuthIdentity } = await import('../src/features/booking/design15/auth.ts');
+  const { patientErrors } = await import('../src/features/booking/design15/model.ts');
+  const { design17Patients } = await import('../src/features/booking/design17/patients.ts');
+  const { design20WithBookingMember } = await import('../src/features/booking/design20/model.ts');
+  const firstTime = normalizeAuthIdentity('mobile', '1111111111');
+  assert.deepEqual(firstTime, { method: 'mobile', value: '1111111111' });
+  assert.equal(normalizeAuthIdentity('mobile', '2222222222'), null);
+  const emptyAccount = design20SignedInDraft(member, firstTime);
+  assert.deepEqual(emptyAccount.patients, []);
+  assert.equal(emptyAccount.selectedPatientId, null);
+  assert.equal(design20CanChooseSlot(emptyAccount, true), false);
+  assert.ok(parseDesign20Draft(emptyAccount));
+  const oldPreference = { members: design17Patients(identity).map(({id, patient}) => ({id, ...patient})), selectedId: 'existing-self' };
+  assert.deepEqual(design20WithBookingMember(emptyAccount, oldPreference).patients, []);
+  const patient = { name: 'First Member', age: '30', gender: 'male', relation: 'other', phone: '1111111111', email: 'first@example.com', dateOfBirth: '1996-01-01', pincode: '560102' };
+  assert.deepEqual(patientErrors(patient, firstTime), {});
+  const registered = { ...emptyAccount, patients: [{id:'added-first-member', patient}], selectedPatientId:'added-first-member', memberSelectionComplete:true, stage:'appointment' };
+  assert.equal(design20CanChooseSlot(registered, true), true);
+  assert.ok(parseDesign20Draft(registered));
+  assert.equal(design17Patients(firstTime, registered.patients).length, 1);
+  assert.ok(design20PaymentDraft(registered, 'online', true, now));
+  assert.ok(design20SignedInDraft(registered, identity).patients.some(entry => entry.id === 'existing-self'));
+});

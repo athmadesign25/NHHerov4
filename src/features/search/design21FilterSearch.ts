@@ -24,7 +24,7 @@ export function design21FilterOptions(doctors: readonly DoctorListingItem[], mat
 export interface FilterSearchOption { id: string; label: string; selected: boolean; nextFilters: DoctorFilters; clearCustomDate?: boolean }
 export interface FilterSearchGroup { key: string; label: string; options: FilterSearchOption[] }
 
-export function design21FilterSearchGroups({ doctors, matchingDoctors, value, mode = "all", availabilityEnabled = true, showAvailability = true, customDateLabel, hospitalLabel = "Hospital" }: {
+export function design21FilterSearchGroups({ doctors, matchingDoctors, value, mode = "all", availabilityEnabled = true, showAvailability = true, customDateLabel, hospitalLabel = "Hospitals & Clinics" }: {
   doctors: readonly DoctorListingItem[]; matchingDoctors?: readonly DoctorListingItem[]; value: DoctorFilters;
   mode?: ConsultationMode | "all"; availabilityEnabled?: boolean; showAvailability?: boolean; customDateLabel?: string; hospitalLabel?: string;
 }, query: string): FilterSearchGroup[] {

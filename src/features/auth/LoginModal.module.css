@@ -30,7 +30,8 @@
 @media (prefers-reduced-motion: reduce) { .primaryAction { transition: none; } }
 .termsGroup { margin-bottom: var(--space-20); }
 .termsRow { display: flex; align-items: flex-start; gap: var(--space-12); }
-.termsRow input { flex-shrink: 0; width: var(--space-20); height: var(--space-20); margin-top: var(--space-2); accent-color: var(--red-600); cursor: pointer; }
+.termsCheck { --d3-ui-selection: var(--red-600); margin-top: var(--space-2); cursor: pointer; }
+.termsCheck input { width: var(--font-size-lg); height: var(--font-size-lg); }
 .termsRow label { color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); cursor: pointer; }
 .termsRow a { color: var(--color-primary); text-decoration: underline; text-underline-offset: var(--space-2); }
 .termsRow a:hover { color: var(--color-primary-dark); }

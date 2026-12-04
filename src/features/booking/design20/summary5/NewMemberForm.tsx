@@ -11,7 +11,8 @@ import formStyles from "./MemberForm.module.css";
 import MemberTextField from "./MemberTextField";
 import PincodeField from "./PincodeField";
 
-export default function NewMemberForm({ identity, accountPhone, busy, active, onLinkUsingMrn, onSave }: {
+export default function NewMemberForm({ identity, accountPhone, busy, active, firstMember = false, onLinkUsingMrn, onSave }: {
+  firstMember?: boolean;
   identity: AuthIdentity;
   accountPhone?: string;
   busy: boolean;
@@ -48,6 +49,7 @@ export default function NewMemberForm({ identity, accountPhone, busy, active, on
     if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) setErrors(previous => { const next = { ...previous }; delete next[field.name]; return next; });
   }}>
     <div className={`${styles.formFields} ${formStyles.registrationBody}`}>
+      {firstMember && <p className={formStyles.description}>Tell us who this appointment is for.</p>}
       <div className={formStyles.notice}>
         <Info aria-hidden />
         <p>A one-time registration fee applies for new members.<span className={formStyles.mobileRegistrationLink}><br />If you’re already registered, <button className={formStyles.textButton} type="button" disabled={busy} onClick={onLinkUsingMrn}>Link using MRN</button>.</span></p>

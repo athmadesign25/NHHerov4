@@ -3,12 +3,16 @@
 import React, { useState, useEffect, useRef, useId } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronDown, Mail, Smartphone, ArrowLeft } from "lucide-react";
-import { setDemoSession } from "./demo-session";
+import { X, Check, ChevronDown, Mail, Smartphone, ArrowLeft } from "lucide-react";
+import { isNewPatientDemoSession, setDemoSession } from "./demo-session";
 import styles from "./LoginModal.module.css";
+import filterStyles from "@/app/search/doctors/DoctorFilters.module.css";
 import OtpResend from "./OtpResend";
+import CountryCodePicker from "@/components/ui/CountryCodePicker";
 import Image from "next/image";
-import { normalizeAuthIdentity, isValidVerificationCode, type AuthIdentity } from "@/features/booking/design15/auth";
+import { resetBookingMemberSelection } from "@/features/booking/design20/memberSelection";
+import { resetDesign20Drafts } from "@/features/booking/design20/draft";
+import { isNewPatientDemoIdentity, normalizeAuthIdentity, isValidVerificationCode, type AuthIdentity } from "@/features/booking/design15/auth";
 import { DESIGN_PREVIEW_ENABLED } from "@/features/design-preview/designVariants";
 import { acquireInertLease } from "@/lib/inertLease";
 
@@ -93,6 +97,8 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
 
   const completeLogin = () => {
     if (verified.current || !requireTerms()) return;
+    const identity = normalizeAuthIdentity(activeTab, activeTab === "mobile" ? mobileNumber : email) ?? undefined;
+    const firstMemberDemo = isNewPatientDemoIdentity(identity);
     if (typeof window !== "undefined") {
       try {
         // Keep this tab's login usable even when persistent storage is blocked.
@@ -103,12 +109,15 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
       }
       try {
         localStorage.setItem("isLoggedIn", "true");
-        localStorage.setItem("userName", "Aditya");
+        localStorage.setItem("userName", firstMemberDemo ? "Your account" : "Aditya");
       } catch { /* The current tab is signed in; persistent storage is optional. */ }
-      setDemoSession(true);
+      const resetTestAccount = firstMemberDemo || isNewPatientDemoSession();
+      if (resetTestAccount) resetDesign20Drafts();
+      setDemoSession(true, firstMemberDemo);
+      if (resetTestAccount) resetBookingMemberSelection();
     }
     verified.current = true;
-    if (onLoginSuccess) onLoginSuccess(normalizeAuthIdentity(activeTab, activeTab === "mobile" ? mobileNumber : email) ?? undefined);
+    if (onLoginSuccess) onLoginSuccess(identity);
     onClose();
   };
 
@@ -393,14 +402,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                     <div style={{ display: "flex", gap: "12px" }}>
                       {/* Country Code */}
                       <div style={{ position: "relative", width: "100px", flexShrink: 0 }}>
-                        <select
-                          className={styles.countrySelect}
-                          aria-label="Country calling code"
-                          defaultValue="+91"
-                        >
-                          <option value="+91">🇮🇳 +91</option>
-                          <option value="+880">🇧🇩 +880</option>
-                        </select>
+                        <CountryCodePicker className={styles.countrySelect} />
                         <div style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none", color: "var(--color-text-secondary, #475569)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                           <ChevronDown size={16} />
                         </div>
@@ -475,10 +477,10 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
 
               <div className={styles.termsGroup}>
                 <div className={styles.termsRow}>
-                  <input ref={termsRef} id={termsId} type="checkbox" required checked={termsAccepted} aria-invalid={termsError} aria-describedby={termsError ? `${termsId}-error` : undefined} onChange={event => { setTermsAccepted(event.target.checked); setTermsError(false); }} />
-                  <label htmlFor={termsId}>I agree to the <a href="https://www.narayanahealth.org/terms-of-use" target="_blank" rel="noopener noreferrer">Terms of Use<span className={styles.srOnly}> (opens in a new tab)</span></a>.</label>
+                  <span className={`${filterStyles.checkControl} ${styles.termsCheck}`}><input ref={termsRef} id={termsId} type="checkbox" required checked={termsAccepted} aria-invalid={termsError} aria-describedby={termsError ? `${termsId}-error` : undefined} onChange={event => { setTermsAccepted(event.target.checked); setTermsError(false); }} /><Check size={14} strokeWidth={2} absoluteStrokeWidth className={filterStyles.checkIcon} aria-hidden /></span>
+                  <label htmlFor={termsId}>I have read and agree to the <a href="https://www.narayanahealth.org/terms-of-use" target="_blank" rel="noopener noreferrer">Terms of Use<span className={styles.srOnly}> (opens in a new tab)</span></a> and <a href="https://www.narayanahealth.org/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Notice<span className={styles.srOnly}> (opens in a new tab)</span></a></label>
                 </div>
-                {termsError && <p id={`${termsId}-error`} className={styles.termsError} role="alert">Please agree to the Terms of Use to continue.</p>}
+                {termsError && <p id={`${termsId}-error`} className={styles.termsError} role="alert">Please agree to the Terms of Use and Privacy Notice to continue.</p>}
               </div>
 
               {/* Divider */}

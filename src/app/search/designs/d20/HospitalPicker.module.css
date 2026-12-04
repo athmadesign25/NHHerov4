@@ -7,7 +7,7 @@
 .chevron { display: inline-block; margin-inline-start: calc(var(--sp-1) / 2); vertical-align: calc(var(--sp-1) / -4); transition: transform var(--transition-fast); }
 .trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
 
-.picker button[aria-pressed]:focus-visible { outline-offset: -3px; color: var(--card-ink); background: color-mix(in srgb, var(--card-ink) 12%, transparent); }
+.picker button[aria-pressed]:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(-1 * var(--space-2)); }
 @media (prefers-reduced-motion: reduce) { .trigger > span, .chevron, .option { transition: none; } }
 
 /* Keep hospital selection and directions separate, aligned to the first text line. */

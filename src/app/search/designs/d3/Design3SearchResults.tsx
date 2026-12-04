@@ -17,7 +17,7 @@ import { catalogResults,emptyCatalogFilters,filterCatalog,readCatalogFilters,rea
 import { DOCTOR_LANDING_CITIES,getDoctorLandingContext,getDoctorListingCopy } from "@/features/search/doctorLandingPages";
 import { activeFilterCount,emptyDoctorFilters,fromApiDoctor,readListingParams,withSelectedDoctorHospital,type ConsultationMode,type DoctorFilters as DoctorFilterValues,type DoctorListingItem } from "@/features/search/doctorListing";
 import { doctorListingParams,doctorListingUrl } from "@/features/search/doctorListingNavigation";
-import { mobileFilterCategories, mobileFilterCategoryCount, resetMobileFilterCategory, resetMobileFilterCategoryParams, type MobileFilterCategory } from "@/features/search/mobileDoctorFilters";
+import { mobileFilterCategories, mobileFilterCategoryCount, resetMobileFilterCategory, resetMobileFilterCategoryParams, resetAllMobileFiltersParams, type MobileFilterCategory } from "@/features/search/mobileDoctorFilters";
 import { getSearchTabById,getSearchTabFromPathname,getSearchTabPath,type SearchTabId } from "@/features/search/searchTabs";
 import { useDesign3BookedDoctors } from "@/features/search/useDesign3BookedDoctors";
 import { useDesign3Search } from "@/features/search/useDesign3Search";
@@ -410,14 +410,10 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const draftCount = doctorTab ? (refineDoctors(doctors, draftDoctors, (draftVideo ? "video" : "hospital"), sort, draftDate, draftHistory, bookedDoctors, availabilityNow, {}, scheduleContext).length) : filterCatalog(currentItems, draftCatalog).length;
     const sample = !live || !apiCategory;
     const draftHasFilters = draftSort !== "relevance" || activeFilterCount(draftDoctors) > 0 || Boolean(draftDate) || draftHistory || draftVideo;
-    const clearDraftFilters = () => { setDraftSort("relevance"); setDraftDoctors(emptyDoctorFilters()); setDraftVideo(false); setDraftDate(""); setDraftHistory(false); setDraftFilterQuery(""); };
     const mobileDraft = { filters: draftDoctors, date: draftDate, video: draftVideo, sort: draftSort, history: draftHistory };
     const mobileApplied = { filters, date: customDate, video: mode === "video", sort, history: previouslyBooked };
-    const resetDraftCategory = () => {
-        const next = resetMobileFilterCategory(mobileFilterCategory, mobileDraft);
-        setDraftDoctors(next.filters); setDraftDate(next.date); setDraftVideo(next.video); setDraftSort(next.sort); setDraftHistory(next.history); setDraftFilterQuery("");
+    const commitFilterSheetReset = (reset: URLSearchParams) => {
         const applied = doctorListingParams(pathname, window.location.search);
-        const reset = resetMobileFilterCategoryParams(mobileFilterCategory, applied);
         if (reset.toString() === applied.toString()) return;
         const url = doctorListingUrl(pathname, reset);
         resetSheetStateKey.current = design20ListingReturnTo(url);
@@ -425,6 +421,20 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         // Native history updates the applied results without remounting the
         // sheet, including when clearing a route's defining speciality.
         window.history.pushState(null, "", url);
+    };
+    const clearDraftFilters = () => {
+        setDraftSort("relevance"); setDraftDoctors(emptyDoctorFilters()); setDraftVideo(false);
+        setDraftDate(""); setDraftHistory(false); setDraftFilterQuery(""); setFilterQuery("");
+        setDraftCatalog(emptyCatalogFilters());
+        if (doctorTab) {
+            setNearestUnits({});
+            commitFilterSheetReset(resetAllMobileFiltersParams(doctorListingParams(pathname, window.location.search)));
+        } else changeCatalogFilters(emptyCatalogFilters());
+    };
+    const resetDraftCategory = () => {
+        const next = resetMobileFilterCategory(mobileFilterCategory, mobileDraft);
+        setDraftDoctors(next.filters); setDraftDate(next.date); setDraftVideo(next.video); setDraftSort(next.sort); setDraftHistory(next.history); setDraftFilterQuery("");
+        commitFilterSheetReset(resetMobileFilterCategoryParams(mobileFilterCategory, doctorListingParams(pathname, window.location.search)));
     };
     const mobilePreferences = {
         video: draftVideo, onVideoChange: () => setDraftVideo(!draftVideo),
@@ -530,7 +540,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
                 }
             });
         }}>
-    {filterDrawer && <SearchDialog key="filters" className={doctorTab ? mobileFilters.sheet : undefined} title={doctorTab && true ? "Filters" : "Refine your search"} mobileOnly doctorPreview={doctorTab} onClose={() => setFilterDrawer(false)} headerAction={draftHasFilters ? <button type="button" className={d21.drawerClear} aria-label="Clear all filters" onClick={event => { const dialog = event.currentTarget.closest("dialog"); clearDraftFilters(); const tab = dialog?.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]'); if (tab?.getClientRects().length) tab.focus({ preventScroll: true }); else Array.from(dialog?.querySelectorAll<HTMLInputElement>('[data-filter-search] input') ?? []).find(input => input.getClientRects().length)?.focus(); }}>Clear all</button> : undefined} footer={<>
+    {filterDrawer && <SearchDialog key="filters" className={doctorTab ? mobileFilters.sheet : undefined} title={doctorTab && true ? "Filters" : "Refine your search"} mobileOnly doctorPreview={doctorTab} onClose={() => setFilterDrawer(false)} headerAction={draftHasFilters ? <button type="button" className={d21.drawerClear} aria-label="Clear all filters" onClick={() => { clearDraftFilters(); setFilterDrawer(false); }}>Clear all</button> : undefined} footer={<>
       {doctorTab && <span className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{loading ? "Searching…" : error ? "Results unavailable" : `${draftCount} ${draftCount === 1 ? "doctor matches" : "doctors match"} your filters`}</span>}
       {false}
       <button type="button" disabled={draftCount === 0} className={styles.primaryButton} onClick={() => {

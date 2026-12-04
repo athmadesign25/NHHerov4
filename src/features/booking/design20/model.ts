@@ -5,7 +5,7 @@ import { appointmentDates, DESIGN16_BOOKING_DAYS } from "../appointmentTime";
 import { getDesign3BookingSlots, isDesign3BookingSlotAvailable } from "../design3Availability";
 import { confirmDesign15, failureHoldExpired, parseDesign15Draft, patientErrors, patientForIdentity, type Design15Draft, type Design15Step } from "../design15/model";
 import type { BookingMemberSelection } from "./memberSelection";
-import type { AuthIdentity } from "../design15/auth";
+import { isNewPatientDemoIdentity, type AuthIdentity } from "../design15/auth";
 import { design17Patients } from "../design17/patients";
 import { design17ListingReturnTo } from "@/features/search/design17Navigation";
 import { getDesign20DirectoryDoctor } from "@/features/search/design20Directory";
@@ -59,7 +59,8 @@ export function design20SignedInDraft(draft: Design20Draft, identity: AuthIdenti
 /** Apply the navbar's patient choice without changing appointment or payment selections. */
 export function design20WithBookingMember(draft: Design20Draft, preference: BookingMemberSelection): Design20Draft {
   if (!draft.identity || draft.receipt || draft.reservationSkipped) return draft;
-  const missing = preference.members.filter(member => !draft.patients.some(entry => entry.id === member.id));
+  const members = isNewPatientDemoIdentity(draft.identity) ? preference.members.filter(member => !member.id.startsWith("existing-")) : preference.members;
+  const missing = members.filter(member => !draft.patients.some(entry => entry.id === member.id));
   const patients = missing.length ? [...draft.patients, ...missing.map(({ id, ...profile }) => ({ id, patient: patientForIdentity(draft.identity!, { ...profile, phone: profile.phone ?? "", email: profile.email ?? "" }) }))] : draft.patients;
   const member = patients.find(entry => entry.id === preference.selectedId);
   const changed = member && member.id !== draft.selectedPatientId;

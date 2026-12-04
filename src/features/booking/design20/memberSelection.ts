@@ -1,3 +1,4 @@
+import { getDemoSession, isNewPatientDemoSession } from "../../auth/demo-session";
 import { DEFAULT_MEMBERS } from "../familyMembers";
 import type { SavedPatient } from "../design14/patients";
 import type { PatientDraft } from "../design7/model";
@@ -12,17 +13,29 @@ const initial: BookingMemberSelection = {
   selectedId: null,
 };
 // Session memory only: no names, health details or member IDs in URLs/browser storage.
+const empty: BookingMemberSelection = { members: [], selectedId: null };
 let state = initial;
+let newPatientScenario = false;
 const listeners = new Set<() => void>();
 const confirmations = new Set<symbol>();
-export const getBookingMemberSelection = () => state;
+export const getBookingMemberSelection = () => {
+  const scenario = isNewPatientDemoSession();
+  if (scenario !== newPatientScenario) {
+    newPatientScenario = scenario;
+    state = scenario ? empty : initial;
+  }
+  return state;
+};
 export const getServerBookingMemberSelection = () => initial;
 function publish(next: BookingMemberSelection) {
   if (JSON.stringify(next) === JSON.stringify(state)) return;
   state = next;
   listeners.forEach(listener => listener());
 }
-export function resetBookingMemberSelection() { publish(initial); }
+export function resetBookingMemberSelection() {
+  newPatientScenario = isNewPatientDemoSession();
+  publish(newPatientScenario ? empty : initial);
+}
 /** Keep the receipt's patient read-only, including while confirmation navigation is pending. */
 export function protectConfirmedBookingMember() {
   const owner = Symbol();
@@ -34,10 +47,10 @@ export function protectConfirmedBookingMember() {
   };
 }
 function clearWhenSignedOut() {
-  let loggedIn = false;
-  try { loggedIn = localStorage.getItem("isLoggedIn") === "true"; } catch { /* Storage can be unavailable. */ }
-  try { loggedIn ||= sessionStorage.getItem("isLoggedIn") === "true"; } catch { /* Use the other store. */ }
-  if (!loggedIn) resetBookingMemberSelection();
+  const previous = state;
+  getBookingMemberSelection();
+  if (!getDemoSession()) resetBookingMemberSelection();
+  if (previous !== state) listeners.forEach(listener => listener());
 }
 export function subscribeBookingMembers(listener: () => void) {
   listeners.add(listener);

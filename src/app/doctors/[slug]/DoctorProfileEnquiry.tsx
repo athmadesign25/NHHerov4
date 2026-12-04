@@ -1,6 +1,9 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
+import { ChevronDown } from "lucide-react";
+import loginStyles from "@/features/auth/LoginModal.module.css";
+import CountryCodePicker from "@/components/ui/CountryCodePicker";
 import SuccessMark from "@/features/booking/design20/confirmation3/SuccessMark";
 import styles from "./DoctorProfileEnquiry.module.css";
 
@@ -33,7 +36,9 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
     const value = (name: string) => String(fields.get(name) ?? "").trim();
     const nextErrors: Errors = {};
     if (!value("fullName")) nextErrors.fullName = "Enter your full name.";
-    if (!/^\d{10}$/.test(value("mobile").replace(/[\s()-]/g, ""))) nextErrors.mobile = "Enter a 10-digit mobile number.";
+    const mobile = value("mobile").replace(/[\s()-]/g, "");
+    const validMobile = value("countryCode") === "+880" ? /^(?:0?1)\d{9}$/.test(mobile) : /^\d{10}$/.test(mobile);
+    if (!validMobile) nextErrors.mobile = value("countryCode") === "+880" ? "Enter a valid Bangladesh mobile number." : "Enter a 10-digit mobile number.";
     if (value("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value("email"))) nextErrors.email = "Enter a valid email address.";
     if (fields.get("consent") !== "on") nextErrors.consent = "Please agree to the terms and privacy policy to continue.";
     setErrors(nextErrors);
@@ -71,6 +76,7 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
       }}>Request another callback</button>
     </div> : <form ref={form} className={styles.form} onSubmit={submit} noValidate onChange={event => {
       const input = event.target;
+      if (input instanceof HTMLSelectElement && input.name === "countryCode") setErrors(previous => ({ ...previous, mobile: undefined }));
       if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) {
         const name = input.name as Field;
         if (errors[name]) setErrors(previous => ({ ...previous, [name]: undefined }));
@@ -84,7 +90,11 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
       <div className={styles.field}>
         <label htmlFor={fieldId("mobile")}>Mobile number</label>
         <div className={styles.phoneField} data-invalid={!!errors.mobile}>
-          <span aria-hidden>+91</span>
+          <div className={styles.countryCode}>
+            <CountryCodePicker name="countryCode" className={loginStyles.countrySelect}
+              onChange={() => setErrors(previous => ({ ...previous, mobile: undefined }))} />
+            <ChevronDown size={16} aria-hidden />
+          </div>
           <input id={fieldId("mobile")} name="mobile" type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={15} aria-invalid={!!errors.mobile} aria-describedby={describedBy("mobile")} />
         </div>
         {error("mobile")}

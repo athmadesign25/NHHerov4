@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { ChevronRight, Plus, X } from "lucide-react";
+import { Check, ChevronRight, Plus, X } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import type Lenis from "lenis";
 import { duration, ease } from "@/lib/motion";
@@ -26,7 +26,8 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose 
   const title = useRef<HTMLHeadingElement>(null);
   const surface = useRef<HTMLDivElement>(null);
   const startedOnBackdrop = useRef(false);
-  const [adding, setAdding] = useState(false);
+  const needsFirstMember = draft.patients.length === 0;
+  const [adding, setAdding] = useState(needsFirstMember);
   const [linking, setLinking] = useState(false);
   const choosing = useRef(false);
   const reduced = useReducedMotion();
@@ -51,7 +52,7 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose 
   const back = () => {
     if (busy) return;
     if (linking) { setLinking(false); requestAnimationFrame(() => title.current?.focus()); }
-    else if (adding) { setAdding(false); requestAnimationFrame(() => title.current?.focus()); }
+    else if (adding && !needsFirstMember) { setAdding(false); requestAnimationFrame(() => title.current?.focus()); }
     else if (onClose) onClose();
     else void flow.backToSlots();
   };
@@ -75,10 +76,10 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose 
     <motion.div ref={surface} className={styles.surface} initial={reduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }}>
       <span className={styles.handle} aria-hidden />
       <header className={styles.header}>
-        <h2 ref={title} tabIndex={-1} id={`${id}-title`}>{linking ? "Link member using MRN" : adding ? "Add new member" : "Who are you booking for?"}</h2>
+        <h2 ref={title} tabIndex={-1} id={`${id}-title`}>{linking ? "Link member using MRN" : adding ? needsFirstMember ? "Add patient details" : "Add new member" : "Who are you booking for?"}</h2>
         <button type="button" className={styles.close} aria-label={linking ? "Close MRN linking" : adding ? "Close add member form" : "Close member selection"} disabled={busy} onClick={back}><X className={styles.closeIcon} aria-hidden /></button>
       </header>
-      {adding && draft.identity ? <><NewMemberForm identity={draft.identity} accountPhone={draft.patients.find(entry => entry.patient.relation === "self")?.patient.phone} busy={busy} active={!linking} onLinkUsingMrn={() => { setLinking(true); requestAnimationFrame(() => title.current?.focus()); }} onSave={patient => {
+      {adding && draft.identity ? <><NewMemberForm firstMember={needsFirstMember} identity={draft.identity} accountPhone={draft.patients.find(entry => entry.patient.relation === "self")?.patient.phone} busy={busy} active={!linking} onLinkUsingMrn={() => { setLinking(true); requestAnimationFrame(() => title.current?.focus()); }} onSave={patient => {
         if (!flow.addPatient(patient)) return false;
         onContinue(undefined, "Member added successfully");
         return true;
@@ -92,12 +93,12 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose 
       }} />}</> : <>
         <div className={styles.choices} role="region" aria-label="Family members" tabIndex={0} data-lenis-prevent>
           <div className={styles.members} role="group" aria-label="Choose a member">
-            {draft.patients.map(entry => <button type="button" className={styles.member} key={entry.id} data-selected={selectedId === entry.id || undefined} disabled={busy} onClick={event => choose(entry.id, event.currentTarget)}>
+            {draft.patients.map(entry => <button type="button" className={styles.member} key={entry.id} data-selected={selectedId === entry.id || undefined} aria-pressed={selectedId === entry.id} disabled={busy} onClick={event => choose(entry.id, event.currentTarget)}>
               <span className={styles.memberIdentity} data-member-identity>
                 <BookingAvatar src={design17PatientAvatar(entry)} name={entry.patient.name} colorfulInitials />
                 <span className={styles.memberCopy}><strong>{entry.patient.name}</strong><small>{memberDescription(entry.patient)}</small></span>
               </span>
-              <ChevronRight className={styles.chevron} size={20} aria-hidden />
+              {selectedId === entry.id ? <span className={styles.check} aria-hidden><Check size={12} strokeWidth={3} /></span> : <ChevronRight className={styles.chevron} size={20} aria-hidden />}
             </button>)}
           </div>
         </div>

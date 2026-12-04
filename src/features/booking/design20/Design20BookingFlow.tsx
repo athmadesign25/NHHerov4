@@ -11,7 +11,6 @@ import { ArrowLeft } from "lucide-react";
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { design20BookingEntryUrl } from "@/features/search/design20BookingEntry";
 import type { BookingDoctorSummary } from "../types";
-import BookingSupportContact from "../shared/BookingSupportContact";
 import LoginModal from "@/features/auth/LoginModal";
 import RazorpayDemo from "./RazorpayDemo";
 import PaymentRecoveryNotice from "./PaymentRecoveryNotice";
@@ -87,7 +86,6 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
           {draft.receipt && <AppointmentConfirmation8 key={draft.receipt.ref} doctor={activeDoctor} draft={draft} pricing={pricing} headingRef={heading} />}
         </div></div>}
     </div>
-    <BookingSupportContact combined journey hidden={editingSummary || draft.stage === "payment" || !flow.loaded || !flow.isUserLoggedIn} />
     <LoginModal previewOtp isOpen={flow.loaded && !needsSlotSelection && !flow.isUserLoggedIn && !flow.missingReceipt && (flow.loginOpen || !loginDismissed)} onClose={() => { setLoginDismissed(true); flow.setLoginOpen(false); }} onLoginSuccess={identity => flow.onSignedIn(identity)} manageFocus />
   </div>;
 }

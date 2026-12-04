@@ -21,7 +21,8 @@
 .helper { font-size: var(--font-size-sm); line-height: var(--leading-body); color: var(--color-text-secondary); margin-bottom: var(--space-16); }
 .members { display: grid; gap: var(--space-4); border: 0; margin: 0; padding: 0; min-width: 0; }
 .member { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--member-control); align-items: center; gap: var(--space-12); width: 100%; padding: var(--space-12) 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-text); text-align: left; font: inherit; cursor: pointer; transition: background-color var(--duration-fast); }
-.member[data-selected] { background: color-mix(in srgb, var(--red-500) 5%, var(--color-surface)); }
+.member:active:not(:disabled) { background: var(--color-menu-pressed); }
+.check { display: grid; place-items: center; justify-self: center; width: var(--space-20); height: var(--space-20); border-radius: var(--radius-full); background: var(--color-selection-indicator-bg); color: var(--color-selection-indicator); }
 .memberIdentity { display: flex; align-items: center; flex: 1; min-width: 0; gap: var(--space-12); }
 .chevron { --disclosure-icon-hover: transparent; justify-self: center; width: var(--space-20); height: var(--space-20); color: var(--color-text-secondary); }
 .memberCopy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -50,11 +51,11 @@
   .addSection { padding-bottom: max(var(--space-12), env(safe-area-inset-bottom)); }
   .footer { padding-inline: var(--member-inset); }
 }
-@media (hover: hover) {
-  .member:hover { background: var(--journey-paper-icon-bg); }
-  .member[data-selected]:hover { background: color-mix(in srgb, var(--red-500) 8%, var(--color-surface)); }
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .member:hover:not(:active):not(:disabled) { background: var(--color-menu-hover); }
   .add:hover { background: var(--journey-paper-icon-bg); }
   .primary:hover:not(:disabled) { background: var(--color-primary-dark); }
 }
+@media (forced-colors: active) { .check { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
 @media (prefers-reduced-transparency: reduce) { .dialog::backdrop { backdrop-filter: none; } }
 @media (prefers-reduced-motion: reduce) { .dialog * { transition: none; } }

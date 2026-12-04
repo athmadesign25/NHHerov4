@@ -148,6 +148,19 @@ photography remains full bleed rather than using the compact avatar rules.
 Booking action buttons use `--radius-md` (10px), matching the doctor-listing
 CTAs. Keep photo tiles and content containers on their own radius tokens.
 
+### Booking selection rows
+
+Patient, hospital/clinic, location and country choices keep the same
+neutral row surface when selected. A persistent checkmark, radio or checkbox
+uses `--color-selection-indicator` (NH red) on a circular
+`--color-selection-indicator-bg` (`--red-50`, #FEF2F2) fill, with no coloured
+border. Never rely on a row tint alone. Keep normal
+text colours and a separate visible keyboard-focus outline. Row hover feedback
+is limited to desktop fine pointers; touch uses brief pressed feedback. This
+pattern covers menu and bottom-sheet rows, not tabs or date/time pills.
+Filter panels are a separate control pattern: web and mobile share the square
+NH-red checkbox with a white tick; single-choice filters retain radio controls.
+
 ### Motion
 
 ```css

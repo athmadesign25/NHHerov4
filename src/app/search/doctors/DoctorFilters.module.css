@@ -3,7 +3,7 @@
 .groupToggle.unclutteredToggle { padding-inline-end: var(--sp-4); }
 .option { display: flex; align-items: center; gap: var(--sp-1); min-height: calc(var(--sp-5) + var(--sp-1)); padding: var(--sp-1); border-radius: var(--radius-md); font-size: var(--font-size-sm); font-weight: 500; color: var(--d3-ui-text, var(--color-text-secondary)); cursor: pointer; line-height: 1.5; transition: color var(--d3-ui-fast, var(--transition-fast)); }
 .option span { min-width: 0; overflow-wrap: anywhere; }
-.option input { flex-shrink: 0; width: var(--font-size-lg); height: var(--font-size-lg); accent-color: var(--d3-ui-selection, var(--color-emergency)); }
+.option input { flex-shrink: 0; width: var(--font-size-lg); height: var(--font-size-lg); accent-color: var(--color-selection-indicator); }
 .option:has(input:not(:disabled)):active { color: var(--d3-ui-ink-pressed, var(--color-text)); }
 .option:has(input:disabled) { cursor: not-allowed; color: var(--color-text-muted); }
 .optionLabel { flex: 1; }
@@ -11,7 +11,7 @@
 .option:focus-visible, .option input:focus-visible, .clearGroup:focus-visible, .groupToggle:focus-visible { outline: 2px solid var(--d3-ui-focus, var(--color-text-secondary)); outline-offset: 2px; border-radius: var(--radius-sm); }
 .checkControl { display: grid; place-items: center; flex: 0 0 var(--font-size-lg); width: var(--font-size-lg); height: var(--font-size-lg); }
 .checkControl input[type="checkbox"] { grid-area: 1 / 1; margin: 0; appearance: none; -webkit-appearance: none; border: 1px solid var(--color-text-muted); border-radius: calc(var(--sp-1) / 2); background: transparent; cursor: inherit; transition: border-color var(--d3-ui-fast, var(--transition-fast)), background-color var(--d3-ui-fast, var(--transition-fast)); }
-.checkControl input[type="checkbox"]:checked { border-color: var(--d3-ui-selection, var(--color-emergency)); background: var(--d3-ui-selection, var(--color-emergency)); }
+.checkControl input[type="checkbox"]:checked { border-color: var(--color-selection-indicator); background: var(--color-selection-indicator); }
 .checkControl input[type="checkbox"]:focus-visible { border-radius: calc(var(--sp-1) / 2); }
 .checkIcon { grid-area: 1 / 1; pointer-events: none; color: var(--color-text-inverse); opacity: 0; transition: opacity var(--d3-ui-fast, var(--transition-fast)); }
 .checkControl input:checked + .checkIcon { opacity: 1; }
@@ -57,7 +57,7 @@
 .showMore:active { color: var(--d3-ui-action-pressed, var(--color-primary-dark)); }
 .showMore:focus-visible { outline: 2px solid var(--d3-ui-focus, var(--color-text-secondary)); outline-offset: 2px; border-radius: var(--radius-sm); }
 .hint { font-size: var(--font-size-sm); color: var(--color-text-secondary); padding-block: var(--sp-1); }
-@media (hover: hover) {
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   .option:has(input:not(:disabled)):hover:not(:active) { color: var(--d3-ui-ink-hover, var(--color-text)); background: var(--color-menu-hover); }
   .groupToggle:hover:not(:active) { color: var(--d3-ui-ink-hover, var(--color-text)); }
   .search:hover:not(:focus-within) { color: var(--d3-ui-ink-hover, var(--color-text)); }

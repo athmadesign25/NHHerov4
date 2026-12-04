@@ -40,7 +40,7 @@ export function patientErrors(patient: PatientDraft, identity: AuthIdentity | nu
   if (!/^\d{1,3}$/.test(patient.age) || Number(patient.age) > 120) errors.age = "Enter an age from 0 to 120.";
   if (!["female", "male", "other"].includes(patient.gender)) errors.gender = "Select a gender.";
   if (!["self", "spouse", "child", "parent", "other"].includes(patient.relation)) errors.relation = "Choose a relationship.";
-  if (patient.phone && !/^[6-9]\d{9}$/.test(patient.phone)) errors.phone = "Enter a valid mobile number.";
+  if (patient.phone && !normalizeAuthIdentity("mobile", patient.phone)) errors.phone = "Enter a valid mobile number.";
   if (patient.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(patient.email)) errors.email = "Enter a valid email address.";
   const registered = patient.dateOfBirth !== undefined || patient.pincode !== undefined;
   if (registered) Object.assign(errors, memberRegistrationErrors(patient));

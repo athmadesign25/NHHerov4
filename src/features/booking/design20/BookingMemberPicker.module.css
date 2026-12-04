@@ -7,16 +7,12 @@
   color: var(--d7-text); background: var(--color-bg-card); cursor: pointer;
   transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
 }
-.option[data-selected] {
-  border-color: color-mix(in srgb, var(--d7-action) 30%, var(--color-border));
-  background: color-mix(in srgb, var(--d7-action) 3%, var(--color-bg-card));
-}
 .radio { position: absolute; width: var(--space-1); height: var(--space-1); margin: 0; clip-path: inset(50%); overflow: hidden; }
 .check {
   display: grid; place-items: center; width: var(--space-20); height: var(--space-20); flex: 0 0 var(--space-20);
   border: var(--space-1) solid var(--color-text-secondary); border-radius: var(--radius-full); background: var(--color-bg-card);
 }
-.radio:checked + .check { background: var(--d7-action); border-color: var(--d7-action); color: var(--color-text-inverse); }
+.radio:checked + .check { background: var(--color-selection-indicator-bg); border-color: transparent; color: var(--color-selection-indicator); }
 .option:has(.radio:focus-visible) { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 .avatar {
   display: inline-grid; place-items: center; width: var(--space-40); height: var(--space-40); flex: 0 0 var(--space-40);
@@ -37,9 +33,8 @@
 .expand[aria-expanded="true"] svg { transform: rotate(180deg); }
 .container button:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 .option[data-disabled], .container button:disabled { cursor: not-allowed; opacity: .5; }
-@media (hover: hover) and (pointer: fine) {
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   .option:hover:not([data-disabled]) { border-color: var(--color-text-secondary); }
-  .option[data-selected]:hover:not([data-disabled]) { border-color: var(--d7-action); }
   .add:hover:not(:disabled), .expand:hover:not(:disabled) { color: var(--color-primary-dark); }
 }
 @media (max-width: 640px) { .option { gap: var(--space-8); } }
