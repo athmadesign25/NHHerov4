@@ -628,3 +628,13 @@
   .immersiveFeature .overviewShade::before { mask-image: radial-gradient(ellipse 80% 30% at 50% 12%, transparent 55%, rgba(var(--black-rgb), 0.5) 80%, var(--black)); -webkit-mask-image: radial-gradient(ellipse 80% 30% at 50% 12%, transparent 55%, rgba(var(--black-rgb), 0.5) 80%, var(--black)); }
   .overviewNetwork .overviewTicker { margin: 0; padding-block: var(--space-4) var(--space-8); }
 }
+
+/* A lighter scrim over stronger progressive glass leaves the photograph readable. */
+.careCopy::before {
+  inset-block-start: calc(var(--space-32) * -1);
+  background: linear-gradient(to top, rgba(var(--navy-900-rgb), 0.8), rgba(var(--navy-900-rgb), 0.6) 50%, rgba(var(--navy-900-rgb), 0.25) 80%, transparent);
+  backdrop-filter: blur(var(--space-8));
+  -webkit-backdrop-filter: blur(var(--space-8));
+  mask-image: linear-gradient(to top, var(--black) 40%, rgba(var(--black-rgb), 0.8) 60%, rgba(var(--black-rgb), 0.3) 85%, transparent);
+  -webkit-mask-image: linear-gradient(to top, var(--black) 40%, rgba(var(--black-rgb), 0.8) 60%, rgba(var(--black-rgb), 0.3) 85%, transparent);
+}

@@ -212,6 +212,7 @@ export default function BlogCtaBanner({
               {resolvedPrimaryBtn && (
                 /^(mailto:|tel:|https?:)/.test(resolvedPrimaryBtn.href) ? (
                   <a href={resolvedPrimaryBtn.href} className={primaryClass}>
+                    {resolvedPrimaryBtn.icon}
                     <span>{resolvedPrimaryBtn.text}</span>
                   </a>
                 ) : (
