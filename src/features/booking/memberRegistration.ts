@@ -18,7 +18,7 @@ export function memberRegistrationErrors(patient: { dateOfBirth?: string; pincod
   const errors: Record<string, string> = {};
   if (ageFromDateOfBirth(patient.dateOfBirth ?? "") === null) errors.dateOfBirth = "Enter a valid date of birth, up to 120 years ago.";
   if (!normalizeAuthIdentity("mobile", patient.phone)) errors.phone = "Enter a valid 10-digit mobile number.";
-  if (!normalizeAuthIdentity("email", patient.email)) errors.email = "Enter a valid email address.";
+  if (patient.email.trim() && !normalizeAuthIdentity("email", patient.email)) errors.email = "Enter a valid email address.";
   if (!/^[1-9]\d{5}$/.test(patient.pincode ?? "")) errors.pincode = "Enter a valid 6-digit pincode.";
   return errors;
 }

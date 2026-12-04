@@ -1,5 +1,7 @@
 "use client";
 
+import { design20RegistrationDue } from "./model";
+
 import { getAppointmentFee } from "@/features/booking/executiveSlots";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -11,7 +13,6 @@ import { ArrowLeft } from "lucide-react";
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { design20BookingEntryUrl } from "@/features/search/design20BookingEntry";
 import type { BookingDoctorSummary } from "../types";
-import BookingSupportContact from "../shared/BookingSupportContact";
 import LoginModal from "@/features/auth/LoginModal";
 import RazorpayDemo from "./RazorpayDemo";
 import PaymentRecoveryNotice from "./PaymentRecoveryNotice";
@@ -58,7 +59,7 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
   useEffect(() => {
     if (needsSlotSelection) router.replace(slotEntry);
   }, [needsSlotSelection, router, slotEntry]);
-  const pricing = design20Pricing(activeDoctor.fee, draft.discountCode, draft.sponsorshipId, draft.useHealthCredits);
+  const pricing = design20Pricing(activeDoctor.fee, draft.discountCode, draft.sponsorshipId, draft.useHealthCredits, design20RegistrationDue(draft));
   return <div className={`${styles.page} ${pageStyles.page} ${summaryStyles.page} ${showConfirmation || pendingOutcome ? confirmationStyles.page : ""}`} data-design17-booking="d20" data-booking-confirmed={showConfirmation || undefined} data-booking-outcome={outcome} data-confirmation-design={showConfirmation || pendingOutcome ? 8 : undefined}>
     <div className={`${styles.container} ${pageStyles.container} ${previousSummaryStyles.container} ${summary5Styles.container}`}>
       {!showConfirmation && !pendingOutcome && <header className={`${previousSummaryStyles.intro} ${summary5Styles.intro} ${previousSummaryStyles.introWithBack}`}>
@@ -87,7 +88,6 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
           {draft.receipt && <AppointmentConfirmation8 key={draft.receipt.ref} doctor={activeDoctor} draft={draft} pricing={pricing} headingRef={heading} />}
         </div></div>}
     </div>
-    <BookingSupportContact combined journey hidden={editingSummary || draft.stage === "payment" || !flow.loaded || !flow.isUserLoggedIn} />
     <LoginModal previewOtp isOpen={flow.loaded && !needsSlotSelection && !flow.isUserLoggedIn && !flow.missingReceipt && (flow.loginOpen || !loginDismissed)} onClose={() => { setLoginDismissed(true); flow.setLoginOpen(false); }} onLoginSuccess={identity => flow.onSignedIn(identity)} manageFocus />
   </div>;
 }

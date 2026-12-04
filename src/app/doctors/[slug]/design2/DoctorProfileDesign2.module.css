@@ -44,9 +44,8 @@
 .prose { max-width: 70ch; color: var(--profile-muted); font-size: var(--font-size-base); line-height: var(--leading-relaxed); }
 .prose p { margin: 0; }
 .prose p + p { margin-top: var(--space-16); }
-.prose p:first-child { color: var(--profile-ink); }
 .expertise { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--space-32); row-gap: var(--space-16); margin: 0; padding: 0; list-style: none; }
-.expertise li { position: relative; padding-left: var(--space-20); color: var(--profile-ink); font-size: var(--font-size-base); line-height: var(--leading-body); }
+.expertise li { position: relative; padding-left: var(--space-20); color: var(--profile-muted); font-size: var(--font-size-base); line-height: var(--leading-body); }
 .expertise li::before { content: ""; position: absolute; top: .65em; left: 0; width: var(--space-6); height: var(--space-6); border-radius: var(--radius-full); background: var(--color-primary); }
 .subsection { margin-top: var(--space-32); }
 .subsection:first-child { margin-top: 0; }
@@ -58,8 +57,8 @@
 .credentials:last-child { margin-bottom: 0; }
 .professionalRole { margin-bottom: var(--space-24); }
 .professionalRole h3 { margin: 0 0 var(--space-8); color: var(--profile-muted); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 400; }
-.professionalRole p { margin: 0; color: var(--profile-ink); font-size: var(--font-size-base); line-height: var(--leading-body); }
-.credentials li { padding-left: var(--space-16); border-left: var(--space-2) solid rgba(var(--blue-brand-rgb), .25); color: var(--profile-ink); font-size: var(--font-size-base); line-height: var(--leading-body); }
+.professionalRole p { margin: 0; color: var(--profile-muted); font-size: var(--font-size-base); line-height: var(--leading-body); }
+.credentials li { padding-left: var(--space-16); border-left: var(--space-2) solid rgba(var(--blue-brand-rgb), .25); color: var(--profile-muted); font-size: var(--font-size-base); line-height: var(--leading-body); }
 .disclosure { border-bottom: var(--space-1) solid var(--profile-line); }
 .disclosure summary, .faq summary { display: flex; align-items: center; gap: var(--space-16); min-height: var(--space-56); padding-block: var(--space-16); list-style: none; color: var(--profile-ink); font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 500; cursor: pointer; transition: color var(--duration-base); }
 .disclosure summary::-webkit-details-marker, .more summary::-webkit-details-marker, .faq summary::-webkit-details-marker { display: none; }

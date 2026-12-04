@@ -3,10 +3,13 @@
   inset: auto;
   margin: 0;
   padding: 0;
-  width: min(calc(var(--space-128) * 3), calc(100vw - var(--space-16)));
+  width: min(calc(var(--space-128) * 4 + var(--space-48)), calc(100vw - var(--space-16)));
   max-height: calc(var(--space-128) * 2 + var(--space-96) + var(--space-8));
   overflow: hidden;
 }
+
+.sheetOptions { list-style: none; margin: 0; padding: var(--space-8); }
+.sheetOptions > li + li, .menu .options > li + li { margin-top: 0; padding-top: 0; border-top: var(--space-1) solid var(--color-border); }
 
 .menu:popover-open {
   display: flex;

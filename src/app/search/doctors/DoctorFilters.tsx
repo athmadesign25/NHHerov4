@@ -35,7 +35,7 @@ const groups = [
   { key: "genders", label: "Doctor gender", plural: "gender options", Icon: UserRound },
 ] as const;
 
-export default function DoctorFilters({ doctors, matchingDoctors, value, onChange, showAvailability = true, showResultCounts = true, availabilityEnabled = true, mode = "hospital", smartSearch = false, filterQuery, hospitalLabel = "Hospital", customDateLabel, onClearCustomDate }: Props) {
+export default function DoctorFilters({ doctors, matchingDoctors, value, onChange, showAvailability = true, showResultCounts = true, availabilityEnabled = true, mode = "hospital", smartSearch = false, filterQuery, hospitalLabel = "Hospitals & Clinics", customDateLabel, onClearCustomDate }: Props) {
   const id = useId();
   const reducedMotion = useReducedMotion();
   const transition = { duration: reducedMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] as const };

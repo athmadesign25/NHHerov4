@@ -31,9 +31,9 @@
   overflow-wrap: anywhere;
 }
 @media (min-width: 768px) {
-  .banner { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-40); padding: var(--space-32); }
+  .banner { gap: var(--space-40); padding: var(--space-32); }
 }
-@media (min-width: 1024px) { .banner { padding: var(--space-40); gap: var(--space-48); } }
+@media (min-width: 1024px) { .banner { grid-template-columns: minmax(0, .8fr) minmax(0, 2.2fr); padding: var(--space-40); gap: var(--space-48); } }
 @media (max-width: 374px) { .banner { padding: var(--space-16); } }
 @media (forced-colors: active) {
   .banner { background: Canvas; border: var(--space-1) solid CanvasText; }

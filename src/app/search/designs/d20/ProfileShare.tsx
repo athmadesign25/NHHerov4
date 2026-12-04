@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Check, Copy, Share2 } from "lucide-react";
 import cardStyles from "./DefaultDoctorCard.module.css";
 import styles from "./ProfileShare.module.css";
+import DoctorDetailsSheet, { useDoctorDetailsSheet } from "./DoctorDetailsSheet";
 
 interface Props {
   doctorName?: string;
@@ -25,6 +26,7 @@ function cleanProfileUrl(value: string) {
 export default function ProfileShare({ doctorName, title, profileUrl, className }: Props) {
   const displayTitle = title || doctorName || "Page";
   const [open, setOpen] = useState(false);
+  const mobileSheet = useDoctorDetailsSheet();
   const [url, setUrl] = useState("");
   const [nativeAvailable, setNativeAvailable] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -53,6 +55,7 @@ export default function ProfileShare({ doctorName, title, profileUrl, className 
 
   const scheduleClose = () => {
     cancelClose();
+    if (mobileSheet) return;
     // Leave a small bridge across the gap between the trigger and floating glass.
     // A keyboard-opened dialog stays available while its controls have focus.
     if (openOrigin.current === "keyboard" && root.current?.contains(document.activeElement)) return;
@@ -64,7 +67,7 @@ export default function ProfileShare({ doctorName, title, profileUrl, className 
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || mobileSheet) return;
     const popover = panel.current;
     popover?.showPopover();
     if (openOrigin.current === "keyboard") {
@@ -96,12 +99,13 @@ export default function ProfileShare({ doctorName, title, profileUrl, className 
       window.removeEventListener("scroll", scroll, true);
       window.removeEventListener("resize", scroll);
     };
-  }, [open]);
+  }, [open, mobileSheet]);
 
   const openOptions = (origin: "hover" | "pointer" | "keyboard" = "pointer") => {
     if (!trigger.current) return;
     cancelClose();
     openOrigin.current = origin;
+    if (mobileSheet) { setOpen(true); return; }
     const rect = trigger.current.getBoundingClientRect();
     const tokens = getComputedStyle(trigger.current);
     const gap = parseFloat(tokens.getPropertyValue("--sp-1"));
@@ -149,7 +153,7 @@ export default function ProfileShare({ doctorName, title, profileUrl, className 
 
   const openOnHover = (pointerType: string) => {
     cancelClose();
-    if (open || pointerType !== "mouse" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (mobileSheet || open || pointerType !== "mouse" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     if (prepareShare()) openOptions("hover");
   };
 
@@ -183,20 +187,7 @@ export default function ProfileShare({ doctorName, title, profileUrl, className 
   };
 
   const shareText = `${displayTitle}\n${url}`;
-  return (
-    <div ref={root} className={`${styles.root}${className ? ` ${className}` : ""}`} data-share-open={open || undefined}
-      onPointerEnter={cancelClose} onPointerLeave={scheduleClose} onBlur={event => {
-      if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) close();
-    }}>
-      <button ref={trigger} type="button" className={styles.trigger} onClick={event => handleShare(event.detail === 0)}
-        onPointerEnter={event => openOnHover(event.pointerType)}
-        disabled={sharing} aria-label={title ? `Share ${title}` : `Share ${doctorName || "this"}'s profile`}
-        aria-expanded={open} aria-controls={open ? panelId : undefined} aria-haspopup="dialog">
-        <Share2 size={16} strokeWidth={1.8} aria-hidden />
-      </button>
-      {open && <div ref={panel} id={panelId} popover="manual" role="dialog" aria-label="Share"
-        className={`${cardStyles.locationsPopover} ${styles.popover}`} style={position} data-lenis-prevent
-        onPointerEnter={cancelClose} onPointerLeave={scheduleClose}>
+  const shareOptions = <>
         <a className={styles.option} href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer">
           <Image src="/icons/whatsapp.svg" alt="" width={18} height={18} /><span>WhatsApp</span>
         </a>
@@ -213,7 +204,26 @@ export default function ProfileShare({ doctorName, title, profileUrl, className 
           <p id={errorId}>Select and copy this link:</p>
           <input aria-label="Share link" aria-describedby={errorId} readOnly value={url} onFocus={event => event.currentTarget.select()} />
         </div>}
-      </div>}
+  </>;
+
+  return (
+    <div ref={root} className={`${styles.root}${className ? ` ${className}` : ""}`} data-share-open={open || undefined}
+      onPointerEnter={cancelClose} onPointerLeave={scheduleClose} onBlur={event => {
+      if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) close();
+    }}>
+      <button ref={trigger} type="button" className={styles.trigger} onClick={event => handleShare(event.detail === 0)}
+        onPointerEnter={event => openOnHover(event.pointerType)}
+        disabled={sharing} aria-label={title ? `Share ${title}` : `Share ${doctorName || "this"}'s profile`}
+        aria-expanded={open} aria-controls={open ? panelId : undefined} aria-haspopup="dialog">
+        <Share2 size={16} strokeWidth={1.8} aria-hidden />
+      </button>
+      {open && (mobileSheet ? <DoctorDetailsSheet id={panelId} title="Share" triggerRef={trigger} onClose={() => close()}>
+        <div ref={panel} className={styles.sheetContent}>{shareOptions}</div>
+      </DoctorDetailsSheet> : <div ref={panel} id={panelId} popover="manual" role="dialog" aria-label="Share"
+        className={`${cardStyles.locationsPopover} ${styles.popover}`} style={position} data-lenis-prevent
+        onPointerEnter={cancelClose} onPointerLeave={scheduleClose}>
+        {shareOptions}
+      </div>)}
       <span className={styles.srOnly} role="status">{status}</span>
     </div>
   );

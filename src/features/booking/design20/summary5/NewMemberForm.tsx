@@ -11,7 +11,8 @@ import formStyles from "./MemberForm.module.css";
 import MemberTextField from "./MemberTextField";
 import PincodeField from "./PincodeField";
 
-export default function NewMemberForm({ identity, accountPhone, busy, active, onLinkUsingMrn, onSave }: {
+export default function NewMemberForm({ identity, accountPhone, busy, active, firstMember = false, onLinkUsingMrn, onSave }: {
+  firstMember?: boolean;
   identity: AuthIdentity;
   accountPhone?: string;
   busy: boolean;
@@ -48,9 +49,10 @@ export default function NewMemberForm({ identity, accountPhone, busy, active, on
     if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) setErrors(previous => { const next = { ...previous }; delete next[field.name]; return next; });
   }}>
     <div className={`${styles.formFields} ${formStyles.registrationBody}`}>
+      {firstMember && <p className={formStyles.description}>Tell us who this appointment is for.</p>}
       <div className={formStyles.notice}>
         <Info aria-hidden />
-        <p>A one-time registration fee applies for new members.<span className={formStyles.mobileRegistrationLink}><br />If you’re already registered, <button className={formStyles.textButton} type="button" disabled={busy} onClick={onLinkUsingMrn}>Link using MRN</button>.</span></p>
+        <p>A one-time registration fee of ₹100 applies for each new member.<span className={formStyles.mobileRegistrationLink}><br />If you’re already registered, <button className={formStyles.textButton} type="button" disabled={busy} onClick={onLinkUsingMrn}>Link using MRN</button>.</span></p>
       </div>
       <div className={formStyles.registrationGrid}>
       <MemberTextField id={`${id}-name`} name="name" label="Full name" required autoComplete="name" maxLength={80} value={patient.name} disabled={busy} error={errors.name} onChange={event => setPatient({ ...patient, name: event.target.value })} />
@@ -73,8 +75,8 @@ export default function NewMemberForm({ identity, accountPhone, busy, active, on
       <div className={formStyles.contactRow} role="group" aria-label="Contact details">
       {([
         { name: "phone", label: "Mobile number", type: "tel", autoComplete: "tel-national", maxLength: 10 },
-        { name: "email", label: "Email address", type: "email", autoComplete: "email", maxLength: 160 },
-      ] as const).map(field => <MemberTextField key={field.name} id={`${id}-${field.name}`} name={field.name} label={field.label} type={field.type} autoComplete={field.autoComplete} inputMode={field.name === "email" ? "email" : "numeric"} required maxLength={field.maxLength} readOnly={field.name === "phone"} value={patient[field.name]} disabled={busy || field.name === "phone"} error={errors[field.name]}
+        { name: "email", label: "Email address (optional)", type: "email", autoComplete: "email", maxLength: 160 },
+      ] as const).map(field => <MemberTextField key={field.name} id={`${id}-${field.name}`} name={field.name} label={field.label} type={field.type} autoComplete={field.autoComplete} inputMode={field.name === "email" ? "email" : "numeric"} required={field.name === "phone"} maxLength={field.maxLength} readOnly={field.name === "phone"} value={patient[field.name]} disabled={busy || field.name === "phone"} error={errors[field.name]}
         prefix={field.name === "phone" ? <><span>🇮🇳</span> +91</> : undefined}
         helper={field.name === "phone" ? "All communications will be done on this mobile number." : undefined}
         onChange={field.name === "email" ? event => setPatient({ ...patient, email: event.target.value }) : undefined} />)}

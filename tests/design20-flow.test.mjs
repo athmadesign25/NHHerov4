@@ -417,3 +417,61 @@ test("slots unlock only after an explicit valid member choice and survive draft 
   assert.equal(parseDesign20Draft({...selected, memberSelectionComplete: "yes"}), null);
   assert.equal(design20CanChooseSlot(design20SignedInDraft(selected, {method: "email", value: "other@example.com"}), true), false);
 });
+
+test('1111111111 starts without patients and registration unlocks the normal booking flow', async () => {
+  const { normalizeAuthIdentity } = await import('../src/features/booking/design15/auth.ts');
+  const { patientErrors } = await import('../src/features/booking/design15/model.ts');
+  const { design17Patients } = await import('../src/features/booking/design17/patients.ts');
+  const { design20WithBookingMember } = await import('../src/features/booking/design20/model.ts');
+  const firstTime = normalizeAuthIdentity('mobile', '1111111111');
+  assert.deepEqual(firstTime, { method: 'mobile', value: '1111111111' });
+  assert.equal(normalizeAuthIdentity('mobile', '2222222222'), null);
+  const emptyAccount = design20SignedInDraft(member, firstTime);
+  assert.deepEqual(emptyAccount.patients, []);
+  assert.equal(emptyAccount.selectedPatientId, null);
+  assert.equal(design20CanChooseSlot(emptyAccount, true), false);
+  assert.ok(parseDesign20Draft(emptyAccount));
+  const oldPreference = { members: design17Patients(identity).map(({id, patient}) => ({id, ...patient})), selectedId: 'existing-self' };
+  assert.deepEqual(design20WithBookingMember(emptyAccount, oldPreference).patients, []);
+  const patient = { name: 'First Member', age: '30', gender: 'male', relation: 'other', phone: '1111111111', email: 'first@example.com', dateOfBirth: '1996-01-01', pincode: '560102' };
+  assert.deepEqual(patientErrors(patient, firstTime), {});
+  const registered = { ...emptyAccount, patients: [{id:'added-first-member', patient}], selectedPatientId:'added-first-member', memberSelectionComplete:true, stage:'appointment' };
+  assert.equal(design20CanChooseSlot(registered, true), true);
+  assert.ok(parseDesign20Draft(registered));
+  assert.equal(design17Patients(firstTime, registered.patients).length, 1);
+  assert.ok(design20PaymentDraft(registered, 'online', true, now));
+  assert.ok(design20SignedInDraft(registered, identity).patients.some(entry => entry.id === 'existing-self'));
+});
+
+
+test("registration is patient-specific, survives restore and is only included once", async () => {
+  const { design20RegistrationDue, design20ConfirmedDraft } = await import("../src/features/booking/design20/model.ts");
+  const newPatient = { ...patients[0], id: "new-registration", registrationFeeDue: true };
+  const draft = { ...member, patients: [...patients, newPatient], selectedPatientId: newPatient.id };
+  assert.equal(design20RegistrationDue(draft), true);
+  assert.equal(design20RegistrationDue(parseDesign20Draft(draft)), true);
+  assert.equal(design20RegistrationDue({ ...draft, selectedPatientId: patients[0].id }), false);
+  assert.equal(design20RegistrationDue({ ...draft, patients: [{ ...newPatient, registrationFeeDue: false }] }), false);
+  const payable = { ...draft, useHealthCredits: true, stage: "payment" };
+  assert.equal(design20PaymentIntent(payable, "online", "₹250", true, now).destination, "gateway");
+  const receipt = confirmDesign20(payable, true, true, now);
+  assert.ok(receipt);
+  const confirmed = design20ConfirmedDraft(payable, receipt);
+  assert.equal(design20RegistrationDue(parseDesign20Draft(confirmed)), true);
+  assert.equal(confirmed.patients.find(entry => entry.id === newPatient.id).registrationFeeDue, false);
+  assert.equal(design20RegistrationDue({ ...confirmed, receipt: null }), false);
+});
+
+
+test("a fourth member retains registration due across slot-to-summary and cached drafts", async () => {
+  const { design20WithBookingMember, design20RegistrationDue } = await import("../src/features/booking/design20/model.ts");
+  const fourth = { id: "fourth-member", ...patients[0].patient, name: "Fourth Member", registrationFeeDue: true };
+  const preference = { members: [fourth], selectedId: fourth.id };
+  const transferred = design20WithBookingMember(member, preference);
+  assert.equal(transferred.selectedPatientId, fourth.id);
+  assert.equal(design20RegistrationDue(parseDesign20Draft(transferred)), true);
+  const stale = { ...transferred, patients: transferred.patients.map(entry => entry.id === fourth.id ? { ...entry, registrationFeeDue: undefined } : entry) };
+  assert.equal(design20RegistrationDue(design20WithBookingMember(stale, preference)), true);
+  const registered = { ...preference, members: [{ ...fourth, registrationFeeDue: false }] };
+  assert.equal(design20RegistrationDue(design20WithBookingMember(transferred, registered)), false);
+});

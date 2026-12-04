@@ -164,7 +164,6 @@
 .locationCopy { min-width: 0; overflow-wrap: anywhere; }
 .locationMarker { composes: standard from "../../../../features/booking/design20/BookingDetailIcon.module.css"; }
 .locationOption > svg, .locationOption > .locationIcon, .locationOption > .locationCheck { margin-top: calc((1.5em - var(--sp-2)) / 2); }
-.locationOption[aria-pressed="true"] { color: var(--card-ink); background: var(--color-menu-selected); }
 .card .locationOption:focus-visible { outline-offset: -3px; color: var(--card-ink); background: var(--color-menu-hover); }
 .locationOption:active { background: var(--color-menu-pressed); }
 .locationsPopover.locationsPopover :is(a, button, input):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(var(--space-2) * -1); }
@@ -175,7 +174,7 @@
 .locationAvailability .appointmentTime.appointmentTime { font-size: var(--font-size-xs); line-height: var(--leading-normal); }
 .locationAvailability .consultationIcon.consultationIcon { margin-top: 0; }
 .locationCheck { display: grid; place-items: center; width: var(--sp-2); height: var(--sp-2); flex-shrink: 0; border: 1px solid var(--card-line); border-radius: var(--radius-full); }
-.locationOption[aria-pressed="true"] .locationCheck { background: var(--color-emergency); color: var(--color-text-inverse); border-color: var(--color-emergency); }
+.locationOption[aria-pressed="true"] .locationCheck { background: var(--color-selection-indicator-bg); border-color: transparent; color: var(--color-selection-indicator); }
 .bookingGroup { display: grid; gap: var(--sp-2); margin-top: auto; padding-top: var(--sp-2); border-top: 1px solid var(--card-line); }
 .bookingFacts { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: start; gap: var(--sp-2); }
 .availability { display: grid; gap: calc(var(--sp-1) / 2); min-width: 0; }
@@ -210,8 +209,6 @@
   .book:hover { background: var(--color-primary-light); border-color: var(--color-primary-light); }
   .profileCue:hover, .call:hover { background: var(--icon-glass-active-fill); border-color: var(--icon-glass-active-line); box-shadow: var(--icon-glass-active-shadow); }
   .profileAction:hover { color: var(--color-primary); }
-  .locationOption[aria-pressed="true"]:hover { background: var(--color-menu-pressed); }
-  .locationOption:hover { color: var(--card-ink); background: var(--color-menu-hover); }
   .directions:hover { border-color: color-mix(in srgb, var(--card-ink) 40%, transparent); background: color-mix(in srgb, var(--card-ink) 12%, transparent); }
 }
 /* Closing the expanded panel can leave the pointer over this portrait. Keep
@@ -292,7 +289,7 @@
   background: var(--color-primary-dark);
   border-color: var(--color-primary-dark);
 }
-:global(:is([data-design="d17-lite"], [data-design="d18"], :is([data-design="d20"], [data-design="d21"]))) .locationOption[aria-pressed="true"] .locationCheck { color: var(--color-text-inverse); }
+:global(:is([data-design="d17-lite"], [data-design="d18"], :is([data-design="d20"], [data-design="d21"]))) .locationOption[aria-pressed="true"] .locationCheck { color: var(--color-selection-indicator); }
 @media (hover: hover) and (pointer: fine) {
   :global(:is([data-design="d17-lite"], [data-design="d18"], :is([data-design="d20"], [data-design="d21"]))) .book:hover { background: var(--color-primary-dark); border-color: var(--color-primary-dark); }
   :global(:is([data-design="d17-lite"], [data-design="d18"], :is([data-design="d20"], [data-design="d21"]))) :is(.directions, .call, .profileCue):hover { background: var(--icon-glass-active-fill); border-color: var(--icon-glass-active-line); box-shadow: var(--icon-glass-active-shadow); }
@@ -668,14 +665,14 @@
   }
   /* One visible location row for hospitals, clinics and multiple locations.
      Extend the hit area without changing the space before availability. */
-  :global([data-design="d21"]) .hospitalRow { min-width: 0; --hospital-text-inset: 0; --hospital-first-line: calc(var(--font-size-xs) * var(--leading-body)); min-height: var(--space-24); align-items: center; gap: var(--space-8); }
-  :global([data-design="d21"]) .hospital { min-height: var(--space-24); align-items: center; gap: var(--space-8); padding-block: 0; font-size: var(--font-size-xs); line-height: var(--leading-body); }
+  :global([data-design="d21"]) .hospitalRow { --hospital-text-inset: 0; --hospital-first-line: calc(var(--font-size-xs) * var(--leading-body)); display: grid; grid-template-columns: minmax(0, 1fr) auto; min-width: 0; min-height: var(--space-24); align-items: center; gap: var(--space-8); }
+  :global([data-design="d21"]) .hospital { display: grid; grid-template-columns: var(--space-16) minmax(0, 1fr); min-height: var(--space-24); align-items: center; gap: var(--space-8); padding-block: 0; font-size: var(--font-size-xs); line-height: var(--leading-body); }
   :global([data-design="d21"]) .hospital > .locationIcon { margin-top: 0; }
   :global([data-design="d21"]) .hospitalSelector { position: relative; align-content: center; margin-block: 0; }
   :global([data-design="d21"]) .hospitalSelector::before { content: ""; position: absolute; inset: calc(var(--space-10) * -1) 0; }
   :global([data-design="d21"]) .hospitalRow > :is(.directions, .distance) { margin-top: 0; padding-block: 0; }
   :global([data-design="d21"]) .desktopHospitalName { display: none; }
-  :global([data-design="d21"]) .mobileHospitalName { display: flex; align-items: center; gap: var(--space-4); }
+  :global([data-design="d21"]) .mobileHospitalName { min-width: 0; display: flex; align-items: center; gap: var(--space-4); }
   :global([data-design="d21"]) .mobileHospitalLabel { display: inline-flex; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
   :global([data-design="d21"]) .mobileHospitalMeta { display: inline-flex; flex: 0 0 auto; align-items: center; gap: var(--space-4); }
   :global([data-design="d21"]) .mobileHospitalMeta:empty { display: none; }
@@ -712,3 +709,7 @@
 }
 
 .hospitalRow > [data-hospital-directions] { margin-inline-start: 0; }
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .locationOption:not([data-selected]):hover:not(:active) { color: var(--card-ink); background: var(--color-menu-hover); }
+}

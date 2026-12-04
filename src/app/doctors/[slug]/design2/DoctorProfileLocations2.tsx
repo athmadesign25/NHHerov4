@@ -20,7 +20,7 @@ export default function DoctorProfileLocations2({ doctor, hospitals, onBook }: P
   const bookingDoctor = getDesign20BookingDoctor(doctor.id);
   const bookableHospitals = bookingDoctor?.locations?.map(location => location.name) ?? (bookingDoctor ? [bookingDoctor.hospital] : []);
   return <section id="profile-locations" className={styles.chapter} aria-labelledby="profile-locations-heading">
-    <header className={styles.chapterHeading}><h2 id="profile-locations-heading">Hospitals & availability</h2></header>
+    <header className={styles.chapterHeading}><h2 id="profile-locations-heading">Hospitals &amp; Clinics availability</h2></header>
     <ul className={styles.locations}>
       {hospitals.map(hospital => {
         const preview = getDesign16HospitalPreview(hospital);

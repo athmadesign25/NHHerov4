@@ -1,12 +1,11 @@
 "use client";
 import { useState, useSyncExternalStore, type ComponentProps } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpDown, ChevronDown, Filter, History, Video, X } from "lucide-react";
+import { ArrowUpDown, ChevronDown, SlidersHorizontal, History, Video, X } from "lucide-react";
 import { appliedMobileFilterCategories, type MobileFilterCategory } from "@/features/search/mobileDoctorFilters";
 import type Design16Refinements from "../d16/Design16Refinements";
 import DoctorRefinementRow from "../d3/DoctorRefinementRow";
 import DoctorCallToBook from "../../doctors/DoctorCallToBook";
-import ChooseDate from "../d16/ChooseDate";
 import NearMeLocation from "../d16/NearMeLocation";
 import chip from "../../doctors/DoctorControlChip.module.css";
 import styles from "./Design21Filters.module.css";
@@ -45,7 +44,7 @@ export default function Design21Refinements(props: ComponentProps<typeof Design1
   return <div className={styles.refinements} data-d21-smart-filters>
     <div className={styles.quickRow}>
       <button type="button" className={`${chip.chip} ${styles.mobileFilters}`} data-mobile-applied={appliedCount > 0 || undefined} onClick={props.onOpenFilters} aria-haspopup="dialog" aria-label={`Filters${appliedCount ? `, ${appliedCount} applied` : ""}`}>
-        <Filter size={16} aria-hidden /><span>Filters</span>{appliedCount > 0 && <span className={styles.appliedCount} aria-hidden>{appliedCount}</span>}
+        <SlidersHorizontal size={18} aria-hidden />{appliedCount > 0 && <span className={styles.appliedCount} aria-hidden>{appliedCount}</span>}
       </button>
       <DoctorRefinementRow resetScrollKey={appliedScrollKey}>
         {/* Video keeps its explicit, directly toggleable shortcut below. */}
@@ -62,7 +61,6 @@ export default function Design21Refinements(props: ComponentProps<typeof Design1
           {day === "today" ? "Today" : "Tomorrow"}
           <span className={chip.selectionClear} data-selected={!props.date && props.filters.availability === day} aria-hidden><X size={14} /></span>
         </button>)}
-        <ChooseDate tone="red" showSelectionClear value={props.date} min={props.minDate} max={props.maxDate} disabled={unavailable && !props.date} onChange={props.onDateChange} />
         </div>
         <div className={styles.chipGroup} data-mobile-represented={mobile && careControls.every(item => item.selected) || undefined} role="group" aria-label="Access to care">
         {careControls.filter(item => !mobile || !item.selected).map(item => item.control)}

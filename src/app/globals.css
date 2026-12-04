@@ -147,6 +147,9 @@
      Both new steps were already in the codebase as literals (#dc2626 x5,
      #fef2f2 x2) — extracted, not invented. */
   --red-50: #fef2f2;
+  /* Booking selections use a persistent indicator, not a tinted row. */
+  --color-selection-indicator: var(--color-emergency);
+  --color-selection-indicator-bg: var(--red-50);
   --red-400-rgb: 248, 113, 113;
   --red-400: rgb(var(--red-400-rgb));
   --red-500-rgb: 239, 68, 68;
@@ -213,8 +216,8 @@
   --color-border-light: var(--blue-tint-50);
 
   --color-success: var(--green-500);
-  --color-location-nearest-bg: #FEFCE8;
-  --color-location-nearest-text: #A16207;
+  --color-location-nearest-bg: var(--journey-paper-icon-bg);
+  --color-location-nearest-text: var(--slate-700);
 
   /* Typography */
   /* Prefer Helvetica Neue where available. Keep the self-hosted Inter

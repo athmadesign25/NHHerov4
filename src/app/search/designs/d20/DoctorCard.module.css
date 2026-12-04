@@ -234,9 +234,8 @@
 .member strong { display: block; font-size: var(--font-size-sm); line-height: 1.5; font-weight: 500; overflow-wrap: anywhere; }
 .member small { display: block; color: var(--d7-muted); font-size: var(--font-size-xs); line-height: 1.5; text-transform: capitalize; }
 .memberAvatar { display: inline-grid; place-items: center; flex-shrink: 0; width: var(--sp-4); height: var(--sp-4); border-radius: var(--radius-full); object-fit: cover; background: var(--d7-surface-raised); color: var(--d7-muted); }
-.memberCheck { display: grid; place-items: center; flex: 0 0 var(--font-size-lg); width: var(--font-size-lg); height: var(--font-size-lg); border: 1px solid var(--color-text-muted); border-radius: calc(var(--sp-1) / 2); }
-.member[aria-pressed="true"] { border-color: color-mix(in srgb, var(--d3-ui-selection, var(--color-emergency)) 24%, transparent); background: var(--d3-ui-selection-surface, var(--color-emergency-light)); }
-.member[aria-pressed="true"] .memberCheck { color: var(--color-text-inverse); background: var(--d3-ui-selection, var(--color-emergency)); border-color: var(--d3-ui-selection, var(--color-emergency)); }
+.memberCheck { display: grid; place-items: center; flex: 0 0 var(--font-size-lg); width: var(--font-size-lg); height: var(--font-size-lg); border: var(--space-1) solid var(--color-text-muted); border-radius: var(--radius-full); }
+.member[aria-pressed="true"] .memberCheck { background: var(--color-selection-indicator-bg); border-color: transparent; color: var(--color-selection-indicator); }
 .addMember { display: flex; align-items: center; gap: calc(var(--sp-1) * 1.5); width: 100%; min-height: calc(var(--sp-6) + var(--sp-1)); padding: var(--sp-1) calc(var(--sp-1) * 1.5); margin-top: var(--sp-1); border: 0; color: var(--color-primary); background: transparent; font-size: var(--font-size-sm); font-weight: 500; }
 .addMemberAvatar { display: inline-grid; place-items: center; flex: 0 0 var(--sp-4); width: var(--sp-4); height: var(--sp-4); border: 1px dashed color-mix(in srgb, var(--color-primary) 50%, transparent); border-radius: var(--radius-full); }
 .newMember form { gap: var(--sp-2); }
@@ -249,8 +248,6 @@
 @media (hover: hover) {
   .dates button[aria-pressed="true"]:hover { color: var(--d3-ui-selection-hover, var(--d3-ui-selection-label, var(--color-emergency))); }
   .sectionHeading button:hover, .addMember:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: calc(var(--sp-1) / 2); }
-  .member:not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--d7-text) 4%, transparent); }
-  .member[aria-pressed="true"]:hover { background: var(--d3-ui-selection-surface-hover, var(--color-emergency-light)); }
   .dates, .times, .dates button, .times button { cursor: grab; }
   .dates[data-dragging="true"], .times[data-dragging="true"], .dates[data-dragging="true"] button, .times[data-dragging="true"] button { cursor: grabbing; }
   .scrollControls button:hover:not(:disabled) { color: var(--scroll-chevron-hover); }
@@ -323,3 +320,6 @@
     color: var(--d3-ui-ink-hover, var(--color-text));
   }
 }
+
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) { .member:hover:not(:active):not(:disabled) { background: var(--color-menu-hover); } }
+.member:active:not(:disabled) { background: var(--color-menu-pressed); }
