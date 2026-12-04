@@ -14,7 +14,7 @@ export const footerLinks = {
     { label: "Leadership", href: "/" },
     { label: "Awards & Recognition", href: "/about-us" },
     { label: "News & Media", href: "/news-media" },
-    { label: "Stakeholder Relations", href: "https://www.narayanahealth.org/stakeholder-relations" },
+    { label: "Stakeholder Relations", href: "/stakeholder-relations" },
     { label: "CSR Initiatives", href: "/csr" },
     { label: "Community Radio (90.4 FM)", href: "/community-radioprogram" },
     { label: "Careers", href: "/careers" },
