@@ -21,7 +21,7 @@ interface Props {
   applyOnMobile?: boolean;
 }
 
-const mobileQuery = "(max-width: 639px)";
+const mobileQuery = "(max-width: 767px)";
 function subscribeViewport(callback: () => void) {
   const media = window.matchMedia(mobileQuery);
   media.addEventListener("change", callback);

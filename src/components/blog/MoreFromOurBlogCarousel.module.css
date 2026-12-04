@@ -87,7 +87,7 @@
 
 @media (max-width: 768px) {
   .title {
-    font-size: var(--font-size-2xl);
+    font-size: clamp(var(--font-size-2xl), 6.2vw, var(--font-size-3xl));
     line-height: var(--leading-snug);
   }
 
@@ -177,7 +177,7 @@
   border-radius: 20px;
   overflow: hidden;
   text-decoration: none;
-  background-color: var(--navy-900);
+  background-color: var(--color-library-v3-surface, var(--slate-800));
   width: 100%;
   min-height: 440px;
   height: 440px;
@@ -209,41 +209,32 @@
 
 .blogCard:hover .cardBgImage {
   transform: scale(1.05);
-  filter: brightness(0.84) saturate(1.06) contrast(1.03);
+  filter: brightness(0.92) saturate(1.06) contrast(1.02);
 }
 
-/* Atmospheric Gradient Scrim — seamless fade from transparent top, expands full-card on hover */
+/* Atmospheric Frosted Scrim — slight neutral dark glass at rest, expands softly on hover */
 .cardOverlay {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 220px;
+  height: 250px;
   max-height: 100%;
-  background: linear-gradient(
-    180deg,
-    rgba(7, 19, 34, 0) 0%,
-    rgba(7, 19, 34, 0.22) 26%,
-    rgba(7, 19, 34, 0.68) 56%,
-    rgba(7, 19, 34, 0.94) 100%
-  );
+  background: var(--card-scrim-rest);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-scrim-mask);
+  mask-image: var(--card-scrim-mask);
   pointer-events: none;
   z-index: 2;
-  transition: height 0.48s var(--ease-spring);
+  transition: height 0.48s var(--ease-spring), backdrop-filter 0.36s ease;
 }
 
 .cardOverlay::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(3, 78, 162, 0) 0%,
-    rgba(3, 78, 162, 0.14) 24%,
-    rgba(4, 48, 106, 0.64) 52%,
-    rgba(5, 24, 58, 0.90) 76%,
-    rgba(4, 15, 36, 0.97) 100%
-  );
+  background: var(--card-scrim-hover);
   opacity: 0;
   transition: opacity 0.36s ease;
 }
@@ -333,10 +324,10 @@
   font-size: var(--font-size-xs);
   font-weight: 600;
   text-transform: uppercase;
-  color: rgba(var(--white-rgb), 0.88);
+  color: rgba(var(--white-rgb), 0.94);
   letter-spacing: 0.08em;
   margin-bottom: 8px;
-  text-shadow: none;
+  text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--black-rgb), 0.44);
   transition: color var(--duration-base) ease;
 }
 
@@ -372,7 +363,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   min-height: 52px;
-  text-shadow: none;
+  text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--black-rgb), 0.44);
   transition: color var(--duration-base) ease;
 }
 
@@ -403,7 +394,7 @@
   line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-shadow: none;
+  text-shadow: 0 var(--space-1) var(--space-6) rgba(var(--black-rgb), 0.32);
 }
 
 /* ─── CARD BOTTOM SLOT: RESTING (AUTHOR + ARROW) VS HOVER FULL CTA ─────── */
@@ -427,7 +418,7 @@
   padding-top: 6px;
   pointer-events: none;
   transition: opacity var(--duration-moderate) var(--ease-spring),
-              transform var(--duration-moderate) var(--ease-spring);
+    transform var(--duration-moderate) var(--ease-spring);
 }
 
 .authorGroup {
@@ -476,7 +467,7 @@
   color: rgba(var(--white-rgb), 0.8);
   flex-shrink: 0;
   transition: transform var(--duration-base) var(--ease-spring),
-              color var(--duration-base) ease;
+    color var(--duration-base) ease;
 }
 
 .blogCard:hover .restingArrow {
@@ -493,10 +484,15 @@
 }
 
 @media (min-width: 1025px) and (hover: hover) {
+
   .blogCard:hover .cardOverlay,
   .blogCard:focus-within .cardOverlay {
     height: 100%;
     max-height: 100%;
+    backdrop-filter: blur(var(--space-8));
+    -webkit-backdrop-filter: blur(var(--space-8));
+    -webkit-mask-image: var(--card-scrim-hover-mask);
+    mask-image: var(--card-scrim-hover-mask);
   }
 
   .blogCard:hover .cardOverlay::after,
@@ -506,7 +502,7 @@
 
   .blogCard:hover .cardCategory,
   .blogCard:focus-within .cardCategory {
-    color: #7dd3fc;
+    color: rgba(var(--white-rgb), 0.96);
   }
 
   .blogCard:hover .cardSubReveal,
@@ -523,7 +519,7 @@
     transform: translateY(6px);
     pointer-events: none;
     transition: opacity var(--duration-moderate) var(--ease-spring),
-                transform var(--duration-moderate) var(--ease-spring);
+      transform var(--duration-moderate) var(--ease-spring);
   }
 
   .blogCard:hover .cardRestingBottom,
@@ -541,7 +537,8 @@
   }
 }
 
-@media (max-width: 1024px), (hover: none) {
+@media (max-width: 1024px),
+(hover: none) {
   .cardSubReveal {
     display: none !important;
   }
@@ -621,10 +618,10 @@
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   transition: transform var(--duration-fast) var(--ease-spring),
-              background-color var(--duration-fast) ease,
-              border-color var(--duration-fast) ease,
-              box-shadow var(--duration-fast) ease,
-              opacity var(--duration-fast) ease;
+    background-color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease,
+    opacity var(--duration-fast) ease;
 }
 
 /* Floating Navigation Buttons over cards (Exact Patient Stories placement & styling) */
@@ -706,20 +703,16 @@
 .track {
   --carousel-fade-left: 0px;
   --carousel-fade-right: 0px;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    #000 var(--carousel-fade-left),
-    #000 calc(100% - var(--carousel-fade-right)),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    #000 var(--carousel-fade-left),
-    #000 calc(100% - var(--carousel-fade-right)),
-    transparent 100%
-  );
+  -webkit-mask-image: linear-gradient(to right,
+      transparent 0%,
+      #000 var(--carousel-fade-left),
+      #000 calc(100% - var(--carousel-fade-right)),
+      transparent 100%);
+  mask-image: linear-gradient(to right,
+      transparent 0%,
+      #000 var(--carousel-fade-left),
+      #000 calc(100% - var(--carousel-fade-right)),
+      transparent 100%);
 }
 
 .track[data-fade-left="true"] {
@@ -782,5 +775,25 @@
 
   .edgeFade {
     display: none;
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    scroll-behavior: auto;
+  }
+
+  .blogCard,
+  .cardBgImage,
+  .cardOverlay,
+  .cardOverlay::after,
+  .cardActions,
+  .cardRestingBottom,
+  .cardSubReveal,
+  .cardCategory,
+  .dot,
+  .navBtn {
+    transition: none;
   }
 }

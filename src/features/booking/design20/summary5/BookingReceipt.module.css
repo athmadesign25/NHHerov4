@@ -1,0 +1,100 @@
+.receipt {
+  --receipt-inset: var(--space-20);
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  margin-top: 0;
+  border: var(--space-1) solid var(--color-border-light);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.paperShadow {
+  position: relative;
+  z-index: 1;
+  filter: none;
+}
+
+.paper {
+  padding-bottom: var(--space-8);
+  background: var(--color-surface);
+  border-radius: 0;
+}
+
+/* Keep the receipt edge below the payable amount, joining the green savings band. */
+@supports (mask-image: linear-gradient(black, black)) {
+  .paper {
+    border-radius: 0;
+    mask:
+      linear-gradient(var(--color-text) 0 0) top / 100% calc(100% - var(--space-8)) no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 8'%3E%3Cpath fill='black' d='M0 4Q6 12 12 4T24 4V0H0Z'/%3E%3C/svg%3E") bottom left / var(--space-24) var(--space-8) repeat-x;
+  }
+}
+
+.heading { margin: 0; padding: var(--space-20) var(--receipt-inset) 0; color: var(--color-text); font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 600; }
+.disclosure { min-width: 0; }
+.total {
+  --disclosure-icon-hover: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+  min-height: var(--space-64);
+  padding: var(--space-12) var(--space-16) var(--space-16) calc(var(--space-8) - var(--space-1));
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  cursor: pointer;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+}
+.reveal { overflow: hidden; }
+.totalContent { display: inline-flex; align-items: center; gap: var(--space-12); min-width: 0; }
+.billSlot { display: grid; place-items: center; flex: 0 0 var(--space-48); height: var(--space-32); }
+.billIcon { display: block; width: calc(var(--space-24) + var(--space-4)); height: calc(var(--space-24) + var(--space-4)); }
+.inlineTotal { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2) var(--space-4); min-width: 0; text-align: left; }
+.totalLabel { flex-shrink: 0; font-size: var(--font-size-base); line-height: var(--leading-snug); font-weight: 600; white-space: nowrap; }
+.plainArrow { flex-shrink: 0; width: var(--space-16); height: var(--space-16); color: var(--color-text-secondary); transition: transform var(--duration-slow) var(--ease-out), color var(--duration-base) var(--ease-out); }
+.amounts { display: inline-flex; align-items: baseline; gap: var(--space-4); }
+.originalAmount { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: 400; line-height: var(--leading-snug); white-space: nowrap; font-variant-numeric: tabular-nums; text-decoration-thickness: var(--space-1); }
+.totalAmount { flex-shrink: 0; font-size: var(--font-size-base); line-height: var(--leading-snug); font-weight: 700; text-align: left; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.disclosure[data-expanded] .plainArrow { color: var(--red-500); transform: rotate(180deg); }
+.disclosure .total:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(-1 * var(--space-4)); }
+.breakdown {
+  display: grid;
+  gap: var(--space-12);
+  margin: 0 var(--receipt-inset);
+  padding: var(--space-16) 0;
+  border-top: var(--space-1) solid var(--color-border-light);
+}
+.breakdown > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-16); min-width: 0; font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.breakdown dt { min-width: 0; color: var(--color-text-secondary); overflow-wrap: anywhere; }
+.breakdown dd { flex-shrink: 0; margin: 0; text-align: right; font-weight: 500; font-variant-numeric: tabular-nums; }
+.breakdown .saving :is(dt, dd) { color: var(--journey-paper-success); }
+
+.savings {
+  min-width: 0;
+  margin-top: calc(-1 * var(--space-8));
+  padding: var(--space-24) var(--receipt-inset) var(--space-16);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  background: linear-gradient(110deg, color-mix(in srgb, var(--journey-paper-success) 14%, var(--color-surface)), color-mix(in srgb, var(--color-success) 6%, var(--color-surface)));
+  color: var(--journey-paper-success);
+}
+.savingsRow { margin: 0; text-align: center; font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 700; font-variant-numeric: tabular-nums; }
+.savingsRow > span { white-space: nowrap; }
+.coverage { margin: var(--space-8) 0 0; text-align: center; font-size: var(--font-size-xs); line-height: var(--leading-body); }
+@media (max-width: 767px) { .receipt { --receipt-inset: var(--space-16); } }
+.receipt:not(:has(.savings)) .paper { mask: none; padding-bottom: 0; }
+@media (hover: hover) { .total:hover .plainArrow { color: var(--red-500); } }
+@media (prefers-reduced-motion: reduce) { .plainArrow { transition: none; } }
+@media (forced-colors: active) { .paper { mask: none; border: var(--space-1) solid CanvasText; } .savings { border: var(--space-1) solid CanvasText; } }
+
+.breakdown .breakdownTotal { margin-top: var(--space-4); padding-top: var(--space-12); border-top: var(--space-1) solid var(--color-border-light); font-size: var(--font-size-sm); }
+.breakdown .breakdownTotal :is(dt, dd) { color: var(--color-text); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; }
+
+@media (max-width: 639px) { .totalContent { gap: var(--space-10); } }
+
+.total[data-static] { cursor: default; }

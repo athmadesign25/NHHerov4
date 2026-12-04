@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Home, ChevronRight, ChevronDown, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
 import styles from "./StickyBreadcrumbBar.module.css";
 
 export interface BreadcrumbSiblingPage {
@@ -65,8 +66,10 @@ function resolveParentHref(parentLabel?: string, explicitHref?: string): string 
   if (label.includes("disease")) return "/diseases";
   if (label.includes("diagnostic")) return "/diagnostics";
   if (label.includes("hospital")) return "/hospitals";
+  if (label.includes("clinic")) return "/hospitals-clinics";
   if (label.includes("specialit")) return "/specialities";
   if (label.includes("treatment") || label.includes("procedure")) return "/treatments";
+  if (label.includes("about")) return "/about-us";
   if (label.includes("csr")) return "/csr";
   if (label.includes("radio")) return "/community-radioprogram";
   return "/articles";
@@ -83,6 +86,7 @@ interface StickyBreadcrumbBarProps {
   titleOptions?: BreadcrumbTitleOption[];
   activeTitleId?: string;
   onSelectTitleOption?: (id: string) => void;
+  showLanguageChanger?: boolean;
 }
 
 /**
@@ -102,6 +106,7 @@ export default function StickyBreadcrumbBar({
   titleOptions,
   activeTitleId,
   onSelectTitleOption,
+  showLanguageChanger = false,
 }: StickyBreadcrumbBarProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -377,6 +382,12 @@ export default function StickyBreadcrumbBar({
             </span>
           )}
         </nav>
+
+        {showLanguageChanger && (
+          <div className={styles.stickyLanguageSlot}>
+            <BlogLanguageChanger theme="light" variant="sticky" />
+          </div>
+        )}
       </div>
     </div>
   );

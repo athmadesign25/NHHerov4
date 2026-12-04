@@ -1,0 +1,13 @@
+.overlay { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.scrim { position: absolute; inset: 0; background: rgba(var(--navy-900-rgb), 0.5); backdrop-filter: blur(var(--space-8)); }
+.surface { position: absolute; border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--elevation-3); transform-origin: top left; }
+.identity { position: absolute; display: flex; align-items: center; gap: var(--space-12); color: var(--color-text); opacity: 0; }
+.identity > div { min-width: 0; }
+.identity strong { display: block; font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 500; overflow-wrap: anywhere; }
+.identity > div > span { display: block; margin-top: var(--space-2); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
+@media (prefers-reduced-motion: reduce) { .overlay { display: none; } }
+@media (prefers-reduced-transparency: reduce) { .scrim { backdrop-filter: none; } }
+
+/* Manual top-layer handoff stays above the expanded booking sheet. */
+.overlay[popover] { margin: 0; padding: 0; border: 0; width: auto; height: auto; background: transparent; overflow: visible; }
+.overlay::backdrop { background: transparent; pointer-events: none; }

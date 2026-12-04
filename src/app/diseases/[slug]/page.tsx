@@ -1,5 +1,6 @@
 "use client";
 
+import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
@@ -16,15 +17,15 @@ import {
   Check,
   Share2
 } from "lucide-react";
-import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
-import RollingNumber from "@/components/ui/RollingNumber";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
-import { getDiseaseDetailData, DiseaseDetailData } from "@/features/clinical-library/data/diseasesData";
-import { HospitalCard } from "@/features/clinical-library/components/ui/HospitalCarousel";
-import carouselStyles from "@/features/clinical-library/components/ui/HospitalCarousel.module.css";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { getDiseaseDetailData, DiseaseDetailData } from "@/data/diseasesData";
+import { HospitalCard } from "@/components/ui/HospitalCarousel";
+import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityFAQ from "@/features/clinical-library/components/ui/SpecialityFAQ";
-import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
+import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
@@ -38,7 +39,7 @@ import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
-import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import {
   DetailBulletList,
   DetailNumberedSteps,
@@ -177,21 +178,23 @@ export default function DiseaseDetailPage({ params }: PageProps) {
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
               <div className={styles.heroContent}>
-                <motion.div
-                  className={styles.heroBreadcrumbs}
-                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-                >
-                  <Breadcrumbs
-                    items={[
-                      { label: "Home", href: "/" },
-                      { label: "Diseases & Conditions", href: "/diseases" },
-                      { label: detail.shortTitle },
-                    ]}
-                    theme="dark"
-                  />
-                </motion.div>
+                <div className={styles.topUtilityRow}>
+                  <motion.div
+                    className={styles.heroBreadcrumbs}
+                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+                    animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
+                    transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
+                  >
+                    <Breadcrumbs
+                      items={[
+                        { label: "Home", href: "/" },
+                        { label: "Diseases & Conditions", href: "/diseases" },
+                        { label: detail.shortTitle },
+                      ]}
+                      theme="dark"
+                    />
+                  </motion.div>
+                </div>
 
                 <h1 className={styles.heroTitle}>
                   <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
@@ -212,7 +215,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                   initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
-                  style={{ display: "inline-flex" }}
+                  style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px" }}
                 >
                   <Link
                     href={`/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`}
@@ -220,77 +223,12 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                   >
                     Consult Specialist
                   </Link>
+                  <BlogLanguageChanger theme="dark" variant="hero" />
                 </motion.div>
 
-                {statsList.length > 0 && (
-                  <motion.div
-                    className={styles.desktopStatsContainer}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
-                  >
-                    <div data-hero-stats className={styles.desktopStatsGrid}>
-                      {statsList.map((stat, i) => (
-                        <div className={styles.desktopMetricItem} key={i}>
-                          <div className={styles.desktopMetricInner}>
-                            <div className={styles.desktopMetricValue}>
-                              <RollingNumber
-                                value={stat.value}
-                                delay={0.15 + i * 0.08}
-                                duration={1.2}
-                              />
-                            </div>
-                            <div className={styles.desktopMetricLabel}>
-                              {stat.label}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
+                <HeroParameters items={statsList} />
               </div>
 
-              {statsList.length > 0 && (
-                <div className={styles.heroSidePanelWrap}>
-                  <motion.div
-                    className={styles.statsGlassContainer}
-                    initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    <div className={styles.mobileTickerContainer}>
-                      <div className={styles.mobileTickerTrack}>
-                        {[1, 2].map((setNum) => (
-                          <div
-                            key={setNum}
-                            data-hero-stats
-                            className={styles.mobileTickerGroup}
-                            aria-hidden={setNum === 2 ? "true" : undefined}
-                          >
-                            {statsList.map((stat, i) => (
-                              <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
-                                <div className={styles.metricItemInner}>
-                                  <div className={styles.metricValue}>
-                                    <RollingNumber
-                                      value={stat.value}
-                                      delay={0.15 + i * 0.08}
-                                      duration={1.2}
-                                    />
-                                  </div>
-                                  <div className={styles.metricLabel}>
-                                    {stat.label}
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                </div>
-              )}
             </div>
           </div>
         </motion.section>
@@ -300,6 +238,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
         currentTitle={detail.shortTitle}
         parentLabel="Diseases & Conditions"
         parentHref="/diseases"
+        showLanguageChanger
         motionKey={`disease-sticky-breadcrumb-${detail.slug}`}
       />
 
@@ -520,7 +459,6 @@ export default function DiseaseDetailPage({ params }: PageProps) {
 
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
-        eyebrow="MULTIDISCIPLINARY TUMOR & HEART BOARDS"
         title="Need an Expert Second Opinion on a Complex Diagnosis?"
         subtitle="Our institutional clinical boards review imaging, histology, and molecular staging to formulate personalized treatment protocols with transparent care pathways."
         primaryBtn={{

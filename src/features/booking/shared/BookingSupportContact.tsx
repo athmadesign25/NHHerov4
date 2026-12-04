@@ -16,7 +16,7 @@ const clientSnapshot = () => true;
 const serverSnapshot = () => false;
 
 /** Desktop support control shared by doctor discovery and profile pages. */
-export default function BookingSupportContact({ combined = false }: { combined?: boolean }) {
+export default function BookingSupportContact({ combined = false, journey = false, hidden = false }: { combined?: boolean; journey?: boolean; hidden?: boolean }) {
   const reduceMotion = useReducedMotion();
   const mounted = useSyncExternalStore(subscribe, clientSnapshot, serverSnapshot);
   const root = useRef<HTMLDivElement>(null);
@@ -44,22 +44,33 @@ export default function BookingSupportContact({ combined = false }: { combined?:
   useEffect(() => {
     if (!mounted || !root.current) return;
     const contact = root.current;
-    const dock = document.querySelector<HTMLElement>("[data-profile-booking]");
-    if (!dock) return;
+    let docks: HTMLElement[] = [];
     const position = () => {
       const bounds = contact.getBoundingClientRect();
-      const booking = dock.getBoundingClientRect();
       const gap = parseFloat(getComputedStyle(contact).getPropertyValue("--space-16"));
-      const overlap = bounds.left < booking.right && bounds.right > booking.left;
-      contact.style.setProperty("--support-dock-clearance", overlap ? `${window.innerHeight - booking.top + gap}px` : "0px");
+      const clearance = docks.reduce((value, dock) => {
+        const booking = dock.getBoundingClientRect();
+        const visible = getComputedStyle(dock).visibility !== "hidden" && getComputedStyle(dock).position === "fixed";
+        const overlap = bounds.left < booking.right && bounds.right > booking.left;
+        return visible && overlap ? Math.max(value, window.innerHeight - booking.top + gap) : value;
+      }, 0);
+      contact.style.setProperty("--support-dock-clearance", `${clearance}px`);
     };
     const observer = new ResizeObserver(position);
-    observer.observe(dock);
     observer.observe(contact);
-    window.addEventListener("resize", position);
-    position();
-    return () => { observer.disconnect(); window.removeEventListener("resize", position); };
-  }, [mounted]);
+    const discoverDocks = () => {
+      const next = Array.from(document.querySelectorAll<HTMLElement>(journey ? "[data-booking-actions][data-docked]:not([data-obscured])" : "[data-profile-booking]"));
+      for (const dock of docks) if (!next.includes(dock)) observer.unobserve(dock);
+      for (const dock of next) if (!docks.includes(dock)) observer.observe(dock);
+      docks = next;
+      position();
+    };
+    const mutations = new MutationObserver(discoverDocks);
+    if (journey) mutations.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-docked", "data-obscured"] });
+    window.addEventListener("resize", discoverDocks);
+    discoverDocks();
+    return () => { observer.disconnect(); mutations.disconnect(); window.removeEventListener("resize", discoverDocks); };
+  }, [mounted, journey]);
 
   async function copyNumber() {
     if (resetTimer.current) clearTimeout(resetTimer.current);
@@ -75,7 +86,7 @@ export default function BookingSupportContact({ combined = false }: { combined?:
   if (!mounted) return null;
 
   if (combined) return createPortal(
-    <div className={styles.contact} data-booking-support>
+    <div ref={root} className={styles.contact} data-booking-support data-journey={journey || undefined} hidden={hidden}>
       <a className={styles.combined} href={`tel:${SUPPORT_NUMBER}`}
         data-expanded={showHelp}
         onMouseEnter={() => setPhoneHovered(true)} onMouseLeave={() => setPhoneHovered(false)}

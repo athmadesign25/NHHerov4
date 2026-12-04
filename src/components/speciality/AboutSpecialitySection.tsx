@@ -213,9 +213,9 @@ function getSpecialityTabs(slug: string, title: string): AboutTabContent[] {
         `Long-term preventive management, rehabilitation, and lifestyle optimization.`,
       ],
       summary: `At Narayana Health, our ${title} department brings together board-certified clinicians, advanced therapeutic technology, and dedicated nursing care to formulate personalized clinical pathways.`,
-      image: "/doctor_patient.png",
-      imageTag: "Specialist Consultation",
-      imageCaption: `Personalized clinical evaluation by board-certified ${title} specialists`,
+      image: "/images/procedures/procedure_surgery.png",
+      imageTag: "Advanced Surgical & Interventional Suite",
+      imageCaption: `Precision Interventional Radiology Care at Narayana Health`,
     },
     {
       id: "non-invasive",
@@ -379,6 +379,7 @@ export default function AboutSpecialitySection({
                   <p className={styles.contentIntro}>{activeContent.intro}</p>
 
                   {activeContent.image && (
+                    <figure className={styles.contentFigure}>
                     <div className={styles.contentImageBanner}>
                       <Image
                         src={activeContent.image}
@@ -388,6 +389,10 @@ export default function AboutSpecialitySection({
                         className={styles.contentImage}
                       />
                     </div>
+                      {activeContent.imageTag && activeContent.imageCaption && (
+<figcaption className={styles.imageCaption}>{activeContent.imageTag} · {activeContent.imageCaption}</figcaption>
+)}
+                    </figure>
                   )}
 
                   <ul className={styles.bulletList}>
@@ -414,6 +419,7 @@ export default function AboutSpecialitySection({
                 <p className={styles.mobileTopicIntro}>{tab.intro}</p>
 
                 {tab.image && (
+                  <figure className={styles.contentFigure}>
                   <div className={styles.mobileImageBanner}>
                     <Image
                       src={tab.image}
@@ -423,6 +429,10 @@ export default function AboutSpecialitySection({
                       className={styles.contentImage}
                     />
                   </div>
+                    {tab.imageTag && tab.imageCaption && (
+<figcaption className={styles.imageCaption}>{tab.imageTag} · {tab.imageCaption}</figcaption>
+)}
+                  </figure>
                 )}
 
                 <ul className={styles.bulletList}>

@@ -1,5 +1,6 @@
 "use client";
 
+import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useMemo, useEffect, useTransition, useCallback } from "react";
@@ -7,7 +8,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
 import {
   Search,
   X,
@@ -23,8 +25,6 @@ import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/Libr
 import {
   DEFAULT_ORGAN_FILTER_OPTIONS,
 } from "@/components/ui/OrganSystemChipsCarousel";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
-import { MetricValueReveal } from "@/features/clinical-library/components/sections/hero/Hero";
 import { DIAGNOSTICS_DATA, DiagnosticItem } from "@/data/diagnosticsData";
 import styles from "./DiagnosticsLibrary.module.css";
 
@@ -36,12 +36,11 @@ const DIAGNOSTICS_MODALITY_CHIPS = [
 // 14 Key Organ & Clinical Filters
 const ORGAN_FILTER_OPTIONS = DEFAULT_ORGAN_FILTER_OPTIONS;
 
-// Secondary credentials on right hero column
 const HERO_ANALYTICS_PARAMETERS = [
-  { value: 1500, suffix: "+", label: "Diagnostic Tests" },
-  { staticValue: "100%", label: "NABL Accredited" },
-  { staticValue: "2–6 Hrs", label: "Report Turnaround" },
-  { staticValue: "24×7", label: "Lab Access" },
+  { value: "1,500+", label: "Diagnostic Tests" },
+  { value: "100%", label: "NABL Accredited" },
+  { value: "2–6 Hrs", label: "Report Turnaround" },
+  { value: "24×7", label: "Lab Access" },
 ];
 
 export default function DiagnosticsLibraryPage() {
@@ -189,21 +188,29 @@ export default function DiagnosticsLibraryPage() {
   };
 
   // Blended dark landing above the fold -> hero shrinks over white & filters crossfade cleanly on scroll
-  const { pageMotionStyle, heroMotionStyle } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle, heroMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
 
   return (
     <motion.div
       className={styles.pageContainer}
       style={pageMotionStyle}
     >
+      <FullFoldLibraryBackdrop
+        src="/images/clinical-library/nh-palette/warm/diagnostics.webp"
+        alt="A laboratory scientist handling a sample"
+        heroId="diagnostics-hero"
+        belowHeroId="diagnostics-directory"
+        rightFocal
+      />
       {/* ─── TWO-COLUMN HERO SECTION (BLENDED DARK AT REST -> INSETS OVER WHITE) ─── */}
       <div style={{ position: "relative", overflowX: "clip" }}>
         <motion.section
+          id="diagnostics-hero"
           className={styles.hero}
           data-nav-theme="dark"
           style={heroMotionStyle}
         >
-          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/warm/diagnostics.webp" alt="A laboratory scientist handling a sample" />
+          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/warm/diagnostics.webp" alt="A laboratory scientist handling a sample" showMedia={!isFullFoldStage} />
 
         <div className={styles.heroInner}>
           {/* Left Column */}
@@ -256,31 +263,8 @@ export default function DiagnosticsLibraryPage() {
               Access over 1,500+ NABL &amp; NABH accredited laboratory investigations, advanced MRI, CT scans, digital PET-CT, and endoscopy with rapid turnaround times and verified digital reports.
             </motion.p>
 
-            {/* Mobile Web Rolling Single-Row Credential Ticker (One by one in same space on mobile) */}
-            <MobileRollingStats items={HERO_ANALYTICS_PARAMETERS} />
+            <HeroParameters items={HERO_ANALYTICS_PARAMETERS} />
 
-            {/* L1 Compact Inline Numerical Credentials */}
-            <motion.div
-              className={styles.l1InlineStatsWrap}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div data-hero-stats="compact" className={styles.l1InlineStatsGrid}>
-                {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
-                  <div key={index} className={styles.statBlock}>
-                    <span className={styles.statNumber}>
-                      {item.staticValue ? (
-                        item.staticValue
-                      ) : (
-                        <MetricValueReveal value={item.value!} suffix={item.suffix} />
-                      )}
-                    </span>
-                    <span className={styles.statLabel}>{item.label}</span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
           </div>
         </div>
         </motion.section>

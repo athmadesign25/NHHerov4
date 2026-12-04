@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import AdvanceTestsCarousel from "@/components/ui/AdvanceTestsCarousel";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -108,18 +108,19 @@ function TechnologyShowcase({ technologies, mobileCarousel, contained }: { techn
   const [isPaused, setIsPaused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const reduced = useReducedMotion();
   const DURATION_SECONDS = 3.2;
 
   // Auto-advance timer: moves to next card every 5 seconds unless hovered
   useEffect(() => {
-    if (isPaused || contained) return;
+    if (isPaused || reduced || contained || technologies.length < 2) return;
 
     const interval = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % technologies.length);
     }, DURATION_SECONDS * 1000);
 
     return () => clearInterval(interval);
-  }, [isPaused, activeIndex, technologies.length, contained]);
+  }, [isPaused, activeIndex, technologies.length, reduced, contained]);
 
   // Scroll-linked expansion to fill full screen width with Why Choose Us margins
   const { scrollYProgress: enterProgress } = useScroll({
@@ -143,7 +144,7 @@ function TechnologyShowcase({ technologies, mobileCarousel, contained }: { techn
     >
       <motion.div
         className={styles.bentoExpandWrapper}
-        style={contained ? undefined : {
+        style={contained || reduced ? undefined : {
           scale: gridScale,
           width: gridWidth,
         }}

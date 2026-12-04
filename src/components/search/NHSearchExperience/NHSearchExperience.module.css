@@ -2853,20 +2853,22 @@
   transform: scale(1.40);
 }
 
-/* Subtle dark gradient film overlay focused only at the bottom for crisp text readability without darkening face */
+/* Subtle dark frosted glass film overlay focused only at the bottom for crisp text readability without darkening face */
 .refDocFullGradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(6, 11, 20, 0.86) 0%,
-    rgba(6, 11, 20, 0.65) 24%,
-    rgba(6, 11, 20, 0.32) 42%,
-    rgba(6, 11, 20, 0.06) 55%,
-    rgba(0, 0, 0, 0) 68%
-  );
+  background: var(--card-doctor-scrim);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-doctor-mask);
+  mask-image: var(--card-doctor-mask);
   pointer-events: none;
   z-index: 1;
+  transition: background var(--duration-base) var(--ease-out);
+}
+
+.refDoctorCard:hover .refDocFullGradient {
+  background: var(--card-scrim-hover);
 }
 
 /* Top-right Favourite / Heart Button */

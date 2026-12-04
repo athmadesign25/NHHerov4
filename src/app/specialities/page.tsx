@@ -26,6 +26,7 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
 import { ALL_SPECIALITIES, SPECIALITY_CATEGORIES, type SpecialityMeta } from "@/data/specialities";
 import { NH_CITIES } from "@/lib/searchService";
 import { SpecialityFilterDialog } from "./filters";
@@ -60,7 +61,7 @@ function isCoEQuery(cat: string, classification: string, isCoEParam: boolean): b
 function SpecialitiesContent() {
   const searchParams = useSearchParams();
   const reducedMotion = Boolean(useReducedMotion());
-  const { pageMotionStyle } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
 
   const isCoE = useMemo(() => {
     const cat = searchParams?.get("category") || searchParams?.get("filter") || "";
@@ -298,11 +299,19 @@ function SpecialitiesContent() {
       data-design="d20"
       data-nav-theme="light"
       data-specialities-page="true"
-      style={pageMotionStyle}
+      style={{ position: "relative", ...pageMotionStyle }}
     >
+      <FullFoldLibraryBackdrop
+        src="/doctor_patient.png"
+        alt="Doctor examining patient with stethoscope"
+        heroId="specialities"
+        belowHeroId="specialities-directory"
+        rightFocal
+      />
       {/* ── 1. CONFIGURABLE LISTING HERO SECTION ── */}
       <ListingHeroSection
         id="specialities"
+        hideBackdropMedia={isFullFoldStage}
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Medical Specialities" },
@@ -332,7 +341,7 @@ function SpecialitiesContent() {
       />
 
       {/* ── 2. SPECIALITIES DIRECTORY & FILTERS (Clean padding-based layout matching Treatments & Blog) ── */}
-      <section aria-label="Medical specialities results">
+      <section aria-label="Medical specialities results" style={{ position: "relative", zIndex: 2 }}>
         <LibraryDiscoveryDock
             id="specialities-directory"
             defaultAlphaOpen

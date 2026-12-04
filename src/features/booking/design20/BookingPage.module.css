@@ -1,0 +1,13 @@
+.page {
+  composes: gutters from "../shared/JourneyPage.module.css";
+}
+
+.page.page {
+  padding-inline: var(--journey-page-gutter);
+  --booking-dock-gutter: var(--journey-page-gutter);
+}
+
+.container.container.container {
+  width: 100%;
+  max-width: none;
+}

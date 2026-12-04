@@ -46,6 +46,9 @@
   --color-menu-selected: rgba(var(--black-rgb), 0.04);
   --color-menu-pressed: rgba(var(--black-rgb), 0.08);
   --color-warning: #F59E0B;
+  --color-health-credit-start: color-mix(in srgb, var(--color-warning) 70%, var(--journey-paper-gold));
+  --color-health-credit-end: color-mix(in srgb, var(--color-warning) 30%, var(--journey-paper-gold));
+  --gradient-health-credit: linear-gradient(to bottom right, var(--color-health-credit-start), var(--color-health-credit-end));
   --font-size-5xl: 48px;
   --font-size-6xl: 60px;
   --font-size-7xl: 72px;
@@ -147,6 +150,9 @@
      Both new steps were already in the codebase as literals (#dc2626 x5,
      #fef2f2 x2) — extracted, not invented. */
   --red-50: #fef2f2;
+  /* Booking selections use a persistent indicator, not a tinted row. */
+  --color-selection-indicator: var(--color-emergency);
+  --color-selection-indicator-bg: var(--red-50);
   --red-400-rgb: 248, 113, 113;
   --red-400: rgb(var(--red-400-rgb));
   --red-500-rgb: 239, 68, 68;
@@ -175,8 +181,10 @@
 
   /* ── SEMANTIC ────────────────────────────────────────────────────────── */
 
-  /* Supplied clinic identity fill, shared by browsing and booking selectors. */
+  /* Supplied ONE brand colours, shared by browsing and booking selectors. */
   --color-clinic-badge: #FFE4F3;
+  --color-clinic-badge-accent-rgb: 235, 41, 136;
+  --color-clinic-badge-accent: rgb(var(--color-clinic-badge-accent-rgb));
 
   --color-primary: var(--blue-brand);
   --color-primary-dark: var(--blue-900);
@@ -194,6 +202,10 @@
   --color-text-secondary: var(--slate-600);
   --color-text-muted: #718096;
   --color-text-inverse: var(--white);
+  --background-care-banner: linear-gradient(135deg, #0b1a33 0%, var(--blue-brand) 55%, #022d61 100%);
+
+  /* Shared Symptoms and doctor-profile support banner palette. */
+  --background-care-banner: linear-gradient(135deg, #0b1a33 0%, var(--blue-brand) 55%, #022d61 100%);
 
   --color-bg: #fafcfc;
   --color-bg-alt: #F3F5F9;
@@ -207,6 +219,8 @@
   --color-border-light: var(--blue-tint-50);
 
   --color-success: var(--green-500);
+  --color-location-nearest-bg: var(--journey-paper-icon-bg);
+  --color-location-nearest-text: var(--slate-700);
 
   /* Typography */
   /* Prefer Helvetica Neue where available. Keep the self-hosted Inter
@@ -356,7 +370,6 @@
   --booking-dock-width: min(calc(100% - var(--booking-dock-gutter) * 2), var(--booking-dock-max-width));
   --doctor-listing-max-width: 1600px;
   --doctor-listing-card-min-width: 360px;
-  --search-doctor-card-height: 275px;
   --nav-height: var(--space-80);
 
   /* Radius */
@@ -397,6 +410,55 @@
   --shadow-focus-ring: 0 0 0 3px rgba(var(--blue-brand-rgb), 0.16);
   --shadow-inset-highlight: inset 0 1px 0 rgba(var(--white-rgb), 0.16);
 
+  /* Card frosted scrim tokens — slight neutral dark glass at rest & hover (no royal-blue wash) */
+  --card-scrim-rest: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--black-rgb), 0.14) 20%,
+    rgba(var(--black-rgb), 0.44) 44%,
+    rgba(var(--black-rgb), 0.66) 72%,
+    rgba(var(--black-rgb), 0.78) 100%
+  );
+  --card-scrim-hover: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--black-rgb), 0.04) 22%,
+    rgba(var(--color-library-v3-surface-rgb), 0.28) 44%,
+    rgba(var(--black-rgb), 0.60) 68%,
+    rgba(var(--black-rgb), 0.78) 100%
+  );
+  --card-scrim-mask: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--black-rgb), 0.24) 16%,
+    rgba(var(--black-rgb), 0.68) 36%,
+    rgba(var(--black-rgb), 0.94) 54%,
+    var(--black) 72%
+  );
+  --card-scrim-hover-mask: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(var(--black-rgb), 0.04) 16%,
+    rgba(var(--black-rgb), 0.18) 32%,
+    rgba(var(--black-rgb), 0.48) 46%,
+    rgba(var(--black-rgb), 0.84) 60%,
+    var(--black) 74%
+  );
+  --card-doctor-scrim: linear-gradient(
+    to top,
+    rgba(var(--black-rgb), 0.76) 0%,
+    rgba(var(--black-rgb), 0.54) 32%,
+    rgba(var(--black-rgb), 0.24) 52%,
+    transparent 74%
+  );
+  --card-doctor-mask: linear-gradient(
+    to top,
+    var(--black) 0%,
+    var(--black) 36%,
+    rgba(var(--black-rgb), 0.64) 54%,
+    transparent 72%
+  );
+
   /* Shadows */
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-md: 0 4px 16px rgba(3, 78, 162, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
@@ -421,6 +483,7 @@
   --duration-slow: 0.4s;
   --duration-slower: 0.5s;
   --duration-slowest: 0.6s;
+  --duration-hero-ticker: 24s;
   --featured-story-dwell: 7s;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
@@ -584,6 +647,12 @@ body:has([data-specialities-page]) #main-content { background-color: transparent
     --section-y-lg: 128px;
     --section-y: 96px;
     --section-y-sm: 48px;
+  }
+}
+
+@media (max-width: 1099px) {
+  :root {
+    --nav-height: calc(var(--space-64) + var(--space-8));
   }
 }
 @media (max-width: 768px) {

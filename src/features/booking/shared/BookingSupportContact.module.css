@@ -20,7 +20,8 @@
   display: grid;
   place-items: center;
   min-height: var(--space-40);
-  border: var(--space-1) solid rgba(var(--slate-800-rgb), 0.12);
+  border: var(--space-1) solid rgba(var(--blue-brand-rgb), 0.3);
+  box-shadow: var(--elevation-2), var(--shadow-inset-highlight);
   border-radius: var(--radius-full);
   background: rgba(var(--white-rgb), 0.8);
   backdrop-filter: blur(var(--space-20));
@@ -30,7 +31,7 @@
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 .number { display: flex; align-items: center; justify-content: center; gap: var(--space-8); padding: var(--space-8) var(--space-12); font-variant-numeric: tabular-nums; }
 .label { display: block; }
@@ -46,7 +47,7 @@
 .error { position: absolute; inset-block-end: calc(100% + var(--space-8)); inset-inline-end: 0; padding: var(--space-8) var(--space-12); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); box-shadow: var(--elevation-2); }
 
 @media (hover: hover) {
-  .number:hover, .phone:hover { background: rgba(var(--white-rgb), 0.9); }
+  .number:hover, .phone:hover { background: rgba(var(--white-rgb), 0.9); box-shadow: var(--elevation-3), var(--shadow-inset-highlight); }
 }
 @media (prefers-reduced-motion: reduce) {
   .number, .phone { transition: none; }
@@ -71,10 +72,10 @@
   border: var(--space-1) solid transparent;
   border-radius: var(--radius-full);
   background-image: linear-gradient(to bottom right,
-    rgba(var(--blue-brand-rgb), 0.12),
+    rgba(var(--blue-brand-rgb), 0.16),
     rgba(var(--blue-brand-rgb), 0.08) 45%,
     rgba(var(--white-rgb), 0.5));
-  background-color: rgba(var(--white-rgb), 0.6);
+  background-color: rgba(var(--white-rgb), 0.8);
   backdrop-filter: blur(var(--space-20)) saturate(150%);
   -webkit-backdrop-filter: blur(var(--space-20)) saturate(150%);
   color: var(--color-primary);
@@ -99,7 +100,7 @@
   inset-inline-end: calc(var(--space-1) * -1);
   pointer-events: none;
   box-sizing: border-box;
-  border: var(--space-1) solid rgba(var(--blue-brand-rgb), 0.16);
+  border: var(--space-1) solid rgba(var(--blue-brand-rgb), 0.3);
   border-radius: var(--radius-full);
   box-shadow: inset 0 var(--space-1) 0 rgba(var(--white-rgb), 0.7);
   transition: opacity var(--duration-fast) var(--ease-standard);
@@ -159,9 +160,9 @@
   outline-offset: calc(var(--space-4) * -1);
 }
 @media (hover: hover) {
-  .combined:hover { background-color: rgba(var(--white-rgb), 0.7); }
+  .combined:hover { background-color: rgba(var(--white-rgb), 0.9); }
 }
-.combined:active { background-color: rgba(var(--white-rgb), 0.8); }
+.combined:active { background-color: rgba(var(--white-rgb), 0.95); }
 @media (prefers-reduced-motion: reduce) {
   .combined, .combined .combinedText,
   .combined::before, .combined::after { transition: none; }
@@ -173,4 +174,40 @@
   .combined { border-color: ButtonText; background: Canvas; color: LinkText; }
   .combined::before, .combined::after { border-color: ButtonText; box-shadow: none; }
   .combinedHint { color: CanvasText; }
+}
+
+/* Reuse the listing control throughout checkout, clearing its mobile action dock. */
+.contact[data-journey] { display: inline-flex; }
+.contact[hidden] { display: none; }
+:global(body:has(dialog[open])) .contact[data-journey],
+:global(body:has([aria-modal="true"])) .contact[data-journey] { visibility: hidden; }
+@media (max-width: 639px) {
+  .contact[data-journey] { inset-inline-end: max(var(--space-16), env(safe-area-inset-right)); bottom: max(calc(var(--space-16) + env(safe-area-inset-bottom)), var(--support-dock-clearance, var(--space-16))); }
+}
+
+/* Keep elevation outside the clipped reveal so both glass silhouettes cast a
+   shadow, without filtering the wrapper and breaking backdrop blur. */
+.contact:has(.combined)::before,
+.contact:has(.combined)::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  border-radius: var(--radius-full);
+  box-shadow: var(--elevation-2);
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+.contact:has(.combined)::before { inset-inline-start: 0; opacity: 0; }
+.contact:has(.combined)::after { width: var(--space-48); opacity: 1; }
+.contact:has(.combined[data-expanded="true"])::before { opacity: 1; }
+.contact:has(.combined[data-expanded="true"])::after { opacity: 0; }
+@media (hover: hover) {
+  .contact:has(.combined:hover)::before { box-shadow: var(--elevation-3); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact:has(.combined)::before, .contact:has(.combined)::after { transition: none; }
+}
+@media (forced-colors: active) {
+  .contact::before, .contact::after { box-shadow: none; }
 }

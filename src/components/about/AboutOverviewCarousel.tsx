@@ -6,21 +6,21 @@ import React, { useRef, useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowUpRight, CheckCircle2, ChevronLeft, ChevronRight, X } from "lucide-react";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
-import { ABOUT_OVERVIEW_STORIES, AboutOverviewStory } from "@/data/aboutUsData";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { ABOUT_OVERVIEW_STORIES } from "@/data/aboutUsData";
+import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import { duration, ease } from "@/lib/motion";
 import styles from "./AboutOverviewCarousel.module.css";
 
 export default function AboutOverviewCarousel() {
   const reduced = useAboutReducedMotion();
   const trackRef = useRef<HTMLDivElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  useCarouselPeekHint(trackRef, ABOUT_OVERVIEW_STORIES.length);
 
   const [canLeft, setCanLeft] = useState(false);
   const [canRight, setCanRight] = useState(true);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [activeStory, setActiveStory] = useState<AboutOverviewStory | null>(null);
 
   const updateScroll = useCallback(() => {
     const el = trackRef.current;
@@ -60,29 +60,12 @@ export default function AboutOverviewCarousel() {
   const scrollToIndex = (idx: number) => {
     const el = trackRef.current;
     if (!el) return;
-    const target = el.children[idx] as HTMLElement | undefined;
-    if (target) {
-      el.scrollTo({
-        left: target.offsetLeft - 4,
-        behavior: reduced ? "auto" : "smooth",
-      });
-    }
-  };
-
-  const openStoryModal = useCallback((story: AboutOverviewStory) => {
-    setActiveStory(story);
-    const dlg = dialogRef.current;
-    if (dlg && !dlg.open) {
-      dlg.showModal();
-    }
-  }, []);
-
-  const closeStoryModal = () => {
-    const dlg = dialogRef.current;
-    if (dlg && dlg.open) {
-      dlg.close();
-    }
-    setActiveStory(null);
+    const firstCard = el.children[0] as HTMLElement | undefined;
+    const step = firstCard ? firstCard.offsetWidth + 20 : 380;
+    el.scrollTo({
+      left: idx * step,
+      behavior: reduced ? "auto" : "smooth",
+    });
   };
 
   return (
@@ -108,17 +91,27 @@ export default function AboutOverviewCarousel() {
 
       <div className={styles.carouselShell}>
         <div className={styles.trackViewport}>
+          <div
+            className={`${styles.edgeFade} ${styles.edgeFadeLeft} ${canLeft ? styles.edgeFadeVisible : ""}`}
+            aria-hidden="true"
+          />
+
           <button
             type="button"
-            className={`${styles.desktopArrowBtn} ${styles.arrowLeft}`}
+            className={`${styles.desktopArrowBtn} ${styles.arrowLeft} ${!canLeft ? styles.arrowDisabled : ""}`}
             onClick={() => scrollByDir("left")}
             disabled={!canLeft}
             aria-label="Previous overview story"
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft size={22} strokeWidth={2} />
           </button>
 
-          <div ref={trackRef} className={styles.track}>
+          <div
+            ref={trackRef}
+            className={styles.track}
+            data-fade-left={canLeft ? "true" : "false"}
+            data-fade-right={canRight ? "true" : "false"}
+          >
             {ABOUT_OVERVIEW_STORIES.map((story, idx) => (
               <motion.div
                 key={story.id}
@@ -132,25 +125,19 @@ export default function AboutOverviewCarousel() {
                   ease: ease.spring,
                 }}
               >
-                <article
+                <Link
+                  href={`/about-us/${story.slug}`}
                   className={styles.storyCard}
-                  onClick={() => openStoryModal(story)}
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      openStoryModal(story);
-                    }
-                  }}
                 >
                   <Image
                     src={clinicalCardImage(story.image)}
                     alt={story.imageAlt}
                     fill
-                    sizes="(max-width: 768px) 82vw, (max-width: 1024px) 46vw, 390px"
+                    sizes="(max-width: 640px) 82vw, (max-width: 1100px) 340px, 380px"
                     className={styles.cardBgImage}
                   />
                   <div className={styles.cardBody}>
+                    <span className={styles.cardCategory}>{story.category}</span>
                     <h3 className={styles.cardTitle}>{story.title}</h3>
 
                     <div className={styles.cardSubReveal}>
@@ -165,32 +152,30 @@ export default function AboutOverviewCarousel() {
                       </div>
 
                       <div className={styles.hoverCtaWrap}>
-                        <button
-                          type="button"
-                          className={styles.readMoreBtn}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            openStoryModal(story);
-                          }}
-                        >
+                        <span className={styles.readMoreBtn}>
                           <span>Read more</span>
-                        </button>
+                        </span>
                       </div>
                     </div>
                   </div>
-                </article>
+                </Link>
               </motion.div>
             ))}
           </div>
 
+          <div
+            className={`${styles.edgeFade} ${styles.edgeFadeRight} ${canRight ? styles.edgeFadeVisible : ""}`}
+            aria-hidden="true"
+          />
+
           <button
             type="button"
-            className={`${styles.desktopArrowBtn} ${styles.arrowRight}`}
+            className={`${styles.desktopArrowBtn} ${styles.arrowRight} ${!canRight ? styles.arrowDisabled : ""}`}
             onClick={() => scrollByDir("right")}
             disabled={!canRight}
             aria-label="Next overview story"
           >
-            <ChevronRight size={20} />
+            <ChevronRight size={22} strokeWidth={2} />
           </button>
         </div>
 
@@ -208,80 +193,6 @@ export default function AboutOverviewCarousel() {
           ))}
         </div>
       </div>
-
-      {/* Accessible Native Dialog Modal */}
-      <dialog
-        ref={dialogRef}
-        className={styles.dialog}
-        onCancel={(e) => {
-          e.preventDefault();
-          closeStoryModal();
-        }}
-        onClick={(e) => {
-          if (e.target === dialogRef.current) {
-            closeStoryModal();
-          }
-        }}
-        aria-labelledby="overview-dialog-title"
-      >
-        {activeStory && (
-          <div className={styles.dialogInner}>
-            <div className={styles.dialogHero}>
-              <Image
-                src={activeStory.image}
-                alt={activeStory.imageAlt}
-                fill
-                sizes="720px"
-                className={styles.dialogHeroImage}
-              />
-              <div className={styles.dialogHeroScrim} aria-hidden="true" />
-
-              <button
-                type="button"
-                className={styles.dialogCloseBtn}
-                onClick={closeStoryModal}
-                aria-label="Close chronicle dialog"
-              >
-                <X size={18} />
-              </button>
-
-              <div className={styles.dialogHeroCopy}>
-                <h3 id="overview-dialog-title" className={styles.dialogTitle}>
-                  {activeStory.title}
-                </h3>
-              </div>
-            </div>
-
-            <div className={styles.dialogBody}>
-              <div className={styles.dialogHighlights}>
-                <h4 className={styles.dialogHighlightsTitle}>Key Clinical Highlights</h4>
-                {activeStory.highlights.map((h) => (
-                  <div key={h} className={styles.dialogHighlightRow}>
-                    <CheckCircle2 size={16} color="var(--color-primary)" style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
-                    <span>{h}</span>
-                  </div>
-                ))}
-              </div>
-
-              {activeStory.bodyParagraphs.map((para, i) => (
-                <p key={i} className={styles.dialogParagraph}>
-                  {para}
-                </p>
-              ))}
-
-              <div className={styles.dialogFooter}>
-                <span style={{ fontSize: "var(--font-size-xs)", color: "var(--color-text-muted)" }}>
-                  {activeStory.author} · {activeStory.readTime}
-                </span>
-                <Link href={activeStory.ctaHref} className={styles.dialogCtaLink}>
-                  <span>{activeStory.ctaLabel}</span>
-                  <ArrowUpRight size={15} aria-hidden="true" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-      </dialog>
     </section>
   );
 }

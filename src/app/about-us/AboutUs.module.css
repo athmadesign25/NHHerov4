@@ -2,7 +2,7 @@
 
 .pageContainer {
   min-height: 100vh;
-  background: color-mix(in srgb, var(--about-landing, var(--color-speciality-fold)) var(--about-landing-weight, 100%), color-mix(in srgb, var(--white) var(--about-paper, 0%), var(--navy-900)));
+  background: var(--color-speciality-fold);
   color: var(--color-text);
   position: relative;
   overflow-x: clip;
@@ -12,31 +12,82 @@
   --about-landing: var(--white);
 }
 
-.pageContainer[data-version="v3"] {
+.pageContainer[data-version="v3"],
+.pageContainer[data-version="v4"],
+.pageContainer[data-version="v5"] {
   --about-landing: var(--color-library-v3-surface);
   --clinical-fold-edge: var(--about-landing);
   --scrim-foot-rgb: var(--color-library-v3-surface-rgb);
 }
 
+/* Single-video full-fold backdrop that contracts cleanly into a rounded card on scroll */
+.v5VideoStage {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  transform-origin: center top;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  will-change: transform, height, border-radius;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    var(--black) 0%,
+    var(--black) var(--mask-mid, 54%),
+    rgba(var(--black-rgb), calc(0.55 + var(--mask-tail, 0) * 0.45)) 78%,
+    rgba(var(--black-rgb), var(--mask-tail, 0)) 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    var(--black) 0%,
+    var(--black) var(--mask-mid, 54%),
+    rgba(var(--black-rgb), calc(0.55 + var(--mask-tail, 0) * 0.45)) 78%,
+    rgba(var(--black-rgb), var(--mask-tail, 0)) 100%
+  );
+}
+
+.v5VideoInner {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.v5FootShade {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 44%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(var(--color-speciality-scrim-rgb), 0.16) 55%,
+    rgba(var(--color-speciality-scrim-rgb), 0.36) 100%
+  );
+}
+
 .detailHero {
   position: relative;
   isolation: isolate;
-  min-height: 84svh;
+  min-height: clamp(600px, 82svh, 780px);
   display: grid;
   align-items: end;
-  padding-block: max(35svh, calc(var(--nav-height) + var(--space-48))) var(--section-y-sm);
+  padding-block: max(30svh, calc(var(--nav-height) + var(--space-48))) var(--section-y-sm);
   color: var(--color-text-inverse);
   background: var(--navy-900);
   overflow: hidden;
 }
 
-/* ── Hero Inner Gutter ── */
+/* ── Hero Inner Gutter (Exact Procedure / Library Parity) ── */
 .heroInner {
   position: relative;
   z-index: 3;
-  width: calc(100% - max(4vw, var(--space-40)) * 2);
-  max-width: 1320px;
-  margin-inline: auto;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding-inline: var(--library-gutter);
+  box-sizing: border-box;
 }
 
 .heroBreadcrumbs {
@@ -44,7 +95,10 @@
 }
 
 @media (max-width: 768px) {
-  .heroInner { width: calc(100% - var(--space-32)); }
+  .detailHero {
+    min-height: auto;
+    padding-block: calc(var(--nav-height) + 176px) var(--space-32);
+  }
 }
 
 /* ── Hero Typography (Exact ProcedureDetail Scale) ── */
@@ -166,7 +220,9 @@
 }
 
 .mainFlowWrapper :global(#honours) {
-  color-scheme: var(--about-honours-scheme, dark);
-  --honours-body: light-dark(var(--navy-900), var(--slate-300));
-  --honours-credit: light-dark(var(--navy-900), var(--journey-ink-gold));
+  color-scheme: light;
+  --honours-gutter: var(--library-gutter);
+  --honours-max-width: none;
+  --honours-body: var(--color-text-secondary);
+  --honours-credit: var(--journey-paper-gold);
 }

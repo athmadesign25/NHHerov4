@@ -26,10 +26,33 @@ registerHooks({
 });
 
 const auth = await import("../src/features/booking/design15/auth.ts");
+const { verifiedDemoMrnMember, DEMO_MEMBER_MRN } = await import("../src/features/booking/demoMrnLink.ts");
+const { pincodeFromGeocoder, isValidPincode } = await import("../src/features/booking/pincodeLookup.ts");
 const model = await import("../src/features/booking/design15/model.ts");
 const now = Date.UTC(2026, 9, 23, 6);
 const mobile = { method: "mobile", value: "9876543210" };
 const email = { method: "email", value: "Person+care@example.test" };
+test("MRN preview accepts short demo numbers only after verification", () => {
+  for (const identity of [mobile, email]) {
+    for (const code of ["", "12345", "1234567", "123 456", "abcdef", "１２３４５６"]) assert.equal(verifiedDemoMrnMember(DEMO_MEMBER_MRN, code, identity), null);
+    for (const code of ["000000", "999999", "654321", "012345"]) assert.ok(verifiedDemoMrnMember("11", code, identity));
+    for (const mrn of ["", "10000002", " 10000001", "<script>"]) assert.equal(verifiedDemoMrnMember(mrn, "123456", identity), null);
+    const patient = verifiedDemoMrnMember(DEMO_MEMBER_MRN, "123456", identity);
+    assert.equal(patient.name, "Demo MRN Member");
+    assert.deepEqual(model.patientErrors(patient, identity), {});
+  }
+  assert.equal(verifiedDemoMrnMember(DEMO_MEMBER_MRN, "123456", { method: "mobile", value: "123" }), null);
+  for (let number = 0; number < 100; number++) assert.ok(verifiedDemoMrnMember(String(number), "123456", mobile));
+  assert.ok(verifiedDemoMrnMember("00", "123456", mobile));
+  assert.equal(verifiedDemoMrnMember("123", "123456", mobile), null);
+});
+test("pincode detection accepts only a valid Indian result", () => {
+  const result = (...properties) => ({ features: properties.map(value => ({ properties: value })) });
+  assert.equal(pincodeFromGeocoder(result({ countrycode: "IN", postcode: "560102" })), "560102");
+  assert.equal(pincodeFromGeocoder(result({ countrycode: "in", postcode: "560001" })), "560001");
+  for (const value of [null, {}, { features: [null, {}, { properties: null }] }, result({ countrycode: "US", postcode: "560102" }), result({ countrycode: "IN", postcode: "012345" }), result({ countrycode: "IN", postcode: 560102 })]) assert.equal(pincodeFromGeocoder(value), null);
+  for (const value of ["", "12345", "012345", "5601027", 560102]) assert.equal(isValidPincode(value), false);
+});
 const selection = { doctorId: "dr-1", mode: "hospital", hospital: "Narayana Health City", date: "2026-10-24", time: "10:30 AM" };
 function draft(identity = mobile) {
   const patients = model.patientsForIdentity(identity);
@@ -193,19 +216,39 @@ test("draft parsing reconstructs only allowlisted fields without leaking extra c
   assert.equal("patient" in restoredReceipt.receipt, false);
 });
 
-test("draft parsing rejects wrong identity ownership, duplicate patients and over-capacity patient arrays", () => {
+test("draft parsing rejects wrong identity ownership, duplicate patients and malformed records", () => {
   for (const identity of [mobile, email]) {
     const base = draft(identity);
     const wrongPatient = identity.method === "mobile" ? { ...base.patients[0].patient, phone: "9999999999" } : { ...base.patients[0].patient, email: "other@example.test" };
     for (const change of [
       { patients: [{ id: base.selectedPatientId, patient: wrongPatient }] },
       { patients: [...base.patients, base.patients[0]] },
-      { patients: Array.from({ length: 11 }, (_, index) => ({ id: `custom-${index}`, patient: { ...base.patients[0].patient } })) },
       { patients: [{ id: "invalid/id", patient: base.patients[0].patient }], selectedPatientId: "invalid/id" },
       { patients: [{ ...base.patients[0], patient: { ...base.patients[0].patient, name: "" } }] },
       { selectedPatientId: "missing-patient" },
     ]) assert.equal(model.parseDesign15Draft({ ...base, ...change }, selection.doctorId), null);
   }
+});
+
+test("larger families survive draft validation, member initialization and shared selection", async () => {
+  const { design17Patients } = await import("../src/features/booking/design17/patients.ts");
+  const { rememberBookingMembers, getBookingMemberSelection, resetBookingMemberSelection } = await import("../src/features/booking/design20/memberSelection.ts");
+  const { design20WithBookingMember, parseDesign20Draft } = await import("../src/features/booking/design20/model.ts");
+  const base = draft();
+  const patients = Array.from({ length: 12 }, (_, index) => ({ id: `custom-${index}`, patient: { ...base.patients[0].patient, name: `Family member ${index}` } }));
+  const larger = { ...base, patients, selectedPatientId: "custom-11" };
+  assert.equal(model.parseDesign15Draft(larger, selection.doctorId).patients.length, 12);
+  assert.equal(parseDesign20Draft(larger, selection.doctorId).selectedPatientId, "custom-11");
+  assert.ok(design17Patients(mobile, patients).some(member => member.id === "custom-11"));
+  resetBookingMemberSelection();
+  try {
+    rememberBookingMembers(patients, "custom-11");
+    const shared = getBookingMemberSelection();
+    assert.equal(shared.selectedId, "custom-11");
+    assert.ok(shared.members.some(member => member.id === shared.selectedId));
+    const restored = design20WithBookingMember(base, shared);
+    assert.ok(restored.patients.some(member => member.id === "custom-11"));
+  } finally { resetBookingMemberSelection(); }
 });
 
 test("malformed drafts, dates, times, identity methods and stages are rejected", () => {
@@ -251,4 +294,38 @@ test("persisted failure holds reject extended deadlines and mismatched selection
     assert.equal(model.parseDesign15Draft({ ...draft(), failureHold }, selection.doctorId), null);
   }
   assert.equal(model.parseDesign15Draft({ ...draft(), selection: { ...selection, time: "" }, failureHold: hold }, selection.doctorId), null);
+});
+
+
+test("new member DOB computes calendar age and rejects future or impossible dates", async () => {
+  const { ageFromDateOfBirth } = await import("../src/features/booking/memberRegistration.ts");
+  const today = new Date(2026, 11, 3);
+  assert.equal(ageFromDateOfBirth("2000-12-04", today), "25");
+  assert.equal(ageFromDateOfBirth("2000-12-03", today), "26");
+  assert.equal(ageFromDateOfBirth("2026-12-03", today), "0");
+  assert.equal(ageFromDateOfBirth("2000-02-29", today), "26");
+  for (const dob of ["", "2027-01-01", "2001-02-29", "2000-13-01", "1800-01-01"]) assert.equal(ageFromDateOfBirth(dob, today), null);
+});
+
+test("new member requires contact and pincode and survives booking draft restoration", () => {
+  const current = draft();
+  const patient = { ...current.patients[0].patient, dateOfBirth: "2000-01-01", pincode: "560001", email: "member@example.test" };
+  assert.deepEqual(model.patientErrors(patient, mobile), {});
+  for (const [field, value] of [["dateOfBirth", ""], ["dateOfBirth", "2999-01-01"], ["pincode", ""], ["pincode", "012345"], ["phone", ""], ["email", "not-an-email"]]) {
+    assert.ok(model.patientErrors({ ...patient, [field]: value }, mobile)[field]);
+  }
+  assert.deepEqual(model.patientForIdentity(email, patient), patient);
+  current.patients[0].patient = patient;
+  const restored = model.parseDesign15Draft(current, selection.doctorId);
+  assert.deepEqual(restored.patients[0].patient, patient);
+  assert.equal(model.parseDesign15Draft({ ...current, patients: [{ ...current.patients[0], patient: { ...patient, pincode: "123" } }] }, selection.doctorId), null);
+});
+
+
+test("new members can register without email for mobile and email accounts", () => {
+  for (const identity of [mobile, email]) {
+    const patient = { name: "New Member", age: "26", gender: "female", relation: "other", phone: "9876543210", dateOfBirth: "2000-01-01", pincode: "560001", email: "" };
+    assert.deepEqual(model.patientErrors(patient, identity), {});
+    assert.equal(model.patientErrors({ ...patient, email: "invalid" }, identity).email, "Enter a valid email address.");
+  }
 });

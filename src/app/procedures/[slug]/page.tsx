@@ -1,5 +1,6 @@
 "use client";
 
+import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useEffect, useRef } from "react";
@@ -24,15 +25,15 @@ import {
   XCircle,
   AlertCircle,
 } from "lucide-react";
-import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
-import RollingNumber from "@/components/ui/RollingNumber";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
-import { getProcedureDetailData, ProcedureDetailData } from "@/features/clinical-library/data/procedureDetailGenerator";
-import { HospitalCard } from "@/features/clinical-library/components/ui/HospitalCarousel";
-import carouselStyles from "@/features/clinical-library/components/ui/HospitalCarousel.module.css";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { getProcedureDetailData, ProcedureDetailData } from "@/data/procedureDetailGenerator";
+import { HospitalCard } from "@/components/ui/HospitalCarousel";
+import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityFAQ from "@/features/clinical-library/components/ui/SpecialityFAQ";
-import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
+import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
@@ -48,7 +49,7 @@ import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import { DetailBulletList, DetailNumberedSteps, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
-import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import { duration, ease } from "@/lib/motion";
 import specialityStyles from "@/components/speciality/SpecialityDesign2.module.css";
 import styles from "./ProcedureDetail.module.css";
@@ -208,28 +209,31 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         <motion.section
           className={`${styles.detailHero} ${styles.detailHeroV2}`}
           data-nav-theme="dark"
-          style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
+          data-scrim-mode="v5"
+          style={heroMotionStyle}
         >
           <ClinicalHeroBackdrop src={warmClinicalImage(detail.heroImage, "hero")} />
 
           <div className={styles.heroInner}>
             <div className={styles.heroSplitLayout}>
               <div className={styles.heroContent}>
-                <motion.div
-                  className={styles.heroBreadcrumbs}
-                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-                >
-                  <Breadcrumbs
-                    items={[
-                      { label: "Home", href: "/" },
-                      { label: "Treatments & Procedures", href: "/treatments" },
-                      { label: detail.shortTitle },
-                    ]}
-                    theme="dark"
-                  />
-                </motion.div>
+                <div className={styles.topUtilityRow}>
+                  <motion.div
+                    className={styles.heroBreadcrumbs}
+                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
+                    animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
+                    transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
+                  >
+                    <Breadcrumbs
+                      items={[
+                        { label: "Home", href: "/" },
+                        { label: "Treatments & Procedures", href: "/treatments" },
+                        { label: detail.shortTitle },
+                      ]}
+                      theme="dark"
+                    />
+                  </motion.div>
+                </div>
 
                 {/* Title with TextSweepEffect */}
                 <h1 className={styles.heroTitle}>
@@ -248,12 +252,12 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                   </motion.p>
                 )}
 
-                {/* Actions: Primary CTA Button */}
+                {/* Actions: Primary CTA Button + Language Switcher */}
                 <motion.div
                   initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
                   animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
-                  style={{ display: "inline-flex" }}
+                  style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px" }}
                 >
                   <Link
                     href={specialityBookingEntry(detail.specialitySlug)}
@@ -261,80 +265,12 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                   >
                     Book Consultation
                   </Link>
+                  <BlogLanguageChanger theme="dark" variant="hero" />
                 </motion.div>
 
-                {/* Desktop Horizontal Stats Grid below CTA Button (> 1100px) */}
-                {statsList.length > 0 && (
-                  <motion.div
-                    className={styles.desktopStatsContainer}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
-                  >
-                    <div data-hero-stats className={styles.desktopStatsGrid}>
-                      {statsList.map((stat, i) => (
-                        <div className={styles.desktopMetricItem} key={i}>
-                          <div className={styles.desktopMetricInner}>
-                            <div className={styles.desktopMetricValue}>
-                              <RollingNumber
-                                value={stat.value}
-                                delay={0.15 + i * 0.08}
-                                duration={1.2}
-                              />
-                            </div>
-                            <div className={styles.desktopMetricLabel}>
-                              {stat.label}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
+                <HeroParameters items={statsList} />
               </div>
 
-              {/* Right side panel adjacent to hero title (Responsive mweb <= 1100px) */}
-              {statsList.length > 0 && (
-                <div className={styles.heroSidePanelWrap}>
-                  <motion.div
-                    className={styles.statsGlassContainer}
-                    initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    {/* Responsive mweb continuous auto-scrolling ticker (<= 1100px) */}
-                    <div className={styles.mobileTickerContainer}>
-                      <div className={styles.mobileTickerTrack}>
-                        {[1, 2].map((setNum) => (
-                          <div
-                            key={setNum}
-                            data-hero-stats
-                            className={styles.mobileTickerGroup}
-                            aria-hidden={setNum === 2 ? "true" : undefined}
-                          >
-                            {statsList.map((stat, i) => (
-                              <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
-                                <div className={styles.metricItemInner}>
-                                  <div className={styles.metricValue}>
-                                    <RollingNumber
-                                      value={stat.value}
-                                      delay={0.15 + i * 0.08}
-                                      duration={1.2}
-                                    />
-                                  </div>
-                                  <div className={styles.metricLabel}>
-                                    {stat.label}
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                </div>
-              )}
             </div>
           </div>
         </motion.section>
@@ -344,6 +280,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         currentTitle={detail.shortTitle}
         parentLabel="Treatments & Procedures"
         parentHref="/treatments"
+        showLanguageChanger
         motionKey={`proc-sticky-breadcrumb-${detail.slug}`}
       />
 
@@ -463,6 +400,23 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                                     {doc.speciality || doc.designation}
                                   </span>
                                 </div>
+                                {(() => {
+                                  const experience = doc.experience?.trim();
+                                  if (!experience) return null;
+
+                                  const years = experience.match(/\d+(?:\.\d+)?/)?.[0];
+                                  const label = years ? `${years}+ yrs` : experience;
+                                  const aria = years
+                                    ? `${years}+ years experience`
+                                    : `${experience} experience`;
+
+                                  return (
+                                    <span className={specialityStyles.experience} aria-label={aria}>
+                                      <span className={specialityStyles.metaSeparator} aria-hidden="true">·</span>
+                                      <strong>{label}</strong>
+                                    </span>
+                                  );
+                                })()}
                               </div>
                               <Link
                                 href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}

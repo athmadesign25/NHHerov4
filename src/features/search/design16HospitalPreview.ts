@@ -61,7 +61,7 @@ function sampleDistance(unitId: string): number {
   return (20 + hash % 190) / 10;
 }
 
-/** Stable sample kilometres per unit; fictional units demonstrate the Health City route. */
+/** Stable sample kilometres per unit; each named location keeps its own Maps destination. */
 export function getDesign16HospitalPreview(hospital: string): HospitalPreview | null {
   const real = realHospitals.get(hospital);
   if (real) return {
@@ -70,11 +70,20 @@ export function getDesign16HospitalPreview(hospital: string): HospitalPreview | 
     directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(real.destination)}`,
     directionsDestination: real.destination,
   };
+  if (!hospital.trim()) return null;
   const city = fictionalHospitals.get(hospital);
-  return city ? {
+  return {
     distanceKm: sampleDistance(hospital),
     city,
-    directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(healthCity.destination)}`,
-    directionsDestination: healthCity.destination,
-  } : null;
+    directionsUrl: `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(hospital)}`,
+    directionsDestination: hospital,
+  };
+}
+
+/** Only recommend among three or more choices, using the displayed distances. */
+export function nearestPreviewHospital(locations: readonly string[], practices: readonly { hospital: string; distanceKm?: number }[] = []): string | null {
+  const names = [...new Set(locations.filter(Boolean))];
+  if (names.length <= 2) return null;
+  const distance = (name: string) => practices.find(practice => practice.hospital === name)?.distanceKm ?? getDesign16HospitalPreview(name)?.distanceKm ?? Infinity;
+  return names.sort((a, b) => distance(a) - distance(b) || a.localeCompare(b))[0] ?? null;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import HeroParameters from "@/components/ui/HeroParameters";
 import React, { useState, useMemo, useEffect, useTransition } from "react";
 import Image from "next/image";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
@@ -16,14 +17,14 @@ import {
   SlidersHorizontal,
   MapPin
 } from "lucide-react";
-import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
 import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import { MetricValueReveal } from "@/features/clinical-library/components/sections/hero/Hero";
-import { HOSPITALS_DIRECTORY_DATA, HospitalDirectoryItem } from "@/features/clinical-library/data/hospitalsDirectoryData";
+import { HOSPITALS_DIRECTORY_DATA, HospitalDirectoryItem } from "@/data/hospitalsDirectoryData";
 import styles from "./HospitalsLibrary.module.css";
 
 // Key City / Regional Hub Filters
@@ -38,9 +39,9 @@ const CITY_FILTER_OPTIONS = [
 
 const HERO_ANALYTICS_PARAMETERS = [
   { value: 25, suffix: "+", label: "Hospitals & Clinics" },
-  { staticValue: "6,000+", label: "Operational Beds" },
-  { staticValue: "24×7", label: "Emergency & Trauma" },
-  { staticValue: "100%", label: "JCI & NABH Accredited" },
+  { value: "6,000+", label: "Operational Beds" },
+  { value: "24×7", label: "Emergency & Trauma" },
+  { value: "100%", label: "JCI & NABH Accredited" },
 ];
 
 export default function HospitalsLibraryPage() {
@@ -249,34 +250,21 @@ export default function HospitalsLibraryPage() {
                 </div>
               )}
 
-              <MobileRollingStats items={HERO_ANALYTICS_PARAMETERS} />
+              <HeroParameters items={HERO_ANALYTICS_PARAMETERS} />
             </motion.div>
           </div>
 
-          {/* Bottom Column: Horizontal Metrics Row (Matching CSR Hero) */}
-          <motion.div
-            className={styles.metricsBottomWrap}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          >
-            <div className={styles.statsGrid}>
-              {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
-                <div key={index} className={styles.statBlock}>
-                  <span className={styles.statNumber}>
-                    {item.staticValue ? (
-                      item.staticValue
-                    ) : (
-                      <MetricValueReveal value={item.value!} suffix={item.suffix} />
-                    )}
-                  </span>
-                  <span className={styles.statLabel}>{item.label}</span>
-                </div>
-              ))}
-            </div>
-          </motion.div>
         </div>
       </section>
+
+      <DetailStickyBreadcrumb
+        currentTitle="Hospitals & Clinics Network"
+        parentLabel="Hospitals & Clinics"
+        parentHref="/hospitals-clinics"
+        showCurrentTitleSwitcher
+        siblingPages={HEALTH_LIBRARY_SIBLING_PAGES}
+        motionKey="hospitals-sticky-breadcrumb"
+      />
 
       {/* ─── CITY BUBBLE FILTERS ─────────────────────────────────────────── */}
       <motion.section

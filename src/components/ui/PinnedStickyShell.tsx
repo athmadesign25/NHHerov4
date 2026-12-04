@@ -8,6 +8,7 @@ interface PinnedStickyShellProps {
   isPinned: boolean;
   motionKey?: string;
   gradientBlur?: boolean;
+  solidSurface?: boolean;
   children: ReactNode;
 }
 
@@ -20,6 +21,7 @@ export default function PinnedStickyShell({
   isPinned,
   motionKey = "pinned-sticky-shell",
   gradientBlur = true,
+  solidSurface = false,
   children,
 }: PinnedStickyShellProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -73,7 +75,7 @@ export default function PinnedStickyShell({
             ref={panelRef}
             className={`${styles.fixedStickyPanel} ${
               gradientBlur ? styles.fixedStickyPanelBlurred : styles.fixedStickyPanelCrisp
-            }`}
+            } ${solidSurface ? styles.fixedStickyPanelSolid : ""}`}
             initial={{ opacity: 0, y: -16 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -16 }}

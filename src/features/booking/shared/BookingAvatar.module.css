@@ -1,0 +1,15 @@
+.avatar.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 var(--space-48);
+  width: var(--space-48);
+  height: var(--space-48);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  object-position: center;
+  background: var(--journey-paper-raised);
+}
+
+.avatar.doctor { object-position: center 20%; }

@@ -25,11 +25,10 @@ registerHooks({
   },
 });
 
-const { confirmDesign20, design20RequestedSelection, design20CanRestoreSelection, design20ContinuePhase, design20DefaultMember, design20SignedInDraft, design20SafeStep, design20ChangedSelection, design20FlowUrl, design20BackUrl, design20ProfileEntryUrl, design20InlineUrl, design20ListingReturnTo, design20PaymentDraft, design20PaymentIntent, design20SavedAppointment, design20SummaryDraft, parseDesign20Draft } = await import("../src/features/booking/design20/model.ts");
+const { design20CanChooseSlot, confirmDesign20, design20RequestedSelection, design20CanRestoreSelection, design20ContinuePhase, design20DefaultMember, design20SignedInDraft, design20SafeStep, design20ChangedSelection, design20FlowUrl, design20BackUrl, design20ProfileEntryUrl, design20InlineUrl, design20ListingReturnTo, design20PaymentDraft, design20PaymentIntent, design20SavedAppointment, design20SummaryDraft, parseDesign20Draft } = await import("../src/features/booking/design20/model.ts");
 const { patientsForIdentity, holdAfterPaymentFailure } = await import("../src/features/booking/design15/model.ts");
 const { getDesign20BookingDoctor } = await import("../src/features/search/design20Directory.ts");
 const { getDesign3BookingSlots } = await import("../src/features/booking/design3Availability.ts");
-const { resolveListingPreview } = await import("../src/app/search/designs/d21/listingPreview.ts");
 const now = Date.parse("2026-10-27T02:00:00Z");
 const doctor = getDesign20BookingDoctor("dr-1");
 const selection = design20RequestedSelection(doctor, new URLSearchParams(), now);
@@ -162,12 +161,12 @@ test("visible Back retains the profile entry after refresh and summary edits", (
   const entry = "/doctors/dr-1?profileDesign=2&mode=hospital&hospital=Original&email=private%40example.com#profile-videos";
   const edited = { ...member, selection: { ...selection, mode: "video", hospital: "Edited hospital", date: "2026-10-28" }, discountCode: "NHCARE10", useHealthCredits: true };
   const summary = new URL(design20FlowUrl(edited, returnTo, entry), "https://nh.local");
-  assert.equal(summary.searchParams.get("bookingEntry"), "/doctors/dr-devi-prasad-shetty?profileDesign=2");
+  assert.equal(summary.searchParams.get("bookingEntry"), "/doctors/dr-devi-prasad-shetty");
   // A refreshed summary and its payment state carry the same safe source context.
   const payment = new URL(design20FlowUrl({ ...edited, stage: "payment" }, summary.searchParams.get("returnTo"), summary.searchParams.get("bookingEntry")), "https://nh.local");
   const back = new URL(design20BackUrl(edited, payment.searchParams.get("returnTo"), payment.searchParams.get("bookingEntry")), "https://nh.local");
   assert.equal(back.pathname, "/doctors/dr-devi-prasad-shetty");
-  assert.equal(back.searchParams.get("profileDesign"), "2");
+  assert.equal(back.searchParams.has("profileDesign"), false);
   assert.equal(back.searchParams.get("booking"), doctor.id);
   assert.equal(back.searchParams.get("bookingResume"), "1");
   assert.equal(back.searchParams.get("mode"), "video");
@@ -234,13 +233,14 @@ test("review and return links retain D20, filters and appointment context withou
   }
 });
 
-test("listing interaction previews survive summary and Back without losing filters or a selected appointment", () => {
+test("summary and Back discard stale listing previews while retaining filters and the selected appointment", () => {
   for (const preview of ["1", "2", "a"]) {
-    const returnTo = `/search/doctors?design=d21&listingPreview=${preview}&location=Bangalore&languages=Kannada&mode=video`;
+    const returnTo = `/search/doctors?design=d21&listingPreview=${preview}&discoveryPreview=latest&location=Bangalore&languages=Kannada&mode=video`;
     const summary = new URL(design20FlowUrl(member, returnTo), "https://nh.local");
     const restoredReturn = summary.searchParams.get("returnTo");
     const back = new URL(design20BackUrl(member, restoredReturn), "https://nh.local");
-    assert.equal(resolveListingPreview(back.searchParams.get("listingPreview")), preview);
+    assert.equal(back.searchParams.has("listingPreview"), false);
+    assert.equal(back.searchParams.has("discoveryPreview"), false);
     assert.equal(back.searchParams.get("booking"), doctor.id);
     assert.equal(back.searchParams.get("bookingResume"), "1");
     assert.equal(back.searchParams.get("hospital"), selection.hospital);
@@ -249,7 +249,8 @@ test("listing interaction previews survive summary and Back without losing filte
     assert.equal(back.searchParams.get("mode"), "video");
     assert.equal(back.searchParams.get("languages"), "Kannada");
     const closed = new URL(design20ListingReturnTo(`${back.pathname}${back.search}`), "https://nh.local");
-    assert.equal(resolveListingPreview(closed.searchParams.get("listingPreview")), preview);
+    assert.equal(closed.searchParams.has("listingPreview"), false);
+    assert.equal(closed.searchParams.has("discoveryPreview"), false);
     assert.equal(closed.searchParams.has("booking"), false);
     assert.equal(closed.searchParams.has("bookingResume"), false);
   }
@@ -400,4 +401,83 @@ test("an expired payment slot reopens editing without losing member, hospital, d
   const receipt = confirmDesign20(payment, true, true, now);
   const confirmed = { ...payment, receipt, failureHold: null, stage: "confirmation" };
   assert.equal(design20SummaryDraft(confirmed, now + 31 * 86400000), confirmed);
+});
+
+// Login and the primary member default alone never reveal selectable slots.
+test("slots unlock only after an explicit valid member choice and survive draft restore", () => {
+  assert.equal(design20CanChooseSlot(guest, false), false);
+  const signedIn = design20SignedInDraft({ ...guest, selection: {...selection, time: ""} }, identity);
+  assert.equal(design20CanChooseSlot(signedIn, true), false);
+  const selected = {...signedIn, memberSelectionComplete: true};
+  assert.equal(design20CanChooseSlot(selected, true), true);
+  assert.equal(design20CanChooseSlot(parseDesign20Draft(selected), true), true);
+  assert.equal(design20CanChooseSlot(selected, false), false);
+  assert.equal(design20CanChooseSlot({...selected, selectedPatientId: "missing"}, true), false);
+  assert.equal(parseDesign20Draft({...guest, memberSelectionComplete: true}), null);
+  assert.equal(parseDesign20Draft({...selected, memberSelectionComplete: "yes"}), null);
+  assert.equal(design20CanChooseSlot(design20SignedInDraft(selected, {method: "email", value: "other@example.com"}), true), false);
+});
+
+test('1111111111 starts without patients and registration unlocks the normal booking flow', async () => {
+  const { normalizeAuthIdentity } = await import('../src/features/booking/design15/auth.ts');
+  const { patientErrors } = await import('../src/features/booking/design15/model.ts');
+  const { design17Patients } = await import('../src/features/booking/design17/patients.ts');
+  const { design20WithBookingMember } = await import('../src/features/booking/design20/model.ts');
+  const firstTime = normalizeAuthIdentity('mobile', '1111111111');
+  assert.deepEqual(firstTime, { method: 'mobile', value: '1111111111' });
+  assert.equal(normalizeAuthIdentity('mobile', '2222222222'), null);
+  const emptyAccount = design20SignedInDraft(member, firstTime);
+  assert.deepEqual(emptyAccount.patients, []);
+  assert.equal(emptyAccount.selectedPatientId, null);
+  assert.equal(design20CanChooseSlot(emptyAccount, true), false);
+  assert.ok(parseDesign20Draft(emptyAccount));
+  const oldPreference = { members: design17Patients(identity).map(({id, patient}) => ({id, ...patient})), selectedId: 'existing-self' };
+  assert.deepEqual(design20WithBookingMember(emptyAccount, oldPreference).patients, []);
+  const patient = { name: 'First Member', age: '30', gender: 'male', relation: 'other', phone: '1111111111', email: 'first@example.com', dateOfBirth: '1996-01-01', pincode: '560102' };
+  assert.deepEqual(patientErrors(patient, firstTime), {});
+  const registered = { ...emptyAccount, patients: [{id:'added-first-member', patient}], selectedPatientId:'added-first-member', memberSelectionComplete:true, stage:'appointment' };
+  assert.equal(design20CanChooseSlot(registered, true), true);
+  assert.ok(parseDesign20Draft(registered));
+  assert.equal(design17Patients(firstTime, registered.patients).length, 1);
+  assert.ok(design20PaymentDraft(registered, 'online', true, now));
+  assert.ok(design20SignedInDraft(registered, identity).patients.some(entry => entry.id === 'existing-self'));
+});
+
+
+test("registration is patient-specific, survives restore and is only included once", async () => {
+  const { design20RegistrationDue, design20ConfirmedDraft } = await import("../src/features/booking/design20/model.ts");
+  const newPatient = { ...patients[0], id: "new-registration", registrationFeeDue: true };
+  const draft = { ...member, patients: [...patients, newPatient], selectedPatientId: newPatient.id };
+  assert.equal(design20RegistrationDue(draft), true);
+  assert.equal(design20RegistrationDue(parseDesign20Draft(draft)), true);
+  assert.equal(design20RegistrationDue({ ...draft, selectedPatientId: patients[0].id }), false);
+  assert.equal(design20RegistrationDue({ ...draft, patients: [{ ...newPatient, registrationFeeDue: false }] }), false);
+  const payable = { ...draft, useHealthCredits: true, stage: "payment" };
+  assert.equal(design20PaymentIntent(payable, "online", "₹250", true, now).destination, "gateway");
+  const receipt = confirmDesign20(payable, true, true, now);
+  assert.ok(receipt);
+  const confirmed = design20ConfirmedDraft(payable, receipt);
+  assert.equal(design20RegistrationDue(parseDesign20Draft(confirmed)), true);
+  assert.equal(confirmed.patients.find(entry => entry.id === newPatient.id).registrationFeeDue, false);
+  assert.equal(design20RegistrationDue({ ...confirmed, receipt: null }), false);
+});
+
+
+test("a fourth member retains registration due across slot-to-summary and cached drafts", async () => {
+  const { design20WithBookingMember, design20RegistrationDue } = await import("../src/features/booking/design20/model.ts");
+  const fourth = { id: "fourth-member", ...patients[0].patient, name: "Fourth Member", registrationFeeDue: true };
+  const preference = { members: [fourth], selectedId: fourth.id };
+  const transferred = design20WithBookingMember(member, preference);
+  assert.equal(transferred.selectedPatientId, fourth.id);
+  assert.equal(design20RegistrationDue(parseDesign20Draft(transferred)), true);
+  const stale = { ...transferred, patients: transferred.patients.map(entry => entry.id === fourth.id ? { ...entry, registrationFeeDue: undefined } : entry) };
+  assert.equal(design20RegistrationDue(design20WithBookingMember(stale, preference)), true);
+  const registered = { ...preference, members: [{ ...fourth, registrationFeeDue: false }] };
+  assert.equal(design20RegistrationDue(design20WithBookingMember(transferred, registered)), false);
+});
+
+
+test("requested demo doctors expose only their assigned payment option", () => {
+  assert.deepEqual(getDesign20BookingDoctor("dr-abhinandan-s-punit").paymentMethods, ["hospital"]);
+  assert.deepEqual(getDesign20BookingDoctor("dr-abhishek-s").paymentMethods, ["online"]);
 });

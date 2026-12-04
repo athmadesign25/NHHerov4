@@ -1,48 +1,55 @@
 "use client";
 
-import { useId, useState } from "react";
-import { Check, ShieldCheck } from "lucide-react";
+import { useId, useRef, useState } from "react";
 import type { PaymentChoice } from "../../design7/model";
 import type { BookingDoctorSummary, ConsultationType } from "../../types";
+import useMobileBookingSheet from "../../components/useMobileBookingSheet";
+import BookingActionDock from "../../shared/BookingActionDock";
 import type { design20Pricing } from "../pricing";
-import BookingAmount from "../previous/BookingAmount";
+import BookingReceipt from "./BookingReceipt";
+import MemberSuccessToast from "./MemberSuccessToast";
 import { summaryPaymentActions } from "./presentation";
 import styles from "./BookingSummary5.module.css";
+import paymentStyles from "./PaymentDetails.module.css";
 
-export default function PaymentDetails({ pricing, mode, allowed, disabled, busy, feedback, recovery, onSubmit, onSkip }: {
+export default function PaymentDetails({ pricing, mode, allowed, disabled, busy, feedback, memberFeedback, onDismissMemberFeedback, recovery, obscured = false, onSubmit, onSkip }: {
   pricing: ReturnType<typeof design20Pricing>;
   mode: ConsultationType;
   allowed: BookingDoctorSummary["paymentMethods"];
   disabled: boolean;
   busy: boolean;
   feedback?: string;
+  memberFeedback: string;
+  onDismissMemberFeedback: () => void;
   recovery: boolean;
+  obscured?: boolean;
   onSubmit: (payment: PaymentChoice) => void;
   onSkip: () => void;
 }) {
   const id = useId();
+  const mobile = useMobileBookingSheet();
+  const footer = useRef<HTMLDivElement>(null);
   const [submitting, setSubmitting] = useState<PaymentChoice>();
   const covered = pricing.minorUnits.total === 0;
   const actions = summaryPaymentActions(pricing.minorUnits.total, mode, allowed, recovery);
-  const coveredBy = [pricing.hasSponsorship ? pricing.sponsorship?.label : null, pricing.hasCoupon ? "coupon savings" : null, pricing.hasHealthCredits ? "health credits" : null].filter(Boolean).join(" + ");
-  return <section className={styles.paymentDetails} aria-labelledby={`${id}-heading`}>
-    <h2 id={`${id}-heading`}>Payment details</h2>
-    <dl className={styles.breakdown}>
-      <div><dt>Consultation fee</dt><dd>{pricing.base}</dd></div>
-      {pricing.hasSponsorship && <div className={styles.saving}><dt>{pricing.sponsorship?.label} benefit</dt><dd>−{pricing.sponsorshipDiscount}</dd></div>}
-      {pricing.hasCoupon && <div className={styles.saving}><dt>Coupon savings</dt><dd>−{pricing.couponDiscount}</dd></div>}
-      {pricing.hasHealthCredits && <div className={styles.saving}><dt>Health credits</dt><dd>−{pricing.healthCreditsDiscount}</dd></div>}
-      <div className={styles.total}><dt>{covered ? "Amount due" : "Total payable"}</dt><dd><BookingAmount value={covered ? "Fully covered" : pricing.total} animated /></dd></div>
-    </dl>
-    {covered ? <p className={styles.covered}><ShieldCheck size={18} aria-hidden /><span>{coveredBy ? `Covered by ${coveredBy}.` : "No payment required."}</span></p>
-      : pricing.hasDiscount && <p className={styles.covered}><Check size={16} aria-hidden />You save {pricing.discount} on this booking</p>}
-    <span className={styles.srOnly} role="status" aria-live="polite">{covered ? "Fully covered. No payment required." : `Total payable ${pricing.total}`}</span>
-    <div className={styles.actions} aria-label="Complete booking">
+  const displayedActions = [...actions].reverse();
+
+  const paymentActions = <div className={`${styles.actions} ${paymentStyles.actions}`}>
+      {mobile && <div className={paymentStyles.amount}><span>{covered ? "No payment required" : "Total payable"}</span><strong>{covered ? "Fully covered" : pricing.total}</strong></div>}
       {(feedback || !actions.length) && <p id={`${id}-feedback`} className={styles.feedback} role="status">{feedback ?? "No payment method is currently available for this appointment."}</p>}
-      {actions.map((action, index) => <button key={action.payment} type="button" className={index === 0 ? styles.primary : styles.secondary} disabled={disabled || busy} aria-describedby={feedback ? `${id}-feedback` : undefined} onClick={() => { setSubmitting(action.payment); onSubmit(action.payment); }}>
-        {busy && submitting === action.payment ? covered || action.payment === "hospital" ? "Booking…" : "Preparing payment…" : action.label}
-      </button>)}
-      {recovery && !covered && <button type="button" className={styles.textAction} disabled={disabled || busy} onClick={onSkip}>Skip for now</button>}
-    </div>
+      {!!actions.length && <div className={paymentStyles.choices}>
+        {recovery && !covered && <button type="button" className={styles.secondary} disabled={disabled || busy} onClick={onSkip}>Skip</button>}
+        {displayedActions.map(action => <button key={action.payment} type="button" className={action.payment === actions[0]?.payment ? styles.primary : styles.secondary} disabled={disabled || busy} aria-describedby={feedback ? `${id}-feedback` : undefined} onClick={() => { setSubmitting(action.payment); onSubmit(action.payment); }}>
+          {busy && submitting === action.payment ? covered || action.payment === "hospital" ? "Booking…" : "Preparing payment…" : action.label}
+        </button>)}
+      </div>}
+  </div>;
+
+  return <section className={styles.paymentDetails} aria-labelledby={`${id}-heading`}>
+    <MemberSuccessToast message={memberFeedback} onDismiss={onDismissMemberFeedback} dockRef={footer} docked={mobile} />
+    <h2 id={`${id}-heading`}>Payment details</h2>
+    <BookingReceipt pricing={pricing} headingId={`${id}-heading`} showHeading={false} />
+    <span className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{covered ? "Fully covered. No payment required." : pricing.hasDiscount ? `You save ${pricing.discount}. Total payable ${pricing.total}.` : `Total payable ${pricing.total}`}</span>
+    <BookingActionDock label="Complete booking" obscured={obscured} dockRef={footer}>{paymentActions}</BookingActionDock>
   </section>;
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
+import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
 import { useEffect, useId, useRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
@@ -9,7 +11,7 @@ import { formatBookingDate } from "../format";
 import type { BookingDoctorSummary } from "../types";
 import type { AppointmentSelection } from "../design7/model";
 import type { SavedPatient } from "../design14/patients";
-import MemberAvatar from "../design17/MemberAvatar";
+import BookingAvatar from "../shared/BookingAvatar";
 import { design17PatientAvatar } from "../design17/patients";
 import BookingOutcomeActions from "../shared/BookingOutcomeActions";
 import styles from "./PaymentReservation.module.css";
@@ -64,7 +66,7 @@ export default function PaymentReservation({ seconds, expired, doctor, member, s
       {patient && <section aria-labelledby={`${titleId}-patient`}>
         <h2 className={styles.groupHeading} id={`${titleId}-patient`}>Booking for</h2>
         <div className={styles.identity}>
-          <MemberAvatar src={design17PatientAvatar(member)} name={patient.name} size={40} className={styles.avatar} />
+          <BookingAvatar src={design17PatientAvatar(member)} name={patient.name} />
           <div><p className={styles.value}>{patient.name}</p>{patient.age !== "" && <p className={styles.supporting}>{patient.age} {patient.age === "1" ? "year" : "years"}</p>}</div>
         </div>
       </section>}
@@ -72,16 +74,16 @@ export default function PaymentReservation({ seconds, expired, doctor, member, s
         <h2 className={styles.groupHeading} id={`${titleId}-appointment`}>Your appointment</h2>
         <div className={styles.details}>
           <div className={styles.identity}>
-            <MemberAvatar src={doctor.img} name={doctor.name} size={40} className={styles.avatar} />
+            <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
             <div><p className={styles.value}>{doctor.name}</p>{doctor.speciality && <p className={styles.supporting}>{doctor.speciality}</p>}</div>
           </div>
           <div className={styles.detail}>
-            <span className={styles.detailIcon} aria-hidden>{selection.mode === "video" ? <Video size={18} /> : <MapPin size={18} />}</span>
-            <div><p className={styles.label}>Consultation details</p><p className={styles.value}>{selection.mode === "video" ? "Video consultation" : selection.hospital}</p></div>
+            <span className={styles.detailIcon} aria-hidden>{selection.mode === "video" ? <Video size={20} /> : <MapPin size={20} />}</span>
+            <div><p className={styles.label}>Consultation details</p><p className={styles.value}>{selection.mode === "video" ? "Video consultation" : <><ClinicLocationName location={selection.hospital} /><HospitalDirections location={selection.hospital} /></>}</p></div>
           </div>
           <div className={styles.detail}>
-            <span className={styles.detailIcon} aria-hidden><CalendarDays size={18} /></span>
-            <div><p className={styles.label}>Slot date &amp; time</p><div className={styles.slotLine}><SlotSelectionValue selection={selection}><p className={styles.value}><time dateTime={selection.date}>{formatBookingDate(selection.date)}</time><span className={styles.dot} aria-hidden> · </span><span className={styles.time}>{selection.time}</span></p></SlotSelectionValue></div></div>
+            <span className={styles.detailIcon} aria-hidden><CalendarDays size={20} /></span>
+            <div><p className={styles.label}>Slot date &amp; time</p><div className={styles.slotLine}><SlotSelectionValue selection={selection}><p className={styles.value}><time dateTime={selection.date}>{formatBookingDate(selection.date)}</time><span className={styles.dot} aria-hidden>·</span><span className={styles.time}>{selection.time}</span></p></SlotSelectionValue></div></div>
           </div>
         </div>
       </section>

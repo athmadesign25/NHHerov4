@@ -44,7 +44,7 @@ const token = "ac4b86bc-8b7d-4bc9-a5ac-b79f6c689260";
 
 test("one sponsorship applies before one coupon with a transparent exact breakdown", () => {
   const price = design20Pricing("₹1,200", "NHCARE10", "one-health-lite");
-  assert.deepEqual(price.amounts, { base: 1200, sponsorshipDiscount: 60, couponDiscount: 114, healthCreditsDiscount: 0, discount: 174, subtotal: 1140, total: 1026 });
+  assert.deepEqual(price.amounts, { registrationFee: 0, originalTotal: 1200, base: 1200, sponsorshipDiscount: 60, couponDiscount: 114, healthCreditsDiscount: 0, discount: 174, subtotal: 1140, total: 1026 });
   assert.equal(price.total, "₹1,026");
   assert.equal(price.discount, "₹174");
   assert.equal(price.sponsorship.label, "One Health Lite");
@@ -64,7 +64,7 @@ test("percentage coupons honor their cap and flat coupons honor post-benefit min
 
 test("minor-unit rounding stays exact and payable can never go negative", () => {
   const price = design20Pricing("₹999.99", "NHCARE10", "nhcare");
-  assert.deepEqual(price.minorUnits, { base: 99999, sponsorshipDiscount: 15000, subtotal: 84999, couponDiscount: 8500, healthCreditsDiscount: 0, discount: 23500, total: 76499 });
+  assert.deepEqual(price.minorUnits, { registrationFee: 0, originalTotal: 99999, base: 99999, sponsorshipDiscount: 15000, subtotal: 84999, couponDiscount: 8500, healthCreditsDiscount: 0, discount: 23500, total: 76499 });
   assert.equal(price.amounts.total, 764.99);
   assert.equal(design20Pricing("₹0.01", "NHCARE10", "nh-staff").minorUnits.total, 1);
   assert.equal(design20Pricing("₹0", "CARE50", "nh-staff").minorUnits.total, 0);
@@ -86,7 +86,7 @@ test("NH app sponsorship and health credits produce the reference savings", () =
 
 test("credits apply after coupons, cap at the remaining bill and retain paise precision", () => {
   const price = design20Pricing("₹750", "NHCARE10", "one-health-lite", true);
-  assert.deepEqual(price.minorUnits, { base: 75000, sponsorshipDiscount: 3750, subtotal: 71250, couponDiscount: 7125,
+  assert.deepEqual(price.minorUnits, { registrationFee: 0, originalTotal: 75000, base: 75000, sponsorshipDiscount: 3750, subtotal: 71250, couponDiscount: 7125,
     healthCreditsDiscount: 29000, discount: 39875, total: 35125 });
   const capped = design20Pricing("₹300", "CARE50", null, true);
   assert.equal(capped.couponEligible, true);
@@ -198,4 +198,17 @@ test("client recovery reloads a server benefit without placing personal details 
     globalThis.window = originalWindow;
     globalThis.sessionStorage = originalSession;
   }
+});
+
+
+test("new patient registration adds 100 rupees without discounting the registration charge", () => {
+  const existing = design20Pricing("₹2,250");
+  const added = design20Pricing("₹2,250", undefined, null, false, true);
+  assert.equal(existing.hasRegistrationFee, false);
+  assert.equal(added.registrationFee, "₹100");
+  assert.equal(added.total, "₹2,350");
+  const discounted = design20Pricing("₹2,250", "NHCARE10", null, true, true);
+  assert.equal(discounted.minorUnits.total, 191000);
+  assert.equal(discounted.originalTotal, "₹2,350");
+  assert.equal(design20Pricing("₹250", undefined, null, true, true).total, "₹100");
 });

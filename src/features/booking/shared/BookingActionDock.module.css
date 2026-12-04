@@ -1,0 +1,16 @@
+.reserve, .footer, .content { min-width: 0; }
+.footer { color: var(--color-text); }
+.footer[data-obscured] { visibility: hidden; pointer-events: none; }
+.footer button:disabled { opacity: .5; cursor: not-allowed; }
+.footer :is(button, a):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
+@media (max-width: 639px) {
+  .reserve[data-docked] { height: calc(var(--booking-action-height, var(--space-128)) + var(--space-16)); }
+  .footer[data-docked] {
+    position: fixed; z-index: 40; inset: auto 0 0;
+    padding: var(--space-12) var(--booking-dock-gutter) max(var(--space-12), env(safe-area-inset-bottom));
+    border-top: var(--space-1) solid var(--color-border-light);
+    background: var(--color-surface); box-shadow: var(--elevation-2);
+  }
+  .content { max-width: var(--booking-dock-max-width); margin-inline: auto; }
+}
+@media (forced-colors: active) { .footer { background: Canvas; color: CanvasText; border-color: CanvasText; } }

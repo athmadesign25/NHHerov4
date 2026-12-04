@@ -169,7 +169,7 @@ export default function BlogCtaBanner({
   const resolvedPrimaryBtn: { href: string; text: string; icon?: React.ReactNode } =
     primaryBtn || defaults.primary;
   const resolvedSecondaryBtn: { href: string; text: string; icon?: React.ReactNode } | null =
-    secondaryBtn !== undefined ? secondaryBtn : defaults.secondary;
+    secondaryBtn === undefined ? defaults.secondary : secondaryBtn;
   const resolvedPhoneDesktop = phoneText || defaults.phoneDesktop;
   const resolvedPhoneMobile = phoneMobileLabel || defaults.phoneMobile;
   const primaryClass = sectionActions
@@ -208,8 +208,7 @@ export default function BlogCtaBanner({
 
             <p className={styles.ctaSubtitle}>{resolvedSubtitle}</p>
 
-            {children ?? (
-            <div className={styles.actionsRow}>
+            {children ?? <div className={styles.actionsRow}>
               {resolvedPrimaryBtn && (
                 /^(mailto:|tel:|https?:)/.test(resolvedPrimaryBtn.href) ? (
                   <a href={resolvedPrimaryBtn.href} className={primaryClass}>
@@ -233,8 +232,7 @@ export default function BlogCtaBanner({
                   </Link>
                 )
               )}
-            </div>
-            )}
+            </div>}
           </div>
         </div>
       </div>

@@ -1,20 +1,25 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useId } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ChevronDown, Mail, Smartphone, ArrowLeft } from "lucide-react";
-import { setDemoSession } from "./demo-session";
+import { X, Check, ChevronDown, Mail, Smartphone, ArrowLeft } from "lucide-react";
+import { isNewPatientDemoSession, setDemoSession } from "./demo-session";
 import styles from "./LoginModal.module.css";
+import filterStyles from "@/app/search/doctors/DoctorFilters.module.css";
+import OtpResend from "./OtpResend";
+import CountryCodePicker from "@/components/ui/CountryCodePicker";
 import Image from "next/image";
-import { normalizeAuthIdentity, isValidVerificationCode } from "@/features/booking/design15/auth";
+import { resetBookingMemberSelection } from "@/features/booking/design20/memberSelection";
+import { resetDesign20Drafts } from "@/features/booking/design20/draft";
+import { isNewPatientDemoIdentity, normalizeAuthIdentity, isValidVerificationCode, type AuthIdentity } from "@/features/booking/design15/auth";
 import { DESIGN_PREVIEW_ENABLED } from "@/features/design-preview/designVariants";
 import { acquireInertLease } from "@/lib/inertLease";
 
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onLoginSuccess?: () => void;
+  onLoginSuccess?: (identity?: AuthIdentity) => void;
   /** Opt-in keyboard/modal behaviour for the Design 3 preview. */
   manageFocus?: boolean;
   purpose?: "booking" | "history";
@@ -31,6 +36,16 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
   const [email, setEmail] = useState("");
   const [emailError, setEmailError] = useState(false);
   const [codeError, setCodeError] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsError, setTermsError] = useState(false);
+  const termsId = useId();
+  const termsRef = useRef<HTMLInputElement>(null);
+  const requireTerms = () => {
+    if (termsAccepted) return true;
+    setTermsError(true);
+    termsRef.current?.focus();
+    return false;
+  };
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const otpRefs = useRef<(HTMLInputElement | null)[]>([]);
   const [mounted, setMounted] = useState(false);
@@ -69,21 +84,21 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
   }, [manageFocus, isOpen, mounted]);
 
   const handleContinue = () => {
-    if (activeTab === "mobile") {
-      if (!/^\d{10}$/.test(mobileNumber)) {
-        setMobileError(true);
-        return;
-      }
-      setStep("otp");
-    } else if (!normalizeAuthIdentity("email", email)) {
-      setEmailError(true);
-    } else {
-      setStep("otp");
+    if (activeTab === "mobile" && !normalizeAuthIdentity("mobile", mobileNumber)) {
+      setMobileError(true);
+      return;
     }
+    if (activeTab === "email" && !normalizeAuthIdentity("email", email)) {
+      setEmailError(true);
+      return;
+    }
+    if (requireTerms()) setStep("otp");
   };
 
   const completeLogin = () => {
-    if (verified.current) return;
+    if (verified.current || !requireTerms()) return;
+    const identity = normalizeAuthIdentity(activeTab, activeTab === "mobile" ? mobileNumber : email) ?? undefined;
+    const firstMemberDemo = isNewPatientDemoIdentity(identity);
     if (typeof window !== "undefined") {
       try {
         // Keep this tab's login usable even when persistent storage is blocked.
@@ -94,12 +109,15 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
       }
       try {
         localStorage.setItem("isLoggedIn", "true");
-        localStorage.setItem("userName", "Aditya");
+        localStorage.setItem("userName", firstMemberDemo ? "Your account" : "Aditya");
       } catch { /* The current tab is signed in; persistent storage is optional. */ }
-      setDemoSession(true);
+      const resetTestAccount = firstMemberDemo || isNewPatientDemoSession();
+      if (resetTestAccount) resetDesign20Drafts();
+      setDemoSession(true, firstMemberDemo);
+      if (resetTestAccount) resetBookingMemberSelection();
     }
     verified.current = true;
-    if (onLoginSuccess) onLoginSuccess();
+    if (onLoginSuccess) onLoginSuccess(identity);
     onClose();
   };
 
@@ -166,6 +184,8 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
   useEffect(() => {
     if (isOpen) {
       setStep("phone");
+      setTermsAccepted(false);
+      setTermsError(false);
       setMobileNumber("");
       setMobileError(false);
       setEmail("");
@@ -293,7 +313,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
             </div>
 
             {/* Body */}
-            <div style={{ padding: "0px 24px 32px 24px", height: "510px", display: "flex", flexDirection: "column" }}>
+            <div className={styles.body}>
               <div style={{ flexShrink: 0, textAlign: "center", marginBottom: "24px" }}>
                 <h2 style={{ fontSize: "var(--font-size-xl, 20px)", fontWeight: 700, color: "var(--color-text, #0f172a)", margin: "0 0 8px 0" }}>Login / Register</h2>
                 <p style={{ fontSize: "var(--font-size-sm, 14px)", color: "var(--color-text-secondary, #475569)", margin: 0, lineHeight: 1.5 }}>
@@ -301,7 +321,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                 </p>
               </div>
 
-              <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: step === "otp" ? "space-between" : "flex-start" }}>
+              <div className={styles.stepContent}>
               {step === "phone" ? (
                 <>
               {/* Tabs */}
@@ -382,14 +402,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                     <div style={{ display: "flex", gap: "12px" }}>
                       {/* Country Code */}
                       <div style={{ position: "relative", width: "100px", flexShrink: 0 }}>
-                        <select
-                          className={styles.countrySelect}
-                          aria-label="Country calling code"
-                          defaultValue="+91"
-                        >
-                          <option value="+91">🇮🇳 +91</option>
-                          <option value="+880">🇧🇩 +880</option>
-                        </select>
+                        <CountryCodePicker className={styles.countrySelect} />
                         <div style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none", color: "var(--color-text-secondary, #475569)", display: "flex", alignItems: "center", justifyContent: "center" }}>
                           <ChevronDown size={16} />
                         </div>
@@ -398,6 +411,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                       {/* Phone Input */}
                       <input
                         type="tel"
+                        aria-invalid={mobileError}
                         aria-label={manageFocus ? "Mobile number" : undefined}
                         maxLength={10}
                         placeholder="Enter your mobile number"
@@ -461,27 +475,16 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                 )}
               </div>
 
-              {/* Continue Button */}
-              <button
-                onClick={handleContinue}
-                style={{
-                  width: "100%",
-                  padding: "14px",
-                  background: "var(--color-primary, #034ea2)",
-                  color: "#ffffff",
-                  fontSize: "var(--font-size-base, 16px)",
-                  fontWeight: 700,
-                  borderRadius: "100px",
-                  border: "none",
-                  cursor: "pointer",
-                  transition: "background 0.2s"
-                }}
-              >
-                Get OTP
-              </button>
+              <div className={styles.termsGroup}>
+                <div className={styles.termsRow}>
+                  <span className={`${filterStyles.checkControl} ${styles.termsCheck}`}><input ref={termsRef} id={termsId} type="checkbox" required checked={termsAccepted} aria-invalid={termsError} aria-describedby={termsError ? `${termsId}-error` : undefined} onChange={event => { setTermsAccepted(event.target.checked); setTermsError(false); }} /><Check size={14} strokeWidth={2} absoluteStrokeWidth className={filterStyles.checkIcon} aria-hidden /></span>
+                  <label htmlFor={termsId}>I have read and agree to the <a href="https://www.narayanahealth.org/terms-of-use" target="_blank" rel="noopener noreferrer">Terms of Use<span className={styles.srOnly}> (opens in a new tab)</span></a> and <a href="https://www.narayanahealth.org/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Notice<span className={styles.srOnly}> (opens in a new tab)</span></a></label>
+                </div>
+                {termsError && <p id={`${termsId}-error`} className={styles.termsError} role="alert">Please agree to the Terms of Use and Privacy Notice to continue.</p>}
+              </div>
 
               {/* Divider */}
-              {purpose !== "history" && <>
+              {purpose !== "history" && activeTab === "email" && <>
               <div style={{ display: "flex", alignItems: "center", margin: "24px 0" }}>
                 <div style={{ flex: 1, height: "1px", background: "var(--color-border, #e2e8f0)" }} />
                 <span style={{ padding: "0 16px", fontSize: "12px", color: "var(--color-text-secondary, #475569)", fontWeight: 500, textTransform: "uppercase" }}>OR</span>
@@ -520,12 +523,10 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
               </button>
               </>}
 
-              <p style={{ marginTop: "24px", fontSize: "12px", color: "var(--color-text-muted, #94a3b8)", textAlign: "center", lineHeight: 1.5 }}>
-                By continuing, you agree to our <a href="#" style={{ color: "var(--color-primary)", textDecoration: "none" }}>Terms of Service</a> and <a href="#" style={{ color: "var(--color-primary)", textDecoration: "none" }}>Privacy Policy</a>.
-              </p>
+
                 </>
               ) : (
-                <div style={{ display: "flex", flexDirection: "column", gap: "24px", animation: "fadeIn 0.3s ease-in-out", height: "100%", justifyContent: "space-between" }}>
+                <div className={styles.otpContent}>
                   <div style={{ marginTop: "32px" }}>
                     <label style={{ display: "block", fontSize: "var(--font-size-sm, 14px)", fontWeight: 500, color: "var(--color-text-secondary, #475569)", marginBottom: "8px", textAlign: "center" }}>
                       Enter the 6-digit OTP sent to <br/>
@@ -538,6 +539,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                           key={i}
                           ref={(el) => { otpRefs.current[i] = el; }}
                           type="text"
+                          aria-invalid={Boolean(codeError)}
                           aria-label={manageFocus ? `Verification code digit ${i + 1}` : undefined}
                           inputMode="numeric"
                           maxLength={1}
@@ -563,46 +565,19 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                       ))}
                     </div>
                     {codeError && <p className={styles.inputError} role="alert">{codeError}</p>}
+                    <OtpResend method={activeTab} onResend={() => { setOtp(["", "", "", "", "", ""]); setCodeError(""); otpRefs.current[0]?.focus(); }} />
                   </div>
-                  <button
-                    onClick={() => handleVerify()}
-                    disabled={isVerifying}
-                    style={{
-                      width: "100%",
-                      padding: "14px",
-                      background: "var(--color-primary, #034ea2)",
-                      opacity: isVerifying ? 0.9 : 1,
-                      color: "#ffffff",
-                      fontSize: "var(--font-size-base, 16px)",
-                      fontWeight: 700,
-                      borderRadius: "100px",
-                      border: "none",
-                      cursor: isVerifying ? "progress" : "pointer",
-                      transition: "background 0.2s",
-                      display: "flex",
-                      justifyContent: "center",
-                      alignItems: "center",
-                      gap: "8px"
-                    }}
-                  >
-                    {isVerifying ? (
-                      <>
-                        <motion.div
-                          animate={{ rotate: 360 }}
-                          transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
-                          style={{ width: 18, height: 18, border: "2px solid rgba(255,255,255,0.3)", borderTopColor: "#fff", borderRadius: "50%" }}
-                        />
-                        Verifying...
-                      </>
-                    ) : (
-                      "Verify & Proceed"
-                    )}
-                  </button>
+
                 </div>
               )}
               </div>
 
             </div>
+            <footer className={styles.actionFooter} data-login-actions>
+              <button type="button" className={styles.primaryAction} onClick={step === "phone" ? handleContinue : () => handleVerify()} disabled={isVerifying}>
+                {isVerifying ? "Verifying…" : step === "phone" ? "Get OTP" : "Verify & Proceed"}
+              </button>
+            </footer>
             </div>
 
             </motion.div>

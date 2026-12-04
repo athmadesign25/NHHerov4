@@ -3,14 +3,11 @@
 import React from "react";
 import { motion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
+import type { HeroParameter as ListingHeroStat } from "./HeroParameters";
 import RollingNumber from "./RollingNumber";
 import styles from "./ListingHeroSection.module.css";
 
-export interface ListingHeroStat {
-  value: string | number;
-  label: string;
-  suffix?: string;
-}
+export type { HeroParameter as ListingHeroStat } from "./HeroParameters";
 
 export default function ListingHeroStats({ stats, compact = false }: { stats: ListingHeroStat[]; compact?: boolean }) {
   function metric(stat: ListingHeroStat, index: number, animate = false) {

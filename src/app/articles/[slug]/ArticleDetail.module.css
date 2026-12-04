@@ -134,31 +134,27 @@
 }
 
 @media (max-width: 768px) {
+  /* Standard mobile hero: overlay only at the bottom so title & subtext stay readable */
   .heroBg::before {
     opacity: 0;
   }
 
   .heroBg::after {
-    height: 16vh;
-    background: linear-gradient(
-      to bottom,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.55) 0%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.16) 55%,
-      transparent 100%
-    );
+    height: 10vh;
+    background: linear-gradient(to bottom, rgba(var(--navy-900-rgb, 6, 14, 27), 0.25), transparent);
   }
 
   .heroBottomFade {
-    height: clamp(560px, 76vh, 800px);
+    height: clamp(560px, 78vh, 760px);
     background: linear-gradient(
       to bottom,
       transparent 0%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.18) 12%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.52) 26%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.78) 42%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.90) 58%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.97) 74%,
-      var(--navy-900, #060e1b) 90%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.12) 10%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.35) 22%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.62) 38%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.82) 54%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.94) 72%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.99) 88%,
       var(--navy-900, #060e1b) 100%
     );
   }
@@ -1756,13 +1752,18 @@
 .refDocFullGradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top,
-      rgba(6, 11, 20, 0.96) 0%,
-      rgba(6, 11, 20, 0.72) 42%,
-      rgba(6, 11, 20, 0.25) 60%,
-      transparent 80%);
+  background: var(--card-doctor-scrim);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-doctor-mask);
+  mask-image: var(--card-doctor-mask);
   pointer-events: none;
   z-index: 1;
+  transition: background var(--duration-base) var(--ease-out);
+}
+
+.refDoctorCard:hover .refDocFullGradient {
+  background: var(--card-scrim-hover);
 }
 
 .refDocOverlayContent {

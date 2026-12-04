@@ -1,65 +1,50 @@
 "use client";
 
-import { useRef, useState } from "react";
-import HorizontalMediaRail from "@/components/ui/HorizontalMediaRail";
-import FacilityMediaShowcase from "./FacilityMediaShowcase";
-import { X } from "lucide-react";
-import BlogArticleCard from "@/components/blog/BlogArticleCard";
+import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight, BookOpen, CalendarDays, Camera, Headphones, Newspaper, Play, Radio } from "lucide-react";
+import GalleryViewer from "@/app/news-media/GalleryViewer";
+import MediaTile from "@/app/news-media/MediaTile";
+import type { MediaStory } from "@/app/news-media/media";
+import { storyFormat } from "@/app/news-media/storyFormat";
+import MiniFilterChip from "@/components/ui/MiniFilterChip";
 import FacilityHeading from "./FacilityHeading";
-import type { FacilityPublication } from "./profileTypes";
-import styles from "./FacilityMedia.module.css";
-import profileStyles from "./FacilityProfile.module.css";
+import styles from "@/app/news-media/NewsMedia.module.css";
+import profile from "./FacilityProfile.module.css";
 
-type Publication = FacilityPublication & { videoId: string | null };
-const dates = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-function dateLabel(date: string) { return date.length === 10 ? dates.format(new Date(date)) : date; }
-
-export default function FacilityMedia({ items, kind }: { items: Publication[]; kind: string }) {
-  const player = useRef<HTMLDialogElement>(null);
-  const [video, setVideo] = useState<Publication | null>(null);
-  const [lead, ...others] = items;
-  const supporting: Publication[] = [];
-  // Give a written piece and a different format a place beside the lead when available.
-  for (const item of [...others.filter(item => !item.videoId), ...others]) {
-    if (supporting.length === 2) break;
-    if (item.kind !== lead.kind && !supporting.some(story => story.kind === item.kind)) supporting.push(item);
-  }
-  for (const item of others) {
-    if (supporting.length === 2) break;
-    if (!supporting.includes(item)) supporting.push(item);
-  }
-  const latest = others.filter(item => !supporting.includes(item)).sort((a, b) => b.date.localeCompare(a.date));
-
-  function play(item: Publication) {
-    setVideo(item);
-    player.current?.showModal();
-  }
-  function card(item: Publication, landscape = false, spotlight = false) {
-    return <BlogArticleCard key={item.href} className={styles.card} external={!item.href.startsWith("/")} showArrow={false}
-      title={item.title} href={item.href} image={item.image} category={item.kind} date={dateLabel(item.date)}
-      mediaType={item.videoId ? "video" : "article"} landscape={landscape} spotlight={spotlight}
-      sizes={landscape ? "(max-width: 768px) 92vw, 62vw" : "(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 31vw"}
-      onPlay={item.videoId ? () => play(item) : undefined} />;
-  }
-
-  return <div className={profileStyles.container}>
-    <section id="media" className={profileStyles.section}>
-      <FacilityHeading centered>News &amp; media</FacilityHeading>
-      <FacilityMediaShowcase playerOpen={Boolean(video)}
-        stories={[lead, ...supporting]} renderCard={(item, featured) => card(item, true, featured)} />
-    </section>
-    {latest.length > 0 && <section id="latest" className={profileStyles.section}>
-      <FacilityHeading id="latest-heading" centered>{`Latest from the ${kind}`}</FacilityHeading>
-      <HorizontalMediaRail id="latest-hospital-stories" labelledBy="latest-heading" itemLabel="stories" heading={null}>
-        {latest.map(item => card(item))}
-      </HorizontalMediaRail>
-    </section>}
-    <dialog ref={player} data-lenis-prevent className={styles.player} aria-labelledby="facility-player-title" onClose={() => setVideo(null)}>
-      {video && <><header><h3 id="facility-player-title">{video.title}</h3>
-        <button type="button" onClick={() => player.current?.close()} aria-label="Close video"><X /></button></header>
-        <iframe src={`https://www.youtube-nocookie.com/embed/${video.videoId}?autoplay=1&rel=0`} title={video.title}
-          allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
-        <a href={video.href} target="_blank" rel="noreferrer">Watch on YouTube</a></>}
-    </dialog>
-  </div>;
+const formatIcons = { Blogs: BookOpen, Events: CalendarDays, Photos: Camera, Podcasts: Headphones, News: Newspaper, Videos: Play, Radio };
+const pageSize = 7;
+export default function FacilityMedia({ items }: { items: MediaStory[] }) {
+  const [format, setFormat] = useState("All");
+  const [limit, setLimit] = useState(pageSize);
+  const [open, setOpen] = useState<MediaStory | null>(null);
+  const stories = [...items].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+  const formats = ["All", ...new Set(stories.map(story => storyFormat(story).group))];
+  const filtered = stories.filter(story => format === "All" || storyFormat(story).group === format);
+  return <section id="media-gallery" aria-labelledby="facility-gallery-heading" className={`${profile.container} ${profile.section} ${styles.archive}`}>
+    <div id="media" className={profile.mediaHeader}>
+      <FacilityHeading id="facility-gallery-heading" centered>Media gallery</FacilityHeading>
+      <Link href="/news-media" className={styles.storyLink}>All Narayana news <ArrowRight size={16} /></Link>
+    </div>
+    <div className={`${styles.formats} ${profile.mediaFormats}`} role="group" aria-label="Filter gallery by format">
+      {formats.map(label => {
+        const Icon = formatIcons[label as keyof typeof formatIcons];
+        return <MiniFilterChip key={label} label={label === "All" ? `All (${items.length})` : label}
+          icon={Icon && <Icon size={14} />} selected={label === format} onClick={() => {
+            setFormat(label);
+            setLimit(pageSize);
+          }} />;
+      })}
+    </div>
+    <div id="latest" className={styles.archiveGrid} data-count={Math.min(filtered.length, 3)}>
+      {filtered.slice(0,limit).map((story, index) => <div key={story.href} className={styles.archiveItem}>
+        {index === 0 && story.date && <span className={styles.latestLabel}>Latest</span>}
+        <MediaTile small story={story}
+          sizes={index === 0 ? "(max-width: 1024px) 92vw, 60vw" : "(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 30vw"}
+          onOpen={() => setOpen(story)} />
+      </div>)}
+    </div>
+    {filtered.length > limit && <button className={styles.more} onClick={() => setLimit(limit + pageSize)}>Show more {format === "All" ? "stories" : format.toLowerCase()}</button>}
+    {open && <GalleryViewer story={open} close={() => setOpen(null)} />}
+  </section>;
 }

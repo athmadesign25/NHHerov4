@@ -23,7 +23,7 @@
   mask-image: linear-gradient(to bottom, transparent, var(--navy-900) 13%, var(--navy-900) 76%, transparent);
 }
 
-.photo { background: var(--color-surface); }
+.photo { background: transparent; }
 .photo img { object-fit: cover; }
 
 .softPhoto {
@@ -224,11 +224,14 @@
 }
 
 @media (min-width: 769px) {
-  .content { width: calc(100% - max(4vw, var(--space-40)) * 2); }
+  .content {
+    width: calc(100% - var(--library-gutter) * 2);
+    max-width: 100%;
+  }
 }
 
 @media (min-width: 1100px) {
-  .story { padding-inline-end: var(--space-96); }
+  .story { padding-inline-end: var(--space-24); }
 }
 
 @media (max-height: 480px) {

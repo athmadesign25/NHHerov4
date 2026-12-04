@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, type ComponentProps, type KeyboardEvent } from "react";
-import { Search } from "lucide-react";
+import { Check, Search } from "lucide-react";
+import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import type DoctorFilters from "../../doctors/DoctorFilters";
 import type MobileFilterPreferences from "./MobileFilterPreferences";
 import { design21FilterOptions } from "@/features/search/design21FilterSearch";
@@ -9,6 +10,7 @@ import { matchesDesign21Filter } from "@/features/search/design21Filters";
 import type { DoctorMultiFilterKey } from "@/features/search/doctorListing";
 import { mobileFilterCategories as categories, mobileFilterCategoryCount, type MobileFilterCategory } from "@/features/search/mobileDoctorFilters";
 import styles from "./MobileDoctorFilters.module.css";
+import filterStyles from "../../doctors/DoctorFilters.module.css";
 
 interface Props {
   filters: ComponentProps<typeof DoctorFilters>;
@@ -68,9 +70,9 @@ export default function MobileDoctorFilters({ filters, preferences: prefs, resul
       </label>}
       {facet && <fieldset className={styles.options}><legend className={styles.srOnly}>{category.label}</legend>
         {options.map(option => <label key={option.value} className={styles.option}>
-          <input type="checkbox" checked={filters.value[facet].includes(option.value)} onChange={() => filters.onChange({ ...filters.value,
+          <span className={styles.selectionControl}><input type="checkbox" checked={filters.value[facet].includes(option.value)} onChange={() => filters.onChange({ ...filters.value,
             [facet]: filters.value[facet].includes(option.value) ? filters.value[facet].filter(value => value !== option.value) : [...filters.value[facet], option.value],
-          })} /><span>{option.value}</span>
+          })} /><Check size={14} strokeWidth={2} absoluteStrokeWidth className={filterStyles.checkIcon} aria-hidden /></span><span>{facet === "hospitals" ? <ClinicLocationName location={option.value} /> : option.value}</span>
         </label>)}
         {!options.length && <p className={styles.hint} role="status">{query ? "No matches. Try another search." : "No options available with these filters."}</p>}
       </fieldset>}
@@ -80,8 +82,6 @@ export default function MobileDoctorFilters({ filters, preferences: prefs, resul
             disabled={value !== "any" && !filters.availabilityEnabled && filters.value.availability !== value}
             onChange={() => { prefs.onDateChange(""); filters.onChange({ ...filters.value, availability: value }); }} /><span>{label}</span>
         </label>)}
-        <label className={styles.date}>Specific date<input type="date" value={prefs.date} min={prefs.minDate} max={prefs.maxDate}
-          onChange={event => { if (event.currentTarget.validity.valid) prefs.onDateChange(event.currentTarget.value); }} /></label>
         {prefs.date && <button type="button" className={styles.textAction} onClick={() => prefs.onDateChange("")}>Clear date</button>}
       </fieldset>}
       {active === "consultation" && <fieldset className={styles.options}><legend className={styles.srOnly}>Consultation</legend>
@@ -89,9 +89,9 @@ export default function MobileDoctorFilters({ filters, preferences: prefs, resul
         <label className={styles.option}><input type="radio" name={`${id}-consultation`} checked={prefs.video} onChange={() => { if (!prefs.video) prefs.onVideoChange(); }} /><span>Video consultation</span></label>
       </fieldset>}
       {active === "preferences" && <fieldset className={styles.options}><legend className={styles.srOnly}>Preferences</legend>
-        <label className={styles.option}><input type="checkbox" checked={prefs.earliest} onChange={prefs.onEarliestChange} /><span>Earliest slot first</span></label>
+        <label className={styles.option}><span className={styles.selectionControl}><input type="checkbox" checked={prefs.earliest} onChange={prefs.onEarliestChange} /><Check size={14} strokeWidth={2} absoluteStrokeWidth className={filterStyles.checkIcon} aria-hidden /></span><span>Earliest slot first</span></label>
         {prefs.historyRequiresLogin ? <button type="button" className={styles.signIn} onClick={prefs.onHistoryChange} aria-haspopup="dialog"><span>Previously booked</span><span>Sign in to view your doctors</span></button>
-          : <label className={styles.option}><input type="checkbox" checked={prefs.history} onChange={prefs.onHistoryChange} /><span>Previously booked</span></label>}
+          : <label className={styles.option}><span className={styles.selectionControl}><input type="checkbox" checked={prefs.history} onChange={prefs.onHistoryChange} /><Check size={14} strokeWidth={2} absoluteStrokeWidth className={filterStyles.checkIcon} aria-hidden /></span><span>Previously booked</span></label>}
       </fieldset>}
       {resultCount === 0 && <p className={styles.hint} role="status">No doctors match. Clear a selection or try another category.</p>}
     </div>

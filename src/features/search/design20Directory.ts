@@ -9,7 +9,7 @@ import { withDesign3DemoMetadata } from "./design3DoctorMetadata";
 import { selectDesign17ProfileHospital } from "./design17Profile";
 import { design20DirectorySource } from "./design20DirectoryData";
 import { withDesign20FeaturedClinicalMetadata } from "./design20FeaturedClinicalMetadata";
-import { withDoctorProfileSlugs } from "./doctorProfileUrl";
+import { doctorProfileSlug, withDoctorProfileSlugs } from "./doctorProfileUrl";
 import { design20PreviewPortrait } from "./design20PreviewPortrait";
 import { withPublishedProfileLocations } from "./doctorProfileLocations";
 import { fromDirectoryDoctor, type ConsultationMode, type DoctorListingItem } from "./doctorListing";
@@ -153,6 +153,9 @@ export function getDesign20BookingDoctor(id: string, name?: string | null): Book
   return {
     id: doctor.id, name: presentationDoctorName(doctor.name), speciality: doctor.speciality,
     subSpeciality: doctor.degrees, hospital: doctor.hospital, city: doctor.city,
+    // Explicit stakeholder demo payment scenarios, resolved from the canonical doctor.
+    paymentMethods: doctorProfileSlug(doctor) === "dr-abhinandan-s-punit" ? ["hospital"]
+      : doctorProfileSlug(doctor) === "dr-abhishek-s" ? ["online"] : undefined,
     locations: [...new Set([doctor.hospital, ...(doctor.hospitals ?? [])])].map(name => ({ name, city: doctor.city })),
     experienceYears: doctor.experience, rating: doctor.rating, reviews: doctor.reviews,
     img: doctor.img, fee: doctor.fee, languages: [...(doctor.languages ?? [])],

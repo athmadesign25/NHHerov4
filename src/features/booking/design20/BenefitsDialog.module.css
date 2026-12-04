@@ -1,80 +1,102 @@
 .dialog {
+  --benefit-target: calc(var(--space-40) + var(--space-4));
   --benefit-ink: var(--d17-lite-ink);
   --benefit-success: var(--journey-paper-success);
-  width: min(calc(100% - var(--sp-4)), calc(var(--sp-16) * 4));
+  --benefit-accent: var(--benefit-success);
+  --benefit-surface: var(--slate-50);
+  --offer-inset: var(--space-20);
+  width: min(calc(100% - var(--space-32)), calc(var(--space-128) * 4 + var(--space-48)));
   max-width: none;
-  max-height: calc(100dvh - var(--sp-4));
+  max-height: calc(100dvh - var(--space-48));
   padding: 0;
   margin: auto;
   overflow: auto;
   overscroll-behavior: contain;
-  border: 1px solid color-mix(in srgb, var(--benefit-ink) 12%, transparent);
+  border: var(--space-1) solid var(--color-border-light);
   border-radius: var(--radius-xl);
   color: var(--benefit-ink);
-  background: var(--d17-lite-surface);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-bg-card) 72%, transparent), var(--shadow-xl);
+  background: var(--benefit-surface);
+  box-shadow: var(--elevation-5);
   scrollbar-width: thin;
   scrollbar-color: var(--color-border) transparent;
 }
-.dialog::backdrop { background: color-mix(in srgb, var(--d17-lite-ink) 26%, transparent); }
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .dialog {
-    background: var(--color-menu-surface);
-    backdrop-filter: blur(var(--sp-2)) saturate(130%);
-    -webkit-backdrop-filter: blur(var(--sp-2)) saturate(130%);
-  }
+.dialog[data-benefit="sponsorship"] { --benefit-accent: var(--color-primary); }
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--navy-900) 40%, transparent);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
 }
-.surface { padding: var(--sp-3); }
+.dialog[open] { animation: benefitReveal var(--duration-emphasis) var(--ease-out) both; }
+.dialog[open]::backdrop { animation: backdropReveal var(--duration-emphasis) var(--ease-out) both; }
+.surface { padding: 0 var(--space-24) var(--space-24); }
 .handle { display: none; }
-.header { display: flex; align-items: center; gap: var(--sp-1); margin-bottom: var(--sp-3); }
-.headingIcon { display: grid; place-items: center; flex-shrink: 0; width: var(--sp-5); height: var(--sp-5); border-radius: var(--radius-full); color: var(--benefit-success); background: color-mix(in srgb, var(--color-success) 10%, transparent); }
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  padding-block: var(--space-24) var(--space-20);
+  background: var(--benefit-surface);
+}
 .header > div { min-width: 0; flex: 1; }
-.header h2 { font-size: var(--font-size-lg); font-weight: 600; letter-spacing: -.02em; line-height: 1.4; }
-.header p { margin-top: calc(var(--sp-1) / 2); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: 1.5; }
-.close { display: grid; place-items: center; flex-shrink: 0; width: calc(var(--sp-1) * 5.5); height: calc(var(--sp-1) * 5.5); margin-inline-end: calc(var(--sp-1) / -2); border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: background-color var(--transition-fast), transform var(--transition-fast); }
-.close:active { transform: scale(.96); }
-.codeForm { margin-bottom: var(--sp-2); }
-.codeForm label { display: block; margin-bottom: var(--sp-1); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: 1.5; }
-.codeForm > div { display: flex; gap: var(--sp-1); }
-.codeForm input { min-width: 0; width: 100%; min-height: calc(var(--sp-1) * 5.5); padding: var(--sp-1) calc(var(--sp-1) * 1.5); border: 1px solid color-mix(in srgb, var(--benefit-ink) 14%, transparent); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-bg-card) 44%, transparent); color: var(--benefit-ink); font: inherit; font-size: var(--font-size-sm); }
+.header h2 { margin: 0; font-size: var(--font-size-xl); font-weight: 600; line-height: var(--leading-snug); }
+.header p { margin-top: var(--space-4); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.close { display: grid; place-items: center; flex-shrink: 0; width: var(--benefit-target); height: var(--benefit-target); border: 0; border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-text-secondary); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out); }
+.codeForm { margin-bottom: var(--space-24); }
+.codeForm > div { display: flex; align-items: center; gap: var(--space-4); padding-inline-end: var(--space-4); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); transition: border-color var(--duration-fast) var(--ease-out); }
+.codeForm > div:focus-within { border-color: var(--color-primary); box-shadow: none; }
+.codeForm > div:has([aria-invalid="true"]) { border-color: var(--red-600); }
+.codeForm input { min-width: 0; flex: 1; width: 100%; min-height: var(--space-56); padding: var(--space-12) var(--space-16); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--benefit-ink); font: inherit; font-size: var(--font-size-base); line-height: var(--leading-body); }
 .codeForm input::placeholder { color: var(--color-text-secondary); }
-.codeForm input[aria-invalid=true] { border-color: var(--color-emergency); }
-.apply { flex-shrink: 0; align-self: center; min-height: calc(var(--sp-1) * 5.5); padding: var(--sp-1) calc(var(--sp-1) * 1.5); border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-primary); font: inherit; font-size: var(--font-size-sm); font-weight: 600; cursor: pointer; transition: color var(--transition-fast); }
-.offers { display: grid; gap: var(--sp-1); list-style: none; margin: 0 calc(var(--sp-1) * -1); padding: 0; }
-.offer { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-2) var(--sp-1); border: 0; border-radius: var(--radius-md); background: transparent; }
+.dialog .codeForm input:focus, .dialog .codeForm input:focus-visible { outline: none; box-shadow: none; border: 0; }
+.apply { flex-shrink: 0; min-height: var(--benefit-target); padding: var(--space-8) var(--space-12); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-primary); font: inherit; font-size: var(--font-size-sm); font-weight: 600; line-height: var(--leading-body); cursor: pointer; transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out); }
+.offers { display: grid; gap: var(--space-16); list-style: none; margin: 0; padding: 0; }
+.offer { --ticket-stroke: color-mix(in srgb, var(--benefit-accent) 25%, var(--color-surface)); position: relative; isolation: isolate; min-width: 0; padding: var(--space-16) var(--offer-inset); }
+.offerHeader { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-12); }
 .offerCopy { min-width: 0; }
-.code { display: block; margin-bottom: calc(var(--sp-1) / 2); color: var(--benefit-ink); font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; letter-spacing: .02em; }
-.offer h3 { color: var(--benefit-success); font-size: var(--font-size-sm); line-height: 1.5; font-weight: 500; }
-.offer p, .offer small { margin-top: calc(var(--sp-1) / 2); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: 1.5; }
-.offer small { display: block; }
-.offerAction { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
-.applied { display: inline-flex; align-items: center; min-height: calc(var(--sp-1) * 5.5); padding-inline: calc(var(--sp-1) * 1.5); gap: calc(var(--sp-1) / 2); color: var(--benefit-success); font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; }
-.check { flex-shrink: 0; color: var(--benefit-success); }
-.offer.selected { background: color-mix(in srgb, var(--color-success) 7%, transparent); }
-.footer { display: flex; justify-content: flex-end; margin-top: var(--sp-2); }
-.dialog .remove { min-height: calc(var(--sp-1) * 5.5); padding: var(--sp-1); border: 0; border-radius: var(--radius-full); color: var(--color-emergency); background: transparent; font: inherit; font-size: var(--font-size-sm); font-weight: 400; cursor: pointer; transition: color var(--transition-fast); }
-.planOffer { display: grid; grid-template-columns: var(--sp-4) minmax(0, 1fr) auto; gap: var(--sp-1); }
-.planIcon { color: var(--benefit-success); }
-.planIcon { align-self: start; margin-top: calc(var(--sp-1) / 4); }
-.planName { display: block; margin-bottom: calc(var(--sp-1) / 2); color: var(--benefit-ink); font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; }
-.error { margin: var(--sp-1) 0 var(--sp-2); font-size: var(--font-size-sm); color: var(--color-emergency); line-height: 1.5; }
+.offerTitle { display: flex; align-items: center; gap: var(--space-8); margin: 0; color: var(--benefit-ink); font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-snug); }
+.offerTitle > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.saving { margin: var(--space-4) 0 0; color: var(--benefit-success); font-size: var(--font-size-sm); font-weight: 700; line-height: var(--leading-snug); }
+.offerDetails { position: relative; margin-top: var(--space-16); padding-top: var(--space-12); border-top: var(--space-1) dashed var(--color-border); }
+.offerDetails p { white-space: pre-line; margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.offerDetails .eligibility { margin-top: var(--space-8); color: var(--journey-paper-gold); font-size: var(--font-size-xs); }
+.offer[data-unavailable] .saving { color: var(--color-text-secondary); }
+.offer[data-selected] { --ticket-stroke: color-mix(in srgb, var(--benefit-accent) 40%, var(--color-surface)); }
+.error { margin: 0 0 var(--space-16); font-size: var(--font-size-sm); color: var(--red-600); line-height: var(--leading-body); }
 .dialog button:disabled { opacity: .45; cursor: not-allowed; }
-.dialog :is(button, input):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.dialog button:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
+.srOnly { position: absolute; width: var(--space-1); height: var(--space-1); padding: 0; margin: calc(-1 * var(--space-1)); overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 @media (hover: hover) {
-  .dialog .remove:hover:not(:disabled) { color: color-mix(in srgb, var(--color-emergency) 78%, var(--benefit-ink)); }
-  .close:hover:not(:disabled) { background: color-mix(in srgb, var(--color-primary) 8%, transparent); }
-  .apply:hover:not(:disabled) { color: var(--color-primary-dark); }
+  .close:hover:not(:disabled) { background: var(--slate-100); }
+  .apply:hover:not(:disabled) { color: var(--color-primary-dark); background: color-mix(in srgb, var(--color-primary) 5%, transparent); }
 }
-@media (max-width: 639px) {
-  .dialog { width: 100%; max-height: calc(100dvh - var(--sp-4)); margin: auto 0 0; border-bottom: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
-  .surface { padding: var(--sp-1) var(--sp-2) calc(var(--sp-2) + env(safe-area-inset-bottom)); }
-  .handle { display: block; width: var(--sp-4); height: calc(var(--sp-1) / 2); margin: 0 auto var(--sp-2); border-radius: var(--radius-full); background: color-mix(in srgb, var(--benefit-ink) 20%, transparent); }
-  .header { margin-bottom: var(--sp-2); }
-  .headingIcon { width: var(--sp-4); height: var(--sp-4); }
+@media (max-width: 767px) {
+  .dialog { --offer-inset: var(--space-16); width: 100%; max-height: calc(100dvh - var(--space-24)); margin: auto 0 0; border-bottom: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+  .surface { padding: var(--space-8) var(--space-16) calc(var(--space-24) + env(safe-area-inset-bottom)); }
+  .handle { display: block; width: var(--space-40); height: var(--space-4); margin: 0 auto var(--space-8); border-radius: var(--radius-full); background: var(--slate-400); }
+  .header { gap: var(--space-8); padding-block: var(--space-12) var(--space-20); }
   .header h2 { font-size: var(--font-size-lg); }
-  .offer { gap: var(--sp-1); }
+  .header p { font-size: var(--font-size-xs); }
+  .offerHeader { gap: var(--space-8); }
+  .apply { padding-inline: var(--space-8); }
 }
-@media (prefers-reduced-motion: reduce) { .dialog * { transition: none; } }
-@media (prefers-reduced-transparency: reduce) { .dialog { background: var(--d17-lite-surface); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+@keyframes benefitReveal { from { opacity: 0; transform: translateY(var(--space-12)); } to { opacity: 1; transform: translateY(0); } }
+@keyframes backdropReveal { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .dialog[open], .dialog[open]::backdrop { animation: none; } .dialog * { transition: none; } }
+@media (prefers-reduced-transparency: reduce) { .dialog::backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; } }
 
-.dialog[data-benefit="sponsorship"] .headingIcon { color: var(--color-primary); background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
+/* Keep every line of offer copy aligned beside its stable icon column. */
+.offer .offerHeader { align-items: center; }
+.offer .offerCopy { display: grid; grid-template-columns: var(--space-32) minmax(0, 1fr); column-gap: var(--space-8); }
+.offer .offerTitle, .offer .saving { grid-column: 2; }
+.offer .offerDetails { padding-inline-start: calc(var(--space-32) + var(--space-8)); }
+.offerMark { --benefit-icon-size: calc(var(--space-24) + var(--space-4)); display: inline-flex; align-items: center; justify-content: center; grid-column: 1; grid-row: 1 / span 2; align-self: center; width: var(--space-32); height: var(--space-32); }
+.offerMark img { max-width: var(--space-32); }
+/* The badge has built-in SVG margins; the filled tick needs a smaller box for equal visual weight. */
+.offerApplied { display: inline-flex; align-items: center; justify-content: center; width: var(--space-24); height: var(--space-24); border-radius: var(--radius-full); background: linear-gradient(to bottom right, var(--color-success), var(--journey-paper-success)); color: var(--white); }
+
+@media (max-width: 767px) {
+  .offerApplied { background: linear-gradient(to bottom right, var(--color-emergency), color-mix(in srgb, var(--color-emergency) 85%, var(--color-text))); }
+}

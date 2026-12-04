@@ -23,6 +23,8 @@
   overflow-x: clip;
 }
 
+/* V4/V5 full-fold layer CSS extracted to FullFoldLibraryBackdrop.module.css */
+
 /* ─── CLINICAL TYPE IN-FLOW TOGGLE (TREATMENT VS PROCEDURE) ─── */
 .toggleContainer {
   display: flex;
@@ -1122,13 +1124,13 @@
   right: 0;
   z-index: 940;
   pointer-events: none;
-  transform: translate3d(0, 68px, 0);
+  transform: translate3d(0, var(--nav-height), 0);
   transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (max-width: 1099px) {
   .fixedStickyShell {
-    transform: translate3d(0, 56px, 0);
+    transform: translate3d(0, var(--nav-height), 0);
   }
 }
 
@@ -2024,37 +2026,32 @@
 
 .procedureCard:hover .cardBgImage {
   transform: scale(1.05);
-  filter: brightness(0.84) saturate(1.06) contrast(1.03);
+  filter: brightness(0.92) saturate(1.06) contrast(1.02);
 }
 
-/* Atmospheric Gradient Scrim — seamless fade from transparent top, expands full-card on hover */
+/* Atmospheric Frosted Scrim — slight neutral dark glass at rest, expands softly on hover */
 .cardGradient {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 220px;
+  height: 250px;
   max-height: 100%;
-  background: linear-gradient(180deg,
-      rgba(7, 19, 34, 0) 0%,
-      rgba(7, 19, 34, 0.22) 26%,
-      rgba(7, 19, 34, 0.68) 56%,
-      rgba(7, 19, 34, 0.94) 100%);
+  background: var(--card-scrim-rest);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-scrim-mask);
+  mask-image: var(--card-scrim-mask);
   pointer-events: none;
   z-index: 2;
-  transition: height 0.48s var(--ease-spring);
+  transition: height 0.48s var(--ease-spring), backdrop-filter 0.36s ease;
 }
 
 .cardGradient::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg,
-      rgba(3, 78, 162, 0) 0%,
-      rgba(3, 78, 162, 0.14) 24%,
-      rgba(4, 48, 106, 0.64) 52%,
-      rgba(5, 24, 58, 0.90) 76%,
-      rgba(4, 15, 36, 0.97) 100%);
+  background: var(--card-scrim-hover);
   opacity: 0;
   transition: opacity 0.36s ease;
 }
@@ -2087,9 +2084,9 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: rgba(var(--white-rgb), 0.88);
+  color: rgba(var(--white-rgb), 0.94);
   margin-bottom: 8px;
-  text-shadow: none;
+  text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--black-rgb), 0.44);
   transition: color var(--duration-base) ease;
 }
 
@@ -2124,7 +2121,7 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   min-height: 52px;
-  text-shadow: none;
+  text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--black-rgb), 0.44);
 }
 
 .cardSubReveal {
@@ -2154,7 +2151,7 @@
   line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  text-shadow: none;
+  text-shadow: 0 var(--space-1) var(--space-6) rgba(var(--black-rgb), 0.36);
 }
 
 /* ─── CARD BOTTOM SLOT: RESTING META VS HOVER ACTION BUTTONS ─────── */
@@ -2222,6 +2219,10 @@
   .procedureCard:focus-within .cardGradient {
     height: 100%;
     max-height: 100%;
+    backdrop-filter: blur(var(--space-8));
+    -webkit-backdrop-filter: blur(var(--space-8));
+    -webkit-mask-image: var(--card-scrim-hover-mask);
+    mask-image: var(--card-scrim-hover-mask);
   }
 
   .procedureCard:hover .cardGradient::after,
@@ -2231,7 +2232,7 @@
 
   .procedureCard:hover .cardEyebrow,
   .procedureCard:focus-within .cardEyebrow {
-    color: #7dd3fc;
+    color: rgba(var(--white-rgb), 0.96);
   }
 
   .procedureCard:hover .cardSubReveal,
@@ -2680,39 +2681,26 @@
     background: #090d16;
   }
 
-  /* Soft top protective scrim so uppercase category eyebrow always stays high-contrast even on light clinical imagery */
-  .cardImageWrap::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(180deg,
-        rgba(7, 19, 34, 0.62) 0%,
-        rgba(7, 19, 34, 0.22) 28%,
-        rgba(7, 19, 34, 0) 46%);
-    pointer-events: none;
-    z-index: 2;
-  }
-
   .cardBgImage {
     object-fit: cover;
     object-position: 78% 25%;
     filter: brightness(0.96) saturate(1.04);
   }
 
-  /* Atmospheric gradient scrim (matching Figma 468:385) */
+  /* Atmospheric frosted scrim on mobile */
   .cardGradient {
     display: block !important;
     position: absolute;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 281px;
-    max-height: 88%;
-    background: linear-gradient(180deg,
-        rgba(7, 19, 34, 0) 7.95%,
-        rgba(7, 19, 34, 0.677) 46.73%,
-        rgba(7, 19, 34, 0.859) 73.41%,
-        rgba(7, 19, 34, 0.94) 100%);
+    height: 240px;
+    max-height: 85%;
+    background: var(--card-scrim-rest);
+    backdrop-filter: blur(var(--space-4));
+    -webkit-backdrop-filter: blur(var(--space-4));
+    -webkit-mask-image: var(--card-scrim-mask);
+    mask-image: var(--card-scrim-mask);
     pointer-events: none;
     z-index: 2;
   }
@@ -2733,32 +2721,9 @@
     pointer-events: none;
   }
 
-  /* Top-left speciality text pinned to the true top-left corner (NO chip / pill format) */
   .cardEyebrow {
-    position: absolute;
-    top: 18px;
-    left: 18px;
-    z-index: 5;
-    display: block;
-    background: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    border: none !important;
-    border-radius: 0 !important;
-    padding: 0 !important;
-    box-shadow: none !important;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    color: rgba(var(--white-rgb), 0.85);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-shadow: none !important;
     margin: 0;
-    max-width: calc(100% - 36px);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    pointer-events: none;
+    line-height: var(--leading-snug);
   }
 
   .cardTextGroup {
