@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
+import controls from "@/components/ui/ListingControls.module.css";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
@@ -10,8 +11,8 @@ import CsrTransitionBridge from "@/components/csr/CsrTransitionBridge";
 import CsrProgramsFlow from "@/components/csr/CsrProgramsFlow";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import PinnedStickyShell from "@/components/ui/PinnedStickyShell";
-import StickyBreadcrumbBar, { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
 import { CSR_HERO_DATA, CSR_EDITORIALS_DATA, CSR_PROGRAMS_DATA } from "@/data/csrData";
 
 const CSR_SIBLING_PAGES = [
@@ -30,9 +31,6 @@ const CSR_SIBLING_PAGES = [
 
 export default function CsrPage() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isStickyPinned, setIsStickyPinned] = useState(false);
-  const topSentinelRef = useRef<HTMLDivElement>(null);
-  const endSentinelRef = useRef<HTMLDivElement>(null);
   const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   useEffect(() => {
@@ -40,9 +38,6 @@ export default function CsrPage() {
       const sy = window.scrollY || 0;
       setIsScrolled(sy > 300);
 
-      const topY = topSentinelRef.current?.getBoundingClientRect().top ?? Infinity;
-      const endY = endSentinelRef.current?.getBoundingClientRect().top ?? Infinity;
-      setIsStickyPinned(topY <= 92 && endY > 220);
     };
 
     handleScroll();
@@ -72,20 +67,10 @@ export default function CsrPage() {
       {/* ── SECTION 1: HERO (BLENDED DARK AT REST -> MINIMISES & SETTLES OVER WHITE) ── */}
       <CsrHero data={CSR_HERO_DATA} />
 
-      <div ref={topSentinelRef} style={{ height: 1, width: "100%", pointerEvents: "none" }} aria-hidden="true" />
+      <DetailStickyBreadcrumb currentTitle="CSR Overview" parentLabel="About Narayana Health" parentHref="/about-us"
+        showCurrentTitleSwitcher siblingPages={CSR_SIBLING_PAGES} untilId="csr-content-end" motionKey="csr-sticky-dock" />
 
-      {/* ── PINNED TOP STICKY BREADCRUMB BAR (CRISP BAR WITHOUT GRADIENT MIST) ── */}
-      <PinnedStickyShell isPinned={isStickyPinned} motionKey="csr-sticky-dock" gradientBlur={false}>
-        <StickyBreadcrumbBar
-          currentTitle="CSR Overview"
-          parentLabel="About Narayana Health"
-          parentHref="/csr"
-          siblingPages={CSR_SIBLING_PAGES}
-          onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        />
-      </PinnedStickyShell>
-
-      <div data-nav-theme="light">
+      <div className={controls.sectionFlow} data-nav-theme="light">
         {/* ── SECTION 2: DOWNLOADABLE CSR EDITORIALS ── */}
         <CsrEditorialsGrid items={CSR_EDITORIALS_DATA} />
 
@@ -95,7 +80,7 @@ export default function CsrPage() {
         {/* ── SECTION 4: FLAGSHIP PROGRAMS (LIGHT STAGE FOLDER CARDS) ── */}
         <CsrProgramsFlow programs={CSR_PROGRAMS_DATA} />
 
-        <div ref={endSentinelRef} style={{ height: 1, width: "100%", pointerEvents: "none" }} aria-hidden="true" />
+        <div id="csr-content-end" aria-hidden="true" />
 
         {/* ── SECTION 5: PRE-FOOTER CTA CARD BANNER ── */}
         <BlogCtaBanner bg="transparent" />

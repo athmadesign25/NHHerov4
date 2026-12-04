@@ -1,10 +1,9 @@
 "use client";
 
-import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import Link from "next/link";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import {
@@ -17,15 +16,12 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { useHeroShrink } from "@/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import { getArticleDetailData, ArticleDetailData, ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import MoreFromOurBlogCarousel from "@/components/blog/MoreFromOurBlogCarousel";
-import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
@@ -37,7 +33,7 @@ import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
-import { DetailBulletList, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
+import { DetailParagraph, DetailBulletList, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
 import styles from "./ArticleDetail.module.css";
 
 interface PageProps {
@@ -212,85 +208,42 @@ export default function ArticleDetailPage({ params }: PageProps) {
     >
       {/* ─── DETAIL HERO (MATCHING PROCEDURE DETAIL ARCHITECTURE WITH IMAGE CANVAS) ───── */}
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
-        <motion.section
-          className={`${styles.detailHero} ${styles.detailHeroV2}`}
-          data-nav-theme="dark"
+        <DetailReadingHero
           style={heroMotionStyle}
-        >
-          <ClinicalHeroBackdrop src={warmClinicalImage(detail.heroImage, "hero")} />
-
-          <div className={styles.heroInner}>
-            <div className={styles.heroSplitLayout}>
-              <div className={styles.heroContent}>
-                {/* Top Utility Row */}
-                <div className={styles.topUtilityRow}>
-                  <div className={styles.heroBreadcrumbs}>
-                    <Breadcrumbs
-                      items={[
-                        { label: "Home", href: "/" },
-                        { label: "Blog", href: "/blog" },
-                        { label: detail.title },
-                      ]}
-                      theme="dark"
-                    />
-                  </div>
-                </div>
-
-                <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.title]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
-                </h1>
-
-                {/* Author Attribution */}
-                <div className={styles.heroAuthorRow}>
-                  <div className={styles.heroAuthorAvatarWrap}>
-                    <Image
-                      src={detail.authorAvatar}
-                      alt={detail.author}
-                      fill
-                      sizes="42px"
-                      style={{ objectFit: "cover" }}
-                    />
-                  </div>
-                  <div className={styles.heroAuthorInfo}>
-                    <span className={styles.heroAuthorName}>{detail.author}</span>
-                    <span className={styles.heroAuthorRole}>{detail.authorRole}</span>
-                  </div>
-                </div>
-
-                {/* Subtext */}
-                {detail.summary && (
-                  <p className={styles.heroDesc}>
-                    {detail.summary}
-                  </p>
-                )}
-
-                {/* Actions: Consult Specialist + Share */}
-                <div className={styles.heroActionsRow}>
-                  <Link 
-                    href={`/doctors?speciality=${encodeURIComponent(detail.categorySlug)}`} 
-                    className={styles.heroButton}
-                  >
-                    Book Consultation
-                  </Link>
-
-                  <button
-                    type="button"
-                    onClick={handleShare}
-                    className={styles.heroShareBtn}
-                  >
-                    <Share2 size={15} />
-                    <span>{copyToast ? "Link Copied!" : "Share Article"}</span>
-                  </button>
-
-                  <BlogLanguageChanger theme="dark" variant="hero" />
-                </div>
-
-                <HeroParameters items={statsList} />
+          image={warmClinicalImage(detail.heroImage, "hero")}
+          parent={{ label: "Blog", href: "/blog" }}
+          title={detail.title}
+          introduction={detail.summary}
+          primaryAction={{ label: "Book Consultation", href: `/doctors?speciality=${encodeURIComponent(detail.categorySlug)}` }}
+          byline={
+            <div className={styles.heroAuthorRow}>
+              <div className={styles.heroAuthorAvatarWrap}>
+                <Image
+                  src={detail.authorAvatar}
+                  alt={detail.author}
+                  fill
+                  sizes="42px"
+                  style={{ objectFit: "cover" }}
+                />
               </div>
-
+              <div className={styles.heroAuthorInfo}>
+                <span className={styles.heroAuthorName}>{detail.author}</span>
+                <span className={styles.heroAuthorRole}>{detail.authorRole}</span>
+              </div>
             </div>
-          </div>
-        </motion.section>
+          }
+          secondaryAction={
+            <button
+              type="button"
+              onClick={handleShare}
+              className={styles.heroShareBtn}
+            >
+              <Share2 size={15} />
+              <span>{copyToast ? "Link Copied!" : "Share Article"}</span>
+            </button>
+          }
+          metrics={statsList}
+        />
       </div>
 
       <DetailStickyBreadcrumb
@@ -406,9 +359,9 @@ export default function ArticleDetailPage({ params }: PageProps) {
               {/* SECTION: Key Takeaways (Clean unboxed editorial bullet points) */}
               <section id="key-takeaways" className={styles.sectionBlock}>
                 <h2 className={styles.mainSectionTitle}>Doctor&apos;s Key Takeaways</h2>
-                <p className={styles.leadParagraph}>
+                <DetailParagraph spaceAfter>
                   Essential medical advice summarized by our clinical panel for everyday health management:
-                </p>
+                </DetailParagraph>
                 <DetailBulletList items={detail.keyTakeaways} marginTop="sm" />
               </section>
 
@@ -419,9 +372,9 @@ export default function ArticleDetailPage({ params }: PageProps) {
                     <span className={styles.stepBadge}>0{idx + 1}</span>
                     <span>{sec.heading.replace(/^\d+\.\s*/, "")}</span>
                   </h2>
-                  <p className={styles.bodyParagraph}>
+                  <DetailParagraph spaceAfter>
                     {sec.body}
-                  </p>
+                  </DetailParagraph>
                 </section>
               ))}
 

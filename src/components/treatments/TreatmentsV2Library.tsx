@@ -1,37 +1,21 @@
 "use client";
 
+import { matchesTreatmentOrgan, matchesTreatmentQuery } from "@/lib/treatmentFilters";
+import controls from "@/components/ui/ListingControls.module.css";
+import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
-import React, {
-  useState,
-  useEffect,
-  useMemo,
-  useCallback,
-  useTransition,
-} from "react";
-import Image from "next/image";
-import Link from "next/link";
+import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
-import {
-  Search,
-  X,
-  Clock,
-  Activity,
-  Layers,
-} from "lucide-react";
+import { Search } from "lucide-react";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
-import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
+import { buildCardHoverReading } from "@/components/ui/CardTitleText";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import {
-  DEFAULT_ORGAN_FILTER_OPTIONS,
-} from "@/components/ui/OrganSystemChipsCarousel";
-import {
-  TREATMENTS_PROCEDURES_DATA,
-  TreatmentProcedureItem
-} from "@/data/treatmentsProceduresData";
+import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/components/ui/OrganSystemChipsCarousel";
+import { TREATMENTS_PROCEDURES_DATA, TreatmentProcedureItem } from "@/data/treatmentsProceduresData";
 import styles from "@/app/treatments/TreatmentsLibrary.module.css";
 
 // Pure Organ-Only Circular Filters (Red, Blue & White 3D/Clean SVG Icons)
@@ -51,22 +35,10 @@ export default function TreatmentsV2Library() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isApiLoading, setIsApiLoading] = useState<boolean>(false);
   const [isPageOpening, setIsPageOpening] = useState<boolean>(true);
-  const [, startTransition] = useTransition();
 
   // Blended dark landing above the fold -> hero shrinks over white & filters crossfade cleanly on scroll
-  const { pageMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
-  // Prevent background scroll when mobile filter sheet is open
-  useEffect(() => {
-    if (isFilterSheetOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isFilterSheetOpen]);
 
   // Initial page entrance animation sequence orchestration
   useEffect(() => {
@@ -160,20 +132,13 @@ export default function TreatmentsV2Library() {
     [isPediatricItem]
   );
 
-  const displayedItems = useMemo(() => {
-    return items.filter((item) => {
-      if (!matchesSubFilter(item, selectedSubFilter)) {
-        return false;
-      }
-      if (selectedLetter) {
-        const firstChar = (item.letter || item.shortTitle[0] || item.title[0]).toUpperCase();
-        if (firstChar !== selectedLetter) {
-          return false;
-        }
-      }
-      return true;
-    });
-  }, [items, selectedSubFilter, selectedLetter, matchesSubFilter]);
+  const matchesDisplayFilters = (item: TreatmentProcedureItem) =>
+    matchesSubFilter(item, selectedSubFilter) && (!selectedLetter || (item.letter || item.shortTitle[0] || item.title[0]).toUpperCase() === selectedLetter);
+
+  const displayedItems = items.filter(matchesDisplayFilters);
+  const sheetCandidates = isFilterSheetOpen ? TREATMENTS_PROCEDURES_DATA.filter(item =>
+    matchesDisplayFilters(item) && matchesTreatmentQuery(item, searchQuery.trim().toLowerCase())
+  ) : [];
 
   const availableLetters = useMemo(() => {
     const set = new Set<string>();
@@ -232,14 +197,6 @@ export default function TreatmentsV2Library() {
       className={styles.pageContainer}
       style={pageMotionStyle}
     >
-      <FullFoldLibraryBackdrop
-        src="/images/clinical-library/nh-palette/warm/procedures.webp"
-        alt="Surgical team preparing for a clinical procedure"
-        heroId="treatments"
-        belowHeroId="procedures-directory"
-        rightFocal
-      />
-
       {/* ─── 1. CONFIGURABLE LISTING HERO SECTION (MATCHING SPECIALTY & COE LISTING) ─── */}
       <ListingHeroSection
         id="treatments"
@@ -258,7 +215,7 @@ export default function TreatmentsV2Library() {
         rightFocal
         backgroundImage="/images/clinical-library/nh-palette/warm/procedures.webp"
         imageAlt="A surgeon preparing for a procedure"
-        hideBackdropMedia={isFullFoldStage}
+        fullFoldBelowId="procedures-directory"
       />
 
       {/* ─── F5 IN-FLOW DISCOVERY + FIXED STICKY DOCK (MINI-CIRCLE ORGAN PILLS ON SCROLL) ─── */}
@@ -270,7 +227,7 @@ export default function TreatmentsV2Library() {
         searchPlaceholder="Search treatments, procedures, organ or condition..."
         searchAriaLabel="Search treatments, procedures, or condition"
         searchQuery={searchQuery}
-        onSearchChange={(val) => startTransition(() => setSearchQuery(val))}
+        onSearchChange={setSearchQuery}
         gradId="nhSearchPillGradTreatments"
         organOptions={ORGAN_FILTER_OPTIONS}
         selectedOrgan={selectedOrgan}
@@ -345,7 +302,7 @@ export default function TreatmentsV2Library() {
                   <p className={styles.emptyDesc}>
                     We couldn&apos;t find any results matching your search, care group, or active filter. Try clearing your filters or exploring another organ system.
                   </p>
-                  <button className={styles.resetFiltersBtn} onClick={handleResetFilters}>
+                  <button className={controls.secondary} onClick={handleResetFilters}>
                     Reset Filters
                   </button>
                 </div>
@@ -356,76 +313,34 @@ export default function TreatmentsV2Library() {
                     const doctorsUrl = `/doctors?speciality=${encodeURIComponent(item.specialitySlug)}`;
 
                     return (
-                      <motion.article
+                      <motion.div
                         key={item.id}
-                        className={styles.procedureCard}
                         initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.96 }}
                         transition={{ duration: 0.24, delay: Math.min(idx * 0.02, 0.15) }}
                       >
-                        <div className={styles.cardImageWrap}>
-                          <Image
-                            src={warmClinicalImage(item.image, "card")}
-                            alt={item.title}
-                            fill
-                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                            className={styles.cardBgImage}
-                          />
-                          <div className={styles.cardGradient} />
-                        </div>
-
-                        <div className={styles.cardContent}>
-                          <div className={styles.cardTextGroup}>
-                            <div className={styles.cardEyebrow}>
-                              {item.speciality}
-                            </div>
-
-                            <Link href={detailUrl} className={styles.cardTitleLink}>
-                              <h2 className={styles.cardTitle}>
-                                <CardTitleText title={item.title} />
-                              </h2>
-                            </Link>
-
-                            <div className={styles.cardSubReveal}>
-                              <div className={styles.cardSubInner}>
-                                <p className={styles.cardSub}>
-                                  {buildCardHoverReading([
-                                    item.overview,
-                                    item.summary,
-                                    item.duration ? `Typical procedure duration: ${item.duration}` : null,
-                                    item.hospitalStay ? `Hospital stay: ${item.hospitalStay}` : null,
-                                    item.recoveryTime ? `Expected recovery: ${item.recoveryTime}` : null,
-                                    item.successRate ? `Clinical success rate: ${item.successRate}` : null,
-                                  ])}
-                                </p>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className={styles.cardBottomSlot}>
-                            <div className={styles.cardRestingMeta}>
-                              <span className={styles.metaBadge}>
-                                <span>{item.hospitalStay ? `Stay: ${item.hospitalStay}` : "Minimal Stay"}</span>
-                              </span>
-                              <span className={styles.metaDivider} aria-hidden="true" />
-                              <span className={styles.metaBadge}>
-                                <span>{item.recoveryTime ? `Recovery: ${item.recoveryTime}` : "Fast Recovery"}</span>
-                              </span>
-                            </div>
-
-                            <div className={styles.cardActions}>
-                              <Link href={doctorsUrl} className={styles.cardDoctorBtn}>
-                                Find doctors
-                              </Link>
-
-                              <Link href={detailUrl} className={styles.cardDetailBtn}>
-                                <span>Read more</span>
-                              </Link>
-                            </div>
-                          </div>
-                        </div>
-                      </motion.article>
+                        <LibraryPhotoCard
+                          heading="h2"
+                          title={item.title}
+                          category={item.speciality}
+                          image={warmClinicalImage(item.image, "card")}
+                          description={buildCardHoverReading([
+                            item.overview,
+                            item.summary,
+                            item.duration ? `Typical procedure duration: ${item.duration}` : null,
+                            item.hospitalStay ? `Hospital stay: ${item.hospitalStay}` : null,
+                            item.recoveryTime ? `Expected recovery: ${item.recoveryTime}` : null,
+                            item.successRate ? `Clinical success rate: ${item.successRate}` : null,
+                          ])}
+                          metadata={<>
+                            <span>{item.hospitalStay ? `Stay: ${item.hospitalStay}` : "Minimal Stay"}</span>
+                            <span>{item.recoveryTime ? `Recovery: ${item.recoveryTime}` : "Fast Recovery"}</span>
+                          </>}
+                          secondary={[{ href: doctorsUrl, label: "Find doctors" }]}
+                          primary={{ href: detailUrl, label: "Read more" }}
+                        />
+                      </motion.div>
                     );
                   })}
                 </AnimatePresence>
@@ -456,119 +371,17 @@ export default function TreatmentsV2Library() {
         conditionTitle={currentOrganLabel ? `${currentOrganLabel} Treatments` : "Treatments & Procedures"}
       />
 
-      {/* ─── MOBILE FILTER BOTTOM SHEET DRAWER ─── */}
-      <AnimatePresence>
-        {isFilterSheetOpen && (
-          <>
-            <motion.div
-              className={styles.sheetBackdrop}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsFilterSheetOpen(false)}
-            />
-
-            <motion.div
-              className={styles.sheetContainer}
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className={styles.sheetDragHandle} />
-
-              <div className={styles.sheetHeader}>
-                <div className={styles.sheetTitleWrap}>
-                  <h3 className={styles.sheetTitle}>Filter by Organ System</h3>
-                  <span className={styles.sheetSubtitle}>Choose an organ to filter procedures</span>
-                </div>
-                <button
-                  type="button"
-                  className={styles.sheetCloseBtn}
-                  onClick={() => setIsFilterSheetOpen(false)}
-                  aria-label="Close filters"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-
-              <div className={styles.sheetBody}>
-                <button
-                  type="button"
-                  className={`${styles.sheetOrganCard} ${!selectedOrgan ? styles.sheetOrganCardActive : ""}`}
-                  onClick={() => {
-                    setSelectedOrgan(null);
-                    setIsFilterSheetOpen(false);
-                  }}
-                >
-                  <div className={styles.sheetOrganIconWrapAll}>
-                    <Layers size={18} />
-                  </div>
-                  <span className={styles.sheetOrganLabel}>All Organ Systems</span>
-                  <span className={styles.sheetOrganCount}>{TREATMENTS_PROCEDURES_DATA.length}</span>
-                </button>
-
-                <div className={styles.sheetOrgansGrid}>
-                  {ORGAN_FILTER_OPTIONS.map((opt) => {
-                    const isSelected = selectedOrgan === opt.value;
-                    const count = TREATMENTS_PROCEDURES_DATA.filter((p) => {
-                      const fullContent = `${p.title} ${p.shortTitle} ${p.speciality} ${p.summary} ${p.specialitySlug}`.toLowerCase();
-                      return fullContent.includes(opt.value);
-                    }).length;
-
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        className={`${styles.sheetOrganCard} ${isSelected ? styles.sheetOrganCardActive : ""}`}
-                        onClick={() => {
-                          handleToggleOrgan(opt.value);
-                          setIsFilterSheetOpen(false);
-                        }}
-                      >
-                        <div className={styles.sheetOrganImgWrap}>
-                          <Image
-                            src={opt.image}
-                            alt={opt.label}
-                            width={24}
-                            height={24}
-                            className={styles.sheetOrganImg}
-                          />
-                        </div>
-                        <span className={styles.sheetOrganLabel}>{opt.label}</span>
-                        {count > 0 && <span className={styles.sheetOrganCount}>{count}</span>}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className={styles.sheetFooter}>
-                {selectedOrgan ? (
-                  <button
-                    type="button"
-                    className={styles.sheetResetBtn}
-                    onClick={() => {
-                      setSelectedOrgan(null);
-                    }}
-                  >
-                    Reset
-                  </button>
-                ) : (
-                  <div />
-                )}
-                <button
-                  type="button"
-                  className={styles.sheetApplyBtn}
-                  onClick={() => setIsFilterSheetOpen(false)}
-                >
-                  View {displayedItems.length} Procedures
-                </button>
-              </div>
-            </motion.div>
-          </>
-        )}
-      </AnimatePresence>
+      {isFilterSheetOpen && (
+        <LibraryFilterSheet
+          title="Filter by organ system" allLabel="All organ systems"
+          options={ORGAN_FILTER_OPTIONS.map(option => ({
+            ...option,
+            count: sheetCandidates.filter(item => matchesTreatmentOrgan(item, option.value)).length,
+          }))}
+          allCount={sheetCandidates.length} selected={selectedOrgan} onSelect={setSelectedOrgan}
+          onDismiss={() => setIsFilterSheetOpen(false)}
+        />
+      )}
     </motion.div >
   );
 }

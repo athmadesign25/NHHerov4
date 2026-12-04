@@ -7,9 +7,10 @@
 
 .topDoctorsHeader {
   text-align: center;
-  max-width: calc(var(--space-128) * 6 + var(--space-56));
+  width: calc(100% - var(--library-gutter) * 2);
+  max-width: none;
   margin: 0 auto var(--space-32);
-  padding-inline: var(--library-gutter);
+  padding-inline: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -52,20 +53,16 @@
 }
 
 .topDoctorsSection .doctorsTrack:is([data-fade-left="true"], [data-fade-right="true"]) {
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    var(--black) var(--carousel-fade-left),
-    var(--black) calc(100% - var(--carousel-fade-right)),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    var(--black) var(--carousel-fade-left),
-    var(--black) calc(100% - var(--carousel-fade-right)),
-    transparent 100%
-  );
+  -webkit-mask-image: linear-gradient(to right,
+      transparent 0%,
+      var(--black) var(--carousel-fade-left),
+      var(--black) calc(100% - var(--carousel-fade-right)),
+      transparent 100%);
+  mask-image: linear-gradient(to right,
+      transparent 0%,
+      var(--black) var(--carousel-fade-left),
+      var(--black) calc(100% - var(--carousel-fade-right)),
+      transparent 100%);
 }
 
 .featuredEdgeFadeLeft,
@@ -82,24 +79,20 @@
 
 .featuredEdgeFadeLeft {
   left: 0;
-  background: linear-gradient(
-    to right,
-    var(--white) 0%,
-    rgba(var(--white-rgb), 0.72) 44%,
-    transparent 100%
-  );
+  background: linear-gradient(to right,
+      var(--white) 0%,
+      rgba(var(--white-rgb), 0.72) 44%,
+      transparent 100%);
   -webkit-mask-image: linear-gradient(to right, var(--black) 0%, var(--black) 48%, transparent 100%);
   mask-image: linear-gradient(to right, var(--black) 0%, var(--black) 48%, transparent 100%);
 }
 
 .featuredEdgeFadeRight {
   right: 0;
-  background: linear-gradient(
-    to left,
-    var(--white) 0%,
-    rgba(var(--white-rgb), 0.72) 44%,
-    transparent 100%
-  );
+  background: linear-gradient(to left,
+      var(--white) 0%,
+      rgba(var(--white-rgb), 0.72) 44%,
+      transparent 100%);
   -webkit-mask-image: linear-gradient(to left, var(--black) 0%, var(--black) 48%, transparent 100%);
   mask-image: linear-gradient(to left, var(--black) 0%, var(--black) 48%, transparent 100%);
 }
@@ -109,33 +102,45 @@
 }
 
 .topDoctorsSection .trackArrowLeft {
-  left: max(var(--space-16), calc(var(--library-gutter) - var(--space-24)));
+  left: var(--space-20);
 }
 
 .topDoctorsSection .trackArrowRight {
-  right: max(var(--space-16), calc(var(--library-gutter) - var(--space-24)));
+  right: var(--space-20);
 }
 
 /* Harmonized card proportions, internal line rhythm & grid spacing */
 .topDoctorsSection .doctorCard {
   border-radius: var(--radius-xl);
   padding: var(--space-20);
-  gap: var(--space-24);
-  min-height: calc(var(--space-128) * 2 + var(--space-96));
+  gap: var(--space-20);
+  min-height: calc(var(--space-128) * 2 + var(--space-64));
   border-color: var(--color-border);
 }
 
 .topDoctorsSection .doctorCardBody {
   padding: var(--space-4) var(--space-4) var(--space-4) 0;
-  gap: var(--space-20);
+  gap: var(--space-16);
+  justify-content: space-between;
 }
 
 .topDoctorsSection .doctorBioTop {
-  margin-bottom: var(--space-12);
+  margin-bottom: 0;
 }
 
 .topDoctorsSection .doctorBioStack {
-  gap: var(--space-12);
+  gap: var(--space-8);
+}
+
+.topDoctorsSection .doctorsTrackRow:not(:has(> :only-child)) .doctorBioParagraph:first-child {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.topDoctorsSection .doctorsTrackRow:not(:has(> :only-child)) .doctorBioParagraph+.doctorBioParagraph {
+  display: none;
 }
 
 .topDoctorsSection .doctorBioParagraph {
@@ -179,32 +184,46 @@
     width: 100% !important;
     max-width: none !important;
     margin-inline: 0 !important;
-    padding-inline: var(--library-gutter) !important;
-    scroll-padding-inline: var(--library-gutter) !important;
+    padding-inline: clamp(var(--space-48), 5vw, calc(var(--space-80) + var(--space-16))) !important;
+    scroll-padding-inline: clamp(var(--space-48), 5vw, calc(var(--space-80) + var(--space-16))) !important;
+    box-sizing: border-box !important;
   }
 
   .topDoctorsSection .doctorsTrackRow {
     gap: var(--space-24) !important;
+    align-items: stretch !important;
+  }
+
+  .topDoctorsSection .doctorsTrackRow:not(.doctorsGridRow) .doctorCard {
+    width: 100% !important;
+    max-width: none !important;
   }
 
   .topDoctorsSection .doctorsGridRow {
     gap: var(--space-24) !important;
   }
 
-  .topDoctorsSection .doctorsGridRow .doctorCard {
-    flex: 0 0 calc((100vw - 2 * var(--library-gutter) - var(--space-24)) / 2) !important;
-    width: calc((100vw - 2 * var(--library-gutter) - var(--space-24)) / 2) !important;
-    max-width: calc(var(--space-128) * 4 + var(--space-64)) !important;
-    min-height: calc(var(--space-128) * 2 + var(--space-96)) !important;
+  .topDoctorsSection .doctorsTrackRow:not(:has(> :only-child)) .doctorCard {
+    height: calc(var(--space-128) * 2 + var(--space-80)) !important;
+    min-height: calc(var(--space-128) * 2 + var(--space-64)) !important;
+    max-height: calc(var(--space-128) * 2 + var(--space-96)) !important;
     padding: var(--space-20) var(--space-24) !important;
-    gap: var(--space-24) !important;
+    gap: var(--space-20) !important;
     border-radius: var(--radius-xl) !important;
   }
 
-  .topDoctorsSection .doctorsGridRow .doctorPhotoCol {
-    width: 40% !important;
-    min-width: calc(var(--space-128) + var(--space-40)) !important;
-    max-width: calc(var(--space-128) + var(--space-96)) !important;
+  .topDoctorsSection .doctorsGridRow .doctorCard {
+    flex: 0 0 clamp(calc(var(--space-128) * 3 + var(--space-96)), 40vw, calc(var(--space-128) * 4 + var(--space-80))) !important;
+    width: clamp(calc(var(--space-128) * 3 + var(--space-96)), 40vw, calc(var(--space-128) * 4 + var(--space-80))) !important;
+    max-width: calc(var(--space-128) * 4 + var(--space-80)) !important;
+  }
+
+  .topDoctorsSection .doctorsTrackRow .doctorPhotoCol,
+  .topDoctorsSection .doctorsTrackRow>div>a:first-child {
+    width: 38% !important;
+    min-width: calc(var(--space-128) + var(--space-48)) !important;
+    max-width: calc(var(--space-128) + var(--space-80)) !important;
+    height: 100% !important;
     border-radius: var(--radius-lg) !important;
   }
 }
@@ -213,6 +232,10 @@
   .topDoctorsSection .doctorsTrack {
     padding: 0 var(--library-gutter) var(--space-8) !important;
     scroll-padding-inline: var(--library-gutter) !important;
+  }
+
+  .topDoctorsSection .doctorsTrackRow {
+    align-items: flex-start !important;
   }
 
   .topDoctorsSection .doctorsTrack[data-fade-left="true"] {
@@ -229,13 +252,17 @@
   }
 
   .topDoctorsSection .doctorCard {
-    gap: var(--space-20);
+    gap: var(--space-14);
     padding: var(--space-16);
-    min-height: calc(var(--space-128) * 2 + var(--space-80));
+    min-height: auto !important;
+    max-height: none !important;
+    height: auto !important;
+    align-content: start !important;
   }
 }
 
 @media (max-width: 768px) {
+
   .featuredEdgeFadeLeft,
   .featuredEdgeFadeRight {
     display: none;
@@ -250,8 +277,9 @@
   }
 
   .topDoctorsHeader {
+    width: calc(100% - var(--library-gutter) * 2);
     margin-bottom: var(--space-24);
-    padding-inline: var(--library-gutter);
+    padding-inline: 0;
   }
 
   .topDoctorsTitle {
@@ -259,15 +287,19 @@
     line-height: var(--leading-snug);
   }
 
-  .topDoctorsSubtitle {
-    font-size: var(--font-size-sm);
-  }
-
   .topDoctorsSection .doctorCard {
     padding: var(--space-16) !important;
-    gap: var(--space-14) !important;
+    gap: var(--space-12) var(--space-14) !important;
     border-radius: var(--radius-xl) !important;
     min-height: auto !important;
+    height: auto !important;
+    grid-template-rows: max-content max-content !important;
+    align-content: start !important;
+  }
+
+  .topDoctorsSection .doctorBioTop {
+    margin-bottom: 0 !important;
+    padding-top: var(--space-12) !important;
   }
 
   .topDoctorsSection .doctorName {

@@ -60,8 +60,7 @@
 .description {
   margin: var(--space-16) 0 var(--space-24);
   color: var(--slate-100);
-  font-size: var(--font-size-base);
-  line-height: var(--leading-body);
+  font: var(--listing-body-font);
 }
 
 .watch, .close, .next, .card {

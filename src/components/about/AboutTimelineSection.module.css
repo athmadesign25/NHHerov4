@@ -189,8 +189,7 @@
 .story p {
   margin: var(--space-16) 0 0;
   max-width: 46ch;
-  font-size: var(--font-size-sm);
-  line-height: var(--leading-body);
+  font: var(--listing-body-font);
   color: color-mix(in srgb, var(--slate-700) var(--about-paper, 100%), var(--white));
 }
 
@@ -220,7 +219,6 @@
     font-size: clamp(var(--font-size-6xl), 7.2vw, var(--space-128));
   }
   .story { padding-inline-end: var(--space-32); }
-  .story p { font-size: var(--font-size-lg); line-height: var(--leading-relaxed); }
 }
 
 @media (min-width: 769px) {
@@ -237,7 +235,7 @@
 @media (max-height: 480px) {
   .content { padding-top: var(--space-32); }
   .story h2 { font-size: var(--font-size-2xl); }
-  .story p { font-size: var(--font-size-sm); margin-top: var(--space-8); }
+  .story p { margin-top: var(--space-8); }
 }
 
 .dial .track[data-dragging] { scroll-snap-type: none; }

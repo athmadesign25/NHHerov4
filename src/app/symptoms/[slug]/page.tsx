@@ -1,8 +1,7 @@
 "use client";
 
-import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
@@ -18,14 +17,12 @@ import {
   Stethoscope,
   Share2,
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getSymptomDetailData, SymptomDetailData } from "@/data/symptomsData";
 import { HospitalCard } from "@/components/ui/HospitalCarousel";
 import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
@@ -39,12 +36,12 @@ import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { useHeroShrink } from "@/lib/useHeroShrink";
 import MedicallyReviewedBand, {
   DoctorReviewer,
 } from "@/components/ui/MedicallyReviewedBand";
 import {
+  DetailParagraph,
   DetailBulletList,
   DetailNumberedSteps,
   DetailSimpleFactsRow,
@@ -175,73 +172,16 @@ export default function SymptomDetailPage({ params }: PageProps) {
   return (
     <motion.div className={styles.detailPageContainer} style={pageMotionStyle}>
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
-        <motion.section
-          className={`${styles.detailHero} ${styles.detailHeroV2}`}
-          data-nav-theme="dark"
-          style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
-        >
-          <ClinicalHeroBackdrop src={warmClinicalImage(detail.heroImage, "hero")} />
-
-          <div className={styles.heroInner}>
-            <div className={styles.heroSplitLayout}>
-              <div className={styles.heroContent}>
-                <div className={styles.topUtilityRow}>
-                  <motion.div
-                    className={styles.heroBreadcrumbs}
-                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                    animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-                  >
-                    <Breadcrumbs
-                      items={[
-                        { label: "Home", href: "/" },
-                        { label: "Symptoms", href: "/symptoms" },
-                        { label: detail.shortTitle },
-                      ]}
-                      theme="dark"
-                    />
-                  </motion.div>
-                </div>
-
-                {/* Title with TextSweepEffect */}
-                <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
-                </h1>
-
-                {/* Subtext */}
-                {(detail.leadParagraph || detail.heroSubtitle) && (
-                  <motion.p
-                    className={styles.heroDesc}
-                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
-                  >
-                    {detail.leadParagraph || detail.heroSubtitle}
-                  </motion.p>
-                )}
-
-                {/* Actions: Primary CTA Button (Text only, matching heroButton) */}
-                <motion.div
-                  initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
-                  style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px" }}
-                >
-                  <Link
-                    href={`/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`}
-                    className={styles.heroButton}
-                  >
-                    Consult Specialist
-                  </Link>
-                  <BlogLanguageChanger theme="dark" variant="hero" />
-                </motion.div>
-
-                <HeroParameters items={statsList} />
-              </div>
-
-            </div>
-          </div>
-        </motion.section>
+        <DetailReadingHero
+          style={heroMotionStyle}
+          image={warmClinicalImage(detail.heroImage, "hero")}
+          parent={{ label: "Symptoms", href: "/symptoms" }}
+          title={detail.heroTitle}
+          currentLabel={detail.shortTitle}
+          introduction={detail.leadParagraph || detail.heroSubtitle}
+          primaryAction={{ label: "Consult Specialist", href: `/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}` }}
+          metrics={statsList}
+        />
       </div>
 
       <DetailStickyBreadcrumb
@@ -391,14 +331,14 @@ export default function SymptomDetailPage({ params }: PageProps) {
               {/* SECTION: Common Causes */}
               <section id="causes" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Common Medical Causes</h2>
-                <p className={styles.sectionLeadText}>
+                <DetailParagraph spaceAfter>
                   A symptom can result from localized organ distress or complex systemic conditions. Our consultants systematically differentiate between benign triggers and conditions requiring medical or surgical intervention:
-                </p>
+                </DetailParagraph>
                 <div className={styles.clinicalReadingList}>
                   {detail.causes.map((cause, idx) => (
                     <div key={idx} className={styles.clinicalReadingItem}>
                       <h3 className={styles.clinicalItemTitle}>{cause.name}</h3>
-                      <p className={styles.clinicalItemDesc}>{cause.desc}</p>
+                      <DetailParagraph>{cause.desc}</DetailParagraph>
                     </div>
                   ))}
                 </div>
@@ -407,18 +347,18 @@ export default function SymptomDetailPage({ params }: PageProps) {
               {/* SECTION: When to Consult */}
               <section id="when-to-consult" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>When to Consult a Specialist</h2>
-                <p className={styles.sectionLeadText}>
+                <DetailParagraph spaceAfter>
                   Even in the absence of acute emergency red flags, early specialist consultation prevents disease progression. Schedule an outpatient appointment if:
-                </p>
+                </DetailParagraph>
                 <DetailBulletList items={detail.whenToSeekCare} marginTop="sm" />
               </section>
 
               {/* SECTION: Diagnostic Pathway */}
               <section id="diagnostic-pathway" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Evidence-Based Diagnostic Pathway</h2>
-                <p className={styles.sectionLeadText}>
+                <DetailParagraph spaceAfter>
                   At Narayana Health, precision diagnostics rapidly differentiate etiologies to establish targeted treatment plans without unnecessary delays:
-                </p>
+                </DetailParagraph>
                 <DetailNumberedSteps
                   steps={detail.diagnosticPath.map((step) => ({
                     title: step.title,

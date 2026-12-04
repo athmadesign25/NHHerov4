@@ -21,7 +21,7 @@ function subscribeToMotion(update: () => void) {
 const canRollNumbers = () => window.matchMedia(desktopMotion).matches;
 const staticOnServer = () => false;
 
-export default function HeroParameters({ items }: { items: readonly HeroParameter[] }) {
+export default function HeroParameters({ items, animated = true }: { items: readonly HeroParameter[]; animated?: boolean }) {
   const animateNumbers = useSyncExternalStore(subscribeToMotion, canRollNumbers, staticOnServer);
   if (!items.length) return null;
 
@@ -34,7 +34,7 @@ export default function HeroParameters({ items }: { items: readonly HeroParamete
             <div className={styles.item} key={label}>
               <dt className={styles.label}>{label}</dt>
               <dd className={styles.value}>
-                {animateNumbers && !copy
+                {animated && animateNumbers && !copy
                   ? formatted.split(/(\s+)/).map((word, index) => /\d/.test(word)
                       ? <RollingNumber key={index} value={word} />
                       : word)
@@ -48,10 +48,10 @@ export default function HeroParameters({ items }: { items: readonly HeroParamete
   }
 
   return (
-    <div className={styles.parameters} data-hero-parameters data-hero-stats>
+    <div className={styles.parameters} data-hero-parameters data-hero-stats data-static={!animated || undefined}>
       <div className={styles.track}>
         {group(false)}
-        {items.length > 1 && group(true)}
+        {animated && items.length > 1 && group(true)}
       </div>
     </div>
   );

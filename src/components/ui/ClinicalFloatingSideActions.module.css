@@ -134,6 +134,40 @@
   display: none;
 }
 
+@keyframes clinicalAccentLap {
+  from {
+    --clinical-booking-angle: 0deg;
+  }
+  to {
+    --clinical-booking-angle: 360deg;
+  }
+}
+
+@keyframes clinicalAccentIntro {
+  0%, 100% {
+    opacity: 0;
+  }
+  10%, 85% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .dock .bookingAccent {
+    display: none;
+    animation: none;
+  }
+  .dock .accentTrack {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .accentGlow {
+    display: none;
+  }
+}
+
 @media (max-width: 1100px) {
   .floatingSideBoxes {
     display: none !important;
@@ -198,40 +232,6 @@
 
   .accentGlow .accentTrack {
     padding: var(--space-4);
-  }
-
-  @keyframes clinicalAccentLap {
-    from {
-      --clinical-booking-angle: 0deg;
-    }
-    to {
-      --clinical-booking-angle: 360deg;
-    }
-  }
-
-  @keyframes clinicalAccentIntro {
-    0%, 100% {
-      opacity: 0;
-    }
-    10%, 85% {
-      opacity: 0.9;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
-    .dock .bookingAccent {
-      display: none;
-      animation: none;
-    }
-    .dock .accentTrack {
-      animation: none;
-    }
-  }
-
-  @media (prefers-reduced-transparency: reduce) {
-    .accentGlow {
-      display: none;
-    }
   }
 
   .surface {

@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import { newsroom } from "./media";
+import { newsroom, type MediaStory } from "./media";
 import MediaHero from "./MediaHero";
 import NewsGalleries from "./NewsGalleries";
+import FeaturedNewsCarousel from "./FeaturedNewsCarousel";
+import { formatDate } from "./MediaTile";
 
 export const metadata: Metadata = {
   title: "Media and News | Narayana Health",
@@ -14,12 +16,19 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default function NewsMediaPage() {
-  const { slides, ...galleries } = newsroom(new Date());
+  const { today, firstDay, slides, week, recent, library, galleries } = newsroom(new Date());
+  const stories = (week.length ? week : recent).filter((story): story is MediaStory & { href: string } => Boolean(story.href));
   return <>
-    <MediaHero slides={slides}>
-      <NewsGalleries {...galleries} />
-    </MediaHero>
+    <NewsGalleries
+      library={library}
+      galleries={galleries}
+      hero={
+        <MediaHero slides={slides}>
+          <FeaturedNewsCarousel stories={stories} dateRange={`${formatDate(firstDay)} – ${formatDate(today)}`} isArchive={!week.length} />
+        </MediaHero>
+      }
+    />
     <BlogCtaBanner eyebrow={null} />
-    <ClinicalFloatingSideActions conditionTitle="Media and News" hideOnMobile />
+    <ClinicalFloatingSideActions conditionTitle="Media and News" />
   </>;
 }

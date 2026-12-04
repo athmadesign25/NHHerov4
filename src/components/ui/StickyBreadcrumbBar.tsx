@@ -1,8 +1,10 @@
 "use client";
 
+import { followSectionLink, scrollToPageTop } from "@/lib/listingScroll";
+
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Home, ChevronRight, ChevronDown, Check } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
@@ -101,7 +103,7 @@ export default function StickyBreadcrumbBar({
   parentHref,
   activeFilterLabel = null,
   siblingPages = HEALTH_LIBRARY_SIBLING_PAGES,
-  onScrollToTop,
+  onScrollToTop = scrollToPageTop,
   showCurrentTitleSwitcher = true,
   titleOptions,
   activeTitleId,
@@ -109,7 +111,6 @@ export default function StickyBreadcrumbBar({
   showLanguageChanger = false,
 }: StickyBreadcrumbBarProps) {
   const pathname = usePathname();
-  const router = useRouter();
   const [isMiddleExpanded, setIsMiddleExpanded] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -194,13 +195,12 @@ export default function StickyBreadcrumbBar({
                 isMiddleExpanded ? styles.breadcrumbMiddleGroupExpanded : ""
               }`}
             >
-              <button
-                type="button"
+              <Link
                 className={styles.breadcrumbParentBtn}
-                onClick={() => router.push(resolvedParentUrl)}
+                href={resolvedParentUrl}
               >
                 <span>{parentLabel}</span>
-              </button>
+              </Link>
 
               <ChevronRight size={14} className={styles.breadcrumbChevron} aria-hidden="true" />
               <span className={styles.breadcrumbSlash} aria-hidden="true">/</span>
@@ -287,10 +287,7 @@ export default function StickyBreadcrumbBar({
                 <button
                   type="button"
                   className={styles.currentTitleBtn}
-                  onClick={() => {
-                    if (onScrollToTop) onScrollToTop();
-                    else window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
+                  onClick={onScrollToTop}
                   title={`Scroll to top of ${currentTitle}`}
                 >
                   <span>{currentTitle}</span>
@@ -343,7 +340,7 @@ export default function StickyBreadcrumbBar({
                             href={page.href}
                             role="menuitem"
                             className={`${styles.dropdownItem} ${isActive ? styles.dropdownItemActive : ""}`}
-                            onClick={() => setIsDropdownOpen(false)}
+                            onClick={event => { followSectionLink(event); setIsDropdownOpen(false); }}
                           >
                             <div className={styles.dropdownItemContent}>
                               <span className={styles.dropdownItemTitle}>{page.label}</span>
@@ -364,10 +361,7 @@ export default function StickyBreadcrumbBar({
             <button
               type="button"
               className={styles.currentTitleBtn}
-              onClick={() => {
-                if (onScrollToTop) onScrollToTop();
-                else window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
+              onClick={onScrollToTop}
               title={`Scroll to top of ${currentTitle}`}
             >
               <span>{currentTitle}</span>

@@ -1,11 +1,15 @@
 "use client";
 
+import controls from "@/components/ui/ListingControls.module.css";
+import LibrarySubFilterTabs from "@/components/ui/LibrarySubFilterTabs";
+import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import type { FacilityGallery, LibraryEntry, MediaStory } from "./media";
-import { Award, BookOpen, Headphones, HeartHandshake, LayoutGrid, MapPin, Newspaper, Play } from "lucide-react";
+import { Award, BookOpen, Headphones, HeartHandshake, LayoutGrid, MapPin, Newspaper, Play, SlidersHorizontal } from "lucide-react";
+import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import MiniFilterChip from "@/components/ui/MiniFilterChip";
 import { directoryPreviews } from "./directoryPreviews";
@@ -30,6 +34,12 @@ const icons = {
   All: null, Videos: Play, Podcasts: Headphones, "Blogs & articles": BookOpen,
   "News & press": Newspaper, Achievements: Award, "Community activities": HeartHandshake,
 };
+const mediaSections = [
+  { label: "This week at Narayana", href: "#latest" },
+  { label: "Web series", href: "#web-series" },
+  { label: "Explore media", href: "#explore-media" },
+  ...HEALTH_LIBRARY_SIBLING_PAGES,
+];
 const pageSize = 6;
 
 function subscribeToHash(notify: () => void) {
@@ -68,7 +78,7 @@ function FacilityGroup({ group, units, previews, open }: { previews: Map<number,
   return <section aria-label={group} className={newsroom.group}>
     <h3>{group} <span>({units.length})</span></h3>
     {units.slice(0,limit).map(unit => <FacilityGalleryRow key={unit.id} unit={unit} previews={previews.get(unit.id) || []} open={open} />)}
-    {limit < units.length && <button className={newsroom.more} onClick={() => setLimit(limit + 3)}>Show more {group.toLowerCase()}</button>}
+    {limit < units.length && <button className={controls.more} onClick={() => setLimit(limit + 3)}>Show more {group.toLowerCase()}</button>}
   </section>;
 }
 
@@ -82,7 +92,9 @@ export default function MediaExplorer({ entries, onOpen, galleries }: Props) {
   const byLocation = useSyncExternalStore(subscribeToHash, locationSelected, () => false);
   const reducedMotion = useReducedMotion();
   const [category, setCategory] = useState<Category>("All");
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
   const [limit, setLimit] = useState(pageSize);
+
   const [query, search] = useState("");
   const [letter, selectLetter] = useState<string | null>(null);
   const [storyQuery, searchStories] = useState("");
@@ -98,14 +110,37 @@ export default function MediaExplorer({ entries, onOpen, galleries }: Props) {
     const text = [story.title, story.source, story.kind, story.summary, location].join(" ").toLowerCase();
     return storyTerms.every(term => text.includes(term));
   });
+  const categoryCounts = useMemo(() => {
+    const counts = {} as Record<Category, number>;
+    for (const name of categories) {
+      counts[name] = matchingStories.filter(({ story }) => filters[name](story)).length;
+    }
+    return counts;
+  }, [matchingStories]);
   const results = matchingStories.filter(({ story }) => filters[category](story));
   const placeholder = byLocation ? "Search by hospital, clinic or city" : "Search stories, topics or hospitals";
 
-  const controls = (
+  const filterControls = (
     <div className={styles.controls}>
-      <div role="group" aria-label="Browse media" className={styles.views}>
-        <MiniFilterChip label="By location" icon={<MapPin size={14} />} selected={byLocation} onClick={() => selectView(true)} />
-        <MiniFilterChip label="By content" icon={<LayoutGrid size={14} />} selected={!byLocation} onClick={() => selectView(false)} />
+      <div className={styles.viewsRow}>
+        <LibrarySubFilterTabs
+          tabs={[{ id: "location", label: "By location", icon: <MapPin size={14} /> }, { id: "content", label: "By content", icon: <LayoutGrid size={14} /> }]}
+          activeTab={byLocation ? "location" : "content"} onTabChange={id => selectView(id === "location")}
+          ariaLabel="Browse media" allowDeselect={false} />
+        {!byLocation && (
+          <button
+            type="button"
+            className={`${styles.mobileFilterBtn} ${category !== "All" ? styles.mobileFilterBtnActive : ""}`}
+            onClick={() => setIsFilterSheetOpen(true)}
+            aria-haspopup="dialog"
+            aria-label="Filter media categories"
+            aria-expanded={isFilterSheetOpen}
+          >
+            <SlidersHorizontal size={14} aria-hidden="true" />
+            <span>{category === "All" ? "Filter" : category}</span>
+            {category !== "All" && <span className={styles.mobileFilterDot} aria-hidden="true" />}
+          </button>
+        )}
       </div>
       {!byLocation && (
         <div className={styles.filters} role="group" aria-label="Filter media by category">
@@ -129,15 +164,15 @@ export default function MediaExplorer({ entries, onOpen, galleries }: Props) {
           {reducedMotion ? "Explore media" : <TextSweepEffect words={["Explore media"]} finalColor="var(--news-ink)" />}
         </h2>
       </header>
-      <LibraryDiscoveryDock currentTitle="Media and News" id="media-directory" showOrgans={false} showBreadcrumbSwitcher={false}
-        enableSticky={false} searchPlaceholder={placeholder} searchAriaLabel={placeholder} gradId="news-directory-search"
+      <LibraryDiscoveryDock currentTitle="Media and News" id="media-directory" breadcrumbStartId="news-breadcrumb-start" showOrgans={false} siblingPages={mediaSections}
+        parentLabel="About Narayana Health" parentHref="/about-us" searchPlaceholder={placeholder} searchAriaLabel={placeholder} gradId="news-directory-search"
         searchQuery={byLocation ? query : storyQuery}
         onSearchChange={value => {
           if (byLocation) { search(value); selectLetter(null); }
           else { searchStories(value); setLimit(pageSize); }
         }}
         availableLetters={byLocation ? letters : undefined} selectedLetter={byLocation ? letter : null}
-        onSelectLetter={selectLetter} belowSearchControls={controls}
+        onSelectLetter={selectLetter} belowSearchControls={filterControls}
         headingText={byLocation ? "Galleries by location" : "Media stories"}
         resultCount={byLocation ? filtered.length : results.length} hasAdditionalFilters={!byLocation && category !== "All"}
         onResetAll={() => {
@@ -157,16 +192,18 @@ export default function MediaExplorer({ entries, onOpen, galleries }: Props) {
               ) : (
                 <div className={styles.content}>
                   {!results.length && <p className={newsroom.empty} role="status">No stories match these filters. Try another category or search term.</p>}
-                  <ul className={styles.grid}>
-                    {results.slice(0, limit).map(({ key, story, location }) => (
-                      <li key={key}>
-                        <MediaTile story={story} attribution={location} onOpen={() => onOpen(story)}
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 46vw, (max-width: 1440px) 30vw, 430px" />
-                      </li>
-                    ))}
-                  </ul>
+                  {results.length > 0 && (
+                    <ul className={styles.grid} data-count={Math.min(Math.min(results.length, limit), 3)}>
+                      {results.slice(0, limit).map(({ key, story, location }) => (
+                        <li key={key}>
+                          <MediaTile story={story} attribution={location} onOpen={() => onOpen(story)}
+                            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 46vw, (max-width: 1440px) 30vw, 430px" />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   {results.length > limit && (
-                    <button className={newsroom.more} type="button" onClick={() => setLimit(value => value + pageSize)}>Show more stories</button>
+                    <button className={controls.more} type="button" onClick={() => setLimit(value => value + pageSize)}>Show more stories</button>
                   )}
                 </div>
               )}
@@ -174,6 +211,19 @@ export default function MediaExplorer({ entries, onOpen, galleries }: Props) {
           </AnimatePresence>
         </motion.div>
       </LibraryDiscoveryDock>
+
+      {isFilterSheetOpen && (
+        <LibraryFilterSheet
+          title="Filter media by category" allLabel="All categories" allCount={categoryCounts.All}
+          options={categories.filter(name => name !== "All").map(name => {
+            const Icon = icons[name];
+            return { value: name, label: name, icon: <Icon size={16} />, count: categoryCounts[name] };
+          })}
+          selected={category === "All" ? null : category}
+          onSelect={value => { setCategory(value ?? "All"); setLimit(pageSize); }}
+          onDismiss={() => setIsFilterSheetOpen(false)}
+        />
+      )}
     </section>
   );
 }

@@ -1,12 +1,11 @@
 "use client";
 
 import { clinicalCardImage } from "@/lib/clinicalCardImage";
+import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Download, Calendar, FileText, CheckCircle2 } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { CardTitleText } from "@/components/ui/CardTitleText";
 import { CsrEditorialItem } from "@/data/csrData";
 import styles from "./CsrEditorialsGrid.module.css";
 
@@ -23,15 +22,6 @@ export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
     return () => clearTimeout(timer);
   }, [downloadToast]);
 
-  const handleDownload = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    item: CsrEditorialItem
-  ) => {
-    if (item.downloadUrl === "#download" || !item.downloadUrl) {
-      e.preventDefault();
-      setDownloadToast(`Preparing ${item.title} (${item.fileSize} PDF)…`);
-    }
-  };
 
   return (
     <section className={styles.sectionWrapper} data-nav-theme="light">
@@ -60,9 +50,8 @@ export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
         {/* 3-Column Editorial Cards Grid with Staggered Scroll-In Reveal */}
         <div className={styles.editorialsGrid}>
           {items.map((item, index) => (
-            <motion.article
+            <motion.div
               key={item.id}
-              className={styles.editorialCard}
               initial={{ opacity: 0, y: 36 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
@@ -71,67 +60,25 @@ export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
                 delay: index * 0.12,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              whileHover={{
-                y: -6,
-                transition: { duration: 0.28, ease: [0.16, 1, 0.3, 1] },
-              }}
             >
-              {/* Full Background Image */}
-              <Image
-                src={clinicalCardImage(item.image)}
-                alt={item.title}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
-                className={styles.cardBgImage}
+              <LibraryPhotoCard
+                title={item.title}
+                category={item.category}
+                image={clinicalCardImage(item.image)}
+                description={item.description}
+                metadata={<>
+                  <span><Calendar size={13} aria-hidden />{item.date}</span>
+                  <span><FileText size={13} aria-hidden />{item.fileSize} (PDF)</span>
+                </>}
+                primary={{
+                  label: "Download PDF",
+                  icon: <Download size={13} aria-hidden />,
+                  ...(item.downloadUrl && item.downloadUrl !== "#download"
+                    ? { href: item.downloadUrl, documentLink: true }
+                    : { onActivate: () => setDownloadToast(`Preparing ${item.title} (${item.fileSize} PDF)…`) }),
+                }}
               />
-
-              {/* Atmospheric Gradient Scrim */}
-              <div className={styles.cardGradient} />
-
-              {/* Content Overlaid on Scrim */}
-              <div className={styles.cardContent}>
-                <div className={styles.cardTextGroup}>
-                  <div className={styles.cardEyebrow}>{item.category}</div>
-
-                  <h3 className={styles.cardTitle} title={item.title}>
-                    <CardTitleText title={item.title} />
-                  </h3>
-
-                  <div className={styles.cardSubReveal}>
-                    <div className={styles.cardSubInner}>
-                      <p className={styles.cardDesc}>{item.description}</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card Bottom Slot: Resting Meta vs Hover Download CTA */}
-                <div className={styles.cardBottomSlot}>
-                  <div className={styles.cardRestingMeta}>
-                    <span className={styles.metaBadge}>
-                      <Calendar size={13} className={styles.metaIcon} />
-                      <span>{item.date}</span>
-                    </span>
-                    <span className={styles.metaDivider} aria-hidden="true" />
-                    <span className={styles.metaBadge}>
-                      <FileText size={13} className={styles.metaIcon} />
-                      <span>{item.fileSize} (PDF)</span>
-                    </span>
-                  </div>
-
-                  <div className={styles.cardActions}>
-                    <a
-                      href={item.downloadUrl}
-                      onClick={(e) => handleDownload(e, item)}
-                      className={styles.downloadBtn}
-                      aria-label={`Download ${item.title}`}
-                    >
-                      <Download size={13} />
-                      <span>Download PDF</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </motion.article>
+            </motion.div>
           ))}
         </div>
       </div>

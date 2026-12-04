@@ -44,7 +44,7 @@ export default function GalleryViewer({ story, close }: { story: MediaStory; clo
           {story.href && <a href={story.href} className={styles.storyLink}>
             {story.videoId ? "Watch on YouTube" : "Read event report"} <ArrowUpRight size={16} />
           </a>}
-          <PhotoControls count={photos.length} index={index} select={select} label="photo" />
+          <PhotoControls count={photos.length} index={index} select={select} label="photo" images={photos.map((p) => p.src)} />
         </div>
       </div>
     </article>

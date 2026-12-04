@@ -806,33 +806,13 @@
 .headingRightSlotWrap {
   display: flex;
   align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  max-width: 100%;
+  gap: var(--space-8);
 }
 
 .resetHeaderBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: var(--radius-full, 9999px);
-  border: 1px solid rgba(220, 38, 38, 0.35);
-  background: #fef2f2;
-  color: #b91c1c;
-  font-family: Inter, var(--font-sans), sans-serif;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
-}
-
-.resetHeaderBtn:hover {
-  background: #fee2e2;
-  border-color: #dc2626;
-  transform: translateY(-1px);
+  composes: secondary from "./ListingControls.module.css";
 }
 
 .dynamicResultsTitle {
@@ -1205,17 +1185,6 @@
   overflow: visible;
   align-items: center;
 }
-@media (max-width: 768px) {
-  .topUnifiedBar[data-with-search-filter] .alphaTriggerBtn {
-    height: 100%;
-    min-width: var(--space-56);
-    padding-inline: var(--space-12);
-    border-radius: var(--radius-full);
-    justify-content: center;
-  }
-  .topUnifiedBar[data-with-search-filter] :is(.alphaSolidBadge, .alphaBtnDesktopText, .mobileAlphaIcon) { display: none; }
-  .topUnifiedBar[data-with-search-filter] .alphaBtnMobileText { display: inline; }
-}
 @media (max-width: 640px) {
   .topUnifiedBar[data-with-search-filter] { grid-template-columns: minmax(0, 1fr) auto; }
   .topUnifiedBar[data-with-search-filter] .searchContainer { grid-column: 1 / -1; }
@@ -1223,11 +1192,14 @@
 }
 
 /* Keep the organ rail and its lower chip row on the same vertical rhythm. */
-.stickyFilterHeaderInner:has(> .lowerSubFilters) {
+.stickyFilterHeaderInner:has(.lowerSubFilters) {
   gap: var(--space-8);
 }
-.stickyFilterHeaderInner:has(> .lowerSubFilters) .secondaryFiltersSmoothWrap {
-  padding-block: 0;
+.stickyFilterHeaderInner[data-secondary-revealed="false"]:has(.lowerSubFilters) {
+  gap: 0;
+}
+.stickyFilterHeaderInner:has(.lowerSubFilters) .secondaryFiltersSmoothWrap {
+  padding-block: 0 var(--space-8);
 }
 .facilityTypeChip {
   composes: chip from "./search-location/ControlChip.module.css";
@@ -1243,30 +1215,31 @@
   padding-inline: var(--space-12);
   cursor: pointer;
 }
+.stickyPanelInner .facilityTypeChip {
+  min-height: var(--space-32);
+  height: var(--space-32);
+  padding: 0 var(--space-12);
+  font-size: var(--font-size-xs);
+}
+.stickyPanelInner .facilityTypeChip::before {
+  inset: 0;
+}
 @media (max-width: 768px) {
   .topUnifiedBar[data-with-search-filter] {
-    --directory-control-height: var(--space-48);
-    row-gap: var(--space-12);
+    row-gap: var(--space-10);
   }
-  .topUnifiedBar[data-with-search-filter] :is(.searchBoxWrap, .alphaTriggerBtn) {
-    box-sizing: border-box;
-    height: var(--directory-control-height);
-    min-height: var(--directory-control-height);
+  .stickyPanelInner .topUnifiedBar[data-with-search-filter] {
+    row-gap: var(--space-8);
   }
-  .topUnifiedBar[data-with-search-filter] .alphaTriggerBtn {
-    border-radius: var(--radius-full);
-    font: 500 var(--font-size-sm) / var(--leading-normal) var(--font-family);
-    letter-spacing: normal;
+  .stickyFilterHeaderInner:has(.lowerSubFilters),
+  .stickyPanelInner:has(.lowerSubFilters) {
+    gap: var(--space-8);
   }
-  .topUnifiedBar[data-with-search-filter] .searchInput {
-    font: 400 var(--font-size-base) / var(--leading-body) var(--font-family);
-    letter-spacing: normal;
+  .stickyFilterHeaderInner[data-secondary-revealed="false"]:has(.lowerSubFilters) {
+    gap: 0;
   }
-  .stickyFilterHeaderInner:has(> .lowerSubFilters),
-  .stickyPanelInner:has(> .lowerSubFilters) { gap: var(--space-16); }
-  .stickyFilterHeaderInner[data-secondary-revealed="false"] .lowerSubFilters { display: none; }
   .lowerSubFilters .chipsRow { overflow: visible; padding: 0; }
-  .stickyFilterHeaderInner:has(> .lowerSubFilters) > :has(> .secondaryFiltersSmoothWrap) {
+  .stickyFilterHeaderInner:has(.lowerSubFilters) .secondaryFiltersSmoothWrap {
     display: none;
   }
 }
@@ -1275,4 +1248,10 @@
 @media (max-width: 768px) {
   [id="media-directory"] .topUnifiedBar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
   [id="media-directory"] .rightUtilityGroup:empty { display: none; }
+}
+
+.searchInput::-webkit-search-cancel-button { -webkit-appearance: none; }
+@media (pointer: coarse) {
+  .typoAlphaBtn { min-width: calc(var(--space-40) + var(--space-4)); min-height: calc(var(--space-40) + var(--space-4)); }
+  .clearSearchBtn { min-inline-size: var(--space-48); align-self: stretch; height: auto; }
 }

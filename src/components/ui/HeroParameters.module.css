@@ -4,6 +4,7 @@
   min-inline-size: 0;
   margin-block-start: var(--space-24);
   text-align: start;
+  text-shadow: none;
 }
 
 .group {
@@ -51,6 +52,20 @@
     margin-block-start: var(--space-16);
     overflow: hidden;
     container-type: inline-size;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--black) 6%,
+      var(--black) 94%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--black) 6%,
+      var(--black) 94%,
+      transparent 100%
+    );
   }
   .track { display: flex; inline-size: max-content; min-inline-size: 100%; }
   .track:has(.group[aria-hidden]) { animation: roll var(--duration-hero-ticker) linear infinite; }
@@ -70,4 +85,28 @@
   .parameters { overflow-x: auto; }
   .track:has(.group[aria-hidden]) { animation: none; }
   .group[aria-hidden] { display: none; }
+}
+
+/* Static detail-page metrics stay readable together, including on touchscreens. */
+.parameters[data-static] { mask-image: none; overflow: visible; }
+.parameters[data-static] .track { display: block; inline-size: 100%; }
+.parameters[data-static] .group { display: grid; min-inline-size: 0; }
+.parameters[data-static] .item { padding-inline: var(--space-8); overflow-wrap: break-word; }
+.parameters[data-static] .item:first-child { padding-inline-start: 0; }
+.parameters[data-static] .item:last-child { border-inline-end: 0; }
+.parameters[data-static] .value {
+  font-size: clamp(var(--font-size-xl), 2vw, var(--font-size-2xl));
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .parameters[data-static] .group:has(> :nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-12);
+  }
+  .parameters[data-static] .group:has(> :nth-child(4)) .item:nth-child(odd) {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
 }

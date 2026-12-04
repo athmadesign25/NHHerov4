@@ -1,13 +1,12 @@
 "use client";
 
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
+import LibraryPhotoCard, { CardAuthor } from "@/components/ui/LibraryPhotoCard";
 import React, { useRef, useState, useEffect, useCallback } from "react";
-import Image from "next/image";
-import Link from "next/link";
 import { motion, useTransform, useMotionValue, MotionValue } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
+import { buildCardHoverReading } from "@/components/ui/CardTitleText";
 import { ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./MoreFromOurBlogCarousel.module.css";
@@ -33,6 +32,7 @@ type MoreFromOurBlogCarouselProps = (
   seamless?: boolean;
   hideHeader?: boolean;
   className?: string;
+  tone?: "light" | "dark";
 }
 
 export default function MoreFromOurBlogCarousel({
@@ -44,8 +44,9 @@ export default function MoreFromOurBlogCarousel({
   seamless = false,
   hideHeader = false,
   className,
+  tone = "light",
 }: MoreFromOurBlogCarouselProps) {
-  const fallbackProgress = useMotionValue(1);
+  const fallbackProgress = useMotionValue(tone === "dark" ? 0 : 1);
   const activeProgress = scrollYProgress || fallbackProgress;
 
   // Dynamic text & control colors driven by scroll progress (exact V2 detail page curve: 0..0.44 dark/black, 0.64..1 white)
@@ -183,22 +184,13 @@ export default function MoreFromOurBlogCarousel({
     el.scrollTo({ left: index / (dotCount - 1) * (el.scrollWidth - el.clientWidth), behavior });
   };
 
-  const getAuthorInitials = (author: string) => {
-    if (author.toLowerCase().includes("narayana health")) return "NH";
-    const parts = author.replace(/^Dr\.\s*/i, "").trim().split(" ");
-    if (parts.length >= 2) {
-      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-    }
-    return author.slice(0, 2).toUpperCase();
-  };
-
   if (!totalCards) return null;
 
   return (
     <section
       className={`${styles.carouselSection} ${seamless ? styles.carouselSectionSeamless : ""} ${className || ""}`}
       aria-label={title}
-      data-nav-theme="light"
+      data-nav-theme={tone}
     >
       <div className={styles.container}>
         {/* Section Header (Optional) */}
@@ -258,77 +250,20 @@ export default function MoreFromOurBlogCarousel({
             data-fade-left={canScrollLeft ? "true" : "false"}
             data-fade-right={canScrollRight ? "true" : "false"}
           >
-            {cards.map((item) => {
-              const initials = getAuthorInitials(item.author);
-
-              return (
-                <div key={item.href} className={styles.cardItem}>
-                  <div className={styles.blogCard}>
-                    {/* Top Right Date Badge */}
-                    {item.publishedDate && <div className={styles.dateBadge}>{item.publishedDate}</div>}
-
-                    {/* Full Background Image */}
-                    <Image
-                      src={item.image}
-                      alt={item.title}
-                      fill
-                      sizes="(max-width: 640px) 82vw, (max-width: 1100px) 340px, 380px"
-                      className={styles.cardBgImage}
-                    />
-
-                    {/* Signature Multi-Stop Gradient Scrim (Exact Figma "Image fade") */}
-                    <div className={styles.cardOverlay} />
-
-                    {/* Bottom Card Content Layered On Gradient */}
-                    <div className={styles.cardContent}>
-                      <div className={styles.cardTextGroup}>
-                        <div className={styles.cardCategory}>{item.category}</div>
-
-                        <Link href={item.href} className={styles.cardTitleLink}>
-                          <h3 className={styles.cardTitle} title={item.title}>
-                            <CardTitleText title={item.title} />
-                          </h3>
-                        </Link>
-
-                        {item.description && <div className={styles.cardSubReveal}>
-                          <div className={styles.cardSubInner}>
-                            <p className={styles.cardSub}>{item.description}</p>
-                          </div>
-                        </div>}
-                      </div>
-
-                      {/* Card Bottom Slot: Resting (Author + Arrow) vs Hover Full CTA ("Read more") */}
-                      <div className={styles.cardBottomSlot}>
-                        <div className={styles.cardRestingBottom}>
-                          <div className={styles.authorGroup}>
-                            <div className={styles.authorBadge}>
-                              {item.authorAvatar ? (
-                                <Image
-                                  src={item.authorAvatar}
-                                  alt={item.author}
-                                  width={24}
-                                  height={24}
-                                  className={styles.authorImg}
-                                />
-                              ) : (
-                                <span className={styles.authorInitials}>{initials}</span>
-                              )}
-                            </div>
-                            <span className={styles.authorName}>{item.author}</span>
-                          </div>
-                        </div>
-
-                        <div className={styles.cardActions}>
-                          <Link href={item.href} className={styles.cardDetailBtn}>
-                            <span>{item.action}</span>
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+            {cards.map(item => (
+              <div key={item.href} className={styles.cardItem}>
+                <LibraryPhotoCard
+                  placement="rail"
+                  title={item.title}
+                  category={item.category}
+                  image={item.image}
+                  description={item.description}
+                  badge={item.publishedDate}
+                  metadata={<CardAuthor name={item.author} avatar={item.authorAvatar} />}
+                  primary={{ href: item.href, label: item.action }}
+                />
+              </div>
+            ))}
           </div>
 
           <motion.div

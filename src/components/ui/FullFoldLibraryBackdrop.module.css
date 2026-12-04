@@ -10,22 +10,22 @@
   transform: translateZ(0);
   backface-visibility: hidden;
   will-change: opacity;
-  -webkit-mask-image: linear-gradient(
+  -webkit-mask-image: var(--fold-bleed-mask, linear-gradient(
     to bottom,
     #000 0%,
     #000 58%,
     rgba(0, 0, 0, 0.88) 72%,
     rgba(0, 0, 0, 0.45) 86%,
     transparent 100%
-  );
-  mask-image: linear-gradient(
+  ));
+  mask-image: var(--fold-bleed-mask, linear-gradient(
     to bottom,
     #000 0%,
     #000 58%,
     rgba(0, 0, 0, 0.88) 72%,
     rgba(0, 0, 0, 0.45) 86%,
     transparent 100%
-  );
+  ));
 }
 
 .heroCardBox {
@@ -46,6 +46,10 @@
   position: relative;
   width: 100%;
   overflow: hidden;
+}
+
+.sharedCanvas[data-hero-frame] {
+  mask-image: linear-gradient(to bottom, var(--black) 88%, transparent);
 }
 
 .heroCardFootShade {

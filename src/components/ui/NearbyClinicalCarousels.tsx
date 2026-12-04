@@ -11,25 +11,19 @@ import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./NearbyClinicalCarousels.module.css";
 
 function useCarouselState(total: number, trackRef: React.RefObject<HTMLDivElement | null>) {
-  const [shownCount, setShownCount] = useState(() => Math.min(3, total));
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const syncVisibleCount = useCallback(() => {
+  const syncActiveIndex = useCallback(() => {
     const track = trackRef.current;
-    if (!track || total === 0) {
-      setShownCount(0);
+    if (!track || total < 2) {
       setActiveIndex(0);
       return;
     }
-    const slides = track.children;
-    if (!slides || slides.length === 0) return;
-    const firstSlide = slides[0] as HTMLElement;
-    const step = firstSlide.offsetWidth + 18;
-    const visibleSlots = Math.max(1, Math.floor((track.clientWidth + 18) / Math.max(step, 1)));
-    const scrolledSlides = step > 0 ? Math.round(track.scrollLeft / step) : 0;
-    const nextShown = Math.min(total, Math.max(visibleSlots, scrolledSlides + visibleSlots));
-    setShownCount(nextShown);
-    setActiveIndex(Math.min(Math.max(scrolledSlides, 0), Math.max(0, total - 1)));
+    const first = track.children[0] as HTMLElement;
+    const second = track.children[1] as HTMLElement;
+    const step = second.offsetLeft - first.offsetLeft;
+    const index = Math.round(track.scrollLeft / Math.max(step, 1));
+    setActiveIndex(Math.min(Math.max(index, 0), total - 1));
   }, [total, trackRef]);
 
   const scrollToSlide = useCallback((idx: number) => {
@@ -43,12 +37,12 @@ function useCarouselState(total: number, trackRef: React.RefObject<HTMLDivElemen
   }, [trackRef]);
 
   useEffect(() => {
-    syncVisibleCount();
-    window.addEventListener("resize", syncVisibleCount, { passive: true });
-    return () => window.removeEventListener("resize", syncVisibleCount);
-  }, [syncVisibleCount]);
+    syncActiveIndex();
+    window.addEventListener("resize", syncActiveIndex, { passive: true });
+    return () => window.removeEventListener("resize", syncActiveIndex);
+  }, [syncActiveIndex]);
 
-  return { shownCount, activeIndex, syncVisibleCount, scrollToSlide };
+  return { activeIndex, syncActiveIndex, scrollToSlide };
 }
 
 export interface SpecialistCarouselItem {
@@ -66,6 +60,7 @@ export interface NearbySpecialistsCarouselProps {
   subtitle?: string;
   doctors: SpecialistCarouselItem[];
   specialityFilter?: string;
+  directoryHref?: string;
   actionLabel?: string;
   defaultVisible?: boolean;
 }
@@ -76,11 +71,15 @@ export function NearbySpecialistsCarousel({
   subtitle = "Our senior surgeons and clinical specialists bring decades of experience, board certifications, and high procedural success rates.",
   doctors,
   specialityFilter = "",
+  directoryHref,
   actionLabel = "Book",
 }: NearbySpecialistsCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const { shownCount, activeIndex, syncVisibleCount, scrollToSlide } = useCarouselState(doctors.length, trackRef);
+  const { activeIndex, syncActiveIndex, scrollToSlide } = useCarouselState(doctors.length, trackRef);
   useCarouselPeekHint(trackRef, doctors.length);
+  if (!doctors.length) return null;
+
+  const doctorsHref = directoryHref ?? (specialityFilter ? `/doctors?speciality=${encodeURIComponent(specialityFilter)}` : undefined);
 
   const handleScroll = (direction: -1 | 1) => {
     const track = trackRef.current;
@@ -97,29 +96,31 @@ export function NearbySpecialistsCarousel({
           <p className={styles.sectionSubtitle}>{subtitle}</p>
         </div>
 
-        <div className={styles.controlsCol}>
-          <div className={styles.arrowsGroup}>
-            <button
-              type="button"
-              className={styles.navArrowBtn}
-              onClick={() => handleScroll(-1)}
-              aria-label="Previous specialists"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              className={styles.navArrowBtn}
-              onClick={() => handleScroll(1)}
-              aria-label="Next specialists"
-            >
-              <ChevronRight size={18} />
-            </button>
+        {doctors.length > 1 && (
+          <div className={styles.controlsCol}>
+            <div className={styles.arrowsGroup}>
+              <button
+                type="button"
+                className={styles.navArrowBtn}
+                onClick={() => handleScroll(-1)}
+                aria-label="Previous specialists"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                type="button"
+                className={styles.navArrowBtn}
+                onClick={() => handleScroll(1)}
+                aria-label="Next specialists"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
-      <div ref={trackRef} className={styles.carouselTrack} onScroll={syncVisibleCount}>
+      <div ref={trackRef} className={styles.carouselTrack} onScroll={syncActiveIndex}>
         {doctors.map((doc, idx) => (
           <div key={`${doc.name}-${idx}`} className={styles.carouselSlide}>
             <div className={styles.doctorCard}>
@@ -147,11 +148,7 @@ export function NearbySpecialistsCarousel({
                   </div>
 
                   <Link
-                    href={
-                      specialityFilter
-                        ? `/doctors?speciality=${encodeURIComponent(specialityFilter)}`
-                        : `/doctors?search=${encodeURIComponent(doc.name)}`
-                    }
+                    href={doctorsHref ?? `/doctors?search=${encodeURIComponent(doc.name)}`}
                     className={styles.bookBtn}
                   >
                     {actionLabel}
@@ -181,11 +178,7 @@ export function NearbySpecialistsCarousel({
 
       <div className={styles.footerLinkRow}>
         <Link
-          href={
-            specialityFilter
-              ? `/doctors?speciality=${encodeURIComponent(specialityFilter)}`
-              : "/doctors"
-          }
+          href={doctorsHref ?? "/doctors"}
           className={styles.viewAllTextLink}
         >
           <span>View All Doctors</span>
@@ -209,8 +202,9 @@ export function NearbyCareCentresCarousel({
   hospitals,
 }: NearbyCareCentresCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const { shownCount, activeIndex, syncVisibleCount, scrollToSlide } = useCarouselState(hospitals.length, trackRef);
+  const { activeIndex, syncActiveIndex, scrollToSlide } = useCarouselState(hospitals.length, trackRef);
   useCarouselPeekHint(trackRef, hospitals.length);
+  if (!hospitals.length) return null;
 
   const handleScroll = (direction: -1 | 1) => {
     const track = trackRef.current;
@@ -227,29 +221,31 @@ export function NearbyCareCentresCarousel({
           <p className={styles.sectionSubtitle}>{subtitle}</p>
         </div>
 
-        <div className={styles.controlsCol}>
-          <div className={styles.arrowsGroup}>
-            <button
-              type="button"
-              className={styles.navArrowBtn}
-              onClick={() => handleScroll(-1)}
-              aria-label="Previous care centres"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              className={styles.navArrowBtn}
-              onClick={() => handleScroll(1)}
-              aria-label="Next care centres"
-            >
-              <ChevronRight size={18} />
-            </button>
+        {hospitals.length > 1 && (
+          <div className={styles.controlsCol}>
+            <div className={styles.arrowsGroup}>
+              <button
+                type="button"
+                className={styles.navArrowBtn}
+                onClick={() => handleScroll(-1)}
+                aria-label="Previous care centres"
+              >
+                <ChevronLeft size={18} />
+              </button>
+              <button
+                type="button"
+                className={styles.navArrowBtn}
+                onClick={() => handleScroll(1)}
+                aria-label="Next care centres"
+              >
+                <ChevronRight size={18} />
+              </button>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
-      <div ref={trackRef} className={styles.carouselTrack} onScroll={syncVisibleCount}>
+      <div ref={trackRef} className={styles.carouselTrack} onScroll={syncActiveIndex}>
         {hospitals.map((hosp, idx) => (
           <div key={hosp.id || idx} className={styles.carouselSlide}>
             <HospitalCard
@@ -279,7 +275,7 @@ export function NearbyCareCentresCarousel({
       )}
 
       <div className={styles.footerLinkRow}>
-        <Link href="/hospitals/narayana-health-city-bangalore" className={styles.viewAllTextLink}>
+        <Link href="/hospitals-clinics" className={styles.viewAllTextLink}>
           <span>Explore All Care Centres</span>
         </Link>
       </div>

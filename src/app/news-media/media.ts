@@ -9,7 +9,6 @@ export interface MediaStory {
   title: string;
   kind: string;
   image: string;
-  portraitImage?: string;
   source: string;
   date?: string;
   summary?: string;
@@ -33,7 +32,7 @@ const network = "Narayana Health";
 const nh = "https://www.narayanahealth.org";
 const radio = {
   title: "On air with Narayana Health", kind: "Community radio", source: "Bengaluru · 90.4 FM",
-  image: "/images/news-media/radio-interview.webp", portraitImage: "/images/news-media/radio-interview-portrait.webp", href: "/community-radioprogram",
+  image: "/images/news-media/radio-interview.webp", href: "/community-radioprogram",
 };
 // Original NH ceremony photograph: https://x.com/NarayanaHealth/status/2118392525975429193
 const honour = {
@@ -41,6 +40,8 @@ const honour = {
   date: "2026-11-06", image: "/images/news-media/order-of-merit-ceremony.webp",
   href: nh + "/news-media/dr-devi-shetty-conferred-frances-national-order-of-merit",
 };
+
+export const chairmanHonourStory: MediaStory = honour;
 const editorial: (MediaStory & { facilityId?: number })[] = [
   { title: "Preterm twins return home after neonatal care in Shivamogga", kind: "Press coverage",
     source: "Sahyadri Narayana Multispeciality Hospital · KLive News", facilityId: 402, date: "2026-12-02",
@@ -154,7 +155,7 @@ export function newsroom(now: Date) {
   const firstDay = start.toISOString().slice(0, 10);
   const galleries = facilities.map(unit => facilityGallery(unit, today)).sort((a,b) => Number(Boolean(b.stories.length)) - Number(Boolean(a.stories.length)) || a.name.localeCompare(b.name));
   const dates = [start.getUTCFullYear(), Number(today.slice(0,4))];
-  const observances: MediaStory[] = [...new Set(dates)].flatMap(year => calendar.map(item => ({
+  const observances = [...new Set(dates)].flatMap(year => calendar.map(item => ({
     ...item, date: year + "-" + item.day, kind: "Health observance", source: "Health calendar",
   }))).filter(item => item.date >= firstDay && item.date <= today);
   const locations = new Map<string, Set<string>>();
@@ -173,9 +174,10 @@ export function newsroom(now: Date) {
     title: "Bringing health checks closer to rural communities", kind: "Community health", source: network,
     image: "/images/csr/csr-health-camps.jpg", href: "/csr/health-wellness",
   }];
-  const slides = [...observances.filter(s => s.date === today), ...features, ...observances.filter(s => s.date !== today)];
+  const lead = observances.find(story => story.date === today) ?? radio;
+  const slides = [lead, ...[...features, ...observances].filter(story => story.href !== lead.href)];
   // Prefer the facility edition so its artwork and playback details carry into the library.
-  const library: LibraryEntry[] = uniqueStories([...facilityStories, ...editorial, ...slides])
+  const library: LibraryEntry[] = uniqueStories([...facilityStories, ...editorial, ...observances, ...features])
     .filter(story => !story.date || story.date <= today)
     .sort(byDate)
     .map(story => {

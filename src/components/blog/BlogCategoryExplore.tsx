@@ -1,13 +1,14 @@
 "use client";
 
+import controls from "@/components/ui/ListingControls.module.css";
+import LibrarySubFilterTabs from "@/components/ui/LibrarySubFilterTabs";
+import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
-import React, { useState, useMemo, useEffect } from "react";
-import Image from "next/image";
-import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
-import { X, RotateCcw } from "lucide-react";
+import LibraryPhotoCard, { CardAuthor } from "@/components/ui/LibraryPhotoCard";
+import { useState, useMemo, useEffect } from "react";
+import { motion } from "framer-motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
+import { buildCardHoverReading } from "@/components/ui/CardTitleText";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import { LIBRARY_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
 import { ArticleItem } from "@/data/articlesDirectoryData";
@@ -84,7 +85,7 @@ export default function BlogCategoryExplore({
   );
 
   // Filtered articles
-  const filteredArticles = useMemo(() => {
+  const matchingArticles = useMemo(() => {
     let list = [...articles];
 
     // Filter by Category
@@ -114,7 +115,11 @@ export default function BlogCategoryExplore({
       });
     }
 
-    // Filter by Alphabetical Letter
+    return list;
+  }, [articles, selectedCategory, searchQuery]);
+
+  const filteredArticles = useMemo(() => {
+    let list = [...matchingArticles];
     if (selectedLetter) {
       list = list.filter((art) => art.title.toUpperCase().startsWith(selectedLetter));
     }
@@ -127,23 +132,15 @@ export default function BlogCategoryExplore({
     }
 
     return list;
-  }, [articles, selectedCategory, searchQuery, sortBy, selectedLetter]);
+  }, [matchingArticles, selectedLetter, sortBy]);
 
   const displayedArticles = useMemo(() => {
     if (showAll) return filteredArticles;
     return filteredArticles.slice(0, 6);
   }, [filteredArticles, showAll]);
 
-  const availableLetters = useMemo(() => {
-    const set = new Set<string>();
-    articles.forEach((art) => {
-      const char = art.title[0]?.toUpperCase();
-      if (char >= "A" && char <= "Z") {
-        set.add(char);
-      }
-    });
-    return set;
-  }, [articles]);
+  const availableLetters = useMemo(() => new Set(matchingArticles.map(item => item.title.charAt(0).toUpperCase())), [matchingArticles]);
+
 
   const sortTabs = [
     { id: "latest", label: "Latest" },
@@ -175,16 +172,6 @@ export default function BlogCategoryExplore({
     setSearchQuery("");
     setSelectedLetter(null);
     setSortBy("latest");
-  };
-
-  // Generate Author badge text
-  const getAuthorInitials = (author: string) => {
-    if (author.toLowerCase().includes("narayana health")) return "NH";
-    const parts = author.replace(/^Dr\.\s*/i, "").trim().split(" ");
-    if (parts.length >= 2) {
-      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-    }
-    return author.slice(0, 2).toUpperCase();
   };
 
   return (
@@ -226,39 +213,16 @@ export default function BlogCategoryExplore({
         }}
         onClearOrgan={() => setSelectedCategory("all")}
         onOpenMobileFilters={() => setIsFilterSheetOpen(true)}
+        mobileFilterLabel="Categories"
         availableLetters={availableLetters}
         selectedLetter={selectedLetter}
         onSelectLetter={setSelectedLetter}
         headingText={dynamicHeadingText}
         resultCount={filteredArticles.length}
+        hasAdditionalFilters={sortBy !== "latest"}
         headingRightSlot={
-          <div className={styles.centeredSortRow} role="tablist" aria-label="Sort blog articles">
-            {sortTabs.map((tab) => {
-              const isActive = sortBy === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  className={`${styles.sortChipBtn} ${isActive ? styles.sortChipBtnActive : ""}`}
-                  onClick={() => setSortBy(tab.id)}
-                >
-                  <span>{tab.label}</span>
-                </button>
-              );
-            })}
-            {(selectedCategory !== "all" || Boolean(searchQuery.trim()) || Boolean(selectedLetter) || sortBy !== "latest") && (
-              <button
-                type="button"
-                className={styles.resetHeaderBtn}
-                onClick={handleResetFilters}
-              >
-                <RotateCcw size={13} aria-hidden="true" />
-                <span>Reset filters</span>
-              </button>
-            )}
-          </div>
+          <LibrarySubFilterTabs tabs={sortTabs}
+            activeTab={sortBy} onTabChange={setSortBy} allowDeselect={false} ariaLabel="Sort blog articles" />
         }
         onResetAll={handleResetFilters}
       >
@@ -266,93 +230,24 @@ export default function BlogCategoryExplore({
         {filteredArticles.length > 0 ? (
           <>
             <div className={styles.cardsGrid}>
-              {displayedArticles.map((article, idx) => {
-                const initials = getAuthorInitials(article.author);
-
-                return (
-                  <motion.article
-                    key={article.id}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.4) }}
-                    className={styles.blogCard}
-                  >
-                    <div className={styles.cardLink}>
-                      {/* Top Right Date Badge */}
-                      <div className={styles.dateBadge}>
-                        <span>{article.publishedDate}</span>
-                      </div>
-
-                      {/* Full Card Image Background */}
-                      <Image
-                        src={warmClinicalImage(article.image || "/images/articles/blog_heart_health.png", "card")}
-                        alt={article.title}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className={styles.cardBgImage}
-                      />
-
-                      {/* Atmospheric Gradient Scrim (Exact Figma "Image fade") */}
-                      <div className={styles.cardGradient} />
-
-                      {/* Bottom Card Content Layered On Gradient */}
-                      <div className={styles.cardContent}>
-                        <div className={styles.cardTextGroup}>
-                          <div className={styles.cardEyebrow}>
-                            {article.category}
-                          </div>
-
-                          <Link href={`/blog/${article.slug}`} className={styles.cardTitleLink}>
-                            <h3 className={styles.cardTitle} title={article.title}>
-                              <CardTitleText title={article.title} />
-                            </h3>
-                          </Link>
-
-                          <div className={styles.cardSubReveal}>
-                            <div className={styles.cardSubInner}>
-                              <p className={styles.cardSub}>
-                                {buildCardHoverReading([
-                                  article.overview,
-                                  article.summary,
-                                  article.sections?.[0]?.body,
-                                ])}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Card Bottom Slot: Resting (Author + Arrow) vs Hover Full CTA ("Read more") */}
-                        <div className={styles.cardBottomSlot}>
-                          <div className={styles.cardRestingBottom}>
-                            <div className={styles.authorGroup}>
-                              <div className={styles.authorBadge}>
-                                {article.authorAvatar ? (
-                                  <Image
-                                    src={article.authorAvatar}
-                                    alt={article.author}
-                                    width={24}
-                                    height={24}
-                                    className={styles.authorImg}
-                                  />
-                                ) : (
-                                  <span className={styles.authorInitials}>{initials}</span>
-                                )}
-                              </div>
-                              <span className={styles.authorName}>{article.author}</span>
-                            </div>
-                          </div>
-
-                          <div className={styles.cardActions}>
-                            <Link href={`/blog/${article.slug}`} className={styles.cardDetailBtn}>
-                              <span>Read more</span>
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.article>
-                );
-              })}
+              {displayedArticles.map((article, idx) => (
+                <motion.div
+                  key={article.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: Math.min(idx * 0.05, 0.4) }}
+                >
+                  <LibraryPhotoCard
+                    title={article.title}
+                    category={article.category}
+                    image={warmClinicalImage(article.image || "/images/articles/blog_heart_health.png", "card")}
+                    description={buildCardHoverReading([article.overview, article.summary, article.sections?.[0]?.body])}
+                    badge={article.publishedDate}
+                    metadata={<CardAuthor name={article.author} avatar={article.authorAvatar} />}
+                    primary={{ href: `/blog/${article.slug}`, label: "Read more" }}
+                  />
+                </motion.div>
+              ))}
             </div>
 
             {!showAll && filteredArticles.length > 6 && (
@@ -366,7 +261,7 @@ export default function BlogCategoryExplore({
                 <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
                   <button
                     type="button"
-                    className={styles.secondaryButton}
+                    className={controls.secondary}
                     onClick={() => setShowAll(true)}
                   >
                     View all
@@ -383,11 +278,8 @@ export default function BlogCategoryExplore({
             </p>
             <button
               type="button"
-              onClick={() => {
-                setSearchQuery("");
-                setSelectedCategory("all");
-              }}
-              className={styles.resetBtn}
+              onClick={handleResetFilters}
+              className={controls.secondary}
             >
               Reset all filters
             </button>
@@ -395,85 +287,13 @@ export default function BlogCategoryExplore({
         )}
       </LibraryDiscoveryDock>
 
-      {/* Mobile Filters Drawer */}
-      <AnimatePresence>
-        {isFilterSheetOpen && (
-          <div className={styles.filterSheetOverlay} onClick={() => setIsFilterSheetOpen(false)}>
-            <motion.div
-              className={styles.filterSheetContent}
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 280 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className={styles.filterSheetHeader}>
-                <div className={styles.filterSheetHandle} />
-                <div className={styles.filterSheetTitleRow}>
-                  <h3 className={styles.filterSheetTitle}>Filter by Category</h3>
-                  <button
-                    className={styles.filterSheetCloseBtn}
-                    onClick={() => setIsFilterSheetOpen(false)}
-                    aria-label="Close filters"
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
-              </div>
-
-              <div className={styles.filterSheetBody}>
-                <div className={styles.filterSheetGrid}>
-                  {blogOrganOptions.map((opt) => {
-                    const isActive = selectedCategory === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        className={`${styles.filterSheetItem} ${isActive ? styles.filterSheetItemActive : ""}`}
-                        onClick={() => {
-                          setSelectedCategory(opt.value);
-                          setIsFilterSheetOpen(false);
-                        }}
-                      >
-                        <div className={styles.filterSheetImgWrap}>
-                          <Image
-                            src={opt.image}
-                            alt={opt.label}
-                            fill
-                            sizes="40px"
-                            className={styles.filterSheetImg}
-                          />
-                        </div>
-                        <span className={styles.filterSheetLabel}>{opt.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className={styles.filterSheetFooter}>
-                <button
-                  type="button"
-                  className={styles.filterSheetResetBtn}
-                  onClick={() => {
-                    setSelectedCategory("all");
-                    setIsFilterSheetOpen(false);
-                  }}
-                >
-                  Reset
-                </button>
-                <button
-                  type="button"
-                  className={styles.filterSheetApplyBtn}
-                  onClick={() => setIsFilterSheetOpen(false)}
-                >
-                  Apply Filter
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {isFilterSheetOpen && (
+        <LibraryFilterSheet
+          title="Filter by category" allLabel="All categories" options={blogOrganOptions}
+          selected={selectedCategory === "all" ? null : selectedCategory} onSelect={value => setSelectedCategory(value ?? "all")}
+          onDismiss={() => setIsFilterSheetOpen(false)}
+        />
+      )}
     </section>
   );
 }

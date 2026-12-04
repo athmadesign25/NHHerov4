@@ -1,6 +1,4 @@
 import { facilityGallery } from "@/app/news-media/media";
-import Link from "next/link";
-import { ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import { MapPin } from "lucide-react";
 import type { DirectoryFacility } from "@/app/hospitals-clinics/facilities";
 import AboutHonoursSection from "@/components/about/AboutHonoursSection";
@@ -12,6 +10,7 @@ import FeaturedDoctorsSection from "@/components/ui/FeaturedDoctorsSection";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import facilityDirectory from "@/data/health-checkups/facilities-directory.json";
 import catalogue from "@/data/health-checkups/items.json";
+import { resolveHealthPackageImage } from "@/features/health-checkups/packageImage";
 import FacilityCanvas from "./FacilityCanvas";
 import { getFacilityFeaturedDoctors } from "./facilityFeaturedDoctors";
 import FacilityHeading from "./FacilityHeading";
@@ -26,17 +25,28 @@ import styles from "./FacilityProfile.module.css";
 export default function FacilityProfilePage({ unit, profile }: { unit: DirectoryFacility; profile: FacilityProfile }) {
   const booking = `/book-an-appointment?${new URLSearchParams({ hospitals: unit.name, location: unit.city })}`;
   const gallery = profile.gallery.length ? profile.gallery : [unit.image];
+  const heroPhotos = profile.heroImage
+    ? [profile.heroImage, ...(profile.heroAlternates ?? gallery.slice(1))]
+    : gallery;
   const address = profile.address || unit.address;
   const directions = profile.directions || `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(unit.name + ", " + address)}`;
   const { stories } = facilityGallery(unit);
-  const related = ARTICLES_DIRECTORY_DATA.find(article => article.slug === profile.relatedArticleSlug);
   const unitCode = facilityDirectory.facilities.find(f => f.cmsId === unit.id)?.unitCode;
   const available = catalogue.filter(item => item.kind === "package" && item.unitCode === unitCode);
-  const packages = available.length ? available.slice(0, 3).map(item => ({
-    title: item.name, image: item.image || profile.packages[0]?.image || unit.image,
-    description: item.description || item.inclusions.slice(0, 3).join(", ") || "Contact the centre for inclusions and preparation instructions.",
-    code: item.code || item.id, detailUrl: item.sourceUrl,
-  })) : profile.packages;
+  const packages = (
+    available.length
+      ? available.slice(0, 3).map(item => ({
+          title: item.name,
+          image: resolveHealthPackageImage(item.name, item.image || profile.packages[0]?.image || unit.image),
+          description: item.description || item.inclusions.slice(0, 3).join(", ") || "Contact the centre for inclusions and preparation instructions.",
+          code: item.code || item.id,
+          detailUrl: item.sourceUrl,
+        }))
+      : profile.packages.map(pkg => ({
+          ...pkg,
+          image: resolveHealthPackageImage(pkg.title, pkg.image || unit.image),
+        }))
+  );
   const faqs = profile.faqs.length ? profile.faqs : [
     { q: "How do I find a doctor here?", a: `Choose Find a doctor to see the booking directory for ${unit.name}.` },
     { q: "Where is the facility located?", a: address },
@@ -56,25 +66,33 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
     { label: "All Hospitals & Clinics", href: "/hospitals-clinics", description: "Browse the NH network" },
   ];
   return <FacilityCanvas hero={{
-    name: unit.name, city: unit.city, gallery, booking, stats: profile.stats,
+    name: unit.name, city: unit.city,
+    gallery: heroPhotos, booking, stats: profile.stats,
     subtitle: unit.id === 23 ? "Specialist consultations, diagnostics and critical care in Lalpur, Raipur." : unit.place,
   }}>
-    <DetailStickyBreadcrumb
+    {unit.specialities.length > 0 ? <div id="facility-breadcrumb-start" aria-hidden="true" /> : <DetailStickyBreadcrumb
       currentTitle={unit.name}
       parentLabel="Hospitals & Clinics"
       parentHref="/hospitals-clinics"
       siblingPages={siblingPages}
+      showCurrentTitleSwitcher
       motionKey={`facility-sticky-breadcrumb-${unit.id}`}
-    />
+    />}
     <div className={styles.mainContentFlow} data-nav-theme="light">
-      <FacilityOverview kind={title} name={unit.name} overview={profile.overview} gallery={gallery} booking={booking}
+      <FacilityOverview kind={title} name={unit.name} overview={profile.overview} gallery={profile.heroAlternates?.length ? heroPhotos : gallery} booking={booking}
         contact={{ phone: profile.phone, email: profile.email, tour: profile.tour, address, directions }} />
       <FeaturedDoctorsSection
         doctors={featuredDoctors}
         dependencyKey={`${unit.id}-${unit.name}`}
         titleColor="var(--facility-ink, var(--color-text))"
       />
-      {unit.specialities.length > 0 && <FacilityServices cards={facilityServices(unit.specialities, booking)} />}
+      {unit.specialities.length > 0 && (
+        <FacilityServices
+          cards={facilityServices(unit.specialities, booking)}
+          unitName={unit.name}
+          siblingPages={siblingPages}
+        />
+      )}
       {profile.technologies.length > 0 && <section id="technology" className={`${styles.container} ${styles.section}`}>
         <FacilityHeading centered>Advanced technology</FacilityHeading><AdvanceTechnology technologies={profile.technologies} contained />
       </section>}
@@ -83,7 +101,6 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
       }))} /></div>}
       {packages.length > 0 && <FacilityPackages packages={packages} phone={profile.phone} name={unit.name} />}
       {stories.length > 0 && <FacilityMedia items={stories} />}
-      {related && <p className={styles.container}>Related reading · <Link href={`/blog/${related.slug}`}>{related.title}</Link></p>}
       <section id="location" className={`${styles.container} ${styles.section}`}>
         <FacilityHeading centered>{unit.type === "clinic" ? "Clinic location" : "Hospital location"}</FacilityHeading>
         <div className={styles.locationRow}><p>{address}</p><a className={styles.secondaryButton} href={directions} target="_blank" rel="noreferrer"><MapPin size={16} /> Get directions</a></div>

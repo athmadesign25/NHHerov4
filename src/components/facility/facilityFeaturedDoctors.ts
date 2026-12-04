@@ -9,7 +9,8 @@ import {
   getCapturedDoctorProfileBySlug,
 } from "@/features/search/doctorProfileSource";
 
-const MAX_FEATURED_DOCTORS = 6;
+const MAX_FEATURED_DOCTORS = 4;
+const MAX_CARD_BIO_CHARS = 285;
 
 const STOP_SECTION_HEADING =
   /^(?:post\s+held|positions?\s+held|rare\s*\/?\s*unique|key\s+procedures|awards?|qualifications?|languages?|memberships?)\b/i;
@@ -22,9 +23,29 @@ function normalizeKey(value: string): string {
     .trim();
 }
 
+/**
+ * Normalizes clinician card summaries to match the concise Dr. Devi Prasad Shetty
+ * Featured Doctor card budget (~285 characters), truncating cleanly at a sentence
+ * or word boundary so every card preserves uniform box proportions on Web & MWeb.
+ */
+function truncateBioToCardBudget(raw: string, maxChars = MAX_CARD_BIO_CHARS): string {
+  const compact = raw.replace(/\s+/g, " ").trim();
+  if (compact.length <= maxChars) return compact;
+
+  const slice = compact.slice(0, maxChars);
+  const lastPeriod = Math.max(slice.lastIndexOf(". "), slice.lastIndexOf("! "), slice.lastIndexOf("? "));
+  if (lastPeriod >= Math.floor(maxChars * 0.58)) {
+    return slice.slice(0, lastPeriod + 1).trim();
+  }
+
+  const lastSpace = slice.lastIndexOf(" ");
+  const trimmed = (lastSpace > 0 ? slice.slice(0, lastSpace) : slice).replace(/[,;:\-\u2013\u2014]+$/, "").trim();
+  return `${trimmed}…`;
+}
+
 function cleanNarrativeBio(rawText?: string, fallbackSummary?: readonly string[]): string {
   if (fallbackSummary?.length) {
-    return fallbackSummary.slice(0, 2).join("\n\n");
+    return truncateBioToCardBudget(fallbackSummary.join(" "));
   }
   if (!rawText) return "";
 
@@ -38,9 +59,9 @@ function cleanNarrativeBio(rawText?: string, fallbackSummary?: readonly string[]
   for (const line of lines) {
     if (STOP_SECTION_HEADING.test(line)) break;
     paragraphs.push(line);
-    if (paragraphs.length === 2 || paragraphs.join(" ").length >= 420) break;
+    if (paragraphs.join(" ").length >= MAX_CARD_BIO_CHARS) break;
   }
-  return paragraphs.join("\n\n");
+  return truncateBioToCardBudget(paragraphs.join(" "));
 }
 
 function buildFactualDoctorSummary(
@@ -58,9 +79,8 @@ function buildFactualDoctorSummary(
     ? `${name} serves as ${role} in ${specText} at ${hospitalName}.`
     : `${name} serves as ${role} at ${hospitalName}.`;
   const focus = expText ? `Clinical areas of focus include ${expText}.` : "";
-  const creds = qualifications ? `Medical qualifications: ${qualifications}.` : "";
-  const secondPara = [focus, creds].filter(Boolean).join(" ");
-  return secondPara ? `${intro}\n\n${secondPara}` : intro;
+  const creds = qualifications ? `Qualifications: ${qualifications}.` : "";
+  return truncateBioToCardBudget([intro, focus, creds].filter(Boolean).join(" "));
 }
 
 /**
@@ -180,7 +200,7 @@ export function getFacilityFeaturedDoctors(unit: DirectoryFacility): FeaturedDoc
     ];
 
     for (const doc of pools) {
-      if (results.length >= 4) break;
+      if (results.length >= MAX_FEATURED_DOCTORS) break;
       addDoctor({
         name: doc.name,
         designation: doc.designation,
@@ -188,7 +208,7 @@ export function getFacilityFeaturedDoctors(unit: DirectoryFacility): FeaturedDoc
         experience: doc.experience,
         hospital: doc.hospital,
         image: doc.image,
-        bio: doc.bio,
+        bio: truncateBioToCardBudget(doc.bio),
         profileSlug: doc.profileSlug,
       });
     }

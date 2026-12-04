@@ -10,6 +10,7 @@ import { money, type HealthItem } from "../catalog";
 import { healthCardContent } from "../healthCardContent";
 import { DEFAULT_HEALTH_DESIGN } from "../healthDesigns";
 import { healthItemDetailHref } from "../healthDetailTypes";
+import { resolveHealthPackageImage } from "../packageImage";
 import styles from "./HealthDiscoveryCard.module.css";
 
 interface Props {
@@ -23,15 +24,8 @@ interface Props {
   previouslyBooked?: boolean;
 }
 
-// The live catalogue uses this logo in place of most package photographs.
-const SOURCE_PLACEHOLDER = "/health-checkups/source/244d0a7c43bfee93d416c289.webp";
 function itemImage(item: HealthItem) {
-  if (item.image && item.image !== SOURCE_PLACEHOLDER) return item.image;
-  if (item.kind === "test") return "/health-checkups/lab-tests-v1.webp";
-  if (/senior|elder/i.test(item.name)) return "/Health Checkup/Senior Citizen.png";
-  if (/female|women/i.test(item.name)) return "/Health Checkup/Master health.png";
-  if (/\bmale\b|\bmen\b/i.test(item.name)) return "/Health Checkup/Men's health.png";
-  return "/health-checkups/source/645dcfb312b746759d699e1a.webp";
+  return resolveHealthPackageImage(item.name, item.image, item.kind);
 }
 
 /** Source facts lead; imagery and the purchase action support the decision. */

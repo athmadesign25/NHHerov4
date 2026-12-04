@@ -3,8 +3,7 @@
 import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import { useAboutReducedMotion } from "./useAboutReducedMotion";
 import React, { useRef, useState, useEffect, useCallback } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
@@ -125,40 +124,16 @@ export default function AboutOverviewCarousel() {
                   ease: ease.spring,
                 }}
               >
-                <Link
-                  href={`/about-us/${story.slug}`}
-                  className={styles.storyCard}
-                >
-                  <Image
-                    src={clinicalCardImage(story.image)}
-                    alt={story.imageAlt}
-                    fill
-                    sizes="(max-width: 640px) 82vw, (max-width: 1100px) 340px, 380px"
-                    className={styles.cardBgImage}
-                  />
-                  <div className={styles.cardBody}>
-                    <span className={styles.cardCategory}>{story.category}</span>
-                    <h3 className={styles.cardTitle}>{story.title}</h3>
-
-                    <div className={styles.cardSubReveal}>
-                      <div className={styles.cardSubInner}>
-                        <p className={styles.cardExcerpt}>{story.excerpt}</p>
-                      </div>
-                    </div>
-
-                    <div className={styles.cardBottomSlot}>
-                      <div className={styles.restingMeta}>
-                        <span>{story.readTime}</span>
-                      </div>
-
-                      <div className={styles.hoverCtaWrap}>
-                        <span className={styles.readMoreBtn}>
-                          <span>Read more</span>
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
+                <LibraryPhotoCard
+                  placement="rail"
+                  title={story.title}
+                  category={story.category}
+                  image={clinicalCardImage(story.image)}
+                  imageAlt={story.imageAlt}
+                  description={story.excerpt}
+                  metadata={story.readTime}
+                  primary={{ href: `/about-us/${story.slug}`, label: "Read more" }}
+                />
               </motion.div>
             ))}
           </div>

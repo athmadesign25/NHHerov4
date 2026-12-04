@@ -8,8 +8,11 @@ interface PinnedStickyShellProps {
   isPinned: boolean;
   motionKey?: string;
   gradientBlur?: boolean;
+  elevated?: boolean;
   children: ReactNode;
 }
+
+const activePinnedShells = new Set<string>();
 
 /**
  * Reusable fixed top sticky shell synced 1:1 with Navbar visibility (68px desktop, 56px mobile, 0px hidden).
@@ -20,6 +23,7 @@ export default function PinnedStickyShell({
   isPinned,
   motionKey = "pinned-sticky-shell",
   gradientBlur = true,
+  elevated = false,
   children,
 }: PinnedStickyShellProps) {
   const panelRef = useRef<HTMLDivElement>(null);
@@ -28,6 +32,7 @@ export default function PinnedStickyShell({
     if (typeof document === "undefined") return;
 
     if (isPinned) {
+      activePinnedShells.add(motionKey);
       document.documentElement.setAttribute("data-pinned-bar-visible", "true");
 
       const measureHeight = () => {
@@ -49,23 +54,31 @@ export default function PinnedStickyShell({
 
       return () => {
         if (ro) ro.disconnect();
+        activePinnedShells.delete(motionKey);
+        if (activePinnedShells.size === 0) {
+          document.documentElement.setAttribute("data-pinned-bar-visible", "false");
+        }
       };
     } else {
-      document.documentElement.setAttribute("data-pinned-bar-visible", "false");
+      activePinnedShells.delete(motionKey);
+      if (activePinnedShells.size === 0) {
+        document.documentElement.setAttribute("data-pinned-bar-visible", "false");
+      }
     }
-  }, [isPinned]);
+  }, [isPinned, motionKey]);
 
   useEffect(() => {
     return () => {
-      if (typeof document !== "undefined") {
+      activePinnedShells.delete(motionKey);
+      if (typeof document !== "undefined" && activePinnedShells.size === 0) {
         document.documentElement.removeAttribute("data-pinned-bar-visible");
         document.documentElement.style.removeProperty("--pinned-dock-height");
       }
     };
-  }, []);
+  }, [motionKey]);
 
   return (
-    <div className={styles.fixedStickyShell}>
+    <div className={`${styles.fixedStickyShell} ${elevated ? styles.fixedStickyShellElevated : ""}`}>
       <AnimatePresence>
         {isPinned && (
           <motion.div
