@@ -46,6 +46,9 @@
   --color-menu-selected: rgba(var(--black-rgb), 0.04);
   --color-menu-pressed: rgba(var(--black-rgb), 0.08);
   --color-warning: #F59E0B;
+  --color-health-credit-start: color-mix(in srgb, var(--color-warning) 70%, var(--journey-paper-gold));
+  --color-health-credit-end: color-mix(in srgb, var(--color-warning) 30%, var(--journey-paper-gold));
+  --gradient-health-credit: linear-gradient(to bottom right, var(--color-health-credit-start), var(--color-health-credit-end));
   --font-size-5xl: 48px;
   --font-size-6xl: 60px;
   --font-size-7xl: 72px;
