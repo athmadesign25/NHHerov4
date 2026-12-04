@@ -1,9 +1,7 @@
 "use client";
 
-import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
-import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
+import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -17,15 +15,12 @@ import {
   Check,
   Share2
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { getDiagnosticDetailData, DiagnosticDetailData } from "@/data/diagnosticsData";
 import { HospitalCard } from "@/features/clinical-library/components/ui/HospitalCarousel";
 import carouselStyles from "@/features/clinical-library/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
@@ -41,11 +36,14 @@ import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import {
+  DetailParagraph,
   DetailBulletList,
   DetailNumberedSteps,
   DetailSimpleFactsRow,
 } from "@/components/ui/DetailReadingBlocks";
 import styles from "./DiagnosticDetail.module.css";
+
+const diagnosticsHelplineHref = "tel:18003090309";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -168,70 +166,16 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
     >
       {/* ─── DETAIL HERO (ALIGNED TO PROCEDURE SOURCE OF TRUTH) ────────────── */}
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
-        <motion.section
-          className={`${styles.detailHero} ${styles.detailHeroV2}`}
-          data-nav-theme="dark"
-          style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
-        >
-          <ClinicalHeroBackdrop src={warmClinicalImage(detail.heroImage, "hero")} />
-
-          <div className={styles.heroInner}>
-            <div className={styles.heroSplitLayout}>
-              <div className={styles.heroContent}>
-                <div className={styles.topUtilityRow}>
-                  <motion.div
-                    className={styles.heroBreadcrumbs}
-                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                    animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-                  >
-                    <Breadcrumbs
-                      items={[
-                        { label: "Home", href: "/" },
-                        { label: "Diagnostics", href: "/diagnostics" },
-                        { label: detail.shortTitle },
-                      ]}
-                      theme="dark"
-                    />
-                  </motion.div>
-                </div>
-
-                <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
-                </h1>
-
-                {(detail.leadParagraph || detail.heroSubtitle) && (
-                  <motion.p
-                    className={styles.heroDesc}
-                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
-                  >
-                    {detail.leadParagraph || detail.heroSubtitle}
-                  </motion.p>
-                )}
-
-                <motion.div
-                  initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
-                  style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "12px" }}
-                >
-                  <Link
-                    href={`/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`}
-                    className={styles.heroButton}
-                  >
-                    Book Diagnostic Test
-                  </Link>
-                  <BlogLanguageChanger theme="dark" variant="hero" />
-                </motion.div>
-
-                <HeroParameters items={statsList} />
-              </div>
-
-            </div>
-          </div>
-        </motion.section>
+        <DetailReadingHero
+          style={heroMotionStyle}
+          image={warmClinicalImage(detail.heroImage, "hero")}
+          parent={{ label: "Diagnostics", href: "/diagnostics" }}
+          title={detail.heroTitle}
+          currentLabel={detail.shortTitle}
+          introduction={detail.leadParagraph || detail.heroSubtitle}
+          primaryAction={{ label: "Call to book this test", href: diagnosticsHelplineHref }}
+          metrics={statsList}
+        />
       </div>
 
       <DetailStickyBreadcrumb
@@ -250,7 +194,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
         <main className={styles.mainLayoutContainer}>
           {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
           <ClinicalAtAGlanceCard
-            bookingHref="/diagnostics"
+            bookingHref={`/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`}
             secondOpinionHref="/book-an-appointment?flow=second-opinion"
             theme="dynamic"
           />
@@ -340,18 +284,18 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
               {/* SECTION: Clinical Indications */}
               <section id="why-done" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Why This Test Is Done (Indications)</h2>
-                <p className={styles.sectionLeadText}>
+                <DetailParagraph spaceAfter>
                   Your physician or consultant may order a {detail.shortTitle} for screening, diagnosis, or post-treatment monitoring:
-                </p>
+                </DetailParagraph>
                 <DetailBulletList items={detail.whyItIsDone} marginTop="sm" />
               </section>
 
               {/* SECTION: Preparation & Fasting */}
               <section id="preparation" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Preparation &amp; Instructions</h2>
-                <p className={styles.sectionLeadText}>
+                <DetailParagraph spaceAfter>
                   Following standard preparation protocols ensures high diagnostic accuracy and avoids test rescheduling:
-                </p>
+                </DetailParagraph>
                 <DetailNumberedSteps
                   steps={detail.preparationInstructions.map((prep) => ({
                     description: prep,
@@ -362,12 +306,12 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
               {/* SECTION: Procedure & Experience */}
               <section id="procedure" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Procedure &amp; Patient Experience</h2>
-                <p className={styles.sectionLeadText}>
+                <DetailParagraph spaceAfter>
                   What to expect during your test appointment at Narayana Health diagnostics centers:
-                </p>
-                <p className={styles.leadParagraph}>
+                </DetailParagraph>
+                <DetailParagraph spaceAfter>
                   {detail.testProcedure}
-                </p>
+                </DetailParagraph>
 
                 <ClinicalEditorialFigures
                   items={[
@@ -441,15 +385,15 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
         title="Need Doorstep Home Sample Collection?"
         subtitle="Our trained, vaccinated phlebotomists collect blood and pathology samples directly from your home with barcode verification and automated temperature-controlled transit."
         primaryBtn={{
-          href: specialityBookingEntry(detail.specialitySlug),
-          text: "Schedule Home Collection",
+          href: diagnosticsHelplineHref,
+          text: "Call for home collection",
         }}
         secondaryBtn={{
           href: "/health-checkups",
           text: "Explore Health Packages",
         }}
         phoneText="Diagnostics Helpline: 1800 309 0309"
-        phoneHref="tel:18003090309"
+        phoneHref={diagnosticsHelplineHref}
       />
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}

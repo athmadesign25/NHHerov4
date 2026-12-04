@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Check, ChevronDown, Search, X } from "lucide-react";
 import type Lenis from "lenis";
 import PickerActions from "@/components/ui/search-location/PickerActions";
+import dock from "@/components/ui/LibraryDiscoveryDock.module.css";
 import field from "./Directory.module.css";
 import styles from "./SpecialityPicker.module.css";
 
@@ -30,7 +31,7 @@ export default function SpecialityPicker(props: Props) {
   const count = props.selected.length;
   const label = count > 1 ? `${count} specialities` : props.selected[0] ?? "All specialities";
   return <div className={field.specialityField} data-active={count > 0 || undefined}>
-    <button type="button" className={field.specialityTrigger} aria-haspopup="dialog"
+    <button type="button" className={`${dock.alphaTriggerBtn} ${field.specialityTrigger} ${count ? dock.alphaTriggerBtnActive : ""}`} aria-haspopup="dialog"
       aria-controls={anchor ? id : undefined} aria-expanded={!!anchor}
       aria-label={`Filter by speciality: ${label}`}
       onClick={event => setAnchor(anchor ? null : event.currentTarget)}>

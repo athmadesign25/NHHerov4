@@ -9,6 +9,10 @@
   transition: transform var(--duration-slowest) var(--ease-spring);
 }
 
+.fixedStickyShellElevated {
+  z-index: 950;
+}
+
 @media (max-width: 1099px) {
   .fixedStickyShell {
     transform: translate3d(0, var(--nav-height), 0);

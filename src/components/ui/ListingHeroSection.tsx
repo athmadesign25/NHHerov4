@@ -1,15 +1,17 @@
 "use client";
 
+import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
+import ClinicalScrimToggle from "@/components/ui/ClinicalScrimToggle";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import FullFoldLibraryBackdrop from "./FullFoldLibraryBackdrop";
 import React from "react";
 import Link from "next/link";
-import { motion, type MotionStyle } from "framer-motion";
+import { motion, useReducedMotion, type MotionStyle } from "framer-motion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import HeroParameters, { type HeroParameter } from "./HeroParameters";
 import ListingHeroStats, { type ListingHeroStat } from "./ListingHeroStats";
 export type { ListingHeroStat } from "./ListingHeroStats";
-import { duration, ease } from "@/lib/motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import styles from "./ListingHeroSection.module.css";
 
@@ -33,6 +35,8 @@ export interface ListingHeroSectionProps {
   /** Existing Speciality and Centre of Excellence presentation. */
   stats?: ListingHeroStat[];
   backgroundImage?: string;
+  slides?: readonly string[];
+  activeIndex?: number;
   imageAlt?: string;
   imagePriority?: boolean;
   rightFocal?: boolean;
@@ -43,6 +47,8 @@ export interface ListingHeroSectionProps {
   imagePosition?: string;
   heroMotionStyle?: MotionStyle;
   hideBackdropMedia?: boolean;
+  fullFoldBelowId?: string;
+  warmPhoto?: boolean;
 }
 
 export default function ListingHeroSection(props: ListingHeroSectionProps) {
@@ -51,19 +57,21 @@ export default function ListingHeroSection(props: ListingHeroSectionProps) {
 }
 
 function ShrinkingListingHero(props: ListingHeroSectionProps) {
-  const { heroMotionStyle } = useLibraryHeroBlendShrink();
-  return <ListingHeroContent {...props} heroMotionStyle={heroMotionStyle} />;
+  const { heroMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
+  return <ListingHeroContent {...props} heroMotionStyle={heroMotionStyle} isFullFoldStage={isFullFoldStage} />;
 }
 
 function ListingHeroContent({
   breadcrumbs,
   title,
-  titleSweepMs = 1200,
+  titleSweepMs = 2400,
   subtext,
   cta,
   stats,
   parameters,
   backgroundImage = "/doctor_patient.png",
+  slides,
+  activeIndex,
   imageAlt = "Doctor and clinical team providing compassionate healthcare",
   imagePriority = true,
   rightFocal = false,
@@ -73,7 +81,13 @@ function ListingHeroContent({
   imagePosition,
   heroMotionStyle,
   hideBackdropMedia = false,
-}: ListingHeroSectionProps) {
+  fullFoldBelowId,
+  warmPhoto,
+  isFullFoldStage = false,
+}: ListingHeroSectionProps & { isFullFoldStage?: boolean }) {
+  const version = useClinicalScrim();
+  const reduceMotion = useReducedMotion();
+  const heroTheme = version === "v1" ? "light" : "dark";
   // Title content helper (TextSweepEffect or plain text)
   const titleWords = Array.isArray(title) ? title : [title];
 
@@ -151,37 +165,49 @@ function ListingHeroContent({
   };
 
   return (
+    <>
+    {fullFoldBelowId && (
+      <FullFoldLibraryBackdrop
+        src={backgroundImage} slides={slides} activeIndex={activeIndex} alt={imageAlt}
+        priority={imagePriority} rightFocal={rightFocal} warmPhoto={warmPhoto}
+        heroId={id} belowHeroId={fullFoldBelowId}
+      />
+    )}
     <div className={styles.heroOuterWrapper}>
       <motion.section
         className={`${styles.hero} ${className}`}
-        data-nav-theme="dark"
-        data-scrim-mode="v5"
+        data-nav-theme={heroTheme}
+        data-scrim-mode={version}
         id={id}
         style={heroMotionStyle}
       >
         {/* ── 1. BACKGROUND LAYERS & PARALLAX IMAGE ── */}
+      <ClinicalScrimToggle />
       <ClinicalHeroBackdrop
         src={backgroundImage}
+        slides={slides}
+        activeIndex={activeIndex}
         alt={imageAlt}
         priority={imagePriority}
         rightFocal={rightFocal}
+        warmPhoto={warmPhoto}
         imagePosition={imagePosition}
-        showMedia={!hideBackdropMedia}
+        showMedia={!hideBackdropMedia && !(fullFoldBelowId && isFullFoldStage)}
       />
 
-      {/* ── 2. FOREGROUND CONTENT ── */}
+      {/* ── 2. FOREGROUND CONTENT (MATCHING BLOG LIBRARY ENTRANCE) ── */}
       <div className={styles.heroInner} data-listing-hero-content>
-        <div className={styles.heroContent}>
+        <motion.div
+          className={styles.heroContent}
+          initial={reduceMotion ? false : { opacity: 0, scale: 0.97, y: 14 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+        >
           {/* Breadcrumbs */}
           {breadcrumbs && breadcrumbs.length > 0 && (
-            <motion.div
-              className={styles.breadcrumbsContainer}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: duration.slow, delay: 0.08, ease: ease.out }}
-            >
-              <Breadcrumbs items={breadcrumbs} theme="dark" />
-            </motion.div>
+            <div className={styles.breadcrumbsContainer}>
+              <Breadcrumbs items={breadcrumbs} theme={heroTheme} />
+            </div>
           )}
 
           {/* Title */}
@@ -200,26 +226,13 @@ function ListingHeroContent({
 
           {/* Subtext */}
           {subtext && (
-            <motion.p
-              className={styles.heroSubtitle}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.6, ease: ease.spring }}
-            >
+            <p className={styles.heroSubtitle}>
               {subtext}
-            </motion.p>
+            </p>
           )}
 
           {/* Button - CTA */}
-          {cta && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.72, ease: ease.spring }}
-            >
-              {renderCta()}
-            </motion.div>
-          )}
+          {cta && renderCta()}
 
           {/* And then below it - Stats */}
           {parameters ? <HeroParameters items={parameters} /> : stats && stats.length > 0 && (
@@ -228,9 +241,10 @@ function ListingHeroContent({
 
           {/* Optional Extra Children */}
           {children}
-        </div>
+        </motion.div>
       </div>
     </motion.section>
   </div>
+  </>
 );
 }

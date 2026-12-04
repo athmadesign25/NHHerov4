@@ -57,7 +57,7 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
       id: "who-we-are", label: "Who we are",
       links: [
         { label: "Narayana Health Story", href: "/about-us", description: "How we started and where we're going", icon: ScrollText },
-        { label: "Leadership", href: "/about-us/leadership", description: "The people behind Narayana Health", icon: Users },
+        { label: "Leadership", href: "/leadership", description: "The people behind Narayana Health", icon: Users },
         { label: "CSR & Sustainability", href: "/csr", description: "Our commitment to communities", icon: HeartHandshake },
       ],
     },

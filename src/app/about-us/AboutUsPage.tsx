@@ -1,5 +1,7 @@
 "use client";
 
+import controls from "@/components/ui/ListingControls.module.css";
+
 import { useLayoutEffect, useRef } from "react";
 import HeroParameters from "@/components/ui/HeroParameters";
 import { useAboutReducedMotion } from "@/components/about/useAboutReducedMotion";
@@ -163,13 +165,14 @@ export default function AboutUsPage() {
           { label: "Overview Chronicles", href: "#overview", description: "Surgical firsts & strengths" },
           { label: "Honours & Recognition", href: "#honours", description: "JCI, CAP, Guinness & HIMSS" },
           { label: "CSR & Foundation", href: "/csr", description: "Community impact initiatives" },
-          { label: "Hospitals & Clinics", href: "/hospitals", description: "Locate units across India" },
+          { label: "Hospitals & Clinics", href: "/hospitals-clinics", description: "Locate units across India" },
         ]}
+        showCurrentTitleSwitcher
         motionKey="about-us-sticky-breadcrumb"
       />
 
       {/* ─── 2. TIMELINE + OVERVIEW + HONOURS + UNIVERSAL CTA ────────────────── */}
-      <main className={styles.mainFlowWrapper} data-nav-theme="light">
+      <main className={`${styles.mainFlowWrapper} ${controls.sectionFlow}`} data-nav-theme="light">
         <AboutTimelineSection />
         <AboutOverviewCarousel />
         <AboutHonoursSection />

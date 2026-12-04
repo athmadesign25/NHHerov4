@@ -1477,14 +1477,38 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
   const hasDraggedRef = useRef(false);
   const touchStartXRef = useRef<number | null>(null);
 
-  // Featured Doctors Carousel for responsive mweb (< 768px)
+  // Featured Doctors Carousel for responsive mweb (< 768px) and desktop edge fade
   const [activeFeaturedDoctorIndex, setActiveFeaturedDoctorIndex] = useState(0);
+  const [canScrollFeaturedLeft, setCanScrollFeaturedLeft] = useState(false);
+  const [canScrollFeaturedRight, setCanScrollFeaturedRight] = useState(true);
   const featuredDoctorTrackRef = useRef<HTMLDivElement>(null);
   const featuredDoctorCardRefs = useRef<(HTMLDivElement | null)[]>([]);
+
+  const updateFeaturedDoctorEdges = () => {
+    const track = featuredDoctorTrackRef.current;
+    if (!track) return;
+    setCanScrollFeaturedLeft(track.scrollLeft > 10);
+    setCanScrollFeaturedRight(track.scrollLeft < track.scrollWidth - track.clientWidth - 10);
+  };
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(updateFeaturedDoctorEdges);
+    const timer = window.setTimeout(updateFeaturedDoctorEdges, 180);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateFeaturedDoctorEdges) : null;
+    if (ro && featuredDoctorTrackRef.current) ro.observe(featuredDoctorTrackRef.current);
+    window.addEventListener("resize", updateFeaturedDoctorEdges, { passive: true });
+    return () => {
+      window.cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
+      ro?.disconnect();
+      window.removeEventListener("resize", updateFeaturedDoctorEdges);
+    };
+  }, [slug]);
 
   const handleFeaturedDoctorScroll = () => {
     const track = featuredDoctorTrackRef.current;
     if (!track) return;
+    updateFeaturedDoctorEdges();
     const trackRect = track.getBoundingClientRect();
     const trackPaddingLeft = typeof window !== "undefined" ? (parseFloat(window.getComputedStyle(track).paddingLeft) || 0) : 0;
     const targetLeft = trackRect.left + trackPaddingLeft;
@@ -2653,21 +2677,29 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 <>
                   <div className={`${styles.featuredDoctorsCarouselWrapper} ${isMulti ? styles.edgeFadeWrap : ""}`}>
                     {isMulti && (
-                      <button
-                        type="button"
-                        className={`${styles.arrowBtn} ${styles.arrowBtnLeft} ${styles.desktopOnly}`}
-                        onClick={() => scrollFeaturedDoctorPrev()}
-                        disabled={activeFeaturedDoctorIndex === 0}
-                        aria-label="Previous featured doctors"
-                      >
-                        <ChevronLeft size={22} strokeWidth={2} />
-                      </button>
+                      <>
+                        <div
+                          className={`${styles.featuredEdgeFadeLeft} ${canScrollFeaturedLeft ? styles.featuredEdgeFadeVisible : ""}`}
+                          aria-hidden="true"
+                        />
+                        <button
+                          type="button"
+                          className={`${styles.arrowBtn} ${styles.arrowBtnLeft} ${styles.desktopOnly}`}
+                          onClick={() => scrollFeaturedDoctorPrev()}
+                          disabled={!canScrollFeaturedLeft && activeFeaturedDoctorIndex === 0}
+                          aria-label="Previous featured doctors"
+                        >
+                          <ChevronLeft size={22} strokeWidth={2} />
+                        </button>
+                      </>
                     )}
 
                     <div
                       className={`${styles.featuredDoctorsContainer} ${isSingle ? styles.featuredDoctorsContainerSingle : ""} ${isMulti ? styles.featuredDoctorsContainerCarousel : ""}`}
                       ref={featuredDoctorTrackRef}
                       onScroll={handleFeaturedDoctorScroll}
+                      data-fade-left={canScrollFeaturedLeft ? "true" : "false"}
+                      data-fade-right={canScrollFeaturedRight ? "true" : "false"}
                     >
                       <div className={`${styles.topDoctorsGrid} ${isSingle ? styles.topDoctorsGridSingle : ""} ${isMulti ? styles.topDoctorsGridCarousel : ""}`}>
                         {featuredDoctors.map((doc, idx) => (
@@ -2752,15 +2784,21 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                     </div>
 
                     {isMulti && (
-                      <button
-                        type="button"
-                        className={`${styles.arrowBtn} ${styles.arrowBtnRight} ${styles.desktopOnly}`}
-                        onClick={() => scrollFeaturedDoctorNext(featuredDoctors.length)}
-                        disabled={activeFeaturedDoctorIndex >= featuredDoctors.length - 2}
-                        aria-label="Next featured doctors"
-                      >
-                        <ChevronRight size={22} strokeWidth={2} />
-                      </button>
+                      <>
+                        <div
+                          className={`${styles.featuredEdgeFadeRight} ${canScrollFeaturedRight ? styles.featuredEdgeFadeVisible : ""}`}
+                          aria-hidden="true"
+                        />
+                        <button
+                          type="button"
+                          className={`${styles.arrowBtn} ${styles.arrowBtnRight} ${styles.desktopOnly}`}
+                          onClick={() => scrollFeaturedDoctorNext(featuredDoctors.length)}
+                          disabled={!canScrollFeaturedRight}
+                          aria-label="Next featured doctors"
+                        >
+                          <ChevronRight size={22} strokeWidth={2} />
+                        </button>
+                      </>
                     )}
                   </div>
 

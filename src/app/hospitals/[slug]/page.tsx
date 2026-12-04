@@ -1,9 +1,8 @@
 "use client";
 
-import HeroParameters from "@/components/ui/HeroParameters";
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import { NearbySpecialistsCarousel } from "@/components/ui/NearbyClinicalCarousels";
+import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import Link from "next/link";
 import { defaultDoctorListingUrl } from "@/features/design-preview/doctorJourney";
 import { design20Directory } from "@/features/search/design20Directory";
@@ -18,19 +17,17 @@ import {
   Check,
   Share2
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { getHospitalDetailData, HospitalDetailData } from "@/data/hospitalsDirectoryData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import ShareWidget from "@/components/ui/ShareWidget";
 import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import {
+  DetailParagraph,
   DetailBulletList,
   DetailSimpleFactsRow,
 } from "@/components/ui/DetailReadingBlocks";
@@ -165,68 +162,17 @@ export default function HospitalDetailPage({ params }: PageProps) {
     >
       {/* ─── DETAIL HERO (ALIGNED TO PROCEDURE SOURCE OF TRUTH) ────────────── */}
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
-        <motion.section
-          className={`${styles.detailHero} ${styles.detailHeroV2}`}
-          data-nav-theme="dark"
+        <DetailReadingHero
           style={heroMotionStyle}
-        >
-          <ClinicalHeroBackdrop src={detail.heroImage} rightFocal={false} />
-
-          <div className={styles.heroInner}>
-            <div className={styles.heroSplitLayout}>
-              <div className={styles.heroContent}>
-                <div className={styles.topUtilityRow}>
-                  <motion.div
-                    className={styles.heroBreadcrumbs}
-                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                    animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-                  >
-                    <Breadcrumbs
-                      items={[
-                        { label: "Home", href: "/" },
-                        { label: "Hospitals & Clinics", href: "/hospitals" },
-                        { label: detail.name },
-                      ]}
-                      theme="dark"
-                    />
-                  </motion.div>
-                </div>
-
-                <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
-                </h1>
-
-                <motion.p
-                  className={styles.heroDesc}
-                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
-                >
-                  {detail.address}
-                </motion.p>
-
-                <motion.div
-                  className={styles.heroActionsRow}
-                  initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
-                >
-                  <Link
-                    href={`/doctors?location=${encodeURIComponent(detail.city)}`}
-                    className={styles.heroButton}
-                  >
-                    Book Hospital OPD
-                  </Link>
-                  <BlogLanguageChanger theme="dark" variant="hero" />
-                </motion.div>
-
-                <HeroParameters items={statsList} />
-              </div>
-
-            </div>
-          </div>
-        </motion.section>
+          image={detail.heroImage}
+          rightFocal={false}
+          parent={{ label: "Hospitals & Clinics", href: "/hospitals" }}
+          title={detail.heroTitle}
+          currentLabel={detail.name}
+          introduction={detail.address}
+          primaryAction={{ label: "Book Hospital OPD", href: `/doctors?location=${encodeURIComponent(detail.city)}` }}
+          metrics={statsList}
+        />
       </div>
 
       <DetailStickyBreadcrumb
@@ -338,7 +284,7 @@ export default function HospitalDetailPage({ params }: PageProps) {
               {/* SECTION: Overview */}
               <section id="overview" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Hospital Overview</h2>
-                <p className={styles.leadParagraph}>{detail.leadParagraph}</p>
+                <DetailParagraph spaceAfter>{detail.leadParagraph}</DetailParagraph>
                 <DetailSimpleFactsRow
                   items={[
                     { label: "Location", value: `${detail.city}, ${detail.state}` },
@@ -351,9 +297,9 @@ export default function HospitalDetailPage({ params }: PageProps) {
               {/* SECTION: Centers of Excellence */}
               <section id="specialities" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Centers of Excellence &amp; Key Specialities</h2>
-                <p className={styles.sectionLeadText}>
+                <DetailParagraph spaceAfter>
                   {detail.name} houses advanced medical institutes offering multidisciplinary inpatient and surgical care:
-                </p>
+                </DetailParagraph>
                 <DetailBulletList
                   marginTop="sm"
                   items={detail.keySpecialities.map((spec) => (
@@ -367,9 +313,9 @@ export default function HospitalDetailPage({ params }: PageProps) {
               {/* SECTION: Infrastructure & Amenities */}
               <section id="facilities" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Infrastructure &amp; Patient Amenities</h2>
-                <p className={styles.sectionLeadText}>
+                <DetailParagraph spaceAfter>
                   Designed for seamless patient recovery, modern diagnostic precision, and caregiver comfort:
-                </p>
+                </DetailParagraph>
                 <div className={styles.cardsStack}>
                   {detail.amenities.map((amenity, idx) => (
                     <div key={idx} className={styles.causeCard}>
@@ -377,9 +323,9 @@ export default function HospitalDetailPage({ params }: PageProps) {
                         <h3 className={styles.causeTitle}>{amenity}</h3>
                         <span className={styles.causeTag}>24×7 Available</span>
                       </div>
-                      <p className={styles.causeDesc}>
+                      <DetailParagraph>
                         Comprehensive institutional support facility adhering to rigorous safety and hygiene benchmarks.
-                      </p>
+                      </DetailParagraph>
                     </div>
                   ))}
                 </div>
@@ -393,48 +339,24 @@ export default function HospitalDetailPage({ params }: PageProps) {
                     <h3 className={styles.causeTitle}>{detail.name}</h3>
                     <span className={styles.causeTag}>{detail.city}</span>
                   </div>
-                  <p className={styles.leadParagraph} style={{ marginBottom: "14px" }}>
+                  <DetailParagraph spaceAfter>
                     {detail.address}
-                  </p>
-                  <p className={styles.causeDesc}>
+                  </DetailParagraph>
+                  <DetailParagraph>
                     Central Desk: <strong>{detail.phone}</strong> &bull; Emergency Dispatch: <strong>{detail.emergencyPhone}</strong>
-                  </p>
+                  </DetailParagraph>
                 </div>
               </section>
 
               {/* SECTION: Senior Doctors */}
-              <section id="specialists" className={styles.contentSection}>
-                <h2 className={styles.sectionHeading}>Senior Doctors at this Center</h2>
-                <p className={styles.sectionLeadText}>
-                  Book consultations with senior consultants practicing at {detail.name}:
-                </p>
-                <div className={styles.doctorsGrid}>
-                  {detail.doctors.map((doc, idx) => (
-                    <div key={idx} className={styles.doctorCard}>
-                      <div className={styles.docAvatarWrap}>
-                        <Image
-                          src={doc.image}
-                          alt={doc.name}
-                          fill
-                          sizes="80px"
-                          className={styles.docAvatar}
-                        />
-                      </div>
-                      <div className={styles.docInfo}>
-                        <h3 className={styles.docName}>{doc.name}</h3>
-                        <p className={styles.docDesig}>{doc.designation}</p>
-                        <p className={styles.docExp}>{doc.experience} &bull; {detail.city}</p>
-                        <Link
-                          href={`/doctors?location=${encodeURIComponent(detail.city)}`}
-                          className={styles.docBookBtn}
-                        >
-                          <span>Consult Doctor</span>
-                        </Link>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
+              <NearbySpecialistsCarousel
+                id="specialists"
+                title="Senior Doctors at this Center"
+                subtitle={`Book consultations with senior consultants practicing at ${detail.name}:`}
+                doctors={detail.doctors}
+                directoryHref={`/doctors?location=${encodeURIComponent(detail.city)}`}
+                actionLabel="Consult Doctor"
+              />
 
               {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}
               <div className={styles.mobilePreFaqCompanion}>

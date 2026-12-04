@@ -1,8 +1,7 @@
 "use client";
 
-import HeroParameters from "@/components/ui/HeroParameters";
-import { DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import { DetailParagraph, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
+import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -28,12 +27,9 @@ import {
   FileText,
   Users
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { getCsrProgramBySlug, CSR_PROGRAMS_DATA, CsrProgramItem } from "@/data/csrData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
@@ -177,65 +173,16 @@ export default function CsrDetailPage({ params }: PageProps) {
     >
       {/* ─── DETAIL HERO (ALIGNED TO PROCEDURE SOURCE OF TRUTH) ────────────── */}
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
-        <motion.section
-          className={`${styles.detailHero} ${styles.detailHeroV2}`}
-          data-nav-theme="dark"
-          style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
-        >
-          <ClinicalHeroBackdrop src={program.image} alt={program.imageAlt} />
-
-          <div className={styles.heroInner}>
-            <div className={styles.heroSplitLayout}>
-              <div className={styles.heroContent}>
-                <div className={styles.topUtilityRow}>
-                  <motion.div
-                    className={styles.heroBreadcrumbs}
-                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                    animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-                  >
-                    <Breadcrumbs
-                      items={[
-                        { label: "Home", href: "/" },
-                        { label: "CSR Overview", href: "/csr" },
-                        { label: program.title },
-                      ]}
-                      theme="dark"
-                    />
-                  </motion.div>
-                </div>
-
-                <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[program.title]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
-                </h1>
-
-                <motion.p
-                  className={styles.heroDesc}
-                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
-                >
-                  {program.description}
-                </motion.p>
-
-                <motion.div
-                  className={styles.heroActionsRow}
-                  initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
-                >
-                  <Link href="/doctors" className={styles.heroButton}>
-                    Support This Initiative
-                  </Link>
-                  <BlogLanguageChanger theme="dark" variant="hero" />
-                </motion.div>
-
-                <HeroParameters items={statsList} />
-              </div>
-
-            </div>
-          </div>
-        </motion.section>
+        <DetailReadingHero
+          style={heroMotionStyle}
+          image={program.image}
+          imageAlt={program.imageAlt}
+          parent={{ label: "CSR Overview", href: "/csr" }}
+          title={program.title}
+          introduction={program.description}
+          primaryAction={{ label: "Explore this initiative", href: "#overview" }}
+          metrics={statsList}
+        />
       </div>
 
       <DetailStickyBreadcrumb
@@ -318,9 +265,9 @@ export default function CsrDetailPage({ params }: PageProps) {
               {/* SECTION 1: OVERVIEW & MISSION */}
               <section id="overview" className={styles.sectionBlock}>
                 <h2 className={styles.sectionTitle}>Overview & Community Mission</h2>
-                <p className={styles.leadText}>{program.modalContent.lead}</p>
+                <DetailParagraph spaceAfter>{program.modalContent.lead}</DetailParagraph>
                 {program.modalContent.paragraphs.map((p, idx) => (
-                  <p key={idx} className={styles.bodyParagraph}>{p}</p>
+                  <DetailParagraph key={idx} spaceAfter>{p}</DetailParagraph>
                 ))}
                 <DetailSimpleFactsRow items={program.modalContent.metrics.slice(0, 3)} />
               </section>
@@ -328,9 +275,9 @@ export default function CsrDetailPage({ params }: PageProps) {
               {/* SECTION 2: CORE PROGRAM PILLARS */}
               <section id="pillars" className={styles.sectionBlock}>
                 <h2 className={styles.sectionTitle}>Core Strategic Pillars</h2>
-                <p className={styles.bodyParagraph}>
+                <DetailParagraph spaceAfter>
                   Designed for scalable, long-term grassroots resilience, this initiative executes across three specialized clinical and social tracks:
-                </p>
+                </DetailParagraph>
                 <div className={styles.pillarsGrid}>
                   {program.points.map((pt, idx) => (
                     <div key={idx} className={styles.pillarCard}>
@@ -338,7 +285,7 @@ export default function CsrDetailPage({ params }: PageProps) {
                         {renderIcon(pt.iconName)}
                       </div>
                       <h3 className={styles.pillarTitle}>{pt.title}</h3>
-                      <p className={styles.pillarDesc}>{pt.body}</p>
+                      <DetailParagraph>{pt.body}</DetailParagraph>
                     </div>
                   ))}
                 </div>
@@ -347,9 +294,9 @@ export default function CsrDetailPage({ params }: PageProps) {
               {/* SECTION 3: VERIFIED SOCIAL IMPACT */}
               <section id="impact" className={styles.sectionBlock}>
                 <h2 className={styles.sectionTitle}>Measurable Social Impact & Audited SROI</h2>
-                <p className={styles.bodyParagraph}>
+                <DetailParagraph spaceAfter>
                   Every rupee deployed through the Narayana Hrudayalaya Foundation is tracked under rigorous social return on investment (SROI) frameworks, ensuring verifiable patient outcomes and statutory transparency.
-                </p>
+                </DetailParagraph>
 
                 <div className={styles.metricsGrid}>
                   {program.modalContent.metrics.map((m, idx) => (
@@ -364,21 +311,21 @@ export default function CsrDetailPage({ params }: PageProps) {
                   <h4 className={styles.governanceTitle}>
                     Schedule VII Companies Act & Independent Clinical Governance
                   </h4>
-                  <p className={styles.governanceText}>
+                  <DetailParagraph>
                     Program expenditures are independently audited and certified under Schedule VII of the Companies Act, 2013. Clinical protocols follow standardized quaternary hospital guidelines vetted by senior Narayana Health medical boards.
-                  </p>
+                  </DetailParagraph>
                 </div>
               </section>
 
               {/* SECTION 4: CLINICAL REFERRAL NETWORK */}
               <section id="methodology" className={styles.sectionBlock}>
                 <h2 className={styles.sectionTitle}>Integrated Clinical Referral & Continuity of Care</h2>
-                <p className={styles.bodyParagraph}>
+                <DetailParagraph spaceAfter>
                   Unlike isolated screening camps, our community interventions are fully integrated into Narayana Health's national hospital network. Beneficiaries diagnosed with cardiac defects, oncology lesions, or complex surgical conditions receive streamlined admission, sponsored travel assistance, and complete hospital coverage at zero cost to their families.
-                </p>
-                <p className={styles.bodyParagraph}>
+                </DetailParagraph>
+                <DetailParagraph spaceAfter>
                   Continuous digital health records and post-discharge follow-up ensure that patients transition from critical intervention back into long-term vitality and productive livelihood.
-                </p>
+                </DetailParagraph>
               </section>
 
               {/* Mobile Share & Care Companion */}
@@ -391,9 +338,9 @@ export default function CsrDetailPage({ params }: PageProps) {
               {/* SECTION 5: RELATED FLAGSHIP CSR PROGRAMS */}
               <section id="initiatives" className={styles.sectionBlock}>
                 <h2 className={styles.sectionTitle}>Explore Other Flagship CSR Initiatives</h2>
-                <p className={styles.bodyParagraph}>
+                <DetailParagraph spaceAfter>
                   Discover our interconnected programs delivering healthcare equity, education, and community dialogue across India:
-                </p>
+                </DetailParagraph>
 
                 <div className={styles.relatedGrid}>
                   {otherPrograms.map((other) => (

@@ -35,6 +35,7 @@ interface OrganSystemChipsCarouselProps {
   options?: OrganFilterOption[];
   selectedOrgan: string | null;
   onSelectOrgan: (organValue: string | null) => void;
+  filterLabel?: string;
   eyebrow?: string;
   className?: string;
   variant?: "circle" | "clean-tabs" | "mini-pills";
@@ -49,7 +50,8 @@ export default function OrganSystemChipsCarousel({
   options = DEFAULT_ORGAN_FILTER_OPTIONS,
   selectedOrgan,
   onSelectOrgan,
-  eyebrow = "Filter by Organ System",
+  filterLabel = "Organs",
+  eyebrow = `Filter by ${filterLabel.toLowerCase()}`,
   className = "",
   variant = "circle",
   showHeader = true,
@@ -86,7 +88,7 @@ export default function OrganSystemChipsCarousel({
     const el = trackRef.current;
     if (!el) return;
     const delta = direction === "left" ? -340 : 340;
-    el.scrollBy({ left: delta, behavior: "smooth" });
+    el.scrollBy({ left: delta, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
 
   const isCleanTabs = variant === "clean-tabs";
@@ -98,7 +100,7 @@ export default function OrganSystemChipsCarousel({
       initial={isMiniPills ? false : { opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-      aria-label="Filter by Organ System"
+      aria-label={eyebrow}
     >
       {!isCleanTabs && !isMiniPills && showHeader && (
         <div className={styles.topBarRow}>
@@ -111,7 +113,7 @@ export default function OrganSystemChipsCarousel({
                 className={styles.carouselArrowBtn}
                 onClick={() => handleScrollBy("left")}
                 disabled={!canScrollLeft}
-                aria-label="Scroll organ systems left"
+                aria-label={`Scroll ${filterLabel.toLowerCase()} left`}
               >
                 <ChevronLeft size={18} />
               </button>
@@ -120,7 +122,7 @@ export default function OrganSystemChipsCarousel({
                 className={styles.carouselArrowBtn}
                 onClick={() => handleScrollBy("right")}
                 disabled={!canScrollRight}
-                aria-label="Scroll organ systems right"
+                aria-label={`Scroll ${filterLabel.toLowerCase()} right`}
               >
                 <ChevronRight size={18} />
               </button>
@@ -146,7 +148,7 @@ export default function OrganSystemChipsCarousel({
                   <span /><span /><span /><span />
                 </span>
               </span>
-              <span className={styles.cleanTabLabel}>All Organs</span>
+              <span className={styles.cleanTabLabel}>All {filterLabel.toLowerCase()}</span>
             </button>
           )}
           {!isCleanTabs && !isMiniPills && showAllOption && (
@@ -228,7 +230,7 @@ export default function OrganSystemChipsCarousel({
                 type="button"
                 className={styles.cleanTabScrollBtn}
                 onClick={() => handleScrollBy("left")}
-                aria-label="Scroll organ systems left"
+                aria-label={`Scroll ${filterLabel.toLowerCase()} left`}
               >
                 <ChevronLeft size={16} />
               </button>
@@ -238,7 +240,7 @@ export default function OrganSystemChipsCarousel({
                 type="button"
                 className={styles.cleanTabScrollBtn}
                 onClick={() => handleScrollBy("right")}
-                aria-label="Scroll organ systems right"
+                aria-label={`Scroll ${filterLabel.toLowerCase()} right`}
               >
                 <ChevronRight size={16} />
               </button>
@@ -247,7 +249,7 @@ export default function OrganSystemChipsCarousel({
         )}
 
         {isMiniPills && (
-          <div className={styles.miniPillsRightGroup} aria-label="Organ system navigation">
+          <div className={styles.miniPillsRightGroup} aria-label={`${filterLabel} navigation`}>
             <span className={styles.miniPillsRightDivider} aria-hidden="true" />
             <div className={styles.miniPillsSegmentedArrows}>
               <button
@@ -255,7 +257,7 @@ export default function OrganSystemChipsCarousel({
                 className={styles.miniPillArrowBtn}
                 onClick={() => handleScrollBy("left")}
                 disabled={!canScrollLeft}
-                aria-label="Scroll organ systems left"
+                aria-label={`Scroll ${filterLabel.toLowerCase()} left`}
               >
                 <ChevronLeft size={14} />
               </button>
@@ -264,7 +266,7 @@ export default function OrganSystemChipsCarousel({
                 className={styles.miniPillArrowBtn}
                 onClick={() => handleScrollBy("right")}
                 disabled={!canScrollRight}
-                aria-label="Scroll organ systems right"
+                aria-label={`Scroll ${filterLabel.toLowerCase()} right`}
               >
                 <ChevronRight size={14} />
               </button>

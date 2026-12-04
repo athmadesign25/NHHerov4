@@ -1,11 +1,11 @@
 "use client";
 
+import controls from "@/components/ui/ListingControls.module.css";
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import Link from "next/link";
 import { motion, useInView } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import styles from "./FacilityMedia.module.css";
-import profileStyles from "./FacilityProfile.module.css";
 
 interface Props<T> {
   stories: T[];
@@ -61,6 +61,6 @@ export default function FacilityMediaShowcase<T extends { href: string }>({ stor
         </span>
       </button>)}
     </div>}
-    <Link className={profileStyles.loadMore} href="/news-media" aria-label="View all news and media">View all</Link>
+    <Link className={controls.moreLink} href="/news-media" aria-label="View all news and media">View all</Link>
   </>;
 }

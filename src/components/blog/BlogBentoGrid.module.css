@@ -76,11 +76,10 @@
 }
 
 .sectionSubtitle {
-  font-size: clamp(var(--font-size-sm), 1.9vw, var(--font-size-base));
+  font: var(--listing-body-font);
   color: var(--color-text-secondary);
   margin: 0;
   max-width: 680px;
-  line-height: 1.6;
 }
 
 @media (max-width: 768px) {
@@ -209,9 +208,7 @@
 
 .heroSubtitle {
   color: rgba(var(--white-rgb), 0.88);
-  font-size: var(--font-size-base);
-  font-weight: 400;
-  line-height: 1.45;
+  font: var(--listing-preview-font);
   margin: 0;
 }
 
@@ -342,18 +339,14 @@
 
 .cardTitle {
   color: var(--white);
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 1.25;
+  font: var(--listing-card-title-font);
   margin: 0;
   text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--navy-900-rgb), 0.35);
 }
 
 .cardSubtitle {
   color: rgba(var(--white-rgb), 0.88);
-  font-size: var(--font-size-sm);
-  font-weight: 400;
-  line-height: 1.45;
+  font: var(--listing-preview-font);
   margin: 0;
 }
 
@@ -442,11 +435,6 @@
     font-size: var(--font-size-3xl) !important;
   }
 
-  .heroSubtitle {
-    font-size: var(--font-size-sm) !important;
-    line-height: 1.4 !important;
-  }
-
   .heroStatUnit {
     padding: 0 24px 24px 24px !important;
   }
@@ -466,13 +454,7 @@
   }
 
   .cardTitle {
-    font-size: var(--font-size-xl) !important;
-    line-height: 1.25 !important;
     text-shadow: 0 2px 4px rgba(var(--black-rgb), 0.4);
-  }
-
-  .cardSubtitle {
-    font-size: var(--font-size-sm) !important;
   }
 }
 
@@ -490,10 +472,6 @@
   .cardHeaderUnit {
     padding: 16px 16px 0 16px !important;
     gap: 4px !important;
-  }
-
-  .cardTitle {
-    font-size: var(--font-size-lg) !important;
   }
 
   .cardSubtitle {
@@ -518,10 +496,6 @@
 
   .heroTitle {
     font-size: 21px !important;
-  }
-
-  .cardTitle {
-    font-size: var(--font-size-base) !important;
   }
 
   .heroStatValue {

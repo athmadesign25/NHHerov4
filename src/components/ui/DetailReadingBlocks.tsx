@@ -3,6 +3,10 @@
 import React from "react";
 import styles from "./DetailReadingBlocks.module.css";
 
+export function DetailParagraph({ children, spaceAfter = false }: { children: React.ReactNode; spaceAfter?: boolean }) {
+  return <p className={spaceAfter ? `${styles.paragraph} ${styles.spaceAfter}` : styles.paragraph}>{children}</p>;
+}
+
 export interface DetailBulletListProps {
   items: React.ReactNode[];
   marginTop?: "none" | "sm" | "md";

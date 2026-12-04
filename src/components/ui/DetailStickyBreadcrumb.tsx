@@ -16,6 +16,7 @@ interface DetailStickyBreadcrumbProps {
   showLanguageChanger?: boolean;
   motionKey?: string;
   solidSurface?: boolean;
+  untilId?: string;
 }
 
 /**
@@ -30,6 +31,7 @@ export default function DetailStickyBreadcrumb({
   siblingPages = HEALTH_LIBRARY_SIBLING_PAGES,
   showCurrentTitleSwitcher = false,
   showLanguageChanger = false,
+  untilId,
   motionKey = "detail-sticky-breadcrumb",
   solidSurface = false,
 }: DetailStickyBreadcrumbProps) {
@@ -37,13 +39,15 @@ export default function DetailStickyBreadcrumb({
   const topSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const end = untilId ? document.getElementById(untilId) : null;
     const syncPinnedState = () => {
       const sentinel = topSentinelRef.current;
       if (!sentinel) return;
       const topY = sentinel.getBoundingClientRect().top;
       const nearFooter =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 420;
-      setIsPinned(topY <= 92 && !nearFooter);
+      const beforeEnd = !end || end.getBoundingClientRect().top > 92;
+      setIsPinned(topY <= 92 && beforeEnd && !nearFooter);
     };
 
     syncPinnedState();
@@ -53,7 +57,7 @@ export default function DetailStickyBreadcrumb({
       window.removeEventListener("scroll", syncPinnedState);
       window.removeEventListener("resize", syncPinnedState);
     };
-  }, []);
+  }, [untilId]);
 
   return (
     <>
@@ -75,7 +79,6 @@ export default function DetailStickyBreadcrumb({
           siblingPages={siblingPages}
           showCurrentTitleSwitcher={showCurrentTitleSwitcher}
           showLanguageChanger={showLanguageChanger}
-          onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         />
       </PinnedStickyShell>
     </>

@@ -307,7 +307,9 @@ const SPECIALITY_LISTING_VARS = {
 export function useLibraryHeroBlendShrink() {
   const { isMobile, smoothProgress, heroScale, heroRadius, heroShadow } = useBlendScrollMetrics("library");
   const reduceMotion = useReducedMotion();
-  const version = useClinicalScrim();
+  const requestedVersion = useClinicalScrim();
+  // Isolated legacy pages keep their existing navy treatment.
+  const version = requestedVersion === "v4" || requestedVersion === "v5" ? "v2" : requestedVersion;
   const whitePage = useTransform(smoothProgress, p =>
     `color-mix(in srgb, var(--white), var(--slate-50) ${reduceMotion ? 0 : Math.max(0, Math.min(1, p)) * 100}%)`
   );

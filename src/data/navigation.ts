@@ -11,7 +11,7 @@ export const footerLinks = {
   ],
   "About": [
     { label: "About Narayana Health", href: "/about-us" },
-    { label: "Leadership", href: "/" },
+    { label: "Leadership", href: "/leadership" },
     { label: "Awards & Recognition", href: "/about-us" },
     { label: "News & Media", href: "/news-media" },
     { label: "Stakeholder Relations", href: "/stakeholder-relations" },

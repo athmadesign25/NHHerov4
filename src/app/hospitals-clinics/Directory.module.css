@@ -1,5 +1,42 @@
+.directoryPage {
+  composes: pageContainer from "../treatments/TreatmentsLibrary.module.css";
+  composes: facilityScrim from "../../components/facility/FacilityPhotography.module.css";
+  --photo-fade-duration: calc(var(--duration-slowest) * 2);
+  --clinical-hero-edges-height: 46%;
+  --clinical-hero-edges-mid-alpha: 0.44;
+  --clinical-hero-edges-blur: var(--space-8);
+  --clinical-hero-edges-mask: linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), .78) 42%, var(--black) 78%);
+  --fold-bleed-mask: linear-gradient(to bottom, var(--black) 0%, var(--black) 48%, rgba(var(--black-rgb), 0.82) 64%, rgba(var(--black-rgb), 0.36) 80%, transparent 100%);
+}
+@media (min-width: 769px) {
+  .directoryPage :global([data-follows-hero]) {
+    --directory-gap: calc(-1 * var(--space-16));
+  }
+}
+
+/* Keep focus on the controls while the filtered cards and footer change position. */
+:root:has(.directoryPage [data-discovery-toolbar]:focus-within) {
+  overflow-anchor: none;
+}
+
 .grid {
   composes: cardsGrid from "../treatments/TreatmentsLibrary.module.css";
+}
+@media (min-width: 641px) {
+  .grid[data-count="1"] {
+    grid-template-columns: minmax(0, calc(var(--space-128) * 3.8));
+    justify-content: center;
+  }
+}
+@media (min-width: 1025px) {
+  .grid[data-count="1"] {
+    grid-template-columns: minmax(0, calc(var(--space-128) * 4));
+    justify-content: center;
+  }
+  .grid[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, calc(var(--space-128) * 3.8)));
+    justify-content: center;
+  }
 }
 .city {
   flex: 0 1 auto;
@@ -28,51 +65,13 @@
 }
 .control:hover { color: var(--blue-brand); }
 
-.specialityField {
-  display: flex;
-  min-width: 0;
-  align-items: stretch;
-  border: thin solid var(--dyn-search-border, var(--color-border));
-  border-radius: var(--radius-full);
-  background: var(--dyn-search-bg, var(--color-surface));
-  color: var(--dyn-heading, var(--color-text));
-}
-.specialityField:hover, .specialityField:focus-within {
-  border-color: var(--dyn-search-border-hover, var(--color-primary));
-}
-.specialityField[data-active] {
-  border-color: var(--dyn-red-sel-border);
-  color: var(--dyn-red-sel-text);
-  background: var(--dyn-red-sel-bg);
-}
-
-.specialityTrigger {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-height: var(--space-32);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: var(--font-size-sm);
-  line-height: var(--leading-normal);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.specialityTrigger { flex: 1; min-width: 0; justify-content: space-between; padding-inline: var(--space-16); font-weight: 600; border-radius: inherit; }
-.specialityTrigger:hover span { text-decoration: underline; text-underline-offset: var(--space-4); }
+.specialityField { display: flex; min-width: 0; }
+.specialityField .specialityTrigger { width: 100%; justify-content: space-between; padding-inline: var(--space-16); }
 .specialityTrigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.specialityTrigger[aria-expanded="true"] svg { transform: rotate(180deg); }
 .specialityTrigger svg { flex-shrink: 0; }
-.specialityField button:focus-visible {
-  outline: solid var(--space-2) var(--blue-500);
-  outline-offset: var(--space-2);
-}
+.specialityTrigger[aria-expanded="true"] svg { transform: rotate(180deg); }
 
-.message { grid-column: 1 / -1; color: var(--dyn-heading, var(--color-text)); padding-block: var(--space-16); }
+.message { grid-column: 1 / -1; color: var(--dyn-heading, var(--color-text)); padding-block: var(--space-16); font: var(--listing-body-font); }
 
 .card {
   composes: procedureCard from "../hospitals/HospitalsLibrary.module.css";
@@ -160,8 +159,8 @@
   padding: var(--space-64) var(--space-20) var(--space-20);
   background: transparent;
 }
-.content h3 { margin: 0; font-size: var(--font-size-xl); line-height: var(--leading-snug); text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--black-rgb), 0.44); }
-.content p, .content ul { margin: var(--space-8) 0 0; font-size: var(--font-size-sm); line-height: var(--leading-body); text-shadow: 0 var(--space-1) var(--space-6) rgba(var(--black-rgb), 0.38); }
+.content h3 { margin: 0; font: var(--listing-card-title-font); text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--black-rgb), 0.44); }
+.content p, .content ul { margin: var(--space-8) 0 0; font: var(--listing-preview-font); text-shadow: 0 var(--space-1) var(--space-6) rgba(var(--black-rgb), 0.38); }
 .content ul { list-style: disc; padding-inline-start: var(--space-16); }
 .content h3 a { color: inherit; text-decoration: none; }
 .content h3 a::after { content: ""; position: absolute; inset: 0; }
@@ -176,15 +175,14 @@
 .more { display: none; }
 @media (max-width: 768px) {
   .control { min-height: calc(var(--space-40) + var(--space-4)); }
-  .specialityField { box-sizing: border-box; height: var(--directory-control-height); border-radius: var(--radius-full); }
-  .specialityTrigger, .city > button {
+  .city > button {
     min-height: 0;
     height: 100%;
     font-size: var(--font-size-sm);
     line-height: var(--leading-normal);
     font-weight: 500;
   }
-  .specialityTrigger { padding-inline: var(--space-12); }
+  .specialityField .specialityTrigger { padding-inline: var(--space-12); }
   .city { width: max-content; align-self: stretch; max-width: 45%; padding-right: var(--space-8); margin-right: var(--space-8); }
 }
 @media (max-width: 640px) {
@@ -237,7 +235,6 @@
 }
 @media (max-width: 640px) {
   .content { padding-inline: var(--space-16); padding-bottom: var(--space-16); }
-  .content h3 { font-size: var(--font-size-lg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .card, .card > img, .nearby, .reveal { transition: none; }

@@ -5,10 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Activity, Share2 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
-import HeroParameters from "@/components/ui/HeroParameters";
+import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import ShareWidget from "@/components/ui/ShareWidget";
@@ -16,16 +13,15 @@ import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import { ClinicalSummaryBanner } from "@/components/ui/ClinicalReviewedBySection";
 import {
+  DetailParagraph,
   DetailBulletList,
   DetailNumberedSteps,
   DetailSimpleFactsRow,
 } from "@/components/ui/DetailReadingBlocks";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import BlogLanguageChanger from "@/components/blog/BlogLanguageChanger";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import { useHeroShrink } from "@/lib/useHeroShrink";
-import { duration, ease } from "@/lib/motion";
 import type { AboutOverviewStory } from "@/data/aboutUsData";
 import styles from "./AboutOverviewDetail.module.css";
 
@@ -144,77 +140,26 @@ export default function AboutOverviewDetail({ story, relatedStories }: AboutOver
     <motion.div className={styles.detailPageContainer} style={pageMotionStyle}>
       {/* ─── DETAIL HERO ─────────────────────────────────────────────────────── */}
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
-        <motion.section
-          className={styles.detailHero}
-          data-nav-theme="dark"
+        <DetailReadingHero
           style={heroMotionStyle}
-        >
-          <ClinicalHeroBackdrop src={story.image} alt={story.imageAlt} />
-
-          <div className={styles.heroInner}>
-            <div className={styles.heroContent}>
-              <div className={styles.topUtilityRow}>
-                <motion.div
-                  className={styles.heroBreadcrumbs}
-                  initial={{ opacity: 0, y: -12 }}
-                  animate={{ opacity: 0.85, y: 0 }}
-                  transition={{ duration: duration.slower, ease: ease.out }}
-                >
-                  <Breadcrumbs
-                    items={[
-                      { label: "Home", href: "/" },
-                      { label: "About Narayana Health", href: "/about-us" },
-                      { label: story.title },
-                    ]}
-                    theme="dark"
-                  />
-                </motion.div>
-              </div>
-
-              <h1 className={styles.heroTitle}>
-                <TextSweepEffect
-                  words={[story.title]}
-                  sweepMs={1200}
-                  delayMs={80}
-                  finalColor="var(--dyn-heading, var(--white))"
-                />
-              </h1>
-
-              <motion.p
-                className={styles.heroDesc}
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.35, duration: duration.slower, ease: ease.out }}
-              >
-                {story.excerpt}
-              </motion.p>
-
-              <motion.div
-                className={styles.heroActionsRow}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5, duration: duration.slower, ease: ease.out }}
-              >
-                <Link href={story.ctaHref} className={styles.heroButton}>
-                  {story.ctaLabel}
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className={styles.heroShareBtn}
-                >
-                  <Share2 size={15} />
-                  <span>{copyToast ? "Link Copied!" : "Share Story"}</span>
-                </button>
-
-                <BlogLanguageChanger theme="dark" variant="hero" />
-              </motion.div>
-
-              <HeroParameters items={story.heroMetrics} />
-            </div>
-          </div>
-        </motion.section>
+          image={story.image}
+          imageAlt={story.imageAlt}
+          parent={{ label: "About Narayana Health", href: "/about-us" }}
+          title={story.title}
+          introduction={story.excerpt}
+          primaryAction={{ label: story.ctaLabel, href: story.ctaHref }}
+          secondaryAction={
+            <button
+              type="button"
+              onClick={handleShare}
+              className={styles.heroShareBtn}
+            >
+              <Share2 size={15} />
+              <span>{copyToast ? "Link Copied!" : "Share Story"}</span>
+            </button>
+          }
+          metrics={story.heroMetrics}
+        />
       </div>
 
       <DetailStickyBreadcrumb
@@ -287,17 +232,17 @@ export default function AboutOverviewDetail({ story, relatedStories }: AboutOver
                 />
                 <DetailSimpleFactsRow items={story.keyFacts} />
                 {story.bodyParagraphs.map((paragraph, idx) => (
-                  <p key={idx} className={styles.bodyParagraph}>
+                  <DetailParagraph key={idx}>
                     {paragraph}
-                  </p>
+                  </DetailParagraph>
                 ))}
               </section>
 
               <section id="highlights" className={styles.sectionBlock}>
                 <h2 className={styles.sectionTitle}>Key Clinical Highlights</h2>
-                <p className={styles.bodyParagraph}>
+                <DetailParagraph>
                   Core clinical, operational, and patient-safety milestones anchoring this chapter of Narayana Health&apos;s journey:
-                </p>
+                </DetailParagraph>
                 <DetailBulletList items={story.highlights} marginTop="none" />
               </section>
 
@@ -310,7 +255,7 @@ export default function AboutOverviewDetail({ story, relatedStories }: AboutOver
                 />
                 <div className={styles.governanceBox}>
                   <h3 className={styles.governanceTitle}>{story.impactCallout.title}</h3>
-                  <p className={styles.governanceText}>{story.impactCallout.body}</p>
+                  <DetailParagraph>{story.impactCallout.body}</DetailParagraph>
                 </div>
               </section>
 
@@ -322,9 +267,9 @@ export default function AboutOverviewDetail({ story, relatedStories }: AboutOver
 
               <section id="related" className={styles.sectionBlock}>
                 <h2 className={styles.sectionTitle}>More from Narayana Health Overview</h2>
-                <p className={styles.bodyParagraph}>
+                <DetailParagraph>
                   Explore additional clinical breakthroughs, institutional pillars, and digital innovations across the Narayana Health network:
-                </p>
+                </DetailParagraph>
                 <div className={styles.relatedGrid}>
                   {relatedStories.map((other) => (
                     <Link

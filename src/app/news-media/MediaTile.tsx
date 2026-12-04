@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Award, BookOpen, Camera, CalendarDays, HeartHandshake, Newspaper, Play, Headphones, Radio } from "lucide-react";
+import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
+import { Award, BookOpen, Camera, CalendarDays, HeartHandshake, Newspaper, Play, Headphones, Radio } from "lucide-react";
 import type { MediaStory } from "./media";
 import { storyFormat } from "./storyFormat";
 import styles from "./NewsMedia.module.css";
@@ -16,17 +17,36 @@ type Props = { story: MediaStory; small?: boolean; sizes?: string; attribution?:
 
 export default function MediaTile({ story, href, onOpen, small = false, sizes, attribution }: Props) {
   const Icon = story.videoId ? Play : story.photos?.length ? Camera : icons[story.kind as keyof typeof icons] || Newspaper;
-  const destination = href || (!story.videoId && !story.photos?.length ? story.href : undefined);
+  const storyHref = !story.videoId && !story.photos?.length ? story.href : undefined;
+  const destination = href ?? storyHref;
   const { action } = storyFormat(story);
+  const category = <>{story.kind}{story.date && <time dateTime={story.date}> · {formatDate(story.date)}</time>}</>;
+  if (!small) {
+    const primary = href !== undefined ? { label: action, href }
+      : storyHref ? { label: action, href: storyHref }
+      : { label: action, onActivate: onOpen, opensDialog: true };
+    return (
+      <LibraryPhotoCard
+        title={story.title}
+        category={category}
+        image={story.image}
+        sizes={sizes}
+        description={story.summary}
+        badge={<Icon size={16} aria-hidden />}
+        metadata={attribution || story.source}
+        primary={primary}
+      />
+    );
+  }
+
   const contents = <>
-    <Image src={story.image} alt="" fill sizes={sizes || (small ? "(max-width: 768px) 64vw, 25vw" : "(max-width: 768px) 92vw, 48vw")} />
+    <Image src={story.image} alt="" fill sizes={sizes || "(max-width: 768px) 64vw, 25vw"} />
     <span className={styles.tileShade} />
     <span className={styles.typeIcon}><Icon aria-hidden /></span>
     <span className={styles.tileCopy}>
-      <span className={styles.eyebrow}>{story.kind}{story.date && <time dateTime={story.date}> · {formatDate(story.date)}</time>}</span>
+      <span className={styles.eyebrow}>{category}</span>
       <strong>{story.title}</strong>
-      {small ? <span className={styles.tileAction}>{action} <ArrowUpRight size={16} aria-hidden /></span>
-        : <span className={styles.byline}>{attribution ? <span title={attribution}>{attribution}</span> : story.source}<ArrowUpRight aria-hidden /></span>}
+      <span className={styles.tileAction}>{action}</span>
     </span>
   </>;
   const props = { className: styles.tile, "data-small": small || undefined };

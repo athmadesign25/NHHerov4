@@ -18,6 +18,14 @@ const FACILITY_LIST: readonly Facility[] = [
     href: "/hospitals-clinics/bangalore/narayana-hospital-banashankari-bangalore",
   },
   {
+    id: "nh-55",
+    city: "Bangalore",
+    locality: "Bommasandra",
+    suffix: "Health City",
+    type: "hospital",
+    href: "/hospitals-clinics/bangalore/narayana-health-city-international-wing",
+  },
+  {
     id: "nh-38",
     city: "Bangalore",
     locality: "Bommasandra",
@@ -206,7 +214,7 @@ const FACILITY_LIST: readonly Facility[] = [
     city: "Jamshedpur",
     locality: "Bhalubasa",
     type: "hospital",
-    href: "https://www.narayanahealth.org/bnmh-dialysis-centre-jamshedpur",
+    href: "/hospitals-clinics?city=Jamshedpur",
   },
   {
     id: "nh-181",
@@ -227,7 +235,7 @@ const FACILITY_LIST: readonly Facility[] = [
     city: "Kolkata",
     locality: "Dum Dum Road",
     type: "hospital",
-    href: "https://www.narayanahealth.org/narayana-hrudayalaya-eye-care",
+    href: "/hospitals-clinics?city=Kolkata",
   },
   {
     id: "nh-267",
@@ -241,7 +249,7 @@ const FACILITY_LIST: readonly Facility[] = [
     city: "Kolkata",
     locality: "Salt Lake",
     type: "hospital",
-    href: "https://www.narayanahealth.org/rotary-narayana-nethralaya",
+    href: "/hospitals-clinics?city=Kolkata",
   },
   {
     id: "nh-1048",

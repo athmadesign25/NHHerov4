@@ -30,7 +30,8 @@ function useCarouselShowingCount(total: number, trackRef: React.RefObject<HTMLDi
     const slides = track.children;
     if (!slides || slides.length === 0) return;
     const firstSlide = slides[0] as HTMLElement;
-    const step = firstSlide.offsetWidth + 18;
+    const secondSlide = slides[1] as HTMLElement | undefined;
+    const step = secondSlide ? secondSlide.offsetLeft - firstSlide.offsetLeft : firstSlide.offsetWidth;
     const visibleSlots = Math.max(1, Math.floor((track.clientWidth + 18) / Math.max(step, 1)));
     const scrolledSlides = step > 0 ? Math.round(track.scrollLeft / step) : 0;
     const nextShown = Math.min(total, Math.max(visibleSlots, scrolledSlides + visibleSlots));
@@ -72,6 +73,7 @@ export interface NearbySpecialistsCarouselProps {
   subtitle?: string;
   doctors: SpecialistCarouselItem[];
   specialityFilter?: string;
+  directoryHref?: string;
   actionLabel?: string;
   actionIcon?: React.ReactNode;
   defaultVisible?: boolean;
@@ -87,6 +89,7 @@ export function NearbySpecialistsCarousel({
   subtitle = "Our senior surgeons and clinical specialists bring decades of experience, board certifications, and high procedural success rates.",
   doctors,
   specialityFilter = "",
+  directoryHref,
   actionLabel = "Book",
   actionIcon,
   hideCount = true,
@@ -164,7 +167,7 @@ export function NearbySpecialistsCarousel({
 
                   {doc.actionHref?.startsWith("tel:") ? <a href={doc.actionHref} className={styles.bookBtn} aria-label={`Call about ${doc.name}`}>
                     {actionIcon}<span>{actionLabel}</span>
-                  </a> : <Link href={doc.actionHref ?? procedureDoctorBookingHref(doc.name)} className={styles.bookBtn}>
+                  </a> : <Link href={doc.actionHref ?? directoryHref ?? procedureDoctorBookingHref(doc.name)} className={styles.bookBtn}>
                     {actionIcon}<span>{actionLabel}</span>
                   </Link>}
                 </div>
@@ -194,7 +197,7 @@ export function NearbySpecialistsCarousel({
       <div className={`${styles.footerLinkRow} ${sectionActions ? styles.sectionActionFooter : ""}`}>
         <Link
           href={
-            viewAllHref ?? (specialityFilter
+            viewAllHref ?? directoryHref ?? (specialityFilter
               ? `/doctors?speciality=${encodeURIComponent(specialityFilter)}`
               : "/doctors")
           }

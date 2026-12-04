@@ -85,12 +85,12 @@ export default function FeaturedDoctorsSection({
         {isMulti && (
           <>
             <div
-              className={`${styles.featuredEdgeFadeLeft} ${canScrollLeft ? styles.featuredEdgeFadeVisible : ""}`}
+              className={`${specialityStyles.featuredEdgeFadeLeft} ${canScrollLeft ? specialityStyles.featuredEdgeFadeVisible : ""}`}
               aria-hidden="true"
             />
             <button
               type="button"
-              className={`${specialityStyles.arrowBtn} ${styles.trackArrowLeft} ${specialityStyles.desktopOnly}`}
+              className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnLeft} ${specialityStyles.desktopOnly}`}
               onClick={scrollPrev}
               disabled={!canScrollLeft && activeIndex === 0}
               aria-label="Previous featured doctors"
@@ -101,13 +101,13 @@ export default function FeaturedDoctorsSection({
         )}
 
         <div
-          className={`${specialityStyles.featuredDoctorsContainer} ${styles.doctorsTrack} ${isSingle ? specialityStyles.featuredDoctorsContainerSingle : ""} ${isMulti ? specialityStyles.featuredDoctorsContainerCarousel : ""}`}
+          className={`${specialityStyles.featuredDoctorsContainer} ${isSingle ? specialityStyles.featuredDoctorsContainerSingle : ""} ${isMulti ? specialityStyles.featuredDoctorsContainerCarousel : ""}`}
           ref={trackRef}
           onScroll={handleScroll}
           data-fade-left={canScrollLeft ? "true" : "false"}
           data-fade-right={canScrollRight ? "true" : "false"}
         >
-          <div className={`${specialityStyles.topDoctorsGrid} ${styles.doctorsTrackRow} ${isSingle ? specialityStyles.topDoctorsGridSingle : ""} ${isMulti ? `${specialityStyles.topDoctorsGridCarousel} ${styles.doctorsGridRow}` : ""}`}>
+          <div className={`${specialityStyles.topDoctorsGrid} ${isSingle ? specialityStyles.topDoctorsGridSingle : ""} ${isMulti ? specialityStyles.topDoctorsGridCarousel : ""}`}>
             {doctors.map((doc, idx) => {
               const slug = doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
               const profileHref = `/doctors/${slug}`;
@@ -117,7 +117,7 @@ export default function FeaturedDoctorsSection({
                   ref={(el) => {
                     cardRefs.current[idx] = el;
                   }}
-                  className={`${specialityStyles.doctorBlendCard} ${styles.doctorCard} ${isSingle ? specialityStyles.doctorBlendCardSingle : ""}`}
+                  className={`${specialityStyles.doctorBlendCard} ${isSingle ? specialityStyles.doctorBlendCardSingle : ""}`}
                   initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
                   whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   viewport={{ once: true, margin: "-60px" }}
@@ -129,7 +129,7 @@ export default function FeaturedDoctorsSection({
                 >
                   <Link
                     href={profileHref}
-                    className={`${specialityStyles.doctorImageBlendCol} ${isMulti ? styles.doctorPhotoCol : ""}`}
+                    className={specialityStyles.doctorImageBlendCol}
                     aria-label={`View profile of ${doc.name}`}
                   >
                     <Image
@@ -141,12 +141,12 @@ export default function FeaturedDoctorsSection({
                     />
                   </Link>
 
-                  <div className={`${specialityStyles.doctorTextCol} ${styles.doctorCardBody}`}>
-                    <div className={`${specialityStyles.doctorTextTop} ${styles.doctorBioTop}`}>
+                  <div className={specialityStyles.doctorTextCol}>
+                    <div className={specialityStyles.doctorTextTop}>
                       {doc.bio && (
-                        <div className={`${specialityStyles.doctorCardBioWrapper} ${styles.doctorBioStack}`}>
+                        <div className={specialityStyles.doctorCardBioWrapper}>
                           {doc.bio.split("\n\n").map((para, pIdx) => (
-                            <p key={pIdx} className={`${specialityStyles.doctorCardBio} ${styles.doctorBioParagraph}`}>
+                            <p key={pIdx} className={specialityStyles.doctorCardBio}>
                               {para}
                             </p>
                           ))}
@@ -154,20 +154,20 @@ export default function FeaturedDoctorsSection({
                       )}
                     </div>
 
-                    <div className={`${specialityStyles.identityText} ${styles.doctorIdentity}`}>
-                      <h3 className={`${specialityStyles.name} ${styles.doctorName}`} aria-label={doc.name}>
+                    <div className={specialityStyles.identityText}>
+                      <h3 className={specialityStyles.name} aria-label={doc.name}>
                         <span>{doc.name}</span>
                       </h3>
                       <div className={specialityStyles.identityMeta}>
                         <div className={specialityStyles.specialityGroup}>
-                          <span className={`${specialityStyles.speciality} ${styles.doctorSpeciality}`}>
+                          <span className={specialityStyles.speciality}>
                             {doc.speciality || doc.designation}
                           </span>
                         </div>
                       </div>
                       <Link
                         href={profileHref}
-                        className={`${specialityStyles.profileLink} ${styles.doctorProfileLink}`}
+                        className={specialityStyles.profileLink}
                         aria-label={`View profile of ${doc.name}`}
                       >
                         View profile
@@ -183,12 +183,12 @@ export default function FeaturedDoctorsSection({
         {isMulti && (
           <>
             <div
-              className={`${styles.featuredEdgeFadeRight} ${canScrollRight ? styles.featuredEdgeFadeVisible : ""}`}
+              className={`${specialityStyles.featuredEdgeFadeRight} ${canScrollRight ? specialityStyles.featuredEdgeFadeVisible : ""}`}
               aria-hidden="true"
             />
             <button
               type="button"
-              className={`${specialityStyles.arrowBtn} ${styles.trackArrowRight} ${specialityStyles.desktopOnly}`}
+              className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnRight} ${specialityStyles.desktopOnly}`}
               onClick={() => scrollNext(doctors.length)}
               disabled={!canScrollRight}
               aria-label="Next featured doctors"
@@ -200,7 +200,7 @@ export default function FeaturedDoctorsSection({
       </div>
 
       {doctors.length > 1 && (
-        <div className={`${specialityStyles.featuredDoctorCarouselControls} ${isMulti ? specialityStyles.featuredDoctorCarouselControlsWeb : ""} ${styles.dotsControls}`}>
+        <div className={`${specialityStyles.featuredDoctorCarouselControls} ${isMulti ? specialityStyles.featuredDoctorCarouselControlsWeb : ""}`}>
           <div className={specialityStyles.doctorCarouselDots} role="tablist" aria-label="Featured doctors carousel pagination">
             {doctors.map((_, idx) => (
               <button

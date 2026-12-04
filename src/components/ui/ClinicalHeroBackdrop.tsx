@@ -1,17 +1,23 @@
 "use client";
 
+import { useClinicalScrim } from "./ClinicalScrimPreview";
 import Image from "next/image";
+import CrossfadePhoto from "./CrossfadePhoto";
 import { motion, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import styles from "./ClinicalHeroBackdrop.module.css";
 
 interface Props {
   src: string;
+  slides?: readonly string[];
+  activeIndex?: number;
   alt?: string;
   priority?: boolean;
+  sizes?: string;
   rightFocal?: boolean;
   imagePosition?: string;
   bottomOnlyMobile?: boolean;
+  warmPhoto?: boolean;
   videoSrc?: string;
   renderMedia?: (className: string) => React.ReactNode;
   showMedia?: boolean;
@@ -20,24 +26,34 @@ interface Props {
 /** Shared photography, text scrim and fold transition for library heroes. */
 export default function ClinicalHeroBackdrop({
   src,
+  slides,
+  activeIndex = 0,
   alt = "",
   priority = true,
+  sizes = "100vw",
   rightFocal = true,
   imagePosition,
+  warmPhoto,
   videoSrc,
   renderMedia,
   showMedia = true,
 }: Props) {
   const reduceMotion = useReducedMotion();
+  const version = useClinicalScrim();
   if (!showMedia) return null;
+  const multiSlides = slides && slides.length > 1 ? slides : null;
+  const activeSlide = multiSlides ? multiSlides[activeIndex % multiSlides.length] ?? src : src;
   return (
-    <div data-clinical-scrim="v5" data-warm-photo={src.startsWith("/images/clinical-library/nh-palette/warm/") || undefined} className={`${styles.heroBg} ${styles.speciality} ${rightFocal ? styles.rightFocal : ""}`}>
+    <div data-clinical-scrim={version} data-warm-photo={(warmPhoto ?? activeSlide.startsWith("/images/clinical-library/nh-palette/warm/")) || undefined} className={`${styles.heroBg} ${version === "v1" ? styles.daylight : styles.speciality} ${rightFocal ? styles.rightFocal : ""}`}>
       <motion.div className={styles.heroBgMotion} initial={reduceMotion ? false : { scale: 1.02 }}
         animate={{ scale: 1 }} transition={{ duration: duration.slowest, ease: ease.spring }}>
         {renderMedia ? renderMedia(styles.heroBgImage) : videoSrc && !reduceMotion ? (
           <video src={videoSrc} poster={src} autoPlay loop muted playsInline aria-hidden="true" className={styles.heroBgImage} style={imagePosition ? { objectPosition: imagePosition } : undefined} />
+        ) : multiSlides ? (
+          <CrossfadePhoto src={activeSlide} alt={alt} prioritySrc={priority ? multiSlides[0] : undefined}
+            sizes={sizes} className={styles.heroBgImage} style={imagePosition ? { objectPosition: imagePosition } : undefined} />
         ) : (
-          <Image src={src} alt={alt} fill priority={priority} sizes="100vw" className={styles.heroBgImage} style={imagePosition ? { objectPosition: imagePosition } : undefined} />
+          <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className={styles.heroBgImage} style={imagePosition ? { objectPosition: imagePosition } : undefined} />
         )}
         <div className={styles.heroGlass} aria-hidden="true" />
         <div className={styles.heroLeftScrim} aria-hidden="true" />

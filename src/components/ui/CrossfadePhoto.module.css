@@ -1,0 +1,11 @@
+.photo[data-incoming] { opacity: 0; }
+.photo[data-ready] { animation: dissolve var(--photo-fade-duration, var(--duration-slow)) var(--ease-out) forwards; }
+
+@keyframes dissolve {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo[data-ready] { animation-duration: var(--duration-instant); }
+}

@@ -26,17 +26,13 @@
 .hero {
   position: relative;
   width: 100%;
-  min-height: calc(620px + var(--library-hero-extension, 0px));
+  min-height: calc(var(--library-listing-hero-height) + var(--library-hero-extension, 0px));
   display: flex;
   align-items: center;
   padding-top: calc(var(--nav-height, 72px) + 32px);
   padding-bottom: calc(48px + var(--library-hero-extension, 0px));
   overflow: hidden;
   background: transparent;
-}
-
-.hero:is([data-scrim-mode="v4"], [data-scrim-mode="v5"]) :is(h1, p, [data-hero-stats] span, [data-hero-stats] div) {
-  text-shadow: 0 var(--space-1) var(--space-12) rgba(var(--black-rgb), .35);
 }
 
 @media (max-width: 900px) {
@@ -131,16 +127,11 @@
   line-height: 1.18;
   letter-spacing: -0.025em;
   margin: 0 0 14px 0;
+  text-shadow: none;
 }
 
 .heroSubtitle {
-  font-family: var(--font-family, inherit);
-  font-size: var(--font-size-lg, 18px);
-  color: var(--slate-50, #f8fafc);
-  line-height: 1.45;
-  margin: 0 0 28px 0;
-  max-width: 680px;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+  composes: introduction from "./ListingIntroduction.module.css";
 }
 
 @media (max-width: 768px) {
@@ -150,13 +141,6 @@
     line-height: var(--leading-tight, 1.18);
     letter-spacing: -0.02em;
     text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
-  }
-
-  .heroSubtitle {
-    font-size: var(--font-size-sm, 14px);
-    line-height: 1.5;
-    color: rgba(var(--white-rgb, 255, 255, 255), 0.86);
-    margin: 0 0 20px 0;
   }
 }
 
@@ -169,113 +153,50 @@
 }
 
 .ctaBtn {
-  position: relative;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 12px 28px;
-  border-radius: 8px;
-  border: 1.5px solid var(--white, #ffffff);
-  background: var(--white, #ffffff);
-  color: var(--color-primary, #034EA2);
-  font-family: var(--font-family, inherit);
-  font-size: var(--font-size-base, 16px);
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
-  box-shadow: 0 4px 16px rgba(var(--black-rgb, 0, 0, 0), 0.12);
-}
-
-.ctaBtn:hover {
-  background: rgba(var(--white-rgb, 255, 255, 255), 0.92);
-  border-color: rgba(var(--white-rgb, 255, 255, 255), 0.92);
-  color: var(--color-primary-dark, #023d80);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(var(--black-rgb, 0, 0, 0), 0.20);
+  composes: heroButton from "./DetailHeroLink.module.css";
 }
 
 .ctaBtnPrimary {
-  border-radius: var(--radius-full, 9999px);
-  background: var(--color-primary, #034EA2);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.15);
-}
-
-.ctaBtnPrimary:hover {
-  background: #023d80;
-  border-color: rgba(255, 255, 255, 0.25);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(3, 78, 162, 0.45);
-  color: #ffffff;
+  --hero-action-bg: var(--blue-brand);
+  --hero-action-ink: var(--white);
+  --hero-action-border: var(--blue-brand);
+  --hero-action-hover-bg: var(--color-primary-dark);
 }
 
 .ctaBtnEmergency {
-  border-radius: var(--radius-full, 9999px);
-  background: var(--color-emergency, #ED1C24);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.2);
+  --hero-action-bg: var(--red-emergency);
+  --hero-action-ink: var(--white);
+  --hero-action-border: var(--red-emergency);
+  --hero-action-hover-bg: var(--red-emergency-dark);
 }
 
-.ctaBtnEmergency:hover {
-  background: #d4141b;
-  border-color: rgba(255, 255, 255, 0.3);
-  transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(237, 28, 36, 0.45);
-  color: #ffffff;
+.ctaBtnSecondary,
+.ctaBtnOutline {
+  --hero-action-bg: transparent;
+  --hero-action-ink: var(--white);
+  --hero-action-border: rgba(var(--white-rgb), .6);
+  --hero-action-hover-border: var(--white);
+  --hero-action-hover-bg: rgba(var(--white-rgb), .2);
 }
 
 .ctaBtnSecondary {
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.25);
-}
-
-.ctaBtnSecondary:hover {
-  background: rgba(255, 255, 255, 0.22);
-  border-color: rgba(255, 255, 255, 0.4);
-  transform: translateY(-2px);
-  color: #ffffff;
-}
-
-.ctaBtnOutline {
-  border-radius: 8px;
-  background: transparent;
-  color: #ffffff;
-  border-color: rgba(255, 255, 255, 0.35);
-}
-
-.ctaBtnOutline:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: #ffffff;
-  transform: translateY(-2px);
-  color: #ffffff;
+  --hero-action-bg: rgba(var(--white-rgb), .12);
+  backdrop-filter: blur(var(--space-12));
 }
 
 .ctaBtnGhost {
-  background: transparent;
-  color: #ffffff;
-  padding-left: 0;
-  padding-right: 0;
-  box-shadow: none;
-  border: none;
+  --hero-action-bg: transparent;
+  --hero-action-ink: var(--white);
+  --hero-action-border: transparent;
+  --hero-action-hover-bg: transparent;
+  padding-inline: var(--space-8);
 }
 
+.ctaBtnGhost,
 .ctaBtnGhost:hover {
-  color: rgba(255, 255, 255, 0.85);
-  transform: translateX(2px);
-}
-
-@media (max-width: 768px) {
-  .ctaBtn {
-    font-size: var(--font-size-sm, 14px);
-    padding: 10px 20px;
-  }
+  box-shadow: none;
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
 }
 
 .ctaIcon {

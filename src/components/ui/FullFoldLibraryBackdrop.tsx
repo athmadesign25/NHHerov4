@@ -8,14 +8,19 @@ import styles from "./FullFoldLibraryBackdrop.module.css";
 
 export interface FullFoldLibraryBackdropProps {
   src: string;
+  slides?: readonly string[];
+  activeIndex?: number;
+  warmPhoto?: boolean;
   alt?: string;
   rightFocal?: boolean;
   priority?: boolean;
+  sizes?: string;
   heroId?: string;
   heroSelector?: string;
   belowHeroId?: string;
   heroGapDesktop?: number;
   heroGapMobile?: number;
+  frameMediaToHero?: boolean;
 }
 
 /**
@@ -25,14 +30,19 @@ export interface FullFoldLibraryBackdropProps {
  */
 export default function FullFoldLibraryBackdrop({
   src,
+  slides,
+  activeIndex,
+  warmPhoto,
   alt = "",
   rightFocal = true,
   priority = true,
+  sizes,
   heroId,
   heroSelector,
   belowHeroId,
   heroGapDesktop = 16,
   heroGapMobile = 12,
+  frameMediaToHero = false,
 }: FullFoldLibraryBackdropProps) {
   const {
     progress,
@@ -44,7 +54,7 @@ export default function FullFoldLibraryBackdrop({
 
   const bleedRef = useRef<HTMLDivElement>(null);
   const fullHeightMv = useMotionValue(980);
-  const heroHeightMv = useMotionValue(560);
+  const heroHeightMv = useMotionValue<number | string>(frameMediaToHero ? "var(--full-fold-hero-height, 100svh)" : 560);
   const heroTopMv = useMotionValue(0);
 
   // Synchronized GPU opacity handoff: no 1-frame snap on rapid mobile scroll
@@ -76,7 +86,7 @@ export default function FullFoldLibraryBackdrop({
       const belowEl = belowHeroId ? document.getElementById(belowHeroId) : null;
 
       let heroH = Math.max(340, Math.round(heroEl.offsetHeight));
-      if (belowEl) {
+      if (belowEl && !frameMediaToHero) {
         const belowDistance = Math.round(belowEl.getBoundingClientRect().top - heroRect.top - gap);
         if (belowDistance >= 320) {
           heroH = belowDistance;
@@ -115,6 +125,7 @@ export default function FullFoldLibraryBackdrop({
     belowHeroId,
     heroGapDesktop,
     heroGapMobile,
+    frameMediaToHero,
     fullHeightMv,
     heroHeightMv,
     heroTopMv,
@@ -130,14 +141,18 @@ export default function FullFoldLibraryBackdrop({
         aria-hidden="true"
         style={{ height: fullHeightMv, opacity: bleedOpacity }}
       >
-        <div className={styles.sharedCanvas} style={{ height: "100%" }}>
+        <motion.div className={styles.sharedCanvas} data-hero-frame={frameMediaToHero || undefined} style={{ height: frameMediaToHero ? heroHeightMv : "100%" }}>
           <ClinicalHeroBackdrop
             src={src}
+            slides={slides}
+            activeIndex={activeIndex}
+            warmPhoto={warmPhoto}
             alt={alt}
             priority={priority}
+            sizes={sizes}
             rightFocal={rightFocal}
           />
-        </div>
+        </motion.div>
       </motion.div>
 
       <motion.div
@@ -153,11 +168,15 @@ export default function FullFoldLibraryBackdrop({
           ["--v4-edges-opacity" as string]: 0,
         }}
       >
-        <motion.div className={styles.sharedCanvas} style={{ height: fullHeightMv }}>
+        <motion.div className={styles.sharedCanvas} style={{ height: frameMediaToHero ? heroHeightMv : fullHeightMv }}>
           <ClinicalHeroBackdrop
             src={src}
+            slides={slides}
+            activeIndex={activeIndex}
+            warmPhoto={warmPhoto}
             alt=""
             priority={false}
+            sizes={sizes}
             rightFocal={rightFocal}
           />
         </motion.div>

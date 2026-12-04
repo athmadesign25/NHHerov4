@@ -18,6 +18,8 @@ export interface FacilityProfile {
   directions: string;
   map: string;
   overview: string[];
+  heroImage?: string;
+  heroAlternates?: string[];
   gallery: string[];
   stats: { label: string; value: string }[];
   technologies: TechnologyItem[];

@@ -19,6 +19,7 @@
   --color-speciality-fold: #060c18;
   --color-library-v3-surface-rgb: 45, 56, 67;
   --color-library-v3-surface: rgb(var(--color-library-v3-surface-rgb));
+  --library-listing-hero-height: 620px;
   /* Two lines of the fluid clinical library heading. */
   --library-title-pair: calc(2 * 1.18 * clamp(28px, 3.2vw, 44px));
   --speciality-fold-height: clamp(140px, 24vh, 240px);
@@ -264,6 +265,12 @@
   --leading-body: 1.5;
   --leading-relaxed: 1.65;
 
+  /* Listing text roles follow the Treatments & Procedures directory. */
+  --listing-intro-font: 400 var(--font-size-lg)/1.45 var(--font-family);
+  --listing-body-font: 400 var(--font-size-base)/var(--leading-body) var(--font-family);
+  --listing-card-title-font: 700 var(--font-size-xl)/var(--leading-snug) var(--font-family);
+  --listing-preview-font: 400 13px/20px var(--font-family);
+
   /* ── SPACING ──────────────────────────────────────────────────────────
      Named by the pixel value, so there is never a question of which token
      a given gap wants. --space-12 is 12px.
@@ -411,6 +418,14 @@
   --shadow-inset-highlight: inset 0 1px 0 rgba(var(--white-rgb), 0.16);
 
   /* Card frosted scrim tokens — slight neutral dark glass at rest & hover (no royal-blue wash) */
+  --contributor-card-height: 310px;
+  --contributor-card-phone-height: 320px;
+  --library-card-height: 440px;
+  --library-card-phone-min-height: 350px;
+  --library-card-scrim-height: 250px;
+  --library-card-phone-scrim-height: 240px;
+  --library-card-action-height: 38px;
+  --library-card-touch-target: 44px;
   --card-scrim-rest: linear-gradient(
     180deg,
     transparent 0%,
@@ -658,6 +673,8 @@ body:has([data-specialities-page]) #main-content { background-color: transparent
 @media (max-width: 768px) {
   :root {
     --library-title-pair: calc(2 * var(--leading-tight) * clamp(25px, 6.8vw, 30px));
+    --listing-intro-font: 400 var(--font-size-sm)/var(--leading-body) var(--font-family);
+    --listing-card-title-font: 700 clamp(var(--font-size-lg), 4.8vw, 21px)/1.25 var(--font-family);
     --section-y-lg: 96px;
     --section-y: 72px;
     --section-y-sm: 40px;

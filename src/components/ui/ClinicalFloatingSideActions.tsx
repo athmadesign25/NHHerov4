@@ -137,7 +137,7 @@ export default function ClinicalFloatingSideActions({
 
   useEffect(() => {
     const checkViewport = () => {
-      setIsMobileOrTablet(typeof window !== "undefined" && window.innerWidth <= 1024);
+      setIsMobileOrTablet(typeof window !== "undefined" && window.innerWidth <= 1100);
     };
     checkViewport();
     window.addEventListener("resize", checkViewport, { passive: true });

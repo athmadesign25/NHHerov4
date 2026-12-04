@@ -1,30 +1,35 @@
 "use client";
 
-import { createContext, Suspense, useContext, useLayoutEffect, useState, type ReactNode } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { createContext, useContext, type ReactNode } from "react";
+import { useSearchParams } from "next/navigation";
 
-export type ScrimVersion = "v1" | "v2" | "v3";
-const ScrimContext = createContext<ScrimVersion>("v2");
+export const scrimVersions = {
+  v1: "White scrim",
+  v2: "Navy scrim",
+  v3: "Lighter navy scrim",
+  v4: "Full-fold blur",
+  v5: "Full-fold black blur and fold blend",
+} as const;
+type ScrimVersion = keyof typeof scrimVersions;
 
-function PreviewQuery({ select }: { select: (version: ScrimVersion) => void }) {
-  const params = useSearchParams();
-  const requested = params.get("scrim");
-  const version = requested === "v1" || requested === "v3" ? requested : "v2";
-  useLayoutEffect(() => select(version), [select, version]);
-  return null;
-}
+const ScrimContext = createContext<ScrimVersion | null>(null);
 
-export function useClinicalScrim() {
+export function usePreviewScrim() {
   return useContext(ScrimContext);
 }
 
+export function useClinicalScrim() {
+  return usePreviewScrim() ?? "v5";
+}
+
+function isScrimVersion(value: string | null): value is ScrimVersion {
+  return value !== null && Object.hasOwn(scrimVersions, value);
+}
+
 export default function ClinicalScrimPreview({ children }: { children: ReactNode }) {
-  const [version, select] = useState<ScrimVersion>("v2");
-  const section = usePathname().split("/")[1];
-  const previewEnabled = section !== "specialities" && section !== "centre-of-excellence";
+  const requested = useSearchParams().get("scrim");
   return (
-    <ScrimContext.Provider value={previewEnabled ? version : "v2"}>
-      {previewEnabled && <Suspense fallback={null}><PreviewQuery select={select} /></Suspense>}
+    <ScrimContext.Provider value={isScrimVersion(requested) ? requested : "v5"}>
       {children}
     </ScrimContext.Provider>
   );

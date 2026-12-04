@@ -76,9 +76,7 @@
 }
 
 .sectionSubtitle {
-  font-family: var(--font-family);
-  font-size: clamp(15px, 1.9vw, 16px);
-  line-height: 1.55;
+  font: var(--listing-body-font);
   color: var(--slate-500);
   margin: 0;
   max-width: 680px;
@@ -424,9 +422,7 @@
 }
 
 .itemDesc {
-  font-family: var(--font-family);
-  font-size: 14px;
-  line-height: 1.54;
+  font: var(--listing-body-font);
   color: var(--slate-600);
   margin: 0;
   display: -webkit-box;
@@ -478,8 +474,7 @@
 }
 
 .pointBody {
-  font-size: 13.5px;
-  line-height: 1.46;
+  font: var(--listing-body-font);
   color: var(--slate-500);
   margin: 0;
   display: -webkit-box;
@@ -548,8 +543,6 @@
   }
 
   .itemDesc {
-    font-size: 13.5px;
-    line-height: 1.45;
     -webkit-line-clamp: 3;
     line-clamp: 3;
   }
@@ -560,11 +553,6 @@
 
   .pointHeading {
     font-size: 13.5px;
-  }
-
-  .pointBody {
-    font-size: var(--font-size-xs);
-    line-height: 1.4;
   }
 
   .knowMoreBtn {
