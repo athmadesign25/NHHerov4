@@ -12,6 +12,6 @@
 .oneHealth { width: calc(var(--sp-4) + var(--sp-1) / 2); max-width: none; height: auto; }
 .nh { width: var(--benefit-icon-size, var(--space-20)); height: var(--benefit-icon-size, var(--space-20)); }
 .coin { display: block; flex: none; width: var(--benefit-icon-size, var(--space-20)); height: var(--benefit-icon-size, var(--space-20)); }
-.coinGradientStart { stop-color: color-mix(in srgb, var(--color-warning) 75%, var(--color-text-inverse)); }
-.coinGradientEnd { stop-color: var(--color-warning); }
+.coinGradientStart { stop-color: var(--color-health-credit-start); }
+.coinGradientEnd { stop-color: var(--color-health-credit-end); }
 .coinSymbol { fill: color-mix(in srgb, var(--journey-ink-gold) 45%, var(--color-text-inverse)); }

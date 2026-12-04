@@ -45,6 +45,6 @@
 }
 .switch { display: block; width: var(--space-32); height: var(--space-20); padding: var(--space-2); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-text-secondary) 28%, transparent); transition: background-color var(--duration-base) var(--ease-out); }
 .switch > span { display: block; width: var(--space-16); height: var(--space-16); border-radius: var(--radius-full); background: var(--color-surface); box-shadow: var(--elevation-1); transition: transform var(--duration-base) var(--ease-out); }
-.ticketButton[aria-checked="true"] .switch { background: var(--journey-paper-gold); }
+.ticketButton[aria-checked="true"] .switch { background: var(--gradient-health-credit); }
 .ticketButton[aria-checked="true"] .switch > span { transform: translateX(var(--space-12)); }
 @media (prefers-reduced-motion: reduce) { .switch, .switch > span { transition: none; } }
