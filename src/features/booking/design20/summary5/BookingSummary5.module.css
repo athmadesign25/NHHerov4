@@ -86,3 +86,7 @@
   .appointmentGroup > h2, .paymentDetails > h2, .layout [data-summary-benefits] > h2 { margin-bottom: var(--space-16); }
   .layout [data-summary-benefits] > div { gap: var(--space-12); }
 }
+
+/* Use a gap instead of inline margin so wrapped distance pills align with the name. */
+.hospitalDetails { display: flex; flex-wrap: wrap; align-items: center; column-gap: var(--space-8); row-gap: var(--space-4); }
+.hospitalDetails > [data-hospital-directions] { margin-inline-start: 0; }
