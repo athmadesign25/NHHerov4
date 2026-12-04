@@ -89,3 +89,5 @@
 @media (hover: hover) { .home:hover { background: var(--color-primary-dark); } .secondary:hover { background: var(--color-primary-light); } .calendar:hover, .help a:hover, .textAction:hover { color: var(--color-primary-dark); text-decoration: underline; } }
 @media (prefers-reduced-motion: reduce) { .ticket, .success { transform: none !important; opacity: 1 !important; } .home { transition: none; } .titleSweep { display: none; } }
 @media (forced-colors: active) { .paperFill { fill: Canvas; } .outline { stroke: CanvasText; } .success { border: var(--space-1) solid CanvasText; } }
+
+.inlineDetail { flex-wrap: wrap; row-gap: var(--space-4); }
