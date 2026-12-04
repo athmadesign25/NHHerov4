@@ -449,3 +449,11 @@
 @media (max-width: 768px) { .sideControls .doctorCard { height: calc(var(--space-128) * 3 + var(--space-96)); min-height: calc(var(--space-128) * 3 + var(--space-96)); } }
 
 @media (max-width: 768px) { .sideControls .headerRow { margin-bottom: var(--space-16); } }
+
+/* Emergency cards have independent profile and telephone targets. */
+.doctorProfileLink { position: absolute; inset: 0; z-index: 2; border-radius: inherit; }
+.doctorProfileLink:focus-visible { outline: var(--space-2) solid var(--white); outline-offset: calc(var(--space-4) * -1); }
+.linkedDoctorCard .doctorOverlayContent { z-index: 3; pointer-events: none; }
+.linkedDoctorCard .bookBtn { position: relative; pointer-events: auto; gap: var(--space-6); font-weight: 500; }
+.linkedDoctorCard .bookBtn svg { width: var(--space-16); height: var(--space-16); flex: none; }
+.sideControls .sectionActionFooter { margin-top: var(--space-32); }

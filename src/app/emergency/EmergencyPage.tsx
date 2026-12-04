@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import Image, { getImageProps } from "next/image";
 import type Lenis from "lenis";
 import { motion, useReducedMotion } from "framer-motion";
-import { Activity, ArrowRight, ArrowUpRight, Award, Brain, Clock3, HeartPulse, LayoutList, MapPin, Play, ShieldCheck, Stethoscope, Users, X } from "lucide-react";
+import { Activity, Award, Brain, Clock3, HeartPulse, LayoutList, MapPin, Play, ShieldCheck, Stethoscope, Users, X } from "lucide-react";
 import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import EmergencyCareExplorer from "./EmergencyCareExplorer";
 import EmergencyLocationContent from "./EmergencyLocationContent";
@@ -15,7 +15,6 @@ import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import HospitalCarousel from "@/components/ui/HospitalCarousel";
 import Link from "next/link";
-import actionStyles from "@/components/layout/navigation/MenuAction.module.css";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import BlogArticleCard from "@/components/blog/BlogArticleCard";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
@@ -222,12 +221,12 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
       <div className={styles.heroShade} aria-hidden="true" />
       <div className={`${styles.container} ${styles.heroInner}`}><div className={styles.nearLockup}>
         <h1 id="emergency-title" className={styles.nearTitle}><Image src="/emergency/near-campaign-v2.webp" alt="With you. NEAR you. Narayana Emergency Ambulance Response." fill sizes="(max-width: 768px) 384px, 576px" preload className={styles.nearArtwork} /></h1>
-        <div className={styles.heroPhone}><p>One number for every medical need</p><a className={styles.phoneNumber} href={CALL} aria-label={`Call ${PHONE}`}>{PHONE}</a><motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${styles.callButton}`} initial="initial" whileHover="animate" whileFocus="animate"><PhoneCall animateOnHover aria-hidden="true" /><span>Call Now</span><ArrowUpRight aria-hidden="true" /></motion.a></div>
+        <div className={styles.heroPhone}><p>One number for every medical need</p><a className={styles.phoneNumber} href={CALL} aria-label={`Call ${PHONE}`}>{PHONE}</a><motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${styles.callButton}`} initial="initial" whileHover="animate" whileFocus="animate"><PhoneCall animateOnHover aria-hidden="true" /><span>Call Now</span></motion.a></div>
       </div></div>
     </motion.section>
     </motion.div>
 
-    {locationPage ? <EmergencyLocationContent location={locationPage} cities={locationLinks} /> : <>
+    {locationPage ? <EmergencyLocationContent key={locationPage.slug} location={locationPage} cities={locationLinks} /> : <>
     <div ref={tabs} className={`${styles.mainTabs} ${tabsPinned ? styles.tabsPinned : ""}`} data-emergency-tabs data-nav-theme="light">{renderTabs()}</div>
     <div ref={chapter} className={styles.tabExperience} data-nav-theme="light">
     <div ref={panel} id="emergency-tab-panel" role={compact ? "region" : "tabpanel"} aria-label={compact ? sections.find(item => item.id === active)?.label : undefined} aria-labelledby={compact ? undefined : `emergency-tab-${active}`} tabIndex={-1}>
@@ -245,14 +244,14 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
 
     {(active === "overview" || active === "expertise") && <section id="expertise" className={`${styles.section} ${styles.container}`} aria-labelledby="expertise-title">
       <motion.div {...reveal} className={styles.sectionHeader}><h2 id="expertise-title" className={styles.sectionTitle}>{content.team.title}</h2><p className={styles.subtitle}>{content.team.subtitle}</p></motion.div>
-      <div className={styles.teamGrid}>{content.team.items.slice(0, active === "expertise" ? content.team.items.length : 6).map((item, index) => { const Icon = teamIcons[index]; return <motion.article {...reveal} key={item.title} className={styles.teamCard}><span className={styles.iconBox}><Icon aria-hidden="true" /></span><div><h3>{item.title}</h3><p>{item.subtitle}</p></div></motion.article>; })}</div>
+      <div className={styles.teamGrid}>{content.team.items.slice(0, active === "expertise" ? content.team.items.length : 6).map((item, index) => { const Icon = teamIcons[index]; return <motion.article {...reveal} key={item.title} className={styles.teamCard}><span key="icon" className={styles.iconBox}><Icon aria-hidden="true" /></span><div key="copy"><h3>{item.title}</h3><p>{item.subtitle}</p></div></motion.article>; })}</div>
       {active === "overview" && <div className={styles.centerAction}><button type="button" className={sectionButton.button} data-section-action onClick={() => changeTab("expertise")}>Explore our expertise</button></div>}
     </section>}
 
     {active === "expertise" && <>
       <section className={styles.section} aria-labelledby="protocol-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="protocol-title" className={styles.sectionTitle}>{content.protocols.title}</h2><p className={styles.subtitle}>{content.protocols.subtitle}</p></motion.div>
         <div className={`${styles.container} ${styles.photoRail}`}><WholeCardCarousel label="Emergency protocols" labelledBy="protocol-title" staticMotion={calm}>
-          {content.protocols.items.map((item, index) => <motion.article {...reveal} key={item.title} className={styles.photoCard}><Image src={`/emergency/protocol-${index}.webp`} alt="" fill sizes="(max-width: 768px) 85vw, 512px" /><div className={styles.photoCardShade} aria-hidden="true" /><div className={styles.photoCardCopy}><h3>{item.title}</h3><p className={styles.protocolHeading}>{item.heading}</p><p>{item.description}</p></div></motion.article>)}
+          {content.protocols.items.map((item, index) => <motion.article {...reveal} key={item.title} className={styles.photoCard}><Image key="photo" src={`/emergency/protocol-${index}.webp`} alt="" fill sizes="(max-width: 768px) 85vw, 512px" /><div key="shade" className={styles.photoCardShade} aria-hidden="true" /><div key="copy" className={styles.photoCardCopy}><h3>{item.title}</h3><p className={styles.protocolHeading}>{item.heading}</p><p>{item.description}</p></div></motion.article>)}
         </WholeCardCarousel></div>
       </section>
       <section className={`${styles.performanceSection} ${styles.container}`} aria-labelledby="performance-title">
@@ -277,7 +276,7 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
           <EmergencyLocationPicker value={city} options={hospitalCities.map(item => ({ value: item.label, label: item.label }))} onChange={setCity} />
         </motion.div>
         <HospitalCarousel key={city} hospitals={hospitals} theme="light" compact />
-        <div className={styles.centerAction}><Link href="/hospitals-clinics" className={`${actionStyles.action} ${styles.careCentresAction}`}><span className={actionStyles.label}>Explore all care centres</span><ArrowRight aria-hidden="true" /></Link></div>
+        <div className={styles.centerAction}><Link href="/hospitals-clinics" className={sectionButton.button} data-section-action>Explore all care centres</Link></div>
         {hospitals.length === 0 && <p className={styles.empty}>No locations are listed for this city on the current directory. <a href={CALL}>Call {PHONE}</a> for assistance.</p>}
       </div>
     </section>}
@@ -305,7 +304,7 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
       </section>
 
 <section className={styles.section} data-nav-theme="light" aria-labelledby="why-emergency-title"><div className={styles.container}><motion.div {...reveal} className={styles.sectionHeader}><h2 id="why-emergency-title" className={styles.sectionTitle}>{content.benefits.title}</h2><p className={styles.subtitle}>{content.benefits.subtitle}</p></motion.div>
-      <motion.div {...appear} className={styles.careGrid}>{content.benefits.items.map((item, index) => <motion.article {...cardBlur(index)} key={item.title} className={styles.careCard} data-card={index} data-nav-theme="dark"><Image src={["/navigation/services-ambulance.webp", "/emergency/care-1.webp", "/assets/doctor_team.png"][index]} alt={item.title} fill sizes="(max-width: 768px) 90vw, 40vw" className={styles.coverPhoto} /><div className={styles.cardWash} /><div className={styles.careCopy}><h3>{item.title}</h3><p>{item.description}</p></div></motion.article>)}</motion.div>
+      <motion.div {...appear} className={styles.careGrid}>{content.benefits.items.map((item, index) => <motion.article {...cardBlur(index)} key={item.title} className={styles.careCard} data-card={index} data-nav-theme="dark"><Image key="photo" src={["/navigation/services-ambulance.webp", "/emergency/care-1.webp", "/assets/doctor_team.png"][index]} alt={item.title} fill sizes="(max-width: 768px) 90vw, 40vw" className={styles.coverPhoto} /><div key="shade" className={styles.cardWash} /><div key="copy" className={styles.careCopy}><h3>{item.title}</h3><p>{item.description}</p></div></motion.article>)}</motion.div>
     </div></section>
 
 <section className={styles.section} data-nav-theme="light" aria-labelledby="inside-er-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="inside-er-title" className={styles.sectionTitle}>{content.video.title}</h2><p className={styles.subtitle}>{content.video.subtitle}</p></motion.div>
