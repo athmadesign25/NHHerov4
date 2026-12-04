@@ -10,7 +10,7 @@ import { announcementStore } from "@/components/marketing/AnnouncementCenter/ann
 import { searchDockProgress } from "./dockProgress";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion, useMotionValue, useTransform, useMotionValueEvent, MotionValue } from "framer-motion";
-import { Search, X, CalendarCheck, Activity, HeartPulse, Mic, Sparkles } from "lucide-react";
+import { Search, X, Mic, Sparkles } from "lucide-react";
 import Lottie from "lottie-react";
 import pulseAnimation from "../../../../public/assets/pulse animation.json";
 import styles from "./NHSearchExperience.module.css";
@@ -197,6 +197,7 @@ export default function NHSearchExperience({
   const composerTop = useTransform(activeProgress, [0.02, 0.14], [startTop, targetTop]);
   const composerHeight = useTransform(activeProgress, [0.02, 0.14], [startHeight, spotlightHeight]);
   const composerRadius = useTransform(activeProgress, [0.02, 0.14], [20, 9999]);
+  const atmosphereOpacity = useTransform(activeProgress, [0.18, 0.34], [0, 1]);
   const composerPaddingTop = useTransform(activeProgress, [0.02, 0.14], [isMobile ? 12 : 18, 0]);
   const composerPaddingBottom = useTransform(activeProgress, [0.02, 0.14], [isMobile ? 10 : 12, 0]);
 
@@ -746,6 +747,10 @@ export default function NHSearchExperience({
           : undefined
       }
     >
+      {hasScroll && searchState === "landing" && <motion.div
+        className={styles.islandAtmosphere} data-island-atmosphere aria-hidden="true"
+        style={{ height: bottomClearance + spotlightHeight / 2, opacity: atmosphereOpacity }}
+      />}
       {/* Landing / Hero search composer (morphs to floating dock on scroll) */}
       <motion.div
         ref={landingShellRef}
@@ -850,16 +855,6 @@ export default function NHSearchExperience({
           >
             <div className={styles.spotlightLeft}>
               <div className={styles.spotlightIconWrapper}>
-                <svg width="0" height="0" style={{ position: "absolute", pointerEvents: "none" }} aria-hidden="true">
-                  <defs>
-                    <linearGradient id="nhSearchPillGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#00C4FF" />
-                      <stop offset="35%" stopColor="#8B5CF6" />
-                      <stop offset="70%" stopColor="#FF2E93" />
-                      <stop offset="100%" stopColor="#ED1C24" />
-                    </linearGradient>
-                  </defs>
-                </svg>
                 <Search size={17} className={styles.spotlightSearchIcon} strokeWidth={2.0} />
               </div>
               <AnimatePresence mode="wait">
@@ -928,7 +923,7 @@ export default function NHSearchExperience({
             aria-label="Book Appointment"
           >
             <div className={styles.morphingActionIcon}>
-              <CalendarCheck size={18} strokeWidth={1.8} />
+              <Image src="/navigation/island/book-appointment.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.dockActionIcon} />
             </div>
             <span className={styles.dockedBtnText}>Book Appt</span>
           </motion.button>
@@ -961,7 +956,7 @@ export default function NHSearchExperience({
             aria-label="Book Health Checkups"
           >
             <div className={styles.morphingActionIcon}>
-              <HeartPulse size={18} strokeWidth={2} />
+              <Image src="/navigation/island/checkups.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.dockActionIcon} />
             </div>
             <span className={styles.dockedBtnText}>Checkups</span>
           </motion.button>
@@ -994,7 +989,7 @@ export default function NHSearchExperience({
               router.push(`/search/doctors?design=d21&location=${encodeURIComponent(selectedLocation)}`);
             }}
           >
-            <CalendarCheck size={14} className={styles.mwebHeroActionIcon} strokeWidth={1.8} />
+            <Image src="/navigation/island/book-appointment.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.heroActionIcon} />
             <span>Book Appointment</span>
           </button>
           <button
@@ -1005,7 +1000,7 @@ export default function NHSearchExperience({
               handleSelectActionPill("checkups");
             }}
           >
-            <HeartPulse size={14} className={styles.mwebHeroActionIcon} strokeWidth={2} />
+            <Image src="/navigation/island/checkups.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.heroActionIcon} />
             <span>Health Checkups</span>
           </button>
         </motion.div>

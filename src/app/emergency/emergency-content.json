@@ -3,14 +3,14 @@
   "checkedOn": "2026-11-06",
   "overview": {
     "title": "Expert Emergency Care,  Anytime You Need It",
-    "subtitle": "At Narayana Health, we recognise that medical emergencies can happen anytime without warning and without an appointment. There might be a sudden cardiac arrest, a traumatic injury, as in a car crash, a stroke, a massive internal bleed, a complication of pregnancy, or a child in distress. Whether it's an acute emergency or not, our staff are trained for prompt response.",
+    "subtitle": "At Narayana Health, we recognise that medical emergencies can happen anytime without warning and without an appointment. There might be a sudden cardiac arrest, a traumatic injury, as in a car crash, a stroke, a massive internal bleed, a complication of pregnancy, or a child in distress. Whether it's an acute emergency or not, our staff are trained for prompt response",
     "desktop_image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency_overview/section_1/desktop/wAjBFwrCuBIU4gACNHc1bE4Ttc5ItQhua6KkiW8I.webp",
     "mobile_image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency_overview/section_1/mobile/xtTPzVAOv9KAGEIQuscKraq8h2KTYIxm8agzAxc5.webp",
     "alt": "Expert Emergency Care,  Anytime You Need It alt"
   },
   "response": {
     "title": "Rapid Response, Lifesaving Impact",
-    "subtitle": "Proven results that reflect our speed, skill, and commitment to saving lives.",
+    "subtitle": "Proven results that reflect our speed, skill, and commitment to saving lives",
     "image": {
       "desktop_image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency_overview/section_2/desktop/RA6mYjCooKPbwpOzpOk5YtBtjFtbzK6KTTQ0LXic.webp",
       "mobile_image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency_overview/section_2/mobile/1s99QqUT5kiTe4VELQgOvFZ8RrV0wqdbGnmTSEuH.webp",
@@ -44,55 +44,55 @@
       {
         "icon": "qualified-er-medical-team",
         "title": "Qualified ER Medical Team",
-        "subtitle": "Trained in advanced life support (ACLS, BLS, ATLS) to manage emergencies with speed, safety, and precision.",
+        "subtitle": "Trained in advanced life support (ACLS, BLS, ATLS) to manage emergencies with speed, safety, and precision",
         "icon_path": null
       },
       {
         "icon": "doctor",
         "title": "24×7 Expert Doctors",
-        "subtitle": "Round-the-clock access to doctors and specialists to support critical decisions and initiate timely treatment.",
+        "subtitle": "Round-the-clock access to doctors and specialists to support critical decisions and initiate timely treatment",
         "icon_path": null
       },
       {
         "icon": "syringe-filled",
         "title": "Anaesthesiology & Critical Care (ICU Support)",
-        "subtitle": "Advanced monitoring, airway support, pain control, and life-support interventions for unstable or high-risk patients.",
+        "subtitle": "Advanced monitoring, airway support, pain control, and life-support interventions for unstable or high-risk patients",
         "icon_path": null
       },
       {
         "icon": "heart",
         "title": "Cardiology & Cardiac Surgery (Heart)",
-        "subtitle": "Emergency heart care for chest pain, heart attacks, rhythm problems, and other urgent cardiac conditions.",
+        "subtitle": "Emergency heart care for chest pain, heart attacks, rhythm problems, and other urgent cardiac conditions",
         "icon_path": null
       },
       {
         "icon": "brain",
         "title": "Neurology & Neurosurgery (Brain)",
-        "subtitle": "Rapid care for stroke, seizures, head injuries, and other acute brain and spine emergencies.",
+        "subtitle": "Rapid care for stroke, seizures, head injuries, and other acute brain and spine emergencies",
         "icon_path": null
       },
       {
         "icon": "bone",
         "title": "Orthopaedics & Trauma Surgery (Bones & Injuries)",
-        "subtitle": "Comprehensive trauma care for fractures, dislocations, and injury-related emergencies, supported by prompt stabilisation.",
+        "subtitle": "Comprehensive trauma care for fractures, dislocations, and injury-related emergencies, supported by prompt stabilisation",
         "icon_path": null
       },
       {
         "icon": "person",
         "title": "Paediatrics (Children)",
-        "subtitle": "Dedicated emergency support for infants, children, and adolescents, with careful assessment and monitoring.",
+        "subtitle": "Dedicated emergency support for infants, children, and adolescents, with careful assessment and monitoring",
         "icon_path": null
       },
       {
         "icon": "gynaecology",
         "title": "Obstetrics & Gynaecology (Women’s Care)",
-        "subtitle": "Specialised care for pregnancy-related emergencies and women’s health concerns requiring urgent attention.",
+        "subtitle": "Specialised care for pregnancy-related emergencies and women’s health concerns requiring urgent attention",
         "icon_path": null
       },
       {
         "icon": "clock-filled",
         "title": "Round-the-Clock Support Services",
-        "subtitle": "24×7 access to ICUs, labs, imaging, dialysis, and theatres for seamless emergency-to-critical care continuity.",
+        "subtitle": "24×7 access to ICUs, labs, imaging, dialysis, and theatres for seamless emergency-to-critical care continuity",
         "icon_path": null
       }
     ]
@@ -775,24 +775,24 @@
   },
   "performance": {
     "title": "Delivering Timely Emergency Care",
-    "subtitle": "Our emergency team ensures immediate medical attention around the clock.",
+    "subtitle": "Our emergency team ensures immediate medical attention around the clock",
     "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency/block_3/desktop/9AYI6OVWm4Bf5WH24V0eogg7jQoPqokpRvEoWwoI.webp",
     "alt": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency/block_3/mobile/2wayK0yIhDj7AdBXkm9ALhYktt0Bk9NJ97GIl1qf.webp",
     "items": [
       {
         "head": "Benchmark1-240min",
         "title": "154.9 mins",
-        "subtitle": "ER Length of Stay."
+        "subtitle": "ER Length of Stay"
       },
       {
         "head": "Benchmark1-<15mins",
         "title": "7.5 mins",
-        "subtitle": "Time taken for initiation of initial assessment."
+        "subtitle": "Time taken for initiation of initial assessment"
       },
       {
         "head": "Benchmark1-<30mins",
         "title": "42.5 mins",
-        "subtitle": "Time taken for second consult by a specialist."
+        "subtitle": "Time taken for second consult by a specialist"
       },
       {
         "head": "Benchmark1-<100%",
@@ -1345,7 +1345,7 @@
   ],
   "certification": {
     "title": "India’s First QIA-Certified  Stroke-Ready Centre",
-    "subtitle": "We are also recognized as the first healthcare facility in India to be certified as a Stroke-Ready Centre by the Quality Improvement in Acute Stroke (QIA) Programme. Our rapid imaging systems and established thrombolysis protocols enable timely and effective management of neurological emergencies, including acute strokes.",
+    "subtitle": "We are also recognized as the first healthcare facility in India to be certified as a Stroke-Ready Centre by the Quality Improvement in Acute Stroke (QIA) Programme. Our rapid imaging systems and established thrombolysis protocols enable timely and effective management of neurological emergencies, including acute strokes",
     "image_text": "Mazumdar Shaw Medical Centre, Bangalore",
     "desktop_image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency/block_1/desktop/4sRVt8DP2QV8yx7vDcNINzYDWNRjTk5GuoCfbCOu.jpg",
     "mobile_image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency/block_1/mobile/vloVsV5CmsSa1bAgUUgu0LB9SNcAGcXGYWHjGLO2.jpg",
@@ -1353,7 +1353,7 @@
   },
   "benefits": {
     "title": "Why Choose Narayana Health  Emergency Services",
-    "subtitle": "24x7 Emergency care you can trust—with quick response, personalised attention, and transparent pricing.",
+    "subtitle": "24x7 Emergency care you can trust—with quick response, personalised attention, and transparent pricing",
     "items": [
       {
         "desktop_image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/emergency/block_2/set_1/desktop/WW3EBK0J8upR4kAQPlvDLuV1WVAvzKD2zcGeMDoD.webp",
@@ -1380,7 +1380,7 @@
   },
   "video": {
     "title": "Inside the Emergency Room",
-    "subtitle": "Watch how our emergency teams manage time-sensitive cases with clinical precision and human care.",
+    "subtitle": "Watch how our emergency teams manage time-sensitive cases with clinical precision and human care",
     "video_link": "https://www.youtube.com/embed/PXX79R0w6Cc?si=-FK2B8oKXzqJERVQ"
   },
   "articles": {

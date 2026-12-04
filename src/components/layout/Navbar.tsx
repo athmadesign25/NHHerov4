@@ -239,6 +239,7 @@ export default function Navbar() {
         "--nav-fg-color": isNavbarLight ? "var(--color-text)" : "var(--color-text-inverse)"
       } as React.CSSProperties}
     >
+      <div className={styles.navAtmosphere} aria-hidden="true" />
       <div className={styles.navBackdrop} aria-hidden="true" />
       {activeDropdown && <>
         <button type="button" className={styles.navMenuOverlay} aria-label="Close navigation menu"
@@ -266,9 +267,9 @@ export default function Navbar() {
           </ul>
         </div>
         <div className={`${styles.desktopOnly} ${styles.desktopActions}`} onMouseEnter={() => setActiveDropdown(null)}>
-          <motion.a href="tel:18003090309" className={styles.desktopCallUs} initial="initial" whileHover="animate" whileFocus="animate">
+          <motion.a href="tel:08067506836" className={styles.desktopCallUs} aria-label="Call 080 6750 6836" initial="initial" whileHover="animate" whileFocus="animate">
             <PhoneCall animateOnHover />
-            <span>Call Us</span>
+            <span>080 6750 6836</span>
           </motion.a>
 
           <MotionLink
@@ -309,7 +310,7 @@ export default function Navbar() {
 
           <div className={styles.mobileActionGroup}>
             {!isMobileMenuOpen && <>
-              <motion.a href="tel:18003090309" className={`${styles.callUs} ${styles.mobileCallUs}`} aria-label="Call us" initial="initial" whileHover="animate" whileFocus="animate">
+              <motion.a href="tel:08067506836" className={`${styles.desktopCallUs} ${styles.mobileCallUs}`} aria-label="Call 080 6750 6836" initial="initial" whileHover="animate" whileFocus="animate">
                 <PhoneCall animateOnHover />
               </motion.a>
               <Link href="/emergency" className={styles.mobileEmergency} aria-label="Emergency">

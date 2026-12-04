@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, MapPin, type LucideIcon } from "lucide-react";
+import { ArrowRight, Check, ChevronDown, MapPin, type LucideIcon } from "lucide-react";
 import styles from "./EmergencyPage.module.css";
 
 interface LocationOption { value: string; label: string }
-interface Props { value: string; options: LocationOption[]; onChange: (value: string) => void; prompt?: string; icon?: LucideIcon; fullWidth?: boolean }
+interface Props { value: string; options: LocationOption[]; onChange: (value: string) => void; prompt?: string; icon?: LucideIcon; fullWidth?: boolean; variant?: "location" | "section" }
 interface PopupPosition { left: number; top: number; width: number; listHeight: number }
 
 /** One viewport-bounded selector for emergency sections and locations. */
-export default function EmergencyLocationPicker({ value, options, onChange, prompt = "Choose location", icon: Icon = MapPin, fullWidth = false }: Props) {
+export default function EmergencyLocationPicker({ value, options, onChange, prompt = "Choose location", icon: Icon = MapPin, fullWidth = false, variant = "location" }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState<PopupPosition | null>(null);
@@ -18,9 +18,10 @@ export default function EmergencyLocationPicker({ value, options, onChange, prom
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const initialFocus = useRef(0);
+  const optionFocused = useRef(false);
   const label = options.find(option => option.value === value)?.label ?? value;
 
-  const focusOption = (index: number) => {
+  const focusOption = useCallback((index: number) => {
     const items = popup.current?.querySelectorAll<HTMLButtonElement>('[role="option"]');
     if (!items?.length) return;
     const item = items[(index + items.length) % items.length];
@@ -31,7 +32,7 @@ export default function EmergencyLocationPicker({ value, options, onChange, prom
     const viewport = list.getBoundingClientRect();
     if (bounds.top < viewport.top) list.scrollTop += bounds.top - viewport.top;
     else if (bounds.bottom > viewport.bottom) list.scrollTop += bounds.bottom - viewport.bottom;
-  };
+  }, []);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -53,10 +54,13 @@ export default function EmergencyLocationPicker({ value, options, onChange, prom
       const topEdge = Math.max(viewportTop + gutter, navEdge, tabEdge);
       const above = Math.max(0, bounds.top - gap - topEdge);
       const header = space(56);
-      const desired = header + Math.min(space(64) * 4, options.length * space(48) + space(16));
+      const maxListHeight = space(64) * (variant === "section" ? 6 : 4);
+      const rowHeight = space(variant === "section" ? 56 : 48);
+      const rowsHeight = options.length * rowHeight + (variant === "section" ? Math.max(0, options.length - 1) * space(8) + space(24) : space(16));
+      const desired = header + Math.min(maxListHeight, rowsHeight);
       const upward = below < desired && above > below;
       const available = Math.min(upward ? above : below, viewportBottom - viewportTop - gutter * 2);
-      const listHeight = Math.max(0, Math.min(space(64) * 4, available - header));
+      const listHeight = Math.max(0, Math.min(maxListHeight, available - header));
       const height = Math.min(popup.current.scrollHeight, header + listHeight);
       const next = {
         width,
@@ -67,7 +71,6 @@ export default function EmergencyLocationPicker({ value, options, onChange, prom
       setPosition(current => current && Object.keys(next).every(key => current[key as keyof PopupPosition] === next[key as keyof PopupPosition]) ? current : next);
     };
     measure();
-    focusOption(initialFocus.current);
     window.addEventListener("scroll", measure, true);
     window.addEventListener("resize", measure);
     window.visualViewport?.addEventListener("resize", measure);
@@ -79,7 +82,15 @@ export default function EmergencyLocationPicker({ value, options, onChange, prom
       window.visualViewport?.removeEventListener("resize", measure);
       resize.disconnect();
     };
-  }, [open, fullWidth, options.length]);
+  }, [open, fullWidth, options.length, variant]);
+
+  // The portalled popup starts hidden until it has viewport coordinates.
+  // Focus an option only after that visible placement has been committed.
+  useLayoutEffect(() => {
+    if (!open || !position || optionFocused.current) return;
+    focusOption(initialFocus.current);
+    optionFocused.current = true;
+  }, [open, position, focusOption]);
 
   useEffect(() => {
     if (!open) return;
@@ -96,6 +107,7 @@ export default function EmergencyLocationPicker({ value, options, onChange, prom
 
   const show = (index = options.findIndex(option => option.value === value)) => {
     initialFocus.current = Math.max(0, index);
+    optionFocused.current = false;
     setPosition(null);
     setOpen(true);
   };
@@ -113,12 +125,12 @@ export default function EmergencyLocationPicker({ value, options, onChange, prom
   } as CSSProperties;
 
   return <div ref={root} className={`${styles.citySwitcher} ${fullWidth ? styles.sectionSwitcher : ""}`} onKeyDown={escape}>
-    <button ref={trigger} type="button" className={styles.cityTrigger} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-options` : undefined} aria-label={`${prompt}: ${label}`} onClick={() => open ? setOpen(false) : show()} onKeyDown={event => {
+    <button ref={trigger} type="button" className={`${styles.cityTrigger} ${variant === "section" ? styles.sectionTrigger : ""}`} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? `${id}-options` : undefined} aria-label={`${prompt}: ${label}`} onClick={() => open ? setOpen(false) : show()} onKeyDown={event => {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault(); show(event.key === "ArrowUp" ? options.length - 1 : undefined);
       }
     }}><Icon aria-hidden="true" /><span>{label}</span><ChevronDown aria-hidden="true" /></button>
-    {open && createPortal(<div ref={popup} className={`${styles.cityDropdown} ${styles.cityDropdownPortal}`} style={popupStyle} onKeyDown={escape}>
+    {open && createPortal(<div ref={popup} className={`${styles.cityDropdown} ${styles.cityDropdownPortal} ${variant === "section" ? styles.sectionDropdown : ""}`} style={popupStyle} onKeyDown={escape}>
       <div id={`${id}-label`} className={styles.cityDropdownTitle}>{prompt}</div>
       <ul id={`${id}-options`} role="listbox" aria-labelledby={`${id}-label`} className={styles.cityOptions} data-lenis-prevent>
         {options.map((option, index) => <li key={option.value} role="none"><button type="button" role="option" aria-selected={value === option.value} tabIndex={-1} onClick={() => {
@@ -126,7 +138,7 @@ export default function EmergencyLocationPicker({ value, options, onChange, prom
         }} onKeyDown={event => {
           const next = event.key === "ArrowDown" ? index + 1 : event.key === "ArrowUp" ? index - 1 : event.key === "Home" ? 0 : event.key === "End" ? options.length - 1 : null;
           if (next !== null) { event.preventDefault(); focusOption(next); }
-        }}><Icon className={styles.optionIcon} aria-hidden="true" /><span>{option.label}</span>{value === option.value && <Check aria-hidden="true" />}</button></li>)}
+        }}>{variant === "location" && <Icon className={styles.optionIcon} aria-hidden="true" />}<span>{option.label}</span>{variant === "section" ? <span className={styles.optionArrow}><ArrowRight aria-hidden="true" /></span> : value === option.value && <Check aria-hidden="true" />}</button></li>)}
       </ul>
     </div>, document.body)}
   </div>;

@@ -8,11 +8,14 @@ export interface RollingStatItem {
   suffix?: string;
   staticValue?: string;
   label: string;
+  detail?: string;
 }
 
 interface MobileRollingStatsProps {
   items: RollingStatItem[];
   className?: string;
+  theme?: "light" | "dark";
+  label?: string;
   intervalMs?: number;
 }
 
@@ -24,15 +27,17 @@ interface MobileRollingStatsProps {
 export default function MobileRollingStats({
   items,
   className = "",
+  theme = "dark",
+  label = "Clinical credential parameters",
 }: MobileRollingStatsProps) {
   if (!items || items.length === 0) return null;
 
   return (
     <div
-      className={`${styles.container} ${className}`}
+      className={`${styles.container} ${theme === "light" ? styles.light : ""} ${className}`}
       data-hero-stats
       role="region"
-      aria-label="Clinical credential parameters"
+      aria-label={label}
     >
       <div className={styles.tickerTrack}>
         {[1, 2].map((setNum) => (
@@ -48,6 +53,7 @@ export default function MobileRollingStats({
                 <div key={`stat-${setNum}-${idx}`} className={styles.statItem}>
                   <div className={styles.statValue}>{displayValue}</div>
                   <div className={styles.statLabel}>{item.label}</div>
+                  {item.detail && <div className={styles.statDetail}>{item.detail}</div>}
                 </div>
               );
             })}

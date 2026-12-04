@@ -4,9 +4,10 @@
 .doctorsSection { overflow: visible; }
 .locationHeader { margin-bottom: var(--space-32); }
 .locationHeader > div { margin-top: 0; }
-.introCard { min-height: calc(var(--space-128) * 4); }
+.introCard { min-height: 0; }
+.introCard .introLead { min-height: calc(var(--space-128) * 4); }
 .introCard p + p { margin-top: var(--space-16); }
-.introCard .introCopy { width: 34%; }
+.content .introCard .introCopy { width: 34%; }
 .content .introCard .introCall { max-width: 100%; margin-top: var(--space-24); padding: var(--space-12) var(--space-16); gap: var(--space-8); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .whyGrid { grid-template-rows: repeat(2, minmax(calc(var(--space-128) * 2 + var(--space-64)), 1fr)); }
 .whyGrid .whyTile { grid-column: span 4; grid-row: auto; min-height: calc(var(--space-128) * 2 + var(--space-64)); aspect-ratio: auto; }
@@ -14,7 +15,6 @@
 .whyGrid .whyTile:nth-child(4) { grid-column: span 3; }
 .whyGrid .whyTile:nth-child(5) { grid-column: span 5; }
 .whyGrid .whyTileCopy { inset: 0 0 auto; justify-content: flex-start; padding: var(--space-24); }
-.whyTileCopy::before { inset: 0 0 calc(var(--space-32) * -1); background: linear-gradient(180deg, rgba(var(--navy-900-rgb), 0.7), rgba(var(--navy-900-rgb), 0.5)); mask-image: linear-gradient(180deg, var(--black) calc(100% - var(--space-32)), transparent); -webkit-mask-image: linear-gradient(180deg, var(--black) calc(100% - var(--space-32)), transparent); }
 .whyTileCopy h3 { font-size: var(--font-size-xl); line-height: var(--leading-snug); }
 .whyFooter { margin-top: var(--space-32); display: flex; flex-direction: column; align-items: center; gap: var(--space-24); text-align: center; }
 .whyFooter p { max-width: calc(var(--space-128) * 8); margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-relaxed); }
@@ -35,7 +35,7 @@
 .galleryControls button:focus-visible { outline: var(--space-2) solid var(--color-text-inverse); outline-offset: var(--space-2); }
 .galleryControls button:hover { background: rgba(var(--white-rgb), 0.16); }
 @media (max-width: 1024px) {
-  .introCard .introCopy { width: 48%; }
+  .content .introCard .introCopy { width: 43%; }
   .whyGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
   .whyGrid .whyTile, .whyGrid .whyTile:nth-child(4), .whyGrid .whyTile:nth-child(5) { grid-column: auto; grid-row: auto; }
   .whyGrid .whyTile:first-child { grid-column: 1 / -1; grid-row: auto; }
@@ -45,7 +45,7 @@
   .content .introSection { padding-top: var(--space-40); }
   .content .followingSection { padding-top: 0; }
   .introCard { min-height: 0; }
-  .introCard .introCopy { width: 100%; }
+  .content .introCard .introCopy { width: 100%; }
   .locationHeader { margin-bottom: var(--space-24); }
   .facilitiesCard { min-height: 0; }
   .facilityGallery::after { background: linear-gradient(180deg, transparent 55%, rgba(var(--white-rgb), 0.6) 85%, var(--color-surface)); }
@@ -74,4 +74,31 @@
   .whyTile:first-child .whyTileCopy { padding: var(--space-20); }
   .whyTile:first-child .whyTileCopy h3 { font-size: var(--font-size-xl); line-height: var(--leading-snug); }
   .whyTile:first-child .whyTileCopy p { font-size: var(--font-size-sm); line-height: var(--leading-body); }
+}
+
+/* Mirror the same restrained progressive glass for copy at the top of city cards. */
+.whyGrid .whyTileCopy::before {
+  inset: 0 0 calc(var(--space-24) * -1);
+  background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), 0.9), rgba(var(--navy-900-rgb), 0.8) 55%, rgba(var(--navy-900-rgb), 0.4) 80%, transparent);
+  mask-image: linear-gradient(to bottom, var(--black) 45%, rgba(var(--black-rgb), 0.85) 65%, rgba(var(--black-rgb), 0.35) 85%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, var(--black) 45%, rgba(var(--black-rgb), 0.85) 65%, rgba(var(--black-rgb), 0.35) 85%, transparent);
+}
+
+/* City facility photos use the same progressively masked glass at the text edge. */
+.facilityPhoto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  mask-image: linear-gradient(90deg, transparent 55%, rgba(var(--black-rgb), 0.35) 65%, rgba(var(--black-rgb), 0.85) 75%, var(--black) 85%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 55%, rgba(var(--black-rgb), 0.35) 65%, rgba(var(--black-rgb), 0.85) 75%, var(--black) 85%);
+  pointer-events: none;
+}
+@media (max-width: 768px) {
+  .introCard .introLead { min-height: 0; }
+  .facilityPhoto::after {
+    mask-image: linear-gradient(to top, var(--black), rgba(var(--black-rgb), 0.35) 12%, transparent 28%);
+    -webkit-mask-image: linear-gradient(to top, var(--black), rgba(var(--black-rgb), 0.35) 12%, transparent 28%);
+  }
 }

@@ -114,3 +114,18 @@
     animation: none;
   }
 }
+
+/* Daylit cards retain the same ticker rhythm with dark, unshadowed figures. */
+.light .tickerGroup { align-items: stretch; }
+.light .statItem { justify-content: flex-start; }
+.light .statValue { color: var(--color-text); text-shadow: none; }
+.light .statLabel { max-width: 26ch; color: var(--color-text-secondary); text-shadow: none; white-space: normal; }
+.light .statItem::after {
+  background: linear-gradient(to bottom, transparent, rgba(var(--slate-900-rgb), 0.2) 50%, transparent);
+}
+@media (max-width: 768px) {
+  .light { margin: 0; padding-block: var(--space-4) var(--space-8); }
+}
+
+.statDetail { margin-top: var(--space-6); color: rgba(var(--white-rgb), 0.7); font-size: var(--font-size-xs); line-height: var(--leading-body); font-weight: 400; }
+.light .statDetail { color: var(--color-text-muted); }

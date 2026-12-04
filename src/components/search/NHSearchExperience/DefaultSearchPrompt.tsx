@@ -2,8 +2,9 @@
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { motion, MotionValue, AnimatePresence } from "framer-motion";
-import { Paperclip, Mic, ArrowRight, User, Heart, X, Square, Pause, FileText, Check, Clock, CalendarCheck, Activity } from "lucide-react";
+import { Paperclip, Mic, ArrowRight, User, Heart, X, Square, Pause, FileText, Check, Clock } from "lucide-react";
 import Lottie from "lottie-react";
 import pulseAnimation from "../../../../public/assets/pulse animation.json";
 import styles from "./NHSearchExperience.module.css";
@@ -671,7 +672,7 @@ export default function DefaultSearchPrompt({
                   }}
                   aria-label="Book Doctor Appointment"
                 >
-                  <CalendarCheck size={14} className={styles.insideActionIcon} />
+                  <Image src="/navigation/island/book-appointment.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.heroActionIcon} />
                   <span>Book Appointment</span>
                 </button>
 
@@ -685,7 +686,7 @@ export default function DefaultSearchPrompt({
                   }}
                   aria-label="Book Tests & Health Checkups"
                 >
-                  <Activity size={14} className={styles.insideActionIcon} />
+                  <Image src="/navigation/island/checkups.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.heroActionIcon} />
                   <span>Book Tests &amp; Checkups</span>
                 </button>
               </div>
