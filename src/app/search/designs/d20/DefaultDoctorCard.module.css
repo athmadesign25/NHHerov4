@@ -1,4 +1,5 @@
 .card {
+  --doctor-card-tag-height: var(--space-24);
   --next-slot-fill: linear-gradient(90deg, rgba(var(--red-500-rgb), 0.1), rgba(var(--red-500-rgb), 0.03) 65%, transparent);
   --card-image-extension: var(--sp-5);
   --card-night: color-mix(in srgb, var(--d17-card-surface) 85%, var(--color-primary-dark));
@@ -382,6 +383,8 @@
   inset-block-start: calc(var(--card-inset) - (var(--share-target) - (var(--sp-3) + var(--sp-1) / 2)) / 2);
   inset-inline-end: calc(var(--card-inset) - (var(--share-target) - (var(--sp-3) + var(--sp-1) / 2)) / 2);
 }
+/* Leave the share affordance clear of the inset corner tabs. */
+.card:has(> [data-doctor-card-tags-clip]) .share.share { inset-block-start: calc(var(--doctor-card-tag-height) + var(--space-8)); }
 .identity { padding-top: calc(var(--sp-16) + var(--sp-6) + var(--card-image-extension)); padding-bottom: var(--sp-2); }
 .identityText { display: grid; align-content: start; gap: var(--sp-1); }
 .profileAction { display: block; }
@@ -480,7 +483,7 @@
 .expertisePopover:focus-visible { outline: 2px solid var(--color-primary); outline-offset: calc(var(--sp-1) / 4); }
 @media (hover: hover) and (pointer: fine) { .expertiseToggle:hover { color: var(--card-ink); } }
 
-.name > span { display: block; }
+.name > span { display: block; min-width: 0; max-width: 100%; }
 
 .bookSlot { min-width: 0; }
 .bookSlot > .book { width: 100%; }
@@ -610,7 +613,8 @@
     min-width: 0;
     padding: var(--space-12) var(--card-content-inset) 0 0;
   }
-  :global([data-design="d21"]) .name { min-height: 0; font-size: var(--font-size-base); line-height: var(--leading-snug); }
+  :global([data-design="d21"]) .name { display: flow-root; min-height: 0; font-size: var(--font-size-base); line-height: var(--leading-snug); }
+  :global([data-design="d21"]) .name > span:not([data-doctor-card-tag-clearance]) { display: inline; }
   :global([data-design="d21"]) .identityText > * + * { margin-block-start: var(--space-4); }
   :global([data-design="d21"]) .identityMeta { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: baseline; gap: var(--space-4); }
   :global([data-design="d21"]) .specialityGroup { flex: 0 1 auto; min-width: 0; }
@@ -673,7 +677,7 @@
   :global([data-design="d21"]) .hospitalRow > :is(.directions, .distance) { margin-top: 0; padding-block: 0; }
   :global([data-design="d21"]) .desktopHospitalName { display: none; }
   :global([data-design="d21"]) .mobileHospitalName { min-width: 0; display: flex; align-items: center; gap: var(--space-4); }
-  :global([data-design="d21"]) .mobileHospitalLabel { display: inline-flex; flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; }
+  :global([data-design="d21"]) .mobileHospitalLabel { display: inline-flex; flex: 0 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; }
   :global([data-design="d21"]) .mobileHospitalMeta { display: inline-flex; flex: 0 0 auto; align-items: center; gap: var(--space-4); }
   :global([data-design="d21"]) .mobileHospitalMeta:empty { display: none; }
   :global([data-design="d21"]) .mobileHospitalMeta > :first-child { margin-inline-start: 0; }
@@ -709,6 +713,12 @@
 }
 
 .hospitalRow > [data-hospital-directions] { margin-inline-start: 0; }
+@media (min-width: 768px) {
+  /* Align the pill to the first text line, not the full wrapped name. */
+  .hospitalRow > [data-hospital-directions] {
+    margin-block-start: calc(var(--hospital-text-inset) + (var(--hospital-first-line) - var(--space-24)) / 2);
+  }
+}
 
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
   .locationOption:not([data-selected]):hover:not(:active) { color: var(--card-ink); background: var(--color-menu-hover); }

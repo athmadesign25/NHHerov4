@@ -70,7 +70,7 @@
 .refinements {
   --d3-ui-selection: color-mix(in srgb, var(--d3-ui-brand-accent) 25%, var(--color-bg-card));
 }
-.chipGroup { display: flex; align-items: center; gap: var(--sp-1); flex-shrink: 0; }
+.chipGroup { display: flex; align-items: center; gap: var(--space-8); flex-shrink: 0; }
 @media (hover: hover) {
   .refinements button:is([aria-pressed="true"], [data-selected="true"]):not(:disabled):hover::before {
     background: var(--d3-ui-selection-surface-hover); border-color: var(--d3-ui-selection);
@@ -86,7 +86,7 @@
 .scrollSearch { margin-bottom: var(--sp-1); }
 
 .review .quickRow { align-items: flex-start; flex-wrap: wrap; }
-.review .quickRow > [data-d3-refinement-row] { gap: var(--space-24); }
+.review .quickRow > [data-d3-refinement-row] { gap: var(--space-16); }
 .review .chipGroup { flex-wrap: wrap; flex-shrink: 1; gap: var(--space-8); min-width: 0; }
 .groupLabel {
   flex-basis: 100%;
@@ -103,4 +103,14 @@
   .review .chipGroup { width: 100%; }
 }
 
-.clinicLogo { display: block; flex-shrink: 0; width: auto; height: var(--space-16); object-fit: contain; }
+.clinicLogo { display: block; flex-shrink: 0; align-self: center; width: auto; height: var(--space-10); object-fit: contain; }
+
+/* Related shortcuts sit closer together than the groups around them. */
+.refinements :global([data-d3-refinement-viewport]) > div { gap: var(--space-16); }
+
+@media (max-width: 768px) {
+  .refinements :global([data-d3-refinement-viewport]) > div,
+  .review .quickRow > [data-d3-refinement-row] { gap: var(--space-8); }
+}
+
+.motionItem { position: relative; display: inline-flex; flex-shrink: 0; min-width: 0; }

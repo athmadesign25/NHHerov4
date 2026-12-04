@@ -1,8 +1,8 @@
 .confirmation { --outcome-color: var(--journey-paper-success); --outcome-highlight: var(--color-success); min-width: 0; color: var(--color-text); }
 .confirmation[data-outcome="failed"], .confirmation[data-outcome="cancelled"] { --outcome-color: var(--journey-paper-danger); --outcome-highlight: var(--red-400); }
 .confirmation[data-outcome="reserved"], .confirmation[data-outcome="expired"] { --outcome-color: var(--journey-paper-gold); --outcome-highlight: var(--amber-500); }
-.intro { display: flex; align-items: center; gap: var(--space-16); padding-block: var(--space-8) var(--space-32); }
-.intro > div { min-width: 0; }
+.intro { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding-block: var(--space-8) var(--space-32); text-align: center; }
+.intro > div { min-width: 0; width: 100%; max-width: calc(var(--space-128) * 6); }
 .intro h1 { position: relative; margin: 0; color: var(--outcome-color); font-size: clamp(var(--font-size-2xl), 3vw, var(--font-size-3xl)); line-height: var(--leading-tight); font-weight: 600; letter-spacing: -.025em; }
 .headingWords { position: relative; display: inline-block; }
 .headingTimer { display: inline-block; min-width: 5ch; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -10,7 +10,7 @@
 .titleSweep { position: absolute; inset: 0; display: flex; align-items: flex-start; pointer-events: none; }
 .intro h1:focus { outline: none; }
 .intro p { margin: var(--space-8) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
-.success { display: grid; place-items: center; flex-shrink: 0; width: var(--space-48); height: var(--space-48); border-radius: var(--radius-full); color: var(--outcome-color); background: color-mix(in srgb, var(--outcome-color) 10%, transparent); }
+.success { display: grid; place-items: center; flex-shrink: 0; width: var(--space-48); height: var(--space-48); border-radius: var(--radius-full); color: var(--outcome-color); background: color-mix(in srgb, var(--outcome-color) 8%, transparent); }
 .success svg { width: var(--space-24); height: var(--space-24); }
 .columns { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-24); padding: var(--space-24); }
 .ticket { container-type: inline-size; position: relative; isolation: isolate; min-width: 0; overflow-anchor: none; }
@@ -54,6 +54,13 @@
 .hold { padding: var(--space-12) var(--space-16); border-radius: var(--radius-md); background: color-mix(in srgb, var(--outcome-color) 5%, transparent); }
 .hold > p:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-12); margin: 0 0 var(--space-4); font-size: var(--font-size-sm); line-height: var(--leading-body); color: var(--color-text); }
 .hold strong { color: var(--outcome-color); font-size: var(--font-size-lg); font-variant-numeric: tabular-nums; }
+.paymentHelper { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.pendingInfo { display: flex; align-items: center; gap: var(--space-8); margin: 0; padding: var(--space-12) var(--space-16); border-radius: var(--radius-md); color: var(--journey-paper-gold); background: color-mix(in srgb, var(--amber-500) 10%, transparent); font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.pendingInfo svg { flex-shrink: 0; }
+.onlineNudge { display: grid; gap: var(--space-8); padding: var(--space-16); border-radius: var(--radius-md); background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface)); }
+.onlineNudge h3 { margin: 0; color: var(--color-text); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; }
+.onlineNudge p { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.onlineNudge button { justify-self: start; margin-top: var(--space-4); }
 .recoveryActions { display: grid; gap: var(--space-12); }
 .textAction { min-height: var(--space-48); padding: var(--space-8); border: 0; background: transparent; color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; }
 .confirmation button { cursor: pointer; }
@@ -78,7 +85,7 @@
   .recoverySpace { height: calc(var(--booking-action-height, var(--space-128)) + var(--space-16)); }
   .supportFooter { order: -1; padding-top: var(--space-24); }
   .completedActions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8); width: 100%; }
-  .completedActions > a, .actionChoices > button { padding-inline: var(--space-12); }
+  .completedActions > a, .completedActions > button, .actionChoices > button { padding-inline: var(--space-12); }
   .completedActions svg { display: none; }
   .outcomeActions { margin: 0 auto; }
   .actionChoices { gap: var(--space-8); }

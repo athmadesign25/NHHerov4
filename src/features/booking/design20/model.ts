@@ -21,6 +21,8 @@ export interface Design20Draft extends Design15Draft {
   /** An account-level preference, independent of the selected member. */
   useHealthCredits?: boolean;
   paymentRecovery?: "cancelled" | "failed";
+  /** The appointment is confirmed; only its optional online payment is outstanding. */
+  confirmedPaymentPending?: "cancelled" | "failed";
   reservationSkipped?: boolean;
   /** The patient was explicitly chosen before revealing appointment slots. */
   memberSelectionComplete?: boolean;
@@ -34,7 +36,8 @@ export function design20RegistrationDue(draft: Design20Draft): boolean {
 export function design20ConfirmedDraft(draft: Design20Draft, receipt: PreviewReceipt): Design20Draft {
   return { ...draft, registrationFeeIncluded: design20RegistrationDue(draft),
     patients: draft.patients.map(entry => entry.id === draft.selectedPatientId ? { ...entry, registrationFeeDue: false } : entry),
-    receipt, failureHold: null, paymentRecovery: undefined, reservationSkipped: undefined, stage: "confirmation" };
+    receipt, payment: receipt.payment, failureHold: null, paymentRecovery: undefined,
+    confirmedPaymentPending: undefined, reservationSkipped: undefined, stage: "confirmation" };
 }
 
 /** Authentication and an explicit patient choice precede slot selection. */
@@ -177,14 +180,20 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
   if (useHealthCredits !== undefined && typeof useHealthCredits !== "boolean") return null;
   if (useHealthCredits && !raw.identity) return null;
   const paymentRecovery = raw.paymentRecovery;
+  const confirmedPaymentPending = raw.confirmedPaymentPending;
   const reservationSkipped = raw.reservationSkipped;
   if (paymentRecovery !== undefined && paymentRecovery !== "cancelled" && paymentRecovery !== "failed") return null;
+  if (confirmedPaymentPending !== undefined && confirmedPaymentPending !== "cancelled" && confirmedPaymentPending !== "failed") return null;
+  if (confirmedPaymentPending && (!raw.receipt || raw.payment !== "hospital" || paymentRecovery || raw.failureHold)) return null;
   if (reservationSkipped !== undefined && typeof reservationSkipped !== "boolean") return null;
   if (paymentRecovery && (!raw.identity || !raw.selectedPatientId || !raw.failureHold || raw.receipt || raw.payment !== "online")) return null;
   if (reservationSkipped && (!paymentRecovery || raw.stage !== "review")) return null;
   if (raw.identity) {
-    const safe = parseDesign15Draft(raw, raw.doctorId);
-    return safe ? { ...safe, ...(registrationFeeIncluded !== undefined ? { registrationFeeIncluded } : {}), ...(memberSelectionComplete !== undefined ? { memberSelectionComplete } : {}), ...(sponsorshipId !== undefined ? { sponsorshipId } : {}), ...(useHealthCredits !== undefined ? { useHealthCredits } : {}), ...(paymentRecovery ? { paymentRecovery } : {}), ...(reservationSkipped ? { reservationSkipped } : {}) } : null;
+    // An optional online attempt never changes the existing hospital receipt
+    // until it succeeds. Validate the receipt normally, then restore its overlay.
+    const confirmedGateway = Boolean(raw.receipt && raw.stage === "payment" && raw.payment === "hospital");
+    const safe = parseDesign15Draft(confirmedGateway ? { ...raw, stage: "confirmation" } : raw, raw.doctorId);
+    return safe ? { ...safe, ...(confirmedGateway ? { stage: "payment" as const } : {}), ...(registrationFeeIncluded !== undefined ? { registrationFeeIncluded } : {}), ...(memberSelectionComplete !== undefined ? { memberSelectionComplete } : {}), ...(sponsorshipId !== undefined ? { sponsorshipId } : {}), ...(useHealthCredits !== undefined ? { useHealthCredits } : {}), ...(paymentRecovery ? { paymentRecovery } : {}), ...(confirmedPaymentPending ? { confirmedPaymentPending } : {}), ...(reservationSkipped ? { reservationSkipped } : {}) } : null;
   }
   if (raw.stage !== "patient" || !Array.isArray(raw.patients) || raw.patients.length || raw.selectedPatientId || raw.failureHold || raw.receipt ||
     typeof raw.selection !== "object" || raw.selection === null || Array.isArray(raw.selection)) return null;
@@ -275,7 +284,7 @@ export function design20ContinuePhase(draft: Design15Draft, authenticated: boole
 export function design20SafeStep(requested: string | null, draft: Design20Draft, authenticated: boolean, now = Date.now()): Design15Step {
   if (!authenticated || !draft.identity || !draft.selectedPatientId) return "patient";
   if (draft.receipt) return "confirmation";
-  if (draft.reservationSkipped && draft.paymentRecovery && draft.failureHold) return "review";
+  if (draft.paymentRecovery && draft.failureHold && (draft.reservationSkipped || failureHoldExpired(draft.failureHold, draft.selection, now))) return "review";
   if (requested === "patient") return "patient";
   if (!design20Available(draft.selection, now) || failureHoldExpired(draft.failureHold, draft.selection, now) || requested === "appointment") return "appointment";
   return requested === "payment" && draft.payment === "online" ? "payment" : "review";

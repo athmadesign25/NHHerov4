@@ -18,7 +18,14 @@ export function design21FilterOptions(doctors: readonly DoctorListingItem[], mat
   const counts = matchingDoctors ? new Map(doctorFilterOptions(matchingDoctors, filters, mode, key).map(option => [option.value, option.count])) : null;
   const source = key === "expertise" && filters.specialties.length
     ? filterDoctors(doctors, { ...emptyDoctorFilters(), specialties: filters.specialties }, "all") : doctors;
-  return doctorFilterOptions(source, filters, mode, key).map(option => counts ? { ...option, count: counts.get(option.value) ?? 0 } : option);
+  const options = doctorFilterOptions(source, filters, mode, key).map(option => counts ? { ...option, count: counts.get(option.value) ?? 0 } : option);
+  if (key !== "genders") return options;
+  // Keep all gender choices visible even when the current results have no match.
+  const genders = ["Male", "Female", "Other"];
+  return [
+    ...genders.map(value => options.find(option => option.value === value) ?? { value, count: 0 }),
+    ...options.filter(option => !genders.includes(option.value)),
+  ];
 }
 
 export interface FilterSearchOption { id: string; label: string; selected: boolean; nextFilters: DoctorFilters; clearCustomDate?: boolean }
@@ -35,7 +42,7 @@ export function design21FilterSearchGroups({ doctors, matchingDoctors, value, mo
   ] as const;
   const groups: FilterSearchGroup[] = categories.map(([key, label]) => ({ key, label,
     options: design21FilterOptions(doctors, matchingDoctors, value, mode, key)
-      .filter(option => (option.count > 0 || value[key].includes(option.value)) && matchesFilterOption(label, option.value, query))
+      .filter(option => (key === "genders" || option.count > 0 || value[key].includes(option.value)) && matchesFilterOption(label, option.value, query))
       .map(option => {
         const selected = value[key].includes(option.value);
         return { id: `${key}:${option.value}`, label: option.value, selected,

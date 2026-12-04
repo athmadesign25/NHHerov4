@@ -6,7 +6,7 @@
 .page.page { padding-top: calc(var(--nav-height) + var(--space-8)); }
 .intro { margin: 0 0 var(--space-24); }
 .intro h1 { color: var(--d7-text); font-size: clamp(var(--font-size-2xl), 3vw, var(--font-size-3xl)); line-height: 1.2; letter-spacing: -.025em; font-weight: 600; }
-.intro p { margin-top: calc(var(--space-8) / 2); color: var(--d7-muted); font-size: var(--font-size-sm); }
+.intro p { margin-top: var(--space-8); color: var(--d7-muted); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .panel {
   padding: var(--space-16); border: var(--space-1) solid color-mix(in srgb, var(--d17-lite-ink) 12%, transparent); border-radius: var(--radius-xl); color: var(--d7-text);
   background: radial-gradient(ellipse at 85% 100%, color-mix(in srgb, var(--color-primary) 5%, transparent), transparent 60%), linear-gradient(135deg, color-mix(in srgb, var(--color-bg-card) 65%, transparent), transparent 75%), color-mix(in srgb, var(--d17-lite-surface) 64%, transparent);

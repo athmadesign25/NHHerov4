@@ -103,6 +103,11 @@
   .affordance button::before { inset: calc(var(--sp-1) * .75); }
 }
 
+/* Navigation capsules match the discovery pills on touch and desktop. */
+:global(:is([data-d21-smart-filters], [data-d21-applied-filters])) .affordance button::before {
+  inset: var(--space-6);
+}
+
 @media (max-width: 639px) {
   .content { gap: var(--sp-1); }
   .root[data-overflow="true"] .endSpace { width: calc(var(--sp-6) - var(--sp-1)); }

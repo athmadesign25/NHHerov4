@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Hospital } from "lucide-react";
 import { isOneClinicLocation } from "@/features/booking/shared/ClinicLocationName";
 import type { ConsultationMode, DoctorListingItem } from "@/features/search/doctorListing";
 import DoctorProfileAvailability from "../DoctorProfileAvailability";
@@ -28,9 +27,7 @@ export default function DoctorProfileConsultationCard({ title, doctor, mode, ima
       <Image src={image.src} alt={image.alt} fill sizes="(max-width: 1023px) 32vw, 200px" className={styles.image} onError={() => setImageFailed(true)} />
     </div>}
     {mode === "hospital" && <span className={styles.kindTag} data-kind={isClinic ? "clinic" : "hospital"}>
-      {isClinic
-        ? <span className={styles.oneLogo}><Image src="/icons/doctor-card/one-logo.svg" width={37} height={13} sizes="32px" alt="ONE" unoptimized /></span>
-        : <Hospital size={14} aria-hidden="true" />}
+      {isClinic && <span className={styles.oneLogo}><Image src="/icons/doctor-card/one-logo.svg" width={37} height={13} sizes="35px" alt="ONE" unoptimized /></span>}
       {isClinic ? "Clinic" : "Hospital"}
     </span>}
     <div className={styles.content}>

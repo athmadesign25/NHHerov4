@@ -1,6 +1,6 @@
-.header.header { grid-template-columns: minmax(0, 1fr); }
-.header > p { grid-column: 1; }
-.header.compactHeading { padding-block: var(--space-16) var(--space-8); row-gap: var(--space-8); }
+.header.header { grid-template-columns: minmax(0, 1fr); row-gap: var(--space-8); }
+.header > p { grid-column: 1; margin-block: 0; line-height: var(--leading-body); }
+.header.compactHeading { padding-block: var(--space-16) var(--space-8); }
 .compactHeading .breadcrumbs { --color-border: var(--slate-500); margin: 0; }
 /* Keep moving portraits from reducing search contrast beneath the sticky glass. */
 :global([data-discovery-review]) .reviewToolbar.reviewToolbar::before { background: color-mix(in srgb, var(--review-page-bg) 85%, transparent); }

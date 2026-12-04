@@ -13,7 +13,7 @@ export interface BookingResultsBounds {
 /**
  * Edge cards keep their outer edge; interior cards grow equally to both sides.
  * Expansion stays within the results grid, never across its sidebar.
- * Source height is the baseline: content changes must not recenter the panel.
+ * Grow upward from the source bottom as content needs more height.
  */
 export function expandedBookingPlacement(
   source: BookingSourceBounds,
@@ -55,11 +55,12 @@ export function expandedBookingPlacement(
     : 2 * Math.min(centre - leftBoundary, rightBoundary - centre);
   const width = Math.min(Math.max(0, panel.width), availableWidth);
   const topInset = clamp(desktopTopInset, verticalGutter, viewport.height - verticalGutter);
-  const height = Math.min(Math.max(0, source.height), Math.max(0, viewport.height - topInset - verticalGutter));
+  const height = Math.min(Math.max(0, source.height, panel.height), Math.max(0, viewport.height - topInset - verticalGutter));
+  const bottom = clamp(source.top + source.height, topInset + height, viewport.height - verticalGutter);
 
   return {
     left: edge === "left" ? sourceLeft : edge === "right" ? sourceRight - width : centre - width / 2,
-    top: clamp(source.top, topInset, viewport.height - verticalGutter - height),
+    top: bottom - height,
     width,
     height,
     edge,

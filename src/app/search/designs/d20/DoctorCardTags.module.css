@@ -1,30 +1,55 @@
+.clip {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.row { display: flex; align-items: stretch; gap: var(--space-6); }
 .corner {
   position: absolute;
-  inset-block-start: calc(var(--space-16) * -1);
+  inset-block-start: 0;
   inset-inline-end: 0;
-  z-index: 7;
-  display: flex;
-  align-items: stretch;
   max-width: 100%;
-  overflow: hidden;
-  border-radius: var(--radius-sm) var(--radius-lg) 0 var(--radius-lg);
   pointer-events: none;
 }
 .tag {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   gap: var(--space-4);
-  min-height: var(--space-24);
-  padding: var(--space-2) var(--space-10);
+  min-height: var(--doctor-card-tag-height);
+  padding: var(--space-4) var(--space-10);
   font-size: var(--font-size-xs);
   font-weight: 600;
   line-height: var(--leading-snug);
   white-space: nowrap;
+  letter-spacing: normal;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
 }
+.tag:last-child { padding-inline-end: var(--space-16); border-end-end-radius: 0; }
 .tag > svg { width: var(--space-12); height: var(--space-12); flex: none; }
 .executive { color: var(--color-executive-text); background: var(--color-executive-badge-surface); }
 .booked { color: var(--color-booked-text); background: var(--color-booked-badge-surface); }
+.clearance.clearance { display: none; }
+@media (max-width: 767px) {
+  :global([data-design="d21"]) .clearance.clearance {
+    /* Match the visible tags intrinsically, reserving only their overlap with
+       the first line. Subsequent lines use the full name width. */
+    display: flex;
+    float: right;
+    width: max-content;
+    max-width: calc(100% + var(--card-content-inset) - var(--space-8));
+    height: calc(var(--doctor-card-tag-height) - var(--space-12) + var(--space-4));
+    margin-inline-start: var(--space-8);
+    margin-inline-end: calc(var(--card-content-inset) * -1);
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
 @media (forced-colors: active) {
   .tag { color: CanvasText; background: Canvas; outline: var(--space-1) solid CanvasText; outline-offset: calc(var(--space-1) * -1); }
 }

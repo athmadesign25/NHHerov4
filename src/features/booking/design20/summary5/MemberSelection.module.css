@@ -27,7 +27,7 @@
 .chevron { --disclosure-icon-hover: transparent; justify-self: center; width: var(--space-20); height: var(--space-20); color: var(--color-text-secondary); }
 .memberCopy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .memberCopy strong { display: block; font-size: var(--font-size-base); line-height: var(--leading-normal); font-weight: 500; }
-.memberCopy small { display: block; margin-top: var(--space-4); font-size: var(--font-size-sm); line-height: var(--leading-normal); color: var(--color-text-secondary); }
+.memberCopy small { display: block; margin-top: var(--space-4); font-size: var(--font-size-sm); line-height: var(--leading-normal); color: var(--color-text-secondary); font-weight: 400; }
 .addSection { flex-shrink: 0; padding: var(--space-4) var(--member-inset) var(--space-12); background: var(--color-surface); }
 .add { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-12); min-height: var(--space-48); width: 100%; padding: var(--space-12) 0; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-primary); font-size: var(--font-size-base); line-height: var(--leading-normal); font-weight: 500; text-align: left; cursor: pointer; transition: background-color var(--duration-fast); }
 .addIcon { display: grid; place-items: center; flex: 0 0 var(--space-48); width: var(--space-48); height: var(--space-48); border: var(--space-1) dashed color-mix(in srgb, var(--color-primary) 40%, transparent); border-radius: var(--radius-md); }

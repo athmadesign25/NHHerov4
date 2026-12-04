@@ -1,8 +1,9 @@
 "use client";
 
-import { Languages, X } from "lucide-react";
+import { Languages } from "lucide-react";
 import type { ConsultationMode, DoctorFilters, DoctorListingItem } from "@/features/search/doctorListing";
 import { getDesign16LanguageShortcut, toggleDesign16Language } from "@/features/search/design16Language";
+import DoctorShortcutButton, { DoctorShortcutClear } from "../../doctors/DoctorShortcutButton";
 import chip from "../../doctors/DoctorControlChip.module.css";
 import styles from "./LanguageShortcut.module.css";
 
@@ -23,11 +24,11 @@ export default function LanguageShortcut({ doctors, matchingDoctors, filters, mo
   const option = getDesign16LanguageShortcut(doctors, filters, mode, location, now, matchingDoctors, requireSuppliedLanguage);
   if (!option) return null;
   return <div className={styles.group} role="group" aria-label="Consultation language" data-d3-ui>
-    <button type="button" className={`${chip.chip} ${styles.option}`} aria-pressed={option.selected}
+    <DoctorShortcutButton animateLayout={reserveSelectionClear} type="button" className={`${chip.chip} ${styles.option}`} aria-pressed={option.selected}
       aria-label={`Consult in ${option.value}${option.selected ? ". Remove language filter" : option.count === 0 ? ". No matching doctors" : ""}`}
       disabled={!option.selected && option.count === 0} onClick={() => onChange(toggleDesign16Language(filters, option.value))}>
       <Languages size={16} aria-hidden /><span className={styles.value}>Consult in {option.value}</span>
-      {showSelectionClear && (option.selected || reserveSelectionClear) && <span className={chip.selectionClear} data-selected={option.selected} aria-hidden><X size={14} /></span>}
-    </button>
+      {showSelectionClear && <DoctorShortcutClear selected={option.selected} />}
+    </DoctorShortcutButton>
   </div>;
 }

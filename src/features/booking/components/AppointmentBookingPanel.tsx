@@ -1,9 +1,8 @@
 "use client";
 
 import type { SavedPatient } from "../design14/patients";
-import { design17PatientAvatar } from "../design17/patients";
-import { memberDescription } from "../design20/summary5/presentation";
-import type { SlotAccessGate } from "./SlotAccessPreview";
+import AppointmentPatientRow from "./AppointmentPatientRow";
+import { SlotAccessLoginButton, type SlotAccessGate } from "./SlotAccessPreview";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
@@ -87,7 +86,7 @@ export default function AppointmentBookingPanel({
     {getExecutiveSlot(selection) && <span className={styles.mobileExecutive}><ExecutiveSlotTag selection={selection} /></span>}
   </div>;
 
-  return <div className={styles.root} data-appointment-booking-panel data-expanded={expanded}>
+  return <div className={styles.root} data-appointment-booking-panel data-expanded={expanded} data-slot-access={expanded && Boolean(slotGate) || undefined}>
     <AnimatePresence initial={false} mode="popLayout">
       {expanded && <motion.div key="options" id={panelId}
         className={`${presentation.panel} ${styles.panel}`} data-appointment-options layout={reduced || inMobileSheet ? false : "position"}
@@ -102,16 +101,6 @@ export default function AppointmentBookingPanel({
               {doctor.speciality && <p title={doctor.speciality}>{doctor.speciality}</p>}
             </div>
           </div> : <div><h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>Choose your appointment</h2><p>{doctor.name}</p></div>}
-          {!slotGate && member && <div className={styles.patientIdentity}><div ref={memberIdentityRef} className={styles.identity}>
-            <BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials />
-            <div className={styles.identityText}>
-              <div className={styles.patientNameRow}>
-                <h3><span className={styles.srOnly}>Booking for </span>{member.patient.name}</h3>
-                <button type="button" onClick={onMemberChange} disabled={busy} aria-label={`Change member, currently ${member.patient.name}`}>Change</button>
-              </div>
-              <p>{memberDescription(member.patient)}</p>
-            </div>
-          </div></div>}
           </div>
           <button type="button" className={presentation.collapse} onClick={onClose} aria-label={closeLabel}>
             <X className={styles.closeIcon} aria-hidden />
@@ -122,12 +111,14 @@ export default function AppointmentBookingPanel({
             {notice && <p className={presentation.notice} role="status">{notice}</p>}
             <div inert={!loaded || undefined}>
             <AppointmentSelector preserveModeHeight showHospitalDirections doctor={doctor} selection={selection}
-              now={now} onChange={onChange} slotGate={slotGate} autoSelectFirst={loaded && autoSelectFirst} />
+              now={now} onChange={onChange} slotGate={slotGate} autoSelectFirst={loaded && autoSelectFirst}
+              patientDetails={!slotGate && member ? <AppointmentPatientRow patient={member.patient} identityRef={memberIdentityRef} busy={busy} onChange={onMemberChange} /> : undefined} />
             </div>
           </div>
         </div>
       </motion.div>}
     </AnimatePresence>
+    {expanded && slotGate && <div className={styles.guestFooter} data-appointment-login-footer><SlotAccessLoginButton onUnlock={slotGate.onUnlock} /></div>}
     {!(expanded && slotGate) && <motion.div layout={reduced || inMobileSheet ? false : "position"} layoutId={inMobileSheet ? undefined : `${panelId}-summary`}
       className={`${presentation.summary} ${styles.summary}`}
       data-appointment-summary

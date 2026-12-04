@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { duration } from "@/lib/motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import styles from "./DoctorRefinementRow.module.css";
 
@@ -56,12 +57,15 @@ function ScrollableRefinementRow({ children, label, resetScrollKey }: { children
   useEffect(() => {
     if (resetScrollKey === undefined) return;
     const frame = requestAnimationFrame(() => {
-      viewportRef.current?.scrollTo({ left: 0, behavior: "instant" });
-      // Keep keyboard focus visible when a shortcut moves into the applied group.
-      if (document.activeElement instanceof HTMLElement) revealControl(document.activeElement);
+      // Let the reorder and the viewport settle together; geometry observers must
+      // not interrupt this movement with a competing instant focus repair.
+      manualScrollUntilRef.current = performance.now() + (reducedMotion ? 0 : duration.emphasis * 1000);
+      const focused = document.activeElement;
+      if (focused instanceof HTMLElement && focused.matches(":focus-visible")) revealControl(focused);
+      else viewportRef.current?.scrollTo({ left: 0, behavior: reducedMotion ? "instant" : "smooth" });
     });
     return () => cancelAnimationFrame(frame);
-  }, [resetScrollKey, revealControl]);
+  }, [resetScrollKey, revealControl, reducedMotion]);
 
   useEffect(() => {
     const viewport = viewportRef.current;

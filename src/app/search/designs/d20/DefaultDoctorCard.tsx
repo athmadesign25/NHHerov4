@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronDown, ChevronRight, UserRound } from "lucide-react";
-import DoctorCardTags from "./DoctorCardTags";
+import DoctorCardTags, { DoctorCardTagClearance } from "./DoctorCardTags";
 import { indiaDate } from "@/features/booking/appointmentTime";
 import { doctorHospitals, readListingParams, withSelectedDoctorHospital, type ConsultationMode, type DoctorListingItem } from "@/features/search/doctorListing";
 import { presentationDoctorName } from "@/features/design-preview/presentationCopy";
@@ -38,16 +38,19 @@ interface Props {
   bookedEarlier?: boolean;
   focusTerms?: string[];
   expandFromSurface?: boolean;
+  bookingActive?: boolean;
   onBook: (event: MouseEvent, doctor: DoctorListingItem, mode: ConsultationMode, includeSlot: boolean) => void;
   onDetails: (doctor: DoctorListingItem) => void;
   onHospitalChange?: (hospital: string) => void;
 }
 
 /** Essential booking information first; clinical details stay available on demand. */
-export default function DoctorCard({ doctor, mode, live, priority = false, cardDesign = "d17", listingReturnTo, bookingDate = "", bookedEarlier = false, focusTerms = [], expandFromSurface = false, onBook, onHospitalChange }: Props) {
+export default function DoctorCard({ doctor, mode, live, priority = false, cardDesign = "d17", listingReturnTo, bookingDate = "", bookedEarlier = false, focusTerms = [], expandFromSurface = false, bookingActive = false, onBook, onHospitalChange }: Props) {
   const doc = { ...doctor, name: presentationDoctorName(doctor.name) };
   const isDesign21 = new URLSearchParams(listingReturnTo?.split("?")[1] ?? "").get("design") === "d21";
   const reduced = useReducedMotion();
+  // Shared-element motion belongs to opening a booking, not search/filter refreshes.
+  const cardLayout = !reduced && (!isDesign21 || bookingActive);
   const officialPortrait = doc.img.startsWith("/images/doctors/d20-real/");
   const thumbnailPortrait = officialPortrait && !doc.img.includes("-profile.");
   const locations = doc.practiceLocations?.length ? doc.practiceLocations.map(location => location.hospital) : doctorHospitals(doc);
@@ -111,8 +114,8 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   </span>;
 
   return <motion.article aria-labelledby={nameId} className={styles.card} data-doctor-card data-locations-open={locOpen || undefined} data-expanding-preview={expandFromSurface || undefined}
-    layoutId={cardDesign === "d20" && !reduced && !expandFromSurface ? `d20-card-${doc.id}` : undefined}
-    initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25, ease: [.22, 1, .36, 1] }}>
+    layoutId={cardDesign === "d20" && cardLayout && !expandFromSurface ? `d20-card-${doc.id}` : undefined}
+    initial={reduced || isDesign21 ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25, ease: [.22, 1, .36, 1] }}>
     <DoctorCardTags executive={doc.isExecutive} previouslyBooked={bookedEarlier} />
     <div className={styles.overview}>
     <div className={styles.portraitStack}>
@@ -129,11 +132,12 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
     <header className={styles.identity}>
       <div className={styles.identityText}>
         <h2 id={nameId} className={styles.name} aria-label={doc.name}>
-          <motion.span layout={reduced ? false : "position"} layoutId={cardDesign === "d20" && !reduced ? `d20-name-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}><Link href={profileUrl} className={styles.nameLink} aria-label={`View profile of ${doc.name}`}><span>{doc.name}</span><ArrowRight size={14} className={styles.nameCue} aria-hidden /></Link><span className={styles.mobileName}>{doc.name}</span></motion.span>
+          <DoctorCardTagClearance executive={doc.isExecutive} previouslyBooked={bookedEarlier} />
+          <motion.span layout={cardLayout ? "position" : false} layoutId={cardDesign === "d20" && cardLayout ? `d20-name-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}><Link href={profileUrl} className={styles.nameLink} aria-label={`View profile of ${doc.name}`}><span>{doc.name}</span><ArrowRight size={14} className={styles.nameCue} aria-hidden /></Link><span className={styles.mobileName}>{doc.name.replace(/^Dr\.\s+/, "Dr.\u00a0")}</span></motion.span>
         </h2>
         {(content.speciality || content.experienceValue) && <div className={styles.identityMeta}>
-          {content.speciality && <SpecialitySummary text={content.speciality}
-            layoutId={cardDesign === "d20" && !reduced ? `d20-speciality-${doc.id}` : undefined} />}
+          {content.speciality && <SpecialitySummary text={content.speciality} animateLayout={cardLayout}
+            layoutId={cardDesign === "d20" && cardLayout ? `d20-speciality-${doc.id}` : undefined} />}
           {experienceYears && <span className={styles.experience} aria-label={`${experienceYears}+ years ${content.experienceLabel}`}>
             {content.speciality && <span className={styles.metaSeparator} aria-hidden>·</span>}
             <span>{experienceYears}+ yrs</span>
@@ -145,11 +149,11 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
       </div>
     </header>
     </div>
-    <motion.div className={styles.body} layoutId={cardDesign === "d20" && !reduced && !expandFromSurface ? `d20-summary-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>
+    <motion.div className={styles.body} layoutId={cardDesign === "d20" && cardLayout && !expandFromSurface ? `d20-summary-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>
       {/* The booking container grows into the slot panel; the portrait and
           identity stay stationary beneath the backdrop throughout the morph. */}
       {expandFromSurface && <motion.div className={styles.morphSurface} aria-hidden data-booking-source-surface
-        layoutId={reduced ? undefined : `d20-booking-surface-${doc.id}`}
+        layoutId={reduced ? undefined : `d20-booking-surface-${doc.id}`} layoutDependency={bookingActive}
         transition={{ layout: { duration: reduced ? 0 : duration.slow, ease: ease.standard } }} />}
       <div className={styles.location} ref={locationRef} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setLocOpen(false); }}>
         <div className={styles.hospitalRow}>
@@ -183,8 +187,8 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
           </div>
         </div>
         <footer className={styles.footer}>
-          <motion.div layout={reduced ? false : "position"} layoutId={cardDesign === "d20" && !reduced ? `d20-fee-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }} className={styles.fee} aria-label={`${fee}${hasFee ? " onwards" : ""}`}><span className={styles.feeAmount}>{fee}</span>{hasFee && <span className={styles.label}>onwards</span>}</motion.div>
-          <motion.div className={styles.bookSlot} layout={reduced ? false : "position"} layoutId={cardDesign === "d20" && !reduced ? `d20-action-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>
+          <motion.div layout={cardLayout ? "position" : false} layoutId={cardDesign === "d20" && cardLayout ? `d20-fee-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }} className={styles.fee} aria-label={`${fee}${hasFee ? " onwards" : ""}`}><span className={styles.feeAmount}>{fee}</span>{hasFee && <span className={styles.label}>onwards</span>}</motion.div>
+          <motion.div className={styles.bookSlot} layout={cardLayout ? "position" : false} layoutId={cardDesign === "d20" && cardLayout ? `d20-action-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>
             {canBook ? <Link href={url} data-book-doctor={doc.id} onClick={event => onBook(event, bookingDoctor, mode, false)} className={styles.book} aria-label={`Book appointment with ${doc.name}`} aria-describedby={slotId}><span className={styles.bookContent}>Book appointment</span></Link>
             : <a href="tel:18602080208" className={styles.book} aria-label={`Contact hospital about ${doc.name}`}><span className={styles.bookContent}>Contact hospital</span></a>}
           </motion.div>

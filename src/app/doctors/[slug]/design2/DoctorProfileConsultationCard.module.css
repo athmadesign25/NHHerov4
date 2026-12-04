@@ -48,9 +48,8 @@
 .kindTag[data-kind="clinic"] {
   background: linear-gradient(110deg, color-mix(in srgb, var(--pink-500) 42%, var(--navy-900)), color-mix(in srgb, var(--pink-500) 72%, var(--black)));
 }
-.kindTag > svg { flex: 0 0 auto; width: var(--space-14); height: var(--space-14); }
-.oneLogo { display: inline-flex; padding: var(--space-2); border-radius: var(--radius-sm); background: var(--white); }
-.oneLogo img { display: block; width: var(--space-32); height: auto; }
+.oneLogo { display: inline-flex; align-items: center; padding: var(--space-2) var(--space-6); border-radius: var(--radius-full); background: rgba(var(--white-rgb), 0.85); }
+.oneLogo img { display: block; width: auto; height: var(--space-12); transform: scale(0.85); transform-origin: center; }
 .card[data-mode="hospital"][data-has-image="false"] .content { padding-block-start: calc(var(--space-32) + var(--space-20)); }
 .image { object-fit: cover; transition: transform var(--duration-slower) var(--ease-out); }
 .card[data-mode="video"] .image {

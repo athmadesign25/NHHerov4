@@ -135,18 +135,6 @@
   .compactMobile .leadingLocation select { overflow: hidden; text-overflow: ellipsis; }
   .compactMobile .form { border: 0; background: transparent; }
   .compactMobile .form:has(input:focus-visible), .compactMobile .leadingLocation:has(select:focus) { outline: none; }
-  /* Reserve enough width for the longest search keyword on small phones. */
-  :global([data-design="d21"]) .compactMobile .leadingLocation { flex-basis: 34%; padding-inline: var(--space-6); }
-  :global([data-design="d21"]) .compactMobile .form { gap: 0; }
-  :global([data-design="d21"]) .compactMobile .searchField { --search-hint-inset: var(--space-4); padding-inline-start: var(--space-4); }
-  :global([data-design="d21"]) .compactMobile [data-doctor-location] { gap: var(--space-4); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
-  :global([data-design="d21"]) .compactMobile [data-doctor-location] > svg { width: var(--space-12); height: var(--space-12); padding: 0; }
-}
-@media (max-width: 374px) {
-  :global([data-design="d21"]) .compactMobile [data-doctor-location] { gap: var(--space-2); }
-}
-@media (max-width: 768px) {
-  :global([data-design="d21"]) .compactMobile [data-doctor-location] { font-size: var(--font-size-xs); line-height: var(--leading-normal); }
 }
 @media (min-width: 640px) {
   .locationFirst { display: flex; }
@@ -156,4 +144,64 @@
   .combinedSearch .leadingLocation::after { content: ""; position: absolute; inset-inline-end: 0; inset-block: var(--sp-1); border-inline-end: 1px solid var(--d3-ui-border, var(--color-border)); }
   .combinedSearch .form { border: 0; background: transparent; }
   .combinedSearch .form:has(input:focus-visible), .combinedSearch .leadingLocation:has(select:focus) { outline: none; }
+}
+
+/* Fit the location to its content; give the remaining space to the search field. */
+:global([data-design="d21"]) .combinedSearch .leadingLocation {
+  flex: 0 1 auto;
+  max-inline-size: min(30%, calc(var(--space-128) * 2));
+  padding-inline: var(--space-12);
+}
+:global([data-design="d21"]) .combinedSearch [data-doctor-location] {
+  flex: 0 1 auto;
+  width: auto;
+  gap: var(--space-6);
+  color: var(--d3-ui-text, var(--color-text-secondary));
+  font-size: var(--font-size-base);
+  font-weight: 400;
+  line-height: var(--leading-normal);
+}
+:global([data-design="d21"]) .combinedSearch [data-doctor-location] > span { flex: 0 1 auto; }
+:global([data-design="d21"]) .combinedSearch [data-doctor-location] > svg {
+  width: var(--space-16);
+  height: var(--space-16);
+  padding: 0;
+}
+:global([data-design="d21"]) .combinedSearch [data-doctor-location] > svg:last-child {
+  width: var(--space-14);
+  height: var(--space-14);
+}
+:global([data-design="d21"]) .combinedSearch .searchField input { line-height: var(--leading-normal); }
+@media (max-width: 768px) {
+  :global([data-design="d21"]) .combinedSearch .leadingLocation {
+    max-inline-size: min(44%, calc(var(--space-128) + var(--space-32)));
+    padding-inline: var(--space-8);
+  }
+  :global([data-design="d21"]) .combinedSearch [data-doctor-location] {
+    gap: var(--space-4);
+    font-size: var(--font-size-sm);
+  }
+  :global([data-design="d21"]) .compactMobile .form { gap: 0; }
+  :global([data-design="d21"]) .combinedSearch .searchField {
+    --search-hint-inset: var(--space-8);
+    padding-inline-start: var(--space-8);
+  }
+  :global([data-design="d21"]) .combinedSearch .leadingSearchForm .searchField {
+    --search-hint-inset: 0;
+    padding-inline-start: 0;
+  }
+}
+
+/* Share the smart-filter ink; only the rotating keyword uses the brand accent. */
+:global([data-design="d21"]) .combinedSearch {
+  --search-hint-color: var(--d3-ui-text, var(--color-text-secondary));
+  --search-hint-accent: var(--color-primary);
+  --dyn-search-grad-1: var(--d3-ui-text, var(--color-text-secondary));
+  --dyn-search-grad-2: var(--d3-ui-text, var(--color-text-secondary));
+  --dyn-search-grad-3: var(--d3-ui-text, var(--color-text-secondary));
+}
+:global([data-design="d21"]) .combinedSearch .submit,
+:global([data-design="d21"]) .combinedSearch .submit:is(:hover, :active),
+:global([data-design="d21"]) .combinedSearch .searchField input {
+  color: var(--d3-ui-text, var(--color-text-secondary));
 }

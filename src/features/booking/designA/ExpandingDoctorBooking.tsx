@@ -19,7 +19,6 @@ import { duration, ease } from "@/lib/motion";
 import { expandedBookingPlacement } from "./placement";
 import { bookingPanelHeight, mobileBookingPanelHeight } from "./sizing";
 import { useMobileSheetExpansion } from "./useMobileSheetExpansion";
-import { readBookingSourceSafeTop } from "./sourceReveal";
 import { acquireBookingHistoryLease } from "./bookingHistoryLease";
 import styles from "./ExpandingDoctorBooking.module.css";
 
@@ -70,8 +69,7 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
   useLayoutEffect(() => acquireBookingHistoryLease(), []);
   useEffect(() => { if (flow.loaded) onSelectionChange(draft.selection); }, [flow.loaded, draft.selection, onSelectionChange]);
 
-  // Desktop expands within the grid; mobile opens at full safe height, docked
-  // to the bottom. Keep the source height for desktop and deliberate collapse.
+  // Desktop grows upward from the source bottom; mobile retains its viewport dock.
   useLayoutEffect(() => {
     if (!present || mobile) return;
     const panel = surface.current;
@@ -85,10 +83,17 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
       const bottomAnchored = computed.getPropertyValue("--expanded-booking-anchor").trim() === "bottom";
       const bottomInset = parseFloat(computed.bottom) || gutter;
       const viewport = { width: document.documentElement.clientWidth, height: window.visualViewport?.height ?? window.innerHeight };
+      const naturalHeight = Math.max(anchor.offsetHeight, contentSize?.natural ?? 0);
+      // Reveal enough room above the source while preserving its bottom anchor.
+      // This is a one-time page adjustment, not an inner panel scroll.
+      const requiredTopRoom = Math.min(naturalHeight, viewport.height - gutter * 2);
+      const missingRoom = gutter + requiredTopRoom - anchor.getBoundingClientRect().bottom;
+      if (!bottomAnchored && missingRoom > 1 && window.scrollY > 0) {
+        window.scrollTo({ top: Math.max(0, window.scrollY - missingRoom), behavior: "instant" });
+      }
       const bounds = expandedBookingPlacement(anchor.getBoundingClientRect(),
-        viewport, { width: parseFloat(computed.maxWidth), height: anchor.offsetHeight }, gutter, grid?.getBoundingClientRect(),
-        bottomAnchored ? { bottomInset } : undefined,
-        readBookingSourceSafeTop(anchor.offsetHeight, viewport.height, gutter));
+        viewport, { width: parseFloat(computed.maxWidth), height: naturalHeight }, gutter, grid?.getBoundingClientRect(),
+        bottomAnchored ? { bottomInset } : undefined);
       const next = { ...bounds, bottomAnchored, availableHeight: viewport.height - gutter - (bottomAnchored ? bottomInset : bounds.top) };
       setPlacement(previous => previous && Object.keys(next).every(key => previous[key as keyof typeof next] === next[key as keyof typeof next]) ? previous : next);
     };
@@ -109,7 +114,7 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
       window.removeEventListener("scroll", place);
       window.visualViewport?.removeEventListener("resize", place);
     };
-  }, [sourceRef, present, mobile]);
+  }, [sourceRef, present, mobile, contentSize?.natural]);
 
   // Measure intrinsic content, not the constrained scroll viewport (whose
   // scrollHeight cannot shrink below its clientHeight). This also handles long
@@ -126,7 +131,7 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
       const computed = getComputedStyle(scroll);
       const fixed = (dialog.querySelector<HTMLElement>(`button[aria-controls="${id}"]`)?.offsetHeight ?? 0) + header.offsetHeight + (summary?.offsetHeight ?? 0)
         + parseFloat(computed.paddingTop) + parseFloat(computed.paddingBottom);
-      const next = { fixed, natural: fixed + intrinsic.offsetHeight };
+      const next = { fixed, natural: Math.ceil(fixed + intrinsic.getBoundingClientRect().height) };
       setContentSize(previous => previous?.natural === next.natural && previous.fixed === next.fixed ? previous : next);
     };
     measure();
@@ -168,9 +173,9 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, sourceRef
     };
   }, [placement, height, present, reduced, mobile]);
 
-  // At extreme zoom/landscape sizes even the fixed controls may exceed the
-  // viewport. Fall back to one scroll surface instead of trapping controls.
-  const compact = Boolean(placement && contentSize && contentSize.fixed >= height);
+  // Only an unusually short viewport needs a whole-panel accessibility fallback;
+  // the normal desktop panel fits all content without an inner scrollbar.
+  const compact = Boolean(placement && contentSize && contentSize.natural > height + 1);
   const shellStyle = placement ? {
     "--expanded-booking-left": `${placement.left}px`,
     "--expanded-booking-top": `${placement.top}px`,

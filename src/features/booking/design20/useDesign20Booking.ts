@@ -17,7 +17,7 @@ import { getBookingMemberSelection, getServerBookingMemberSelection, rememberBoo
 import { loadDesign20Draft, rememberDesign20Draft, saveDesign20Draft } from "./draft";
 import { design20ConfirmedDraft, design20CanChooseSlot, design20WithBookingMember, design20BackUrl, design20ProfileEntryUrl, confirmDesign20, design20Available, design20RequestedSelection, design20CanRestoreSelection, design20ChangedSelection, design20ContinuePhase, design20DefaultMember, design20FlowUrl, design20HealthCreditDraft, design20InlineUrl, design20ListingReturnTo, design20PaymentIntent, design20SavedAppointment, design20SignedInDraft, design20SummaryDraft, design20SafeStep, type Design20Draft, type Design20Phase } from "./model";
 
-import { interruptDesign20Payment, skipDesign20Payment } from "./paymentRecovery";
+import { confirmDesign20AfterPaymentFailure, interruptDesign20Payment, settleDesign20ConfirmedPayment, skipDesign20Payment, startDesign20ConfirmedPayment } from "./paymentRecovery";
 
 const ACCOUNT: AuthIdentity = { method: "email", value: "signed-in@nh.example" };
 const sessionAccount = (): AuthIdentity => isNewPatientDemoSession() ? { method: "mobile", value: NEW_PATIENT_DEMO_PHONE } : ACCOUNT;
@@ -102,7 +102,8 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
       next = design20DefaultMember(design20WithBookingMember(next, getBookingMemberSelection()), authenticated.current);
       if (authenticated.current) rememberBookingMembers(next.patients, next.selectedPatientId);
       if (!next.receipt) next = reconcileCoupon(next);
-      if (!next.receipt && !next.reservationSkipped && next.selection.time && (!design20Available(next.selection) || failureHoldExpired(next.failureHold, next.selection))) {
+      const hasRecoveryOutcome = !options.inline && next.paymentRecovery && next.failureHold;
+      if (!next.receipt && !hasRecoveryOutcome && !next.reservationSkipped && next.selection.time && (!design20Available(next.selection) || failureHoldExpired(next.failureHold, next.selection))) {
         next = { ...next, selection: { ...next.selection, time: "" }, failureHold: null, paymentRecovery: undefined, reservationSkipped: undefined, stage: "patient" };
         setNotice("That time is no longer available. Choose another time; your other selections are kept.");
       }
@@ -304,17 +305,19 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     if (nextPhase === "auth") { changePhase("auth"); setNotice(""); return; }
     void openBookingSummary();
   };
-  const finish = async (paid: boolean, current = latest.current) => {
-    if (committing.current || !ready()) return;
-    const receipt = confirmDesign20(current, authenticated.current, paid);
-    if (!receipt) return;
+  const saveConfirmation = async (next: Design20Draft) => {
     committing.current = true; setBusy(true);
-    const next = design20ConfirmedDraft(current, receipt);
     rememberBookingMembers(next.patients, next.selectedPatientId);
     const saved = await saveDesign20Draft(next);
     setRecoveryUnavailable(!saved); update(next); setNotice("");
     if (saved) router.replace(design20FlowUrl(next, returnTo, bookingEntry.current));
-    setBusy(false);
+    setBusy(false); committing.current = false;
+  };
+  const finish = async (paid: boolean, current = latest.current) => {
+    if (committing.current || !ready()) return;
+    const receipt = confirmDesign20(current, authenticated.current, paid);
+    if (!receipt) return;
+    await saveConfirmation(design20ConfirmedDraft(current, receipt));
   };
   const submitReview = async (payment: PaymentChoice = latest.current.payment) => {
     if (busy || committing.current || reviewing.current || !ready()) return;
@@ -337,17 +340,38 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     setBusy(false); reviewing.current = false;
   };
   const closePayment = () => {
-    if (busy || committing.current || reviewing.current || latest.current.receipt || latest.current.stage !== "payment") return;
+    if (busy || committing.current || reviewing.current || latest.current.stage !== "payment") return;
+    if (latest.current.receipt) {
+      const next = settleDesign20ConfirmedPayment(latest.current, "cancelled");
+      if (next) { update(next); setNotice(""); }
+      return;
+    }
     const next = interruptDesign20Payment(latest.current, "cancelled");
     update(next); changePhase("member"); setNotice(""); setNow(Date.now());
     window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
   };
-  const skipPayment = () => {
+  const skipPayment = async () => {
     if (busy || committing.current || reviewing.current || !authenticated.current) return;
     const next = skipDesign20Payment(latest.current);
     if (next === latest.current) return;
     update(next); setNotice(""); setNow(Date.now());
-    window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
+    setRecoveryUnavailable(!await saveDesign20Draft(next));
+    router.push("/");
+  };
+  const payConfirmedOnline = async () => {
+    if (busy || committing.current || reviewing.current) return;
+    const next = startDesign20ConfirmedPayment(latest.current, authenticated.current, !doctor.paymentMethods || doctor.paymentMethods.includes("online"));
+    if (!next) return;
+    reviewing.current = true; setBusy(true);
+    const saved = await saveDesign20Draft(next);
+    setRecoveryUnavailable(!saved);
+    if (authenticated.current && latest.current.receipt?.ref === next.receipt?.ref) { update(next); setNotice(""); }
+    setBusy(false); reviewing.current = false;
+  };
+  const keepHospitalPayment = () => {
+    const current = latest.current;
+    if (busy || committing.current || reviewing.current || !authenticated.current || current.receipt?.payment !== "hospital") return;
+    update({ ...current, stage: "confirmation", confirmedPaymentPending: undefined }); setNotice("");
   };
   const applyDiscount = (code: string): boolean => {
     if (!authenticated.current || busy || committing.current || reviewing.current || latest.current.receipt || latest.current.stage === "payment") return false;
@@ -371,9 +395,18 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     return true;
   };
   const pay = async () => {
-    if (busy || committing.current || !ready() || latest.current.stage !== "payment") return;
+    if (busy || committing.current || reviewing.current || !authenticated.current || latest.current.stage !== "payment") return;
+    if (latest.current.receipt) {
+      const next = settleDesign20ConfirmedPayment(latest.current, paymentOutcome === "failure" ? "failed" : "success");
+      if (next) await saveConfirmation(next);
+      setPaymentOutcome("success");
+      return;
+    }
+    if (!ready()) return;
     if (paymentOutcome === "failure") {
-      go("review", interruptDesign20Payment(latest.current, "failed"));
+      const confirmed = confirmDesign20AfterPaymentFailure(latest.current, authenticated.current, !doctor.paymentMethods || doctor.paymentMethods.includes("hospital"));
+      if (confirmed) await saveConfirmation(confirmed);
+      else go("review", interruptDesign20Payment(latest.current, "failed"));
       setNow(Date.now()); setNotice("");
       setPaymentOutcome("success");
     } else await finish(true);
@@ -399,7 +432,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
   const startAgain = async () => {
     committing.current = false;
     const next: Design20Draft = { ...latest.current, stage: "patient", selectedPatientId: null, memberSelectionComplete: false,
-      selection: { ...latest.current.selection, time: "" }, receipt: null, failureHold: null, paymentRecovery: undefined, reservationSkipped: undefined, discountCode: undefined, sponsorshipId: undefined, useHealthCredits: undefined };
+      selection: { ...latest.current.selection, time: "" }, receipt: null, failureHold: null, paymentRecovery: undefined, confirmedPaymentPending: undefined, reservationSkipped: undefined, discountCode: undefined, sponsorshipId: undefined, useHealthCredits: undefined };
     await saveDesign20Draft(next); update(next); changePhase("slots"); setNotice("");
     if (!options.inline) router.push(design20InlineUrl(next, returnTo));
   };
@@ -424,6 +457,6 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
   };
   return { openMemberSelection, slotsLocked: !design20CanChooseSlot(draft, isUserLoggedIn), finishMemberSelection, draft, loaded, phase, isUserLoggedIn, loginOpen: phase === "auth", setLoginOpen, busy, now, notice, recoveryUnavailable, missingReceipt, returnTo,
     continueBooking, cancelSignIn, onSignedIn, go, backToSlots, selectPatient, addPatient, selectTime, saveAppointment, reviewAppointment, setPayment, submitReview, closePayment, skipPayment, applyDiscount, applySponsorship, setUseHealthCredits, pay,
-    startAgain, finishLater, expireFailureHold, paymentOutcome, setPaymentOutcome,
+    startAgain, finishLater, expireFailureHold, paymentOutcome, setPaymentOutcome, payConfirmedOnline, keepHospitalPayment,
     expired: failureHoldExpired(draft.failureHold, draft.selection, now), seconds: remainingHoldSeconds(draft.failureHold, now) };
 }

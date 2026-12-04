@@ -1,5 +1,10 @@
 .grid { position: relative; }
 .item { display: grid; min-width: 0; }
-.item[inert] { pointer-events: none; }
 .fullWidth { grid-column: 1 / -1; }
 .placeholders { width: 100%; }
+
+/* New results appear together, in place; existing cards never replay an entrance. */
+@media (prefers-reduced-motion: no-preference) {
+  .item { animation: resultReveal var(--duration-fast) var(--ease-standard); }
+}
+@keyframes resultReveal { from { opacity: 0; } to { opacity: 1; } }

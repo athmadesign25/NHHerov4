@@ -10,16 +10,17 @@ import styles from "./AppointmentConfirmation8.module.css";
 export type BookingOutcome = "confirmed" | "failed" | "cancelled" | "reserved" | "expired";
 
 const copy: Record<BookingOutcome, { title: string; description: string }> = {
-  confirmed: { title: "Appointment confirmed", description: "You’ll receive a confirmation email and SMS on your registered contact details." },
-  failed: { title: "Payment failed", description: "Your appointment isn’t confirmed yet. Retry payment while your slot is reserved." },
-  cancelled: { title: "Payment cancelled", description: "Your appointment isn’t confirmed yet. You can still complete payment for your reserved slot." },
-  reserved: { title: "Your slot is reserved", description: "Complete payment before the timer ends to confirm your appointment." },
-  expired: { title: "Your slot reservation has expired", description: "The slot has been released. Choose another available time to complete your booking." },
+  confirmed: { title: "Appointment confirmed", description: "We've sent the details to your registered email and phone number." },
+  failed: { title: "Payment not completed", description: "" },
+  cancelled: { title: "Payment not completed", description: "" },
+  reserved: { title: "Payment not completed", description: "" },
+  expired: { title: "Slot released", description: "We couldn't confirm your appointment because payment wasn't completed within 15 minutes. You haven't been charged." },
 };
 
-export default function BookingOutcomeIntro({ outcome, titleId, headingRef, seconds = 0 }: {
+export default function BookingOutcomeIntro({ outcome, titleId, headingRef, seconds = 0, description: descriptionOverride }: {
   outcome: BookingOutcome;
   seconds?: number;
+  description?: string;
   titleId: string;
   headingRef: RefObject<HTMLHeadingElement | null>;
 }) {
@@ -27,7 +28,8 @@ export default function BookingOutcomeIntro({ outcome, titleId, headingRef, seco
   const { title, description } = copy[outcome];
   const remaining = Math.max(0, Math.floor(seconds));
   const minutes = Math.floor(remaining / 60);
-  const titleText = outcome === "reserved" ? `${title} for` : title;
+  const titleText = title;
+  const holdingSlot = outcome === "failed" || outcome === "cancelled" || outcome === "reserved";
 
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
@@ -43,9 +45,8 @@ export default function BookingOutcomeIntro({ outcome, titleId, headingRef, seco
       <h1 className={styles.heading} id={titleId} ref={headingRef} tabIndex={-1}>
         <span className={styles.headingWords}>{titleText}
         {!reduced && <span className={styles.titleSweep} aria-hidden="true"><TextSweepEffect key={outcome} words={[titleText]} sweepMs={duration.slowest * 2000} delayMs={duration.base * 1000} active sweepColor="var(--outcome-color)" sweepHighlightColor="var(--outcome-highlight)" finalColor="var(--outcome-color)" /></span>}</span>
-        {outcome === "reserved" && <> <span className={styles.headingTimer} role="timer" aria-live="off" aria-label={`${minutes} minutes ${remaining % 60} seconds remaining`}>{minutes}:{String(remaining % 60).padStart(2, "0")}</span></>}
       </h1>
-      <p>{description}</p>
+      <p>{descriptionOverride ?? (holdingSlot ? <>{"Your appointment isn't confirmed yet. We're holding this slot for you for "}<strong className={styles.headingTimer} role="timer" aria-live="off" aria-label={`${minutes} minutes ${remaining % 60} seconds remaining`}>{String(minutes).padStart(2, "0")}:{String(remaining % 60).padStart(2, "0")}</strong> minutes.</> : description)}</p>
     </div>
   </header>;
 }
