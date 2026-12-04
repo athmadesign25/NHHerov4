@@ -475,3 +475,9 @@ test("a fourth member retains registration due across slot-to-summary and cached
   const registered = { ...preference, members: [{ ...fourth, registrationFeeDue: false }] };
   assert.equal(design20RegistrationDue(design20WithBookingMember(transferred, registered)), false);
 });
+
+
+test("requested demo doctors expose only their assigned payment option", () => {
+  assert.deepEqual(getDesign20BookingDoctor("dr-abhinandan-s-punit").paymentMethods, ["hospital"]);
+  assert.deepEqual(getDesign20BookingDoctor("dr-abhishek-s").paymentMethods, ["online"]);
+});
