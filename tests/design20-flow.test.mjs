@@ -461,3 +461,17 @@ test("registration is patient-specific, survives restore and is only included on
   assert.equal(confirmed.patients.find(entry => entry.id === newPatient.id).registrationFeeDue, false);
   assert.equal(design20RegistrationDue({ ...confirmed, receipt: null }), false);
 });
+
+
+test("a fourth member retains registration due across slot-to-summary and cached drafts", async () => {
+  const { design20WithBookingMember, design20RegistrationDue } = await import("../src/features/booking/design20/model.ts");
+  const fourth = { id: "fourth-member", ...patients[0].patient, name: "Fourth Member", registrationFeeDue: true };
+  const preference = { members: [fourth], selectedId: fourth.id };
+  const transferred = design20WithBookingMember(member, preference);
+  assert.equal(transferred.selectedPatientId, fourth.id);
+  assert.equal(design20RegistrationDue(parseDesign20Draft(transferred)), true);
+  const stale = { ...transferred, patients: transferred.patients.map(entry => entry.id === fourth.id ? { ...entry, registrationFeeDue: undefined } : entry) };
+  assert.equal(design20RegistrationDue(design20WithBookingMember(stale, preference)), true);
+  const registered = { ...preference, members: [{ ...fourth, registrationFeeDue: false }] };
+  assert.equal(design20RegistrationDue(design20WithBookingMember(transferred, registered)), false);
+});

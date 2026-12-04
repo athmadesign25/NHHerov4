@@ -52,7 +52,7 @@ export default function NewMemberForm({ identity, accountPhone, busy, active, fi
       {firstMember && <p className={formStyles.description}>Tell us who this appointment is for.</p>}
       <div className={formStyles.notice}>
         <Info aria-hidden />
-        <p>A one-time registration fee applies for new members.<span className={formStyles.mobileRegistrationLink}><br />If you’re already registered, <button className={formStyles.textButton} type="button" disabled={busy} onClick={onLinkUsingMrn}>Link using MRN</button>.</span></p>
+        <p>A one-time registration fee of ₹100 applies for each new member.<span className={formStyles.mobileRegistrationLink}><br />If you’re already registered, <button className={formStyles.textButton} type="button" disabled={busy} onClick={onLinkUsingMrn}>Link using MRN</button>.</span></p>
       </div>
       <div className={formStyles.registrationGrid}>
       <MemberTextField id={`${id}-name`} name="name" label="Full name" required autoComplete="name" maxLength={80} value={patient.name} disabled={busy} error={errors.name} onChange={event => setPatient({ ...patient, name: event.target.value })} />

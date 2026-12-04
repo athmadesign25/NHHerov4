@@ -74,7 +74,15 @@ export function design20WithBookingMember(draft: Design20Draft, preference: Book
   if (!draft.identity || draft.receipt || draft.reservationSkipped) return draft;
   const members = isNewPatientDemoIdentity(draft.identity) ? preference.members.filter(member => !member.id.startsWith("existing-")) : preference.members;
   const missing = members.filter(member => !draft.patients.some(entry => entry.id === member.id));
-  const patients = missing.length ? [...draft.patients, ...missing.map(({ id, registrationFeeDue, ...profile }) => ({ id, registrationFeeDue, patient: patientForIdentity(draft.identity!, { ...profile, phone: profile.phone ?? "", email: profile.email ?? "" }) }))] : draft.patients;
+  // A member can arrive from another doctor or a newer member-selection session.
+  // Keep registration status in sync even when this draft already contains the ID.
+  const updated = draft.patients.map(entry => {
+    const shared = members.find(member => member.id === entry.id);
+    return shared?.registrationFeeDue !== undefined && shared.registrationFeeDue !== entry.registrationFeeDue
+      ? { ...entry, registrationFeeDue: shared.registrationFeeDue } : entry;
+  });
+  const existing = updated.some((entry, index) => entry !== draft.patients[index]) ? updated : draft.patients;
+  const patients = missing.length ? [...existing, ...missing.map(({ id, registrationFeeDue, ...profile }) => ({ id, registrationFeeDue, patient: patientForIdentity(draft.identity!, { ...profile, phone: profile.phone ?? "", email: profile.email ?? "" }) }))] : existing;
   const member = patients.find(entry => entry.id === preference.selectedId);
   const changed = member && member.id !== draft.selectedPatientId;
   if (!changed && patients === draft.patients) return draft;
