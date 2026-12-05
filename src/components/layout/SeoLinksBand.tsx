@@ -112,7 +112,7 @@ export default function SeoLinksBand() {
   };
 
   return (
-    <section ref={bandRef} className={styles.band} aria-label="More links">
+    <section ref={bandRef} className={styles.band} data-seo-links aria-label="More links">
       <div className="container">
         <h2 className={styles.srOnly}>More links</h2>
 

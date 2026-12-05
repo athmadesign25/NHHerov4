@@ -124,7 +124,7 @@ const REUSABLE_COMPONENTS: ReusableComponentItem[] = [
     filePath: "src/components/blog/BlogCtaBanner.tsx",
     reuseCount: "Used on 14+ Pages",
     description:
-      "Mandatory universal pre-footer dark-blue gradient CTA card. Fully parameterized with page-aware eyebrow, title, subtitle, primaryBtn, secondaryBtn, and 24×7 helpline.",
+      "Mandatory universal pre-footer dark-blue gradient CTA card. Fully parameterized with page-aware title, subtitle, primaryBtn, secondaryBtn, and 24×7 helpline.",
     routes: [
       { label: "/treatments", href: "/treatments" },
       { label: "/procedures/heart-transplant", href: "/procedures/heart-transplant" },

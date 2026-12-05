@@ -645,3 +645,13 @@
     text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--black-rgb), 0.44);
   }
 }
+
+/* First content starts 120px (web) / 70px (mobile) below the hero text, like the Treatments listing. */
+.scrollRunway {
+  margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 48px);
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+  .scrollRunway { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 16px); }
+}

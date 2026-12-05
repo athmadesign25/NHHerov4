@@ -410,3 +410,4 @@
     font-size: var(--font-size-xs);
   }
 }
+.floatingBoxItem .emergencyIcon { --shadow-rgb: var(--red-emergency-rgb); background: var(--red-emergency-dark); color: var(--color-text-inverse); box-shadow: var(--elevation-2); }

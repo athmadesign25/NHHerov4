@@ -2,7 +2,7 @@
 .banner { grid-area: banner; }
 .menu .banner.sunday img { object-position: center 70%; transform: scale(1.15); transform-origin: center 70%; }
 .menu .banner.today img { transform: scale(1.25); transform-origin: center 60%; }
-.directory { grid-area: directory; column-count: 4; column-gap: var(--space-12); column-fill: auto; height: 100%; min-width: 0; min-height: 0; }
+.directory { grid-area: directory; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12); align-items: start; height: 100%; min-width: 0; min-height: 0; }
 .footer { grid-area: footer; display: flex; justify-content: flex-end; }
 .cityGroup { break-inside: avoid; min-width: 0; margin-bottom: var(--space-16); padding-inline: var(--space-2); }
 .cityGroup h3 { margin: 0 0 var(--space-2); font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 600; }
@@ -10,7 +10,8 @@
 .cityButton, .localityButton { display: block; padding-block: var(--space-2); text-decoration: none; transition: color var(--duration-base) var(--ease-out); }
 .cityButton { color: var(--color-text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .localityButton { color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-normal); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cityButton:hover, .localityButton:hover { color: var(--color-primary); text-decoration: none; }
+.cityButton:hover { color: var(--color-text); }
+.localityButton:hover { color: var(--color-text-secondary); }
 .menu a:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); border-radius: var(--radius-sm); }
 @media (max-width: 1280px) {
   .directory { column-gap: var(--space-8); }
@@ -18,3 +19,9 @@
   .localityButton { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 @media (prefers-reduced-motion: reduce) { .cityButton, .localityButton { transition: none; } }
+
+.cityColumn { min-width: 0; }
+@media (max-width: 1099px) { .directory { grid-template-columns: minmax(0, 1fr); height: auto; } }
+
+.cityButton { display: flex; align-items: center; gap: var(--space-4); font-weight: 600; }
+.cityButton > span { overflow: hidden; text-overflow: ellipsis; }

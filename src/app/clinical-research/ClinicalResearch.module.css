@@ -62,6 +62,7 @@
 
 .cardImage {
   object-fit: cover;
+  object-position: right center;
   filter: brightness(0.96) saturate(1.08) contrast(1.02);
   transition: transform var(--duration-slower, 0.6s) var(--ease-spring, cubic-bezier(0.16, 1, 0.3, 1)), filter 0.3s ease;
 }
@@ -239,27 +240,33 @@
 .detailBody {
   box-sizing: border-box;
   padding: 64px calc(max(4vw, 40px) + 184px) 80px;
-  display: flex;
-  flex-direction: column;
-  gap: 48px;
   max-width: 100%;
 }
 
 @media (max-width: 1100px) {
   .detailBody {
     padding: 40px clamp(16px, 4vw, 32px) 56px;
-    gap: 36px;
   }
 }
 
-.detailSection {
-  max-width: 820px;
+.detailCard {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: clamp(var(--space-24), 4vw, var(--space-48));
+  --dyn-heading: var(--color-text);
+  --dyn-subtitle: var(--color-text-secondary);
+  --dyn-border: var(--color-border);
+  --dyn-arrow: var(--color-text-muted);
+  padding: clamp(var(--space-16), 3vw, var(--space-32));
+  border: var(--space-1) solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--white);
+  box-shadow: var(--elevation-1);
 }
 
-/* Spans the full padded content width on web (same gutters as the cards grid) */
-.detailSectionFull {
-  max-width: none;
-  width: 100%;
+.detailSection > :last-child {
+  margin-bottom: 0;
 }
 
 .detailHeading {
@@ -423,4 +430,24 @@
 .triageItem:hover .triageArrow {
   color: var(--red-500);
   transform: translate(2px, -2px);
+}
+
+/* First content starts 120px (web) / 70px (mobile) below the hero text, like the Treatments listing. */
+.cardsGrid {
+  margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 56px - var(--hero-no-stats-trim));
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+  .cardsGrid { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 48px - var(--hero-no-stats-trim)); }
+}
+
+/* First content starts 120px (web) / 70px (mobile) below the hero text, like the Treatments listing. */
+.detailBody {
+  margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 97px - var(--hero-no-stats-trim));
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+  .detailBody { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 73px - var(--hero-no-stats-trim)); }
 }

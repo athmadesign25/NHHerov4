@@ -14,7 +14,7 @@ export const OTHER_MENU_GROUPS = {
   ] }],
   "about-us": [{ label: "About Us", links: [
     { label: "About Narayana Health", href: "/about-us" },
-    { label: "Our Leadership", href: "/leadership" },
+    { label: "Our Leadership", href: "/about-us/leadership" },
     { label: "Contact Us", href: "/contact-us" },
   ] }],
 };

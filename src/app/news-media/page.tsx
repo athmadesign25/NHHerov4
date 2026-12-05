@@ -28,7 +28,7 @@ export default function NewsMediaPage() {
         </MediaHero>
       }
     />
-    <BlogCtaBanner eyebrow={null} />
+    <BlogCtaBanner />
     <ClinicalFloatingSideActions conditionTitle="Media and News" />
   </>;
 }

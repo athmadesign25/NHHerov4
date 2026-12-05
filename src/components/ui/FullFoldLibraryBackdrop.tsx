@@ -8,6 +8,7 @@ import styles from "./FullFoldLibraryBackdrop.module.css";
 
 export interface FullFoldLibraryBackdropProps {
   src: string;
+  mobileSrc?: string;
   slides?: readonly string[];
   activeIndex?: number;
   warmPhoto?: boolean;
@@ -30,6 +31,7 @@ export interface FullFoldLibraryBackdropProps {
  */
 export default function FullFoldLibraryBackdrop({
   src,
+  mobileSrc,
   slides,
   activeIndex,
   warmPhoto,
@@ -144,6 +146,7 @@ export default function FullFoldLibraryBackdrop({
         <motion.div className={styles.sharedCanvas} data-hero-frame={frameMediaToHero || undefined} style={{ height: frameMediaToHero ? heroHeightMv : "100%" }}>
           <ClinicalHeroBackdrop
             src={src}
+            mobileSrc={mobileSrc}
             slides={slides}
             activeIndex={activeIndex}
             warmPhoto={warmPhoto}
@@ -171,6 +174,7 @@ export default function FullFoldLibraryBackdrop({
         <motion.div className={styles.sharedCanvas} style={{ height: frameMediaToHero ? heroHeightMv : fullHeightMv }}>
           <ClinicalHeroBackdrop
             src={src}
+            mobileSrc={mobileSrc}
             slides={slides}
             activeIndex={activeIndex}
             warmPhoto={warmPhoto}

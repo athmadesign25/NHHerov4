@@ -2,20 +2,16 @@
 
 import controls from "@/components/ui/ListingControls.module.css";
 import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
-import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
 import { Search } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { buildCardHoverReading } from "@/components/ui/CardTitleText";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/components/ui/OrganSystemChipsCarousel";
 import { SYMPTOMS_DATA, SymptomItem } from "@/data/symptomsData";
@@ -144,77 +140,28 @@ export default function SymptomsLibraryPage() {
   };
 
   // Blended dark landing above the fold -> hero shrinks over white & filters crossfade cleanly on scroll
-  const { pageMotionStyle, heroMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   return (
     <motion.div
       className={styles.pageContainer}
       style={pageMotionStyle}
     >
-      <FullFoldLibraryBackdrop
-        src="/images/clinical-library/nh-palette/warm/symptoms.webp"
-        alt="A patient describing her symptoms at a consultation"
-        heroId="symptoms-hero"
-        belowHeroId="symptoms-directory"
+      <ListingHeroSection
+        id="symptoms-hero"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Symptoms Guide" },
+        ]}
+        title="Symptoms & Clinical Triage"
+        subtext="Identify warning signs, understand potential medical causes, and find the right specialist for early diagnosis and treatment across 24×7 Narayana Health care networks."
+        parameters={HERO_ANALYTICS_PARAMETERS}
         rightFocal
+        backgroundImage="/images/clinical-library/nh-palette/warm/symptoms.webp"
+        mobileBackgroundImage="/images/clinical-library/nh-palette/warm/symptoms-mobile-portrait.webp"
+        imageAlt="A patient describing her symptoms at a consultation"
+        fullFoldBelowId="symptoms-directory"
       />
-      {/* ─── TWO-COLUMN HERO SECTION (BLENDED DARK AT REST -> INSETS OVER WHITE) ─── */}
-      <div style={{ position: "relative", overflowX: "clip" }}>
-        <motion.section
-          id="symptoms-hero"
-          className={styles.hero}
-          data-nav-theme="dark"
-          style={heroMotionStyle}
-        >
-          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/warm/symptoms.webp" alt="A patient describing her symptoms at a consultation" showMedia={!isFullFoldStage} />
-
-        <div className={styles.heroInner}>
-          {/* Left Column: Breadcrumb, Title, Subtitle & Pulse Search */}
-          <div className={styles.heroLeftCol}>
-            <motion.div
-              className={styles.breadcrumbsContainer}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.08 }}
-            >
-              <Breadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  { label: "Symptoms Guide" },
-                ]}
-                theme="dark"
-              />
-            </motion.div>
-
-            <motion.h1
-              className={styles.heroTitle}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <TextSweepEffect 
-                words={["Symptoms & Clinical Triage"]} 
-                sweepMs={2400} 
-                delayMs={80} 
-                finalColor="var(--dyn-heading, #FFFFFF)" 
-              />
-            </motion.h1>
-
-            <motion.p
-              className={styles.heroSubtitle}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            >
-              Identify warning signs, understand potential medical causes, and find the right specialist for early diagnosis and treatment across 24×7 Narayana Health care networks.
-            </motion.p>
-
-            <HeroParameters items={HERO_ANALYTICS_PARAMETERS} />
-
-          </div>
-        </div>
-        </motion.section>
-      </div>
 
       {/* ─── F5 DISCOVERY, SMOOTH REVEAL & BLURRED STICKY BREADCRUMB DOCK ─── */}
       <LibraryDiscoveryDock
@@ -342,7 +289,6 @@ export default function SymptomsLibraryPage() {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         bg="transparent"
-        eyebrow="24×7 EMERGENCY & TRIAGE NETWORK"
         title="Experiencing Severe or Sudden Symptoms?"
         subtitle="Don't ignore critical warning signs. Our emergency care units and rapid triage helpline are available 24×7 with state-of-the-art ambulances, cath labs, and trauma specialists."
         primaryBtn={{

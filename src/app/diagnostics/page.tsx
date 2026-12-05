@@ -1,25 +1,21 @@
 "use client";
 
-import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import React, { useState, useMemo, useEffect, useTransition, useCallback } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
 import {
   Search,
   X,
   Clock,
   Activity
 } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
 import { buildCardHoverReading } from "@/components/ui/CardTitleText";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import {
   DEFAULT_ORGAN_FILTER_OPTIONS,
@@ -187,87 +183,27 @@ export default function DiagnosticsLibraryPage() {
   };
 
   // Blended dark landing above the fold -> hero shrinks over white & filters crossfade cleanly on scroll
-  const { pageMotionStyle, heroMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   return (
     <motion.div
       className={styles.pageContainer}
       style={pageMotionStyle}
     >
-      <FullFoldLibraryBackdrop
-        src="/images/clinical-library/nh-palette/warm/diagnostics.webp"
-        alt="A laboratory scientist handling a sample"
-        heroId="diagnostics-hero"
-        belowHeroId="diagnostics-directory"
+      <ListingHeroSection
+        id="diagnostics-hero"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Diagnostics & Lab Tests" },
+        ]}
+        title="Diagnostics & Lab Tests"
+        subtext="Access over 1,500+ NABL &amp; NABH accredited laboratory investigations, advanced MRI, CT scans, digital PET-CT, and endoscopy with rapid turnaround times and verified digital reports."
+        parameters={HERO_ANALYTICS_PARAMETERS}
         rightFocal
+        backgroundImage="/images/clinical-library/nh-palette/warm/diagnostics.webp"
+        imageAlt="A laboratory scientist handling a sample"
+        fullFoldBelowId="diagnostics-directory"
       />
-      {/* ─── TWO-COLUMN HERO SECTION (BLENDED DARK AT REST -> INSETS OVER WHITE) ─── */}
-      <div style={{ position: "relative", overflowX: "clip" }}>
-        <motion.section
-          id="diagnostics-hero"
-          className={styles.hero}
-          data-nav-theme="dark"
-          style={heroMotionStyle}
-        >
-          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/warm/diagnostics.webp" alt="A laboratory scientist handling a sample" showMedia={!isFullFoldStage} />
-
-        <div className={styles.heroInner}>
-          {/* Left Column */}
-          <div className={styles.heroLeftCol}>
-            <motion.div
-              className={styles.breadcrumbsContainer}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.08 }}
-            >
-              <Breadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  { label: "Diagnostics & Lab Tests" },
-                ]}
-                theme="dark"
-              />
-            </motion.div>
-
-            <motion.h1
-              className={styles.heroTitle}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <span className={styles.desktopTitleText}>
-                <TextSweepEffect
-                  words={["Diagnostics & Lab Tests"]}
-                  sweepMs={2400}
-                  delayMs={80}
-                  finalColor="var(--dyn-heading, #FFFFFF)"
-                />
-              </span>
-              <span className={styles.mobileTitleText}>
-                <TextSweepEffect
-                  words={["Diagnostics & Lab Tests"]}
-                  sweepMs={2400}
-                  delayMs={80}
-                  finalColor="var(--dyn-heading, #FFFFFF)"
-                />
-              </span>
-            </motion.h1>
-
-            <motion.p
-              className={styles.heroSubtitle}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            >
-              Access over 1,500+ NABL &amp; NABH accredited laboratory investigations, advanced MRI, CT scans, digital PET-CT, and endoscopy with rapid turnaround times and verified digital reports.
-            </motion.p>
-
-            <HeroParameters items={HERO_ANALYTICS_PARAMETERS} />
-
-          </div>
-        </div>
-        </motion.section>
-      </div>
 
       {/* ─── F5 DISCOVERY, SMOOTH REVEAL & BLURRED STICKY BREADCRUMB DOCK ─── */}
       <LibraryDiscoveryDock
@@ -402,7 +338,6 @@ export default function DiagnosticsLibraryPage() {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         bg="transparent"
-        eyebrow="NABL ACCREDITED LABORATORY NETWORK"
         title="Need Doorstep Home Sample Collection or Specialist Advice?"
         subtitle="Our trained, vaccinated phlebotomists collect blood and pathology samples directly from your home with barcode verification and automated temperature-controlled transit."
         primaryBtn={{

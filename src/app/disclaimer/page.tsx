@@ -20,7 +20,6 @@ export default function DisclaimerPage() {
       </section>
       <BlogCtaBanner
         bg="white"
-        eyebrow="COMMITTED TO PATIENT TRUST & CLINICAL INTEGRITY"
         title="Connect with a Narayana Health Specialist Today"
         subtitle="Whether you need an in-person clinical opinion, advanced surgical evaluation, or second opinion — our 4,500+ super-specialists are here to guide you."
         primaryBtn={{ href: "/book-an-appointment", text: "Find a Specialist" }}

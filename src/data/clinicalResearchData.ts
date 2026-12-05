@@ -18,8 +18,9 @@ export interface ClinicalResearchPage {
   title: string;
   /** Short line shown on the hub card */
   summary: string;
-  image: string;
   heroImage: string;
+  mobileHeroImage: string;
+  heroImageAlt: string;
   heroSubtext: string;
   sections: ClinicalResearchSection[];
 }
@@ -28,7 +29,8 @@ export const CLINICAL_RESEARCH_HERO = {
   title: "Clinical Research",
   subtext:
     "Advancing patient care through ethical, high-quality clinical trials and translational research — conducted across Narayana Health's network of hospitals.",
-  image: "/images/procedures/genomics_hd.jpg",
+  image: "/images/heroes/clinical-research-lab.webp",
+  mobileImage: "/images/heroes/clinical-research-lab-mobile.webp",
 };
 
 export const CLINICAL_RESEARCH_PAGES: ClinicalResearchPage[] = [
@@ -36,8 +38,9 @@ export const CLINICAL_RESEARCH_PAGES: ClinicalResearchPage[] = [
     slug: "expertise",
     title: "Expertise",
     summary: "Therapeutic areas and trial experience",
-    image: "/images/procedures/genomics_hd.jpg",
-    heroImage: "/images/procedures/genomics_hd.jpg",
+    heroImage: "/images/heroes/clinical-research/expertise.webp",
+    mobileHeroImage: "/images/heroes/clinical-research/expertise-mobile.webp",
+    heroImageAlt: "A physician reviewing cardiac scans",
     heroSubtext:
       "Narayana Health has more than a decade of experience in providing test es; the resultant medical expertise and high standards carry over to the clinical research department.",
     sections: [
@@ -66,8 +69,9 @@ export const CLINICAL_RESEARCH_PAGES: ClinicalResearchPage[] = [
     slug: "services",
     title: "Services",
     summary: "End-to-end clinical trial support",
-    image: "/images/procedures/procedure_mri.png",
-    heroImage: "/images/procedures/procedure_mri.png",
+    heroImage: "/images/heroes/clinical-research/services.webp",
+    mobileHeroImage: "/images/heroes/clinical-research/services-mobile.webp",
+    heroImageAlt: "A researcher examining charts on a monitor",
     heroSubtext:
       "Listing With extensive facilities and a dedicated team, the clinical research department covers a wide range of services which includes clinical trials, statistical analysis, pharmacovigilance and data management.",
     sections: [
@@ -127,8 +131,9 @@ export const CLINICAL_RESEARCH_PAGES: ClinicalResearchPage[] = [
     slug: "clients",
     title: "Clients",
     summary: "Partnering with sponsors and CROs",
-    image: "/images/about/health-city-east-end.webp",
-    heroImage: "/images/about/health-city-east-end.webp",
+    heroImage: "/images/heroes/clinical-research/clients.webp",
+    mobileHeroImage: "/images/heroes/clinical-research/clients-mobile.webp",
+    heroImageAlt: "A research coordinator and a study partner discussing a folder",
     heroSubtext:
       "Narayana Health’s clinical research department is proud to have work",
     sections: [
@@ -147,8 +152,9 @@ export const CLINICAL_RESEARCH_PAGES: ClinicalResearchPage[] = [
     slug: "facilities",
     title: "Facilities",
     summary: "Infrastructure built for research",
-    image: "/images/hospitals/cardiac-sciences-campus.webp",
-    heroImage: "/images/hospitals/cardiac-sciences-campus.webp",
+    heroImage: "/images/heroes/clinical-research/facilities.webp",
+    mobileHeroImage: "/images/heroes/clinical-research/facilities-mobile.webp",
+    heroImageAlt: "A clinical laboratory bench with an analyzer and sample tubes",
     heroSubtext:
       "As part of the Narayana Health group, the clinical research departments",
     sections: [
@@ -178,8 +184,9 @@ export const CLINICAL_RESEARCH_PAGES: ClinicalResearchPage[] = [
     slug: "research-team",
     title: "Research Team",
     summary: "Investigators and research professionals",
-    image: "/images/careers/showcase_experienced.jpg",
-    heroImage: "/images/careers/showcase_experienced.jpg",
+    heroImage: "/images/heroes/clinical-research/research-team.webp",
+    mobileHeroImage: "/images/heroes/clinical-research/research-team-mobile.webp",
+    heroImageAlt: "Three clinical research colleagues in discussion",
     heroSubtext:
       "The clinical research team at Narayana Health is spread across its facilities and is composed of dedicated professionals with extensive experience in their fields. The team is also complemented by the experience and expertise of Narayana Health's medical professionals.",
     sections: [
@@ -203,8 +210,9 @@ export const CLINICAL_RESEARCH_PAGES: ClinicalResearchPage[] = [
     href: "/contact-us",
     title: "Contact Us",
     summary: "Talk to our research office",
-    image: "/images/contact/patient-support.webp",
-    heroImage: "/images/contact/patient-support.webp",
+    heroImage: "/images/contact/contact-coordinator.webp",
+    mobileHeroImage: "/images/contact/contact-coordinator-mobile.webp",
+    heroImageAlt: "Patient support coordinator wearing a headset at a hospital reception desk",
     heroSubtext:
       "Have a query? Don't hesitate to contact us. We're dedicated to providing prompt and helpful responses.",
     sections: [

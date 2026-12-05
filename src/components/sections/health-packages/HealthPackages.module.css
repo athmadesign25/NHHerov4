@@ -1,25 +1,18 @@
-/* ─── Sticky scroll runway ───────────────────────────────────────────── */
+/* Natural scroll: grow on approach and shrink on exit, without a pinned runway. */
 .section {
   position: relative;
   width: 100%;
-  height: 260vh;
+  height: auto;
   background: var(--navy-900);
 }
 
-/* stickyViewport is what's actually visible while pinned (this element's
-   own background sits underneath it, permanently hidden). It starts dark,
-   matching Patient Stories exactly, then swaps to light once the frame
-   fully covers the viewport (hidden behind that opaque photo), so it's
-   already light by the time the exit shrink reveals its edges again,
-   matching straight into Why NH. The color itself is set directly by JS
-   (same rAF tick as the frame's own width/height), not by toggling this
-   class — a React-state-driven class had just enough render lag to flash
-   the wrong color on a fast scroll-up. */
+/* Change the backing only while the full-size frame covers it. Entry and
+   reverse entry retain navy; the exit shrink reveals the next light surface. */
 .stickyViewport {
-  position: sticky;
+  position: relative;
   top: 0;
   width: 100%;
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -28,18 +21,18 @@
   /* The covered handoff is instant, including reversal before shrinking. */
 }
 
-/* JS drives width/height/border-radius (phase 1 grow-in) and transform:
-   scale (exit shrink) via inline style. */
+/* A full-size frame crops on entry and scales on exit without reflow. */
 .frame {
   position: relative;
-  width: 76%;
-  height: 72%;
-  border-radius: 26px;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  clip-path: inset(14% 12% round var(--radius-xl));
   overflow: hidden;
   background: var(--navy-900);
   box-sizing: border-box;
   transform-origin: center top;
-  will-change: transform, width, height, border-radius;
+  will-change: transform, clip-path;
 }
 
 .bgVideo {
@@ -776,43 +769,16 @@
   transform: scaleX(1);
 }
 
-/* Secondary white-outlined button — unified site-wide with PatientStories'
-   .secondaryCtaBtn and CentreOfExcellence's .viewAllBtn (same padding,
-   radius, border, background, blur, hover lift). This element's own
-   `transform` is also scroll-driven (see the JS stagger further up), so
-   the hover lift needs !important to actually apply once the entrance
-   has finished writing its own inline transform — same fix as
-   .packageCard's hover scale above. */
+/* Package-style action shared with the other section CTAs. */
 .exploreRow {
+  composes: dark from "../../ui/SectionButton.module.css";
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-  padding: var(--space-12) var(--space-32);
-  margin-top: 4px;
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  color: var(--color-text-inverse);
-  text-decoration: none;
-  border-radius: 8px;
-  border: 1.5px solid rgba(var(--white-rgb), 0.5);
-  background: rgba(var(--white-rgb), 0.05);
-  backdrop-filter: blur(12px);
-  transition: background var(--duration-base) ease, border-color var(--duration-base) ease, box-shadow var(--duration-base) ease;
-  will-change: transform, opacity;
+  margin-top: var(--space-4);
 }
 
-.exploreRow:hover {
-  background: rgba(var(--white-rgb), 0.16);
-  border-color: var(--white);
-  transform: translateY(-2px) !important;
-  box-shadow: var(--elevation-3);
-}
 
-.exploreRow:focus-visible {
-  outline: 2px solid rgba(var(--white-rgb), 0.6);
-  outline-offset: 2px;
-}
+
+
 
 /* ─── Tablet + Mobile: no sticky pin, single/2-col, static ── */
 @media (max-width: 1024px) {
@@ -831,6 +797,7 @@
     height: auto !important;
     border-radius: 0 !important;
     transform: none !important;
+    clip-path: none !important;
   }
 
   .bgVideo {

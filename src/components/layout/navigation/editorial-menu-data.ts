@@ -66,7 +66,7 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
       id: "work-with-us", label: "Work with us",
       links: [
         { label: "Careers", href: "/careers", description: "Join our teams", icon: BriefcaseBusiness },
-        { label: "News & Articles", href: "/news-media", description: "Press releases and media", icon: Newspaper },
+        { label: "News & Articles", href: "https://www.narayanahealth.org/news-and-media-relations", description: "Press releases and media", icon: Newspaper },
         { label: "Stakeholder Relations", href: "/stakeholder-relations", description: "Reports and disclosures", icon: Handshake },
       ],
     },

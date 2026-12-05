@@ -1,0 +1,88 @@
+/* Shared Services layout: logo cards and quiet icon-led lists. */
+.menu {
+  --nav-eyebrow-gap: var(--space-20);
+}
+.menu h3 { font-weight: 500; }
+
+.menu a:has([data-nav-text]):focus-visible svg { color: var(--color-text); }
+@media (hover: hover) and (pointer: fine) {
+  .menu a:has([data-nav-text]):hover svg { color: var(--color-text); }
+}
+.menu .content {
+  grid-template-columns: minmax(0, max-content) minmax(var(--photo-tile-width), max-content) minmax(0, max-content);
+  column-gap: var(--nav-column-gap);
+  align-content: stretch;
+}
+
+.menu .preventiveStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.preventiveStack > div {
+  width: 100%;
+}
+
+.menu [aria-label="Preventive health"] {
+  width: min(100%, var(--photo-tile-width));
+  gap: var(--space-16);
+  margin-bottom: var(--space-24);
+}
+
+/* All text rows share their icon slot, baseline and vertical rhythm. */
+.menu ul:not([aria-label="Preventive health"]) {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.menu ul:not([aria-label="Preventive health"]) > li + li {
+  margin-top: 0;
+}
+
+.menu a:has([data-nav-text]) {
+  min-height: var(--space-32);
+  align-items: center;
+  gap: var(--space-12);
+  padding-block: 0;
+}
+
+.menu [data-nav-text] {
+  min-width: 0;
+  text-wrap: pretty;
+}
+
+/* Maintain a restrained footer action within the CoE unit. */
+.menu section > div > div:has(> a[aria-label="View all centres of excellence"]) {
+  padding-top: var(--space-8);
+}
+
+@media (min-width: 1100px) and (max-width: 1280px) {
+  .menu .content {
+    --photo-column-gutter: var(--space-32);
+    column-gap: calc(var(--photo-column-gutter) * 2 + var(--space-1));
+  }
+}
+
+@media (max-width: 1099px) {
+  .menu .content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Preview logo badges sit above the photography in the same corner. */
+.menu .tag,
+.menu .stackedTags {
+  top: var(--space-8);
+  right: var(--space-8);
+  bottom: auto;
+}
+.stackedTags .tag { position: static; }
+
+/* Softer photography behind the logos, with a lighter blur on the subject side. */
+.menu .wash {
+  backdrop-filter: blur(var(--blur-md));
+  -webkit-backdrop-filter: blur(var(--blur-md));
+  mask-image: linear-gradient(90deg, var(--black) 35%, rgba(var(--black-rgb), 0.4) 70%, rgba(var(--black-rgb), 0.25));
+  -webkit-mask-image: linear-gradient(90deg, var(--black) 35%, rgba(var(--black-rgb), 0.4) 70%, rgba(var(--black-rgb), 0.25));
+}

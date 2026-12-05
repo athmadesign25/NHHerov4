@@ -765,6 +765,12 @@
   box-sizing: border-box;
 }
 
+@media (max-width: 768px) {
+  [id="facility-directory"] > .discoveryZoneWrap {
+    padding-block-start: var(--space-20);
+  }
+}
+
 .dynamicHeadingSection {
   width: 100%;
   max-width: 100%;
@@ -858,7 +864,7 @@
   .topUnifiedBar {
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: var(--space-16);
   }
 
   .searchContainer {
@@ -1191,6 +1197,10 @@
 
 }
 
+@media (640px < width <= 768px) {
+  .topUnifiedBar[data-with-search-filter] { column-gap: var(--space-16); }
+}
+
 /* Keep the organ rail and its lower chip row on the same vertical rhythm. */
 .stickyFilterHeaderInner:has(.lowerSubFilters) {
   gap: var(--space-8);
@@ -1226,10 +1236,7 @@
 }
 @media (max-width: 768px) {
   .topUnifiedBar[data-with-search-filter] {
-    row-gap: var(--space-10);
-  }
-  .stickyPanelInner .topUnifiedBar[data-with-search-filter] {
-    row-gap: var(--space-8);
+    row-gap: var(--space-16);
   }
   .stickyFilterHeaderInner:has(.lowerSubFilters),
   .stickyPanelInner:has(.lowerSubFilters) {

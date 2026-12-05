@@ -11,7 +11,7 @@ import {
   useMotionValueEvent,
   useReducedMotion,
 } from "framer-motion";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import clinicalResearchStyles from "@/app/clinical-research/ClinicalResearch.module.css";
 import { CAREERS_SHOWCASE_CARDS, CareerShowcaseCardItem } from "@/data/careersData";
 import styles from "./CareersHorizontalShowcase.module.css";
 
@@ -227,14 +227,7 @@ export default function CareersHorizontalShowcase({
                 <article className={styles.valueCard}>
                   <div className={styles.valueContent}>
                     <div className={styles.valueContentText}>
-                      <h3 className={styles.cardTitle}>
-                        <TextSweepEffect
-                          words={[card.title]}
-                          sweepMs={1200}
-                          delayMs={80}
-                          finalColor="currentColor"
-                        />
-                      </h3>
+                      <h2 className={clinicalResearchStyles.cardTitle}>{card.title}</h2>
                       <p className={styles.cardDesc}>{card.description}</p>
 
                       <div className={styles.ctaWrap}>

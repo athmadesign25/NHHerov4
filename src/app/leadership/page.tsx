@@ -139,7 +139,7 @@ export default function LeadershipPage() {
       <div className={styles.container} data-nav-theme="light">
         <LeadershipTeam />
       </div>
-      <BlogCtaBanner eyebrow={null} title="Looking for expert medical care?" subtitle="Find a specialist or explore health checkups at Narayana Health." primaryBtn={{ href: "/doctors", text: "Find a specialist" }} secondaryBtn={{ href: "/health-packages", text: "Explore health checkups" }} />
+      <BlogCtaBanner title="Looking for expert medical care?" subtitle="Find a specialist or explore health checkups at Narayana Health." primaryBtn={{ href: "/doctors", text: "Find a specialist" }} secondaryBtn={{ href: "/health-packages", text: "Explore health checkups" }} />
       <ClinicalFloatingSideActions />
     </div>
   );

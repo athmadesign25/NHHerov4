@@ -5,12 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Calendar, Stethoscope, FlaskConical, FileCheck2, Phone } from "lucide-react";
+import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import Lottie from "lottie-react";
 import pulseAnimation from "../../../public/assets/pulse animation.json";
 import PulseAIWorkspace from "@/features/pulse-ai/PulseAIWorkspace";
 import styles from "./ClinicalFloatingSideActions.module.css";
 
 interface ClinicalFloatingSideActionsProps {
+  emergency?: boolean;
   consultHref?: string;
   consultLabel?: string;
   conditionTitle?: string;
@@ -23,6 +25,7 @@ interface ClinicalFloatingSideActionsProps {
 }
 
 export default function ClinicalFloatingSideActions({
+  emergency = false,
   consultHref,
   consultLabel,
   conditionTitle,
@@ -134,12 +137,12 @@ export default function ClinicalFloatingSideActions({
 
   useEffect(() => {
     const checkViewport = () => {
-      setIsMobileOrTablet(typeof window !== "undefined" && window.innerWidth <= 1100);
+      setIsMobileOrTablet(typeof window !== "undefined" && window.innerWidth <= (emergency ? 1024 : 1100));
     };
     checkViewport();
     window.addEventListener("resize", checkViewport, { passive: true });
     return () => window.removeEventListener("resize", checkViewport);
-  }, []);
+  }, [emergency]);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -168,7 +171,7 @@ export default function ClinicalFloatingSideActions({
   }, [propIsScrolled]);
 
   const showActions = propIsScrolled !== undefined ? propIsScrolled : internalScrolled;
-  const showMobileDock = showActions && !hideOnMobile && !isNearFooter;
+  const showMobileDock = showActions && !emergency && !hideOnMobile && !isNearFooter;
 
   // Normalize generic "Book\nConsultation" to page-aware label so all pages share consistent context-aware phrasing
   const isGenericConsultLabel =
@@ -224,6 +227,13 @@ export default function ClinicalFloatingSideActions({
             role="region"
             aria-label="Quick clinical actions"
           >
+            {emergency && <>
+              <a href={`tel:${supportPhone}`} className={styles.floatingBoxItem} aria-label="Call emergency care">
+                <div className={`${styles.boxIconWrap} ${styles.emergencyIcon}`}><PhoneCall animate /></div>
+                <span className={styles.boxLabel}>Call</span>
+              </a>
+              <div className={styles.boxDivider} aria-hidden="true" />
+            </>}
             {/* Box 1: Page-Aware Primary Action (e.g. Find a Specialist / Book Lab Test / Book Appointment) */}
             <Link
               href={resolvedHref}
@@ -239,6 +249,7 @@ export default function ClinicalFloatingSideActions({
               </span>
             </Link>
 
+            {!emergency && <>
             <div className={styles.boxDivider} aria-hidden="true" />
 
             {/* Box 2: Second Opinion CTA Floater */}
@@ -275,6 +286,7 @@ export default function ClinicalFloatingSideActions({
                 <>Ask<br />Pulse</>
               </span>
             </button>
+            </>}
           </motion.div>
         )}
 

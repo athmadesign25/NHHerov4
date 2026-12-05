@@ -1,0 +1,11 @@
+/* Shared desktop menu heading typography; spacing stays with each layout. */
+.eyebrow {
+  color: var(--nav-eyebrow-color, var(--color-text-secondary));
+  font-family: var(--font-family);
+  font-size: var(--nav-eyebrow-font-size, var(--font-size-2xs));
+  line-height: var(--leading-normal);
+  font-weight: 600;
+  letter-spacing: calc(var(--font-size-2xs) * 0.1);
+  font-kerning: normal;
+  text-transform: uppercase;
+}

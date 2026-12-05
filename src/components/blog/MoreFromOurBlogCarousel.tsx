@@ -246,7 +246,7 @@ export default function MoreFromOurBlogCarousel({
           <div
             ref={scrollRef}
             data-lenis-prevent-horizontal
-            className={styles.track}
+            className={`${styles.track} ${styles.edgeMask}`}
             data-fade-left={canScrollLeft ? "true" : "false"}
             data-fade-right={canScrollRight ? "true" : "false"}
           >

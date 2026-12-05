@@ -2,7 +2,7 @@
 
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import { motion } from "framer-motion";
-import { 
+import {
   Paperclip, Mic, ArrowRight, X, Check,
   User, Heart, Sparkles, CornerDownLeft, Command,
   Activity, Bone, Brain, AlertCircle, Stethoscope, SearchX,
@@ -10,9 +10,9 @@ import {
 } from "lucide-react";
 import styles from "./NHSearchExperience.module.css";
 import LocationSelector from "./LocationSelector";
-import { 
-  PredictiveState, 
-  getPredictiveCompletion, 
+import {
+  PredictiveState,
+  getPredictiveCompletion,
   fetchLiveApiPredictions,
   countWords,
   enforceWordLimit,
@@ -205,19 +205,19 @@ export default function ActiveSearchCanvas({
   // Merge predictions:
   // If query is an explicit demo key ("c", "ch", "chest", "k", "kn", "knee"), use local scenario
   // Otherwise use livePrediction if available, else fallback to localPrediction
-  const isHardcodedScenario = 
-    query.trim().toLowerCase() === "c" || 
-    query.trim().toLowerCase() === "ch" || 
-    query.trim().toLowerCase() === "chest" || 
-    query.trim().toLowerCase().startsWith("chest p") || 
-    query.trim().toLowerCase() === "k" || 
-    query.trim().toLowerCase() === "kn" || 
-    query.trim().toLowerCase() === "knee" || 
+  const isHardcodedScenario =
+    query.trim().toLowerCase() === "c" ||
+    query.trim().toLowerCase() === "ch" ||
+    query.trim().toLowerCase() === "chest" ||
+    query.trim().toLowerCase().startsWith("chest p") ||
+    query.trim().toLowerCase() === "k" ||
+    query.trim().toLowerCase() === "kn" ||
+    query.trim().toLowerCase() === "knee" ||
     query.trim().toLowerCase().startsWith("knee p") ||
     query.trim().toLowerCase().startsWith("xy") ||
     query.trim().toLowerCase().startsWith("xz");
 
-  const prediction = isHardcodedScenario 
+  const prediction = isHardcodedScenario
     ? (localPrediction || livePrediction)
     : (livePrediction || localPrediction);
 
@@ -609,9 +609,9 @@ export default function ActiveSearchCanvas({
           </motion.div>
         ) : (
           <>
-            <button 
-              type="button" 
-              className={styles.standaloneIconBtn} 
+            <button
+              type="button"
+              className={styles.standaloneIconBtn}
               aria-label="Attach medical records or file"
             >
               <Paperclip size={18} />
@@ -681,9 +681,9 @@ export default function ActiveSearchCanvas({
             </div>
 
             {query.trim().length === 0 && (
-              <button 
-                type="button" 
-                className={styles.standaloneIconBtn} 
+              <button
+                type="button"
+                className={styles.standaloneIconBtn}
                 onClick={handleStartActiveVoice}
                 aria-label="Voice search"
                 title="Speak to type"
@@ -720,7 +720,7 @@ export default function ActiveSearchCanvas({
       </div>
 
       {/* Red Horizon Divider Line */}
-      <motion.div 
+      <motion.div
         className={styles.redDivider}
         initial={{ opacity: 0, scaleX: 0.8 }}
         animate={{ opacity: 1, scaleX: 1 }}
@@ -728,7 +728,7 @@ export default function ActiveSearchCanvas({
       />
 
       {/* Quick Actions (Unboxed lightweight text + icon directly on the glass) */}
-      <motion.div 
+      <motion.div
         className={styles.activePillsRow}
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
@@ -769,7 +769,7 @@ export default function ActiveSearchCanvas({
 
       {/* ── STATE 2: EMPTY CANVAS (When user has not typed yet) ── */}
       {!prediction && query.trim().length === 0 && (
-        <motion.div 
+        <motion.div
           className={styles.emptyCanvasPrompt}
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}

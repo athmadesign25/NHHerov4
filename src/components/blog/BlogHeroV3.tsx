@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo } from "react";
-import EditorialListingHero from "./EditorialListingHero";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import controls from "@/components/ui/ListingControls.module.css";
+import styles from "./BlogHeroV3.module.css";
+import carouselStyles from "./MoreFromOurBlogCarousel.module.css";
 import MoreFromOurBlogCarousel from "./MoreFromOurBlogCarousel";
 import { ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 
@@ -20,22 +23,30 @@ export default function BlogHeroV3() {
   }, []);
 
   return (
-    <EditorialListingHero
-      heroId="articles-hero"
-      featuredId="featured-blogs"
-      image="/images/clinical-library/nh-palette/warm/report.webp"
-      imageAlt="Medical editor reviewing health journal articles"
-      breadcrumbs={[{ label: "Home", href: "/" }, { label: "Blog" }]}
-      title="Health Blogs, Medical Guides & Clinical Insights"
-      subtitle="Explore peer-reviewed medical articles, preventive health checklists, symptom explainers, and recovery stories authored by senior Narayana Health specialists."
-      stats={BLOG_HERO_STATS}
-    >
-      <MoreFromOurBlogCarousel
-        articles={featuredArticles}
-        title="Featured & Suggested Blogs"
-        subtitle="Doctor-curated guides, symptom breakthroughs, and preventive clinical insights"
-        seamless
+    <>
+      <ListingHeroSection
+        id="articles-hero"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Blog" }]}
+        title="Health Blogs, Medical Guides & Clinical Insights"
+        subtext="Explore peer-reviewed medical articles, preventive health checklists, symptom explainers, and recovery stories authored by senior Narayana Health specialists."
+        parameters={BLOG_HERO_STATS}
+        rightFocal
+        backgroundImage="/images/clinical-library/nh-palette/warm/report.webp"
+        imageAlt="Medical editor reviewing health journal articles"
+        fullFoldBelowId="featured-blogs"
       />
-    </EditorialListingHero>
+      <div
+        id="featured-blogs"
+        className={`${styles.featuredCarouselWrapper} ${carouselStyles.editorialFeatured} ${controls.sectionTarget}`}
+        data-nav-theme="light"
+      >
+        <MoreFromOurBlogCarousel
+          articles={featuredArticles}
+          title="Featured & Suggested Blogs"
+          subtitle="Doctor-curated guides, symptom breakthroughs, and preventive clinical insights"
+          seamless
+        />
+      </div>
+    </>
   );
 }

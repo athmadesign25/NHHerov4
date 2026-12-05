@@ -20,6 +20,11 @@
   --color-library-v3-surface-rgb: 45, 56, 67;
   --color-library-v3-surface: rgb(var(--color-library-v3-surface-rgb));
   --library-listing-hero-height: 620px;
+  /* Distance from the last hero text to the first content (Treatments listing logic). */
+  --hero-content-gap: 120px;
+  --hero-no-stats-trim: 28px; /* subtext bottom margin, for heroes without a stats row */
+  --hero-dock-offset: 16px; /* dock header top → its search field */
+  --hero-pad-bottom: 48px; /* ListingHeroSection padding-bottom, before the extension band */
   /* Two lines of the fluid clinical library heading. */
   --library-title-pair: calc(2 * 1.18 * clamp(28px, 3.2vw, 44px));
   --speciality-fold-height: clamp(140px, 24vh, 240px);
@@ -362,7 +367,7 @@
   --doctor-listing-max-width: 1600px;
   --doctor-listing-card-min-width: 360px;
   --search-doctor-card-height: 275px;
-  --nav-height: 72px;
+  --nav-height: var(--space-80);
 
   /* Radius */
   --radius-sm: 6px;
@@ -638,7 +643,7 @@ body:has([data-specialities-page]) #main-content { background-color: transparent
    three holds at every width rather than only on desktop. */
 @media (max-width: 1099px) {
   :root {
-    --nav-height: 56px;
+    --nav-height: calc(var(--space-64) + var(--space-8));
   }
 }
 
@@ -651,6 +656,10 @@ body:has([data-specialities-page]) #main-content { background-color: transparent
 }
 @media (max-width: 768px) {
   :root {
+    --hero-content-gap: 70px;
+    --hero-pad-bottom: 32px;
+    --hero-dock-offset: 25px; /* 9px header padding + 16px hero margin */
+    --hero-no-stats-trim: 20px;
     --library-title-pair: calc(2 * var(--leading-tight) * clamp(25px, 6.8vw, 30px));
     --listing-intro-font: 400 var(--font-size-sm)/var(--leading-body) var(--font-family);
     --listing-card-title-font: 700 clamp(var(--font-size-lg), 4.8vw, 21px)/1.25 var(--font-family);

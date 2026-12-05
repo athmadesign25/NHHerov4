@@ -23,6 +23,11 @@
   overflow-x: clip;
 }
 
+.pageContainer :global(#treatments),
+.pageContainer :global(#treatments) :is(h1, p) {
+  text-shadow: none;
+}
+
 /* V4/V5 full-fold layer CSS extracted to FullFoldLibraryBackdrop.module.css */
 
 /* ─── CLINICAL TYPE IN-FLOW TOGGLE (TREATMENT VS PROCEDURE) ─── */

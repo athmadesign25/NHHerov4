@@ -472,3 +472,13 @@
     gap: 24px;
   }
 }
+
+/* First content starts 120px (web) / 70px (mobile) below the hero text, like the Treatments listing. */
+.coeContainer {
+  margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 32px);
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+  .coeContainer { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 24px); }
+}

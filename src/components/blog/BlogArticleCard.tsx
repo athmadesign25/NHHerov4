@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Play } from "lucide-react";
 import styles from "./BlogArticleCard.module.css";
+import sectionButton from "@/components/ui/SectionButton.module.css";
 
 export interface BlogArticleCardProps {
   title: string;
@@ -19,8 +20,10 @@ export interface BlogArticleCardProps {
   className?: string;
   mediaType?: "article" | "video";
   landscape?: boolean;
+  readingPreview?: boolean;
   showArrow?: boolean;
   spotlight?: boolean;
+  sectionActions?: boolean;
   onPlay?: () => void;
   previewVideoId?: string;
 }
@@ -47,8 +50,10 @@ export default function BlogArticleCard({
   className,
   mediaType = "article",
   landscape = false,
+  readingPreview = false,
   showArrow = true,
   spotlight = false,
+  sectionActions = false,
   onPlay,
   previewVideoId,
 }: BlogArticleCardProps) {
@@ -87,7 +92,7 @@ export default function BlogArticleCard({
   const isVideo = mediaType === "video";
   const play = isVideo ? onPlay : undefined;
   const interactive = Boolean(href || play);
-  const surfaceClass = `${styles.surface}${landscape ? ` ${styles.landscape}` : ""}${isVideo ? ` ${styles.video}` : ""}${interactive ? ` ${styles.interactive}` : ""}${hasImage ? "" : ` ${styles.withoutImage}`}`;
+  const surfaceClass = `${styles.surface}${landscape ? ` ${styles.landscape}` : ""}${isVideo ? ` ${styles.video}` : ""}${readingPreview ? ` ${styles.readingPreview}` : ""}${interactive ? ` ${styles.interactive}` : ""}${hasImage ? "" : ` ${styles.withoutImage}`}`;
   const actionLabel = isVideo ? `Play ${title}` : title;
 
   const content = (
@@ -117,8 +122,9 @@ export default function BlogArticleCard({
       )}
       {hasImage && <div className={styles.overlay} aria-hidden="true" />}
       {isVideo && interactive && <span className={styles.play} aria-hidden="true"><Play fill="currentColor" /></span>}
+      {readingPreview && date && <span className={styles.dateBadge}>{date}</span>}
       <div className={styles.content}>
-        {(category || date) && (
+        {!readingPreview && (category || date) && (
           <div className={styles.meta}>
             {category && <span className={styles.category}>{category}</span>}
             {category && date && <span className={styles.dot} aria-hidden="true">•</span>}
@@ -127,9 +133,10 @@ export default function BlogArticleCard({
         )}
         <div className={styles.titleRow}>
           <Heading className={styles.title} title={title}>{title}</Heading>
-          {showArrow && href && !isVideo && <ArrowRight className={styles.arrow} strokeWidth={2.5} aria-hidden="true" />}
+          {showArrow && href && !isVideo && !readingPreview && <ArrowRight className={styles.arrow} strokeWidth={2.5} aria-hidden="true" />}
         </div>
-        {authorName && (
+        {readingPreview && href && <span className={`${styles.readMore} ${sectionActions ? sectionButton.dark : ""}`} data-section-action={sectionActions || undefined}>Read more</span>}
+        {!readingPreview && authorName && (
           <div className={styles.authorRow}>
             <span className={`${styles.avatar} ${initials === "NH" ? styles.nhAvatar : styles.doctorAvatar}`} aria-hidden="true">
               {initials}

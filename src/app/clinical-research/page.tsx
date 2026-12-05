@@ -2,11 +2,11 @@
 
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
+import ResponsiveHeroPhoto from "@/components/ui/ResponsiveHeroPhoto";
 import { motion } from "framer-motion";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import ListingHeroSection from "@/components/speciality/presentation/ListingHeroSection";
-import { useLibraryHeroBlendShrink } from "@/components/speciality/presentation/useHeroShrink";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import { CLINICAL_RESEARCH_HERO, CLINICAL_RESEARCH_PAGES, getClinicalResearchHref } from "@/data/clinicalResearchData";
 import styles from "./ClinicalResearch.module.css";
 
@@ -21,12 +21,13 @@ export default function ClinicalResearchPage() {
         title={CLINICAL_RESEARCH_HERO.title}
         subtext={CLINICAL_RESEARCH_HERO.subtext}
         backgroundImage={CLINICAL_RESEARCH_HERO.image}
-        imageAlt="Clinical research at Narayana Health"
-        imagePriority
-        shrinkOnScroll
+        mobileBackgroundImage={CLINICAL_RESEARCH_HERO.mobileImage}
+        imageAlt="A clinical researcher examining a sample through a microscope"
+        rightFocal
+        fullFoldBelowId="clinical-research-directory"
       />
 
-      <section aria-label="Clinical research sections" className={styles.cardsGrid}>
+      <section id="clinical-research-directory" aria-label="Clinical research sections" className={styles.cardsGrid}>
         {CLINICAL_RESEARCH_PAGES.map((page, i) => (
           <motion.div
             key={page.slug}
@@ -41,10 +42,10 @@ export default function ClinicalResearchPage() {
               aria-label={page.title}
               id={`clinical-research-card-${page.slug}`}
             >
-              <Image
-                src={page.image}
+              <ResponsiveHeroPhoto
+                src={page.heroImage}
+                mobileSrc={page.mobileHeroImage}
                 alt=""
-                fill
                 sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw"
                 className={styles.cardImage}
               />
@@ -68,7 +69,6 @@ export default function ClinicalResearchPage() {
       <BlogCtaBanner
         bg="white"
         noPaddingTop
-        eyebrow={null}
         title="Looking for Expert Medical Care?"
         subtitle="Your health matters. That’s why we make finding and booking the right doctor easy."
         primaryBtn={{ href: "/book-an-appointment", text: "Find a Specialist" }}

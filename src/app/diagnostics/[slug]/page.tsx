@@ -381,7 +381,6 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
 
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
-        eyebrow="NABL ACCREDITED LABORATORY NETWORK"
         title="Need Doorstep Home Sample Collection?"
         subtitle="Our trained, vaccinated phlebotomists collect blood and pathology samples directly from your home with barcode verification and automated temperature-controlled transit."
         primaryBtn={{

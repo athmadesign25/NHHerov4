@@ -358,7 +358,7 @@ export function useLibraryHeroBlendShrink() {
     ...(isSofterFold && {
       "--scrim-foot-rgb": "var(--color-library-v3-surface-rgb)",
       "--library-hero-extension": "var(--library-title-pair)",
-      "--library-search-margin": "calc(-1 * var(--space-48))",
+      "--library-search-margin": "calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-title-pair) - var(--hero-dock-offset))",
       "--speciality-fold-height": "var(--library-title-pair)",
     }),
     ["--color-library-hero-base" as string]: pageBgColor,

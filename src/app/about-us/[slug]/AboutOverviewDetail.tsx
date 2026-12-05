@@ -302,7 +302,7 @@ export default function AboutOverviewDetail({ story, relatedStories }: AboutOver
         </main>
       </div>
 
-      <BlogCtaBanner bg="white" eyebrow={null} />
+      <BlogCtaBanner bg="white" />
 
       <ClinicalFloatingSideActions
         consultHref={story.ctaHref}

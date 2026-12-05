@@ -3,8 +3,7 @@
 import controls from "@/components/ui/ListingControls.module.css";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
+import { useHeroShrink } from "@/lib/useHeroShrink";
 import CsrHero from "@/components/csr/CsrHero";
 import CsrEditorialsGrid from "@/components/csr/CsrEditorialsGrid";
 import CsrTransitionBridge from "@/components/csr/CsrTransitionBridge";
@@ -31,7 +30,7 @@ const CSR_SIBLING_PAGES = [
 
 export default function CsrPage() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const { pageMotionStyle } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle } = useHeroShrink("detail");
 
   useEffect(() => {
     const handleScroll = () => {
@@ -58,13 +57,7 @@ export default function CsrPage() {
         ...pageMotionStyle,
       }}
     >
-      <FullFoldLibraryBackdrop
-        src={CSR_HERO_DATA.image}
-        alt="Community health nurse speaking with a resident at a rural clinic"
-        heroId="csr-hero"
-        rightFocal
-      />
-      {/* ── SECTION 1: HERO (BLENDED DARK AT REST -> MINIMISES & SETTLES OVER WHITE) ── */}
+      {/* ── SECTION 1: HERO (SHRINKS INTO A CARD OVER WHITE, LIKE THE OTHER DETAIL PAGES) ── */}
       <CsrHero data={CSR_HERO_DATA} />
 
       <DetailStickyBreadcrumb currentTitle="CSR Overview" parentLabel="About Narayana Health" parentHref="/about-us"

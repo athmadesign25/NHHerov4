@@ -375,8 +375,9 @@ export default function AppDownloadBanner() {
               src="/img-bg-app-2.png"
               alt=""
               fill
+              sizes="100vw"
               style={{ objectFit: "cover" }}
-              priority
+              loading="lazy"
             />
           </motion.div>
 
@@ -531,7 +532,8 @@ export default function AppDownloadBanner() {
                 src="/Mobile phone in hand.png"
                 width={1019}
                 height={1130}
-                alt="Mobile phone in hand"
+                alt="Explore the NH Care app on your phone"
+                sizes="50vw"
                 className={styles.handImage}
               />
               
@@ -627,7 +629,8 @@ export default function AppDownloadBanner() {
                 src="/Mobile phone in hand Over lay.png"
                 width={1019}
                 height={1130}
-                alt="Mobile phone in hand Overlay"
+                alt=""
+                sizes="50vw"
                 className={styles.handOverlayImage}
               />
             </motion.div>

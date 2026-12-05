@@ -8,6 +8,7 @@ import { design20DoctorRecoveryUrl } from "@/features/search/design20BookingEntr
 import { doctorProfilePath, doctorProfileQuery, doctorProfileSlug } from "@/features/search/doctorProfileUrl";
 import { getDoctorProfileMetadata } from "@/features/search/doctorProfileMetadata";
 import { capturedProfileToDoctor, getCapturedDoctorProfile, getCapturedDoctorProfileBySlug } from "@/features/search/doctorProfileSource";
+import { getEmergencyDoctorProfile } from "@/app/emergency/doctor-profiles";
 import ReviewerProfile, { getReviewerProfile } from "./ReviewerProfile";
 import DoctorProfileDesign2 from "./design2/DoctorProfileDesign2";
 import styles from "@/features/booking/design17/Booking.module.css";
@@ -21,7 +22,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   // Use the primary directory identity, not a query-selected hospital or user-supplied copy.
   const captured = getCapturedDoctorProfileBySlug(slug);
-  const doctor = getDesign20DirectoryDoctor(slug, captured ? null : doctorProfileQuery(query).get("name")) ?? (captured ? capturedProfileToDoctor(captured) : null);
+  const doctor = getDesign20DirectoryDoctor(slug, captured ? null : doctorProfileQuery(query).get("name")) ?? (captured ? capturedProfileToDoctor(captured) : null) ?? getEmergencyDoctorProfile(slug);
   if (!doctor) {
     const reviewer = getReviewerProfile(slug, doctorProfileQuery(query).get("article"));
     if (reviewer) return { title: `${reviewer.name} | Narayana Health`, robots: { index: false, follow: true } };
@@ -34,7 +35,7 @@ export default async function DoctorPage({ params, searchParams }: Props) {
   const values = doctorProfileQuery(query);
   const captured = getCapturedDoctorProfileBySlug(slug);
   if (captured) values.delete("name");
-  const doctor = getDesign20ProfileDoctor(slug, values) ?? (captured ? capturedProfileToDoctor(captured) : null);
+  const doctor = getDesign20ProfileDoctor(slug, values) ?? (captured ? capturedProfileToDoctor(captured) : null) ?? getEmergencyDoctorProfile(slug);
   if (!doctor) {
     const reviewer = getReviewerProfile(slug, values.get("article"));
     if (reviewer) return <ReviewerProfile reviewer={reviewer} />;

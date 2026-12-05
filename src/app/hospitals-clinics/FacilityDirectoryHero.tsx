@@ -5,9 +5,21 @@ import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import type { HeroParameter } from "@/components/ui/HeroParameters";
 
 const photos = [
-  { src: "/images/hospitals/profiles/banashankari-hero-cinematic.webp", alt: "Narayana Hospital Banashankari building illuminated at twilight" },
-  { src: "/images/hospitals/hero/mazumdar-shaw.webp", alt: "Mazumdar Shaw Medical Centre building framed by campus trees" },
-  { src: "/images/hospitals/hero/institute-of-cardiac-sciences.webp", alt: "Narayana Institute of Cardiac Sciences main hospital entrance" },
+  {
+    src: "/images/hospitals/profiles/banashankari-hero-cinematic.webp",
+    mobileSrc: "/images/hospitals/directory/banashankari-hero-cinematic-mobile.webp",
+    alt: "Narayana Hospital Banashankari building illuminated at twilight",
+  },
+  {
+    src: "/images/hospitals/hero/mazumdar-shaw.webp",
+    mobileSrc: "/images/hospitals/directory/mazumdar-shaw-mobile.webp",
+    alt: "Mazumdar Shaw Medical Centre building framed by campus trees",
+  },
+  {
+    src: "/images/hospitals/hero/institute-of-cardiac-sciences.webp",
+    mobileSrc: "/images/hospitals/directory/institute-of-cardiac-sciences-mobile.webp",
+    alt: "Narayana Institute of Cardiac Sciences main hospital entrance",
+  },
 ];
 const slides = photos.map(photo => photo.src);
 const slideIntervalMs = 6500;
@@ -66,6 +78,7 @@ export default function FacilityDirectoryHero({ parameters }: { parameters: read
       breadcrumbs={[{ label: "Home", href: "/" }, { label: "Hospitals & Clinics" }]}
       subtext="Find a hospital or neighbourhood clinic, explore its specialities and book a doctor at the location that works for you."
       backgroundImage={slides[0]}
+      mobileBackgroundImage={photos[activeIndex].mobileSrc}
       slides={slides}
       activeIndex={activeIndex}
       imageAlt={photos[activeIndex].alt}

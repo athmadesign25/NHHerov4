@@ -1,6 +1,11 @@
+.heroStage {
+  /* Match listing heroes: flow straight into the next section without a sticky hold. */
+  position: relative;
+}
+
 .hero {
   --hero-width: clamp(680px, 56vw, 900px);
-  position: sticky;
+  position: relative;
   top: 0;
   z-index: 0;
   width: 100%;
@@ -8,6 +13,7 @@
   min-height: 100vh;
   overflow: hidden;
   background: color-mix(in srgb, var(--color-text) 80%, black);
+  transform-origin: center top;
   will-change: transform, border-radius;
 }
 
@@ -2678,4 +2684,15 @@
   .headlineDesktop { display: none; }
   .headlineMobile { display: block; }
   .headlineMobile > div { white-space: nowrap; }
+}
+
+/* Keep mobile copy and its measured search anchor in one responsive stack. */
+.searchAnchor { flex-shrink: 0; pointer-events: none; opacity: 0; }
+@media (max-width: 900px) {
+  .hero { --mobile-hero-min-height: calc(var(--nav-height) + var(--space-128) * 2 + var(--space-96)); height: max(calc(100dvh + var(--space-32)), calc(var(--mobile-hero-min-height) + var(--space-32))); min-height: max(calc(100dvh + var(--space-32)), calc(var(--mobile-hero-min-height) + var(--space-32))); }
+  .centerWrap { height: max(100dvh, var(--mobile-hero-min-height)); align-items: end; padding: var(--nav-height) var(--space-16) calc(var(--space-40) + env(safe-area-inset-bottom)); }
+  .heroStack { width: 100%; max-width: 100%; gap: var(--space-48); transform: none; }
+  .titleUnit { width: 100%; margin: 0; }
+  .subHeadline { margin-bottom: 0; }
+  .searchAnchor { width: 100%; height: var(--space-96); margin-bottom: calc(var(--space-40) + var(--space-16)); }
 }

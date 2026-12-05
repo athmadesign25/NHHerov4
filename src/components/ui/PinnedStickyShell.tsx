@@ -15,7 +15,7 @@ interface PinnedStickyShellProps {
 const activePinnedShells = new Set<string>();
 
 /**
- * Reusable fixed top sticky shell synced 1:1 with Navbar visibility (68px desktop, 56px mobile, 0px hidden).
+ * Places the dock below the visible navbar or at the viewport top when the navbar hides.
  * Uses a crisp solid-frosted bar when only breadcrumbs are shown (gradientBlur=false),
  * and a soft short feathered blur edge when full search/filters are pinned (gradientBlur=true).
  */

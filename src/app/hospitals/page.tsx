@@ -277,7 +277,6 @@ export default function HospitalsLibraryPage() {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         bg="dark"
-        eyebrow="24×7 APEX EMERGENCY RESPONSE"
         title="Emergency Admission or Ambulance Dispatch?"
         subtitle="Our central emergency control dispatch coordinates directly with the nearest Narayana Health hospital trauma team, stroke units, and cath labs."
         primaryBtn={{

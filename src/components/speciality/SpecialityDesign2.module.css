@@ -1076,7 +1076,7 @@
 :global(html[data-nav-theme-active="light"]) .specialityActiveBreadcrumbBtn,
 .programmeTabsWrapperLight .specialityActiveBreadcrumbBtn,
 [data-theme="light"] .specialityActiveBreadcrumbBtn {
-  color: var(--navy-900, #031224) !important;
+  color: var(--black) !important;
 }
 
 :global(html[data-nav-theme-active="light"]) .specialityActiveBreadcrumbBtn:hover,
@@ -4096,4 +4096,12 @@
   .heroContent {
     padding-top: 0;
   }
+}
+
+/* Specialty detail pinned bar: the active (last) crumb is DS black. COE uses its own dropdown, not this class. */
+.programmeTabsWrapperPinned.programmeTabsWrapperLight .breadcrumbSpecialityBtn.specialityActiveBreadcrumbBtn,
+.programmeTabsWrapperPinned[data-theme="light"] .breadcrumbSpecialityBtn.specialityActiveBreadcrumbBtn,
+.programmeTabsWrapperPinned.programmeTabsWrapperLight .specialityActiveBreadcrumbBtn span,
+.programmeTabsWrapperPinned[data-theme="light"] .specialityActiveBreadcrumbBtn span {
+  color: var(--black) !important;
 }

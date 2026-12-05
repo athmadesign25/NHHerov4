@@ -2,20 +2,16 @@
 
 import controls from "@/components/ui/ListingControls.module.css";
 import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
-import HeroParameters from "@/components/ui/HeroParameters";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
 import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
 import { Search } from "lucide-react";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { buildCardHoverReading } from "@/components/ui/CardTitleText";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/components/ui/OrganSystemChipsCarousel";
 import { DISEASES_DATA, DiseaseItem } from "@/data/diseasesData";
@@ -136,77 +132,28 @@ export default function DiseasesLibraryPage() {
   };
 
   // Blended dark landing above the fold -> hero shrinks over white & filters crossfade cleanly on scroll
-  const { pageMotionStyle, heroMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   return (
     <motion.div
       className={styles.pageContainer}
       style={pageMotionStyle}
     >
-      <FullFoldLibraryBackdrop
-        src="/images/clinical-library/nh-palette/warm/diseases.webp"
-        alt="A physician discussing care with a patient"
-        heroId="diseases-hero"
-        belowHeroId="diseases-directory"
+      <ListingHeroSection
+        id="diseases-hero"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Diseases & Conditions" },
+        ]}
+        title="Diseases & Conditions"
+        subtext="Authoritative clinical guides to symptoms, causes, staging, and advanced surgical and medical interventions across Narayana Health&apos;s multidisciplinary centers of excellence."
+        parameters={HERO_ANALYTICS_PARAMETERS}
         rightFocal
+        backgroundImage="/images/clinical-library/nh-palette/warm/diseases.webp"
+        mobileBackgroundImage="/images/clinical-library/nh-palette/warm/diseases-mobile-portrait.webp"
+        imageAlt="A physician discussing care with a patient"
+        fullFoldBelowId="diseases-directory"
       />
-      {/* ─── TWO-COLUMN HERO SECTION (BLENDED DARK AT REST -> INSETS OVER WHITE) ─── */}
-      <div style={{ position: "relative", overflowX: "clip" }}>
-        <motion.section
-          id="diseases-hero"
-          className={styles.hero}
-          data-nav-theme="dark"
-          style={heroMotionStyle}
-        >
-          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/warm/diseases.webp" alt="A physician discussing care with a patient" showMedia={!isFullFoldStage} />
-
-        <div className={styles.heroInner}>
-          {/* Left Column */}
-          <div className={styles.heroLeftCol}>
-            <motion.div
-              className={styles.breadcrumbsContainer}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.08 }}
-            >
-              <Breadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  { label: "Diseases & Conditions" },
-                ]}
-                theme="dark"
-              />
-            </motion.div>
-
-            <motion.h1
-              className={styles.heroTitle}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <TextSweepEffect 
-                words={["Diseases & Conditions"]} 
-                sweepMs={2400} 
-                delayMs={80} 
-                finalColor="var(--dyn-heading, #FFFFFF)" 
-              />
-            </motion.h1>
-
-            <motion.p
-              className={styles.heroSubtitle}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            >
-              Authoritative clinical guides to symptoms, causes, staging, and advanced surgical and medical interventions across Narayana Health&apos;s multidisciplinary centers of excellence.
-            </motion.p>
-
-            <HeroParameters items={HERO_ANALYTICS_PARAMETERS} />
-
-          </div>
-        </div>
-        </motion.section>
-      </div>
 
       {/* ─── F5 DISCOVERY, SMOOTH REVEAL & BLURRED STICKY BREADCRUMB DOCK ─── */}
       <LibraryDiscoveryDock
@@ -334,7 +281,6 @@ export default function DiseasesLibraryPage() {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         bg="transparent"
-        eyebrow="MULTIDISCIPLINARY TUMOR & HEART BOARDS"
         title="Need an Expert Second Opinion on a Complex Diagnosis?"
         subtitle="Our institutional clinical boards review imaging, histology, and molecular staging to formulate personalized treatment protocols with transparent care pathways."
         primaryBtn={{

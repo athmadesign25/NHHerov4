@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import ResponsiveHeroPhoto from "@/components/ui/ResponsiveHeroPhoto";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -38,6 +39,7 @@ export interface ListingHeroSectionProps {
   parameters?: readonly HeroParameter[];
   stats?: ListingHeroStat[];
   backgroundImage?: string;
+  mobileBackgroundImage?: string;
   imageAlt?: string;
   imagePriority?: boolean;
   rightFocal?: boolean;
@@ -58,6 +60,7 @@ export default function ListingHeroSection({
   parameters,
   stats,
   backgroundImage = "/doctor_patient.png",
+  mobileBackgroundImage,
   imageAlt = "Doctor and clinical team providing compassionate healthcare",
   imagePriority = true,
   rightFocal = false,
@@ -162,15 +165,20 @@ export default function ListingHeroSection({
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.7, ease: ease.spring }}
         >
-          <Image
-            src={backgroundImage}
-            alt={imageAlt}
-            fill
-            priority={imagePriority}
-            sizes="100vw"
-            className={styles.heroBgImage}
-            style={imagePosition || rightFocal ? { objectPosition: imagePosition ?? "right center" } : undefined}
-          />
+          {mobileBackgroundImage ? (
+            <ResponsiveHeroPhoto src={backgroundImage} mobileSrc={mobileBackgroundImage} alt={imageAlt}
+              priority={imagePriority} className={styles.heroBgImage} />
+          ) : (
+            <Image
+              src={backgroundImage}
+              alt={imageAlt}
+              fill
+              priority={imagePriority}
+              sizes="100vw"
+              className={styles.heroBgImage}
+              style={imagePosition || rightFocal ? { objectPosition: imagePosition ?? "right center" } : undefined}
+            />
+          )}
           {/* Targeted Glass & Gradient Scrims for text clarity */}
           <div className={styles.heroGlassOverlay} />
           <div className={styles.heroLeftScrim} />

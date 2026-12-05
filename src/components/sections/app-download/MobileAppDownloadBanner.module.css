@@ -556,7 +556,13 @@
   display: none;
 }
 
+/* Compact layout stays in document flow: neither badges nor the feature
+   caption borrow space from the phone artwork. */
 @media (max-width: 1024px) {
+  .section {
+    --app-gutter: clamp(var(--space-16), 4vw, var(--space-32));
+  }
+
   .desktopOnly {
     display: none !important;
   }
@@ -565,7 +571,6 @@
     display: block !important;
   }
 
-  /* Override desktop sticky inline constraints to allow natural document flow */
   .stackTrack {
     height: auto !important;
   }
@@ -576,231 +581,273 @@
   }
 
   .contentStack {
-    padding: var(--space-48) var(--space-16) var(--space-0);
-    gap: var(--space-80);
-    /* Premium breathing room between Title block and Phone block */
-    justify-content: flex-start !important;
+    height: auto;
+    max-width: var(--max-width);
+    margin-inline: auto;
+    padding: var(--section-y) var(--app-gutter) 0;
+    justify-content: flex-start;
+    gap: var(--space-48);
   }
 
-  .mobileTrustStack {
-    display: flex;
-    flex-direction: row !important;
-    gap: var(--space-8);
-    margin-top: 32px;
-    /* Matched to Health Packages */
-    align-items: flex-start;
-    justify-content: space-between;
-    /* Matched to Health Packages */
-    width: 100%;
+  .topTextBlock {
+    max-width: calc(var(--space-128) * 6);
+    min-width: 0;
     padding: 0;
-    /* Remove padding to maximize space between */
   }
 
-  .mobileTrustItem {
-    display: flex;
-    flex-direction: column !important;
-    align-items: center;
-    gap: var(--space-8);
-    /* Matched to Health Packages */
-    background: none !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    padding: 0 !important;
-    border-radius: 0 !important;
-    border: none !important;
-    box-shadow: none !important;
-    flex: 1;
-    white-space: normal;
-    text-align: center;
-  }
-
-  /* Exact match of HealthPackages .uspIconBox */
-  .mobileTrustIconBox {
-    display: flex;
-    width: 34px;
-    height: 34px;
-    justify-content: center;
-    align-items: center;
-    flex-shrink: 0;
-    border-radius: 9.067px;
-    background: linear-gradient(180deg, rgba(8, 109, 223, 0.60) 0%, rgba(4, 63, 133, 0.60) 100%);
-    box-shadow: var(--shadow-inset-highlight);
-    backdrop-filter: blur(var(--blur-sm));
-    -webkit-backdrop-filter: blur(var(--blur-sm));
-  }
-
-  /* Exact match of HealthPackages .uspLabel layout, with dark color for light bg */
-  .mobileTrustLabel {
-    font-size: var(--font-size-xs);
-    line-height: var(--leading-normal);
-    text-align: center;
-    font-weight: 500;
-    color: var(--slate-600);
-    /* Soft slate for the subtext */
-    white-space: normal;
-  }
-
-  .mobileTrustLabel strong {
-    font-weight: 700;
-    color: var(--slate-900);
-    /* Dark bold for the top line */
+  .eyebrow {
+    margin-bottom: var(--space-12);
   }
 
   .title {
+    margin: 0;
     white-space: normal;
-    font-size: var(--font-size-4xl);
+    font-size: clamp(var(--font-size-3xl), 5vw, var(--font-size-40));
     line-height: var(--leading-tight);
   }
 
-  /* Reset bottom row to stack cleanly */
-  .bottomRow {
-    flex-direction: column;
-    gap: var(--space-32);
-    /* Breathing room between CTAs, Pill, and Phone */
-    align-items: center;
-    width: 100%;
-  }
-
-  /* Reset phone wrapper constraints */
-  .handImage,
-  .handOverlayImage {
-    width: 100%;
-    max-width: 700px;
-    /* The base rule clips the bottom 4% away. clip-path only hides pixels —
-       the element keeps its full height — so that 4% stayed as empty space
-       under the artwork, which is what made the hand read as floating above
-       the section's edge rather than sitting on it. */
-    clip-path: none;
-  }
-
-  .phoneMaskWrapper {
-    order: 2;
-    /* Phone Mask sits in the middle */
-    width: calc(100% + 32px);
-    /* Full bleed out of padding */
-    margin-left: -16px !important;
-    margin-right: -16px !important;
-    overflow: hidden;
-    /* Crucial mask */
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-  }
-
-  .phoneWrapper {
-    order: unset;
-    margin: 0 !important;
-    left: -14%;
-    /* Shift left to optically center the phone screen itself */
-    transform: scale(1.2);
-    transform-origin: bottom center;
-  }
-
-  /* Mobile Caption as a sleek floating pill */
-  .mobileCaption {
-    order: 1;
-    /* Ordered precisely before the phone */
-    position: relative;
-    z-index: 20;
-    text-align: center;
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    color: #111827;
-    padding: var(--space-10) var(--space-24);
-    background: rgba(var(--white-rgb), 0.85);
-    backdrop-filter: blur(16px);
-    border-radius: 99px;
-    border: 1px solid rgba(var(--white-rgb), 1);
-    box-shadow: var(--elevation-3);
-    min-width: auto;
-    margin-bottom: -24px;
-    /* Slight overlap over the phone */
-  }
-
-  /* Lifted out of the column and sat over the artwork's bottom-right, on
-     the open area beside the wrist where nothing important is behind them.
-     Absolute against .bottomRow (already position: relative), so they no
-     longer occupy flow height — which is what lets the phone artwork run
-     all the way to the section's own bottom edge. Replaces the solid dark
-     block that used to sit below the image: that block was pulled up 54px
-     to close the flex gap, and the 54px it borrowed came straight off the
-     bottom of the hand, cutting the forearm mid-stroke. */
-  .storesColPosition {
-    order: unset;
-    position: absolute;
-    right: 12px;
-    bottom: 24px;
-    left: auto;
-    top: auto !important;
-    transform: none;
-    width: auto;
-    margin: 0 !important;
-    padding: 0;
-    background: transparent;
-    z-index: 30;
-    display: flex;
-    justify-content: flex-end;
-  }
-
-  /* Stacked rather than side by side — at this width a row of two badges
-     spans nearly the full screen, which is what forced them off the
-     artwork and into their own band in the first place. */
-  .storesCol {
-    width: auto;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-end;
-    gap: var(--space-10);
-    background: transparent;
-    padding: 0;
-    border: none;
-    box-shadow: none;
-  }
-
-  .storeContainer {
-    padding: var(--space-6);
-  }
-
-  .storeBadge img {
-    height: 38px;
-    width: auto;
-  }
-}
-@media (max-width: 1024px) {
   .mobileTrustStack {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-12);
-    margin-top: var(--space-32);
-    padding-inline: var(--space-16);
-    box-sizing: border-box;
+    width: 100%;
+    margin-top: var(--space-24);
   }
+
   .mobileTrustItem {
-    flex-direction: row !important;
-    justify-content: flex-start;
+    display: flex;
     align-items: center;
-    gap: var(--space-8);
-    padding: var(--space-12) !important;
-    border-radius: var(--radius-md) !important;
-    border: var(--space-1) solid rgba(var(--white-rgb), 0.5) !important;
-    background: linear-gradient(135deg, rgba(var(--white-rgb), 0.2), rgba(var(--white-rgb), 0.05)) !important;
-    backdrop-filter: blur(var(--blur-lg)) saturate(1.7) !important;
-    -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(1.7) !important;
-    box-shadow: var(--elevation-2), var(--shadow-inset-highlight) !important;
+    justify-content: center;
     min-width: 0;
+    gap: var(--space-8);
+    padding: var(--space-12) var(--space-10);
+    border-radius: var(--radius-md);
+    border: var(--space-1) solid rgba(var(--white-rgb), 0.5);
+    background: linear-gradient(135deg, rgba(var(--white-rgb), 0.2), rgba(var(--white-rgb), 0.05));
+    backdrop-filter: blur(var(--blur-lg));
+    -webkit-backdrop-filter: blur(var(--blur-lg));
+    box-shadow: var(--elevation-2), var(--shadow-inset-highlight);
   }
-  .mobileTrustItem:first-child { grid-column: 1 / -1; justify-content: center; }
+
+  .mobileTrustItem:first-child {
+    grid-column: 1 / -1;
+  }
+
   .mobileTrustIconBox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
     width: var(--space-32);
     height: var(--space-32);
     border-radius: var(--radius-md);
     background: linear-gradient(180deg, var(--red-500), var(--red-400));
+    box-shadow: var(--shadow-inset-highlight);
   }
-  .mobileTrustLabel { font-size: var(--font-size-sm); line-height: var(--leading-body); text-align: left; }
-  .mobileTrustLabel strong { font-size: var(--font-size-base); line-height: var(--leading-snug); }
+
+  .mobileTrustLabel {
+    min-width: 0;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    line-height: var(--leading-body);
+    text-align: left;
+  }
+
+  .mobileTrustLabel strong {
+    color: var(--color-text);
+    font-size: var(--font-size-base);
+    font-weight: 700;
+    line-height: var(--leading-snug);
+  }
+
+  .bottomRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--space-24);
+    width: 100%;
+    min-width: 0;
+  }
+
+  .storesColPosition {
+    order: 0;
+    position: relative;
+    inset: auto;
+    top: auto;
+    transform: none;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 0 var(--space-8);
+    padding: 0;
+    z-index: 1;
+  }
+
+  .storesCol {
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: var(--space-12);
+    width: 100%;
+  }
+
+  .storeBadge {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--space-48);
+    max-width: none;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    box-shadow: none;
+    opacity: 0.8;
+    transition: opacity var(--duration-base) var(--ease-out);
+  }
+
+  .storeBadge:hover {
+    opacity: 1;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .storeBadge img {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .storeBadge:focus-visible {
+    outline: var(--space-2) solid var(--color-primary);
+    outline-offset: var(--space-4);
+  }
+
+  .captionSlot {
+    order: 1;
+    position: relative;
+    z-index: 1;
+    display: grid !important;
+    place-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: var(--space-40);
+    /* Keep the phone close without changing its position during caption swaps. */
+    margin: 0 0 calc(var(--space-32) * -1);
+  }
+
+  .mobileCaption {
+    width: max-content;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--space-8) var(--space-16);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    font-weight: 500;
+    line-height: var(--leading-body);
+    text-align: center;
+    border: var(--space-1) solid rgba(var(--white-rgb), 0.6);
+    border-radius: var(--radius-full);
+    background: rgba(var(--white-rgb), 0.3);
+    backdrop-filter: blur(var(--blur-md));
+    -webkit-backdrop-filter: blur(var(--blur-md));
+    box-shadow: var(--elevation-2);
+  }
+
+  /* The screen is off-centre in the hand asset. Centre the screen rather
+     than the source image, and crop only the wrist at the section edge. */
+  .phoneMaskWrapper {
+    order: 2;
+    position: relative;
+    width: calc(100% + var(--app-gutter) * 2);
+    max-width: calc(var(--space-128) * 5);
+    aspect-ratio: 1019 / 1130;
+    margin: 0;
+    overflow: hidden;
+  }
+
+  .phoneWrapper {
+    position: absolute !important;
+    top: 0;
+    left: 50%;
+    width: 125%;
+    margin: 0;
+    translate: -62.5% 0;
+  }
+
+  .handImage,
+  .handOverlayImage {
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    clip-path: none;
+  }
 }
 
-@media (max-width: 1024px) {
-  .topTextBlock { padding-inline: var(--space-16); box-sizing: border-box; }
-  .mobileTrustStack { padding-inline: 0; }
+@media (min-width: 640px) and (max-width: 1024px) {
+  .mobileTrustStack {
+    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+    gap: var(--space-16);
+    margin-top: var(--space-32);
+  }
+
+  .mobileTrustItem:first-child {
+    grid-column: auto;
+  }
+
+  .bottomRow {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    grid-template-rows: 1fr 1fr;
+    column-gap: var(--space-32);
+    row-gap: var(--space-24);
+    max-width: calc(var(--space-128) * 7);
+  }
+
+  .phoneMaskWrapper {
+    order: 0;
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: calc(100% + var(--app-gutter));
+    justify-self: end;
+  }
+
+  .captionSlot {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: end;
+    margin-bottom: 0;
+    min-height: calc(var(--font-size-base) * var(--leading-body) * 2 + var(--space-24));
+  }
+
+  .mobileCaption {
+    padding: var(--space-12) var(--space-20);
+    font-size: var(--font-size-base);
+  }
+
+  .storesColPosition {
+    grid-column: 2;
+    grid-row: 2;
+    align-self: start;
+    margin-bottom: 0;
+  }
+
+  .storesCol {
+    flex-wrap: wrap;
+  }
+
+  .storeBadge {
+    flex: 1 1 calc(var(--space-128) + var(--space-12));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storeBadge {
+    transition: none;
+  }
+
+  .storeBadge:hover {
+    transform: none;
+  }
 }

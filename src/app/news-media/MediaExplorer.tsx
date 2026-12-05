@@ -9,7 +9,6 @@ import { duration, ease } from "@/lib/motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import type { FacilityGallery, LibraryEntry, MediaStory } from "./media";
 import { Award, BookOpen, Headphones, HeartHandshake, LayoutGrid, MapPin, Newspaper, Play, SlidersHorizontal } from "lucide-react";
-import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import MiniFilterChip from "@/components/ui/MiniFilterChip";
 import { directoryPreviews } from "./directoryPreviews";
@@ -34,12 +33,6 @@ const icons = {
   All: null, Videos: Play, Podcasts: Headphones, "Blogs & articles": BookOpen,
   "News & press": Newspaper, Achievements: Award, "Community activities": HeartHandshake,
 };
-const mediaSections = [
-  { label: "This week at Narayana", href: "#latest" },
-  { label: "Web series", href: "#web-series" },
-  { label: "Explore media", href: "#explore-media" },
-  ...HEALTH_LIBRARY_SIBLING_PAGES,
-];
 const pageSize = 6;
 
 function subscribeToHash(notify: () => void) {
@@ -122,26 +115,24 @@ export default function MediaExplorer({ entries, onOpen, galleries }: Props) {
 
   const filterControls = (
     <div className={styles.controls}>
-      <div className={styles.viewsRow}>
-        <LibrarySubFilterTabs
-          tabs={[{ id: "location", label: "By location", icon: <MapPin size={14} /> }, { id: "content", label: "By content", icon: <LayoutGrid size={14} /> }]}
-          activeTab={byLocation ? "location" : "content"} onTabChange={id => selectView(id === "location")}
-          ariaLabel="Browse media" allowDeselect={false} />
-        {!byLocation && (
-          <button
-            type="button"
-            className={`${styles.mobileFilterBtn} ${category !== "All" ? styles.mobileFilterBtnActive : ""}`}
-            onClick={() => setIsFilterSheetOpen(true)}
-            aria-haspopup="dialog"
-            aria-label="Filter media categories"
-            aria-expanded={isFilterSheetOpen}
-          >
-            <SlidersHorizontal size={14} aria-hidden="true" />
-            <span>{category === "All" ? "Filter" : category}</span>
-            {category !== "All" && <span className={styles.mobileFilterDot} aria-hidden="true" />}
-          </button>
-        )}
-      </div>
+      <LibrarySubFilterTabs className={styles.viewToggle}
+        tabs={[{ id: "location", label: "By location", icon: <MapPin size={14} /> }, { id: "content", label: "By content", icon: <LayoutGrid size={14} /> }]}
+        activeTab={byLocation ? "location" : "content"} onTabChange={id => selectView(id === "location")}
+        ariaLabel="Browse media" allowDeselect={false} />
+      {!byLocation && (
+        <button
+          type="button"
+          className={`${styles.mobileFilterBtn} ${category !== "All" ? styles.mobileFilterBtnActive : ""}`}
+          onClick={() => setIsFilterSheetOpen(true)}
+          aria-haspopup="dialog"
+          aria-label="Filter media categories"
+          aria-expanded={isFilterSheetOpen}
+        >
+          <SlidersHorizontal size={14} aria-hidden="true" />
+          <span>{category === "All" ? "Filter" : category}</span>
+          {category !== "All" && <span className={styles.mobileFilterDot} aria-hidden="true" />}
+        </button>
+      )}
       {!byLocation && (
         <div className={styles.filters} role="group" aria-label="Filter media by category">
           {categories.map(name => {
@@ -164,7 +155,7 @@ export default function MediaExplorer({ entries, onOpen, galleries }: Props) {
           {reducedMotion ? "Explore media" : <TextSweepEffect words={["Explore media"]} finalColor="var(--news-ink)" />}
         </h2>
       </header>
-      <LibraryDiscoveryDock currentTitle="Media and News" id="media-directory" breadcrumbStartId="news-breadcrumb-start" showOrgans={false} siblingPages={mediaSections}
+      <LibraryDiscoveryDock currentTitle="Media and News" id="media-directory" breadcrumbStartId="news-breadcrumb-start" showOrgans={false} showBreadcrumbSwitcher={false}
         parentLabel="About Narayana Health" parentHref="/about-us" searchPlaceholder={placeholder} searchAriaLabel={placeholder} gradId="news-directory-search"
         searchQuery={byLocation ? query : storyQuery}
         onSearchChange={value => {

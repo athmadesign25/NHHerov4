@@ -12,6 +12,7 @@ import PatientStories from "@/components/sections/patient-stories/PatientStories
 import AppDownloadBanner from "@/components/sections/app-download/AppDownloadBanner";
 import MobileAppDownloadBanner from "@/components/sections/app-download/MobileAppDownloadBanner";
 import { LayoutGroup } from "framer-motion";
+import styles from "./HomeComposition.module.css";
 
 function GlobalNeatBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -174,12 +175,12 @@ function WhyNHToFooterBackground() {
           </div>
         </div>
         <div data-nav-theme="light">
-          <div className="hideOnMobile">
-        <AppDownloadBanner />
-      </div>
-      <div className="hideOnDesktop">
-        <MobileAppDownloadBanner />
-      </div>
+          <div className={styles.desktopApp}>
+            <AppDownloadBanner />
+          </div>
+          <div className={styles.compactApp}>
+            <MobileAppDownloadBanner />
+          </div>
         </div>
       </div>
     </div>
@@ -195,7 +196,7 @@ function WhyNHToFooterBackground() {
 export default function HomeComposition({ children }: { children?: React.ReactNode }) {
   return (
     <LayoutGroup>
-      <div style={{ position: "relative", width: "100%", overflowX: "clip", background: "transparent" }}>
+      <div className={styles.home} style={{ position: "relative", width: "100%", overflowX: "clip", background: "transparent" }}>
         {/* Master container with seamless background extending behind Hero, CentreOfExcellence AND PatientStories */}
         <div style={{ position: "relative", width: "100%", background: "transparent", zIndex: 10 }}>
 
