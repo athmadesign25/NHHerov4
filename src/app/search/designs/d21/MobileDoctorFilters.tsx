@@ -90,8 +90,8 @@ export default function MobileDoctorFilters({ filters, preferences: prefs, resul
       </fieldset>}
       {active === "preferences" && <fieldset className={styles.options}><legend className={styles.srOnly}>Preferences</legend>
         <label className={styles.option}><span className={styles.selectionControl}><input type="checkbox" checked={prefs.earliest} onChange={prefs.onEarliestChange} /><Check size={14} strokeWidth={2} absoluteStrokeWidth className={filterStyles.checkIcon} aria-hidden /></span><span>Earliest slot first</span></label>
-        {prefs.historyRequiresLogin ? <button type="button" className={styles.signIn} onClick={prefs.onHistoryChange} aria-haspopup="dialog"><span>Previously booked</span><span>Sign in to view your doctors</span></button>
-          : <label className={styles.option}><span className={styles.selectionControl}><input type="checkbox" checked={prefs.history} onChange={prefs.onHistoryChange} /><Check size={14} strokeWidth={2} absoluteStrokeWidth className={filterStyles.checkIcon} aria-hidden /></span><span>Previously booked</span></label>}
+        {prefs.historyRequiresLogin ? <button type="button" className={styles.signIn} onClick={prefs.onHistoryChange} aria-haspopup="dialog"><span>Previously consulted</span><span>Sign in to view your doctors</span></button>
+          : <label className={styles.option}><span className={styles.selectionControl}><input type="checkbox" checked={prefs.history} onChange={prefs.onHistoryChange} /><Check size={14} strokeWidth={2} absoluteStrokeWidth className={filterStyles.checkIcon} aria-hidden /></span><span>Previously consulted</span></label>}
       </fieldset>}
       {resultCount === 0 && <p className={styles.hint} role="status">No doctors match. Clear a selection or try another category.</p>}
     </div>

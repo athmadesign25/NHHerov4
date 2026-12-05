@@ -22,6 +22,8 @@
   .search:focus-within { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
   .options { min-width: 0; margin: 0; padding: 0; border: 0; }
   .option { display: flex; align-items: flex-start; gap: var(--space-10); min-height: var(--space-48); padding-block: var(--space-12); color: var(--color-text); font-size: var(--font-size-sm); line-height: var(--leading-body); overflow-wrap: anywhere; cursor: pointer; }
+  .categories button + button,
+  .options :is(.option, .signIn) + :is(.option, .signIn) { border-top: var(--space-1) solid var(--color-sheet-row-divider); }
   .option input { flex: 0 0 calc(var(--space-20) - var(--space-2)); width: calc(var(--space-20) - var(--space-2)); height: calc(var(--space-20) - var(--space-2)); margin: var(--space-2) 0 0; accent-color: var(--color-emergency); cursor: pointer; }
   .option:has(input:disabled) { color: var(--color-text-muted); cursor: default; }
   .signIn { display: flex; flex-direction: column; gap: var(--space-4); width: 100%; min-height: var(--space-48); padding-block: var(--space-12); border: 0; background: transparent; color: var(--color-text); font: inherit; font-size: var(--font-size-sm); line-height: var(--leading-body); text-align: start; cursor: pointer; }

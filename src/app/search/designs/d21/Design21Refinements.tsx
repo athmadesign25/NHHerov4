@@ -23,7 +23,7 @@ function subscribeViewport(callback: () => void) {
 function mobileSnapshot() { return window.matchMedia(mobileQuery).matches; }
 function serverSnapshot() { return false; }
 
-export default function Design21Refinements(props: ComponentProps<typeof Design16Refinements> & { onOpenFilterCategory: (category: MobileFilterCategory) => void }) {
+export default function Design21Refinements(props: ComponentProps<typeof Design16Refinements> & { reviewDiscovery?: boolean; onOpenFilterCategory: (category: MobileFilterCategory) => void }) {
   const motionId = useId();
   const reduced = useReducedMotion();
   const layoutTransition = { duration: reduced ? 0 : duration.emphasis, ease: ease.standard };
@@ -57,7 +57,7 @@ export default function Design21Refinements(props: ComponentProps<typeof Design1
           <DoctorShortcutClear selected={!props.date && props.filters.availability === day} />
         </DoctorShortcutButton>);
   const historyControl = <DoctorShortcutButton type="button" className={chip.chip} aria-pressed={props.historySelected} aria-haspopup={props.historyRequiresLogin ? "dialog" : undefined}
-          title={props.historyRequiresLogin ? "Sign in to see your previous doctors" : undefined} onClick={props.onHistoryChange}>
+          title={props.historyRequiresLogin ? "Sign in to see doctors you’ve consulted before" : undefined} onClick={props.onHistoryChange}>
           <History size={16} aria-hidden />{props.historyLabel}
           <DoctorShortcutClear selected={props.historySelected} />
         </DoctorShortcutButton>;
@@ -80,12 +80,12 @@ export default function Design21Refinements(props: ComponentProps<typeof Design1
     ...(!represented("languages") && props.children ? [{ key: "language", control: props.children }] : []),
     ...(!represented("preferences") ? [{ key: "earliest", control: earliestControl }] : []),
   ];
-  return <div className={styles.refinements} data-d21-smart-filters>
+  return <div className={`${styles.refinements} ${props.reviewDiscovery ? styles.review : ""}`} data-d21-smart-filters>
     <LayoutGroup id={motionId}><div className={styles.quickRow}>
       <DoctorShortcutButton type="button" className={`${chip.chip} ${styles.mobileFilters}`} data-mobile-applied={appliedCount > 0 || undefined} onClick={props.onOpenFilters} aria-haspopup="dialog" aria-label={`Filters${appliedCount ? `, ${appliedCount} applied` : ""}`}>
         <SlidersHorizontal size={18} aria-hidden />{appliedCount > 0 && <span className={styles.appliedCount} aria-hidden>{appliedCount}</span>}
       </DoctorShortcutButton>
-      <DoctorRefinementRow resetScrollKey={appliedScrollKey}>
+      <DoctorRefinementRow wrap={props.reviewDiscovery && !mobile} resetScrollKey={appliedScrollKey}>
         {mobile ? <AnimatePresence initial={false} mode="popLayout">{mobileControls.map(item =>
           <motion.div key={item.key} className={styles.motionItem} layout={reduced ? false : "position"}
             initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
@@ -95,15 +95,15 @@ export default function Design21Refinements(props: ComponentProps<typeof Design1
         )}</AnimatePresence> : <>
 
         <motion.div layout={reduced ? false : "position"} transition={{ layout: layoutTransition }} className={styles.chipGroup} data-mobile-represented={represented("availability")} role="group" aria-label="Appointment date">
-
+        {props.reviewDiscovery && <span className={styles.groupLabel}>Date</span>}
         {dateControls}
         </motion.div>
         <motion.div layout={reduced ? false : "position"} transition={{ layout: layoutTransition }} className={styles.chipGroup} data-mobile-represented={mobile && careControls.every(item => item.selected) || undefined} role="group" aria-label="Access to care">
-
+        {props.reviewDiscovery && <span className={styles.groupLabel}>Care options</span>}
         {careControls.filter(item => !mobile || !item.selected).map(item => item.control)}
         </motion.div>
         <motion.div layout={reduced ? false : "position"} transition={{ layout: layoutTransition }} className={styles.chipGroup} data-mobile-preferences={represented("preferences")} data-mobile-language={represented("languages")} role="group" aria-label="Personal preferences">
-
+        {props.reviewDiscovery && <span className={styles.groupLabel}>Preferences</span>}
         {historyControl}
         <div className={styles.languageShortcut} data-mobile-represented={represented("languages")}>{props.children}</div>
         </motion.div>

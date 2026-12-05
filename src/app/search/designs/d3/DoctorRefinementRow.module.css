@@ -137,6 +137,9 @@
 
 /* Native swiping exposes every mobile shortcut without arrow overlays. */
 @media (max-width: 768px) {
+  :global([data-d21-smart-filters]) .root {
+    margin-inline-end: calc(-1 * var(--d3-gutter-end));
+  }
   :global([data-d21-smart-filters]) .affordance,
   :global([data-d21-smart-filters]) .root[data-overflow="true"] .endSpace { display: none; }
   :global([data-d21-smart-filters]) .viewport {

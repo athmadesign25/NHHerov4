@@ -71,6 +71,12 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
     setExpanded(false);
     if (!mobile) restoreFocus();
   };
+  const cancelBooking = () => {
+    setStarted(false);
+    setAuthOpen(false);
+    close();
+    if (mobile) restoreFocus();
+  };
   return <>
     <BookingBackdrop open={expanded && !mobile} suspended={authOpen} onDismiss={close} />
     <motion.aside ref={dock} className={styles.dock} layoutRoot data-booking-focus data-profile-booking data-expanded={expanded} data-started={started} data-bookable={available} data-tone={tone}
@@ -91,7 +97,7 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
     <div className={styles.surface}>
     {started && bookingDoctor ? <BookingControls doctor={bookingDoctor}
       initialSelection={design20RequestedSelection(bookingDoctor, new URLSearchParams({ mode: bookingRequest?.mode ?? initialMode, hospital: bookingRequest?.hospital ?? doctor.hospital, ...(date ? { date } : {}) }))}
-      returnTo={returnTo} bookingRequest={bookingRequest} resume={resume} expanded={expanded} mobile={mobile} open={open} close={close} restoreFocus={restoreFocus} action={action} editAction={editAction} panelId={id} onAuthChange={setAuthOpen} />
+      returnTo={returnTo} bookingRequest={bookingRequest} resume={resume} expanded={expanded} mobile={mobile} open={open} close={close} cancelBooking={cancelBooking} restoreFocus={restoreFocus} action={action} editAction={editAction} panelId={id} onAuthChange={setAuthOpen} />
       : <motion.div layout={reduced ? false : "position"} layoutId={`${id}-summary`} className={styles.summary} data-appointment-summary>
         <div className={styles.summaryDetails}>
           <Price fee={doctor.fee} />
@@ -114,16 +120,15 @@ function Price({ fee }: { fee: string }) {
   return <div className={styles.price}><strong>{priced ? appointmentPricing(fee).base : "Confirm fee"}</strong>{priced && <span>onwards</span>}</div>;
 }
 
-function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, resume, expanded, mobile, open, close, restoreFocus, action, editAction, panelId, onAuthChange }: {
+function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, resume, expanded, mobile, open, close, cancelBooking, restoreFocus, action, editAction, panelId, onAuthChange }: {
   doctor: BookingDoctorSummary; initialSelection: AppointmentSelection; returnTo: string; bookingRequest?: ProfileBookingRequest; resume: boolean;
-  expanded: boolean; mobile: boolean; open: () => void; close: () => void; restoreFocus: () => void; action: RefObject<HTMLButtonElement | null>; editAction: RefObject<HTMLButtonElement | null>; panelId: string;
+  expanded: boolean; mobile: boolean; open: () => void; close: () => void; cancelBooking: () => void; restoreFocus: () => void; action: RefObject<HTMLButtonElement | null>; editAction: RefObject<HTMLButtonElement | null>; panelId: string;
   onAuthChange: (open: boolean) => void;
 }) {
-  const flow = useDesign20Booking(doctor, { initialSelection, returnTo, inline: true, preserveEntry: true, resume });
+  const flow = useDesign20Booking(doctor, { initialSelection, returnTo, inline: true, preserveEntry: true, resume, onCancelBooking: cancelBooking });
   const heading = useRef<HTMLHeadingElement>(null);
-  const memberIdentity = useRef<HTMLDivElement>(null);
   const continuationRequested = useRef(false);
-  const accessOpen = flow.phase === "auth" || flow.phase === "member";
+  const accessOpen = flow.phase === "auth" || flow.memberPickerOpen;
   useEffect(() => { onAuthChange(accessOpen); }, [accessOpen, onAuthChange]);
   const { selection } = flow.draft;
   const continueBooking = () => {
@@ -133,12 +138,12 @@ function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, r
   useEffect(() => {
     // Validation can reject a saved slot, including after signing in. Reveal
     // the existing notice and choices rather than leaving feedback hidden.
-    if (!continuationRequested.current || flow.phase !== "slots" || !flow.notice) return;
+    if (!continuationRequested.current || flow.phase !== "slots" || !(flow.notice || flow.draft.needsReplacementTime)) return;
     continuationRequested.current = false;
     if (!expanded) open();
-  }, [expanded, flow.phase, flow.notice, open]);
+  }, [expanded, flow.phase, flow.notice, flow.draft.needsReplacementTime, open]);
   useEffect(() => {
-    if (expanded && flow.loaded && flow.isUserLoggedIn && !resume) flow.openMemberSelection();
+    if (expanded && flow.loaded && flow.isUserLoggedIn && !resume && !(flow.draft.needsReplacementTime && !flow.slotsLocked)) flow.openMemberSelection();
     // Opening this panel starts patient selection; closing the patient dialog
     // does not immediately reopen it. A return from summary retains the choice.
   }, [expanded, flow.loaded]);
@@ -159,9 +164,9 @@ function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, r
   }, [expanded]);
   const panel = <AppointmentBookingPanel
       inMobileSheet={mobile && expanded} showDoctorImage id={panelId} doctor={doctor} selection={selection} now={flow.now}
-      memberIdentityRef={memberIdentity} member={flow.draft.patients.find(entry => entry.id === flow.draft.selectedPatientId)} onMemberChange={flow.openMemberSelection}
+      member={flow.draft.patients.find(entry => entry.id === flow.draft.selectedPatientId)} memberFeedback={flow.memberFeedback} onMemberChange={() => flow.openMemberSelection("change-member")}
       slotGate={!flow.isUserLoggedIn ? { onUnlock: flow.continueBooking } : undefined}
-      loaded={flow.loaded} notice={flow.notice}
+      loaded={flow.loaded} notice={flow.notice} needsReplacementTime={flow.draft.needsReplacementTime}
       autoSelectFirst={!flow.slotsLocked && flow.phase === "slots" && !flow.busy && !flow.expired}
       onChange={flow.selectTime}
       price={/\d/.test(selectedFee) ? appointmentPricing(selectedFee).base : "Confirm fee"}
@@ -180,6 +185,6 @@ function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, r
         {panel}
       </MobileAppointmentSheet>}
     </AnimatePresence>
-    <BookingAccessDialogs flow={flow} destination={memberIdentity} />
+    <BookingAccessDialogs flow={flow} />
   </>;
 }

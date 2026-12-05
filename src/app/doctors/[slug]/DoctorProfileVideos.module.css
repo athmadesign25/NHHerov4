@@ -24,11 +24,10 @@
 .dialog { width: min(calc(100% - var(--sp-4)), calc(var(--max-width) * .72)); max-height: calc(100dvh - var(--sp-4)); margin: auto; padding: 0; border: 1px solid var(--journey-paper-border); border-radius: var(--radius-xl); background: var(--journey-paper-surface); color: var(--d17-lite-ink); box-shadow: var(--shadow-xl); overflow-y: auto; }
 .dialog::backdrop { background: color-mix(in srgb, var(--journey-ink-bg) 68%, transparent); backdrop-filter: blur(calc(var(--sp-1) / 2)); }
 .dialogHeader { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding: var(--sp-3); }
+.close { composes: control from "../../../components/ui/SheetCloseButton.module.css"; }
 .dialogHeader > div { display: grid; gap: var(--sp-1); }
 .dialogHeader span { color: var(--journey-paper-muted); font-size: var(--font-size-xs); }
 .dialogHeader h2 { margin: 0; font-size: clamp(var(--font-size-base), 2vw, var(--font-size-lg)); font-weight: 600; line-height: 1.4; }
-.dialogHeader button { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: calc(var(--sp-5) + var(--sp-1) / 2); height: calc(var(--sp-5) + var(--sp-1) / 2); padding: 0; border: 0; border-radius: var(--radius-full); color: var(--journey-paper-muted); background: var(--color-bg-alt); cursor: pointer; transition: background-color var(--transition-fast), color var(--transition-fast); }
-.dialogHeader button:hover { background: var(--color-primary-tint); color: var(--color-primary); }
 .player { width: 100%; aspect-ratio: 16 / 9; background: var(--journey-ink-bg); }
 .player iframe { display: block; width: 100%; height: 100%; border: 0; }
 .dialogFooter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); padding: var(--sp-2) var(--sp-3); }
@@ -89,8 +88,6 @@
 .dark .arrows button:hover:not(:disabled) { color: var(--color-text-inverse); }
 .dialog.dark { background: var(--navy-900); border-color: rgba(var(--white-rgb), 0.16); color: var(--color-text-inverse); }
 .dark.galleryDialog .dialogHeader { background: var(--navy-900); }
-.dark .dialogHeader > button { color: rgba(var(--white-rgb), 0.7); background: rgba(var(--white-rgb), 0.08); }
-.dark .dialogHeader > button:hover { color: var(--color-text-inverse); background: rgba(var(--white-rgb), 0.16); }
 .dark a:focus-visible,
 .dark button:focus-visible { outline: var(--space-2) solid var(--sky-400); outline-offset: var(--space-4); }
 @media (hover: hover) { .dark .videoCard:hover .thumbnail > img { transform: scale(1.025); } }
@@ -107,17 +104,21 @@
 
 /* A single video is an editorial media row rather than an incomplete rail. */
 .editorial .videoRail.singleRail { grid-auto-columns: 100%; }
+.editorial[data-profile-sample-video] > button { max-width: 100%; }
 .horizontalVideo .cardCopy { min-width: 0; }
 .horizontalVideo .cardCopy .videoDescription { font-size: var(--font-size-sm); line-height: var(--leading-body); }
 
 @media (min-width: 768px) {
-  .horizontalVideo {
+  .horizontalVideo,
+  .editorial[data-profile-sample-video] > button {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     align-items: center;
     gap: var(--space-32);
   }
-  .horizontalVideo .cardCopy { padding: 0; }
-  .horizontalVideo .cardCopy strong { font-size: var(--font-size-lg); line-height: var(--leading-snug); }
+  .horizontalVideo .cardCopy,
+  .editorial[data-profile-sample-video] > button .cardCopy { padding: 0; }
+  .horizontalVideo .cardCopy strong,
+  .editorial[data-profile-sample-video] > button .cardCopy strong { font-size: var(--font-size-lg); line-height: var(--leading-snug); }
   .horizontalVideo .videoDescription { margin-top: var(--space-4); }
 }

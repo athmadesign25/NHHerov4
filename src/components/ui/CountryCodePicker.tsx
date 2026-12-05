@@ -40,7 +40,13 @@ export default function CountryCodePicker({ className, name, onChange }: {
     };
     const keys = (event: KeyboardEvent) => {
       // Escape dismisses this menu without dismissing the login beneath it.
-      if (event.key === "Escape") event.stopPropagation();
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        trigger.current?.focus({ preventScroll: true });
+        return;
+      }
       if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
       event.stopPropagation();

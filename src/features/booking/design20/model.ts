@@ -12,7 +12,7 @@ import { getDesign20DirectoryDoctor } from "@/features/search/design20Directory"
 import { doctorProfilePath } from "@/features/search/doctorProfileUrl";
 import { defaultSponsorshipForPatient, design20Pricing, isSponsorshipId, type SponsorshipId } from "./pricing";
 
-export type Design20Phase = "slots" | "auth" | "member";
+export type Design20Phase = "slots" | "auth" | "member" | "change-member";
 export interface Design20Draft extends Design15Draft {
   /** undefined: legacy/unselected; null: explicitly no benefit. */
   sponsorshipId?: SponsorshipId | null;
@@ -26,6 +26,8 @@ export interface Design20Draft extends Design15Draft {
   reservationSkipped?: boolean;
   /** The patient was explicitly chosen before revealing appointment slots. */
   memberSelectionComplete?: boolean;
+  /** A previously chosen time was lost and needs an explicit replacement. */
+  needsReplacementTime?: boolean;
 }
 
 export function design20RegistrationDue(draft: Design20Draft): boolean {
@@ -64,6 +66,7 @@ export function design20SignedInDraft(draft: Design20Draft, identity: AuthIdenti
   if (draft.receipt) return draft;
   const sameAccount = draft.identity?.method === identity.method && draft.identity.value === identity.value;
   return design20DefaultMember({ ...draft, identity, patients: design17Patients(identity, sameAccount ? draft.patients : []),
+    needsReplacementTime: sameAccount ? draft.needsReplacementTime : undefined,
     memberSelectionComplete: sameAccount ? draft.memberSelectionComplete : false,
     selectedPatientId: sameAccount ? draft.selectedPatientId : null, stage: "patient",
     sponsorshipId: sameAccount ? draft.sponsorshipId : undefined, discountCode: sameAccount ? draft.discountCode : undefined,
@@ -139,8 +142,10 @@ export function design20HealthCreditDraft(draft: Design20Draft, enabled: boolean
 export function design20SummaryDraft(draft: Design20Draft, now = Date.now()): Design20Draft {
   if (draft.receipt) return draft;
   const available = design20Available(draft.selection, now) && !failureHoldExpired(draft.failureHold, draft.selection, now);
+  const needsReplacementTime = !available && Boolean(draft.selection.time || draft.needsReplacementTime);
   return { ...draft, stage: draft.identity && draft.selectedPatientId ? "appointment" : "patient",
     selection: available ? draft.selection : { ...draft.selection, time: "" },
+    needsReplacementTime: needsReplacementTime || undefined,
     failureHold: available ? draft.failureHold : null, reservationSkipped: undefined,
     paymentRecovery: available ? draft.paymentRecovery : undefined };
 }
@@ -150,7 +155,7 @@ export function design20SavedAppointment(draft: Design20Draft, selection: Appoin
   if (!authenticated || !draft.identity || draft.receipt || selection.doctorId !== draft.doctorId || !design20Available(selection, now)) return null;
   const failureHold = draft.failureHold && sameSelection(draft.failureHold.selection, selection) ? draft.failureHold : null;
   if (failureHoldExpired(failureHold, selection, now)) return null;
-  return { ...draft, selection: { ...selection }, failureHold, reservationSkipped: undefined,
+  return { ...draft, selection: { ...selection }, needsReplacementTime: undefined, failureHold, reservationSkipped: undefined,
     paymentRecovery: failureHold ? draft.paymentRecovery : undefined,
     stage: draft.selectedPatientId ? "appointment" : "patient", payment: selection.mode === "video" ? "online" : draft.payment };
 }
@@ -174,6 +179,7 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
   if (sponsorshipId !== undefined && sponsorshipId !== null && !isSponsorshipId(sponsorshipId)) return null;
   if (sponsorshipId && (!raw.identity || !raw.selectedPatientId)) return null;
   const memberSelectionComplete = raw.memberSelectionComplete;
+  if (raw.needsReplacementTime !== undefined && typeof raw.needsReplacementTime !== "boolean") return null;
   if (memberSelectionComplete !== undefined && typeof memberSelectionComplete !== "boolean") return null;
   if (memberSelectionComplete && (!raw.identity || !raw.selectedPatientId)) return null;
   const useHealthCredits = raw.useHealthCredits;
@@ -193,7 +199,19 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
     // until it succeeds. Validate the receipt normally, then restore its overlay.
     const confirmedGateway = Boolean(raw.receipt && raw.stage === "payment" && raw.payment === "hospital");
     const safe = parseDesign15Draft(confirmedGateway ? { ...raw, stage: "confirmation" } : raw, raw.doctorId);
-    return safe ? { ...safe, ...(confirmedGateway ? { stage: "payment" as const } : {}), ...(registrationFeeIncluded !== undefined ? { registrationFeeIncluded } : {}), ...(memberSelectionComplete !== undefined ? { memberSelectionComplete } : {}), ...(sponsorshipId !== undefined ? { sponsorshipId } : {}), ...(useHealthCredits !== undefined ? { useHealthCredits } : {}), ...(paymentRecovery ? { paymentRecovery } : {}), ...(confirmedPaymentPending ? { confirmedPaymentPending } : {}), ...(reservationSkipped ? { reservationSkipped } : {}) } : null;
+    if (!safe) return null;
+    return {
+      ...safe,
+      ...(raw.needsReplacementTime && !safe.selection.time && !safe.receipt ? { needsReplacementTime: true } : {}),
+      ...(confirmedGateway ? { stage: "payment" as const } : {}),
+      ...(registrationFeeIncluded !== undefined ? { registrationFeeIncluded } : {}),
+      ...(memberSelectionComplete !== undefined ? { memberSelectionComplete } : {}),
+      ...(sponsorshipId !== undefined ? { sponsorshipId } : {}),
+      ...(useHealthCredits !== undefined ? { useHealthCredits } : {}),
+      ...(paymentRecovery ? { paymentRecovery } : {}),
+      ...(confirmedPaymentPending ? { confirmedPaymentPending } : {}),
+      ...(reservationSkipped ? { reservationSkipped } : {}),
+    };
   }
   if (raw.stage !== "patient" || !Array.isArray(raw.patients) || raw.patients.length || raw.selectedPatientId || raw.failureHold || raw.receipt ||
     typeof raw.selection !== "object" || raw.selection === null || Array.isArray(raw.selection)) return null;

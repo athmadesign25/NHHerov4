@@ -48,9 +48,7 @@
 .header h2 { margin: 0; flex: 1; font-size: var(--font-size-xl); line-height: var(--leading-snug); font-weight: 600; }
 .headingIcon { display: grid; place-items: center; flex: 0 0 var(--space-40); height: var(--space-40); border-radius: var(--radius-full); background: var(--color-executive-surface); }
 .headingIcon .icon { width: var(--space-24); height: var(--space-24); }
-.close { display: grid; place-items: center; width: calc(var(--space-40) + var(--space-4)); height: calc(var(--space-40) + var(--space-4)); flex: 0 0 auto; padding: 0; border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: background-color var(--duration-base) var(--ease-out); }
-.close:hover { background: var(--color-disclosure-hover); }
-.close svg { width: var(--space-20); height: var(--space-20); }
+.close { composes: control from "../../../components/ui/SheetCloseButton.module.css"; }
 .benefits { display: grid; gap: var(--space-24); margin: var(--space-24) 0; padding: 0; list-style: none; }
 .benefits li { display: flex; align-items: flex-start; gap: var(--space-16); }
 .benefits img { flex: 0 0 var(--space-32); width: var(--space-32); height: var(--space-32); object-fit: contain; }
@@ -61,6 +59,8 @@
 @keyframes executiveSweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 @keyframes dialogReveal { from { opacity: 0; transform: translateY(var(--space-8)); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 640px) {
+  .benefits li + li { border-top: var(--space-1) solid var(--color-sheet-row-divider); padding-top: var(--space-12); }
+  .benefits { gap: var(--space-12); }
   .dialog { width: 100%; max-height: calc(100dvh - var(--space-24)); margin: auto 0 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
   .surface { padding: var(--space-24) var(--space-20) calc(var(--space-24) + env(safe-area-inset-bottom)); }
 }

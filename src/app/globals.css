@@ -15,6 +15,9 @@
  * one place later.
  */
 :root {
+  --color-nh-care-download-surface: #E0F2FF;
+  --color-login-resend-disabled: #919191;
+  --color-sheet-row-divider: #F2F3F4;
   --color-speciality-scrim-rgb: 6, 14, 27;
   --color-speciality-fold: #060c18;
   --color-library-v3-surface-rgb: 45, 56, 67;
@@ -34,8 +37,8 @@
   /* Executive appointments: distinct from ordinary NH-red selections. */
   --color-executive: #BE7C00;
   --color-executive-text: #7B5700;
-  --color-booked-text: color-mix(in srgb, var(--violet-600) 75%, var(--color-primary-dark));
-  --color-booked-badge-surface: color-mix(in srgb, var(--violet-600) 10%, var(--color-bg-card));
+  --color-booked-text: #086558;
+  --color-booked-badge-surface: #DDF4ED;
   --color-executive-surface: color-mix(in srgb, var(--color-executive) 10%, transparent);
   --color-executive-slot-surface: var(--color-executive-surface);
   --color-executive-badge-surface: color-mix(in srgb, var(--color-executive) 10%, var(--color-bg-card));
@@ -541,13 +544,18 @@
   --d17-lite-accent: var(--color-primary);
 
   /* Separate light cards from the canvas while preserving the bounded blue glow on long pages. */
+  --booking-page-glow-stops:
+    color-mix(in srgb, var(--color-primary) 8%, transparent),
+    color-mix(in srgb, var(--color-primary) 4%, transparent) 40%,
+    color-mix(in srgb, var(--color-primary) 1%, transparent) 72%,
+    transparent 100%;
   --booking-page-background:
-    radial-gradient(ellipse 100% clamp(calc(var(--sp-16) * 3), 65vw, calc(var(--sp-16) * 6)) at 15% 0,
-      color-mix(in srgb, var(--color-primary) 8%, transparent),
-      color-mix(in srgb, var(--color-primary) 4%, transparent) 40%,
-      color-mix(in srgb, var(--color-primary) 1%, transparent) 72%,
-      transparent 100%),
+    radial-gradient(ellipse 100% clamp(calc(var(--sp-16) * 3), 65vw, calc(var(--sp-16) * 6)) at 15% 0, var(--booking-page-glow-stops)),
     var(--slate-100);
+  --doctor-listing-surface: var(--slate-200);
+  --doctor-listing-background:
+    radial-gradient(ellipse 100% calc(var(--space-128) * 4) at 15% 0, var(--booking-page-glow-stops)),
+    var(--doctor-listing-surface);
 
   /* Immutable journey palettes: islands never inherit a surrounding palette. */
   --journey-ink-bg: #0a101c;

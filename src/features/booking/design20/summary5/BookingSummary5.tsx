@@ -111,7 +111,12 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
             </div>
           </div>
         </div>
-        {editor && !choosingMember && <div id={`${id}-editor`} className={styles.editor}><AppointmentEditor doctor={doctor} selection={selection} now={flow.now} busy={busy} onCancel={closeEditor} onSave={next => { if (flow.saveAppointment(next)) { setUpdated(true); closeEditor(); } }} /></div>}
+        {editor && !choosingMember && <div id={`${id}-editor`} className={styles.editor}><AppointmentEditor doctor={doctor} selection={selection} now={flow.now} busy={busy} onCancel={closeEditor} onSave={next => {
+            if (!flow.saveAppointment(next)) return false;
+            setUpdated(true);
+            closeEditor();
+            return true;
+          }} /></div>}
         </div>
       </section>
       <div className={styles.payment}>

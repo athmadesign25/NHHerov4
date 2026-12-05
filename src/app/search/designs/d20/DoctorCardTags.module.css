@@ -6,35 +6,59 @@
   border-radius: inherit;
   pointer-events: none;
 }
-.row { display: flex; align-items: stretch; gap: var(--space-6); }
 .corner {
   position: absolute;
   inset-block-start: 0;
   inset-inline-end: 0;
-  max-width: 100%;
-  pointer-events: none;
+  display: flex;
 }
-.tag {
+.executive, .consulted {
   display: inline-flex;
-  flex: none;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
-  min-height: var(--doctor-card-tag-height);
-  padding: var(--space-4) var(--space-10);
   font-size: var(--font-size-xs);
-  font-weight: 600;
   line-height: var(--leading-snug);
-  white-space: nowrap;
   letter-spacing: normal;
-  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  white-space: nowrap;
 }
-.tag:last-child { padding-inline-end: var(--space-16); border-end-end-radius: 0; }
-.tag > svg { width: var(--space-12); height: var(--space-12); flex: none; }
-.executive { color: var(--color-executive-text); background: var(--color-executive-badge-surface); }
-.booked { color: var(--color-booked-text); background: var(--color-booked-badge-surface); }
+.executive {
+  gap: var(--space-4);
+  height: var(--doctor-card-tag-height);
+  padding-inline: var(--space-10) var(--space-16);
+  border-end-start-radius: var(--radius-lg);
+  font-weight: 600;
+  color: var(--color-executive-text);
+  background: var(--color-executive-badge-surface);
+}
+.executive > svg {
+  width: var(--space-14);
+  height: var(--space-14);
+}
+/* Collapse the gap if the pill wraps to its own line. */
+.nameGap { font-size: 0; letter-spacing: var(--space-6); }
+.consulted {
+  gap: var(--space-4);
+  height: var(--space-20);
+  padding-inline: var(--space-8);
+  vertical-align: middle;
+  border-radius: var(--radius-full);
+  font-weight: 400;
+  color: var(--color-booked-text);
+  background: var(--color-booked-badge-surface);
+}
+@supports ((backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0))) {
+  .consulted {
+    background: color-mix(in srgb, var(--color-booked-badge-surface) 85%, transparent);
+    -webkit-backdrop-filter: blur(var(--blur-sm));
+    backdrop-filter: blur(var(--blur-sm));
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .consulted { background: var(--color-booked-badge-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.consulted > svg { width: var(--space-14); height: var(--space-14); flex: none; }
 .clearance.clearance { display: none; }
 @media (max-width: 767px) {
+  :global([data-design="d21"]) h2 :is(.nameGap, .consulted) { display: none; }
   :global([data-design="d21"]) .clearance.clearance {
     /* Match the visible tags intrinsically, reserving only their overlap with
        the first line. Subsequent lines use the full name width. */
@@ -51,5 +75,5 @@
   }
 }
 @media (forced-colors: active) {
-  .tag { color: CanvasText; background: Canvas; outline: var(--space-1) solid CanvasText; outline-offset: calc(var(--space-1) * -1); }
+  .executive, .consulted { color: CanvasText; background: Canvas; outline: var(--space-1) solid CanvasText; outline-offset: calc(var(--space-1) * -1); }
 }

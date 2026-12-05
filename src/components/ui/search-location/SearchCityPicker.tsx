@@ -6,6 +6,7 @@ import { Check, ChevronDown, Loader2, MapPin, Navigation, Search, X } from "luci
 import type Lenis from "lenis";
 import styles from "./SearchCityPicker.module.css";
 import PickerActions from "./PickerActions";
+import sheetClose from "../SheetCloseButton.module.css";
 import CityPickerScrollbar from "./CityPickerScrollbar";
 
 interface Props {
@@ -134,7 +135,7 @@ function CityPanel({ cities, value, busy, showDeviceLocation, applyOnMobile, pan
   }
   const isSelected = (city: string) => city === "All" ? !selected.length : selected.includes(city);
   function navigateOptions(event: KeyboardEvent<HTMLElement>) {
-    if (event.key === "Escape" && !mobile) { event.preventDefault(); onClose(); return; }
+    if (event.key === "Escape" && !mobile) { event.preventDefault(); event.stopPropagation(); onClose(); return; }
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
     if (event.target === input.current && ["Home", "End"].includes(event.key)) return;
     const buttons = [...options.current?.querySelectorAll<HTMLButtonElement>("button:not(:disabled)") ?? []];
@@ -150,7 +151,7 @@ function CityPanel({ cities, value, busy, showDeviceLocation, applyOnMobile, pan
     onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => { if (mobile && event.target === event.currentTarget) onClose(); }}>
       <header className={styles.header}>
         <h2 id={`${id}-title`}>Choose cities</h2>
-        <button type="button" className={styles.iconButton} aria-label="Close city picker" onClick={onClose}><X aria-hidden /></button>
+        <button type="button" className={sheetClose.control} aria-label="Close city picker" onClick={onClose}><X aria-hidden /></button>
       </header>
     <div ref={scrollViewport} className={styles.panelBody}>
       <div className={styles.search}>

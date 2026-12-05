@@ -83,9 +83,9 @@ export function createPreviewReceipt(
 
 export function validatePatient(patient: PatientDraft, verifiedPhone: string): Record<string, string> {
   const errors: Record<string, string> = {};
-  if (patient.name.trim().length < 2 || patient.name.trim().length > 80) errors.name = "Enter the patient's full name (2–80 characters).";
+  if (patient.name.trim().length < 2 || patient.name.trim().length > 80) errors.name = "Enter the member’s full name (2–80 characters).";
   if (!/^\d{1,3}$/.test(patient.age) || Number(patient.age) > 120) errors.age = "Enter an age from 0 to 120.";
-  if (!["male", "female", "other"].includes(patient.gender)) errors.gender = "Select the patient's gender.";
+  if (!["male", "female", "other"].includes(patient.gender)) errors.gender = "Select the member’s gender.";
   if (!["self", "spouse", "child", "parent", "other"].includes(patient.relation)) errors.relation = "Choose who the appointment is for.";
   if (!/^[6-9]\d{9}$/.test(patient.phone)) errors.phone = "Enter a valid 10-digit Indian mobile number.";
   else if (patient.phone !== verifiedPhone) errors.phone = "Complete the demo mobile verification to continue.";

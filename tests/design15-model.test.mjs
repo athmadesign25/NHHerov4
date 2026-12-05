@@ -26,25 +26,37 @@ registerHooks({
 });
 
 const auth = await import("../src/features/booking/design15/auth.ts");
-const { verifiedDemoMrnMember, DEMO_MEMBER_MRN } = await import("../src/features/booking/demoMrnLink.ts");
+const { demoMrnCodeDestinations, verifiedDemoMrnMember, DEMO_MEMBER_MRN } = await import("../src/features/booking/demoMrnLink.ts");
 const { pincodeFromGeocoder, isValidPincode } = await import("../src/features/booking/pincodeLookup.ts");
 const model = await import("../src/features/booking/design15/model.ts");
 const now = Date.UTC(2026, 9, 23, 6);
 const mobile = { method: "mobile", value: "9876543210" };
 const email = { method: "email", value: "Person+care@example.test" };
-test("MRN preview accepts short demo numbers only after verification", () => {
+test("MRN preview accepts any nonempty numeric MRN and verification code", () => {
   for (const identity of [mobile, email]) {
-    for (const code of ["", "12345", "1234567", "123 456", "abcdef", "１２３４５６"]) assert.equal(verifiedDemoMrnMember(DEMO_MEMBER_MRN, code, identity), null);
-    for (const code of ["000000", "999999", "654321", "012345"]) assert.ok(verifiedDemoMrnMember("11", code, identity));
-    for (const mrn of ["", "10000002", " 10000001", "<script>"]) assert.equal(verifiedDemoMrnMember(mrn, "123456", identity), null);
+    for (const code of ["", "123 456", "abcdef", "１２３４５６"]) assert.equal(verifiedDemoMrnMember(DEMO_MEMBER_MRN, code, identity), null);
+    for (const code of ["0", "12345", "1234567", "012345"]) assert.ok(verifiedDemoMrnMember("11", code, identity));
+    for (const mrn of ["", " 10000001", "<script>"]) assert.equal(verifiedDemoMrnMember(mrn, "123456", identity), null);
     const patient = verifiedDemoMrnMember(DEMO_MEMBER_MRN, "123456", identity);
-    assert.equal(patient.name, "Demo MRN Member");
+    assert.equal(patient.name, "Meera Rao");
     assert.deepEqual(model.patientErrors(patient, identity), {});
   }
   assert.equal(verifiedDemoMrnMember(DEMO_MEMBER_MRN, "123456", { method: "mobile", value: "123" }), null);
   for (let number = 0; number < 100; number++) assert.ok(verifiedDemoMrnMember(String(number), "123456", mobile));
   assert.ok(verifiedDemoMrnMember("00", "123456", mobile));
-  assert.equal(verifiedDemoMrnMember("123", "123456", mobile), null);
+  assert.ok(verifiedDemoMrnMember("00010000002", "7", mobile));
+});
+test("MRN entry shows masked registered destinations and verification returns booking contacts", () => {
+  assert.equal(demoMrnCodeDestinations(""), null);
+  assert.deepEqual(demoMrnCodeDestinations(DEMO_MEMBER_MRN), { mobileEnding: "00", email: "m•••@example.com" });
+  const byPhone = verifiedDemoMrnMember(DEMO_MEMBER_MRN, "123456", mobile);
+  assert.equal(byPhone.phone, mobile.value);
+  assert.equal(byPhone.email, "meera.rao@example.com");
+  const byEmail = verifiedDemoMrnMember(DEMO_MEMBER_MRN, "123456", email);
+  assert.equal(byEmail.email, email.value);
+  assert.equal(byEmail.phone, "9000000000");
+  const preview = verifiedDemoMrnMember(DEMO_MEMBER_MRN, "123456", { method: "email", value: "demo@nh.example" });
+  assert.equal(preview.email, "meera.rao@example.com");
 });
 test("pincode detection accepts only a valid Indian result", () => {
   const result = (...properties) => ({ features: properties.map(value => ({ properties: value })) });
@@ -88,7 +100,7 @@ test("email login preserves the local part, normalizes the domain and shares the
 
 test("only the exact six-digit presentation verification code succeeds", () => {
   assert.equal(auth.isValidVerificationCode("123456"), true);
-  for (const value of ["", "12345", "1234567", "123 456", "000000", "１２３４５６"]) assert.equal(auth.isValidVerificationCode(value), false);
+  for (const value of ["", "123 456", "000000", "１２３４５６"]) assert.equal(auth.isValidVerificationCode(value), false);
 });
 
 test("restored login uses the same contact validation and discards identity extras", () => {

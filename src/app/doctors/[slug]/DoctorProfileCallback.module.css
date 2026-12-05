@@ -38,9 +38,7 @@
 }
 .dialog::backdrop { background: var(--scrim); backdrop-filter: blur(var(--blur-sm)); }
 .dialog[open] { animation: arrive var(--duration-base) var(--ease-out); }
-.close { position: absolute; inset-block-start: var(--space-16); inset-inline-end: var(--space-16); display: grid; place-items: center; width: var(--space-48); height: var(--space-48); border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out); }
-.close:hover { color: var(--color-text); background: var(--color-bg-alt); }
-.close svg { width: var(--space-20); height: var(--space-20); }
+.close { composes: control from "../../../components/ui/SheetCloseButton.module.css"; position: absolute; inset-block-start: var(--space-16); inset-inline-end: var(--space-16); }
 .dialogIcon { margin-bottom: var(--space-24); }
 .dialog h2 { margin: 0; padding-right: var(--space-24); font-size: var(--font-size-2xl); font-weight: 600; line-height: var(--leading-snug); }
 .dialog p { margin: var(--space-12) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
@@ -89,8 +87,6 @@
 .dark.dialog { color: var(--color-text-inverse); background: var(--navy-900); border-color: rgba(var(--white-rgb), 0.16); }
 .dark.dialog p { color: rgba(var(--white-rgb), 0.7); }
 .dark .dialogIcon { color: var(--sky-400); background: rgba(var(--white-rgb), 0.08); }
-.dark .close { color: rgba(var(--white-rgb), 0.7); }
-.dark .close:hover { color: var(--color-text-inverse); background: rgba(var(--white-rgb), 0.08); }
 .dark .phoneField { background: rgba(var(--white-rgb), 0.05); border-color: rgba(var(--white-rgb), 0.3); }
 .dark .phoneField:focus-within { border-color: var(--sky-400); outline-color: var(--sky-400); }
 .dark .phoneField > span { color: rgba(var(--white-rgb), 0.7); border-color: rgba(var(--white-rgb), 0.2); }

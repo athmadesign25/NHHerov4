@@ -12,11 +12,10 @@
 .positioner {
   position: absolute;
   z-index: 1002;
-  top: var(--expanded-booking-top, var(--booking-dock-gutter));
-  left: var(--expanded-booking-left, var(--booking-dock-gutter));
-  width: var(--expanded-booking-width, var(--booking-dock-width));
-  height: var(--expanded-booking-height, auto);
-  max-width: var(--booking-dock-max-width);
+  inset: 0;
+  margin: auto;
+  width: var(--booking-dock-width);
+  height: fit-content;
   max-height: calc(100dvh - var(--booking-dock-gutter) * 2);
   border-radius: var(--radius-xl);
 }
@@ -40,68 +39,34 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  height: 100%;
   max-height: inherit;
   border-radius: inherit;
   color: var(--d17-lite-ink);
   pointer-events: auto;
-  clip-path: var(--booking-content-clip, none);
   outline: none;
 }
 
-/* Desktop uses its full measured content height instead of a nested scroller. */
-.content [data-appointment-booking-panel] {
-  height: 100%;
-  max-height: 100%;
+.content [data-appointment-options] { max-height: none; }
+
+.positioner:has([data-member-list]) {
+  max-width: calc(var(--space-96) * 5);
 }
 
-.content [data-appointment-options] {
-  max-height: none;
+.positioner:has([data-appointment-members="add"]) {
+  max-width: calc(var(--space-128) * 6);
 }
 
-@media (min-width: 769px) {
-  .content [data-appointment-scroll] { overflow: visible; }
+.positioner:has([data-appointment-members="link"], [data-appointment-members="verify"], [data-appointment-members="linked"]) {
+  max-width: calc(var(--space-128) * 4);
 }
 
-.content[data-compact] {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-.content[data-compact] [data-appointment-booking-panel] { height: auto; max-height: none; }
-.content[data-compact] [data-appointment-options] { flex: none; }
-.content[data-compact] [data-appointment-scroll] { overflow: visible; }
-
-.sheetHandle {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .positioner {
-    --expanded-booking-anchor: bottom;
-    top: auto;
-    bottom: calc(var(--booking-dock-gutter) + env(safe-area-inset-bottom));
-    max-height: calc(100dvh - var(--booking-dock-gutter) * 2 - env(safe-area-inset-bottom));
-  }
-  .sheetHandle {
-    display: grid;
-    place-items: center;
-    flex: 0 0 calc(var(--space-48) - var(--space-4));
-    width: 100%;
-    padding: 0;
-    border: 0;
-    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-    background: transparent;
-    cursor: pointer;
-  }
-  .sheetHandle span { width: var(--space-40); height: var(--space-4); border-radius: var(--radius-full); background: var(--color-text-muted); }
-  .sheetHandle:hover span { background: var(--color-text); }
-  .sheetHandle:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(var(--space-2) * -1); }
-  .content [data-appointment-booking-panel] { flex: 1; height: auto; min-height: 0; }
-  .content [data-appointment-scroll] { overflow-x: hidden; overflow-y: auto; touch-action: pan-x pan-y pinch-zoom; overflow-anchor: none; }
-  .content[data-compact] [data-appointment-booking-panel] { flex: none; }
-  .content[data-compact] [data-appointment-scroll] { overflow: visible; }
-  .content [data-appointment-hospital][data-reserved="true"] { display: none; }
+/* Let the list give up space to a booking notice and the two member actions. */
+.content [data-appointment-scroll]:has([data-member-list]),
+.content [data-appointment-intrinsic]:has([data-member-list]),
+.content [data-appointment-intrinsic] > div:has([data-member-list]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 @media (prefers-reduced-transparency: reduce) {

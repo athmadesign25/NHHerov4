@@ -397,6 +397,11 @@ test("an expired payment slot reopens editing without losing member, hospital, d
   assert.equal(design20PaymentDraft(next, "online", true, now), null);
   const unavailable = design20SummaryDraft({ ...payment, failureHold: null, selection: { ...selection, date: "2026-10-26" } }, now);
   assert.equal(unavailable.selection.time, "");
+  const restored = parseDesign20Draft(unavailable);
+  assert.equal(restored.needsReplacementTime, true);
+  assert.equal(design20SummaryDraft(restored, now).needsReplacementTime, true);
+  assert.equal(design20SavedAppointment(restored, selection, true, now).needsReplacementTime, undefined);
+  assert.equal(design20SummaryDraft({ ...member, selection: { ...selection, time: "" } }, now).needsReplacementTime, undefined);
   assert.equal(unavailable.stage, "appointment");
   const receipt = confirmDesign20(payment, true, true, now);
   const confirmed = { ...payment, receipt, failureHold: null, stage: "confirmation" };

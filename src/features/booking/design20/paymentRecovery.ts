@@ -9,12 +9,12 @@ export function interruptDesign20Payment(draft: Design20Draft, status: "cancelle
     failureHold: holdAfterPaymentFailure(draft.failureHold, draft.selection, now) };
 }
 
-/** Both-method failure confirms the original appointment with payment due at reception. */
-export function confirmDesign20AfterPaymentFailure(draft: Design20Draft, authenticated: boolean, hospitalAllowed: boolean, now = Date.now()): Design20Draft | null {
+/** An interrupted online payment can still confirm a visit that allows payment at reception. */
+export function confirmDesign20AfterPaymentInterruption(draft: Design20Draft, authenticated: boolean, hospitalAllowed: boolean, status: "failed" | "cancelled", now = Date.now()): Design20Draft | null {
   if (!hospitalAllowed || draft.stage !== "payment" || draft.receipt || draft.selection.mode !== "hospital") return null;
   const hospitalDraft: Design20Draft = { ...draft, payment: "hospital", stage: "review" };
   const receipt = confirmDesign20(hospitalDraft, authenticated, false, now);
-  return receipt ? { ...design20ConfirmedDraft(hospitalDraft, receipt), confirmedPaymentPending: "failed" } : null;
+  return receipt ? { ...design20ConfirmedDraft(hospitalDraft, receipt), confirmedPaymentPending: status } : null;
 }
 
 /** A confirmed appointment keeps its reference and no longer depends on slot availability. */

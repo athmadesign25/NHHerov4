@@ -6,8 +6,12 @@
 .channels :is(svg, img) { width: var(--space-24); height: var(--space-24); flex-shrink: 0; }
 .channels svg { color: var(--color-primary); }
 .channels button:disabled { color: var(--color-text-secondary); opacity: .5; cursor: default; }
-.channels button:disabled :is(svg, img) { filter: grayscale(1); }
+.channels button:disabled svg { color: var(--color-text-secondary); filter: grayscale(1); }
+.resend[data-mobile-login] .channels button:disabled { color: var(--color-login-resend-disabled); opacity: 1; }
+.resend[data-mobile-login] .channels button:disabled svg { color: inherit; filter: none; }
 .channels button:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
-.feedback { min-height: var(--space-20); color: var(--color-success); font-size: var(--font-size-xs); line-height: var(--leading-body); }
+.feedback { min-height: 1lh; font-size: var(--font-size-sm); line-height: var(--leading-normal); color: var(--color-text-secondary); }
 @media (hover: hover) { .channels button:not(:disabled):hover { background: var(--color-primary-light); } }
 @media (prefers-reduced-motion: reduce) { .channels button { transition: none; } }
+
+.resend[data-mrn-resend] { margin-top: 0; gap: var(--space-8); }

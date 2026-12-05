@@ -1,25 +1,25 @@
+import { History } from "lucide-react";
 import ExecutiveIcon from "@/features/booking/components/ExecutiveIcon";
 import styles from "./DoctorCardTags.module.css";
 
-type Props = { executive?: boolean; previouslyBooked?: boolean };
+function ExecutiveBadge() {
+  return <span className={styles.executive}><ExecutiveIcon />Executive</span>;
+}
 
-function TagLabels({ executive, previouslyBooked }: Props) {
+/** Reserve the part of the first mobile identity line occupied by the Executive badge. */
+export function DoctorCardTagClearance() {
+  return <span className={styles.clearance} data-doctor-card-tag-clearance aria-hidden="true"><ExecutiveBadge /></span>;
+}
+
+export function PreviouslyConsultedPill({ besideName = false }: { besideName?: boolean }) {
   return <>
-    {previouslyBooked && <span className={`${styles.tag} ${styles.booked}`}>Previously booked</span>}
-    {executive && <span className={`${styles.tag} ${styles.executive}`}><ExecutiveIcon />Executive</span>}
+    {besideName && <span className={styles.nameGap}> </span>}
+    <span className={styles.consulted}><History aria-hidden="true" />Previously consulted</span>
   </>;
 }
 
-/** An inaccessible sizing copy lets the first name line wrap around the corner. */
-export function DoctorCardTagClearance(props: Props) {
-  if (!props.executive && !props.previouslyBooked) return null;
-  return <span className={`${styles.row} ${styles.clearance}`} data-doctor-card-tag-clearance aria-hidden="true"><TagLabels {...props} /></span>;
-}
-
-/** Clip only the corner tags, leaving card menus and focus rings free to overflow. */
-export default function DoctorCardTags(props: Props) {
-  if (!props.executive && !props.previouslyBooked) return null;
+export default function DoctorCardTags() {
   return <div className={styles.clip} data-doctor-card-tags-clip>
-    <div className={`${styles.row} ${styles.corner}`} data-doctor-card-tags><TagLabels {...props} /></div>
+    <div className={styles.corner} data-doctor-card-tags><ExecutiveBadge /></div>
   </div>;
 }

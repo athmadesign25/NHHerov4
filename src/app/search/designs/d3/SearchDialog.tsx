@@ -46,7 +46,7 @@ export default function SearchDialog({ title, children, footer, headerAction, he
       const box = event.currentTarget.getBoundingClientRect();
       if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) onClose();
     }}>
-    <header className={styles.header}><h2 id={titleId}>{title}</h2>{headerAction && <div className={styles.headerAction}>{headerAction}</div>}<button type="button" onClick={onClose} aria-label="Close dialog"><X size={20} aria-hidden /></button>{headerContent && <div className={styles.headerContent}>{headerContent}</div>}</header>
+    <header className={styles.header}><h2 id={titleId}>{title}</h2>{headerAction && <div className={styles.headerAction}>{headerAction}</div>}<button type="button" className={doctorPreview ? styles.bookingClose : styles.dialogClose} onClick={onClose} aria-label="Close dialog"><X size={20} aria-hidden /></button>{headerContent && <div className={styles.headerContent}>{headerContent}</div>}</header>
     <motion.div layoutScroll className={styles.content} data-filter-scroll-viewport={mobileOnly || undefined}>{children}</motion.div>
     {footer && <footer className={styles.footer}>{footer}</footer>}
   </motion.dialog>, document.body);
