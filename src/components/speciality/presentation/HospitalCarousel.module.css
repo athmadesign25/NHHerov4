@@ -47,6 +47,9 @@
 }
 
 .mobileCarouselItem {
+  display: grid;
+  align-self: stretch;
+  grid-template-columns: minmax(0, 1fr);
   flex: 0 0 82%;
   scroll-snap-align: start;
   position: relative;
