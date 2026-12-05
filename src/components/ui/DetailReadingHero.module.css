@@ -62,7 +62,7 @@
 }
 
 @media (max-width: 768px) {
-  .hero { --detail-hero-pad-bottom: var(--font-size-40); }
+  .hero { --detail-hero-pad-bottom: var(--space-40); }
   .title { font-size: var(--font-size-3xl); margin-block-end: var(--space-12); }
   .introduction { font-size: var(--font-size-base); }
   .actions { margin-block-start: var(--space-24); }

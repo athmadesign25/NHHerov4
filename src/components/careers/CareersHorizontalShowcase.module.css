@@ -438,7 +438,7 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    width: clamp(var(--font-size-7xl), 12vw, 200px);
+    width: clamp(calc(var(--space-64) + var(--space-8)), 12vw, 200px);
     backdrop-filter: blur(var(--space-6));
     -webkit-backdrop-filter: blur(var(--space-6));
   }
@@ -585,7 +585,7 @@
     background: var(--slate-100);
     border-color: var(--slate-100);
     color: #023877;
-    box-shadow: 0 var(--space-4) var(--font-size-sm) rgba(var(--black-rgb), 0.28);
+    box-shadow: 0 var(--space-4) var(--space-14) rgba(var(--black-rgb), 0.28);
   }
 
   .valueCard .actionUnderline {
@@ -648,10 +648,10 @@
 
 /* First content starts 120px (web) / 70px (mobile) below the hero text, like the Treatments listing. */
 .scrollRunway {
-  margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--font-size-5xl));
+  margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--space-48));
   position: relative;
   z-index: 2;
 }
 @media (max-width: 768px) {
-  .scrollRunway { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--font-size-base)); }
+  .scrollRunway { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--space-16)); }
 }

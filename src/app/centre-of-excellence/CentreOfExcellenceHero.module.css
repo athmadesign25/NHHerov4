@@ -480,5 +480,5 @@
   z-index: 2;
 }
 @media (max-width: 768px) {
-  .coeContainer { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--font-size-2xl)); }
+  .coeContainer { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--space-24)); }
 }

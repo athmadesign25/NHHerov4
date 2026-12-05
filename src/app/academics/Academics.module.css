@@ -337,7 +337,7 @@ section.dynSection { padding-top: var(--space-32); }
   box-shadow: 0 var(--space-2) var(--space-8) rgba(var(--black-rgb), 0.2);
   transition: background var(--duration-base) var(--ease-spring), box-shadow var(--duration-base) var(--ease-spring), opacity 0.28s ease, transform 0.36s var(--ease-spring);
 }
-.msViewBtn:hover { background: var(--slate-100); border-color: var(--slate-100); color: #023877; box-shadow: 0 var(--space-4) var(--font-size-sm) rgba(var(--black-rgb), 0.28); }
+.msViewBtn:hover { background: var(--slate-100); border-color: var(--slate-100); color: #023877; box-shadow: 0 var(--space-4) var(--space-14) rgba(var(--black-rgb), 0.28); }
 .msViewBtn:focus-visible { outline: var(--space-2) solid var(--sky-400); outline-offset: var(--space-2); }
 
 @media (min-width: 1025px) and (hover: hover) {
@@ -389,5 +389,5 @@ section.dynSection {
   z-index: 2;
 }
 @media (max-width: 768px) {
-  section.dynSection { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--font-size-5xl) - var(--hero-no-stats-trim)); }
+  section.dynSection { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--space-48) - var(--hero-no-stats-trim)); }
 }

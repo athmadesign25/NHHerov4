@@ -223,7 +223,7 @@
     min-height: 100vh;
     min-height: 100dvh;
     padding-top: calc(var(--nav-height) + var(--space-24));
-    padding-bottom: var(--font-size-40);
+    padding-bottom: var(--space-40);
   }
   .heroInner { width: calc(100% - var(--space-32)); }
   .heroInner { --detail-title-measure: 100%; }

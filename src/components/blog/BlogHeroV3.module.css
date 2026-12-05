@@ -204,7 +204,7 @@
 
 @media (max-width: 768px) {
   .heroLeftCol {
-    --editorial-title-size: clamp(calc(var(--font-size-2xl) + var(--space-1)), 6.8vw, var(--font-size-3xl));
+    --editorial-title-size: clamp(calc(var(--space-24) + var(--space-1)), 6.8vw, var(--font-size-3xl));
     --editorial-title-leading: var(--leading-tight);
     --editorial-title-lines: 2;
     --editorial-intro-lines: 1;
@@ -354,5 +354,5 @@
   margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 53px);
 }
 @media (max-width: 768px) {
-  .featuredCarouselWrapper { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--font-size-40)); }
+  .featuredCarouselWrapper { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--space-40)); }
 }
