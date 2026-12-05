@@ -13,7 +13,6 @@ interface Props {
   doctor: DoctorListingItem;
   mode: ConsultationMode;
   image?: { src: string; alt: string };
-  directions?: { href: string; label: string };
   onBook?: () => void;
 }
 

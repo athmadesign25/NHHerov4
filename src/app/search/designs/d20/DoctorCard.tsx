@@ -124,7 +124,7 @@ export default function DoctorCard({ active, onClose, initialSelection, resume, 
     <div className={styles.baseline} aria-hidden={booking || undefined} inert={booking}>
       <DefaultDoctorCard {...props} live={live} cardDesign="d20" expandFromSurface onBook={openBooking} onHospitalChange={hospitalChanged} />
     </div>
-    <AnimatePresence initial={false} onExitComplete={finishExpansion}>{bookingDoctor && <ExpandingDoctorBooking key="expanded-booking"
+    <AnimatePresence initial={false} onExitComplete={finishExpansion}>{bookingDoctor && <ExpandingDoctorBooking key="expanded-booking" sourceCardRef={sourceRef}
       doctor={{ ...bookingDoctor, name: presentationDoctorName(bookingDoctor.name), speciality: cardContent.speciality }}
       initialSelection={restoredSelection ?? initialSelection ?? design20RequestedSelection(bookingDoctor, query)}
       returnTo={props.listingReturnTo ?? "/search/doctors?design=d21"} onClose={onClose ?? (() => undefined)}

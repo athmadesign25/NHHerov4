@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
+import closeStyles from "@/components/ui/SheetCloseButton.module.css";
 import DoctorDetailsSheet, { useDoctorDetailsSheet } from "./DoctorDetailsSheet";
 import sheetStyles from "./DoctorDetailsSheet.module.css";
 import styles from "./DefaultDoctorCard.module.css";
@@ -47,9 +48,10 @@ export default function ExpertiseSummary({ terms }: { terms: string[] }) {
       const above = Math.max(0, rect.top - inset - gap);
       popover.style.width = `${width}px`;
       const maxPanelHeight = parseFloat(tokens.getPropertyValue("--sp-16")) * 2;
-      const preferredHeight = Math.min(popover.scrollHeight, maxPanelHeight);
+      const preferredHeight = Math.min((popover.querySelector("header")?.offsetHeight ?? 0) + (popover.querySelector("ul")?.scrollHeight ?? 0), maxPanelHeight);
       const opensAbove = below < preferredHeight && above > below;
       popover.style.left = `${Math.max(inset, Math.min(rect.left, window.innerWidth - width - inset))}px`;
+      popover.toggleAttribute("data-opens-above", opensAbove);
       popover.style.top = opensAbove ? "auto" : `${rect.bottom + gap}px`;
       popover.style.bottom = opensAbove ? `${window.innerHeight - rect.top + gap}px` : "auto";
       popover.style.maxHeight = `${Math.min(maxPanelHeight, opensAbove ? above : below)}px`;
@@ -95,7 +97,13 @@ export default function ExpertiseSummary({ terms }: { terms: string[] }) {
       <ul className={sheetStyles.expertiseList}>{terms.map(term => <li key={term}>{term}</li>)}</ul>
     </DoctorDetailsSheet> : <div ref={panel} id={id} popover="manual" role="dialog" aria-labelledby={`${id}-heading`}
       tabIndex={-1} className={`${styles.locationsPopover} ${styles.expertisePopover}`} data-lenis-prevent>
-      <h3 id={`${id}-heading`}>Expertise</h3>
+      <header className={styles.popoverHeader} data-booking-header="popover">
+        <h3 id={`${id}-heading`}>Expertise</h3>
+        <button type="button" className={closeStyles.control} aria-label="Close expertise" onClick={() => {
+          setOpen(false);
+          trigger.current?.focus({ preventScroll: true });
+        }}><X aria-hidden /></button>
+      </header>
       <ul>{terms.map(term => <li key={term}>{term}</li>)}</ul>
     </div>)}
   </div>;

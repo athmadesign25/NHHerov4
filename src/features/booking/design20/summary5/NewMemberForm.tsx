@@ -1,14 +1,16 @@
 "use client";
 
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Info } from "lucide-react";
 import { normalizeAuthIdentity, type AuthIdentity } from "../../design15/auth";
 import { patientErrors, patientForIdentity } from "../../design15/model";
 import type { PatientDraft } from "../../design7/model";
-import { ageFromDateOfBirth, localDateValue } from "../../memberRegistration";
+import { ageFromDateOfBirth } from "../../memberRegistration";
 import styles from "./MemberSelection.module.css";
 import formStyles from "./MemberForm.module.css";
 import MemberTextField from "./MemberTextField";
+import BirthDateField from "./BirthDateField";
 import PincodeField from "./PincodeField";
 
 export default function NewMemberForm({ identity, accountPhone, busy, active, firstMember = false, onLinkUsingMrn, onSave }: {
@@ -57,10 +59,15 @@ export default function NewMemberForm({ identity, accountPhone, busy, active, fi
       <div className={formStyles.registrationGrid}>
       <MemberTextField id={`${id}-name`} name="name" label="Full name" required autoComplete="name" maxLength={80} value={patient.name} disabled={busy} error={errors.name} onChange={event => setPatient({ ...patient, name: event.target.value })} />
       <div className={formStyles.demographicRow} role="group" aria-label="Date of birth and gender">
-      <MemberTextField id={`${id}-dateOfBirth`} name="dateOfBirth" label="Date of birth" type="date" inputMode="numeric" autoComplete="bday" required max={localDateValue()} value={patient.dateOfBirth} disabled={busy} error={errors.dateOfBirth} onClick={event => {
-        // Open the device's date selector from the whole field, not just its calendar icon.
-        try { event.currentTarget.showPicker?.(); } catch { /* Keep native entry when this browser cannot open a picker programmatically. */ }
-      }} onChange={event => setPatient({ ...patient, dateOfBirth: event.target.value })} />
+      <BirthDateField id={`${id}-dateOfBirth`} value={patient.dateOfBirth} disabled={busy} error={errors.dateOfBirth} onChange={dateOfBirth => {
+        setPatient(previous => ({ ...previous, dateOfBirth }));
+        setErrors(previous => {
+          if (!previous.dateOfBirth) return previous;
+          const next = { ...previous };
+          delete next.dateOfBirth;
+          return next;
+        });
+      }} />
       <fieldset className={formStyles.gender} disabled={busy} data-error={Boolean(errors.gender) || undefined} aria-describedby={errors.gender ? `${id}-gender-error` : undefined}>
         <legend>Gender <span className={formStyles.required} aria-hidden>*</span></legend>
         <div className={formStyles.genderOptions}>
@@ -87,7 +94,7 @@ export default function NewMemberForm({ identity, accountPhone, busy, active, fi
     </div>
     <footer className={styles.footer}>
       <button type="submit" className={styles.primary} disabled={busy}>Add & continue</button>
-      <p className={formStyles.switchPath}>If you’re already registered, <button className={formStyles.textButton} type="button" disabled={busy} onClick={onLinkUsingMrn}>Link using MRN</button></p>
+      <p className={formStyles.switchPath}>If you’re already registered, <button className={formStyles.textButton} type="button" disabled={busy} onClick={onLinkUsingMrn}><BookingActionLabel>Link using MRN</BookingActionLabel></button></p>
     </footer>
   </form>;
 }

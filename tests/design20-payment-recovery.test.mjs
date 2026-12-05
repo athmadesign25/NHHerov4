@@ -26,7 +26,7 @@ registerHooks({
 });
 
 const { confirmDesign20, design20ConfirmedDraft, design20PaymentDraft, design20RequestedSelection, design20SafeStep, design20SavedAppointment, parseDesign20Draft } = await import("../src/features/booking/design20/model.ts");
-const { confirmDesign20AfterPaymentInterruption, interruptDesign20Payment, settleDesign20ConfirmedPayment, skipDesign20Payment, startDesign20ConfirmedPayment } = await import("../src/features/booking/design20/paymentRecovery.ts");
+const { confirmDesign20AfterPaymentInterruption, interruptDesign20Payment, keepConfirmedHospitalPayment, settleDesign20ConfirmedPayment, skipDesign20Payment, startDesign20ConfirmedPayment } = await import("../src/features/booking/design20/paymentRecovery.ts");
 const { Design20DraftStore } = await import("../src/features/booking/design20/serverDraftStore.ts");
 const { patientsForIdentity, failureHoldExpired } = await import("../src/features/booking/design15/model.ts");
 const { getDesign20BookingDoctor } = await import("../src/features/search/design20Directory.ts");
@@ -139,6 +139,28 @@ for (const status of ["failed", "cancelled"]) test(`dual-method online payment (
   assert.equal(confirmDesign20AfterPaymentInterruption(payment, true, false, status, now), null, "online-only remains unconfirmed");
   assert.equal(confirmDesign20AfterPaymentInterruption(payment, false, true, status, now), null, "authentication is required");
   assert.equal(confirmDesign20AfterPaymentInterruption({ ...payment, selection: { ...selection, mode: "video" } }, true, true, status, now), null);
+});
+
+test("confirmed payment retries keep one deadline across reloads and never release the appointment", () => {
+  const confirmed = confirmDesign20AfterPaymentInterruption(payment, true, true, "failed", now);
+  const deadline = now + 15 * 60_000;
+  assert.equal(confirmed.confirmedRetryUntil, deadline);
+  const legacy = { ...confirmed };
+  delete legacy.confirmedRetryUntil;
+  assert.equal(parseDesign20Draft(legacy).confirmedRetryUntil, deadline);
+  const retry = startDesign20ConfirmedPayment(confirmed, true, true, now + 30_000);
+  const interrupted = settleDesign20ConfirmedPayment(retry, "cancelled", now + 35_000);
+  assert.equal(parseDesign20Draft(interrupted).confirmedRetryUntil, deadline);
+  assert.equal(startDesign20ConfirmedPayment(interrupted, true, true, deadline), null);
+  const atHospital = keepConfirmedHospitalPayment(interrupted);
+  assert.equal(atHospital.receipt, confirmed.receipt);
+  assert.equal(atHospital.confirmedPaymentPending, undefined);
+  assert.equal(atHospital.confirmedRetryUntil, undefined);
+  assert.deepEqual(settleDesign20ConfirmedPayment(retry, "failed", deadline), atHospital);
+  const paid = settleDesign20ConfirmedPayment(retry, "success", deadline);
+  assert.equal(paid.receipt.ref, confirmed.receipt.ref);
+  assert.equal(paid.confirmedRetryUntil, undefined);
+  assert.equal(paid.receipt.payment, "online");
 });
 
 test("a confirmed hospital receipt can be paid online without changing its reference or appointment", () => {

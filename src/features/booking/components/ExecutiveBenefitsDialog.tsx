@@ -42,12 +42,12 @@ export default function ExecutiveBenefitsDialog({ onClose }: { onClose: () => vo
     onPointerDown={event => { startedOnBackdrop.current = event.target === event.currentTarget; }}
     onClick={event => { if (startedOnBackdrop.current && event.target === event.currentTarget) onClose(); }}>
     <div className={styles.surface}>
-      <header className={styles.header}>
+      <header className={styles.header} data-booking-header="modal">
         <span className={styles.headingIcon}><ExecutiveIcon /></span>
         <h2 id={`${id}-title`}>Executive slot benefits</h2>
         <button type="button" className={styles.close} aria-label="Close executive benefits" onClick={onClose}><X aria-hidden /></button>
       </header>
-      <ul className={styles.benefits}>{benefits.map(benefit => <li key={benefit.icon}>
+      <ul className={styles.benefits}>{benefits.map(benefit => <li className={styles.benefitRow} key={benefit.icon}>
         <Image src={`/booking/executive/${benefit.icon}.svg`} width={32} height={32} sizes="32px" alt="" />
         <div><h3>{benefit.title}</h3><p>{benefit.description}</p></div>
       </li>)}</ul>

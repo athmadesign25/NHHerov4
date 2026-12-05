@@ -312,8 +312,7 @@
     rgba(236, 72, 153, 0.65) 85%,
     rgba(var(--red-emergency-rgb), 0.60) 100%
   );
-  box-shadow: 0 0 32px 2px rgba(139, 92, 246, 0.45),
-              0 12px 32px rgba(var(--black-rgb), 0.65);
+  box-shadow: 0 12px 32px rgba(var(--black-rgb), 0.65);
 }
 
 /* Inner Glass Shell in Compact Size (44px) */
@@ -1914,14 +1913,6 @@
   flex-direction: column;
 }
 
-.filterSheetHandle {
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--slate-300);
-  margin: 0 auto 10px;
-}
-
 .filterSheetTitleRow {
   display: flex;
   align-items: center;
@@ -2075,14 +2066,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.sheetDragHandle {
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--slate-300);
-  margin: 12px auto 6px;
 }
 
 .sheetHeader {

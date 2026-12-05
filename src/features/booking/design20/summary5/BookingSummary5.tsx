@@ -1,17 +1,17 @@
 "use client";
 
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { design20RegistrationDue } from "../model";
 
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { CalendarDays, Check, MapPin, Video } from "lucide-react";
 import { duration, ease } from "@/lib/motion";
-import { formatBookingDate } from "../../format";
 import type { BookingDoctorSummary } from "../../types";
 import BookingAvatar from "../../shared/BookingAvatar";
-import ExecutiveSlotTag from "../../components/ExecutiveSlotTag";
+import AppointmentSlotLine from "../AppointmentSlotLine";
 import { design17PatientAvatar } from "../../design17/patients";
 import AppointmentEditor from "../AppointmentEditor";
 import BenefitsDialog from "../BenefitsDialog";
@@ -70,60 +70,69 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
     setEditor(false);
     if (!origin) requestAnimationFrame(() => memberHeading.current?.focus({ preventScroll: true }));
   };
-  const closeEditor = useCallback(() => { setEditor(false); requestAnimationFrame(() => editButton.current?.focus({ preventScroll: true })); }, []);
+  const closeEditor = useCallback(() => { setEditor(false); }, []);
   useEffect(() => {
     onAppointmentBackChange(editor ? closeEditor : null);
     return () => onAppointmentBackChange(null);
   }, [editor, closeEditor, onAppointmentBackChange]);
-  const feedback = choosingMember ? "Choose a member to continue." : editor ? "Save your appointment changes to continue." : expired || !selection.time ? "Choose an available time to continue." : undefined;
+  const feedback = choosingMember ? "Choose a member to continue." : editor ? "Confirm your appointment changes to continue." : expired || !selection.time ? "Choose an available time to continue." : undefined;
 
   return <>
+    <MotionConfig reducedMotion="user" transition={{ duration: duration.emphasis, ease: ease.out }}>
+    <LayoutGroup id={id}>
     <div className={styles.layout} data-summary-design="5" aria-label="Booking summary">
       <section className={styles.appointmentGroup} aria-labelledby={`${id}-appointment-heading`}>
         <h2 id={`${id}-appointment-heading`}>Appointment details</h2>
-        <div className={`${styles.details} ${styles.detailItems}`}>
-        {member && <div ref={memberIdentity} className={styles.identity} data-transferring={Boolean(transfer) || undefined}><BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials /><div><h3 ref={memberHeading} tabIndex={-1}><span className={styles.srOnly}>Booking for </span>{member.patient.name}</h3><p>{memberDescription(member.patient)}</p></div></div>}
-        <div className={styles.identity}><BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" /><div><h3>{doctor.name}</h3><p>{doctor.speciality}</p></div></div>
-        <div className={styles.detailRow}><span className={styles.detailIcon}>{selection.mode === "hospital" ? <MapPin size={20} aria-hidden /> : <Video size={20} aria-hidden />}</span><div><p className={styles.hospitalDetails}>{selection.mode === "hospital" ? <><ClinicLocationName location={selection.hospital} /><HospitalDirections location={selection.hospital} /></> : "Video consultation"}</p></div></div>
+        <motion.div className={styles.details} layout={reducedMotion ? false : "size"}>
+        <motion.div className={styles.detailItems} layout={reducedMotion ? false : "position"}>
+        {member && <div ref={memberIdentity} className={styles.identity} data-transferring={Boolean(transfer) || undefined}><BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials /><div><h3 className={styles.value} ref={memberHeading} tabIndex={-1}><span className={styles.srOnly}>Booking for </span>{member.patient.name}</h3><p className={styles.supporting}>{memberDescription(member.patient)}</p></div></div>}
+        <div className={styles.identity}><BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" /><div><h3 className={styles.value}>{doctor.name}</h3><p className={styles.supporting}>{doctor.speciality}</p></div></div>
+        <div className={styles.detailRow}><span className={styles.detailIcon}>{selection.mode === "hospital" ? <MapPin size={20} aria-hidden /> : <Video size={20} aria-hidden />}</span><div><p className={styles.value}>{selection.mode === "hospital" ? <ClinicLocationName location={selection.hospital} directions={<HospitalDirections location={selection.hospital} />} /> : "Video consultation"}</p></div></div>
         <div className={`${styles.detailRow} ${styles.slotRow}`} data-summary-slot>
           <span className={styles.detailIcon}><CalendarDays size={20} aria-hidden /></span>
           <div className={styles.slotCopy}>
-            <div className={styles.slotValue}>
-              <p><time dateTime={selection.date}>{formatBookingDate(selection.date, "short")}</time><span className={styles.dot}>·</span>{selection.time}</p>
-              <ExecutiveSlotTag selection={selection} />
-              <button ref={editButton} type="button" className={styles.textAction} aria-label="Change appointment date and time" aria-expanded={editor} aria-controls={editor ? `${id}-editor` : undefined} disabled={locked || editor} onClick={() => { setEditor(true); setUpdated(false); }}>Change</button>
-            </div>
-            <span className={styles.srOnly} role="status" aria-atomic="true">{updated ? "Appointment updated" : ""}</span>
-            <div className={styles.updateStatus} aria-hidden="true">
-              <AnimatePresence>
-                {updated && <motion.small className={styles.updated}
-                  initial={reducedMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-                  transition={{ duration: reducedMotion ? 0 : duration.base, ease: ease.out }}>
-                  <motion.span className={styles.updatedTick} aria-hidden
-                    initial={reducedMotion ? false : { scale: 0.8 }} animate={{ scale: 1 }}
-                    transition={{ duration: reducedMotion ? 0 : duration.emphasis, ease: ease.spring }}>
-                    <Check size={14} />
-                  </motion.span>
-                  Appointment updated
-                </motion.small>}
-              </AnimatePresence>
-            </div>
+            <AppointmentSlotLine selection={selection}>
+              <div className={styles.editAction}>
+                <button ref={editButton} type="button" className={styles.textAction} aria-label="Edit slot" aria-haspopup="dialog" aria-expanded={editor} disabled={locked || editor} onClick={() => { setEditor(true); setUpdated(false); }}><BookingActionLabel>Edit slot</BookingActionLabel></button>
+                <span className={styles.srOnly} role="status" aria-atomic="true">{updated ? "Appointment updated" : ""}</span>
+                <div className={styles.updateStatus} aria-hidden="true">
+                  <AnimatePresence>
+                    {updated && <motion.small className={styles.updated}
+                      initial={reducedMotion ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+                      transition={{ duration: reducedMotion ? 0 : duration.base, ease: ease.out }}>
+                      <motion.span className={styles.updatedTick} aria-hidden
+                        initial={reducedMotion ? false : { scale: 0.8 }} animate={{ scale: 1 }}
+                        transition={{ duration: reducedMotion ? 0 : duration.emphasis, ease: ease.spring }}>
+                        <Check size={14} />
+                      </motion.span>
+                      Appointment updated
+                    </motion.small>}
+                  </AnimatePresence>
+                </div>
+              </div>
+            </AppointmentSlotLine>
           </div>
         </div>
-        {editor && !choosingMember && <div id={`${id}-editor`} className={styles.editor}><AppointmentEditor doctor={doctor} selection={selection} now={flow.now} busy={busy} onCancel={closeEditor} onSave={next => {
-            if (!flow.saveAppointment(next)) return false;
-            setUpdated(true);
-            closeEditor();
-            return true;
-          }} /></div>}
-        </div>
+
+        </motion.div>
+        </motion.div>
       </section>
       <div className={styles.payment}>
         <SummaryBenefits pricing={pricing} discountCode={draft.discountCode} useHealthCredits={Boolean(draft.useHealthCredits)} disabled={locked || choosingMember} onOpen={setBenefits} onToggleCredits={() => flow.setUseHealthCredits(!draft.useHealthCredits)} />
-        <PaymentDetails pricing={pricing} mode={selection.mode} allowed={doctor.paymentMethods} busy={busy} disabled={locked || Boolean(feedback)} obscured={choosingMember || Boolean(benefits) || draft.stage === "payment"} feedback={feedback} memberFeedback={memberFeedback} onDismissMemberFeedback={dismissMemberFeedback} recovery={Boolean(draft.paymentRecovery)} onSubmit={payment => { void flow.submitReview(payment); }} onSkip={flow.skipPayment} />
+        <PaymentDetails pricing={pricing} mode={selection.mode} allowed={doctor.paymentMethods} busy={busy} disabled={locked || Boolean(feedback)} obscured={choosingMember || Boolean(benefits) || draft.stage === "payment"} feedback={feedback} memberFeedback={memberFeedback} onDismissMemberFeedback={dismissMemberFeedback} recovery={Boolean(draft.paymentRecovery)} onSubmit={payment => { void flow.submitReview(payment); }} />
       </div>
     </div>
+    </LayoutGroup>
+    </MotionConfig>
+    <AnimatePresence>
+      {editor && !choosingMember && <AppointmentEditor key="slot-editor" returnFocusRef={editButton} member={member} doctor={doctor} selection={selection} now={flow.now} busy={busy} onCancel={closeEditor} onSave={next => {
+        if (!flow.saveAppointment(next)) return false;
+        setUpdated(true);
+        closeEditor();
+        return true;
+      }} />}
+    </AnimatePresence>
     {transfer && member && !choosingMember && <MemberTransfer origin={transfer} member={member} destination={memberIdentity} onComplete={completeTransfer} />}
     {choosingMember && <MemberSelection flow={flow} selectedId={reviewed >= 0 ? draft.selectedPatientId : null} onContinue={completeMember} />}
     {!choosingMember && benefits && <BenefitsDialog kind={benefits} fee={doctor.fee} discountCode={draft.discountCode} sponsorshipId={draft.sponsorshipId} memberName={member?.patient.name} onCoupon={flow.applyDiscount} onSponsorship={flow.applySponsorship} onClose={() => setBenefits(null)} busy={busy} />}

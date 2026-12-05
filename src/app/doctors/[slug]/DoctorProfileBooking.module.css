@@ -20,7 +20,7 @@
 }
 /* The fixed shell anchors the bottom; only its surface projects upward.
    It also gives the preview switcher an untransformed, reliable dock size. */
-.animatedSurface { position: relative; border-radius: var(--radius-xl); }
+.animatedSurface { position: relative; border-radius: var(--profile-booking-radius, var(--radius-xl)); }
 
 /* Match the search field's rotating gradient, clipped to a thin border. */
 @property --profile-booking-angle {
@@ -88,19 +88,20 @@
 .surface {
   position: relative;
   overflow: clip;
-  border: 1px solid color-mix(in srgb, var(--color-primary) 12%, var(--color-border));
-  border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-bg-card) 92%, transparent), color-mix(in srgb, var(--color-primary-light) 85%, transparent));
-  backdrop-filter: blur(var(--sp-2)) saturate(110%);
-  -webkit-backdrop-filter: blur(var(--sp-2)) saturate(110%);
+  border: var(--profile-booking-stroke, var(--space-1) solid color-mix(in srgb, var(--color-primary) 12%, var(--color-border)));
+  border-radius: var(--profile-booking-radius, var(--radius-xl));
+  background: var(--profile-booking-fill, linear-gradient(135deg, color-mix(in srgb, var(--color-bg-card) 92%, transparent), color-mix(in srgb, var(--color-primary-light) 85%, transparent)));
+  backdrop-filter: var(--booking-dialog-filter);
+  -webkit-backdrop-filter: var(--booking-dialog-filter);
   box-shadow: var(--shadow-lg);
 }
+.dock[data-expanded="true"] { --profile-booking-stroke: var(--booking-panel-stroke); --profile-booking-fill: var(--booking-dialog-fill); --profile-booking-radius: var(--booking-panel-radius); }
 .panel { display: flex; flex-direction: column; max-height: calc(100dvh - var(--nav-height) - var(--sp-16) - var(--sp-6)); }
 .header { flex-shrink: 0; display: flex; align-items: flex-start; gap: var(--sp-2); padding: var(--sp-2) var(--sp-2) var(--sp-1); }
 .header > div { flex: 1; min-width: 0; }
 .header h2 { margin: 0; font-size: clamp(var(--font-size-base), 1.5vw, var(--font-size-lg)); font-weight: 600; line-height: 1.4; outline: none; }
 .header p { margin: calc(var(--sp-1) / 2) 0 0; font-size: var(--font-size-sm); line-height: 1.5; color: var(--d7-muted); overflow-wrap: anywhere; }
-.collapse { composes: control from "../../../components/ui/SheetCloseButton.module.css"; --disclosure-icon-hover: transparent; }
+.collapse { composes: modalControl from "../../../components/ui/SheetCloseButton.module.css"; --disclosure-icon-hover: transparent; }
 .options { container: profile-slots / inline-size; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--d7-muted) 28%, transparent) transparent; padding: var(--sp-1) var(--sp-2) var(--sp-2); }
 .summary { display: flex; flex-wrap: wrap; gap: var(--space-16); align-items: center; padding: var(--space-12) var(--space-16); }
 .summaryDetails { display: flex; flex-direction: column; flex: 1 1 var(--space-128); gap: var(--space-2); min-width: 0; }
@@ -108,7 +109,6 @@
 /* Extend the hit area without moving the footer's text or price alignment. */
 .summaryPrompt::before { content: ""; position: absolute; inset-inline: 0; top: 50%; min-height: var(--target); height: 100%; transform: translateY(-50%); }
 .summaryPrompt:disabled { cursor: not-allowed; }
-@media (hover: hover) { .summaryPrompt:not(:disabled):hover { text-decoration: underline; text-underline-offset: var(--space-4); } }
 .dock[data-expanded="true"] .summary { border-top: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent); }
 .summaryPrompt,
 .selectionDetails strong { color: var(--d7-text); font-size: var(--font-size-sm); font-weight: 600; line-height: var(--leading-normal); }
@@ -154,9 +154,13 @@
 @media (forced-colors: active) { .dock[data-tone="dark"][data-expanded="false"] .surface { color: CanvasText; background: Canvas; } }
 
 .actionGroup { display: grid; flex: 1 1 calc(var(--space-128) + var(--space-16)); min-width: 0; gap: var(--space-4); }
-.actionGroup:has(.callAction) { flex-basis: calc(var(--space-128) + var(--space-64)); grid-template-columns: var(--space-48) minmax(0, 1fr); gap: var(--space-8); }
-.callAction { display: grid; place-items: center; min-height: var(--space-48); border: var(--space-1) solid rgba(var(--slate-800-rgb), 0.12); border-radius: var(--radius-md); color: var(--color-primary); background: rgba(var(--white-rgb), 0.8); backdrop-filter: blur(var(--space-20)); -webkit-backdrop-filter: blur(var(--space-20)); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out); }
-.callAction svg { width: var(--space-20); height: var(--space-20); fill: currentColor; stroke-width: 0; }
+.actionGroup:has(.callAction) {
+  flex-basis: calc(2 * (var(--space-128) + var(--space-32)) + var(--space-8));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-8);
+}
+.callAction { display: flex; align-items: center; justify-content: center; gap: var(--space-6); min-width: 0; min-height: var(--space-48); padding: var(--space-8); border: var(--space-1) solid rgba(var(--slate-800-rgb), 0.12); border-radius: var(--radius-md); color: var(--color-primary); background: rgba(var(--white-rgb), 0.8); backdrop-filter: blur(var(--space-20)); -webkit-backdrop-filter: blur(var(--space-20)); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; text-align: center; text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out); }
+.callAction svg { flex: none; width: var(--space-20); height: var(--space-20); fill: currentColor; stroke-width: 0; }
 .callAction:active { background: rgba(var(--white-rgb), 0.95); }
 /* Keep the footer anchored while slot controls expand above it. */
 .dock[data-profile-booking] .summary[data-appointment-summary] { padding: var(--space-16); }
@@ -172,17 +176,10 @@
   .summaryPrompt { display: flex; align-items: center; min-height: var(--space-20); }
   .slotLine:has(.editSelection) { column-gap: var(--space-8); align-items: center; }
   .editSelection { justify-content: flex-start; margin-block: calc((var(--space-20) - var(--target)) / 2); }
-  /* Keep room for the full booking label alongside the call action. On narrow
-     phones the action group takes its own row instead of squeezing the CTA. */
-  .actionGroup:has(.callAction) { flex-basis: calc(var(--space-128) + var(--space-96)); grid-template-columns: var(--target) minmax(0, 1fr); }
-  .actionGroup:has(.callAction) > .primary { white-space: nowrap; }
-  .actionGroup > .primary { padding-inline: var(--space-8); }
+  .actionGroup > .primary { padding-inline: var(--space-4); }
 }
 @media (min-width: 640px) {
   .actionGroup { flex: 0 0 calc(var(--space-96) * 2); }
-  .actionGroup:has(.callAction) {
-    flex-basis: calc(var(--space-96) * 2 + var(--space-48) + var(--space-8));
-  }
   /* Share the slot-left, price-and-actions-right layout between the listing
      and profile. Mobile retains its compact stacked grouping. */
   .summaryDetails { display: contents; }
@@ -206,3 +203,7 @@
   .dock .callAction { background: var(--white); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (forced-colors: active) { .dock .callAction { color: LinkText; background: Canvas; border-color: ButtonText; } }
+
+@media (max-width: 767px) {
+  .primary, .callAction { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
+}

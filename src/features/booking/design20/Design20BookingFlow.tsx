@@ -82,10 +82,10 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
           {draft.paymentRecovery && !pendingOutcome && draft.stage !== "payment" && !draft.receipt && <PaymentRecoveryNotice status={draft.paymentRecovery} expired={flow.expired} covered={pricing.amounts.total === 0} />}
           {pendingOutcome && <AppointmentConfirmation8 doctor={activeDoctor} draft={draft} pricing={pricing} headingRef={heading}
             recovery={{ status: draft.paymentRecovery ?? "cancelled", seconds: flow.seconds, expired: flow.expired, busy: flow.busy,
-              onRetry: () => { void flow.submitReview("online"); }, onChooseSlot: () => { void flow.backToSlots(); }, onBookAgain: () => { void flow.backToSlots(); }, onSkip: flow.skipPayment }} />}
+              onRetry: () => { void flow.submitReview("online"); }, onChooseSlot: () => { void flow.backToSlots(); }, onBookAgain: () => { void flow.backToSlots(); } }} />}
           {!draft.receipt && !pendingOutcome && <BookingSummary5 doctor={activeDoctor} flow={flow} memberReviewRequest={memberReviewRequest} onAppointmentBackChange={onAppointmentBackChange} onEditingChange={setEditingSummary} />}
           {draft.stage === "payment" && <RazorpayDemo fee={pricing.total} busy={flow.busy} expired={flow.expired} onPay={() => { void flow.pay(); }} onClose={flow.closePayment} />}
-          {draft.receipt && <AppointmentConfirmation8 key={draft.receipt.ref} doctor={activeDoctor} draft={draft} pricing={pricing} headingRef={heading} busy={flow.busy} onPayOnline={flow.payConfirmedOnline} onPayAtHospital={flow.keepHospitalPayment} />}
+          {draft.receipt && <AppointmentConfirmation8 key={draft.receipt.ref} doctor={activeDoctor} draft={draft} pricing={pricing} headingRef={heading} busy={flow.busy} confirmedRetrySeconds={flow.confirmedRetrySeconds} onPayOnline={flow.payConfirmedOnline} onPayAtHospital={flow.keepHospitalPayment} />}
         </div></div>}
     </div>
     <LoginModal previewOtp isOpen={flow.loaded && !needsSlotSelection && !flow.isUserLoggedIn && !flow.missingReceipt && (flow.loginOpen || !loginDismissed)} onClose={() => { setLoginDismissed(true); flow.setLoginOpen(false); }} onLoginSuccess={identity => flow.onSignedIn(identity)} manageFocus />

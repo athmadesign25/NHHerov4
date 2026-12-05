@@ -71,10 +71,6 @@
   background: transparent;
 }
 
-.prefixContainer:focus-within {
-  border-color: var(--color-primary, #034EA2);
-}
-
 .prefix {
   display: flex;
   align-items: center;

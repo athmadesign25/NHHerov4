@@ -4,26 +4,31 @@
 .memberCopy small { font-size: var(--font-size-xs); font-weight: 400; line-height: 1.4; color: var(--color-text-secondary); }
 .triggerCopy strong, .memberCopy strong { font-size: var(--font-size-sm); font-weight: 600; line-height: 1.4; }
 .triggerCopy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.triggerAvatar, .avatar { display: grid; place-items: center; flex-shrink: 0; width: var(--sp-4); height: var(--sp-4); object-fit: cover; border-radius: var(--radius-full); background: var(--color-primary-light); color: var(--color-primary); }
+.triggerAvatar, .avatar { display: grid; place-items: center; flex-shrink: 0; width: var(--sp-4); height: var(--sp-4); object-fit: cover; border-radius: var(--booking-avatar-radius); background: var(--color-primary-light); color: var(--color-primary); }
 .triggerAvatar { width: var(--member-avatar-size); height: var(--member-avatar-size); }
 .chevron { flex-shrink: 0; color: var(--color-text-secondary); transition: transform var(--transition-fast); }
 .trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
-.popup { position: fixed; inset: auto; margin: 0; padding: var(--sp-1); border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-bg-card); color: var(--color-text); box-shadow: var(--shadow-lg); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; animation: appear var(--transition-fast) ease-out; }
+.popup {
+  composes: popover from "../../features/booking/shared/BookingOverlay.module.css";
+  position: fixed; inset: auto; margin: 0; --booking-choice-inset: var(--space-16); padding: var(--booking-list-padding) 0; border: var(--booking-panel-stroke); color: var(--color-text); box-shadow: var(--shadow-lg); overflow-y: auto; overscroll-behavior-y: none; scrollbar-width: thin; animation: appear var(--transition-fast) ease-out; }
 .popup::backdrop { background: transparent; }
-.heading { margin: 0; padding: var(--sp-1) var(--sp-1) calc(var(--sp-1) / 2); color: var(--color-text-secondary); font-size: var(--font-size-xs); font-weight: 500; }
-.member { width: 100%; display: flex; align-items: center; gap: var(--sp-1); min-height: var(--sp-8); padding: var(--sp-1); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-text); cursor: pointer; transition: background-color var(--transition-fast); }
+.popup .heading { border-bottom: var(--booking-popover-header-border); }
+.heading { margin: 0; padding: var(--space-8) var(--booking-choice-inset) calc(var(--sp-1) / 2); color: var(--color-text-secondary); font-size: var(--font-size-xs); font-weight: 500; }
+.member { composes: memberChoice from "../../features/booking/shared/BookingRow.module.css"; display: flex; align-items: center; border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-text); cursor: pointer; transition: background-color var(--transition-fast); }
+.memberGroup .heading { padding-inline: var(--booking-choice-inset); }
+.memberCopy { gap: var(--booking-row-copy-gap); }
 .memberCopy strong { overflow-wrap: anywhere; }
+.member .avatar { width: var(--booking-row-visual); height: var(--booking-row-visual); }
 .member:disabled { opacity: 1; cursor: default; }
 .member:active:not(:disabled) { background: var(--color-menu-pressed); }
 .check { display: grid; place-items: center; flex: 0 0 var(--space-16); width: var(--space-16); height: var(--space-16); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-full); }
-.member:is([aria-checked="true"], [aria-pressed="true"]) .check { background: var(--color-selection-indicator-bg); border-color: transparent; color: var(--color-selection-indicator); }
+.member:is([aria-checked="true"], [aria-pressed="true"]) .check { background: var(--color-selection-indicator-bg); border-color: transparent; color: var(--color-text-inverse); }
 .account { display: grid; margin-top: var(--sp-1); padding-top: var(--sp-1); border-top: 1px solid var(--color-border-light); }
-.account a, .account button { display: flex; align-items: center; min-height: calc(var(--sp-6) - var(--sp-1) / 2); padding: var(--sp-1); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); text-decoration: none; font-size: var(--font-size-sm); font-weight: 500; cursor: pointer; }
+.account a, .account button { display: flex; align-items: center; min-height: calc(var(--sp-6) - var(--sp-1) / 2); padding: var(--space-8) var(--booking-choice-inset); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); text-decoration: none; font-size: var(--font-size-sm); font-weight: 500; cursor: pointer; }
 .account .logout { color: var(--color-emergency); }
 .root :is(button, a):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .popup :is(button, a):focus-visible { outline-offset: -2px; }
 .srOnly { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
-@supports (backdrop-filter: blur(1px)) { .popup { background: var(--color-menu-surface); backdrop-filter: blur(var(--sp-2)); -webkit-backdrop-filter: blur(var(--sp-2)); } }
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) { .trigger:hover, .trigger[aria-expanded="true"] { background: var(--color-bg-card); border-color: color-mix(in srgb, var(--color-text-secondary) 20%, var(--color-border)); } .member:hover:not(:active):not(:disabled) { background: var(--color-menu-hover); } .account :is(a, button):hover { color: var(--color-primary); } .account .logout:hover { color: color-mix(in srgb, var(--color-emergency) 80%, var(--color-text)); } }
 @media (max-width: 640px) { .trigger { --disclosure-icon-hover: transparent; --member-avatar-size: calc(var(--sp-4) - var(--sp-1) / 2); max-width: calc(var(--sp-16) + var(--sp-4)); padding-inline-end: var(--sp-1); } }
 @keyframes appear { from { opacity: 0; transform: translateY(calc(var(--sp-1) / -2)); } to { opacity: 1; transform: translateY(0); } }
@@ -32,10 +37,10 @@
 
 @media (forced-colors: active) { .member:is([aria-checked="true"], [aria-pressed="true"]) .check { background: Highlight; border-color: Highlight; color: HighlightText; } }
 
-.sheetContent { padding: var(--space-8) var(--space-16); }
-.sheetContent .member { min-height: var(--space-64); gap: var(--space-12); }
+.sheetContent { --booking-choice-inset: var(--space-24); padding: var(--booking-list-padding) 0; }
+.sheetContent .member { display: grid; grid-template-columns: var(--booking-row-visual) minmax(0, 1fr) auto; }
 .sheetContent .account :is(a, button) { min-height: var(--space-48); }
 
-.sheetContent .member + .member,
+.member + .member { --row-divider-content: ""; }
 .sheetContent .account > * + * { border-top: var(--space-1) solid var(--color-sheet-row-divider); }
 .sheetContent .account { border-top-color: var(--color-sheet-row-divider); }

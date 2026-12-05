@@ -1,5 +1,6 @@
 "use client";
 
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
@@ -55,7 +56,7 @@ export default function DoctorFilterDialog({ doctors, filters, count, onChange, 
         <DoctorFilters doctors={doctors} value={filters} onChange={onChange} />
       </div>
       <footer className={styles.footer}>
-        <button type="button" className={styles.reset} onClick={() => onChange(emptyDoctorFilters())}>Clear all</button>
+        <button type="button" className={styles.reset} onClick={() => onChange(emptyDoctorFilters())}><BookingActionLabel>Clear all</BookingActionLabel></button>
         <button type="button" className={styles.apply} onClick={onApply}>Show {count} {count === 1 ? "doctor" : "doctors"}</button>
       </footer>
     </dialog>, document.body

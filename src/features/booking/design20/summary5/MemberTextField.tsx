@@ -14,9 +14,9 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "prefix"> & {
 export default function MemberTextField({ id, label, helper, error, prefix, trailing, ...input }: Props) {
   const describedBy = [helper && `${id}-helper`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return <div className={styles.field}>
-    <div className={styles.outline} data-floating={Boolean(input.value || prefix || input.type === "date") || undefined} data-error={Boolean(error) || undefined} data-readonly={input.readOnly || undefined}>
+    <div className={styles.outline} data-floating={Boolean(input.value || input.placeholder || prefix || input.type === "date") || undefined} data-error={Boolean(error) || undefined} data-readonly={input.readOnly || undefined}>
       {prefix && <span className={styles.prefix} aria-hidden>{prefix}</span>}
-      <input {...input} id={id} placeholder=" " aria-invalid={Boolean(error)} aria-describedby={describedBy} />
+      <input {...input} id={id} placeholder={input.placeholder ?? " "} aria-invalid={Boolean(error)} aria-describedby={describedBy} />
       <label htmlFor={id}>{label}{input.required && <span className={styles.required} aria-hidden> *</span>}</label>
       {trailing && <span className={styles.trailing}>{trailing}</span>}
       <fieldset className={styles.glassOutline} aria-hidden="true">

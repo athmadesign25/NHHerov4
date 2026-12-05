@@ -1,15 +1,46 @@
-.reserve { min-width: 0; }
-.footer { min-width: 0; }
+.reserve { position: relative; min-width: 0; }
+.footer { position: relative; min-width: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.footer[data-obscured] { visibility: hidden; pointer-events: none; }
+.controls { display: grid; gap: var(--space-12); padding-top: var(--space-16); }
+.amount { display: none; }
 .choices { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-12); min-width: 0; }
 .choices > button { min-width: 0; }
 .footer button:disabled { opacity: 0.5; cursor: not-allowed; }
 .footer button:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
 
 @media (max-width: 639px) {
-  .actions { margin: 0; gap: var(--space-8); }
+  .reserve { min-height: var(--receipt-footer-height); }
+  .controls { gap: var(--space-8); padding-bottom: max(var(--space-16), env(safe-area-inset-bottom)); }
+  .footer { transition: box-shadow var(--duration-fast) var(--ease-out); }
+  .footer[data-docked] {
+    position: fixed;
+    z-index: 40;
+    inset: auto 0 0;
+    padding-inline: var(--receipt-page-inset);
+    border-radius: 0;
+    background: var(--color-surface);
+    box-shadow: var(--elevation-2);
+  }
   .choices { gap: var(--space-8); }
-  .choices > button { padding-inline: var(--space-12); font-size: var(--font-size-sm); line-height: var(--leading-normal); }
-  .amount { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-16); margin-bottom: var(--space-4); }
+  .choices > button { padding-inline: var(--space-8); font-size: var(--font-size-sm); line-height: var(--leading-normal); }
+  .amount {
+    position: absolute;
+    inset: auto 0 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-16);
+    padding-top: var(--space-12);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-out), visibility var(--duration-fast);
+  }
+  .footer[data-docked] .amount { position: static; opacity: 1; visibility: inherit; }
   .amount > span { color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
   .amount strong { font-size: var(--font-size-base); line-height: var(--leading-normal); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .footer, .amount { transition: none; }
+}
+@media (forced-colors: active) { .footer[data-docked] { border-top: var(--space-1) solid CanvasText; } }

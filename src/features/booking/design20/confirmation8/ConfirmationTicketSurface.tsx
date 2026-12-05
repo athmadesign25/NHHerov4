@@ -40,7 +40,15 @@ export default function ConfirmationTicketSurface() {
     return () => { observer.disconnect(); band.style.removeProperty("clip-path"); };
   }, [id]);
   return <svg ref={svg} className={styles.surface} aria-hidden focusable="false" viewBox={shape.width ? `0 0 ${shape.width} ${shape.height}` : undefined}>
-    <defs><clipPath id={`${id}-band-clip`} clipPathUnits="userSpaceOnUse"><path d={shape.path} transform={`translate(0 ${-shape.tear})`} /></clipPath><clipPath id={`${id}-clip`}><path d={shape.path} /></clipPath></defs>
-    {shape.path && <><path d={shape.path} className={styles.paperFill} /><rect x="0" y={shape.tear} width={shape.width} height={shape.height - shape.tear} className={styles.downloadFill} clipPath={`url(#${id}-clip)`} /><path d={shape.path} className={styles.outline} vectorEffect="non-scaling-stroke" /></>}
+    <defs>
+      <linearGradient id={`${id}-download`} x2="100%" y2="35%">
+        <stop className={styles.downloadStart} />
+        <stop offset="55%" className={styles.downloadHighlight} />
+        <stop offset="100%" className={styles.downloadEnd} />
+      </linearGradient>
+      <clipPath id={`${id}-band-clip`} clipPathUnits="userSpaceOnUse"><path d={shape.path} transform={`translate(0 ${-shape.tear})`} /></clipPath>
+      <clipPath id={`${id}-clip`}><path d={shape.path} /></clipPath>
+    </defs>
+    {shape.path && <><path d={shape.path} className={styles.paperFill} /><rect x="0" y={shape.tear} width={shape.width} height={shape.height - shape.tear} fill={`url(#${id}-download)`} clipPath={`url(#${id}-clip)`} /><path d={shape.path} className={styles.outline} vectorEffect="non-scaling-stroke" /></>}
   </svg>;
 }

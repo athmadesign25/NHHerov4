@@ -92,7 +92,7 @@ export default function DoctorFilters({ doctors, matchingDoctors, value, onChang
             initial={reducedMotion ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: reducedMotion ? 0 : -4, transition: { duration: reducedMotion ? 0 : 0.12 } }} transition={transition}>
           {!combinedSearch && (group.key === "hospitals" || options.length > 5 || search.trim()) && (
-            <label className={styles.search}>
+            <label data-field-frame className={styles.search}>
               <Search size={16} aria-hidden />
               <input type="search" value={search} onChange={(e) => setSearches({ ...searches, [group.key]: e.target.value })}
                 placeholder={`Search ${group.label.toLowerCase()}`} aria-label={`Search ${group.label.toLowerCase()} filters`} />

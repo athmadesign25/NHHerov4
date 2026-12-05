@@ -1,8 +1,12 @@
 import Image from "next/image";
 import { useId, type CSSProperties } from "react";
-import { BadgePercent, ShieldPlus } from "lucide-react";
+import { BadgePercent, Check, ShieldPlus } from "lucide-react";
 import styles from "./BenefitIcon.module.css";
 import HealthCreditIcon from "./HealthCreditIcon";
+
+export function AppliedBenefitBadge() {
+  return <span className={styles.appliedTag}><Check size={12} strokeWidth={2.5} aria-hidden />Applied</span>;
+}
 
 export function SponsorMark({ id }: { id: string }) {
   const oneHealth = id === "one-health-lite";

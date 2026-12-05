@@ -10,7 +10,6 @@ export interface PendingPayment {
   onRetry: () => void;
   onChooseSlot: () => void;
   onBookAgain?: () => void;
-  onSkip: () => void;
 }
 
 export function PaymentReservationStatus({ recovery }: { recovery: PendingPayment }) {
@@ -21,14 +20,10 @@ export function PaymentReservationStatus({ recovery }: { recovery: PendingPaymen
 }
 
 export default function PendingPaymentActions({ recovery, covered }: { recovery: PendingPayment; covered: boolean }) {
-  return <div className={styles.recoveryActions}>
-    <div className={styles.actionChoices}>
-      <button type="button" className={styles.secondary} disabled={recovery.busy} onClick={recovery.expired ? recovery.onChooseSlot : recovery.onSkip}>
-        {recovery.expired ? "See other slots" : "Pay later"}
-      </button>
-      <button type="button" className={styles.home} disabled={recovery.busy} onClick={recovery.expired ? recovery.onBookAgain ?? recovery.onChooseSlot : recovery.onRetry}>
-        {recovery.busy ? "Please wait…" : recovery.expired ? "Book again" : covered ? "Confirm appointment" : "Retry payment"}
-      </button>
-    </div>
+  return <div className={styles.actionChoices}>
+    {recovery.expired && <button type="button" className={styles.secondary} disabled={recovery.busy} onClick={recovery.onChooseSlot}>See other slots</button>}
+    <button type="button" className={styles.home} disabled={recovery.busy} onClick={recovery.expired ? recovery.onBookAgain ?? recovery.onChooseSlot : recovery.onRetry}>
+      {recovery.busy ? "Please wait…" : recovery.expired ? "Book again" : covered ? "Confirm appointment" : "Retry payment"}
+    </button>
   </div>;
 }

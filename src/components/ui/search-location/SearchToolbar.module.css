@@ -66,6 +66,12 @@
   }
 }
 .searchRow { display: flex; align-items: center; gap: var(--sp-1); }
+@media (min-width: 768px) {
+  /* The frosted search field contains the picker, so raise its row above the filter chips. */
+  .searchRow:has([data-doctor-location][aria-expanded="true"]) {
+    z-index: 4;
+  }
+}
 .form { flex: 1; min-width: 0; display: flex; align-items: center; gap: calc(var(--sp-1) / 2); min-height: var(--sp-6); padding: 1px; border: 1px solid var(--d3-ui-border, var(--color-border)); border-radius: var(--radius-full); background: var(--d3-control-surface); transition: border-color var(--d3-ui-fast, var(--transition-fast)); }
 .form:has(input:focus-visible) { outline: 1px solid var(--d3-ui-focus, var(--color-text-secondary)); outline-offset: -1px; }
 .form:has(input:focus) { border-color: var(--d3-ui-focus, var(--color-primary)); }
@@ -111,7 +117,7 @@
   .titleRow { padding-block: var(--sp-3) var(--sp-1); }
   .summary { flex-direction: row; align-items: center; gap: var(--sp-2); }
   .desktopLocation { display: flex; flex: 0 1 calc(var(--sp-16) + var(--sp-10)); min-height: var(--sp-6); padding-inline: calc(var(--sp-1) * 1.5); border: 1px solid var(--d3-ui-border, var(--color-border)); border-radius: var(--radius-full); background: var(--d3-control-surface); transition: color var(--d3-ui-fast, var(--transition-fast)), border-color var(--d3-ui-fast, var(--transition-fast)); }
-  .desktopLocation:focus-within { border-color: var(--d3-ui-focus, var(--color-text-secondary)); }
+  .desktopLocation:focus-within:not(:has(dialog :focus, dialog:focus)) { border-color: var(--d3-ui-focus, var(--color-text-secondary)); }
   .mobileLocation { display: none; }
   .filterLabel { display: inline; }
 }
@@ -152,7 +158,7 @@
 @media (width < 640px) {
   .compactMobile.locationFirst { display: flex; }
   .compactMobile .combinedSearch { display: flex; align-items: center; flex: 1; min-width: 0; border: 1px solid var(--d3-ui-border, var(--color-border)); border-radius: var(--radius-full); background: var(--d3-control-surface); }
-  .compactMobile .combinedSearch:focus-within { border-color: var(--d3-ui-focus, var(--color-primary)); outline: 1px solid var(--d3-ui-focus, var(--color-primary)); outline-offset: -1px; }
+  .compactMobile .combinedSearch:focus-within:not(:has(dialog :focus, dialog:focus)) { border-color: var(--d3-ui-focus, var(--color-primary)); outline: 1px solid var(--d3-ui-focus, var(--color-primary)); outline-offset: -1px; }
   .compactMobile .leadingLocation { position: relative; flex: 0 1 40%; max-width: calc(var(--sp-16) + var(--sp-2)); gap: calc(var(--sp-1) / 2); padding-inline: var(--sp-1); border: 0; background: transparent; }
   .compactMobile .leadingLocation::after { content: ""; position: absolute; inset-inline-end: 0; inset-block: var(--sp-1); border-inline-end: 1px solid var(--d3-ui-border, var(--color-border)); }
   .compactMobile .leadingLocation select { overflow: hidden; text-overflow: ellipsis; }
@@ -162,7 +168,7 @@
 @media (min-width: 640px) {
   .locationFirst { display: flex; }
   .combinedSearch { display: flex; align-items: center; flex: 1; min-width: 0; border: 1px solid var(--d3-ui-border, var(--color-border)); border-radius: var(--radius-full); background: var(--d3-control-surface); }
-  .combinedSearch:focus-within { border-color: var(--d3-ui-focus, var(--color-primary)); outline: 1px solid var(--d3-ui-focus, var(--color-primary)); outline-offset: -1px; }
+  .combinedSearch:focus-within:not(:has(dialog :focus, dialog:focus)) { border-color: var(--d3-ui-focus, var(--color-primary)); outline: 1px solid var(--d3-ui-focus, var(--color-primary)); outline-offset: -1px; }
   .combinedSearch .leadingLocation { position: relative; flex: 0 0 clamp(calc(var(--sp-16) + var(--sp-3)), 14%, calc(var(--sp-16) + var(--sp-8))); border: 0; background: transparent; }
   .combinedSearch .leadingLocation::after { content: ""; position: absolute; inset-inline-end: 0; inset-block: var(--sp-1); border-inline-end: 1px solid var(--d3-ui-border, var(--color-border)); }
   .combinedSearch .form { border: 0; background: transparent; }

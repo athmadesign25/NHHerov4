@@ -19,9 +19,9 @@ import type { MemberTransferOrigin } from "./MemberTransfer";
 import styles from "./MemberSelection.module.css";
 
 type MemberStep = "members" | "add" | "link" | "verify" | "linked";
-const layoutTransition = { duration: duration.slow, ease: ease.out };
+const layoutTransition = { duration: duration.emphasis, ease: ease.out };
 const revealTiming = {
-  delay: duration.fast * 1000, duration: duration.fast * 1000,
+  delay: duration.instant * 1000, duration: duration.base * 1000,
   easing: `cubic-bezier(${ease.out.join(",")})`, fill: "backwards" as const,
 };
 
@@ -43,7 +43,7 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
   const inlineSurface = useRef<HTMLElement>(null);
   const exitFade = useRef<ReturnType<typeof animate> | null>(null);
   const startedOnBackdrop = useRef(false);
-  const needsFirstMember = draft.patients.length === 0;
+  const [needsFirstMember] = useState(() => draft.patients.length === 0);
   const [steps, setSteps] = useState<MemberStep[]>(() => [needsFirstMember ? "add" : "members"]);
   const step = steps[steps.length - 1];
   const adding = step === "add";
@@ -129,10 +129,15 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
     };
   }, []);
   const close = () => {
-    if (busy) return;
-    if (linked) finish();
-    else if (onClose) onClose();
-    else void flow.backToSlots();
+    if (busy || exitFade.current) return;
+    if (linked) { finish(); return; }
+    const dismiss = onClose ?? flow.backToSlots;
+    const picker = dialog.current;
+    if (!picker || reduced) { void dismiss(); return; }
+    picker.inert = true;
+    exitFade.current = animate(picker, { opacity: 0, y: mobile ? 24 : 8 }, {
+      duration: duration.fast, ease: ease.standard, onComplete: () => { void dismiss(); },
+    });
   };
   const choose = (patientId: string, row: HTMLButtonElement) => {
     if (busy || choosing.current || !draft.patients.some(entry => entry.id === patientId)) return;
@@ -143,7 +148,7 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
     finish(origin);
   };
   const canGoBack = steps.length > 1;
-  const header = <header className={styles.header}>
+  const header = <header className={styles.header} data-booking-header="modal">
         {canGoBack && <button type="button" className={styles.back} aria-label="Back" disabled={busy} onClick={() => back()}>
           <ArrowLeft className={styles.headerIcon} aria-hidden />
         </button>}
@@ -151,11 +156,13 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
           members: "Whom are you booking for?", add: needsFirstMember ? "Add member details" : "Add new member",
           link: "Link member using MRN", verify: "Enter verification code", linked: "Member linked",
         }[step]}</h2>
-        <button type="button" className={styles.close} aria-label={linked ? "Close confirmation" : linking ? "Close MRN linking" : adding ? "Close add member form" : "Close member selection"} disabled={busy} onClick={close}><X className={styles.headerIcon} aria-hidden /></button>
+        <button type="button" className={styles.close} aria-label={linked ? "Close confirmation" : linking ? "Close MRN linking" : adding ? "Close add member form" : "Close member selection"} disabled={busy} onClick={close}><X aria-hidden /></button>
       </header>;
+  const pickerHeading = inline && flow.notice
+    ? <div>{header}<p className={styles.notice} role="status">{flow.notice}</p></div>
+    : header;
   const content = <>
-      {!inline && <span className={styles.handle} aria-hidden />}
-      {step !== "members" && header}
+      {step !== "members" && pickerHeading}
       {linked ? <LinkedPatientDetails patient={linked.patient} onDone={() => finish()} /> : (adding || linking) && draft.identity ? <><NewMemberForm firstMember={needsFirstMember} identity={draft.identity} accountPhone={draft.patients.find(entry => entry.patient.relation === "self")?.patient.phone} busy={busy} active={adding} onLinkUsingMrn={() => goTo("link")} onSave={patient => {
         if (!flow.addPatient(patient)) return false;
         finish(undefined, "Member added successfully");
@@ -167,7 +174,7 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
         navigate(["linked"]);
         return true;
       }} />}</> : <>
-        <FilterScrollArea className={styles.choices} label="Family members" fixedHeader={header}>
+        <FilterScrollArea className={styles.choices} label="Family members" fixedHeader={pickerHeading}>
           <div className={styles.members} role="group" aria-label="Choose a member">
             {draft.patients.map(entry => <button type="button" className={styles.member} key={entry.id} data-selected={selectedId === entry.id || undefined} aria-pressed={selectedId === entry.id} disabled={busy} onClick={event => choose(entry.id, event.currentTarget)}>
               <span className={styles.memberIdentity} data-member-identity>
@@ -188,12 +195,14 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
       </>}
   </>;
 
-  if (inline) return <motion.section ref={inlineSurface} layout={morphSteps}
-    layoutDependency={step} transition={{ layout: layoutTransition }}
-    className={styles.inline} aria-labelledby={titleId} data-appointment-members={step} data-mrn-step={linking || !!linked || undefined}>{content}</motion.section>;
+  if (inline) return <motion.section ref={inlineSurface} layout={morphSteps} layoutDependency={step}
+    transition={{ layout: layoutTransition }} className={styles.inline} aria-labelledby={titleId}
+    data-appointment-members={step} data-mrn-step={linking || !!linked || undefined}>{content}</motion.section>;
 
-  return <motion.dialog ref={dialog} layout={morphSteps} layoutDependency={step} transition={{ layout: layoutTransition }}
-    className={styles.dialog} aria-labelledby={titleId} data-mrn-step={linking || !!linked || undefined} data-registration={adding && !linking || undefined} data-lenis-prevent
+  return <motion.dialog ref={dialog} layout={morphSteps} layoutDependency={step}
+    initial={reduced ? false : { opacity: 0, y: mobile ? 24 : 8 }} animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out, layout: layoutTransition }}
+    className={styles.dialog} data-returns-to-slots={returnsToSlots || undefined} aria-labelledby={titleId} data-mrn-step={linking || !!linked || undefined} data-registration={adding && !linking || undefined} data-lenis-prevent
     onCancel={event => { event.preventDefault(); close(); }}
     onPointerDown={event => { startedOnBackdrop.current = event.target === event.currentTarget; }}
     onPointerCancel={() => { startedOnBackdrop.current = false; }}
@@ -202,6 +211,6 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
       startedOnBackdrop.current = false;
       if (backdropClick) close();
     }}>
-    <motion.div ref={surface} className={styles.surface} initial={reduced ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }}>{content}</motion.div>
+    <div ref={surface} className={styles.surface}>{content}</div>
   </motion.dialog>;
 }

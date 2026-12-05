@@ -1,0 +1,30 @@
+/* Match the navbar wipe on the label, inside the control's full hit area. */
+.label {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  background-size: 0% var(--space-1);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size var(--duration-base) var(--ease-out);
+}
+
+:where(a[href], button):not(:disabled, [aria-disabled="true"]):focus-visible > .label {
+  background-size: 100% var(--space-1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :where(a[href], button):not(:disabled, [aria-disabled="true"]):hover > .label {
+    background-size: 100% var(--space-1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .label { transition: none; }
+}
+
+@media (forced-colors: active) {
+  :where(a[href], button):not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) > .label {
+    text-decoration: underline;
+  }
+}

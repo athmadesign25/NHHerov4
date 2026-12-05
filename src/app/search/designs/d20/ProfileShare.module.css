@@ -42,25 +42,27 @@
   position: fixed;
   inset: auto;
   margin: 0;
-  padding: var(--space-8);
+  --share-row-inset: var(--space-20);
+  padding: var(--booking-list-padding) 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: none;
   color: var(--card-ink);
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
   line-height: 1.5;
 }
 
-.option { display: flex; align-items: center; gap: var(--sp-1); width: 100%; min-height: var(--share-target); padding: var(--space-12); border: 0; border-radius: var(--radius-md); color: inherit; background: transparent; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background-color var(--transition-fast); }
+.option { display: flex; align-items: center; gap: var(--sp-1); width: 100%; min-height: var(--share-target); padding: var(--space-12) var(--share-row-inset); border: 0; border-radius: var(--radius-md); color: inherit; background: transparent; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: background-color var(--transition-fast); }
 .option svg, .option img { flex-shrink: 0; color: var(--color-text-secondary); }
 .option:active { background: var(--color-menu-pressed); }
-.root :is(button, a, input):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
-.popover :is(button, a, input):focus-visible { outline-offset: -2px; }
+.root :is(button, a):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.popover :is(button, a):focus-visible { outline-offset: -2px; }
 .root button:disabled { cursor: wait; opacity: 0.6; }
 .trigger:active { transform: scale(0.96); }
 .trigger[aria-expanded="true"]::before { background: color-mix(in srgb, var(--color-bg-card) 82%, transparent); }
-.copyFallback { padding: var(--sp-1); color: var(--color-text-secondary); font-size: var(--font-size-xs); }
+.copyFallback { padding: var(--space-8) var(--share-row-inset); color: var(--color-text-secondary); font-size: var(--font-size-xs); }
 .copyFallback p { margin: 0 0 var(--sp-1); }
+.copyFallback input[readonly] { cursor: text; }
 .copyFallback input { width: 100%; min-height: var(--share-target); padding: var(--sp-1); border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-bg-card); color: var(--d17-lite-ink); font: inherit; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -71,7 +73,8 @@
 @media (prefers-reduced-motion: reduce) { .trigger, .trigger::before, .option { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .trigger::before, .popover { background: var(--color-bg-card); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 
-.sheetContent { padding: var(--space-8) var(--space-16); font-size: var(--font-size-base); line-height: var(--leading-normal); }
-.sheetContent .option { min-height: var(--space-48); gap: var(--space-12); }
+.sheetContent { --share-row-inset: calc(var(--space-12) + var(--space-16)); padding: var(--booking-list-padding) 0; font-size: var(--font-size-base); line-height: var(--leading-normal); }
+.option { composes: row from "../../../../components/ui/LabelDivider.module.css"; }
+.sheetContent .option { display: grid; grid-template-columns: auto minmax(0, 1fr); min-height: var(--space-48); gap: var(--space-12); }
 
-.sheetContent .option + .option { border-top: var(--space-1) solid var(--color-sheet-row-divider); }
+.sheetContent .option + .option { --row-divider-content: ""; }

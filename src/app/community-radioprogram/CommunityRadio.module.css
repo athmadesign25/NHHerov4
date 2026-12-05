@@ -1299,14 +1299,6 @@
   flex-direction: column;
 }
 
-.filterSheetHandle {
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--slate-300, #cbd5e1);
-  margin: 0 auto 10px;
-}
-
 .filterSheetTitleRow {
   display: flex;
   align-items: center;

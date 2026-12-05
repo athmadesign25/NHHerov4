@@ -21,21 +21,19 @@
   white-space: nowrap;
 }
 .executive {
-  gap: var(--space-4);
   height: var(--doctor-card-tag-height);
-  padding-inline: var(--space-10) var(--space-16);
+  padding-inline: var(--space-12) var(--space-16);
   border-end-start-radius: var(--radius-lg);
   font-weight: 600;
-  color: var(--color-executive-text);
-  background: var(--color-executive-badge-surface);
-}
-.executive > svg {
-  width: var(--space-14);
-  height: var(--space-14);
+  color: var(--color-text-inverse);
+  background: linear-gradient(120deg,
+    color-mix(in srgb, var(--color-executive) 45%, var(--color-executive-text)),
+    var(--color-executive-text));
 }
 /* Collapse the gap if the pill wraps to its own line. */
 .nameGap { font-size: 0; letter-spacing: var(--space-6); }
 .consulted {
+  justify-content: center;
   gap: var(--space-4);
   height: var(--space-20);
   padding-inline: var(--space-8);
@@ -45,6 +43,7 @@
   color: var(--color-booked-text);
   background: var(--color-booked-badge-surface);
 }
+.consulted > svg { flex: none; width: var(--space-14); height: var(--space-14); }
 @supports ((backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0))) {
   .consulted {
     background: color-mix(in srgb, var(--color-booked-badge-surface) 85%, transparent);
@@ -55,8 +54,15 @@
 @media (prefers-reduced-transparency: reduce), (forced-colors: active) {
   .consulted { background: var(--color-booked-badge-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-.consulted > svg { width: var(--space-14); height: var(--space-14); flex: none; }
 .clearance.clearance { display: none; }
+@media (min-width: 768px) {
+  .nameGap { display: none; }
+  .headingBadge {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: calc(100% + var(--space-4));
+  }
+}
 @media (max-width: 767px) {
   :global([data-design="d21"]) h2 :is(.nameGap, .consulted) { display: none; }
   :global([data-design="d21"]) .clearance.clearance {

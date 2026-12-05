@@ -1,5 +1,6 @@
 "use client";
 
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { getAppointmentFee } from "@/features/booking/executiveSlots";
 import { useCallback, useEffect, useId, useRef, useState, type RefObject } from "react";
 import { useSearchParams } from "next/navigation";
@@ -101,7 +102,7 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
       : <motion.div layout={reduced ? false : "position"} layoutId={`${id}-summary`} className={styles.summary} data-appointment-summary>
         <div className={styles.summaryDetails}>
           <Price fee={doctor.fee} />
-          {available && <button type="button" className={styles.summaryPrompt} onClick={open} aria-expanded={false} aria-controls={id}>Choose date &amp; time</button>}
+          {available && <button type="button" className={styles.summaryPrompt} onClick={open} aria-expanded={false} aria-controls={id}><BookingActionLabel>Choose date &amp; time</BookingActionLabel></button>}
         </div>
         <div className={styles.actionGroup}>{available && <CallAction />}{available ? <button ref={action} type="button" className={styles.primary} onClick={open} aria-expanded={false} aria-controls={id}>Book appointment</button>
           : <a href="tel:08067506836" className={styles.primary}>Contact hospital</a>}</div>
@@ -112,7 +113,7 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
 }
 
 function CallAction() {
-  return <a className={styles.callAction} href="tel:08067506836" aria-label="Call 08067506836 to book an appointment" title="Call to book an appointment"><Phone aria-hidden /></a>;
+  return <a className={styles.callAction} href="tel:08067506836" aria-label="Call hospital at 08067506836 to book an appointment" title="Call to book an appointment"><Phone aria-hidden />Call hospital</a>;
 }
 
 function Price({ fee }: { fee: string }) {
@@ -176,15 +177,14 @@ function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, r
       headingRef={heading} actionRef={action} editActionRef={editAction}
       secondaryAction={<CallAction />}
     />;
-  return <>
+  return <BookingAccessDialogs flow={flow}>{covered => <>
     {(!mobile || !expanded) && panel}
     <AnimatePresence onExitComplete={() => {
       if (mobile && !expanded) restoreFocus();
     }}>
-      {mobile && expanded && <MobileAppointmentSheet key="mobile-slots" labelledBy={`${panelId}-heading`} onClose={close} suspended={accessOpen}>
+      {mobile && expanded && <MobileAppointmentSheet key="mobile-slots" labelledBy={`${panelId}-heading`} onClose={close} suspended={covered}>
         {panel}
       </MobileAppointmentSheet>}
     </AnimatePresence>
-    <BookingAccessDialogs flow={flow} />
-  </>;
+  </>}</BookingAccessDialogs>;
 }

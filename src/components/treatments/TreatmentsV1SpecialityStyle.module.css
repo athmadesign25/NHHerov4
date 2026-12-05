@@ -164,7 +164,7 @@
 
 .combinedSearch:focus-within {
   border-color: var(--color-primary, var(--blue-brand));
-  box-shadow: 0 0 0 3px rgba(var(--blue-brand-rgb), 0.12);
+  box-shadow: none;
 }
 
 .leadingLocation {

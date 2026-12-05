@@ -3,6 +3,7 @@
 import { useEffect, type RefObject } from "react";
 import { CircleAlert, Clock3 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import PaymentCountdown from "./PaymentCountdown";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { duration, ease } from "@/lib/motion";
 import styles from "./AppointmentConfirmation8.module.css";
@@ -26,8 +27,6 @@ export default function BookingOutcomeIntro({ outcome, titleId, headingRef, seco
 }) {
   const reduced = !!useReducedMotion();
   const { title, description } = copy[outcome];
-  const remaining = Math.max(0, Math.floor(seconds));
-  const minutes = Math.floor(remaining / 60);
   const titleText = title;
   const holdingSlot = outcome === "failed" || outcome === "cancelled" || outcome === "reserved";
 
@@ -46,7 +45,7 @@ export default function BookingOutcomeIntro({ outcome, titleId, headingRef, seco
         <span className={styles.headingWords}>{titleText}
         {!reduced && <span className={styles.titleSweep} aria-hidden="true"><TextSweepEffect key={outcome} words={[titleText]} sweepMs={duration.slowest * 2000} delayMs={duration.base * 1000} active sweepColor="var(--outcome-color)" sweepHighlightColor="var(--outcome-highlight)" finalColor="var(--outcome-color)" /></span>}</span>
       </h1>
-      <p>{descriptionOverride ?? (holdingSlot ? <>{"Your appointment isn't confirmed yet. We're holding this slot for you for "}<strong className={styles.headingTimer} role="timer" aria-live="off" aria-label={`${minutes} minutes ${remaining % 60} seconds remaining`}>{String(minutes).padStart(2, "0")}:{String(remaining % 60).padStart(2, "0")}</strong> minutes.</> : description)}</p>
+      <p>{descriptionOverride ?? (holdingSlot ? <>{"Your appointment isn't confirmed yet. We're holding this slot for you for "}<PaymentCountdown seconds={seconds} />.</> : description)}</p>
     </div>
   </header>;
 }

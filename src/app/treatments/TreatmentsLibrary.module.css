@@ -2953,14 +2953,6 @@
   overflow: hidden;
 }
 
-.sheetDragHandle {
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--slate-300);
-  margin: 12px auto 6px;
-}
-
 .sheetHeader {
   display: flex;
   align-items: center;

@@ -27,7 +27,7 @@ registerHooks({
 
 const { design20CanChooseSlot, confirmDesign20, design20RequestedSelection, design20CanRestoreSelection, design20ContinuePhase, design20DefaultMember, design20SignedInDraft, design20SafeStep, design20ChangedSelection, design20FlowUrl, design20BackUrl, design20ProfileEntryUrl, design20InlineUrl, design20ListingReturnTo, design20PaymentDraft, design20PaymentIntent, design20SavedAppointment, design20SummaryDraft, parseDesign20Draft } = await import("../src/features/booking/design20/model.ts");
 const { patientsForIdentity, holdAfterPaymentFailure } = await import("../src/features/booking/design15/model.ts");
-const { getDesign20BookingDoctor } = await import("../src/features/search/design20Directory.ts");
+const { design20VisitPaymentMethods, getDesign20BookingDoctor } = await import("../src/features/search/design20Directory.ts");
 const { getDesign3BookingSlots } = await import("../src/features/booking/design3Availability.ts");
 const now = Date.parse("2026-10-27T02:00:00Z");
 const doctor = getDesign20BookingDoctor("dr-1");
@@ -483,6 +483,10 @@ test("a fourth member retains registration due across slot-to-summary and cached
 
 
 test("requested demo doctors expose only their assigned payment option", () => {
+  assert.deepEqual(getDesign20BookingDoctor("dr-1").paymentMethods, ["online", "hospital"]);
+  assert.deepEqual(getDesign20BookingDoctor("dr-ashley").paymentMethods, ["online"]);
+  assert.deepEqual(getDesign20BookingDoctor("dr-arun-krishnan").paymentMethods, ["hospital"]);
+  assert.deepEqual(design20VisitPaymentMethods(getDesign20BookingDoctor("dr-arun-krishnan"), "video"), ["online"]);
   assert.deepEqual(getDesign20BookingDoctor("dr-abhinandan-s-punit").paymentMethods, ["hospital"]);
   assert.deepEqual(getDesign20BookingDoctor("dr-abhishek-s").paymentMethods, ["online"]);
 });

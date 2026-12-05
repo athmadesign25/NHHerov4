@@ -3,8 +3,8 @@
   display: inline-grid;
   place-items: center;
   flex: none;
-  width: calc(var(--space-40) + var(--space-4));
-  height: calc(var(--space-40) + var(--space-4));
+  width: var(--booking-close-target);
+  height: var(--booking-close-target);
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
@@ -16,19 +16,41 @@
 .control > svg { grid-area: 1 / 1; }
 .control::before {
   content: "";
-  width: var(--space-32);
-  height: var(--space-32);
+  width: var(--close-disc-size, var(--booking-close-modal-disc));
+  height: var(--close-disc-size, var(--booking-close-modal-disc));
   border-radius: inherit;
-  background-color: var(--journey-paper-icon-bg);
+  background-color: var(--close-disc, var(--journey-paper-icon-bg));
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 .control > svg {
   position: relative;
-  width: var(--space-20);
-  height: var(--space-20);
+  width: var(--close-icon-size, var(--space-20));
+  height: var(--close-icon-size, var(--space-20));
 }
-.control:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(-1 * var(--space-2)); }
+.modalControl { composes: control; }
+@media (min-width: 768px) {
+  .control {
+    --close-disc-size: var(--booking-close-menu-disc);
+    --close-icon-size: var(--space-16);
+    --close-disc: color-mix(in srgb, var(--journey-paper-raised), var(--slate-200));
+    --close-disc-hover: color-mix(in srgb, var(--slate-200) 75%, var(--slate-300));
+  }
+  .control.modalControl {
+    --close-disc-size: var(--booking-close-modal-disc);
+    --close-icon-size: calc(var(--space-16) + var(--space-2));
+  }
+}
 @media (hover: hover) and (pointer: fine) {
-  .control:enabled:hover::before { background-color: var(--journey-paper-raised); }
+  .control:enabled:hover::before { background-color: var(--close-disc-hover, var(--journey-paper-raised)); }
 }
 @media (prefers-reduced-motion: reduce) { .control::before { transition: none; } }
+
+[data-booking-header] .control {
+  --close-disc-size: inherit;
+  --close-icon-size: inherit;
+  align-self: start;
+}
+.control:focus-visible {
+  outline: var(--space-2) solid var(--color-primary);
+  outline-offset: calc(-1 * var(--space-2)) !important;
+}

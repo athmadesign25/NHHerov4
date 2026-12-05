@@ -19,7 +19,7 @@
   --d3-ui-selection: var(--color-emergency);
   --d3-ui-selection-label: color-mix(in srgb, var(--color-emergency) 78%, var(--color-text));
   --d3-ui-selection-surface: var(--color-emergency-light);
-  --d3-ui-mode-track: var(--slate-200);
+  --d3-ui-mode-track: var(--booking-mode-track);
   --d3-control-surface: color-mix(in srgb, var(--color-bg-card) 80%, transparent);
   color: var(--d7-text);
 }
@@ -27,20 +27,41 @@
 /* One outer inset across the header, form and footer in both booking shells.
    Give the doctor identity a clear break before the appointment controls. */
 .root[data-expanded="true"] [data-appointment-header] {
-  padding: var(--appointment-panel-inset) var(--appointment-panel-inset) var(--space-12);
+  padding: calc((var(--appointment-panel-inset) + var(--space-12)) / 2) var(--appointment-panel-inset);
 }
 .root[data-expanded="true"] [data-appointment-scroll] {
+  overscroll-behavior-y: none;
   padding: var(--space-12) var(--appointment-panel-inset) var(--space-8);
 }
 .root[data-expanded="true"] [data-appointment-selector] {
-  gap: var(--space-24);
+  gap: var(--space-20);
+}
+.root [data-appointment-scroll]:has([data-appointment-selector]) {
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  overflow-anchor: none;
+  scrollbar-width: none;
+}
+.root [data-appointment-scroll]:has([data-appointment-selector])::-webkit-scrollbar { display: none; }
+/* Clip animated rail overflow before it reaches the vertical scroller.
+   The rails themselves retain native horizontal scrolling and focus rings. */
+.root [data-appointment-intrinsic]:has([data-appointment-selector]) {
+  overflow-x: clip;
+  overflow-clip-margin: var(--space-8);
 }
 .root[data-expanded="true"] [data-appointment-summary] {
-  padding: var(--space-12) var(--appointment-panel-inset) var(--appointment-panel-inset);
+  padding: var(--appointment-panel-inset);
 }
 
 @media (min-width: 640px) {
   .root[data-expanded="true"] { --appointment-panel-inset: var(--space-24); }
+  .root[data-expanded="true"] [data-d20-times] {
+    --d3-control-surface: var(--color-bg-card);
+  }
+  .root[data-expanded="true"] [data-date-row] button[aria-pressed="false"]:not([aria-disabled="true"]) strong {
+    background: var(--color-bg-card);
+    box-shadow: inset 0 0 0 var(--space-1) var(--color-border);
+  }
 }
 
 .panel { min-height: 0; flex: 1 1 auto; }
@@ -60,9 +81,11 @@
 .root[data-expanded="true"] .summary {
   border-top: var(--space-1) solid color-mix(in srgb, var(--color-border) 55%, transparent);
 }
-.closeIcon { width: var(--space-20); height: var(--space-20); }
-.doctorHeader { align-items: center; }
-.identity { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
+.doctorHeader {
+  --booking-avatar-radius: var(--radius-md);
+  align-items: center;
+}
+.identity { display: flex; align-items: center; gap: var(--booking-row-gap); min-width: 0; }
 .identityText { min-width: 0; }
 .doctorHeader .identityText h2 {
   font-size: var(--font-size-base);
@@ -70,13 +93,12 @@
   overflow-wrap: anywhere;
 }
 .doctorHeader .identityText p {
-  margin-top: var(--space-4);
+  margin-top: var(--booking-row-copy-gap);
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   line-height: var(--leading-normal);
   font-weight: 400;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 .root :is(a, button):focus-visible {
   outline: var(--space-2) solid var(--color-primary);
@@ -88,8 +110,7 @@
   .root[data-slot-reveal] { animation: none; }
 }
 
-/* Retain the hospital row's space beneath the slots in video mode. This keeps
-   the shell and summary steady while the date/time controls move together. */
+/* Reserve the hospital row when the slot layout needs a stable footprint. */
 .root [data-appointment-hospital][data-reserved="true"] {
   order: 1;
   visibility: hidden;
@@ -137,18 +158,14 @@
   min-height: calc(var(--target) * 2 - var(--space-12));
 }
 
-/* The mobile listing sheet has its own handle above this panel. Keep one
-   inset throughout, group consultation details, and let time groups size
+/* Keep one mobile inset, group consultation details, and let time groups size
    naturally instead of inheriting the desktop rail's reserved space. */
 @media (max-width: 768px) {
   :is(:global([data-design-a-booking]), :global([data-mobile-appointment-sheet])) .root[data-expanded="true"] {
     --appointment-panel-inset: var(--space-16);
   }
   :is(:global([data-design-a-booking]), :global([data-mobile-appointment-sheet])) .root[data-expanded="true"] [data-appointment-header] {
-    padding-block: 0 var(--space-12);
-  }
-  :is(:global([data-design-a-booking]), :global([data-mobile-appointment-sheet])) .doctorHeader .identityText p {
-    font-weight: 500;
+    padding-block: var(--space-6);
   }
   :is(:global([data-design-a-booking]), :global([data-mobile-appointment-sheet])) .root[data-expanded="true"] [data-appointment-scroll] {
     padding-block: var(--space-12) var(--space-24);
@@ -156,9 +173,6 @@
   }
   :is(:global([data-design-a-booking]), :global([data-mobile-appointment-sheet])) .root[data-expanded="true"] [data-appointment-selector] {
     gap: var(--space-16);
-  }
-  :is(:global([data-design-a-booking]), :global([data-mobile-appointment-sheet])) .root[data-expanded="true"] [data-appointment-selector] > * + section:not([data-appointment-hospital]) {
-    margin-block-start: var(--space-8);
   }
   :is(:global([data-design-a-booking]), :global([data-mobile-appointment-sheet])) .root[data-expanded="true"] [data-d20-times] {
     margin-block: 0;
@@ -173,8 +187,13 @@
   }
 }
 
-/* Leave a clear grab area above the standard booking identity. */
 @media (max-width: 639px) {
+  .doctorHeader .identityText p {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   /* The tier belongs with the mobile price. Remove its hidden footprint from
      the slot row so the visible two-line summary centres against the CTA. */
   .slotLine > div > span { display: none; }
@@ -182,7 +201,8 @@
   .mobileExecutive > span { min-height: var(--space-20); padding-inline: var(--space-4); font-size: var(--font-size-2xs); }
   .mobileExecutive svg { width: var(--space-12); height: var(--space-12); }
   :global([data-mobile-appointment-sheet]) .root[data-expanded="true"] [data-appointment-header] {
-    padding-top: var(--space-40);
+    padding-block: var(--space-12);
+    border-bottom: var(--booking-sheet-header-border);
   }
   :global([data-mobile-appointment-sheet]) .root[data-expanded="true"] [data-appointment-summary] {
     padding-bottom: calc(var(--space-16) + env(safe-area-inset-bottom));
@@ -191,11 +211,65 @@
 
 .headerIdentities { flex: 1; min-width: 0; }
 
-/* Guest login stays within the mobile sheet's bottom edge, outside its content. */
-.guestFooter { display: none; }
+/* Split the gutter below the portrait so the first control's focus ring
+   has clearance inside the scrollable area. */
+:global([data-centered-booking]) .root[data-expanded="true"] {
+  --reserved-hospital-display: block;
+  min-height: min(var(--slot-dialog-height, 0px), calc(100dvh - var(--booking-dock-gutter) * 2));
+}
+:global([data-centered-booking]) .root[data-expanded="true"] [data-appointment-header] {
+  padding-block: var(--appointment-panel-inset) calc(var(--appointment-panel-inset) / 2);
+}
+:global([data-centered-booking]) .root[data-expanded="true"] [data-appointment-header] + [data-appointment-scroll] {
+  padding-block-start: calc(var(--appointment-panel-inset) / 2);
+}
+:global([data-centered-booking]) .identity > :first-child {
+  align-self: flex-start;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-centered-booking]) .root [data-appointment-hospital]:not([data-reserved]) {
+    animation: revealSlots var(--duration-base) var(--ease-out);
+  }
+}
+
+.root[data-expanded="true"]:has([data-no-slots]) > [data-appointment-summary] { display: none; }
+.walkInFooter { display: none; }
+.root:has([data-slot-empty-body]) > .walkInFooter {
+  display: block;
+  flex: none;
+  padding: 0 var(--appointment-panel-inset) var(--appointment-panel-inset);
+}
+.walkInFooter p { margin: 0; }
+
+/* On desktop the empty message takes the spare space below the dates. On a
+   short screen this column can still scroll above the fixed walk-in footer. */
+.panel:has([data-slot-empty-body]) :where([data-appointment-scroll], [data-appointment-intrinsic], [data-appointment-intrinsic] > div, [data-appointment-selector]) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+}
+.panel:has([data-slot-empty-body]) [data-appointment-scroll] { flex-shrink: 1; }
+
+@media (min-width: 640px) {
+  .root[data-expanded="true"]:not([data-slot-access]) [data-appointment-scroll]:has([data-no-slots], [data-d20-times][data-rows="2"]) {
+    padding-block-end: var(--appointment-panel-inset);
+  }
+  .root:not([data-slot-access]) [data-appointment-selector]:has([data-d20-times][data-rows="2"]) [data-appointment-hospital][data-reserved="true"] {
+    display: var(--reserved-hospital-display, none);
+  }
+}
+
+/* The grouped tablet layout includes the pill's lower hit area in normal flow. */
+@media (min-width: 640px) and (max-width: 768px) {
+  :global([data-centered-booking]) .root[data-expanded="true"] [data-appointment-header] {
+    --close-edge: var(--appointment-panel-inset);
+  }
+  :global([data-design-a-booking]) .root[data-expanded="true"]:not([data-slot-access]) [data-appointment-scroll]:has([data-d20-times][data-rows="2"]) {
+    padding-block-end: calc(var(--appointment-panel-inset) - var(--space-6));
+  }
+}
+
 @media (max-width: 639px) {
-  .guestFooter { display: flex; flex-shrink: 0; margin-top: auto; padding: var(--space-16) var(--appointment-panel-inset) max(var(--space-16), env(safe-area-inset-bottom)); border-top: var(--space-1) solid var(--color-border-light); background: var(--color-bg-card); }
-  .guestFooter > button { width: 100%; }
   .root[data-slot-access] [data-appointment-selector] { gap: var(--space-16); }
 }
 
@@ -203,4 +277,13 @@
 .root[data-expanded="true"] [data-appointment-scroll]:has([data-mrn-step], [data-member-list]) {
   padding: 0;
   overflow: clip;
+}
+
+.srOnly { position: absolute; width: var(--space-1); height: var(--space-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.root[data-expanded="true"] [data-appointment-header] .identity {
+  padding-block-start: var(--space-6);
+}
+.root[data-expanded="true"] [data-appointment-scroll]:has([data-appointment-members="add"]) {
+  padding-block-start: 0;
 }

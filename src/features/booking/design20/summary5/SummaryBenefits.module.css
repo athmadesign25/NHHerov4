@@ -1,13 +1,20 @@
 .ticket {
   --benefit-accent: var(--journey-paper-success);
-  --ticket-stroke: var(--color-border-light);
+  --ticket-tint: var(--color-success);
   position: relative;
   isolation: isolate;
   min-width: 0;
   border-radius: var(--radius-lg);
 }
-.sponsorship { --benefit-accent: var(--color-primary); }
-.credits { --benefit-accent: var(--journey-paper-gold); --ticket-control-width: var(--space-32); }
+.sponsorship {
+  --benefit-accent: var(--color-primary);
+  --ticket-tint: var(--color-primary);
+}
+.credits {
+  --benefit-accent: var(--journey-paper-gold);
+  --ticket-tint: var(--color-warning);
+  --ticket-control-width: var(--space-32);
+}
 .ticketButton {
   --disclosure-icon-hover: transparent;
   position: relative;
@@ -28,16 +35,17 @@
 .stub { color: var(--benefit-accent); display: grid; place-items: center; align-self: stretch; border-right: var(--space-1) dashed color-mix(in srgb, var(--benefit-accent) 25%, transparent); }
 .stub > span { display: inline-flex; }
 .copy { min-width: 0; }
-.copy strong { display: block; color: var(--color-text); font-size: var(--font-size-sm); font-weight: 500; line-height: var(--leading-snug); }
-.copy small { display: block; margin-top: var(--space-4); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-body); }
+.copy strong { display: block; color: var(--color-text); font-size: var(--font-size-sm); font-weight: var(--booking-heading-weight); line-height: var(--leading-snug); }
+.supporting { composes: supporting from "../BookingTypography.module.css"; display: block; margin-top: var(--space-2); }
+.copy .textStack { display: grid; }
+.textStack > span { grid-area: 1 / 1; }
+.measure { visibility: hidden; pointer-events: none; user-select: none; }
+.measure::before { content: attr(data-label); }
 .ticketButton > svg { color: var(--color-text-secondary); }
-.ticket[data-applied] .copy small { color: var(--journey-paper-success); }
 .ticketButton:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(-1 * var(--space-4)); }
 @media (hover: hover) and (pointer: fine) {
   .ticket:has(.ticketButton:hover:not(:disabled)) {
-    --ticket-stroke: var(--color-border);
-    --ticket-gradient-start: color-mix(in srgb, var(--benefit-accent) 16%, var(--color-surface));
-    --ticket-gradient-middle: color-mix(in srgb, var(--benefit-accent) 8%, var(--color-surface));
+    --ticket-stroke: var(--slate-300);
   }
 }
 @media (max-width: 639px) {

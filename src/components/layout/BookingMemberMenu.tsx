@@ -67,11 +67,11 @@ export default function BookingMemberMenu({ onLogout, confirmed: confirmationRou
   };
 
   const menuContents = <>
-      <div role="group" aria-labelledby={`${id}-members`}>
+      <div className={styles.memberGroup} role="group" aria-labelledby={`${id}-members`}>
         <p id={`${id}-members`} className={styles.heading}>{!member ? "No members added yet" : confirmed ? "Booked for" : "Switch member"}</p>
         {selection.members.filter(entry => !confirmed || entry.id === member?.id).map(entry => <button key={entry.id} type="button" role={mobileSheet ? undefined : "menuitemradio"} tabIndex={mobileSheet ? 0 : -1} disabled={confirmed} aria-checked={mobileSheet ? undefined : entry.id === member?.id} aria-pressed={mobileSheet ? entry.id === member?.id : undefined} className={styles.member}
           onClick={() => { chooseBookingMember(entry.id); setAnnouncement(`Booking for ${entry.name}`); close(true); }}>
-          <MemberAvatar colorfulInitials src={bookingMemberAvatar(entry)} name={entry.name} className={styles.avatar} />
+          <MemberAvatar colorfulInitials src={bookingMemberAvatar(entry)} name={entry.name} size={48} className={styles.avatar} />
           <span className={styles.memberCopy}><strong>{entry.name}</strong><small>{entry.relation === "self" ? "You" : entry.relation.charAt(0).toUpperCase() + entry.relation.slice(1)}{entry.age ? ` · ${entry.age} yrs` : ""}</small></span>
           <span className={styles.check} aria-hidden>{entry.id === member?.id && <Check size={12} />}</span>
         </button>)}

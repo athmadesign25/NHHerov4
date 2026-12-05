@@ -61,7 +61,7 @@ export default function MemberSwitchCoachmark({ anchor, enabled }: { anchor: Ref
   }, [visible, enabled, anchor]);
 
   if (!visible || !enabled) return null;
-  return <motion.div ref={panel} popover="manual" className={styles.coachmark} role="note" aria-label="Member selection tip" data-member-coachmark
+  return <motion.div ref={panel} popover="manual" className={styles.coachmark} role="note" aria-label="Member selection tip" data-booking-header="popover" data-member-coachmark
     initial={reduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25, ease: [.22, 1, .36, 1] }}>
     <span className={styles.icon} aria-hidden><UsersRound size={20} strokeWidth={1.7} /></span>
     <div className={styles.copy} role="status"><strong>Booking for someone else?</strong><span>Change member here.</span></div>

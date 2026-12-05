@@ -89,7 +89,7 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
       </div>
       <div className={styles.field}>
         <label htmlFor={fieldId("mobile")}>Mobile number</label>
-        <div className={styles.phoneField} data-invalid={!!errors.mobile}>
+        <div data-field-frame className={styles.phoneField} data-invalid={!!errors.mobile}>
           <div className={styles.countryCode}>
             <CountryCodePicker name="countryCode" className={loginStyles.countrySelect}
               onChange={() => setErrors(previous => ({ ...previous, mobile: undefined }))} />

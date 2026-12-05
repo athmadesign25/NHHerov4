@@ -1,5 +1,6 @@
 "use client";
 
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { getDesign16HospitalPreview } from "@/features/search/design16HospitalPreview";
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
@@ -7,7 +8,7 @@ import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
 import { useCallback, useId, useRef, useState, type RefObject } from "react";
 import Link from "next/link";
-import { CalendarDays, CalendarPlus, MapPin, Video } from "lucide-react";
+import { CalendarDays, MapPin, Video } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import type { BookingDoctorSummary } from "../../types";
@@ -100,7 +101,7 @@ export default function AppointmentConfirmation7({ doctor, draft, pricing, headi
                 <h3 className={styles.detailLabel}>Slot date &amp; time</h3>
                 <div className={layout.dateGroup}>
                   <SlotSelectionValue selection={selection}><p className={styles.dateValue}><span className={styles.dateDay}><time dateTime={selection.date}>{formatBookingDate(selection.date)}</time><span className={styles.dot} aria-hidden>·</span></span><span className={styles.time}>{selection.time}</span></p></SlotSelectionValue>
-                  {calendarUrl && <a className={`${styles.calendar} ${layout.calendar}`} href={calendarUrl} download="nh-appointment.ics" onClick={() => setCalendarReady(true)}><CalendarPlus size={17} aria-hidden />Add to calendar</a>}
+                  {calendarUrl && <a className={`${styles.calendar} ${layout.calendar}`} href={calendarUrl} download="nh-appointment.ics" onClick={() => setCalendarReady(true)}><BookingActionLabel>Add to calendar</BookingActionLabel></a>}
                 </div>
               </div>
             </div>

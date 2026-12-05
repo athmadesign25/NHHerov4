@@ -16,20 +16,19 @@
   gap: var(--space-24);
   padding: var(--space-12) var(--member-inset) var(--space-16);
   overflow-y: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: none;
 }
-.linkedBody :is(strong, h3) { margin: 0; font: inherit; font-weight: 500; }
-.linkedBody p { margin: 0; color: var(--color-text-secondary); }
-.linkedIdentityText, .verification {
+.verification strong, .bookingContacts h3 { margin: 0; font: inherit; font-weight: 500; }
+.verification p { margin: 0; color: var(--color-text-secondary); }
+.verification {
   display: grid;
   gap: var(--space-4);
 }
-.linkedIdentityText { min-width: 0; overflow-wrap: anywhere; }
 .verification strong { color: var(--journey-paper-success); }
 .bookingContacts dl {
   display: grid;
-  gap: var(--space-8);
-  margin: var(--space-8) 0 0;
+  gap: var(--space-16);
+  margin: var(--space-12) 0 0;
 }
 .bookingContacts dl > div {
   display: grid;
@@ -51,14 +50,14 @@
 .field .outline input:focus, .field .outline input:focus-visible { outline: none; box-shadow: none; border: 0; }
 .outline label { position: absolute; top: 50%; left: var(--space-12); max-width: calc(100% - var(--space-24)); padding-inline: var(--space-4); background: var(--color-surface); color: var(--color-text-secondary); font-size: var(--font-size-base); line-height: var(--leading-snug); font-weight: 400; transform: translateY(-50%); transform-origin: left center; pointer-events: none; transition: transform var(--duration-fast) var(--ease-out), color var(--duration-fast); }
 .outline[data-floating] label, .outline:focus-within label, .outline:has(input:-webkit-autofill) label { transform: translateY(calc(-50% - calc(var(--member-field-height, var(--space-56)) / 2))) scale(0.75); }
-.outline:focus-within { border-color: var(--color-primary); box-shadow: 0 0 0 var(--space-1) var(--color-primary); }
+.outline:focus-within { border-color: var(--color-primary); box-shadow: none; }
 .outline:focus-within label { color: var(--color-primary); }
 .outline[data-error], .outline[data-error]:focus-within { border-color: var(--red-600); }
-.outline[data-error]:focus-within { box-shadow: 0 0 0 var(--space-1) var(--red-600); }
 .outline[data-error] label, .required, .error { color: var(--red-600); }
 .outline[data-readonly] { border-color: var(--color-border); }
 .outline[data-readonly] input { color: var(--color-text-secondary); }
-.outline[data-readonly] input:disabled { opacity: 1; -webkit-text-fill-color: var(--color-text-secondary); cursor: default; }
+.outline[data-readonly]:has(input:disabled) { cursor: default; user-select: none; -webkit-user-select: none; }
+.outline[data-readonly] input:disabled { pointer-events: none; caret-color: transparent; opacity: 1; -webkit-text-fill-color: var(--color-text-secondary); cursor: default; }
 .prefix { display: inline-flex; align-items: center; gap: var(--space-8); flex-shrink: 0; padding-left: var(--space-16); padding-right: var(--space-12); margin-right: var(--space-12); border-right: var(--space-1) solid var(--color-border); color: var(--color-text-secondary); font-size: var(--font-size-base); line-height: var(--leading-normal); }
 .prefix + input { padding-left: 0; }
 .trailing { flex-shrink: 0; display: inline-flex; margin-right: var(--space-16); color: var(--journey-paper-success); }
@@ -100,7 +99,7 @@
 @media (max-width: 374px) { .detectButton > span:last-child { position: absolute; width: var(--space-1); height: var(--space-1); overflow: hidden; clip-path: inset(50%); } .detectButton { min-width: calc(var(--space-48) - var(--space-4)); } }
 @media (hover: hover) {
   .outline:hover:not(:focus-within):not([data-readonly]):not([data-error]) { border-color: var(--color-text-secondary); }
-  .textButton:hover { color: var(--color-primary-dark); text-decoration: underline; text-underline-offset: var(--space-4); }
+  .textButton:not(:disabled):hover { color: var(--color-primary-dark); }
   /* Like discovery smart chips: neutral surface on hover, red only for selection. */
   .genderOption:hover { background: var(--color-surface); border-color: var(--color-text-secondary); color: var(--color-text); }
   .genderOption:has(input:checked):hover { background: var(--red-50); }
@@ -146,4 +145,3 @@
   max-width: 100%;
   padding-inline: var(--space-4);
 }
-.outline:focus-within .glassOutline { border-width: var(--space-2); }

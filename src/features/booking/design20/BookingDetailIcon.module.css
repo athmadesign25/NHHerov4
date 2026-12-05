@@ -5,8 +5,8 @@
   height: var(--space-40);
   flex: 0 0 var(--space-40);
   justify-self: center;
-  border-radius: var(--radius-md);
-  background: var(--journey-paper-icon-bg);
+  border-radius: var(--booking-row-icon-radius);
+  background: var(--color-booking-row-icon-bg);
   color: var(--color-text-secondary);
 }
 
@@ -15,7 +15,7 @@
 /* Current journey: match portrait bounds without resizing legacy preview grids. */
 .standard {
   composes: icon;
-  width: var(--space-48);
-  height: var(--space-48);
-  flex-basis: var(--space-48);
+  width: var(--booking-row-visual);
+  height: var(--booking-row-visual);
+  flex-basis: var(--booking-row-visual);
 }

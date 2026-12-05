@@ -6,7 +6,7 @@ import styles from "./SlotAccessPreview.module.css";
 
 export interface SlotAccessGate { onUnlock: () => void; memberRequired?: boolean }
 
-export function SlotAccessLoginButton({ onUnlock, memberRequired }: SlotAccessGate) {
+function SlotAccessLoginButton({ onUnlock, memberRequired }: SlotAccessGate) {
   return <button type="button" className={styles.loginButton} onClick={onUnlock}>{memberRequired ? "Choose a member" : "Log in to view slots"}</button>;
 }
 

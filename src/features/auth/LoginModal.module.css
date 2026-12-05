@@ -1,16 +1,28 @@
 .modalContainer {
+  composes: modal from "../booking/shared/BookingOverlay.module.css";
+  --booking-dialog-fill: var(--white);
+  --booking-dialog-filter: none;
+  background: var(--white);
   position: relative;
   z-index: 10000;
-  background: var(--color-bg-card, #ffffff);
   width: 100%;
   max-width: 440px;
-  border-radius: 24px;
   box-shadow: 0 20px 40px rgba(0,0,0,0.1);
   overflow: hidden;
   height: min(calc(var(--space-128) * 5), calc(100dvh - var(--space-40)));
   display: flex;
   flex-direction: column;
 }
+
+.header {
+  display: grid;
+  grid-template-columns: minmax(var(--space-48), 1fr) auto minmax(var(--space-48), 1fr);
+  align-items: center;
+  flex: none;
+  padding: var(--space-12) var(--space-24);
+}
+.header button { justify-self: end; }
+.title { grid-column: 2; text-align: center; margin: 0; color: var(--color-text); font-size: var(--booking-modal-heading-size); font-weight: var(--booking-heading-weight); line-height: var(--leading-snug); }
 
 .formColumn {
   flex: 1;
@@ -20,7 +32,7 @@
   flex-direction: column;
 }
 
-.body { flex: 1; min-height: 0; padding: 0 var(--space-24) var(--space-16); overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
+.body { flex: 1; min-height: 0; padding: 0 var(--space-24) var(--space-16); overflow-y: auto; overscroll-behavior-y: none; display: flex; flex-direction: column; }
 .stepContent { display: flex; flex-direction: column; }
 .otpContent { display: flex; flex-direction: column; gap: var(--space-24); }
 .actionFooter { flex: 0 0 auto; padding: var(--space-16) var(--space-24) max(var(--space-24), env(safe-area-inset-bottom)); background: var(--color-bg-card); }
@@ -38,7 +50,7 @@
 .termsError { margin: var(--space-8) 0 0; color: var(--red-600); font-size: var(--font-size-xs); line-height: var(--leading-body); }
 .srOnly { position: absolute; width: var(--space-1); height: var(--space-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.accessibleDialog { max-height: calc(100dvh - var(--space-40)); overflow: hidden; overscroll-behavior: contain; }
+.accessibleDialog { max-height: calc(100dvh - var(--space-40)); overflow: hidden; overscroll-behavior-y: none; }
 .accessibleDialog :is(input[type="checkbox"], button, a):focus-visible { outline: 2px solid var(--color-primary) !important; outline-offset: 2px; }
 
 .imageColumn {
@@ -54,6 +66,8 @@
     flex-direction: row;
     max-width: 880px;
   }
+
+  .actionFooter { background: transparent; }
 
   .formColumn {
     max-width: 440px;
@@ -71,7 +85,7 @@
 }
 
 .countrySelect { width: 100%; min-height: var(--space-48); padding: var(--space-12) var(--space-32) var(--space-12) var(--space-16); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-full); background: var(--color-bg-card); color: var(--color-text); font-family: inherit; font-size: var(--font-size-base); font-weight: 500; line-height: var(--leading-normal); appearance: none; cursor: pointer; transition: border-color var(--duration-fast) var(--ease-out); }
-.countrySelect:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
+.countrySelect:focus-visible { outline: var(--field-focus-width) solid var(--field-focus-color); outline-offset: calc(-1 * var(--field-focus-width)); }
 @media (hover: hover) { .countrySelect:hover { border-color: var(--color-text-secondary); } }
 @media (prefers-reduced-motion: reduce) { .countrySelect { transition: none; } }
 
@@ -91,3 +105,27 @@
 @media (prefers-reduced-motion: reduce) {
   .modalContainer input:not([type="checkbox"]) { transition: none; }
 }
+
+@media (max-width: 767px) {
+  .title { font-size: var(--booking-sheet-heading-size); }
+  .modalContainer { border-radius: var(--space-24); background: var(--color-bg-card); }
+}
+
+@media (max-width: 767px) {
+  .primaryAction { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
+}
+
+.header { padding-inline-start: var(--close-target-inset); }
+@media (max-width: 767px) { .modalContainer { --booking-chrome-stroke: 0px; } }
+
+.methodSwitch {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-24);
+  padding: var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--booking-mode-track);
+}
+
+.scrim { background: rgba(var(--black-rgb), 0.4); }
+:global(body):has([data-centered-booking], [data-mobile-appointment-sheet]) .scrim { background: transparent; }

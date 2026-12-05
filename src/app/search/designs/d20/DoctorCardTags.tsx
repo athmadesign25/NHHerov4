@@ -1,9 +1,8 @@
 import { History } from "lucide-react";
-import ExecutiveIcon from "@/features/booking/components/ExecutiveIcon";
 import styles from "./DoctorCardTags.module.css";
 
 function ExecutiveBadge() {
-  return <span className={styles.executive}><ExecutiveIcon />Executive</span>;
+  return <span className={styles.executive}>Executive</span>;
 }
 
 /** Reserve the part of the first mobile identity line occupied by the Executive badge. */
@@ -11,10 +10,12 @@ export function DoctorCardTagClearance() {
   return <span className={styles.clearance} data-doctor-card-tag-clearance aria-hidden="true"><ExecutiveBadge /></span>;
 }
 
-export function PreviouslyConsultedPill({ besideName = false }: { besideName?: boolean }) {
+export function PreviouslyConsultedPill({ inHeading = false }: { inHeading?: boolean }) {
   return <>
-    {besideName && <span className={styles.nameGap}> </span>}
-    <span className={styles.consulted}><History aria-hidden="true" />Previously consulted</span>
+    {inHeading && <span className={styles.nameGap}> </span>}
+    <span className={inHeading ? `${styles.consulted} ${styles.headingBadge}` : styles.consulted}>
+      <History aria-hidden="true" />Previously consulted
+    </span>
   </>;
 }
 

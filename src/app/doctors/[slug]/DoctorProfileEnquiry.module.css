@@ -9,18 +9,18 @@
 .field label { color: var(--color-text); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; }
 .field input, .field textarea { width: 100%; min-width: 0; min-height: var(--space-48); padding: var(--space-12) var(--space-16); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background: var(--color-surface); font: inherit; font-size: var(--font-size-base); line-height: var(--leading-body); transition: border-color var(--duration-fast) var(--ease-out); }
 .field textarea { resize: vertical; }
-.field input[readonly] { color: var(--color-text-secondary); background: var(--color-bg-alt); }
-.field :is(input, textarea):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
+.field input[readonly] { color: var(--color-text-secondary); background: var(--color-bg-alt); cursor: default; caret-color: transparent; }
+.field > :is(input, textarea):focus-visible { outline: var(--field-focus-width) solid var(--field-focus-color); outline-offset: calc(-1 * var(--field-focus-width)); }
 .field :is(input, textarea)[aria-invalid="true"], .phoneField[data-invalid="true"] { border-color: var(--red-600); }
 .phoneField { display: flex; align-items: center; min-width: 0; padding-left: 0; border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
 .phoneField > span { padding-right: var(--space-12); border-right: var(--space-1) solid var(--color-border); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 .phoneField input { flex: 1; border: 0; background: transparent; }
-.phoneField:focus-within { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 .phoneField input:focus-visible { outline: none; }
 .error { margin: 0; color: var(--red-600); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .consent { display: flex; align-items: flex-start; gap: var(--space-12); min-height: var(--space-48); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .consent input { flex-shrink: 0; width: var(--space-20); height: var(--space-20); margin: calc((1lh - var(--space-20)) / 2) 0 0; font: inherit; accent-color: var(--color-primary); }
 .consent label { min-width: 0; padding-block: 0 var(--space-12); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.consent input:enabled + label { cursor: pointer; }
 .consent a { color: var(--color-primary); text-underline-offset: var(--space-4); }
 .consent a:hover { color: var(--color-primary-dark); }
 .actions { display: flex; flex-direction: column; gap: var(--space-16); align-items: flex-start; }

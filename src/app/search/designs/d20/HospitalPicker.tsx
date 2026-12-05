@@ -38,10 +38,12 @@ export default function HospitalPicker({ doctor, doctorName, selectedDate, now, 
 
   const close = useCallback(() => setOpen(false), []);
 
+  const namePrefix = hospital.slice(0, lastSpace + 1);
+  const nameEnd = hospital.slice(lastSpace + 1);
+
   if (names.length <= 1) return (
     <div className={showDirections ? styles.hospitalRow : undefined}>
-      <p className={styles.hospital} data-appointment-hospital-control><ClinicLocationName location={hospital || "Contact NH for hospital details"} /></p>
-      {directions}
+      <p className={styles.hospital} data-appointment-hospital-control><ClinicLocationName location={hospital || "Contact NH for hospital details"} directions={directions} /></p>
     </div>
   );
 
@@ -50,13 +52,16 @@ export default function HospitalPicker({ doctor, doctorName, selectedDate, now, 
       if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
     }}>
       <div className={showDirections ? styles.hospitalRow : undefined}>
-      <button ref={trigger} type="button" data-appointment-hospital-control className={`${styles.hospital} ${styles.trigger}`}
-        aria-expanded={open} aria-controls={panelId}
-        aria-label={`${hospital}. Change hospital or clinic for ${doctorName}`}
-        onClick={() => setOpen(previous => !previous)}>
-          <span>{hospital.slice(0, lastSpace + 1)}<span className={styles.nameEnd}>{hospital.slice(lastSpace + 1)}<ChevronDown className={styles.chevron} size={14} aria-hidden /></span></span>
-      </button>
-      {directions}
+        <label className={styles.mobilePrefix} htmlFor={`${panelId}-trigger`}>{namePrefix}</label>
+        <span className={styles.nameAndDirections}>
+          <button ref={trigger} type="button" id={`${panelId}-trigger`} data-appointment-hospital-control
+            className={`${styles.hospital} ${styles.trigger}`} aria-expanded={open} aria-controls={panelId}
+            aria-label={`${hospital}. Change hospital or clinic for ${doctorName}`}
+            onClick={() => setOpen(previous => !previous)}>
+            <span><span className={styles.buttonPrefix}>{namePrefix}</span><span className={styles.nameEnd}>{nameEnd}<ChevronDown className={styles.chevron} size={14} aria-hidden /></span></span>
+          </button>
+          {directions}
+        </span>
       </div>
       {open && <HospitalLocationMenu id={panelId} label={`Hospitals and clinics for ${doctorName}`}
         anchorRef={root} triggerRef={trigger} onClose={close}>

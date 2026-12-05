@@ -24,7 +24,7 @@ export default function DoctorDetailsSheet({ id, title, label, triggerRef, onClo
   id: string;
   title: string;
   label?: string;
-  triggerRef: RefObject<HTMLButtonElement | null>;
+  triggerRef?: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -34,7 +34,7 @@ export default function DoctorDetailsSheet({ id, title, label, triggerRef, onClo
   useLayoutEffect(() => {
     const element = dialog.current;
     if (!element) return;
-    const returnTo = triggerRef.current;
+    const returnTo = triggerRef?.current ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     const root = document.documentElement;
     const alreadyLocked = root.classList.contains(focusStyles.scrollLocked);
     const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
@@ -60,11 +60,15 @@ export default function DoctorDetailsSheet({ id, title, label, triggerRef, onClo
   return <dialog ref={dialog} id={id} className={styles.sheet}
     aria-labelledby={`${id}-heading`} aria-describedby={label ? `${id}-description` : undefined}
     data-lenis-prevent
-    onCancel={event => { event.preventDefault(); onClose(); }}
+    onCancel={event => {
+      if (event.target !== event.currentTarget) return;
+      event.preventDefault();
+      event.stopPropagation();
+      onClose();
+    }}
     onPointerDown={event => { backdropPress.current = event.target === event.currentTarget; }}
     onClick={event => { if (backdropPress.current && event.target === event.currentTarget) onClose(); }}>
-    <div className={styles.handle} aria-hidden><span /></div>
-    <header className={styles.header}>
+    <header className={styles.header} data-booking-header="sheet">
       <h2 id={`${id}-heading`}>{title}</h2>
       <button type="button" className={styles.close} aria-label={`Close ${title.toLowerCase()}`} onClick={onClose}><X size={20} aria-hidden /></button>
     </header>

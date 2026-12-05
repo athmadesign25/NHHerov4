@@ -10,7 +10,7 @@ export default function LinkedPatientDetails({ patient, onDone }: { patient: Pat
     <div className={fields.linkedBody}>
       <div className={styles.memberIdentity}>
         <BookingAvatar name={patient.name} colorfulInitials />
-        <div className={fields.linkedIdentityText}>
+        <div className={styles.memberCopy}>
           <strong>{patient.name}</strong>
           <p>{memberDescription(patient)}</p>
         </div>

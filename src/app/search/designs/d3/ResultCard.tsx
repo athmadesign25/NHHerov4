@@ -1,3 +1,4 @@
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import Image from "next/image";
 import { ArrowRight, Building2, Check, MapPin } from "lucide-react";
 import type { SearchResultItem } from "@/features/search/design3Data";
@@ -16,7 +17,7 @@ export default function ResultCard({ item, onDetails }: { item: SearchResultItem
       {item.detail && <p className={styles.detail}>{item.detail}</p>}
     </div>
     <footer className={styles.footer}>{item.price && <div><strong>{item.price}</strong><span>Listed price</span></div>}
-      <button type="button" onClick={onDetails} aria-label={`View details: ${item.name}`}>View details <ArrowRight size={16} aria-hidden /></button>
+      <button type="button" onClick={onDetails} aria-label={`View details: ${item.name}`}><BookingActionLabel>View details</BookingActionLabel><ArrowRight size={16} aria-hidden /></button>
     </footer>
   </article>;
 }

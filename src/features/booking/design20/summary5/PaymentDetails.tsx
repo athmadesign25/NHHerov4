@@ -1,10 +1,11 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import BookingAmount from "../previous/BookingAmount";
 import type { PaymentChoice } from "../../design7/model";
 import type { BookingDoctorSummary, ConsultationType } from "../../types";
-import useMobileBookingSheet from "../../components/useMobileBookingSheet";
-import BookingActionDock from "../../shared/BookingActionDock";
+import useReceiptFooterDock from "./useReceiptFooterDock";
 import type { design20Pricing } from "../pricing";
 import BookingReceipt from "./BookingReceipt";
 import MemberSuccessToast from "./MemberSuccessToast";
@@ -12,7 +13,7 @@ import { summaryPaymentActions } from "./presentation";
 import styles from "./BookingSummary5.module.css";
 import paymentStyles from "./PaymentDetails.module.css";
 
-export default function PaymentDetails({ pricing, mode, allowed, disabled, busy, feedback, memberFeedback, onDismissMemberFeedback, recovery, obscured = false, onSubmit, onSkip }: {
+export default function PaymentDetails({ pricing, mode, allowed, disabled, busy, feedback, memberFeedback, onDismissMemberFeedback, recovery, obscured = false, onSubmit }: {
   pricing: ReturnType<typeof design20Pricing>;
   mode: ConsultationType;
   allowed: BookingDoctorSummary["paymentMethods"];
@@ -24,32 +25,41 @@ export default function PaymentDetails({ pricing, mode, allowed, disabled, busy,
   recovery: boolean;
   obscured?: boolean;
   onSubmit: (payment: PaymentChoice) => void;
-  onSkip: () => void;
 }) {
   const id = useId();
-  const mobile = useMobileBookingSheet();
+  const reduced = useReducedMotion();
+  const { reserve, controls, docked } = useReceiptFooterDock();
   const footer = useRef<HTMLDivElement>(null);
   const [submitting, setSubmitting] = useState<PaymentChoice>();
   const covered = pricing.minorUnits.total === 0;
   const actions = summaryPaymentActions(pricing.minorUnits.total, mode, allowed, recovery);
   const displayedActions = [...actions].reverse();
 
-  const paymentActions = <div className={`${styles.actions} ${paymentStyles.actions}`}>
-      {mobile && <div className={paymentStyles.amount}><span>{covered ? "No payment required" : "Total payable"}</span><strong>{covered ? "Fully covered" : pricing.total}</strong></div>}
+  const paymentActions = <div ref={controls} className={paymentStyles.controls}>
       {(feedback || !actions.length) && <p id={`${id}-feedback`} className={styles.feedback} role="status">{feedback ?? "No payment method is currently available for this appointment."}</p>}
       {!!actions.length && <div className={paymentStyles.choices}>
-        {recovery && !covered && <button type="button" className={styles.secondary} disabled={disabled || busy} onClick={onSkip}>Skip</button>}
-        {displayedActions.map(action => <button key={action.payment} type="button" className={action.payment === actions[0]?.payment ? styles.primary : styles.secondary} disabled={disabled || busy} aria-describedby={feedback ? `${id}-feedback` : undefined} onClick={() => { setSubmitting(action.payment); onSubmit(action.payment); }}>
+        {displayedActions.map(action => <button key={action.payment} type="button"
+          className={action.payment === actions[0]?.payment ? styles.primary : styles.secondary} disabled={disabled || busy}
+          aria-describedby={feedback ? `${id}-feedback` : undefined} onClick={() => { setSubmitting(action.payment); onSubmit(action.payment); }}>
           {busy && submitting === action.payment ? covered || action.payment === "hospital" ? "Booking…" : "Preparing payment…" : action.label}
         </button>)}
       </div>}
   </div>;
 
   return <section className={styles.paymentDetails} aria-labelledby={`${id}-heading`}>
-    <MemberSuccessToast message={memberFeedback} onDismiss={onDismissMemberFeedback} dockRef={footer} docked={mobile} />
-    <h2 id={`${id}-heading`}>Payment details</h2>
+    <MemberSuccessToast message={memberFeedback} onDismiss={onDismissMemberFeedback} dockRef={footer} docked={docked} />
+    <motion.h2 layout={reduced ? false : "position"} id={`${id}-heading`}>Payment details</motion.h2>
     <BookingReceipt pricing={pricing} headingId={`${id}-heading`} showHeading={false} />
+    <div ref={reserve} className={paymentStyles.reserve}>
+      <motion.div layout={reduced || docked ? false : "position"} ref={footer} className={paymentStyles.footer} role="region" aria-label="Complete booking"
+        data-booking-actions data-docked={docked || undefined} data-obscured={obscured || undefined} inert={obscured} aria-hidden={obscured || undefined}>
+        <div className={paymentStyles.amount} aria-hidden={!docked}>
+          <span>{covered ? "No payment required" : "Total payable"}</span>
+          <strong><BookingAmount value={covered ? "Fully covered" : pricing.total} animated /></strong>
+        </div>
+        {paymentActions}
+      </motion.div>
+    </div>
     <span className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{covered ? "Fully covered. No payment required." : pricing.hasDiscount ? `You save ${pricing.discount}. Total payable ${pricing.total}.` : `Total payable ${pricing.total}`}</span>
-    <BookingActionDock label="Complete booking" obscured={obscured} dockRef={footer}>{paymentActions}</BookingActionDock>
   </section>;
 }

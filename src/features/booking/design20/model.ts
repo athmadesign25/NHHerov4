@@ -1,5 +1,5 @@
 import type { AppointmentSelection, PaymentChoice, PreviewReceipt } from "../design7/model";
-import { sameSelection } from "../design7/model";
+import { HOLD_DURATION_MS, sameSelection } from "../design7/model";
 import type { BookingDoctorSummary } from "../types";
 import { appointmentDates, DESIGN16_BOOKING_DAYS } from "../appointmentTime";
 import { getDesign3BookingSlots, isDesign3BookingSlotAvailable } from "../design3Availability";
@@ -23,6 +23,7 @@ export interface Design20Draft extends Design15Draft {
   paymentRecovery?: "cancelled" | "failed";
   /** The appointment is confirmed; only its optional online payment is outstanding. */
   confirmedPaymentPending?: "cancelled" | "failed";
+  confirmedRetryUntil?: number;
   reservationSkipped?: boolean;
   /** The patient was explicitly chosen before revealing appointment slots. */
   memberSelectionComplete?: boolean;
@@ -39,7 +40,7 @@ export function design20ConfirmedDraft(draft: Design20Draft, receipt: PreviewRec
   return { ...draft, registrationFeeIncluded: design20RegistrationDue(draft),
     patients: draft.patients.map(entry => entry.id === draft.selectedPatientId ? { ...entry, registrationFeeDue: false } : entry),
     receipt, payment: receipt.payment, failureHold: null, paymentRecovery: undefined,
-    confirmedPaymentPending: undefined, reservationSkipped: undefined, stage: "confirmation" };
+    confirmedPaymentPending: undefined, confirmedRetryUntil: undefined, reservationSkipped: undefined, stage: "confirmation" };
 }
 
 /** Authentication and an explicit patient choice precede slot selection. */
@@ -187,10 +188,12 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
   if (useHealthCredits && !raw.identity) return null;
   const paymentRecovery = raw.paymentRecovery;
   const confirmedPaymentPending = raw.confirmedPaymentPending;
+  const confirmedRetryUntil = raw.confirmedRetryUntil;
   const reservationSkipped = raw.reservationSkipped;
   if (paymentRecovery !== undefined && paymentRecovery !== "cancelled" && paymentRecovery !== "failed") return null;
   if (confirmedPaymentPending !== undefined && confirmedPaymentPending !== "cancelled" && confirmedPaymentPending !== "failed") return null;
   if (confirmedPaymentPending && (!raw.receipt || raw.payment !== "hospital" || paymentRecovery || raw.failureHold)) return null;
+  if (confirmedRetryUntil !== undefined && (!confirmedPaymentPending || typeof confirmedRetryUntil !== "number" || !Number.isSafeInteger(confirmedRetryUntil) || confirmedRetryUntil <= 0)) return null;
   if (reservationSkipped !== undefined && typeof reservationSkipped !== "boolean") return null;
   if (paymentRecovery && (!raw.identity || !raw.selectedPatientId || !raw.failureHold || raw.receipt || raw.payment !== "online")) return null;
   if (reservationSkipped && (!paymentRecovery || raw.stage !== "review")) return null;
@@ -209,7 +212,10 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
       ...(sponsorshipId !== undefined ? { sponsorshipId } : {}),
       ...(useHealthCredits !== undefined ? { useHealthCredits } : {}),
       ...(paymentRecovery ? { paymentRecovery } : {}),
-      ...(confirmedPaymentPending ? { confirmedPaymentPending } : {}),
+      ...(confirmedPaymentPending && safe.receipt ? {
+        confirmedPaymentPending,
+        confirmedRetryUntil: typeof confirmedRetryUntil === "number" ? confirmedRetryUntil : safe.receipt.createdAt + HOLD_DURATION_MS,
+      } : {}),
       ...(reservationSkipped ? { reservationSkipped } : {}),
     };
   }

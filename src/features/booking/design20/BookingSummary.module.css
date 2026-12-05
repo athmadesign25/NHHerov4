@@ -1,5 +1,5 @@
 .container { max-width: calc(var(--space-128) * 8.5); --booking-dock-space: var(--space-24); }
-.page.page { padding-top: calc(var(--nav-height) + var(--space-8)); background: var(--booking-page-background); }
+.page.page { padding-top: calc(var(--nav-height) + var(--space-8)); background: var(--doctor-listing-background); }
 .backNav { margin-bottom: var(--space-8); }
 .back { display: inline-flex; align-items: center; gap: var(--space-8); min-height: calc(var(--space-40) + var(--space-4)); padding: 0; border: 0; background: none; color: var(--color-primary); font: inherit; font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; text-decoration: none; cursor: pointer; transition: color var(--duration-fast); }
 .back svg { flex-shrink: 0; }
@@ -17,7 +17,7 @@
 .appointmentHeading { display: flex; align-items: baseline; gap: var(--space-16); margin-bottom: var(--space-16); }
 .appointmentHeading h2 { margin: 0; font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-body); }
 .doctor { display: flex; align-items: center; gap: var(--space-12); margin-bottom: var(--space-24); }
-.doctorPhoto { display: grid; place-items: center; flex-shrink: 0; width: var(--space-40); height: var(--space-40); border-radius: var(--radius-md); object-fit: cover; object-position: center 22%; background: var(--journey-paper-raised); color: var(--d7-muted); }
+.doctorPhoto { display: grid; place-items: center; flex-shrink: 0; width: var(--space-40); height: var(--space-40); border-radius: var(--booking-avatar-radius); object-fit: cover; object-position: center 22%; background: var(--journey-paper-raised); color: var(--d7-muted); }
 .doctorIdentity { flex: 1; min-width: 0; }
 .doctorIdentity h3 { font-size: var(--font-size-base); font-weight: 500; line-height: var(--leading-body); overflow-wrap: anywhere; }
 .doctorIdentity p { margin-top: var(--space-4); font-size: var(--font-size-sm); color: var(--d7-muted); line-height: var(--leading-body); overflow-wrap: anywhere; }
@@ -70,7 +70,7 @@
 .savingsValue { display: inline-grid; font-variant-numeric: tabular-nums; }
 .savingsValue > strong { grid-area: 1 / 1; font-weight: 600; white-space: nowrap; }
 .panel button:disabled { opacity: .5; cursor: not-allowed; }
-.panel :is(button, input, summary, a):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
+.panel :is(button, input[type="checkbox"], input[type="radio"], summary, a):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
 .panel :is(button, h2) { scroll-margin-top: calc(var(--nav-height) + var(--space-24)); scroll-margin-bottom: var(--booking-dock-space); }
 .hospitalLine { overflow-wrap: anywhere; }
 .distancePill { --distance-tint: color-mix(in srgb, var(--d7-muted) 25%, var(--color-primary)); position: relative; display: inline-flex; vertical-align: middle; margin-inline-start: var(--space-8); align-items: center; justify-content: center; gap: var(--space-4); min-height: var(--space-24); padding-inline: var(--space-8); border-radius: var(--radius-full); background: color-mix(in srgb, var(--distance-tint) 5%, transparent); color: var(--d7-muted); font-size: var(--font-size-xs); font-weight: 400; line-height: var(--leading-body); text-decoration: none; white-space: nowrap; backdrop-filter: blur(var(--space-8)); transition: background-color var(--duration-fast); }

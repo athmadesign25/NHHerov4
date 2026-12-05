@@ -36,7 +36,7 @@
   }
 }
 .searchOutline.searchOutline { inset: calc(var(--space-1) * -1); box-sizing: border-box; }
-.searchOutlineSurface:is(:hover, :focus-within) > .searchOutline { opacity: 0.6; }
+.searchOutlineSurface:is(:hover, :focus-within):not(:has(dialog[open])) > .searchOutline { opacity: 0.6; }
 @media (prefers-reduced-motion: reduce) {
   .searchOutline.searchOutline { animation: none; transition: none; }
 }

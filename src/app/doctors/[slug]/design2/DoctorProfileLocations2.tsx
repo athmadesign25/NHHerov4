@@ -2,7 +2,6 @@
 
 import type { ConsultationMode, DoctorListingItem } from "@/features/search/doctorListing";
 import { selectDesign17ProfileHospital } from "@/features/search/design17Profile";
-import { getDesign16HospitalPreview } from "@/features/search/design16HospitalPreview";
 import { getDesign20BookingDoctor } from "@/features/search/design20Directory";
 import { getDoctorProfileHospitalImage } from "@/features/search/doctorProfileHospitalImages";
 import DoctorProfileConsultationCard from "./DoctorProfileConsultationCard";
@@ -23,14 +22,10 @@ export default function DoctorProfileLocations2({ doctor, hospitals, onBook }: P
     <header className={styles.chapterHeading}><h2 id="profile-locations-heading">Hospitals &amp; Clinics availability</h2></header>
     <ul className={styles.locations}>
       {hospitals.map(hospital => {
-        const preview = getDesign16HospitalPreview(hospital);
-        const directions = preview?.directionsUrl ?? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(hospital)}`;
-        const distance = doctor.practiceLocations?.find(location => location.hospital === hospital)?.distanceKm ?? preview?.distanceKm;
-        const distanceLabel = distance !== undefined ? `${distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km` : "Directions";
         const canBook = !!onBook && doctor.modes.hospital && bookableHospitals.includes(hospital);
         return <DoctorProfileConsultationCard key={hospital} title={hospital}
           doctor={selectDesign17ProfileHospital(doctor, hospital)} mode="hospital"
-          image={getDoctorProfileHospitalImage(hospital)} directions={{ href: directions, label: distanceLabel }}
+          image={getDoctorProfileHospitalImage(hospital)}
           onBook={canBook ? () => onBook?.("hospital", hospital) : undefined} />;
       })}
       {doctor.modes.video && <DoctorProfileConsultationCard title="Video consultation" doctor={doctor} mode="video"

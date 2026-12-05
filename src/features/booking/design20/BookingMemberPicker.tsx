@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Check, ChevronDown, Plus } from "lucide-react";
 import type { SavedPatient } from "../design14/patients";
-import MemberAvatar from "../design17/MemberAvatar";
+import BookingAvatar from "../shared/BookingAvatar";
 import { design17PatientAvatar } from "../design17/patients";
 import styles from "./BookingMemberPicker.module.css";
 
@@ -42,13 +42,13 @@ export default function BookingMemberPicker({ patients, selectedId, busy, onSele
           disabled={busy}
           onChange={() => onSelect(entry.id)}
         />
-        <span className={styles.check} aria-hidden>{entry.id === selectedId && <Check size={12} strokeWidth={3} />}</span>
-        <MemberAvatar src={design17PatientAvatar(entry)} name={entry.patient.name} size={40} className={styles.avatar} />
+        <BookingAvatar src={design17PatientAvatar(entry)} name={entry.patient.name} colorfulInitials />
         <span className={styles.copy}><strong>{entry.patient.name}</strong><small>{memberMeta(entry)}</small></span>
+        <span className={styles.check} aria-hidden>{entry.id === selectedId && <Check size={12} strokeWidth={3} />}</span>
       </label>)}
     </div>
     <div className={styles.actions}>
-      {patients.length < 10 && <button type="button" className={styles.add} disabled={busy} onClick={onAdd}><span className={styles.addIcon} aria-hidden><Plus size={16} /></span>Add new member</button>}
+      {patients.length < 10 && <button type="button" className={styles.add} disabled={busy} onClick={onAdd}><span className={styles.addIcon} aria-hidden><Plus size={20} /></span><span className={styles.copy}><strong>Add new member</strong><small>Create new profile</small></span></button>}
       {!showAllMembers && patients.length > 3 && <button type="button" className={styles.expand} disabled={busy} aria-expanded={expanded} aria-controls={`${id}-members`} onClick={() => setExpanded(value => !value)}>
         {expanded ? "Show fewer members" : "View all members"}<ChevronDown size={14} aria-hidden />
       </button>}

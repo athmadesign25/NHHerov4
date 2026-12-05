@@ -313,7 +313,7 @@
 .input:focus {
   outline: none;
   border-color: var(--blue-brand);
-  box-shadow: var(--shadow-focus-ring);
+  box-shadow: none;
 }
 
 .ctaRow {

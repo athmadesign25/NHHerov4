@@ -5,37 +5,38 @@ import type Lenis from "lenis";
 
 export default function SmoothScroll() {
   useEffect(() => {
-    const scrollWindow = window as unknown as { lenis?: Lenis; __lenis?: Lenis };
-    let active = true;
     let lenis: Lenis | undefined;
     let rafId = 0;
+    let disposed = false;
+    const scrollWindow = window as unknown as { lenis?: Lenis; __lenis?: Lenis };
 
-    async function initLenis() {
-      const { default: SmoothScroller } = await import("lenis");
-      // An effect can be cleaned up before its import resolves, including during a development remount.
-      if (!active) return;
-      const instance = new SmoothScroller({
+    const initLenis = async () => {
+      const { default: Lenis } = await import("lenis");
+      // Strict Mode can clean up this effect before the import resolves. Never
+      // leave a second scroll controller and RAF loop running after remount.
+      if (disposed) return;
+      lenis = new Lenis({
         duration: 1.2,
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         touchMultiplier: 2,
         infinite: false,
       });
-      lenis = instance;
-      scrollWindow.lenis = instance;
-      scrollWindow.__lenis = instance;
+      scrollWindow.lenis = lenis;
+      scrollWindow.__lenis = lenis;
 
       function raf(time: number) {
-        instance.raf(time);
+        if (disposed) return;
+        lenis?.raf(time);
         rafId = requestAnimationFrame(raf);
       }
       rafId = requestAnimationFrame(raf);
-    }
+    };
 
-    void initLenis();
+    initLenis();
     return () => {
-      active = false;
-      cancelAnimationFrame(rafId);
+      disposed = true;
       lenis?.destroy();
+      cancelAnimationFrame(rafId);
       if (scrollWindow.lenis === lenis) delete scrollWindow.lenis;
       if (scrollWindow.__lenis === lenis) delete scrollWindow.__lenis;
     };

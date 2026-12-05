@@ -618,6 +618,7 @@
 
 /* Mobile: bottom sheet */
 @media (max-width: 640px) {
+  .filterDrawerOpen .filterPanelHeader { border-bottom: var(--booking-sheet-header-border); }
   .filterDrawerOpen :is(.filterGroup, .filterAccordionItem) { border-bottom-color: var(--color-sheet-row-divider); }
   .filterPanel.filterDrawerOpen {
     top: auto;

@@ -35,6 +35,7 @@ const { design20Pricing } = await import('../src/features/booking/design20/prici
 const { patientErrors, patientForIdentity } = await import('../src/features/booking/design15/model.ts');
 const { design20FlowUrl } = await import('../src/features/booking/design20/model.ts');
 const { default: PaymentDetails } = await import('../src/features/booking/design20/summary5/PaymentDetails.tsx');
+const { default: PendingPaymentActions } = await import('../src/features/booking/design20/confirmation8/PendingPaymentActions.tsx');
 const { createElement } = await import('react');
 const { renderToStaticMarkup } = await import('react-dom/server');
 
@@ -56,7 +57,7 @@ test('fully covered bookings offer one direct booking action with no pay-zero la
   }
   const pricing = design20Pricing('₹250', undefined, 'nh-staff', true);
   assert.equal(pricing.amounts.total, 0);
-  const markup = renderToStaticMarkup(createElement(PaymentDetails, { pricing, mode: 'hospital', busy: false, disabled: false, recovery: false, onSubmit() {}, onSkip() {} }));
+  const markup = renderToStaticMarkup(createElement(PaymentDetails, { pricing, mode: 'hospital', busy: false, disabled: false, recovery: false, onSubmit() {} }));
   assert.match(markup, /Fully covered/);
   assert.match(markup, /NH Staff/);
   assert.match(markup, /Book appointment/);
@@ -66,14 +67,25 @@ test('recovery keeps retry online and does not offer a second hospital booking',
   assert.deepEqual(summaryPaymentActions(100, 'hospital', undefined, true), [{payment: 'online', label: 'Retry payment'}]);
   assert.equal(summaryPaymentActions(0, 'hospital', undefined, true)[0].label, 'Book appointment');
 });
-test('payment recovery presents Skip before Retry and keeps benefits in the bill', () => {
+test('payment recovery offers only Retry payment and keeps benefits in the bill', () => {
   const pricing = design20Pricing('₹2,250', undefined, undefined, true);
-  const markup = renderToStaticMarkup(createElement(PaymentDetails, { pricing, mode: 'hospital', busy: false, disabled: false, recovery: true, memberFeedback: '', onDismissMemberFeedback() {}, onSubmit() {}, onSkip() {} }));
-  assert.match(markup, />Skip<\/button>/);
+  const markup = renderToStaticMarkup(createElement(PaymentDetails, { pricing, mode: 'hospital', busy: false, disabled: false, recovery: true, memberFeedback: '', onDismissMemberFeedback() {}, onSubmit() {} }));
   assert.match(markup, />Retry payment<\/button>/);
-  assert.ok(markup.indexOf('>Skip</button>') < markup.indexOf('>Retry payment</button>'));
   assert.match(markup, /Health credits/);
-  assert.doesNotMatch(markup, /Pay at hospital|Skip for now/);
+  assert.doesNotMatch(markup, /Pay at hospital|Skip|Pay later/);
+});
+test('a held online payment offers a single retry until the slot expires', () => {
+  for (const status of ['failed', 'cancelled', 'reserved']) {
+    const recovery = { status, seconds: 600, expired: false, busy: false, onRetry() {}, onChooseSlot() {} };
+    const render = expired => renderToStaticMarkup(createElement(PendingPaymentActions, { recovery: { ...recovery, expired }, covered: false }));
+    const held = render(false);
+    assert.equal((held.match(/<button /g) ?? []).length, 1);
+    assert.match(held, />Retry payment<\/button>/);
+    const released = render(true);
+    assert.match(released, />Book again<\/button>/);
+    assert.match(released, />See other slots<\/button>/);
+    assert.doesNotMatch(released, /Retry payment/);
+  }
 });
 test('name, age and gender form a valid member without requesting relationship', () => {
   const identity = {method: 'email', value: 'preview@example.com'};

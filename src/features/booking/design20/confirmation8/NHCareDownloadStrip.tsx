@@ -16,6 +16,9 @@ export default function NHCareDownloadStrip() {
       <a href="https://apps.apple.com/in/app/nh-care-consult-a-doctor/id1527084992" target="_blank" rel="noopener noreferrer" aria-label="Download NH Care on the App Store (opens in a new tab)"><Image src="/App store.svg" alt="Download on the App Store" width={140} height={46} /></a>
     </div>
     </div>
-    <div className={styles.qr}><p><span>Scan QR on mobile to</span><span>download the NH Care app</span></p><Image src="/app-download-QR.png" alt="QR code to download the NH Care app" width={144} height={144} /></div>
+    <div className={styles.qr}>
+      <p>Scan the QR code<br />to download the app</p>
+      <Image src="/app-download-QR.png" alt="QR code to download the NH Care app" width={144} height={144} />
+    </div>
   </section>;
 }

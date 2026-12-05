@@ -46,6 +46,7 @@ export default function FilterSearch({ value, onChange, filters, onFiltersChange
       const below = Math.max(0, bottom - rect.bottom - gap * 2);
       const above = Math.max(0, rect.top - top - gap * 2);
       const flip = below < preferredHeight && above > below;
+      menu.toggleAttribute("data-opens-above", flip);
       Object.assign(menu.style, { left: `${rect.left}px`, width: `${rect.width}px`,
         top: flip ? "auto" : `${rect.bottom + gap}px`,
         bottom: flip ? `${window.innerHeight - rect.top + gap}px` : "auto",
@@ -106,7 +107,7 @@ export default function FilterSearch({ value, onChange, filters, onFiltersChange
     }
   };
 
-  return <div ref={root} className={styles.search} data-filter-search onKeyDown={event => {
+  return <div ref={root} data-field-frame className={styles.search} data-filter-search onKeyDown={event => {
     if (event.key === "Escape" && expanded) {
       event.preventDefault(); event.stopPropagation(); setOpen(false); setActive(null);
     }

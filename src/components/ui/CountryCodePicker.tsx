@@ -36,6 +36,7 @@ export default function CountryCodePicker({ className, name, onChange }: {
       const bounds = element.getBoundingClientRect();
       const top = anchor.bottom + gap + bounds.height <= innerHeight - gap
         ? anchor.bottom + gap : Math.max(gap, anchor.top - bounds.height - gap);
+      element.toggleAttribute("data-opens-above", top < anchor.top);
       Object.assign(element.style, { top: `${top}px`, left: `${Math.max(gap, Math.min(anchor.left, innerWidth - bounds.width - gap))}px` });
     };
     const keys = (event: KeyboardEvent) => {

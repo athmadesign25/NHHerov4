@@ -19,8 +19,20 @@ export default function BookingReceipt({ pricing, headingId, payment, showHeadin
   const amountLabel = payment ? covered ? "No payment due" : payment === "online" ? "Paid online" : "Pay at hospital" : "To pay";
   const coveredBy = [pricing.hasSponsorship ? pricing.sponsorship?.label : null, pricing.hasCoupon ? "coupon savings" : null, pricing.hasHealthCredits ? "health credits" : null].filter(Boolean).join(" + ");
 
-  return <div className={styles.receipt} data-booking-receipt>
-    <div className={styles.paperShadow}>
+  const project = !reduced && collapsible;
+  const rowLayout = project ? "position" as const : false;
+  const rowTransition = { duration: project ? duration.emphasis : 0, ease: ease.out };
+  const benefitRows = [
+    ...(pricing.hasSponsorship ? [{ id: "sponsor", label: `${pricing.sponsorship?.label} benefit`, value: pricing.sponsorshipDiscount }] : []),
+    ...(pricing.hasCoupon ? [{ id: "coupon", label: "Coupon savings", value: pricing.couponDiscount }] : []),
+    ...(pricing.hasHealthCredits ? [{ id: "credits", label: "Health credits", value: pricing.healthCreditsDiscount }] : []),
+  ];
+
+  const showSavings = covered || pricing.hasDiscount;
+
+  return <motion.div layout={project} transition={rowTransition} className={styles.receipt} data-booking-receipt
+    data-has-savings={showSavings || undefined} data-animate-benefits={project || undefined}>
+    <motion.div layout={rowLayout} className={styles.paperShadow}>
       <div className={styles.paper}>
         {showHeading && <h2 id={headingId} className={styles.heading}>Payment details</h2>}
         <div className={styles.disclosure} data-expanded={expanded || undefined}>
@@ -30,8 +42,12 @@ export default function BookingReceipt({ pricing, headingId, payment, showHeadin
               <span className={styles.inlineTotal}>
                 <span className={styles.totalLabel}>{amountLabel}</span>
                 <span className={styles.amounts}>
-                  {pricing.hasDiscount && <s className={styles.originalAmount} aria-label={`Original amount ${pricing.originalTotal}`}>{pricing.originalTotal}</s>}
-                  <strong className={styles.totalAmount}><BookingAmount value={pricing.total} animated /></strong>
+                  <AnimatePresence initial={false} mode="popLayout">
+                    {pricing.hasDiscount && <motion.s key="original" className={styles.originalAmount}
+                      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={rowTransition}
+                      aria-label={`Original amount ${pricing.originalTotal}`}>{pricing.originalTotal}</motion.s>}
+                  </AnimatePresence>
+                  <motion.strong layout={rowLayout} className={styles.totalAmount}><BookingAmount value={pricing.total} animated /></motion.strong>
                 </span>
               </span>
             </span>
@@ -45,28 +61,34 @@ export default function BookingReceipt({ pricing, headingId, payment, showHeadin
           <dl className={styles.breakdown} aria-label="Bill details">
             <div><dt>Consultation fee</dt><dd>{pricing.base}</dd></div>
             {pricing.hasRegistrationFee && <div><dt>One-time registration fee</dt><dd>{pricing.registrationFee}</dd></div>}
-            {pricing.hasSponsorship && <div className={styles.saving}><dt>{pricing.sponsorship?.label} benefit</dt><dd>−{pricing.sponsorshipDiscount}</dd></div>}
-            {pricing.hasCoupon && <div className={styles.saving}><dt>Coupon savings</dt><dd>−{pricing.couponDiscount}</dd></div>}
-            {pricing.hasHealthCredits && <div className={styles.saving}><dt>Health credits</dt><dd>−{pricing.healthCreditsDiscount}</dd></div>}
-            {(pricing.hasDiscount || pricing.hasRegistrationFee) && <div className={styles.breakdownTotal}><dt>Total amount</dt><dd>{pricing.total}</dd></div>}
+            <AnimatePresence initial={false} mode="popLayout">
+              {benefitRows.map(row => <motion.div key={row.id} layout={rowLayout} className={styles.saving}
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={rowTransition}>
+                <dt>{row.label}</dt><dd>−{row.value}</dd>
+              </motion.div>)}
+              {(pricing.hasDiscount || pricing.hasRegistrationFee) && <motion.div key="total" layout={rowLayout} className={styles.breakdownTotal}
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={rowTransition}>
+                <dt>Total amount</dt><dd>{pricing.total}</dd>
+              </motion.div>}
+            </AnimatePresence>
           </dl>
           </motion.div>
         </div>
       </div>
-    </div>
-    <AnimatePresence initial={false}>
-      {(covered || pricing.hasDiscount) && <motion.div
-        key="benefit-summary"
+    </motion.div>
+    <AnimatePresence initial={false} mode="popLayout">
+      {showSavings && <motion.div
+        key="benefit-summary" layout={rowLayout}
         className={styles.savings}
         data-summary-savings
-        initial={reduced ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
+        initial={reduced ? false : { opacity: 0, y: -4 }}
+        animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: reduced ? 0 : duration.base, ease: ease.out }}
+        transition={rowTransition}
       >
         <p className={styles.savingsRow}>{savingsCopy ?? <>{payment ? "You saved " : "You’re saving "}<BookingAmount value={pricing.discount} animated /> on this booking!</>}</p>
         {covered && <p className={styles.coverage}>No payment required. {coveredBy ? `Covered by ${coveredBy}.` : "Your appointment is fully covered."}</p>}
       </motion.div>}
     </AnimatePresence>
-  </div>;
+  </motion.div>;
 }

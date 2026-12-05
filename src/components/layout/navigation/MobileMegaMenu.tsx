@@ -100,7 +100,7 @@ export default function MobileMegaMenu({ onClose, onLogin, loginOpen, isLoggedIn
       <button type="button" className={styles.back} onClick={back} aria-label="Back to previous menu"><ArrowLeft aria-hidden="true" /></button>
       <h2 ref={title} tabIndex={-1} id="mobile-menu-title">{titles[page]}</h2>
     </div> : <h2 ref={title} tabIndex={-1} id="mobile-menu-title" className={styles.visuallyHidden}>{titles.main}</h2>}
-    {searchable && <label className={styles.search}><Search aria-hidden="true" /><input aria-label={searchPlaceholder} placeholder={searchPlaceholder} value={query} onChange={e => setQuery(e.target.value)} /></label>}
+    {searchable && <label data-field-frame className={styles.search}><Search aria-hidden="true" /><input aria-label={searchPlaceholder} placeholder={searchPlaceholder} value={query} onChange={e => setQuery(e.target.value)} /></label>}
     <div className={styles.scroll} ref={panel}>
       <AnimatePresence initial={false} mode="wait" custom={direction}>
         <motion.div key={page} custom={direction} variants={{ enter: (d: number) => ({ opacity: 0, x: reduced ? 0 : d * 20 }), show: { opacity: 1, x: 0 }, exit: (d: number) => ({ opacity: 0, x: reduced ? 0 : d * -20 }) }} initial="enter" animate="show" exit="exit" transition={{ duration: reduced ? 0 : duration.base, ease: ease.out }}>

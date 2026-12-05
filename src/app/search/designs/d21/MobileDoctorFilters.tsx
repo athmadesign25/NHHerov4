@@ -65,7 +65,7 @@ export default function MobileDoctorFilters({ filters, preferences: prefs, resul
       </button>)}
     </div>
     <div ref={panel} className={styles.panel} role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${active}`} tabIndex={0}>
-      {category.search && <label className={styles.search} data-filter-search><Search size={16} aria-hidden />
+      {category.search && <label data-field-frame className={styles.search} data-filter-search><Search size={16} aria-hidden />
         <input type="search" value={query} onChange={event => onQueryChange(event.target.value)} placeholder={`Search ${category.search}`} aria-label={`Search ${category.search}`} />
       </label>}
       {facet && <fieldset className={styles.options}><legend className={styles.srOnly}>{category.label}</legend>

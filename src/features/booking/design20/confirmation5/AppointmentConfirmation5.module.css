@@ -18,7 +18,7 @@
 .person { display: flex; align-items: flex-start; gap: var(--space-12); min-width: 0; }
 .personDetails { margin: 0; min-width: 0; }
 .personDetails dd { margin: 0; }
-.patientPhoto, .doctorPhoto { display: grid; place-items: center; border-radius: var(--radius-full); object-fit: cover; color: var(--color-text-secondary); background: var(--journey-paper-raised); }
+.patientPhoto, .doctorPhoto { display: grid; place-items: center; border-radius: var(--booking-avatar-radius); object-fit: cover; color: var(--color-text-secondary); background: var(--journey-paper-raised); }
 .patientPhoto { width: var(--space-48); height: var(--space-48); flex: 0 0 var(--space-48); }
 .doctorPhoto { width: var(--space-40); height: var(--space-40); flex: 0 0 var(--space-40); object-position: center top; }
 .inlineLabel { composes: supporting from "../BookingTypography.module.css"; }

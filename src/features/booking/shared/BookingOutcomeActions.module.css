@@ -59,3 +59,7 @@
   .dock.dock { background: Canvas; border-color: CanvasText; box-shadow: none; }
   .action { border-color: ButtonText; }
 }
+
+@media (max-width: 767px) {
+  .action { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
+}

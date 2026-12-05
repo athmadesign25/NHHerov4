@@ -1,4 +1,11 @@
-.slot, .brand { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 var(--sp-4); width: var(--sp-4); height: var(--sp-4); }
+.slot, .brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--space-32);
+  width: var(--space-32);
+  height: var(--space-32);
+}
 .filled { display: block; width: calc(var(--sp-2) + var(--sp-1) / 2); height: calc(var(--sp-2) + var(--sp-1) / 2); }
 .filled > path:first-child { fill: currentColor; stroke: currentColor; }
 .filled > path:not(:first-child) { stroke: var(--color-text-inverse); }
@@ -9,9 +16,22 @@
 .sponsorGradientStart { stop-color: var(--blue-500); }
 .sponsorGradientEnd { stop-color: var(--color-primary); }
 .brand img { display: block; object-fit: contain; }
-.oneHealth { width: calc(var(--sp-4) + var(--sp-1) / 2); max-width: none; height: auto; }
+.oneHealth { width: 100%; height: auto; }
 .nh { width: var(--benefit-icon-size, var(--space-20)); height: var(--benefit-icon-size, var(--space-20)); }
 .coin { display: block; flex: none; width: var(--benefit-icon-size, var(--space-20)); height: var(--benefit-icon-size, var(--space-20)); }
 .coinGradientStart { stop-color: var(--color-health-credit-start); }
 .coinGradientEnd { stop-color: var(--color-health-credit-end); }
 .coinSymbol { fill: color-mix(in srgb, var(--journey-ink-gold) 45%, var(--color-text-inverse)); }
+.appliedTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-success) 20%, var(--color-surface));
+  color: var(--journey-paper-success);
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  white-space: nowrap;
+}

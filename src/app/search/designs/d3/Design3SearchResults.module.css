@@ -75,7 +75,7 @@
 .secondaryButton:not(:disabled):active { color: var(--d3-ui-neutral-ink, var(--color-primary-dark)); background: var(--d3-ui-pressed, var(--color-primary-light)); }
 .secondaryButton:disabled { color: var(--color-text-muted); cursor: not-allowed; }
 @media (hover: hover) {
-  .filterHeading button:not(:disabled):hover { color: var(--d3-ui-neutral-ink, var(--color-primary-dark)); text-decoration: underline; }
+  .filterHeading button:not(:disabled):hover { color: var(--d3-ui-neutral-ink, var(--color-primary-dark)); }
   .primaryButton:hover:not(:active) { background: var(--d3-ui-action-hover, var(--color-primary-dark)); }
   .secondaryButton:not(:disabled):hover:not(:active) { color: var(--d3-ui-neutral-ink, var(--color-primary-dark)); border-color: var(--d3-ui-neutral-border, var(--color-primary)); background: var(--d3-ui-hover, var(--color-bg-alt)); }
 }
@@ -95,7 +95,7 @@
 :global([data-doctor-preview]) .textLink:active { color: var(--d3-ui-ink-pressed, var(--color-text)); }
 .srOnly { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); white-space: nowrap; overflow: hidden; }
 .detailList { padding-left: var(--sp-3); margin-block: var(--sp-2); }
-.page :is(button, a, select):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.page :is(button, a):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 .page :is(button, a, input, select, summary) { scroll-margin-block: calc(var(--nav-height) + var(--sp-16) + var(--sp-3)) var(--sp-3); }
 .sidebar :is(button, a, input, select) { scroll-margin-block: var(--sp-1); }
 .sidebar:hover [data-overflow="true"] [data-filter-scrollbar] { opacity: 1; pointer-events: auto; }
@@ -193,4 +193,8 @@
 
 @media (max-width: 767px) {
   .page[data-design="d21"] .grid { gap: var(--space-12); }
+}
+
+@media (max-width: 767px) {
+  .primaryButton, .secondaryButton { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
 }

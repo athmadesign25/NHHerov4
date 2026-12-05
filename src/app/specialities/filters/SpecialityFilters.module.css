@@ -44,7 +44,6 @@
 .srOnly { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .search { display: flex; align-items: center; gap: var(--sp-1); min-height: calc(var(--sp-5) + var(--sp-1) / 2); border: 1px solid var(--d3-ui-border, var(--color-border)); border-radius: var(--radius-md); padding: var(--sp-1); margin-bottom: var(--sp-1); color: var(--d3-ui-text, var(--color-text-secondary)); background: var(--color-bg); transition: color var(--d3-ui-fast, var(--transition-fast)), border-color var(--d3-ui-fast, var(--transition-fast)); }
 .search svg { flex-shrink: 0; }
-.search:focus-within { border-color: var(--d3-ui-focus, var(--color-text-secondary)); outline: 2px solid var(--d3-ui-focus, var(--color-text-secondary)); outline-offset: -2px; }
 .search input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--color-text); font: inherit; font-size: var(--font-size-sm); font-weight: 500; }
 .search input::placeholder { color: var(--d3-ui-text, var(--color-text-secondary)); opacity: 1; }
 .clearGroup { position: absolute; inset-inline-end: var(--sp-3); display: grid; place-items: center; width: calc(var(--sp-5) + var(--sp-1) / 2); height: calc(var(--sp-5) + var(--sp-1) / 2); border-radius: var(--radius-sm); color: var(--d3-ui-text, var(--color-text-secondary)); font-size: var(--font-size-sm); font-weight: 500; transition: opacity var(--d3-ui-fast, var(--transition-fast)), color var(--d3-ui-fast, var(--transition-fast)); }

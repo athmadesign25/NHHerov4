@@ -5,13 +5,14 @@ import { ArrowLeft, Check, ChevronLeft, ChevronRight, CircleAlert, Clock3, Flask
 import { useReducedMotion } from "framer-motion";
 import JourneyHeading from "@/components/ui/JourneyHeading";
 import BookingActionBar from "@/features/booking/shared/BookingActionBar";
-import MemberAvatar from "@/features/booking/shared/MemberAvatar";
+import BookingAvatar from "@/features/booking/shared/BookingAvatar";
 import { patientAvatar } from "@/features/booking/shared/patients";
 import type { SavedPatient } from "@/features/booking/shared/types";
 import { formatBookingDate } from "@/features/booking/shared/dates";
 import useMouseDragScroll from "@/components/ui/useMouseDragScroll";
 import { cartRequiresSlot, getHealthSlots, healthDateKey, healthDates, healthEligibilityMessage, money, type HealthFacility, type HealthItem } from "./catalog";
 import { paymentStyles as bookingHeaderStyles, summaryStyles as bookingSummaryStyles } from "@/features/booking/shared/paymentStyles";
+import HealthFacilityDirections from "./HealthFacilityDirections";
 import styles from "./HealthCheckout.module.css";
 import HealthCheckoutBenefits, { type HealthCheckoutBenefitsProps } from "./HealthCheckoutBenefits";
 
@@ -50,8 +51,6 @@ export default function HealthCheckout({ items, facility, members, memberId, dat
   const eligibilityError = selectedMember ? healthEligibilityMessage(items, selectedMember.patient) : null;
   const canPay = items.length > 0 && validMember && !eligibilityError && (!needsSlot || slots.includes(time));
   const preparationNotes = [...new Set(items.map(item => item.preparation?.trim() ?? "").filter(Boolean))];
-  const hasDistance = typeof facility.distanceKm === "number" && Number.isFinite(facility.distanceKm) && facility.distanceKm >= 0;
-  const directionDestination = facility.address?.trim() || `${facility.name}, ${facility.city}`;
 
   useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
 
@@ -102,7 +101,7 @@ export default function HealthCheckout({ items, facility, members, memberId, dat
           <div className={styles.sectionHeading}><h2 id={`${id}-member`}>Booking for</h2></div>
           <div className={styles.member}>
             {selectedMember && <>
-              <MemberAvatar src={patientAvatar(selectedMember)} name={selectedMember.patient.name} size={40} className={styles.avatar} />
+              <BookingAvatar src={patientAvatar(selectedMember)} name={selectedMember.patient.name} colorfulInitials />
               <div className={styles.memberCopy}><strong>{selectedMember.patient.name}</strong><span>{selectedMember.patient.relation === "self" ? "You" : selectedMember.patient.relation.charAt(0).toUpperCase() + selectedMember.patient.relation.slice(1)} · {selectedMember.patient.age} yrs</span></div>
             </>}
           </div>
@@ -121,7 +120,7 @@ export default function HealthCheckout({ items, facility, members, memberId, dat
           <div className={styles.sectionHeading}><h2 id={`${id}-visit`}>Your visit</h2></div>
           <div className={styles.location}>
             <span className={styles.iconCircle}><MapPin size={20} aria-hidden /></span>
-            <div><span className={styles.label}>Hospital / clinic</span><p className={styles.facilityName}>{facility.name}{" "}<a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(directionDestination)}`} target="_blank" rel="noopener noreferrer" className={styles.distance} aria-label={`Get directions to ${facility.name}${hasDistance ? `, ${facility.distanceKm} kilometres away` : ""}`}>{hasDistance ? `${facility.distanceKm} km` : "Get directions"}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m10.6 2.6-8 8a2 2 0 0 0 0 2.8l8 8a2 2 0 0 0 2.8 0l8-8a2 2 0 0 0 0-2.8l-8-8a2 2 0 0 0-2.8 0Z" /><path d="M8.5 15v-4h7m-3-3 3 3-3 3" /></svg></a></p><span className={styles.locationCity}>{facility.city}</span></div>
+            <div><span className={styles.label}>Hospital / clinic</span><p className={styles.facilityName}>{facility.name}<HealthFacilityDirections facility={facility} /></p><span className={styles.locationCity}>{facility.city}</span></div>
           </div>
           {needsSlot ? <div className={styles.slotFields}>
             <div className={styles.fieldHeading}><h3 id={`${id}-dates-heading`}>Select date</h3></div>

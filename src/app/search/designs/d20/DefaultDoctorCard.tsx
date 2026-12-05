@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronDown, ChevronRight, UserRound } from "lucide-react";
+import { ChevronDown, ChevronRight, UserRound } from "lucide-react";
 import DoctorCardTags, { DoctorCardTagClearance, PreviouslyConsultedPill } from "./DoctorCardTags";
 import { indiaDate } from "@/features/booking/appointmentTime";
 import { doctorHospitals, readListingParams, withSelectedDoctorHospital, type ConsultationMode, type DoctorListingItem } from "@/features/search/doctorListing";
@@ -18,14 +18,12 @@ import HospitalLocationOption from "./HospitalLocationOption";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import NextAvailableSlot, { formatNextAppointment } from "./NextAvailableSlot";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
-import ExpertiseSummary from "./ExpertiseSummary";
 import SpecialitySummary from "./SpecialitySummary";
 import { getDesign20Availability } from "@/features/search/design20Availability";
 import { getDesign20CardContent } from "@/features/search/design20CardContent";
 import { appointmentPricing } from "@/features/booking/design17/pricing";
 import styles from "./DefaultDoctorCard.module.css";
 import { cardLayoutTransition } from "./cardMotion";
-import { duration, ease } from "@/lib/motion";
 
 interface Props {
   doctor: DoctorListingItem;
@@ -58,6 +56,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   const [selectedHospital, setSelectedHospital] = useState(doc.hospital);
   const [locOpen, setLocOpen] = useState(false);
   const [failedImage, setFailedImage] = useState<string | null>(null);
+  const hasPhoto = Boolean(doc.img) && failedImage !== doc.img;
   const [announcement, setAnnouncement] = useState("");
   const locationRef = useRef<HTMLDivElement>(null);
   const locationButtonRef = useRef<HTMLButtonElement>(null);
@@ -121,10 +120,13 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
     <div className={styles.overview}>
     <div className={styles.portraitStack}>
     <div className={`${styles.portrait} ${officialPortrait ? styles.officialPortrait : ""} ${thumbnailPortrait ? styles.thumbnailPortrait : ""}`}>
-      {doc.img && failedImage !== doc.img
-        ? <><div className={styles.photoFrame}><Image src={doc.img} alt="" fill sizes={isDesign21 ? "(max-width: 767px) 60vw, (max-width: 1199px) 48vw, (max-width: 1519px) 36vw, 408px" : "(max-width: 639px) calc(100vw - 32px), (max-width: 1199px) 48vw, (max-width: 1519px) 36vw, 408px"} loading={priority ? "eager" : "lazy"} className={styles.photo} onError={() => setFailedImage(doc.img)} /></div>
-          {thumbnailPortrait && <Image src={doc.img} alt="" fill sizes={isDesign21 ? "(max-width: 767px) 100vw, 408px" : "(max-width: 639px) 100vw, 408px"} className={styles.photoAmbient} aria-hidden />}</>
-        : <div className={styles.portraitFallback}><UserRound size={64} strokeWidth={1} aria-hidden /><span>Photo unavailable</span></div>}
+      <Link href={profileUrl} className={hasPhoto ? styles.photoFrame : styles.portraitFallback}
+        aria-label={`View profile of ${doc.name}`} tabIndex={-1}>
+        {hasPhoto
+          ? <Image src={doc.img} alt="" fill sizes={isDesign21 ? "(max-width: 767px) 60vw, (max-width: 1199px) 48vw, (max-width: 1519px) 36vw, 408px" : "(max-width: 639px) calc(100vw - 32px), (max-width: 1199px) 48vw, (max-width: 1519px) 36vw, 408px"} loading={priority ? "eager" : "lazy"} className={styles.photo} onError={() => setFailedImage(doc.img)} />
+          : <><UserRound size={64} strokeWidth={1} aria-hidden /><span>Photo unavailable</span></>}
+      </Link>
+      {hasPhoto && thumbnailPortrait && <Image src={doc.img} alt="" fill sizes={isDesign21 ? "(max-width: 767px) 100vw, 408px" : "(max-width: 639px) 100vw, 408px"} className={styles.photoAmbient} aria-hidden />}
     </div>
     </div>
     <span className={styles.scrim} aria-hidden />
@@ -138,22 +140,24 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
         <h2 id={nameId} className={styles.name} aria-label={doc.name}>
           {doc.isExecutive && !showMobileHistory && <DoctorCardTagClearance />}
           <motion.span layout={cardLayout ? "position" : false} layoutId={cardDesign === "d20" && cardLayout ? `d20-name-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>
-            <Link href={profileUrl} className={styles.nameLink} aria-label={`View profile of ${doc.name}`}><span>{doc.name}</span><ArrowRight size={14} className={styles.nameCue} aria-hidden /></Link>
-            <span className={styles.mobileName}>{doc.name.replace(/^Dr\.\s+/, "Dr.\u00a0")}</span>
-            {bookedEarlier && <PreviouslyConsultedPill besideName />}
+            <Link href={profileUrl} className={styles.nameLink} aria-label={`View profile of ${doc.name}`}>
+              {/* The word joiner keeps the chevron with the end of a wrapped name. */}
+              <span>{doc.name.replace(/^Dr\.\s+/, "Dr.\u00a0")}</span><span className={styles.nameCue} aria-hidden="true">{"\u2060"}<ChevronRight size={20} /></span>
+            </Link>
+            {bookedEarlier && <PreviouslyConsultedPill inHeading />}
           </motion.span>
         </h2>
         {(content.speciality || content.experienceValue) && <div className={styles.identityMeta}>
-          {content.speciality && <SpecialitySummary text={content.speciality} animateLayout={cardLayout}
+          {content.speciality && <SpecialitySummary text={content.speciality} profileUrl={profileUrl} nameId={nameId} animateLayout={cardLayout}
             layoutId={cardDesign === "d20" && cardLayout ? `d20-speciality-${doc.id}` : undefined} />}
           {experienceYears && <span className={styles.experience} aria-label={`${experienceYears}+ years ${content.experienceLabel}`}>
             {content.speciality && <span className={styles.metaSeparator} aria-hidden>·</span>}
             <span>{experienceYears}+ yrs</span>
           </span>}
         </div>}
-        <ExpertiseSummary terms={content.fullExpertise} />
+        <Link href={profileUrl} className={`${styles.expertise} ${styles.expertiseText} ${styles.expertiseLink}`}
+          aria-describedby={nameId} tabIndex={-1}>Expertise: {content.fullExpertise.join(" · ") || "Not listed"}</Link>
         {content.language && <p className={styles.languageMatch}>Speaks {content.language}</p>}
-        <Link href={profileUrl} className={styles.profileLink} aria-label={`View profile of ${doc.name}`}>View profile <ChevronRight size={14} aria-hidden /></Link>
       </div>
     </header>
     <div className={styles.mobileProfileRow}>
@@ -163,9 +167,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
     <motion.div className={styles.body} layoutId={cardDesign === "d20" && cardLayout && !expandFromSurface ? `d20-summary-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>
       {/* The booking container grows into the slot panel; the portrait and
           identity stay stationary beneath the backdrop throughout the morph. */}
-      {expandFromSurface && <motion.div className={styles.morphSurface} aria-hidden data-booking-source-surface
-        layoutId={reduced ? undefined : `d20-booking-surface-${doc.id}`} layoutDependency={bookingActive}
-        transition={{ layout: { duration: reduced ? 0 : duration.slow, ease: ease.standard } }} />}
+      {expandFromSurface && <div className={styles.morphSurface} aria-hidden data-booking-source-surface />}
       <div className={styles.location} ref={locationRef} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setLocOpen(false); }}>
         <div className={styles.hospitalRow}>
           {locations.length > 1 ? <button ref={locationButtonRef} type="button" className={`${styles.hospital} ${styles.hospitalSelector}`}

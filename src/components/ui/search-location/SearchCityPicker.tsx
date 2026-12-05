@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Loader2, MapPin, Navigation, Search, X } from "lucide-react";
+import { Check, ChevronDown, Loader2, MapPin, LocateFixed, Search, X } from "lucide-react";
 import type Lenis from "lenis";
 import styles from "./SearchCityPicker.module.css";
 import PickerActions from "./PickerActions";
@@ -106,7 +106,11 @@ function CityPanel({ cities, value, busy, showDeviceLocation, applyOnMobile, pan
       const panel = dialog.current;
       if (!panel) return;
       const gap = parseFloat(getComputedStyle(panel).getPropertyValue("--space-16"));
-      panel.style.setProperty("--city-picker-max-height", `${Math.max(0, window.innerHeight - panel.getBoundingClientRect().top - gap)}px`);
+      const anchor = panel.offsetParent;
+      const top = anchor instanceof HTMLElement
+        ? anchor.getBoundingClientRect().top + anchor.clientTop + panel.offsetTop - anchor.scrollTop
+        : panel.getBoundingClientRect().top;
+      panel.style.setProperty("--city-picker-max-height", `${Math.max(0, window.innerHeight - top - gap)}px`);
     };
     const outside = (event: Event) => {
       if (event.target instanceof Node && !root.current?.contains(event.target)) { restoreFocus.current = false; onClose(); }
@@ -149,12 +153,12 @@ function CityPanel({ cities, value, busy, showDeviceLocation, applyOnMobile, pan
   return <dialog ref={dialog} id={id} open={mobile ? undefined : true} className={`${styles.panel} ${mobile ? styles.sheet : styles.popover} ${panelClassName}`}
     aria-labelledby={`${id}-title`} data-has-actions={staged || undefined} aria-modal={mobile || undefined} data-lenis-prevent onKeyDown={navigateOptions}
     onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => { if (mobile && event.target === event.currentTarget) onClose(); }}>
-      <header className={styles.header}>
+      <header className={styles.header} data-booking-header={mobile ? "sheet" : "popover"}>
         <h2 id={`${id}-title`}>Choose cities</h2>
         <button type="button" className={sheetClose.control} aria-label="Close city picker" onClick={onClose}><X aria-hidden /></button>
       </header>
     <div ref={scrollViewport} className={styles.panelBody}>
-      <div className={styles.search}>
+      <div data-field-frame className={styles.search}>
         <Search aria-hidden />
         <label className={styles.srOnly} htmlFor={`${id}-search`}>Search cities</label>
         <input ref={input} id={`${id}-search`} type="search" placeholder="Search cities" value={query} autoComplete="off" maxLength={120} onChange={event => setQuery(event.target.value)} />
@@ -162,7 +166,7 @@ function CityPanel({ cities, value, busy, showDeviceLocation, applyOnMobile, pan
       </div>
       <div className={styles.results}>
         <ul ref={options} className={styles.options} aria-label="Cities">
-          {showDeviceLocation && !query.trim() && <li><button type="button" className={styles.option} disabled={busy} onClick={() => choose("__device")}><Navigation aria-hidden /><span className={styles.optionLabel}>Use my location</span></button></li>}
+          {showDeviceLocation && !query.trim() && <li><button type="button" className={styles.option} disabled={busy} onClick={() => choose("__device")}><LocateFixed aria-hidden /><span className={styles.optionLabel}>Use my location</span></button></li>}
           {visibleCities.map(city => <li key={city.value}><button type="button" className={styles.option} role="checkbox" aria-checked={isSelected(city.value)} onClick={() => choose(city.value)}>
             <span className={styles.check} aria-hidden>{isSelected(city.value) && <Check size={14} strokeWidth={2} absoluteStrokeWidth />}</span><span className={styles.optionLabel}>{city.label}</span>
           </button></li>)}

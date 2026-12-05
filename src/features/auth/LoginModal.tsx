@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef, useId } from "react";
 import { createPortal } from "react-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { duration, ease } from "@/lib/motion";
 import { X, Check, ChevronDown, Mail, Smartphone, ArrowLeft } from "lucide-react";
 import { isNewPatientDemoSession, setDemoSession } from "./demo-session";
 import sheetClose from "@/components/ui/SheetCloseButton.module.css";
@@ -20,6 +21,7 @@ import { acquireInertLease } from "@/lib/inertLease";
 interface LoginModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onExitComplete?: () => void;
   onLoginSuccess?: (identity?: AuthIdentity) => void;
   /** Opt-in keyboard/modal behaviour for the Design 3 preview. */
   manageFocus?: boolean;
@@ -28,7 +30,8 @@ interface LoginModalProps {
   previewOtp?: boolean;
 }
 
-export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocus = false, purpose = "booking", previewOtp = false }: LoginModalProps) {
+export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuccess, manageFocus = false, purpose = "booking", previewOtp = false }: LoginModalProps) {
+  const reduced = useReducedMotion();
   const acceptsPreviewOtp = DESIGN_PREVIEW_ENABLED && previewOtp;
   const [activeTab, setActiveTab] = useState<"mobile" | "email">("mobile");
   const [step, setStep] = useState<"phone" | "otp">("phone");
@@ -67,7 +70,8 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
     const releaseBackground = acquireInertLease(background);
     const focusable = () => Array.from(modal.querySelectorAll<HTMLElement>('button, input, select, a[href], [tabindex]'))
       .filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0);
-    (modal.querySelector<HTMLInputElement>('input') ?? focusable()[0])?.focus();
+    const initialFocus = window.matchMedia('(pointer: coarse)').matches ? modal : modal.querySelector<HTMLInputElement>('input');
+    (initialFocus ?? focusable()[0])?.focus({ preventScroll: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeRef.current(); }
       if (event.key !== 'Tab') return;
@@ -80,7 +84,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
     return () => {
       modal.removeEventListener('keydown', onKey);
       releaseBackground();
-      trigger?.focus({ preventScroll: true });
+      if (!verified.current && trigger?.isConnected && !trigger.closest("[inert]")) trigger.focus({ preventScroll: true });
     };
   }, [manageFocus, isOpen, mounted]);
 
@@ -202,33 +206,27 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
   // Scoped to #hero-section-search-first only — other sections (e.g. HealthPackages) drive
   // their own video play/pause via scroll position and must not be touched here.
   useEffect(() => {
-    const videos = document.querySelectorAll<HTMLVideoElement>("#hero-section-search-first video");
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      document.documentElement.style.overflow = "hidden";
-      videos.forEach(v => v.pause());
-    } else {
-      document.body.style.overflow = "";
-      document.documentElement.style.overflow = "";
-      videos.forEach(v => v.play().catch(err => console.log("Playback prevented:", err)));
-    }
-
+    if (!isOpen) return;
+    const videos = Array.from(document.querySelectorAll<HTMLVideoElement>("#hero-section-search-first video")).filter(video => !video.paused);
+    const bodyOverflow = document.body.style.overflow;
+    const rootOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    videos.forEach(video => video.pause());
     return () => {
-      document.body.style.overflow = "";
-      document.documentElement.style.overflow = "";
-      // Only force play on unmount if we were open
-      if (isOpen) {
-        document.querySelectorAll<HTMLVideoElement>("#hero-section-search-first video").forEach(v => v.play().catch(() => {}));
-      }
+      document.body.style.overflow = bodyOverflow;
+      document.documentElement.style.overflow = rootOverflow;
+      videos.forEach(video => video.play().catch(() => {}));
     };
   }, [isOpen]);
 
   if (!mounted) return null;
 
   return createPortal(
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={onExitComplete}>
       {isOpen && (
         <div
+          data-booking-login={manageFocus && purpose === "booking" || undefined}
           data-lenis-prevent="true"
           style={{
           position: "fixed",
@@ -247,14 +245,15 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : duration.fast }}
             onClick={onClose}
+            className={styles.scrim}
             style={{
               position: "absolute",
               top: 0,
               left: 0,
               right: 0,
               bottom: 0,
-              backgroundColor: "rgba(0, 0, 0, 0.4)",
               backdropFilter: "blur(12px)",
               WebkitBackdropFilter: "blur(12px)",
             }}
@@ -262,11 +261,11 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
 
           {/* Modal */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
+            initial={reduced ? false : { opacity: 0, scale: 0.98, y: 8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            ref={modalRef}
+            exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.fast } }}
+            transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }}
+            ref={modalRef} tabIndex={-1}
             role={manageFocus ? "dialog" : undefined}
             aria-modal={manageFocus ? true : undefined}
             aria-label={manageFocus ? (purpose === "history" ? "Sign in to see doctors you’ve consulted before" : "Login or register to book an appointment") : undefined}
@@ -289,16 +288,16 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
             </div>
           <div className={styles.formColumn}>
             {/* Header */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "24px" }}>
-              <button type="button" className={sheetClose.control} onClick={onClose} aria-label="Close login">
+            <header className={styles.header} data-booking-header="modal">
+              <h2 className={styles.title}>Login / Register</h2>
+              <button type="button" className={sheetClose.modalControl} onClick={onClose} aria-label="Close login">
                 <X aria-hidden />
               </button>
-            </div>
+            </header>
 
             {/* Body */}
             <div className={styles.body}>
               <div style={{ flexShrink: 0, textAlign: "center", marginBottom: "24px" }}>
-                <h2 style={{ fontSize: "var(--font-size-xl, 20px)", fontWeight: 700, color: "var(--color-text, #0f172a)", margin: "0 0 8px 0" }}>Login / Register</h2>
                 <p style={{ fontSize: "var(--font-size-sm, 14px)", color: "var(--color-text-secondary, #475569)", margin: 0, lineHeight: 1.5 }}>
                   {purpose === "history" ? "Sign in to see doctors you’ve consulted before." : "Sign in to manage appointments, access reports, and stay connected with your doctors."}
                 </p>
@@ -308,7 +307,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
               {step === "phone" ? (
                 <>
               {/* Tabs */}
-              <div style={{ display: "flex", background: "#F1F5F9", borderRadius: 24, padding: "4px", gap: "4px", marginBottom: "24px" }}>
+              <div className={styles.methodSwitch}>
                 <button
                   onClick={() => setActiveTab("mobile")}
                   style={{
@@ -408,7 +407,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                           flex: 1,
                           padding: "14px 16px",
                           borderRadius: "100px",
-                          border: `1.5px solid ${mobileError ? "var(--color-emergency)" : "var(--color-border, #e2e8f0)"}`,
+                          border: `var(--field-focus-width) solid ${mobileError ? "var(--color-emergency)" : "var(--color-border, #e2e8f0)"}`,
                           background: "#ffffff",
                           fontSize: "var(--font-size-base, 16px)",
                           color: "var(--color-text, #0f172a)",
@@ -446,7 +445,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                         width: "100%",
                         padding: "14px 16px",
                         borderRadius: "100px",
-                        border: "1.5px solid var(--color-border, #e2e8f0)",
+                        border: "var(--field-focus-width) solid var(--color-border, #e2e8f0)",
                         background: "#ffffff",
                         fontSize: "var(--font-size-base, 16px)",
                         color: "var(--color-text, #0f172a)",
@@ -537,7 +536,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
                             fontSize: "24px",
                             fontWeight: 600,
                             borderRadius: "12px",
-                            border: "1.5px solid var(--color-border, #e2e8f0)",
+                            border: "var(--field-focus-width) solid var(--color-border, #e2e8f0)",
                             background: "#ffffff",
                             color: "var(--color-text, #0f172a)",
                             outline: "none"

@@ -1,3 +1,4 @@
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import type { PatientDraft } from "../design7/model";
 import { memberDescription } from "../design20/summary5/presentation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -16,7 +17,7 @@ export default function AppointmentPatientRow({ patient, busy = false, feedback,
     <div className={styles.group}>
       <div className={styles.row} data-appointment-patient-row>
         <strong className={styles.name} title={patient.name}>{patient.name}</strong>
-        <button type="button" onClick={onChange} disabled={busy} aria-label={`Change member, currently ${patient.name}`}>Change</button>
+        {onChange && <button type="button" onClick={onChange} disabled={busy} aria-label={`Change member, currently ${patient.name}`}><BookingActionLabel>Change</BookingActionLabel></button>}
         <span role="status" className={styles.status}>
           <AnimatePresence>
             {feedback && <motion.small className={styles.feedback} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.fast, ease: ease.out }}>

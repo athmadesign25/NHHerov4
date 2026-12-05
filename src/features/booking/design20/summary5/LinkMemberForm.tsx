@@ -1,5 +1,6 @@
 "use client";
 
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { Info } from "lucide-react";
 import OtpResend from "@/features/auth/OtpResend";
@@ -28,7 +29,7 @@ export default function LinkMemberForm({ identity, busy, active, verifying, onVe
   const [delivery, setDelivery] = useState<"both" | "SMS" | "Email">("both");
   const destinations = demoMrnCodeDestinations(mrn);
   const submitting = useRef(false);
-  const focusField = (name: string) => form.current?.querySelector<HTMLInputElement>(`[name="${name}"]`)?.focus();
+  const focusField = (name: string) => form.current?.querySelector<HTMLInputElement>(`[name="${name}"]`)?.focus({ preventScroll: true });
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (busy || submitting.current) return;
@@ -57,7 +58,7 @@ export default function LinkMemberForm({ identity, busy, active, verifying, onVe
           Enter the verification code sent to {delivery !== "Email" && <>the mobile number ending in <strong>{destinations.mobileEnding}</strong></>}
           {delivery === "both" && " and "}{delivery !== "SMS" && <strong>{destinations.email}</strong>}.
         </p>}
-        <div className={formStyles.mrnSummary}><span>MRN <strong>{mrn}</strong></span><button type="button" className={formStyles.textButton} disabled={busy} onClick={() => { setCode(""); setError(""); onChangeMrn(() => focusField("mrn")); }}>Change MRN</button></div>
+        <div className={formStyles.mrnSummary}><span>MRN <strong>{mrn}</strong></span><button type="button" className={formStyles.textButton} disabled={busy} onClick={() => { setCode(""); setError(""); onChangeMrn(() => focusField("mrn")); }}><BookingActionLabel>Change MRN</BookingActionLabel></button></div>
         <MemberTextField id={`${id}-code`} name="code" label="Verification code" required inputMode="numeric" autoComplete="one-time-code" value={code} disabled={busy} error={error} onChange={event => { setCode(event.target.value.replace(/\D/g, "")); setError(""); }} />
         {active && <OtpResend method="mrn" onResend={channel => {
           setDelivery(channel === "Email" ? "Email" : "SMS");
@@ -67,7 +68,7 @@ export default function LinkMemberForm({ identity, busy, active, verifying, onVe
     </div>
     <footer className={styles.footer}>
       <button type="submit" className={styles.primary} disabled={busy || (verifying ? !code : !mrn)}>{verifying ? "Verify and link member" : "Send verification code"}</button>
-      {!verifying && <p className={formStyles.switchPath}>Not a registered member? <button type="button" className={formStyles.textButton} disabled={busy} onClick={onRegister}>Register now</button></p>}
+      {!verifying && <p className={formStyles.switchPath}>Not a registered member? <button type="button" className={formStyles.textButton} disabled={busy} onClick={onRegister}><BookingActionLabel>Register now</BookingActionLabel></button></p>}
     </footer>
   </form>;
 }

@@ -262,7 +262,7 @@
 
 .searchBox:focus-within {
   border-color: var(--blue-brand, #034EA2);
-  box-shadow: 0 0 0 3px rgba(var(--blue-brand-rgb), 0.14);
+  box-shadow: none;
 }
 
 .searchIcon {
@@ -1130,14 +1130,6 @@
   border-bottom: 1px solid var(--slate-100, #f1f5f9);
   display: flex;
   flex-direction: column;
-}
-
-.filterSheetHandle {
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--slate-300, #cbd5e1);
-  margin: 0 auto 10px;
 }
 
 .filterSheetTitleRow {

@@ -1,7 +1,6 @@
 .surface {
   --ticket-radius: var(--radius-lg);
   --ticket-notch: var(--space-6);
-  --ticket-line: var(--space-1);
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -10,12 +9,14 @@
   overflow: visible;
   pointer-events: none;
 }
-.start { stop-color: var(--ticket-gradient-start, color-mix(in srgb, var(--benefit-accent) 12%, var(--color-surface))); }
-.middle { stop-color: var(--ticket-gradient-middle, color-mix(in srgb, var(--benefit-accent) 5%, var(--color-surface))); }
+.start { stop-color: color-mix(in srgb, var(--ticket-tint, var(--benefit-accent)) 26%, var(--color-surface)); }
+.middle { stop-color: color-mix(in srgb, var(--ticket-tint, var(--benefit-accent)) 9%, var(--color-surface)); }
 .end { stop-color: var(--color-surface); }
-.outline { stroke: var(--ticket-stroke); stroke-width: var(--ticket-line); }
+.outline {
+  stroke: var(--ticket-stroke, var(--color-border));
+  stroke-width: var(--ticket-line, var(--space-1));
+  transition: stroke var(--duration-fast) var(--ease-out), stroke-width var(--duration-fast) var(--ease-out);
+}
 @media (forced-colors: active) { .outline { fill: Canvas; stroke: CanvasText; } }
 
-.start, .middle { transition: stop-color var(--duration-base) var(--ease-out); }
-.outline { transition: stroke var(--duration-base) var(--ease-out); }
-@media (prefers-reduced-motion: reduce) { .start, .middle, .outline { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .outline { transition: none; } }

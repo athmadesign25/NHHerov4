@@ -94,7 +94,7 @@
 
 @media (forced-colors: active) {
   .receipt.receipt {
-    --journey-paper-icon-bg: Canvas;
+    --color-booking-row-icon-bg: Canvas;
     --confirmation-line: CanvasText;
     background: Canvas;
     border-color: CanvasText;

@@ -21,7 +21,7 @@
 .trigger strong { font-weight: 600; color: var(--color-text-primary); }
 .trigger:hover, .close:hover { background: var(--slate-100); }
 .trigger:focus-visible, .close:focus-visible { box-shadow: var(--shadow-focus-ring); }
-.avatar { width: var(--space-32); height: var(--space-32); border-radius: var(--radius-full); object-fit: cover; flex-shrink: 0; }
+.avatar { width: var(--space-32); height: var(--space-32); border-radius: var(--booking-avatar-radius); object-fit: cover; flex-shrink: 0; }
 .chevron { flex-shrink: 0; transition: transform var(--duration-base) var(--ease-out); }
 .chevron[data-open="true"] { transform: rotate(180deg); }
 .panel {

@@ -220,7 +220,7 @@ export default function ProfileShare({ doctorName, title, profileUrl, className 
       {open && (mobileSheet ? <DoctorDetailsSheet id={panelId} title="Share" triggerRef={trigger} onClose={() => close()}>
         <div ref={panel} className={styles.sheetContent}>{shareOptions}</div>
       </DoctorDetailsSheet> : <div ref={panel} id={panelId} popover="manual" role="dialog" aria-label="Share"
-        className={`${cardStyles.locationsPopover} ${styles.popover}`} style={position} data-lenis-prevent
+        className={`${cardStyles.locationsPopover} ${styles.popover}`} style={position} data-opens-above={position.top === "auto" || undefined} data-lenis-prevent
         onPointerEnter={cancelClose} onPointerLeave={scheduleClose}>
         {shareOptions}
       </div>)}

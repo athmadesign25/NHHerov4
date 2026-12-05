@@ -1,5 +1,15 @@
 import { normalizeAuthIdentity } from "./design15/auth";
 
+const MAX_MEMBER_AGE = 120;
+
+export function earliestMemberBirthDate(today: Date): Date {
+  // The day after the 121st birthday cutoff, including leap-day cutoffs.
+  const year = today.getFullYear() - MAX_MEMBER_AGE - 1;
+  const month = today.getMonth();
+  const day = Math.min(today.getDate(), new Date(year, month + 1, 0).getDate());
+  return new Date(year, month, day + 1);
+}
+
 export function localDateValue(now = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
@@ -11,7 +21,7 @@ export function ageFromDateOfBirth(value: string, now = new Date()): string | nu
   const date = new Date(year, month - 1, day);
   if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day || value > localDateValue(now)) return null;
   const age = now.getFullYear() - year - (now.getMonth() + 1 < month || (now.getMonth() + 1 === month && now.getDate() < day) ? 1 : 0);
-  return age >= 0 && age <= 120 ? String(age) : null;
+  return age >= 0 && age <= MAX_MEMBER_AGE ? String(age) : null;
 }
 
 export function memberRegistrationErrors(patient: { dateOfBirth?: string; pincode?: string; phone: string; email: string }): Record<string, string> {

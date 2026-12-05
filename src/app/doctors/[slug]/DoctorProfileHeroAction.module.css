@@ -3,7 +3,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: calc(var(--space-40) + var(--space-4));
+  min-height: var(--booking-mobile-cta-height);
   max-width: 100%;
   padding: var(--space-8) var(--space-20);
   border: var(--space-1) solid var(--white);

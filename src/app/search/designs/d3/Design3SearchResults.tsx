@@ -1,5 +1,6 @@
 "use client";
 import LoginModal from "@/features/auth/LoginModal";
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { isNewPatientDemoSession } from "@/features/auth/demo-session";
 import { getBookingMemberSelection, getServerBookingMemberSelection, subscribeBookingMembers } from "@/features/booking/design20/memberSelection";
@@ -453,7 +454,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         date: draftDate, onDateChange: setDraftDate,
         minDate: indiaDate(availabilityNow), maxDate: indiaDate(availabilityNow, DESIGN16_BOOKING_DAYS - 1),
     };
-    const filterHeading = <div className={styles.filterHeading}><h2><Filter size={16} aria-hidden/>Filters</h2>{(filterCount > 0) && <button type="button" disabled={filterCount === 0} aria-hidden={filterCount === 0} aria-label="Clear all filters" onClick={event => { const panel = event.currentTarget.closest("aside"); clearFilters(); setFilterQuery(""); panel?.querySelector<HTMLElement>("[data-filter-search] input")?.focus({ preventScroll: true }); }}>Clear all</button>}</div>;
+    const filterHeading = <div className={styles.filterHeading}><h2><Filter size={16} aria-hidden/>Filters</h2>{(filterCount > 0) && <button type="button" disabled={filterCount === 0} aria-hidden={filterCount === 0} aria-label="Clear all filters" onClick={event => { const panel = event.currentTarget.closest("aside"); clearFilters(); setFilterQuery(""); panel?.querySelector<HTMLElement>("[data-filter-search] input")?.focus({ preventScroll: true }); }}><BookingActionLabel>Clear all</BookingActionLabel></button>}</div>;
     return <div className={`${styles.page} ${doctorTab ? `${styles.doctorPage} ${ui.theme}` : ""}`} data-design="d21" data-nav-theme="light">
     {doctorTab && <p id="d3-refinement-help" className={styles.srOnly}>{"Filters update matching doctors. Sort changes their order. Video consultation limits results to doctors offering video."}</p>}
     {(doctorTab ? <DoctorSearchTop compactMobile={true} hideTotal={true} allConsultationTypes={mode !== "video"} locationFirst={true} query={query} location={location} total={total} mode={mode} heading={doctorCopy.heading} summary={doctorCopy.summary} loading={loading} error={error} filterCount={filterCount} onOpenFilters={openFilters} onQuery={(value) => update((next) => { if (value)
@@ -546,7 +547,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
                 }
             });
         }}>
-    {filterDrawer && <SearchDialog key="filters" className={doctorTab ? mobileFilters.sheet : undefined} title={doctorTab && true ? "Filters" : "Refine your search"} mobileOnly doctorPreview={doctorTab} onClose={() => setFilterDrawer(false)} headerAction={draftHasFilters ? <button type="button" className={d21.drawerClear} aria-label="Clear all filters" onClick={() => { clearDraftFilters(); setFilterDrawer(false); }}>Clear all</button> : undefined} footer={<>
+    {filterDrawer && <SearchDialog key="filters" className={doctorTab ? mobileFilters.sheet : undefined} title={doctorTab && true ? "Filters" : "Refine your search"} mobileOnly doctorPreview={doctorTab} onClose={() => setFilterDrawer(false)} headerAction={draftHasFilters ? <button type="button" className={d21.drawerClear} aria-label="Clear all filters" onClick={() => { clearDraftFilters(); setFilterDrawer(false); }}><BookingActionLabel>Clear all</BookingActionLabel></button> : undefined} footer={<>
       {doctorTab && <span className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{loading ? "Searching…" : error ? "Results unavailable" : `${draftCount} ${draftCount === 1 ? "doctor matches" : "doctors match"} your filters`}</span>}
       {false}
       <button type="button" disabled={draftCount === 0} className={styles.primaryButton} onClick={() => {

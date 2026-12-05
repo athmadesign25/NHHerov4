@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { Check } from "lucide-react";
-import BenefitIcon from "./BenefitIcon";
+import BenefitIcon, { AppliedBenefitBadge } from "./BenefitIcon";
 import BenefitTicketSurface from "./BenefitTicketSurface";
 import styles from "./BenefitsDialog.module.css";
 
@@ -22,10 +21,13 @@ export default function BenefitOfferCard({ kind, name, saving, description, mark
     <BenefitTicketSurface />
     <div className={styles.offerHeader}>
       <div className={styles.offerCopy}>
-        <span className={styles.offerMark}>
-          {mark ?? (selected ? <span className={styles.offerApplied}><Check size={16} strokeWidth={3} aria-hidden /><span className={styles.srOnly}>Applied</span></span> : <BenefitIcon kind={kind} />)}
+        <span className={styles.offerMark} data-benefit-artwork>
+          {mark ?? <BenefitIcon kind={kind} />}
         </span>
-        <h3 className={styles.offerTitle}><span>{name}{selected && mark && <span className={styles.srOnly}> — Applied</span>}</span></h3>
+        <h3 className={styles.offerTitle}>
+          <span>{name}</span>
+          {selected && <AppliedBenefitBadge />}
+        </h3>
         <p className={styles.saving}>{saving}</p>
       </div>
       {selected

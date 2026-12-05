@@ -384,7 +384,7 @@ export default function SpecialityFilters({
                         transition={transition}
                       >
                         {options.length > 5 && (
-                          <label className={styles.search}>
+                          <label data-field-frame className={styles.search}>
                             <Search size={16} aria-hidden />
                             <input
                               type="search"

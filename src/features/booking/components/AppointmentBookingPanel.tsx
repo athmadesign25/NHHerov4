@@ -1,8 +1,9 @@
 "use client";
 
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import type { SavedPatient } from "../design14/patients";
 import AppointmentPatientRow from "./AppointmentPatientRow";
-import { SlotAccessLoginButton, type SlotAccessGate } from "./SlotAccessPreview";
+import type { SlotAccessGate } from "./SlotAccessPreview";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
@@ -10,7 +11,7 @@ import ExecutiveSlotTag from "./ExecutiveSlotTag";
 import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
-import AppointmentSelector from "@/app/search/designs/d20/AppointmentSelector";
+import AppointmentSelector, { WalkInContact } from "@/app/search/designs/d20/AppointmentSelector";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { formatBookingDate } from "@/features/booking/format";
 import { EXECUTIVE_SLOT_PREVIEW, getExecutiveSlot } from "@/features/booking/executiveSlots";
@@ -22,6 +23,7 @@ import presentation from "@/app/doctors/[slug]/DoctorProfileBooking.module.css";
 import styles from "./AppointmentBookingPanel.module.css";
 
 export interface AppointmentBookingPanelProps {
+  editingSlot?: boolean;
   slotGate?: SlotAccessGate;
   member?: SavedPatient;
   onMemberChange?: () => void;
@@ -32,7 +34,7 @@ export interface AppointmentBookingPanelProps {
   notice: string | null;
   autoSelectFirst: boolean;
   needsReplacementTime?: boolean;
-  onChange: (selection: AppointmentSelection, action?: "next-available") => void;
+  onChange: (selection: AppointmentSelection, action?: "available-slot") => void;
   /** Already formatted, so pricing remains with the booking controller. */
   price: string;
   showOnwards?: boolean;
@@ -62,7 +64,7 @@ export default function AppointmentBookingPanel({
   showDoctorImage = false,
   inMobileSheet = false,
   id, headingRef, actionRef, editActionRef, expanded = true, onOpen,
-  secondaryAction, slotGate, member, memberFeedback, onMemberChange, memberStep,
+  secondaryAction, editingSlot = false, slotGate, member, memberFeedback, onMemberChange, memberStep,
 }: AppointmentBookingPanelProps) {
   const generatedId = useId();
   const panelId = id ?? generatedId;
@@ -71,7 +73,7 @@ export default function AppointmentBookingPanel({
   const selectingMember = Boolean(memberStep?.content);
   const root = useRef<HTMLDivElement>(null);
   const wasSelectingMember = useRef(selectingMember);
-  const projectControls = !reduced && !inMobileSheet && !memberStep;
+  const projectControls = !reduced && !inMobileSheet && !memberStep && !editingSlot;
   useLayoutEffect(() => {
     const element = root.current;
     if (element && wasSelectingMember.current && !selectingMember && !reduced) {
@@ -84,6 +86,25 @@ export default function AppointmentBookingPanel({
   useLayoutEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [selectingMember]);
+  const lockedSlots = Boolean(slotGate);
+  useLayoutEffect(() => {
+    const panel = root.current;
+    if (!panel?.closest("[data-centered-booking]")) return;
+    const resetHeight = () => panel.style.removeProperty("--slot-dialog-height");
+    resetHeight();
+    window.addEventListener("resize", resetHeight);
+    return () => window.removeEventListener("resize", resetHeight);
+  }, [selectingMember, lockedSlots, inMobileSheet]);
+
+  const changeSelection: AppointmentBookingPanelProps["onChange"] = (next, action) => {
+    const panel = root.current;
+    const changesAvailability = next.mode !== selection.mode || next.hospital !== selection.hospital || next.date !== selection.date;
+    if (changesAvailability && panel?.closest("[data-centered-booking]") && !panel.style.getPropertyValue("--slot-dialog-height")) {
+      // Keep the frame steady when the new availability replaces the time rail or its footer.
+      panel.style.setProperty("--slot-dialog-height", getComputedStyle(panel).height);
+    }
+    onChange(next, action);
+  };
   const showContinue = !slotGate && (expanded || Boolean(selection.time));
   const appointmentDetails = expanded || selection.time ? <div className={presentation.selected}>
     <div className={presentation.selectionDetails}>
@@ -92,14 +113,14 @@ export default function AppointmentBookingPanel({
           ? <>{formatBookingDate(selection.date, "compact")}<span aria-hidden>·</span>{selection.time}</>
           : "Choose an available time"}</strong></SlotSelectionValue>
         {!expanded && <button ref={editActionRef} type="button" className={presentation.editSelection} onClick={onOpen}
-          disabled={busy} aria-label="Change appointment date, time and consultation details" aria-expanded={false} aria-controls={panelId}>Change</button>}
+          disabled={busy} aria-label="Change appointment date, time and consultation details" aria-expanded={false} aria-controls={panelId}><BookingActionLabel>Change</BookingActionLabel></button>}
       </div>
       {!expanded && <span className={presentation.consultationSummary}>
         {selection.mode === "hospital" ? <><ClinicLocationName location={selection.hospital} /><HospitalDirections location={selection.hospital} /></> : "Video consultation"}
       </span>}
     </div>
   </div> : <button type="button" className={presentation.summaryPrompt} onClick={onOpen}
-    disabled={busy} aria-expanded={false} aria-controls={panelId}>Choose date &amp; time</button>;
+    disabled={busy} aria-expanded={false} aria-controls={panelId}><BookingActionLabel>Choose date &amp; time</BookingActionLabel></button>;
   const appointmentPrice = <div className={presentation.price}>
     <strong>{price}</strong>{showOnwards && !selection.time && <span>onwards</span>}
     {getExecutiveSlot(selection) && <span className={styles.mobileExecutive}><ExecutiveSlotTag selection={selection} /></span>}
@@ -108,12 +129,13 @@ export default function AppointmentBookingPanel({
   return <div ref={root} className={styles.root}
     onAnimationEnd={event => { if (event.target === event.currentTarget) delete event.currentTarget.dataset.slotReveal; }}
     data-appointment-booking-panel data-expanded={expanded} data-slot-access={expanded && !selectingMember && Boolean(slotGate) || undefined}>
+    {editingSlot && <span id={`${panelId}-edit-title`} className={styles.srOnly}>Edit slot</span>}
     <AnimatePresence initial={false} mode="popLayout">
       {expanded && <motion.div key="options" id={panelId}
-        className={`${presentation.panel} ${styles.panel}`} data-appointment-options layout={projectControls ? "position" : false}
+        className={`${presentation.panel} ${styles.panel}`} data-appointment-options layoutDependency={expanded} layout={projectControls ? "position" : false}
         initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : duration.base, ease: ease.out, layout: { duration: reduced ? 0 : duration.emphasis, ease: ease.out } }}>
-        {!selectingMember && <header className={`${presentation.header} ${showDoctorImage ? styles.doctorHeader : ""}`} data-appointment-header>
+        {!selectingMember && <header className={`${presentation.header} ${showDoctorImage ? styles.doctorHeader : ""}`} data-appointment-header data-booking-header="modal">
           <div className={styles.headerIdentities}>
           {showDoctorImage ? <div className={styles.identity}>
             <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
@@ -124,16 +146,16 @@ export default function AppointmentBookingPanel({
           </div> : <div><h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>Choose your appointment</h2><p>{doctor.name}</p></div>}
           </div>
           <button type="button" className={presentation.collapse} onClick={onClose} aria-label={closeLabel}>
-            <X className={styles.closeIcon} aria-hidden />
+            <X aria-hidden />
           </button>
         </header>}
         <div ref={scrollRef} className={presentation.options} data-appointment-scroll data-lenis-prevent aria-busy={!loaded || undefined}>
           <div data-appointment-intrinsic>
-            {notice && <p className={presentation.notice} role="status">{notice}</p>}
-            <div key={selectingMember ? "member" : "slots"} inert={!loaded || undefined}>
+            {notice && !selectingMember && <p className={presentation.notice} role="status">{notice}</p>}
+            <div key={selectingMember ? "member" : "slots"} inert={!loaded || (editingSlot && busy) || undefined}>
               {memberStep?.content ?? <>
-                <AppointmentSelector animateFieldPositions={!memberStep} preserveModeHeight showHospitalDirections doctor={doctor} selection={selection}
-                  now={now} onChange={onChange} slotGate={slotGate} autoSelectFirst={loaded && autoSelectFirst} needsReplacementTime={needsReplacementTime}
+                <AppointmentSelector preserveModeHeight showHospitalDirections walkInFooter={!inMobileSheet} doctor={doctor} selection={selection}
+                  now={now} onChange={changeSelection} slotGate={slotGate} autoSelectFirst={loaded && autoSelectFirst} needsReplacementTime={needsReplacementTime}
                   patientDetails={!slotGate && member ? <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} /> : undefined} />
               </>}
             </div>
@@ -141,8 +163,8 @@ export default function AppointmentBookingPanel({
         </div>
       </motion.div>}
     </AnimatePresence>
-    {!selectingMember && expanded && slotGate && <div className={styles.guestFooter} data-appointment-login-footer inert={!loaded || undefined}><SlotAccessLoginButton {...slotGate} /></div>}
-    {!selectingMember && !(expanded && slotGate) && <motion.div layout={projectControls ? "position" : false} layoutId={projectControls ? `${panelId}-summary` : undefined}
+    {expanded && !inMobileSheet && !selectingMember && !slotGate && <footer className={styles.walkInFooter}><WalkInContact /></footer>}
+    {!selectingMember && !(expanded && slotGate) && <motion.div layoutDependency={expanded} layout={projectControls ? "position" : false} layoutId={projectControls ? `${panelId}-summary` : undefined}
       className={`${presentation.summary} ${styles.summary}`}
       data-appointment-summary
       transition={{ layout: { duration: reduced ? 0 : duration.emphasis, ease: ease.out } }}>
@@ -155,7 +177,7 @@ export default function AppointmentBookingPanel({
         <button ref={actionRef} type="button" className={presentation.primary}
           aria-expanded={showContinue ? undefined : false} aria-controls={showContinue ? undefined : panelId}
           disabled={showContinue && disabled} onClick={showContinue ? onContinue : onOpen}>
-          <span>{showContinue && busy ? "Continuing…" : "Book appointment"}</span>
+          <span>{editingSlot ? (busy ? "Confirming…" : "Confirm") : (showContinue && busy ? "Continuing…" : "Book appointment")}</span>
         </button>
       </div>
     </motion.div>}

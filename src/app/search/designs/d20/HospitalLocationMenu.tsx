@@ -1,6 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { X } from "lucide-react";
+import closeStyles from "@/components/ui/SheetCloseButton.module.css";
 import DoctorDetailsSheet, { useDoctorDetailsSheet } from "./DoctorDetailsSheet";
 import cardStyles from "./DefaultDoctorCard.module.css";
 import styles from "./HospitalLocationMenu.module.css";
@@ -59,6 +61,7 @@ export default function HospitalLocationMenu({ id, label, anchorRef, triggerRef,
     const naturalHeight = titleHeight + list.scrollHeight + parseFloat(computed.borderTopWidth) + parseFloat(computed.borderBottomWidth);
     const desiredHeight = Math.min(parseFloat(computed.maxHeight), naturalHeight);
     const opensAbove = below < desiredHeight && above > below;
+    panel.toggleAttribute("data-opens-above", opensAbove);
     const height = Math.min(desiredHeight, opensAbove ? above : below);
     panel.style.maxHeight = `${height}px`;
     panel.style.top = `${opensAbove ? rect.top - gap - height : rect.bottom + gap}px`;
@@ -82,13 +85,13 @@ export default function HospitalLocationMenu({ id, label, anchorRef, triggerRef,
       onClose();
     };
     document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
+    panel.addEventListener("keydown", escape);
     window.addEventListener("scroll", dismissOnScroll, true);
     window.addEventListener("resize", onClose);
     return () => {
       panel.hidePopover();
       document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
+      panel.removeEventListener("keydown", escape);
       window.removeEventListener("scroll", dismissOnScroll, true);
       window.removeEventListener("resize", onClose);
     };
@@ -111,7 +114,13 @@ export default function HospitalLocationMenu({ id, label, anchorRef, triggerRef,
 
   return <div ref={panelRef} popover="manual" id={id} role="region" aria-label={label}
     className={`${cardStyles.locationsPopover} ${styles.menu}`} data-lenis-prevent>
-    <p>Choose hospital</p>
+    <header className={cardStyles.popoverHeader} data-booking-header="popover">
+      <h3>Choose hospital</h3>
+      <button type="button" className={closeStyles.control} aria-label="Close hospital picker" onClick={() => {
+        onClose();
+        triggerRef.current?.focus({ preventScroll: true });
+      }}><X aria-hidden /></button>
+    </header>
     <ul ref={optionsRef} className={styles.options} onKeyDown={navigateOptions}
       onFocus={event => revealOption(event.target)}>{children}</ul>
   </div>;

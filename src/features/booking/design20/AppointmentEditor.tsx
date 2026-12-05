@@ -1,16 +1,21 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useState, type RefObject } from "react";
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { appointmentDates, DESIGN16_BOOKING_DAYS } from "../appointmentTime";
 import { getDesign3BookingSlots } from "../design3Availability";
 import type { AppointmentSelection } from "../design7/model";
 import type { BookingDoctorSummary } from "../types";
-import AppointmentSelector from "@/app/search/designs/d20/AppointmentSelector";
-import styles from "./AppointmentEditor.module.css";
+import AppointmentSlotDialog from "../components/AppointmentSlotDialog";
+import AppointmentBookingPanel from "../components/AppointmentBookingPanel";
+import useMobileBookingSheet from "../components/useMobileBookingSheet";
+import type { SavedPatient } from "../design14/patients";
+import { getAppointmentFee } from "../executiveSlots";
 
 interface Props {
   doctor: BookingDoctorSummary;
+  member?: SavedPatient;
+  returnFocusRef?: RefObject<HTMLButtonElement | null>;
   selection: AppointmentSelection;
   now: number;
   busy?: boolean;
@@ -19,13 +24,17 @@ interface Props {
 }
 
 /** Edits stay local until an available appointment is explicitly saved. */
-export default function AppointmentEditor({ doctor, selection, now: flowNow, busy = false, onSave, onCancel }: Props) {
+export default function AppointmentEditor({ doctor, member, returnFocusRef, selection, now: flowNow, busy = false, onSave, onCancel }: Props) {
   const [draft, setDraft] = useState<AppointmentSelection>(() => ({ ...selection }));
   const [needsReplacementTime, setNeedsReplacementTime] = useState(false);
   const [lastChecked, setLastChecked] = useState(flowNow);
   const now = Math.max(lastChecked, flowNow);
   const id = useId();
-  const heading = useRef<HTMLHeadingElement>(null);
+  const mobile = useMobileBookingSheet();
+  // Wait for the exit animation to unmount the dialog and release background focus.
+  useEffect(() => () => {
+    if (returnFocusRef) requestAnimationFrame(() => returnFocusRef.current?.focus({ preventScroll: true }));
+  }, [returnFocusRef]);
 
   const dates = appointmentDates(now, DESIGN16_BOOKING_DAYS);
   const profile = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: draft.hospital }));
@@ -34,8 +43,6 @@ export default function AppointmentEditor({ doctor, selection, now: flowNow, bus
   const slots = slotsFor(draft.date);
   const validSelection = draft.doctorId === doctor.id && availableModes.includes(draft.mode) && dates.includes(draft.date) && slots.some(slot => slot.time === draft.time);
   const showSlotWarning = needsReplacementTime || Boolean(draft.time && !validSelection);
-
-  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
 
   const save = () => {
     if (busy) return;
@@ -46,18 +53,14 @@ export default function AppointmentEditor({ doctor, selection, now: flowNow, bus
     setLastChecked(Date.now());
   };
 
-  return <section className={styles.editor} aria-labelledby={`${id}-heading`}>
-    <h3 id={`${id}-heading`} ref={heading} tabIndex={-1}>Change appointment</h3>
-    <fieldset className={styles.controls} disabled={busy}>
-      <legend className={styles.srOnly}>Appointment options</legend>
-      <AppointmentSelector showHospitalDirections doctor={doctor} selection={draft} now={now} needsReplacementTime={showSlotWarning} onChange={next => {
+  return <AppointmentSlotDialog mobile={mobile} doctorId={doctor.id} labelledBy={`${id}-edit-title`} onClose={onCancel}>
+    <AppointmentBookingPanel id={id} editingSlot inMobileSheet={mobile} showDoctorImage doctor={doctor} member={member}
+      selection={draft} now={now} loaded notice={null} autoSelectFirst={false} needsReplacementTime={showSlotWarning}
+      price={getAppointmentFee(profile?.fee ?? doctor.fee, draft)} busy={busy} disabled={busy || !validSelection}
+      onContinue={save} onClose={onCancel} closeLabel="Close edit slot"
+      onChange={next => {
         setDraft(next);
         setNeedsReplacementTime(showSlotWarning && !next.time);
       }} />
-    </fieldset>
-    <div className={styles.actions}>
-      <button type="button" className={styles.cancel} disabled={busy} onClick={onCancel}>Cancel</button>
-      <button type="button" className={styles.save} disabled={busy || !validSelection} onClick={save}>{busy ? "Saving…" : "Save changes"}</button>
-    </div>
-  </section>;
+  </AppointmentSlotDialog>;
 }
