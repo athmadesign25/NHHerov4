@@ -6,7 +6,6 @@ import Link from "next/link";
 import HeroParameters from "@/components/ui/HeroParameters";
 import type { ComponentProps, ReactNode } from "react";
 import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
-import ClinicalScrimToggle from "@/components/ui/ClinicalScrimToggle";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import { motion } from "framer-motion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -81,7 +80,6 @@ export default function EditorialListingHero({
           data-scrim-mode={version}
           style={sectionStyle}
         >
-          <ClinicalScrimToggle />
           <ClinicalHeroBackdrop {...photography} alt={shrinkOnScroll ? "" : imageAlt} rightFocal showMedia={!shrinkOnScroll || !isFullFoldStage} />
 
           <div className={styles.heroInner}>

@@ -281,6 +281,11 @@
 
 .contactLink:hover { color: var(--blue-700); }
 
+@media (max-width: 768px) {
+  .contactLink { color: light-dark(var(--blue-brand), var(--color-text-inverse)); }
+  .contactLink:hover { color: light-dark(var(--blue-700), var(--color-text-inverse)); }
+}
+
 @media (max-width: 640px) {
   .cardRow { grid-template-columns: 1fr; }
   .infoCard, .callout { padding: 20px; }
@@ -533,17 +538,14 @@
     box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   }
 
-  :global(html[data-nav-theme-active="dark"]) .tocLink {
+  :global(html[data-nav-theme-active="dark"]) .tocLink:not(.tocLinkActive) {
     background: rgba(var(--white-rgb), 0.08);
     border-color: rgba(var(--white-rgb), 0.2);
     color: rgba(var(--white-rgb), 0.85);
   }
 
-  :global(html[data-nav-theme-active="dark"]) .tocLinkActive {
-    background: rgba(237, 28, 36, 0.16);
-    border-color: rgba(248, 113, 113, 0.78);
-    color: #ff7b82;
-  }
+  .stickySidebarStuck .tocLinkActive { color-scheme: light; }
+  :global(html[data-nav-theme-active="dark"]) .stickySidebarStuck .tocLinkActive { color-scheme: dark; }
 
   .tocEyebrow { display: none; }
 
@@ -588,11 +590,10 @@
   .tocLink:hover { transform: none; }
 
   /* Selected state matches the app's selected control chip (e.g. applied filter chips) */
-  .tocLinkActive {
-    /* Follows the dark-blue → white page fade: light red chip on white, red-on-dark over dark blue */
-    background: var(--dyn-red-sel-bg, var(--d3-ui-selection-surface, var(--color-emergency-light)));
-    border-color: var(--dyn-red-sel-border, var(--d3-ui-selection, var(--color-emergency)));
-    color: var(--dyn-red-sel-text, var(--d3-ui-selection-label, color-mix(in srgb, var(--color-emergency) 78%, var(--color-text))));
+  .tocLink.tocLinkActive {
+    background: light-dark(var(--dyn-red-sel-bg, var(--red-50)), rgba(var(--white-rgb), 0.24));
+    border-color: light-dark(var(--dyn-red-sel-border, var(--red-600)), var(--white));
+    color: light-dark(var(--dyn-red-sel-text, var(--red-600)), var(--color-text-inverse));
     font-weight: 500; /* selected chips keep the same weight */
     transform: none;
   }
@@ -613,4 +614,14 @@
     font-size: var(--font-size-xl);
     margin-bottom: var(--space-12, 12px);
   }
+}
+
+/* First content starts 120px (web) / 70px (mobile) below the hero text, like the Treatments listing. */
+.pinWrap {
+  margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 50px - var(--hero-no-stats-trim));
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+  .pinWrap { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 52px - var(--hero-no-stats-trim)); }
 }

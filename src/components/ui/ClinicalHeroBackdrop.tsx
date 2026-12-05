@@ -2,6 +2,7 @@
 
 import { useClinicalScrim } from "./ClinicalScrimPreview";
 import Image from "next/image";
+import ResponsiveHeroPhoto from "./ResponsiveHeroPhoto";
 import CrossfadePhoto from "./CrossfadePhoto";
 import { motion, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
@@ -9,6 +10,7 @@ import styles from "./ClinicalHeroBackdrop.module.css";
 
 interface Props {
   src: string;
+  mobileSrc?: string;
   slides?: readonly string[];
   activeIndex?: number;
   alt?: string;
@@ -26,6 +28,7 @@ interface Props {
 /** Shared photography, text scrim and fold transition for library heroes. */
 export default function ClinicalHeroBackdrop({
   src,
+  mobileSrc,
   slides,
   activeIndex = 0,
   alt = "",
@@ -50,8 +53,10 @@ export default function ClinicalHeroBackdrop({
         {renderMedia ? renderMedia(styles.heroBgImage) : videoSrc && !reduceMotion ? (
           <video src={videoSrc} poster={src} autoPlay loop muted playsInline aria-hidden="true" className={styles.heroBgImage} style={imagePosition ? { objectPosition: imagePosition } : undefined} />
         ) : multiSlides ? (
-          <CrossfadePhoto src={activeSlide} alt={alt} prioritySrc={priority ? multiSlides[0] : undefined}
+          <CrossfadePhoto src={activeSlide} mobileSrc={mobileSrc} alt={alt} prioritySrc={priority ? multiSlides[0] : undefined}
             sizes={sizes} className={styles.heroBgImage} style={imagePosition ? { objectPosition: imagePosition } : undefined} />
+        ) : mobileSrc ? (
+          <ResponsiveHeroPhoto src={src} mobileSrc={mobileSrc} alt={alt} priority={priority} sizes={sizes} className={styles.heroBgImage} style={imagePosition ? { objectPosition: imagePosition } : undefined} />
         ) : (
           <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className={styles.heroBgImage} style={imagePosition ? { objectPosition: imagePosition } : undefined} />
         )}

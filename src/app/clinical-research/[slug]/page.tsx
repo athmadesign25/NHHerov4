@@ -29,12 +29,13 @@ export default function ClinicalResearchDetailPage({ params }: { params: Promise
         title={page.title}
         subtext={page.heroSubtext}
         backgroundImage={page.heroImage}
-        imageAlt={`${page.title} — Clinical Research at Narayana Health`}
-        imagePriority
-        shrinkOnScroll
+        mobileBackgroundImage={page.mobileHeroImage}
+        imageAlt={page.heroImageAlt}
+        rightFocal
+        fullFoldBelowId="clinical-research-detail-body"
       />
 
-      <div className={styles.detailBody}>
+      <div id="clinical-research-detail-body" className={styles.detailBody}>
         {page.sections.map((section) => (
           <section key={section.heading} className={styles.detailSection}>
             <h2 className={styles.detailHeading}>{section.heading}</h2>
@@ -81,7 +82,6 @@ export default function ClinicalResearchDetailPage({ params }: { params: Promise
       <BlogCtaBanner
         bg="white"
         noPaddingTop
-        eyebrow={null}
         title="Looking for Expert Medical Care?"
         subtitle="Your health matters. That’s why we make finding and booking the right doctor easy."
         primaryBtn={{ href: "/book-an-appointment", text: "Find a Specialist" }}

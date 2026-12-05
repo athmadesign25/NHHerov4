@@ -356,12 +356,14 @@ export default function StakeholderRelationsPage() {
         title={STAKEHOLDER_RELATIONS_HERO.title}
         subtext={STAKEHOLDER_RELATIONS_HERO.subtext}
         backgroundImage={STAKEHOLDER_RELATIONS_HERO.image}
-        imageAlt="Narayana Health — Stakeholder Relations"
-        imagePriority
-        shrinkOnScroll
+        mobileBackgroundImage={STAKEHOLDER_RELATIONS_HERO.mobileImage}
+        imageAlt="Two healthcare administrators reviewing a printed report"
+        rightFocal
+        fullFoldBelowId="stakeholder-relations-content"
       />
 
       <div
+        id="stakeholder-relations-content"
         className={styles.pinWrap}
         ref={wrapRef}
         style={{ ["--pin-extra" as string]: `${pinExtra}px` }}
@@ -465,7 +467,6 @@ export default function StakeholderRelationsPage() {
 
       <BlogCtaBanner
         bg="white"
-        eyebrow={null}
         title="Looking for Expert Medical Care?"
         subtitle="Your health matters. That’s why we make finding and booking the right doctor easy."
         primaryBtn={{ href: "/book-an-appointment", text: "Find a Specialist" }}

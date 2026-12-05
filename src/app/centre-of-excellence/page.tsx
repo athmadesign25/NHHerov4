@@ -14,11 +14,8 @@ import {
 } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
-import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
 import { ALL_SPECIALITIES, type SpecialityMeta } from "@/data/specialities";
 import themeStyles from "../specialities/toolbar/DoctorSearchTheme.module.css";
 import styles from "../specialities/page.module.css";
@@ -37,7 +34,7 @@ const COE_LIST = ALL_SPECIALITIES.filter((s) => s.isCoE);
 
 function CentreOfExcellenceContent() {
   const searchParams = useSearchParams();
-  const { pageMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   const [search, setSearch] = useState(() => searchParams?.get("search") || searchParams?.get("q") || "");
   const [sortBy, setSortBy] = useState("relevance");
@@ -99,55 +96,31 @@ function CentreOfExcellenceContent() {
       data-coe-page="true"
       style={{ position: "relative", ...pageMotionStyle }}
     >
-      <FullFoldLibraryBackdrop
-        src="/clinical-excellence.png"
-        alt="Senior clinicians and specialists reviewing advanced medical scans at Narayana Health Centre of Excellence"
-        heroId="centres-of-excellence"
-        rightFocal
-      />
       {/* ── 1. CONFIGURABLE LISTING HERO SECTION (MATCHING SPECIALTY LISTING) ── */}
       <ListingHeroSection
         id="centres-of-excellence"
-        hideBackdropMedia={isFullFoldStage}
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Centres of Excellence" },
         ]}
         title="Centres of Excellence"
-        subtext="Narayana Health's flagship institutes of specialized medicine — where India's leading clinical experts, breakthrough robotic & surgical technology, and compassionate care converge across cardiac sciences, oncology, neurosciences, organ transplants, and joint replacement."
-        stats={[
-          {
-            value: "10+",
-            label: "Flagship centres of excellence,\ndelivering high-volume complex care.",
-          },
-          {
-            value: "150K+",
-            label: "Advanced procedures performed,\nwith clinical precision and safety.",
-          },
-          {
-            value: "1,200+",
-            label: "Senior pioneer surgeons,\nleading multi-disciplinary care.",
-          },
-          {
-            value: "98.4%",
-            label: "Clinical success rate,\nacross complex tertiary interventions.",
-          },
+        subtext="Narayana Health's flagship institutes of specialized medicine — where leading clinical experts, robotic and surgical technology, and compassionate care converge across cardiac sciences, oncology, neurosciences and transplants."
+        parameters={[
+          { value: "10+", label: "Flagship Centres" },
+          { value: "150K+", label: "Advanced Procedures" },
+          { value: "1,200+", label: "Senior Surgeons" },
+          { value: "98.4%", label: "Clinical Success Rate" },
         ]}
-        backgroundImage="/clinical-excellence.png"
-        imageAlt="Senior clinicians and specialists reviewing advanced medical scans at Narayana Health Centre of Excellence"
+        rightFocal
+        fullFoldBelowId="coe-directory"
+        backgroundImage="/images/heroes/coe-surgical-planning.webp"
+        mobileBackgroundImage="/images/heroes/coe-surgical-planning-mobile.webp"
+        imageAlt="A surgeon reviewing scans beside a surgical robot"
       />
 
-      <DetailStickyBreadcrumb
-        currentTitle="Centres of Excellence"
-        parentLabel="Specialities"
-        parentHref="/specialities"
-        showCurrentTitleSwitcher
-        siblingPages={HEALTH_LIBRARY_SIBLING_PAGES}
-        motionKey="coe-sticky-breadcrumb"
-      />
 
       {/* ── 2. FULL-WIDTH CENTRES OF EXCELLENCE GRID ── */}
-      <section className={heroStyles.coeContainer} aria-label="Centres of Excellence directory" style={{ position: "relative", zIndex: 2 }}>
+      <section id="coe-directory" className={heroStyles.coeContainer} aria-label="Centres of Excellence directory">
         <AnimatePresence mode="popLayout">
           <motion.div className={heroStyles.coeGrid} layout>
             {filtered.map((spec, i) => (

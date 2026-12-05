@@ -7,6 +7,7 @@ import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionV
 import { ChevronRight, ChevronLeft, ChevronDown, Check, Shield, Star, Clock, MapPin, ArrowUpRight, ArrowRight, Stethoscope, Home } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import RollingNumber from "@/components/ui/RollingNumber";
 import { MetricValueReveal } from "@/components/sections/hero/Hero";
 import styles from "./SpecialityDesign2.module.css";
@@ -1953,10 +1954,8 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
           width: "100%",
         }}
       >
-        <motion.section
+        <DetailReadingHero
           id="overview"
-          className={styles.hero}
-          data-nav-theme="dark"
           style={{
             position: "relative",
             zIndex: 1,
@@ -1967,239 +1966,40 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             transformOrigin: "center top",
             willChange: !isCoE ? "transform" : undefined,
           }}
-        >
-        <div className={styles.heroBg}>
-          <video
-            src={videoSrc}
-            autoPlay
-            loop
-            muted
-            playsInline
-          />
-          <div className={styles.heroBottomFade} />
-          {isCoE && <div className={styles.coeHeroBottomOverlay} aria-hidden="true" />}
-        </div>
-
-        <div className={styles.heroInner}>
-          <div className={styles.heroSplitLayout}>
-            <div className={styles.heroContent}>
-              <motion.div
-                className={styles.heroBreadcrumbs}
-                style={{ marginBottom: "-8px", opacity: 0.6 }}
-                initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                animate={{ opacity: 0.6, y: 0, filter: "blur(0px)" }}
-                transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-              >
-                <Breadcrumbs
-                  hideOnMobile
-                  items={[
-                    { label: "Home", href: "/" },
-                    isCoE
-                      ? { label: "Centres of Excellence", href: "/centre-of-excellence" }
-                      : { label: "Specialities", href: "/specialities" },
-                    { label: title }
-                  ]}
-                />
-              </motion.div>
-              <h1 className={styles.heroTitle}>
-                <TextSweepEffect words={[title]} sweepMs={1200} delayMs={80} finalColor="#FFFFFF" />
-              </h1>
-              <motion.p
-                className={styles.heroDesc}
-                initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
-              >
-                {isCardiac
-                  ? cardiacBannerData.subtitle
-                  : "At Narayana Health, we're dedicated to providing advanced cancer care with expert doctors, modern technology, and compassionate support at every step of your journey."}
-              </motion.p>
-              <motion.div
-                initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
-                style={{ display: "inline-flex" }}
-              >
-                <Link href="/doctors" className={styles.heroButton}>
-                  Find a specialist
-                </Link>
-              </motion.div>
-
-              {/* Desktop Horizontal Stats Grid below CTA Button (> 1100px) */}
-              <motion.div
-                className={styles.desktopStatsContainer}
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
-              >
-                <div className={styles.desktopStatsGrid}>
-                  {(isCardiac
-                    ? cardiacStatsData
-                    : [
-                        { value: 300, suffix: "+", label: "Bone marrow transplants yearly,\ndelivered with specialized care." },
-                        { value: 6000, suffix: "+", label: "Cancer surgeries performed every year\nwith precision and care." },
-                        { value: 74000, suffix: "+", label: "Yearly chemotherapies, enabling\ncomplete patient treatment access." },
-                        { value: 100000, suffix: "+", label: "Radiation fractions yearly, enabled by\nadvanced expertise." },
-                      ]
-                  ).map((stat, i) => (
-                    <div className={styles.desktopMetricItem} key={i}>
-                      <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
-                        <div className={styles.desktopMetricValue}>
-                          <RollingNumber
-                            value={formatStatNumber(stat.value, stat.suffix)}
-                            delay={0.15 + i * 0.08}
-                            duration={1.2}
-                          />
-                        </div>
-                        <div className={styles.desktopMetricLabel}>
-                          {stat.label.split("\n").map((line, idx) => (
-                            <React.Fragment key={idx}>
-                              {line}
-                              {idx !== stat.label.split("\n").length - 1 && (
-                                <>
-                                  <br className={styles.metricBreak} />
-                                  <span className={styles.metricSpace}> </span>
-                                </>
-                              )}
-                            </React.Fragment>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-
-                  <div className={`${styles.desktopMetricItem} ${styles.desktopMilestoneItem}`}>
-                    <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
-                      <h3 className={styles.desktopMilestoneTitle}>
-                        {isCardiac ? cardiacMilestoneData.title : "First CAR T-Cell Therapy in South India"}
-                      </h3>
-                      <p className={styles.desktopMilestoneDesc}>
-                        {isCardiac ? (
-                          cardiacMilestoneData.desc
-                        ) : (
-                          <>
-                            India&apos;s first CAR T-cell therapy
-                            <br className={styles.metricBreak} />
-                            <span className={styles.metricSpace}> </span>
-                            for relapsed lymphoma.
-                          </>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-            </div>
-
-            {/* Right side panel adjacent to hero title (Responsive mweb <= 1100px) */}
-            <div className={styles.heroSidePanelWrap}>
-              <motion.div
-                className={styles.statsGlassContainer}
-                initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {/* Responsive mweb continuous auto-scrolling ticker (<= 1100px) */}
-                <div className={styles.mobileTickerContainer}>
-                  <div className={styles.mobileTickerTrack}>
-                    {[1, 2].map((setNum) => (
-                      <div
-                        key={setNum}
-                        className={styles.mobileTickerGroup}
-                        aria-hidden={setNum === 2 ? "true" : undefined}
-                      >
-                        {(isCardiac
-                          ? cardiacStatsData
-                          : [
-                              { value: 300, suffix: "+", label: "Bone marrow transplants yearly,\ndelivered with specialized care." },
-                              { value: 6000, suffix: "+", label: "Cancer surgeries performed every year\nwith precision and care." },
-                              { value: 74000, suffix: "+", label: "Yearly chemotherapies, enabling\ncomplete patient treatment access." },
-                              { value: 100000, suffix: "+", label: "Radiation fractions yearly, enabled by\nadvanced expertise." },
-                            ]
-                        ).map((stat, i) => (
-                          <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
-                            <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
-                              <div className={styles.metricValue}>
-                                <MetricValueReveal value={stat.value} suffix={stat.suffix} />
-                              </div>
-                              <div className={styles.metricLabel}>
-                                {stat.label.split("\n").map((line, idx) => (
-                                  <React.Fragment key={idx}>
-                                    {line}
-                                    {idx !== stat.label.split("\n").length - 1 && (
-                                      <>
-                                        <br className={styles.metricBreak} />
-                                        <span className={styles.metricSpace}> </span>
-                                      </>
-                                    )}
-                                  </React.Fragment>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-
-                        <div className={styles.milestoneSection} key={`ticker-${setNum}-milestone`}>
-                          <h3 className={styles.milestoneTitle}>
-                            {isCardiac ? cardiacMilestoneData.title : "First CAR T-Cell Therapy in South India"}
-                          </h3>
-                          <p className={styles.milestoneDesc}>
-                            {isCardiac ? (
-                              cardiacMilestoneData.desc
-                            ) : (
-                              <>
-                                India&apos;s first CAR T-cell therapy
-                                <br className={styles.metricBreak} />
-                                <span className={styles.metricSpace}> </span>
-                                for relapsed lymphoma.
-                              </>
-                            )}
-                          </p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Responsive Carousel Controls (< 1100px) */}
-                <div className={styles.statsCarouselControls}>
-                  <button
-                    type="button"
-                    className={styles.statsCarouselArrow}
-                    onClick={() => scrollToStat(Math.max(0, activeStatIndex - 1))}
-                    disabled={activeStatIndex === 0}
-                    aria-label="Previous statistic"
-                  >
-                    <ChevronLeft size={16} />
-                  </button>
-                  <div className={styles.statsCarouselDots} role="tablist" aria-label="Statistics carousel pagination">
-                    {[0, 1, 2, 3, 4].map((idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        role="tab"
-                        aria-selected={activeStatIndex === idx}
-                        aria-label={`Slide ${idx + 1} of 5`}
-                        className={`${styles.statsCarouselDot} ${activeStatIndex === idx ? styles.activeDot : ""}`}
-                        onClick={() => scrollToStat(idx)}
-                      />
-                    ))}
-                  </div>
-                  <button
-                    type="button"
-                    className={styles.statsCarouselArrow}
-                    onClick={() => scrollToStat(Math.min(4, activeStatIndex + 1))}
-                    disabled={activeStatIndex === 4}
-                    aria-label="Next statistic"
-                  >
-                    <ChevronRight size={16} />
-                  </button>
-                </div>
-              </motion.div>
-            </div>
-          </div>
-        </div>
-      </motion.section>
+          image="/doctor_patient.png"
+          videoSrc={videoSrc}
+          rightFocal
+          languageSwitcher={false}
+          bottomBlend={isCoE ? "#031224" : undefined}
+          parent={isCoE
+            ? { label: "Centres of Excellence", href: "/centre-of-excellence" }
+            : { label: "Specialities", href: "/specialities" }}
+          title={title}
+          introduction={isCardiac
+            ? cardiacBannerData.subtitle
+            : "At Narayana Health, we're dedicated to providing advanced cancer care with expert doctors, modern technology, and compassionate support at every step of your journey."}
+          primaryAction={{ href: "/doctors", label: "Find a specialist" }}
+          metrics={(isCardiac
+            ? cardiacStatsData
+            : [
+                { value: 300, suffix: "+", label: "Bone marrow transplants yearly,\ndelivered with specialized care." },
+                { value: 6000, suffix: "+", label: "Cancer surgeries performed every year\nwith precision and care." },
+                { value: 74000, suffix: "+", label: "Yearly chemotherapies, enabling\ncomplete patient treatment access." },
+                { value: 100000, suffix: "+", label: "Radiation fractions yearly, enabled by\nadvanced expertise." },
+              ]
+          ).map((stat) => ({
+            value: formatStatNumber(stat.value, stat.suffix),
+            label: stat.label.replace(/\n/g, " "),
+          }))}
+          extra={
+            <>
+              <strong>{isCardiac ? cardiacMilestoneData.title : "First CAR T-Cell Therapy in South India"}</strong>
+              <span>
+                {isCardiac ? cardiacMilestoneData.desc : "India\u2019s first CAR T-cell therapy for relapsed lymphoma."}
+              </span>
+            </>
+          }
+        />
       </div>
       <div ref={heroEndSentinelRef} style={{ height: "0px", width: "100%", pointerEvents: "none", overflow: "hidden" }} />
       {/* Scroll-animated background wrapper for seamless blue-to-white transition */}

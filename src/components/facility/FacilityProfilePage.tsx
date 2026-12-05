@@ -109,7 +109,7 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
       <section id="faq" className={`${styles.container} ${styles.section}`}>
         <FacilityHeading centered>Frequently asked questions</FacilityHeading><SpecialityFAQ faqs={faqs} theme="light" fluid />
       </section>
-      <BlogCtaBanner title="Connect with a Narayana Health Specialist Today" eyebrow={null} phoneMobileLabel="Call 24×7"
+      <BlogCtaBanner title="Connect with a Narayana Health Specialist Today" phoneMobileLabel="Call 24×7"
         subtitle="Find a doctor, explore health checkups or speak with the Narayana Health care team."
         primaryBtn={{ href: booking, text: "Book Doctor Appointment" }} secondaryBtn={{ href: packages.length ? "#packages" : "/health-packages", text: "Explore Health Packages" }} />
     </div>

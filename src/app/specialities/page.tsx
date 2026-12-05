@@ -26,7 +26,6 @@ import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import FullFoldLibraryBackdrop from "@/components/ui/FullFoldLibraryBackdrop";
 import { ALL_SPECIALITIES, SPECIALITY_CATEGORIES, type SpecialityMeta } from "@/data/specialities";
 import { NH_CITIES } from "@/lib/searchService";
 import { SpecialityFilterDialog } from "./filters";
@@ -61,7 +60,7 @@ function isCoEQuery(cat: string, classification: string, isCoEParam: boolean): b
 function SpecialitiesContent() {
   const searchParams = useSearchParams();
   const reducedMotion = Boolean(useReducedMotion());
-  const { pageMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   const isCoE = useMemo(() => {
     const cat = searchParams?.get("category") || searchParams?.get("filter") || "";
@@ -301,48 +300,32 @@ function SpecialitiesContent() {
       data-specialities-page="true"
       style={{ position: "relative", ...pageMotionStyle }}
     >
-      <FullFoldLibraryBackdrop
-        src="/doctor_patient.png"
-        alt="Doctor examining patient with stethoscope"
-        heroId="specialities"
-        belowHeroId="specialities-directory"
-        rightFocal
-      />
       {/* ── 1. CONFIGURABLE LISTING HERO SECTION ── */}
       <ListingHeroSection
         id="specialities"
-        hideBackdropMedia={isFullFoldStage}
         breadcrumbs={[
           { label: "Home", href: "/" },
           { label: "Medical Specialities" },
         ]}
         title="Our Medical Specialities"
         subtext="From complex cardiac surgeries to advanced oncology and robotic orthopaedics — Narayana Health covers every dimension of your health across 25+ hospitals and specialized clinics nationwide."
-        stats={[
-          {
-            value: "50+",
-            label: "Medical specialities,\ndelivered with specialized care.",
-          },
-          {
-            value: "25+",
-            label: "Hospitals nationwide,\nwith advanced tertiary infrastructure.",
-          },
-          {
-            value: "4,000+",
-            label: "Expert clinicians,\nwith specialized fellowship training.",
-          },
-          {
-            value: "10M+",
-            label: "Patients healed,\nwith compassionate, evidence-based care.",
-          },
+        parameters={[
+          { value: "50+", label: "Medical Specialities" },
+          { value: "25+", label: "Hospitals Nationwide" },
+          { value: "4,000+", label: "Expert Clinicians" },
+          { value: "10M+", label: "Patients Healed" },
         ]}
-        backgroundImage="/doctor_patient.png"
-        imageAlt="Doctor examining patient with stethoscope"
+        rightFocal
+        fullFoldBelowId="specialities-directory"
+        backgroundImage="/images/heroes/specialities-consultation.webp"
+        mobileBackgroundImage="/images/heroes/specialities-consultation-mobile.webp"
+        imageAlt="A physician listening to a patient during a consultation"
       />
 
       {/* ── 2. SPECIALITIES DIRECTORY & FILTERS (Clean padding-based layout matching Treatments & Blog) ── */}
       <section aria-label="Medical specialities results" style={{ position: "relative", zIndex: 2 }}>
         <LibraryDiscoveryDock
+            followsHero
             id="specialities-directory"
             defaultAlphaOpen
             currentTitle="Medical Specialties"

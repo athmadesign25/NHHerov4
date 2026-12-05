@@ -596,3 +596,9 @@
     display: none;
   }
 }
+
+/* Shared mobile breadcrumb presentation. */
+@media (max-width: 768px) {
+  .dropdownToggleBtn, .dropdownMenu { display: none; }
+  .combinedTriggerRow, .combinedTriggerRow:hover { padding: 0; gap: 0; background: none; border: 0; border-radius: 0; }
+}

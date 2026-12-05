@@ -302,7 +302,7 @@
 }
 
 /* ── Outer Margin Gradient Edge Fades (Transparent Margin Framing) ── */
-.track {
+.edgeMask {
   --carousel-fade-left: 0px;
   --carousel-fade-right: 0px;
   -webkit-mask-image: linear-gradient(to right,
@@ -317,11 +317,11 @@
       transparent 100%);
 }
 
-.track[data-fade-left="true"] {
+.edgeMask[data-fade-left="true"] {
   --carousel-fade-left: clamp(56px, 12vw, 200px);
 }
 
-.track[data-fade-right="true"] {
+.edgeMask[data-fade-right="true"] {
   --carousel-fade-right: clamp(56px, 12vw, 200px);
 }
 
@@ -353,11 +353,11 @@
 }
 
 @media (max-width: 1100px) {
-  .track[data-fade-left="true"] {
+  .edgeMask[data-fade-left="true"] {
     --carousel-fade-left: 28px;
   }
 
-  .track[data-fade-right="true"] {
+  .edgeMask[data-fade-right="true"] {
     --carousel-fade-right: 36px;
   }
 
@@ -367,11 +367,11 @@
 }
 
 @media (max-width: 768px) {
-  .track[data-fade-left="true"] {
+  .edgeMask[data-fade-left="true"] {
     --carousel-fade-left: 14px;
   }
 
-  .track[data-fade-right="true"] {
+  .edgeMask[data-fade-right="true"] {
     --carousel-fade-right: 26px;
   }
 

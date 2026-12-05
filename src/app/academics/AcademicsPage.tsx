@@ -99,11 +99,11 @@ export default function AcademicsPage() {
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Academics" }]}
         title="Academics"
         subtext="Learn where complex care is practised every day. Our teaching hospitals train the next generation of doctors, nurses and allied health professionals through structured, hands-on programmes."
-        backgroundImage="/images/academics/hero-teaching-team.webp"
-        imageAlt="A senior Narayana Health consultant reviewing scans on a tablet with young doctors and nurses"
-        imagePosition="center center"
-        imagePriority
-        shrinkOnScroll
+        backgroundImage="/images/heroes/academics-teaching.webp"
+        mobileBackgroundImage="/images/heroes/academics-teaching-mobile.webp"
+        imageAlt="A medical educator teaching a resident using an anatomical heart model"
+        rightFocal
+        fullFoldBelowId="medical-services"
       />
 
       {/* ── Medical Services: hospital carousel ── */}
@@ -339,7 +339,6 @@ export default function AcademicsPage() {
 
       <BlogCtaBanner
         bg="white"
-        eyebrow={null}
         title="Build Your Career in Clinical Excellence"
         subtitle="Talk to our academics team about eligibility, intake and how to apply."
         primaryBtn={{ href: "/contact-us", text: "Contact Academics" }}

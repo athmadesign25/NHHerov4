@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import RollingNumber from "./RollingNumber";
 import styles from "./HeroParameters.module.css";
 
@@ -21,7 +21,7 @@ function subscribeToMotion(update: () => void) {
 const canRollNumbers = () => window.matchMedia(desktopMotion).matches;
 const staticOnServer = () => false;
 
-export default function HeroParameters({ items, animated = true }: { items: readonly HeroParameter[]; animated?: boolean }) {
+export default function HeroParameters({ items, animated = true, trailing }: { items: readonly HeroParameter[]; animated?: boolean; trailing?: ReactNode }) {
   const animateNumbers = useSyncExternalStore(subscribeToMotion, canRollNumbers, staticOnServer);
   if (!items.length) return null;
 
@@ -43,6 +43,7 @@ export default function HeroParameters({ items, animated = true }: { items: read
             </div>
           );
         })}
+        {trailing && <div className={`${styles.item} ${styles.trailing}`}>{trailing}</div>}
       </dl>
     );
   }

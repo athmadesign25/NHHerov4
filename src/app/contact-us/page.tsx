@@ -14,6 +14,8 @@ export const metadata: Metadata = {
 
 const email = "info.msmc@narayanahealth.org";
 
+const introduction = "If you have a question, need medical support, or want to connect with one of our hospitals, we’re here. Reach out anytime.";
+
 function ContactLinks() {
   return (
     <>
@@ -29,17 +31,18 @@ export default function ContactPage() {
       <ContactEnquiry recipient={email}>
         <ListingHeroSection
           id="contact-hero"
-          className={styles.contactHero}
           breadcrumbs={[{ label: "Home", href: "/" }, { label: "Contact Us" }]}
           title="Contact Us"
-          subtext="If you have a question, need medical support, or want to connect with one of our hospitals, we’re here. Reach out anytime."
-          backgroundImage="/images/contact/patient-support.webp"
+          subtext={introduction}
+          backgroundImage="/images/contact/contact-coordinator.webp"
+          mobileBackgroundImage="/images/contact/contact-coordinator-mobile.webp"
           imageAlt="Patient support coordinator wearing a headset at a hospital reception desk"
-          imagePosition="78% center"
+          rightFocal
+          fullFoldBelowId="contact-enquiry"
         >
           <div className={styles.heroContacts}><ContactLinks /></div>
         </ListingHeroSection>
-        <DetailStickyBreadcrumb currentTitle="Contact Us" parentLabel="" solidSurface />
+        <DetailStickyBreadcrumb currentTitle="Contact Us" parentLabel="" />
       </ContactEnquiry>
       <section id="our-location" className={styles.locationSection} aria-labelledby="our-location-heading" data-nav-theme="light">
         <div className={styles.locationInner}><LocationFilters email={email} /></div>
@@ -47,7 +50,6 @@ export default function ContactPage() {
       <BlogCtaBanner
         bg="white"
         noPaddingTop
-        eyebrow={null}
         title="Looking for Expert Medical Care?"
         subtitle="Your health matters. That’s why we make finding and booking the right doctor easy."
         primaryBtn={{ href: "/book-an-appointment", text: "Find a Specialist" }}

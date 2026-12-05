@@ -286,3 +286,108 @@ section.dynSection { padding-top: var(--space-32); }
 @media (max-width: 640px) {
   .programCard { padding: var(--space-16); }
 }
+
+/* ─── Fellowship cards: Treatments-style frosted scrim + hover reveal ─── */
+.msOverlay {
+  --card-scrim-rest: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.14) 20%, rgba(var(--black-rgb), 0.44) 44%, rgba(var(--black-rgb), 0.66) 72%, rgba(var(--black-rgb), 0.78) 100%);
+  --card-scrim-hover: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.04) 22%, rgba(var(--slate-700-rgb), 0.28) 44%, rgba(var(--black-rgb), 0.60) 68%, rgba(var(--black-rgb), 0.78) 100%);
+  --card-scrim-mask: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.24) 16%, rgba(var(--black-rgb), 0.68) 36%, rgba(var(--black-rgb), 0.94) 54%, var(--black) 72%);
+  --card-scrim-hover-mask: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.04) 16%, rgba(var(--black-rgb), 0.18) 32%, rgba(var(--black-rgb), 0.48) 46%, rgba(var(--black-rgb), 0.84) 60%, var(--black) 74%);
+  inset: auto 0 0;
+  height: var(--library-card-scrim-height);
+  max-height: 100%;
+  background: var(--card-scrim-rest);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-scrim-mask);
+  mask-image: var(--card-scrim-mask);
+  transition: height 0.48s var(--ease-spring), backdrop-filter 0.36s ease;
+}
+
+.msOverlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--card-scrim-hover);
+  opacity: 0;
+  transition: opacity 0.36s ease;
+}
+
+.msSlot { position: relative; width: 100%; transition: padding-bottom 0.36s var(--ease-spring); }
+.msResting { transition: opacity 0.28s ease, transform 0.36s var(--ease-spring); }
+
+.msViewBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: var(--library-card-action-height);
+  margin-top: var(--space-12, 12px);
+  padding: 0 var(--font-size-xs);
+  border-radius: var(--space-8);
+  border: var(--space-1) solid var(--white);
+  background: var(--white);
+  color: var(--color-primary, var(--blue-brand));
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  box-sizing: border-box;
+  box-shadow: 0 var(--space-2) var(--space-8) rgba(var(--black-rgb), 0.2);
+  transition: background var(--duration-base) var(--ease-spring), box-shadow var(--duration-base) var(--ease-spring), opacity 0.28s ease, transform 0.36s var(--ease-spring);
+}
+.msViewBtn:hover { background: var(--slate-100); border-color: var(--slate-100); color: #023877; box-shadow: 0 var(--space-4) var(--font-size-sm) rgba(var(--black-rgb), 0.28); }
+.msViewBtn:focus-visible { outline: var(--space-2) solid var(--sky-400); outline-offset: var(--space-2); }
+
+@media (min-width: 1025px) and (hover: hover) {
+  .msViewBtn {
+    position: absolute;
+    inset: auto 0 0;
+    margin-top: 0;
+    width: 100%;
+    opacity: 0;
+    transform: translateY(var(--space-6));
+    pointer-events: none;
+  }
+
+  /* Reserve room for the button so the contact details glide up to make space. */
+  .msCard:hover .msSlot,
+  .msCard:focus-within .msSlot {
+    padding-bottom: calc(var(--library-card-action-height) + var(--space-12, 12px));
+  }
+
+  .msCard:hover .msViewBtn,
+  .msCard:focus-within .msViewBtn {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .msCard:hover .msOverlay,
+  .msCard:focus-within .msOverlay {
+    height: 100%;
+    backdrop-filter: blur(var(--space-8));
+    -webkit-backdrop-filter: blur(var(--space-8));
+    -webkit-mask-image: var(--card-scrim-hover-mask);
+    mask-image: var(--card-scrim-hover-mask);
+  }
+
+  .msCard:hover .msOverlay::after,
+  .msCard:focus-within .msOverlay::after { opacity: 1; }
+}
+
+.msViewport { position: relative; }
+.msViewport .msFadeLeft, .msViewport .msFadeRight { z-index: 3; }
+.msFadeLeft { background: linear-gradient(to right, var(--color-library-hero-base), transparent); }
+.msFadeRight { background: linear-gradient(to left, var(--color-library-hero-base), transparent); }
+
+/* First content starts 120px (web) / 70px (mobile) below the hero text, like the Treatments listing. */
+section.dynSection {
+  margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 33px - var(--hero-no-stats-trim));
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+  section.dynSection { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--font-size-5xl) - var(--hero-no-stats-trim)); }
+}

@@ -72,6 +72,7 @@
 
 .breadcrumbInner {
   width: 100%;
+  min-block-size: var(--pinned-breadcrumb-row-height, auto);
   max-width: 100%;
   margin-inline: 0;
   display: flex;
@@ -405,7 +406,7 @@
   font-family: inherit;
   font-size: var(--font-size-xs);
   font-weight: 600;
-  color: #0f172a;
+  color: var(--black); /* active page: DS black */
   cursor: pointer;
   white-space: nowrap;
   transition: color 0.18s ease;
@@ -602,5 +603,23 @@
 
   .activeFilterContext {
     display: none;
+  }
+}
+
+/* MOBILE: no page switcher in the pinned breadcrumb — just the current page title. */
+@media (max-width: 768px) {
+  .dropdownToggleBtn,
+  .dropdownMenu {
+    display: none;
+  }
+
+  /* Text only — no pill/box around the title. */
+  .combinedTriggerRow,
+  .combinedTriggerRow:hover {
+    padding: 0;
+    gap: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
   }
 }

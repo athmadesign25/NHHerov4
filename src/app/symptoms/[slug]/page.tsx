@@ -431,7 +431,6 @@ export default function SymptomDetailPage({ params }: PageProps) {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         noPaddingTop
-        eyebrow="24×7 EMERGENCY & TRIAGE NETWORK"
         title="Experiencing Severe or Sudden Symptoms?"
         subtitle="Don't ignore critical warning signs. Our emergency care units and rapid triage helpline are available 24×7 with state-of-the-art ambulances, cath labs, and trauma specialists."
         primaryBtn={{

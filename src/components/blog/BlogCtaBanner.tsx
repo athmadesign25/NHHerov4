@@ -12,8 +12,10 @@ export interface BlogCtaBannerProps {
   bg?: "white" | "dark" | "transparent";
   navTheme?: "light" | "dark";
   noPaddingTop?: boolean;
+  /** Retained for existing callers; standardized banners omit the eyebrow. */
   eyebrow?: string | null;
   eyebrowIcon?: React.ReactNode;
+
   title?: string;
   sweepTitle?: boolean;
   subtitle?: string;
@@ -39,8 +41,7 @@ export default function BlogCtaBanner({
   bg = "white",
   navTheme = bg === "white" ? "light" : "dark",
   noPaddingTop = false,
-  eyebrow,
-  eyebrowIcon,
+
   title,
   sweepTitle = false,
   subtitle,
@@ -57,7 +58,6 @@ export default function BlogCtaBanner({
   const defaults = useMemo(() => {
     if (pathname.startsWith("/symptoms")) {
       return {
-        eyebrow: "EXPERIENCING THESE SYMPTOMS?",
         title: "Consult a Narayana Health Specialist Today",
         subtitle:
           "Early clinical evaluation ensures accurate diagnosis and faster recovery. Connect with our experienced specialists across 30+ super-specialities.",
@@ -69,7 +69,6 @@ export default function BlogCtaBanner({
     }
     if (pathname.startsWith("/diseases") || pathname.startsWith("/disease")) {
       return {
-        eyebrow: "PERSONALIZED CONDITION CARE",
         title: "Connect with a Narayana Health Specialist Today",
         subtitle:
           "Get comprehensive diagnostic evaluation, second opinions, and evidence-based treatment plans from our multidisciplinary clinical teams.",
@@ -81,7 +80,6 @@ export default function BlogCtaBanner({
     }
     if (pathname.startsWith("/treatments") || pathname.startsWith("/procedures")) {
       return {
-        eyebrow: null,
         title: "Plan Your Procedure with Leading Specialists",
         subtitle:
           "Speak with our senior surgeons and care coordinators for procedure guidance, second opinions, and personalized recovery pathways.",
@@ -93,7 +91,6 @@ export default function BlogCtaBanner({
     }
     if (pathname.startsWith("/diagnostics") || pathname.startsWith("/lab-tests")) {
       return {
-        eyebrow: "NABL & NABH ACCREDITED DIAGNOSTICS",
         title: "Book a Diagnostic Test or Consult a Specialist",
         subtitle:
           "High-precision imaging, pathology, and preventive health screenings with rapid turnaround times and specialist clinical review.",
@@ -105,7 +102,6 @@ export default function BlogCtaBanner({
     }
     if (pathname.startsWith("/specialities")) {
       return {
-        eyebrow: "CENTRES OF CLINICAL EXCELLENCE",
         title: "Connect with a Narayana Health Specialist Today",
         subtitle:
           "Whether you need a primary clinical consultation, second opinion, or specialized surgical care — our 4,500+ specialists are here for you.",
@@ -117,7 +113,6 @@ export default function BlogCtaBanner({
     }
     if (pathname.startsWith("/hospitals")) {
       return {
-        eyebrow: "PAN-INDIA HOSPITAL NETWORK",
         title: "Find a Specialist at a Hospital Near You",
         subtitle:
           "Access 24×7 emergency care, state-of-the-art ICUs, and senior consultants across our accredited hospital network.",
@@ -129,7 +124,6 @@ export default function BlogCtaBanner({
     }
     if (pathname.startsWith("/book-an-appointment") || pathname.startsWith("/doctors")) {
       return {
-        eyebrow: "DEDICATED APPOINTMENT ASSISTANCE",
         title: "Need Help Finding the Right Specialist?",
         subtitle:
           "Our care coordinators can help you choose the right specialist, compare hospital units, and schedule an in-person or video consultation.",
@@ -141,7 +135,6 @@ export default function BlogCtaBanner({
     }
     if (pathname.startsWith("/blog") || pathname.startsWith("/articles")) {
       return {
-        eyebrow: null,
         title: "Connect with a Narayana Health Specialist Today",
         subtitle:
           "Whether you are seeking a primary clinical opinion, advanced surgery evaluation, or preventive screening — our specialists are here to guide you.",
@@ -152,7 +145,6 @@ export default function BlogCtaBanner({
       };
     }
     return {
-      eyebrow: "NEED PERSONALIZED MEDICAL ADVICE?",
       title: "Connect with a Narayana Health Specialist Today",
       subtitle:
         "Whether you are seeking a primary clinical opinion, advanced surgery evaluation, or specialized preventive health screening — our 4,500+ world-class consultants are here for you.",
@@ -163,13 +155,12 @@ export default function BlogCtaBanner({
     };
   }, [pathname]);
 
-  const resolvedEyebrow = eyebrow !== undefined ? eyebrow : defaults.eyebrow;
   const resolvedTitle = title || defaults.title;
   const resolvedSubtitle = subtitle || defaults.subtitle;
   const resolvedPrimaryBtn: { href: string; text: string; icon?: React.ReactNode } =
     primaryBtn || defaults.primary;
   const resolvedSecondaryBtn: { href: string; text: string; icon?: React.ReactNode } | null =
-    secondaryBtn === undefined ? defaults.secondary : secondaryBtn;
+    secondaryBtn !== undefined ? secondaryBtn : defaults.secondary;
   const resolvedPhoneDesktop = phoneText || defaults.phoneDesktop;
   const resolvedPhoneMobile = phoneMobileLabel || defaults.phoneMobile;
   const primaryClass = sectionActions
@@ -196,19 +187,14 @@ export default function BlogCtaBanner({
           <div className={styles.glowRadial} />
 
           <div className={styles.cardContent}>
-            {resolvedEyebrow && (
-              <div className={styles.eyebrowBadge}>
-                <span>{resolvedEyebrow}</span>
-              </div>
-            )}
-
             <h2 className={styles.ctaTitle}>
               {sweepTitle ? <TextSweepEffect words={[resolvedTitle]} sweepMs={1200} finalColor="var(--white)" /> : resolvedTitle}
             </h2>
 
             <p className={styles.ctaSubtitle}>{resolvedSubtitle}</p>
 
-            {children ?? <div className={styles.actionsRow}>
+            {children ?? (
+            <div className={styles.actionsRow}>
               {resolvedPrimaryBtn && (
                 /^(mailto:|tel:|https?:)/.test(resolvedPrimaryBtn.href) ? (
                   <a href={resolvedPrimaryBtn.href} className={primaryClass}>
@@ -233,7 +219,8 @@ export default function BlogCtaBanner({
                   </Link>
                 )
               )}
-            </div>}
+            </div>
+            )}
           </div>
         </div>
       </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
-import ClinicalScrimToggle from "@/components/ui/ClinicalScrimToggle";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import FullFoldLibraryBackdrop from "./FullFoldLibraryBackdrop";
 import React from "react";
@@ -35,6 +34,7 @@ export interface ListingHeroSectionProps {
   /** Existing Speciality and Centre of Excellence presentation. */
   stats?: ListingHeroStat[];
   backgroundImage?: string;
+  mobileBackgroundImage?: string;
   slides?: readonly string[];
   activeIndex?: number;
   imageAlt?: string;
@@ -70,6 +70,7 @@ function ListingHeroContent({
   stats,
   parameters,
   backgroundImage = "/doctor_patient.png",
+  mobileBackgroundImage,
   slides,
   activeIndex,
   imageAlt = "Doctor and clinical team providing compassionate healthcare",
@@ -168,7 +169,7 @@ function ListingHeroContent({
     <>
     {fullFoldBelowId && (
       <FullFoldLibraryBackdrop
-        src={backgroundImage} slides={slides} activeIndex={activeIndex} alt={imageAlt}
+        src={backgroundImage} mobileSrc={mobileBackgroundImage} slides={slides} activeIndex={activeIndex} alt={imageAlt}
         priority={imagePriority} rightFocal={rightFocal} warmPhoto={warmPhoto}
         heroId={id} belowHeroId={fullFoldBelowId}
       />
@@ -178,13 +179,13 @@ function ListingHeroContent({
         className={`${styles.hero} ${className}`}
         data-nav-theme={heroTheme}
         data-scrim-mode={version}
+        data-listing-hero
         id={id}
         style={heroMotionStyle}
       >
         {/* ── 1. BACKGROUND LAYERS & PARALLAX IMAGE ── */}
-      <ClinicalScrimToggle />
       <ClinicalHeroBackdrop
-        src={backgroundImage}
+        src={backgroundImage} mobileSrc={mobileBackgroundImage}
         slides={slides}
         activeIndex={activeIndex}
         alt={imageAlt}

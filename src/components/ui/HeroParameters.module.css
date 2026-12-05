@@ -110,3 +110,19 @@
     border-inline-start: 0;
   }
 }
+
+/* Stats appear together with the title reveal (no waiting for the subtext). */
+@keyframes parametersIn {
+  from { opacity: 0; transform: translateY(var(--font-size-xs)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .parameters { animation: parametersIn .45s var(--ease-out, ease-out) .15s backwards; }
+}
+
+/* A text item (e.g. a milestone) that rides along in the row. On wide screens the parent shows it separately. */
+.trailing { gap: var(--space-2); white-space: nowrap; }
+.trailing strong { color: var(--hero-parameter-value, var(--white)); font-size: var(--font-size-sm); font-weight: 700; line-height: var(--leading-snug); }
+.trailing span { color: var(--hero-parameter-label, rgba(var(--white-rgb), .75)); font-size: var(--font-size-xs); line-height: var(--leading-snug); }
+@media (min-width: 1101px) {
+  .trailing { display: none; }
+}

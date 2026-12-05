@@ -1525,8 +1525,8 @@
   transition: transform var(--duration-base) ease, color var(--duration-base) ease;
 }
 
-.symptomTriageItem:hover .symptomTriageArrow {
-  color: var(--color-primary, var(--blue-brand));
+.symptomTriageItem:is(:hover, :focus-visible) .symptomTriageArrow {
+  color: var(--red-600);
   transform: translate(2px, -2px);
 }
 

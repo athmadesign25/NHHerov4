@@ -9,7 +9,6 @@ import { duration, ease } from "@/lib/motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import type { FacilityGallery, LibraryEntry, MediaStory } from "./media";
 import { Award, BookOpen, Headphones, HeartHandshake, LayoutGrid, MapPin, Newspaper, Play, SlidersHorizontal } from "lucide-react";
-import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import MiniFilterChip from "@/components/ui/MiniFilterChip";
 import { directoryPreviews } from "./directoryPreviews";
@@ -34,12 +33,6 @@ const icons = {
   All: null, Videos: Play, Podcasts: Headphones, "Blogs & articles": BookOpen,
   "News & press": Newspaper, Achievements: Award, "Community activities": HeartHandshake,
 };
-const mediaSections = [
-  { label: "This week at Narayana", href: "#latest" },
-  { label: "Web series", href: "#web-series" },
-  { label: "Explore media", href: "#explore-media" },
-  ...HEALTH_LIBRARY_SIBLING_PAGES,
-];
 const pageSize = 6;
 
 function subscribeToHash(notify: () => void) {
@@ -164,7 +157,7 @@ export default function MediaExplorer({ entries, onOpen, galleries }: Props) {
           {reducedMotion ? "Explore media" : <TextSweepEffect words={["Explore media"]} finalColor="var(--news-ink)" />}
         </h2>
       </header>
-      <LibraryDiscoveryDock currentTitle="Media and News" id="media-directory" breadcrumbStartId="news-breadcrumb-start" showOrgans={false} siblingPages={mediaSections}
+      <LibraryDiscoveryDock currentTitle="Media and News" id="media-directory" breadcrumbStartId="news-breadcrumb-start" showOrgans={false} showBreadcrumbSwitcher={false}
         parentLabel="About Narayana Health" parentHref="/about-us" searchPlaceholder={placeholder} searchAriaLabel={placeholder} gradId="news-directory-search"
         searchQuery={byLocation ? query : storyQuery}
         onSearchChange={value => {

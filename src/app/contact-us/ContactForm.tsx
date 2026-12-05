@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { Check } from "lucide-react";
+import filters from "@/app/search/doctors/DoctorFilters.module.css";
 import styles from "./Contact.module.css";
 
 export default function ContactForm({ recipient }: { recipient: string }) {
@@ -26,7 +28,10 @@ export default function ContactForm({ recipient }: { recipient: string }) {
       </div>
       <textarea aria-label="Your query" placeholder="Your Query" name="query" rows={4} maxLength={2000} />
       <label className={styles.consent}>
-        <input type="checkbox" required checked={consented} onChange={event => setConsented(event.target.checked)} />
+        <span className={filters.checkControl}>
+          <input type="checkbox" required checked={consented} onChange={event => setConsented(event.target.checked)} />
+          <Check size={14} strokeWidth={2} absoluteStrokeWidth className={filters.checkIcon} aria-hidden />
+        </span>
         <span>I have read and understood the <a href="https://www.narayanahealth.org/terms-of-use" target="_blank" rel="noopener noreferrer">Terms of Use</a> and <a href="https://www.narayanahealth.org/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> of Narayana Health and consent to being contacted.</span>
       </label>
       <div className={styles.actions}>

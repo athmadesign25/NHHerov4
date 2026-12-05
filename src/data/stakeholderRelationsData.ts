@@ -36,7 +36,8 @@ export interface StakeholderRelationsSection {
 
 export const STAKEHOLDER_RELATIONS_HERO = {
   title: "Stakeholder Relations",
-  image: "/images/about/health-city-east-end.webp",
+  image: "/images/heroes/stakeholder-review.webp",
+  mobileImage: "/images/heroes/stakeholder-review-mobile.webp",
   // TODO(content): replace with approved copy from Narayana Health.
   subtext: "Reports, disclosures and updates for the investors and stakeholders of Narayana Health.",
 };

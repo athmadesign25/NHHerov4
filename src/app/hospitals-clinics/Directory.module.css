@@ -8,11 +8,7 @@
   --clinical-hero-edges-mask: linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), .78) 42%, var(--black) 78%);
   --fold-bleed-mask: linear-gradient(to bottom, var(--black) 0%, var(--black) 48%, rgba(var(--black-rgb), 0.82) 64%, rgba(var(--black-rgb), 0.36) 80%, transparent 100%);
 }
-@media (min-width: 769px) {
-  .directoryPage :global([data-follows-hero]) {
-    --directory-gap: calc(-1 * var(--space-16));
-  }
-}
+/* Same hero→controls overlap as the Treatments listing (--library-search-margin). */
 
 /* Keep focus on the controls while the filtered cards and footer change position. */
 :root:has(.directoryPage [data-discovery-toolbar]:focus-within) {

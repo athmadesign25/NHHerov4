@@ -216,6 +216,7 @@ export default function TreatmentsV2Library() {
         ]}
         rightFocal
         backgroundImage="/images/clinical-library/nh-palette/warm/procedures.webp"
+        mobileBackgroundImage="/images/clinical-library/nh-palette/warm/procedures-mobile-portrait.webp"
         imageAlt="A surgeon preparing for a procedure"
         fullFoldBelowId="procedures-directory"
       />
@@ -355,7 +356,6 @@ export default function TreatmentsV2Library() {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         bg="transparent"
-        eyebrow="MULTI-DISCIPLINARY SURGICAL BOARD"
         title="Looking for a Surgical Second Opinion or Cost Estimate?"
         subtitle="Our senior surgical boards review complex diagnoses, imaging reports, and recommend minimally invasive surgical alternatives with transparent, all-inclusive pricing."
         primaryBtn={{

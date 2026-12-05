@@ -408,3 +408,23 @@
 .triageItem:hover .triageArrow {
   transform: translate(2px, -2px);
 }
+
+/* First content starts 120px (web) / 70px (mobile) below the hero text, like the Treatments listing. */
+.cardsGrid {
+  margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--space-56) - var(--hero-no-stats-trim));
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+  .cardsGrid { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--font-size-5xl) - var(--hero-no-stats-trim)); }
+}
+
+/* First content starts 120px (web) / 70px (mobile) below the hero text, like the Treatments listing. */
+.detailBody {
+  margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 97px - var(--hero-no-stats-trim));
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+  .detailBody { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 73px - var(--hero-no-stats-trim)); }
+}

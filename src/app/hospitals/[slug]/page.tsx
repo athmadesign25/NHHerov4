@@ -396,7 +396,6 @@ export default function HospitalDetailPage({ params }: PageProps) {
 
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
-        eyebrow="24×7 APEX EMERGENCY RESPONSE"
         title="Emergency Admission or Ambulance Dispatch?"
         subtitle={`Connect directly with ${detail.name} emergency trauma desk, stroke unit, and cath lab coordination team.`}
         primaryBtn={{

@@ -416,3 +416,32 @@
     transform: translate3d(-50%, 0, 0);
   }
 }
+
+
+/* ─── CONSISTENCY: 3-line subtext + stats pinned at the same distance from the hero bottom (web) ─── */
+@media (min-width: 901px) {
+  .hero { align-items: flex-end; }
+}
+@media (min-width: 769px) {
+  .heroSubtitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    min-block-size: calc(3 * 1.45em);
+    min-block-size: 3lh;
+  }
+}
+
+/* MOBILE: no text shadows on title, subtext or stats (legibility comes from the bottom overlay/blur instead) */
+@media (max-width: 900px) {
+  .heroTitle,
+  .heroSubtitle,
+  .metricValue,
+  .metricLabel,
+  .mobileTickerGroup .metricValue,
+  .mobileTickerGroup .metricLabel {
+    text-shadow: none !important;
+  }
+}

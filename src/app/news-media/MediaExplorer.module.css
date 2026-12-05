@@ -1,7 +1,10 @@
 .explorer, .header {
   scroll-margin-top: calc(var(--nav-height) + var(--space-64));
 }
-.explorer { --directory-gap: var(--space-20); }
+.explorer { --directory-gap: var(--space-20); --pinned-breadcrumb-row-height: var(--space-32); }
+@media (max-width: 640px) {
+  .explorer { --pinned-breadcrumb-row-height: calc(var(--space-32) - var(--space-4)); }
+}
 .header, .content {
   width: calc(100% - var(--library-gutter) * 2);
   margin-inline: auto;

@@ -13,12 +13,6 @@
   z-index: 950;
 }
 
-@media (max-width: 1099px) {
-  .fixedStickyShell {
-    transform: translate3d(0, var(--nav-height), 0);
-  }
-}
-
 :global(html[data-nav-visible="false"]) .fixedStickyShell {
   transform: translate3d(0, 0, 0) !important;
 }
