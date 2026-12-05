@@ -23,8 +23,63 @@
   object-position: 78% 35%;
 }
 
+/* Keep the portrait clear between the navigation and lower mobile copy. */
+.heroLeftScrim {
+  background: linear-gradient(to bottom,
+    rgba(var(--color-library-hero-scrim-rgb), .5),
+    rgba(var(--color-library-hero-scrim-rgb), .4) 16%,
+    transparent 27% 51%,
+    rgba(var(--color-library-hero-scrim-rgb), .4) 69%,
+    rgba(var(--color-library-hero-scrim-rgb), .5));
+}
+
+.heroBottomOverlay {
+  background: linear-gradient(to top,
+    var(--color-library-hero-base),
+    color-mix(in srgb, var(--color-library-hero-base) 85%, transparent) 4%,
+    color-mix(in srgb, var(--color-library-hero-base) 35%, transparent) 11%,
+    transparent 20%);
+}
+
+/* These daylit photographs have open space on the left for dark type. */
+section:has(> .daylight) {
+  --section-nav-theme: light;
+}
+
+.daylight ~ div {
+  --hero-parameter-value: var(--slate-900);
+  --hero-parameter-label: var(--slate-700);
+  --dyn-heading: var(--slate-900);
+  --dyn-subtitle: var(--slate-800);
+  --dyn-muted: var(--slate-700);
+  --stat-divider-color: rgba(var(--slate-900-rgb), .2);
+}
+
+.daylight ~ div :is(h1, p, [data-hero-stats] span, [data-hero-stats] div) {
+  color: var(--slate-900);
+  text-shadow: none;
+}
+
+@media (max-width: 900px) {
+  /* Some mobile hero templates set their dark colour with higher priority. */
+  .daylight ~ div :is(h1, p, [data-hero-stats] span, [data-hero-stats] div) {
+    color: var(--slate-900) !important;
+    text-shadow: none;
+  }
+}
+
 @media (min-width: 901px) {
-  .speciality.rightFocal ~ div [data-hero-stats="compact"] {
+  .heroLeftScrim {
+    background:
+      linear-gradient(90deg,
+        rgba(var(--color-library-hero-scrim-rgb), .5),
+        rgba(var(--color-library-hero-scrim-rgb), .5) 26%,
+        rgba(var(--color-library-hero-scrim-rgb), .2) 39%,
+        transparent 48%),
+      linear-gradient(to bottom, rgba(var(--color-library-hero-scrim-rgb), .5), transparent 12%);
+  }
+
+  :is(.daylight, .speciality.rightFocal) ~ div [data-hero-stats="compact"] {
     max-inline-size: min(100%, 36vw);
     column-gap: var(--space-12);
   }
@@ -38,6 +93,15 @@
 .speciality {
   --scrim-rgb: var(--color-speciality-scrim-rgb);
   --fold: var(--clinical-fold-edge, var(--color-speciality-fold));
+}
+
+.speciality.heroBg {
+  background: var(--fold);
+}
+
+.daylight {
+  --scrim-rgb: var(--white-rgb);
+  --fold: var(--color-library-hero-base);
 }
 
 .speciality .heroBgImage {
@@ -57,7 +121,137 @@
   mask-image: linear-gradient(90deg, var(--black), rgba(var(--black-rgb), .85) 24%, rgba(var(--black-rgb), .35) 42%, transparent 58%);
 }
 
-.speciality .heroLeftScrim {
+.speciality[data-clinical-scrim="v3"] {
+  --scrim-blur: var(--space-6);
+}
+
+.speciality[data-clinical-scrim="v3"] .heroLeftScrim {
+  opacity: .85;
+}
+
+.speciality[data-clinical-scrim="v3"] .heroEdges {
+  opacity: .4;
+}
+
+/* V4: Full-fold backdrop behind hero + search dock with video-style upper blur/light scrim & progressive lower frost. */
+.speciality[data-clinical-scrim="v4"].heroBg {
+  background: transparent;
+}
+
+.speciality[data-clinical-scrim="v4"].rightFocal .heroBgImage {
+  object-position: 78% 22%;
+  filter: brightness(.97) saturate(1.06);
+}
+
+.speciality[data-clinical-scrim="v4"] .heroGlass {
+  backdrop-filter: blur(var(--space-12));
+  -webkit-backdrop-filter: blur(var(--space-12));
+  -webkit-mask-image: radial-gradient(ellipse at 72% 30%, transparent 24%, rgba(var(--black-rgb), .45) 48%, var(--black) 74%);
+  mask-image: radial-gradient(ellipse at 72% 30%, transparent 24%, rgba(var(--black-rgb), .45) 48%, var(--black) 74%);
+}
+
+.speciality[data-clinical-scrim="v4"] .heroLeftScrim {
+  background:
+    linear-gradient(to bottom, rgba(var(--black-rgb), .28) 0%, rgba(var(--black-rgb), .10) 10%, transparent 20%),
+    radial-gradient(ellipse 56% 48% at 24% 34%, rgba(var(--black-rgb), .22) 0%, rgba(var(--black-rgb), .10) 48%, transparent 78%),
+    rgba(var(--black-rgb), .06);
+}
+
+.speciality[data-clinical-scrim="v4"] .heroEdges {
+  inset-block-start: auto;
+  height: 54%;
+  opacity: var(--v4-edges-opacity, 1);
+  background: linear-gradient(to bottom,
+    transparent 0%,
+    rgba(var(--color-library-v3-surface-rgb), .28) 44%,
+    rgba(var(--color-library-v3-surface-rgb), .56) 100%);
+  backdrop-filter: blur(var(--space-16));
+  -webkit-backdrop-filter: blur(var(--space-16));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), .75) 38%, var(--black) 72%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), .75) 38%, var(--black) 72%);
+}
+
+.speciality[data-clinical-scrim="v4"] .heroBottomOverlay {
+  display: none;
+}
+
+.speciality[data-clinical-scrim="v4"] ~ div :is(h1, p) {
+  text-shadow: 0 var(--space-1) var(--space-12) rgba(var(--black-rgb), .35);
+}
+
+/* V5: Clean radial focus + soft neutral-black left scrim + restrained lower fold blend */
+.speciality[data-clinical-scrim="v5"].heroBg {
+  background: transparent;
+}
+
+.speciality[data-clinical-scrim="v5"].rightFocal .heroBgImage {
+  object-position: var(--clinical-photo-position, 78% 22%);
+  filter: brightness(.99) saturate(1.06);
+}
+
+.speciality[data-clinical-scrim="v5"] .heroGlass {
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--clinical-glass-mask, radial-gradient(ellipse at 68% 36%, transparent 32%, rgba(var(--black-rgb), .32) 56%, rgba(var(--black-rgb), .72) 82%));
+  mask-image: var(--clinical-glass-mask, radial-gradient(ellipse at 68% 36%, transparent 32%, rgba(var(--black-rgb), .32) 56%, rgba(var(--black-rgb), .72) 82%));
+}
+
+.speciality[data-clinical-scrim="v5"]:not(.rightFocal) .heroGlass {
+  -webkit-mask-image: var(--clinical-glass-mask, linear-gradient(90deg, rgba(var(--black-rgb), .78) 0%, rgba(var(--black-rgb), .32) 30%, transparent 50%));
+  mask-image: var(--clinical-glass-mask, linear-gradient(90deg, rgba(var(--black-rgb), .78) 0%, rgba(var(--black-rgb), .32) 30%, transparent 50%));
+}
+
+.speciality[data-clinical-scrim="v5"] .heroLeftScrim {
+  background:
+    var(--clinical-copy-shade, linear-gradient(90deg,
+      rgba(var(--black-rgb), .50) 0%,
+      rgba(var(--black-rgb), .34) 24%,
+      rgba(var(--black-rgb), .14) 42%,
+      transparent 58%)),
+    linear-gradient(to bottom,
+      rgba(var(--black-rgb), .26) 0%,
+      rgba(var(--black-rgb), .08) 10%,
+      transparent 20%);
+}
+
+.speciality[data-clinical-scrim="v5"] .heroEdges {
+  inset-block-start: auto;
+  height: var(--clinical-hero-edges-height, 36%);
+  opacity: var(--v4-edges-opacity, 1);
+  background: linear-gradient(to bottom,
+    transparent 0%,
+    rgba(var(--color-library-v3-surface-rgb), var(--clinical-hero-edges-mid-alpha, .24)) 48%,
+    color-mix(in srgb, var(--color-library-v3-surface) 74%, rgb(var(--color-speciality-scrim-rgb))) 100%);
+  backdrop-filter: blur(var(--clinical-hero-edges-blur, var(--space-6)));
+  -webkit-backdrop-filter: blur(var(--clinical-hero-edges-blur, var(--space-6)));
+  -webkit-mask-image: var(--clinical-hero-edges-mask, linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), .65) 45%, var(--black) 82%));
+  mask-image: var(--clinical-hero-edges-mask, linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), .65) 45%, var(--black) 82%));
+}
+
+.speciality[data-clinical-scrim="v5"] .heroBottomOverlay {
+  display: none;
+}
+
+/* Procedures detail hero V4 (standalone 100dvh card shrinking over white without lower search fold tint). */
+:global([data-scrim-mode="v4"]) > .heroBg[data-clinical-scrim="v4"] .heroLeftScrim {
+  background:
+    linear-gradient(to bottom, rgba(var(--black-rgb), .32) 0%, rgba(var(--black-rgb), .10) 10%, transparent 22%),
+    radial-gradient(ellipse 68% 76% at 24% 62%, rgba(var(--black-rgb), .30) 0%, rgba(var(--black-rgb), .12) 48%, transparent 78%),
+    rgba(var(--black-rgb), .06);
+}
+
+:global([data-scrim-mode="v4"]) > .heroBg[data-clinical-scrim="v4"] .heroEdges {
+  inset-block-start: auto;
+  height: 45vh;
+  opacity: 1;
+  background: linear-gradient(to top, rgba(var(--black-rgb), .24) 0%, transparent 72%);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: linear-gradient(to top, var(--black) 10%, transparent 100%);
+  mask-image: linear-gradient(to top, var(--black) 10%, transparent 100%);
+}
+
+:is(.speciality, .daylight) .heroLeftScrim {
   background: linear-gradient(90deg,
     rgba(var(--scrim-rgb), .90),
     rgba(var(--scrim-rgb), .76) 24%,
@@ -72,7 +266,7 @@
     linear-gradient(180deg, rgba(var(--scrim-rgb), .65), transparent 32%);
 }
 
-.speciality .heroBottomOverlay {
+:is(.speciality, .daylight) .heroBottomOverlay {
   inset-block-start: auto;
   height: var(--speciality-fold-height);
   background: linear-gradient(to bottom, transparent,
@@ -84,19 +278,175 @@
 
 @media (max-width: 900px) {
   .heroGlass {
-    mask-image: linear-gradient(180deg, var(--black), rgba(var(--black-rgb), .95) 55%, rgba(var(--black-rgb), .3) 80%, transparent);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 46%, rgba(var(--black-rgb), .28) 64%, rgba(var(--black-rgb), .75) 88%, var(--black) 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, transparent 46%, rgba(var(--black-rgb), .28) 64%, rgba(var(--black-rgb), .75) 88%, var(--black) 100%);
   }
 
-  .speciality .heroLeftScrim {
+  :is(.speciality, .daylight) .heroLeftScrim {
     background: linear-gradient(180deg,
-      rgba(var(--scrim-rgb), .88),
-      rgba(var(--scrim-rgb), .65) 60%,
-      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .88) 90%, rgb(var(--scrim-foot-rgb, var(--scrim-rgb))));
+      rgba(var(--scrim-rgb), .42) 0%,
+      rgba(var(--scrim-rgb), .12) 12%,
+      transparent 22% 40%,
+      rgba(var(--scrim-rgb), .36) 54%,
+      rgba(var(--scrim-rgb), .62) 78%,
+      rgba(var(--scrim-foot-rgb, var(--scrim-rgb)), .82) 100%);
   }
 
   .speciality .heroBottomOverlay {
-    height: var(--space-24);
+    height: var(--library-hero-extension, var(--space-24));
     background: linear-gradient(to bottom, transparent, var(--clinical-fold-edge, transparent));
   }
 
+  /* On the portrait crop the subject sits above the copy. */
+  .daylight .heroGlass {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 36%, var(--black) 72%);
+    mask-image: linear-gradient(to bottom, transparent 36%, var(--black) 72%);
+  }
+
+  .daylight .heroLeftScrim {
+    background: linear-gradient(to bottom,
+      rgba(var(--white-rgb), .52), transparent 18% 36%,
+      rgba(var(--white-rgb), .70) 56%, rgba(var(--white-rgb), .86) 90%, var(--fold));
+  }
+}
+
+@media (max-width: 768px) {
+  .speciality[data-warm-photo] .heroGlass {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 42%, var(--black) 76%);
+    mask-image: linear-gradient(to bottom, transparent 42%, var(--black) 76%);
+  }
+
+  .speciality[data-warm-photo] .heroLeftScrim {
+    background: linear-gradient(to bottom,
+      rgba(var(--scrim-rgb), .45), rgba(var(--scrim-rgb), .16) 14%,
+      transparent 26% 40%,
+      rgba(var(--scrim-rgb), .66) 66%, var(--fold));
+  }
+}
+
+@media (max-width: 900px) {
+  .speciality[data-clinical-scrim="v4"].rightFocal .heroBgImage,
+  .speciality[data-clinical-scrim="v5"].rightFocal .heroBgImage {
+    object-position: 68% 14%;
+  }
+
+  .speciality[data-clinical-scrim="v4"] .heroGlass,
+  .speciality[data-clinical-scrim="v5"] .heroGlass {
+    -webkit-mask-image: var(--clinical-glass-mask, linear-gradient(to bottom, transparent 0%, transparent 46%, rgba(var(--black-rgb), .24) 64%, rgba(var(--black-rgb), .68) 86%, var(--black) 100%));
+    mask-image: var(--clinical-glass-mask, linear-gradient(to bottom, transparent 0%, transparent 46%, rgba(var(--black-rgb), .24) 64%, rgba(var(--black-rgb), .68) 86%, var(--black) 100%));
+  }
+
+  .speciality[data-clinical-scrim="v4"] .heroLeftScrim {
+    background:
+      linear-gradient(to bottom,
+        rgba(var(--black-rgb), .30) 0%,
+        transparent 16%,
+        transparent 34%,
+        rgba(var(--black-rgb), .32) 50%,
+        rgba(var(--black-rgb), .42) 76%,
+        rgba(var(--black-rgb), .24) 100%);
+  }
+
+  .speciality[data-clinical-scrim="v5"] .heroLeftScrim {
+    background:
+      var(--clinical-copy-shade, linear-gradient(to bottom,
+        rgba(var(--black-rgb), .32) 0%,
+        rgba(var(--black-rgb), .08) 14%,
+        transparent 30%,
+        rgba(var(--black-rgb), .34) 48%,
+        rgba(var(--black-rgb), .46) 74%,
+        rgba(var(--black-rgb), .26) 100%));
+  }
+
+  .speciality[data-clinical-scrim="v4"] .heroEdges,
+  .speciality[data-clinical-scrim="v5"] .heroEdges {
+    height: var(--clinical-hero-edges-height, 36%);
+  }
+
+  :global([data-scrim-mode="v4"]) > .heroBg[data-clinical-scrim="v4"] .heroLeftScrim {
+    background:
+      linear-gradient(to bottom,
+        rgba(var(--black-rgb), .30) 0%,
+        transparent 18%,
+        transparent 38%,
+        rgba(var(--black-rgb), .32) 64%,
+        rgba(var(--black-rgb), .44) 100%);
+  }
+}
+
+@media (max-width: 768px) {
+  .heroBg,
+  .heroBgMotion {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+  }
+
+  /* Soft bottom-only blur behind lower MWeb copy; keep upper & right subjects crystal sharp */
+  .speciality:is([data-clinical-scrim="v4"], [data-clinical-scrim="v5"]) .heroGlass {
+    backdrop-filter: blur(var(--space-4));
+    -webkit-backdrop-filter: blur(var(--space-4));
+  }
+
+  .speciality:is([data-clinical-scrim="v4"], [data-clinical-scrim="v5"]) .heroEdges {
+    backdrop-filter: var(--clinical-mobile-foot-filter, none);
+    -webkit-backdrop-filter: var(--clinical-mobile-foot-filter, none);
+  }
+}
+
+/* WEB ONLY: slightly stronger left shade + blur so the title, subtext and stats read clearly over the photo. */
+@media (min-width: 901px) {
+  .speciality[data-clinical-scrim="v5"] .heroLeftScrim {
+    background:
+      var(--clinical-copy-shade, linear-gradient(90deg,
+        rgba(var(--black-rgb), .64) 0%,
+        rgba(var(--black-rgb), .50) 24%,
+        rgba(var(--black-rgb), .28) 42%,
+        rgba(var(--black-rgb), .08) 58%,
+        transparent 70%)),
+      linear-gradient(to bottom,
+        rgba(var(--black-rgb), .26) 0%,
+        rgba(var(--black-rgb), .08) 10%,
+        transparent 20%);
+  }
+
+  .speciality[data-clinical-scrim="v5"] .heroGlass {
+    backdrop-filter: blur(var(--space-8));
+    -webkit-backdrop-filter: blur(var(--space-8));
+    -webkit-mask-image:
+      linear-gradient(90deg, rgba(var(--black-rgb), .7) 0%, rgba(var(--black-rgb), .4) 30%, transparent 55%),
+      var(--clinical-glass-mask, radial-gradient(ellipse at 68% 36%, transparent 32%, rgba(var(--black-rgb), .32) 56%, rgba(var(--black-rgb), .72) 82%));
+    mask-image:
+      linear-gradient(90deg, rgba(var(--black-rgb), .7) 0%, rgba(var(--black-rgb), .4) 30%, transparent 55%),
+      var(--clinical-glass-mask, radial-gradient(ellipse at 68% 36%, transparent 32%, rgba(var(--black-rgb), .32) 56%, rgba(var(--black-rgb), .72) 82%));
+  }
+}
+
+/* MOBILE ONLY: slightly stronger overlay and blur from the bottom, where the title, subtext and stats sit. */
+@media (max-width: 900px) {
+  .speciality[data-clinical-scrim="v5"] .heroLeftScrim {
+    background:
+      var(--clinical-copy-shade, linear-gradient(to bottom,
+        rgba(var(--black-rgb), .32) 0%,
+        rgba(var(--black-rgb), .08) 14%,
+        transparent 28%,
+        rgba(var(--black-rgb), .42) 46%,
+        rgba(var(--black-rgb), .58) 74%,
+        rgba(var(--black-rgb), .36) 100%));
+  }
+
+  .speciality[data-clinical-scrim="v5"] .heroGlass {
+    backdrop-filter: blur(var(--space-8));
+    -webkit-backdrop-filter: blur(var(--space-8));
+    -webkit-mask-image: var(--clinical-glass-mask, linear-gradient(to bottom, transparent 0%, transparent 40%, rgba(var(--black-rgb), .32) 60%, rgba(var(--black-rgb), .78) 84%, var(--black) 100%));
+    mask-image: var(--clinical-glass-mask, linear-gradient(to bottom, transparent 0%, transparent 40%, rgba(var(--black-rgb), .32) 60%, rgba(var(--black-rgb), .78) 84%, var(--black) 100%));
+  }
+}
+
+/* MOBILE, detail heroes: the blur lives at the bottom behind the text only — never over the top of the photo.
+   (Photos with the focal point on the left used a left-to-right mask that blurred the whole top-left.) */
+@media (max-width: 768px) {
+  :global([data-detail-hero]) .speciality[data-clinical-scrim] .heroGlass {
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, transparent 40%, rgba(var(--black-rgb), .32) 60%, rgba(var(--black-rgb), .78) 84%, var(--black) 100%);
+    mask-image: linear-gradient(to bottom, transparent 0%, transparent 40%, rgba(var(--black-rgb), .32) 60%, rgba(var(--black-rgb), .78) 84%, var(--black) 100%);
+  }
 }

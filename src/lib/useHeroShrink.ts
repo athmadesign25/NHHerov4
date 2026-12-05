@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
 import type React from "react";
 import {
   useMotionValue,
@@ -89,6 +90,7 @@ export const LIBRARY_WHITE_PAGE_VARS: React.CSSProperties = {
   ["--dyn-alpha-badge-color" as string]: "#ffffff",
   ["--dyn-alpha-letter-active-bg" as string]: "#fef2f2",
   ["--dyn-alpha-letter-active-text" as string]: "#b91c1c",
+  ["--dyn-search-divider" as string]: "var(--color-border)",
   ["--featured-title-color" as string]: "#0f172a",
 };
 
@@ -102,12 +104,13 @@ export const HERO_DARK_SURFACE_VARS: React.CSSProperties = {
   ["--v2-subtitle" as string]: "rgba(255, 255, 255, 0.84)",
   ["--v2-muted" as string]: "rgba(255, 255, 255, 0.72)",
   ["--v2-border" as string]: "rgba(255, 255, 255, 0.16)",
-  ["--dyn-heading" as string]: "#ffffff",
-  ["--dyn-subtitle" as string]: "rgba(255, 255, 255, 0.84)",
+  ["--dyn-heading" as string]: "var(--white)",
+  ["--dyn-subtitle" as string]: "var(--white)",
   ["--dyn-muted" as string]: "rgba(255, 255, 255, 0.70)",
   ["--dyn-eyebrow" as string]: "rgba(255, 255, 255, 0.66)",
   ["--dyn-search-bg" as string]: "rgba(255, 255, 255, 0.09)",
   ["--dyn-search-border" as string]: "rgba(255, 255, 255, 0.28)",
+  ["--dyn-search-divider" as string]: "rgba(255, 255, 255, 0.12)",
   ["--dyn-search-text" as string]: "#ffffff",
   ["--dyn-search-placeholder" as string]: "rgba(255, 255, 255, 0.78)",
   ["--dyn-red-sel-bg" as string]: "rgba(237, 28, 36, 0.16)",
@@ -122,7 +125,7 @@ export const HERO_DARK_SURFACE_VARS: React.CSSProperties = {
   ["--dyn-alpha-letter-active-text" as string]: "#ffffff",
   ["--stat-num-color" as string]: "#ffffff",
   ["--stat-label-color" as string]: "rgba(255, 255, 255, 0.75)",
-  ["--stat-divider-color" as string]: "rgba(255, 255, 255, 0.18)",
+  ["--stat-divider-color" as string]: "rgba(255, 255, 255, 0.1)",
 };
 
 /** Track native scroll to inset the hero as it leaves the fold. */
@@ -131,8 +134,8 @@ function useBlendScrollMetrics(mode: HeroShrinkMode) {
   const rawProgress = useMotionValue(0);
   const targetScaleVal = useMotionValue(mode === "detail" ? 0.88 : 0.92);
   const smoothProgress = useSpring(rawProgress, {
-    stiffness: 220,
-    damping: 32,
+    stiffness: 175,
+    damping: 28,
     mass: 0.45,
     restDelta: 0.001,
   });
@@ -159,7 +162,7 @@ function useBlendScrollMetrics(mode: HeroShrinkMode) {
     const updateScroll = () => {
       const sy = window.scrollY || 0;
       const startScroll = 8;
-      const endScroll = 280;
+      const endScroll = window.innerWidth <= 768 ? 220 : 300;
       const clamped = Math.max(0, Math.min(1, (sy - startScroll) / (endScroll - startScroll)));
       rawProgress.set(clamped);
     };
@@ -306,13 +309,58 @@ const SPECIALITY_LISTING_VARS = {
 export function useLibraryHeroBlendShrink() {
   const { isMobile, smoothProgress, heroScale, heroRadius, heroShadow } = useBlendScrollMetrics("library");
   const reduceMotion = useReducedMotion();
-  const pageBgColor = useTransform(smoothProgress, [0, .22, .65, 1], ["#060c18", "#0b1426", "#eef3f9", "#ffffff"]);
-  const scheme = useTransform(smoothProgress, p => p < .32 ? "dark" : "light");
+  const version = useClinicalScrim();
+  const whitePage = useTransform(smoothProgress, p =>
+    `color-mix(in srgb, var(--white), var(--slate-50) ${reduceMotion ? 0 : Math.max(0, Math.min(1, p)) * 100}%)`
+  );
+  const specialityPage = useTransform(smoothProgress, [0, .22, .65, 1], ["#060c18", "#0b1426", "#eef3f9", "#ffffff"]);
+  const surfaceLightness = useTransform(smoothProgress, [0, .18, .65, 1], [0, 8, 94, 100]);
+  const softerPage = useTransform(surfaceLightness, amount =>
+    `color-mix(in srgb, var(--color-library-v3-surface), var(--white) ${amount}%)`
+  );
+  const scheme = useTransform(smoothProgress, p => {
+    const threshold = version === "v4" || version === "v5" ? .32 : version === "v3" ? .24 : .32;
+    return p < threshold ? "dark" : "light";
+  });
+  const v4SurfaceLightness = useTransform(smoothProgress, [0, .1, .34, .62, .84], [0, 14, 54, 92, 100]);
+  const v4Page = useTransform(v4SurfaceLightness, amount =>
+    `color-mix(in srgb, var(--color-library-v3-surface), var(--white) ${amount}%)`
+  );
+  const v5Page = useTransform(v4SurfaceLightness, amount =>
+    `color-mix(in srgb, color-mix(in srgb, var(--color-library-v3-surface) 80%, rgb(var(--color-speciality-scrim-rgb))), var(--white) ${amount}%)`
+  );
+  const isFullFoldVariant = version === "v4" || version === "v5";
+  const isSofterFold = version === "v3" || isFullFoldVariant;
+  const pageBgColor = { v1: whitePage, v2: specialityPage, v3: softerPage, v4: v4Page, v5: v5Page }[version];
   const pageMotionStyle: MotionStyle = {
-    ...SPECIALITY_LISTING_VARS,
-    colorScheme: scheme,
+    ...(version === "v1" ? LIBRARY_WHITE_PAGE_VARS : SPECIALITY_LISTING_VARS),
+    ...(isFullFoldVariant && {
+      "--dyn-search-bg": "light-dark(#ffffff, rgba(22, 28, 36, 0.42))",
+      "--dyn-search-border": "light-dark(#cbd5e1, rgba(255, 255, 255, 0.16))",
+      "--dyn-search-border-hover": "light-dark(#94a3b8, rgba(255, 255, 255, 0.30))",
+      "--dyn-search-border-focus": "light-dark(#034EA2, rgba(255, 255, 255, 0.42))",
+      "--dyn-search-shadow-rest": "light-dark(none, 0 16px 40px -10px rgba(0, 0, 0, 0.35), inset 0 1px 1.5px rgba(255, 255, 255, 0.14))",
+      "--dyn-search-outline-opacity": "light-dark(0.38, 0.45)",
+      "--dyn-search-outline-hover-opacity": "light-dark(0.56, 0.85)",
+      "--dyn-filter-bg": "light-dark(#ffffff, rgba(22, 28, 36, 0.42))",
+      "--dyn-filter-border": "light-dark(#cbd5e1, rgba(255, 255, 255, 0.16))",
+      "--dyn-filter-bg-hover": "light-dark(#f8fafc, rgba(22, 28, 36, 0.56))",
+      "--dyn-bubble-bg": "light-dark(#f8fafc, rgba(22, 28, 36, 0.42))",
+      "--dyn-bubble-border": "light-dark(#cbd5e1, rgba(255, 255, 255, 0.18))",
+    }),
+    colorScheme: version === "v1" ? "light" : scheme,
     backgroundColor: pageBgColor,
-    ["--clinical-fold-edge" as string]: "rgb(var(--color-speciality-scrim-rgb))",
+    ["--clinical-fold-edge" as string]: version === "v5"
+      ? "color-mix(in srgb, var(--color-library-v3-surface) 80%, rgb(var(--color-speciality-scrim-rgb)))"
+      : isSofterFold
+      ? "var(--color-library-v3-surface)"
+      : "rgb(var(--color-speciality-scrim-rgb))",
+    ...(isSofterFold && {
+      "--scrim-foot-rgb": "var(--color-library-v3-surface-rgb)",
+      "--library-hero-extension": "var(--library-title-pair)",
+      "--library-search-margin": "calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-title-pair) - var(--hero-dock-offset))",
+      "--speciality-fold-height": "var(--library-title-pair)",
+    }),
     ["--color-library-hero-base" as string]: pageBgColor,
   };
 
@@ -332,8 +380,24 @@ export function useLibraryHeroBlendShrink() {
   return {
     progress: smoothProgress,
     isMobile,
+    heroScale: reduceMotion ? 1 : heroScale,
+    heroRadius: reduceMotion ? 0 : heroRadius,
+    heroShadow: reduceMotion ? "none" : heroShadow,
     pageMotionStyle,
-    heroMotionStyle,
+    heroMotionStyle:
+      version === "v4" || version === "v5"
+        ? ({
+            ...heroMotionStyle,
+            backgroundColor: "transparent",
+            boxShadow: "none",
+            "--dyn-heading": "var(--white)",
+            "--dyn-subtitle": "var(--white)",
+            "--hero-parameter-value": "var(--white)",
+            "--hero-parameter-label": "rgba(var(--white-rgb), 0.78)",
+            "--stat-divider-color": "rgba(var(--white-rgb), 0.14)",
+          } as MotionStyle)
+        : heroMotionStyle,
     pageBgColor,
+    isFullFoldStage: version === "v4" || version === "v5",
   };
 }

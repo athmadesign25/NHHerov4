@@ -1076,7 +1076,7 @@
 :global(html[data-nav-theme-active="light"]) .specialityActiveBreadcrumbBtn,
 .programmeTabsWrapperLight .specialityActiveBreadcrumbBtn,
 [data-theme="light"] .specialityActiveBreadcrumbBtn {
-  color: var(--navy-900, #031224) !important;
+  color: var(--black) !important;
 }
 
 :global(html[data-nav-theme-active="light"]) .specialityActiveBreadcrumbBtn:hover,
@@ -1552,7 +1552,7 @@
 /* When the navbar slides into view on scroll up, the pinned tabs smoothly slide down flush against the navbar */
 :global(html[data-nav-visible="true"]) .programmeTabsWrapperPinned,
 .programmeTabsWrapperPinned[data-nav-visible="true"] {
-  top: 68px !important;
+  top: var(--nav-height) !important;
 }
 
 :global(html[data-nav-visible="false"]) .programmeTabsWrapperPinned,
@@ -1563,7 +1563,7 @@
 @media (max-width: 1024px) {
   :global(html[data-nav-visible="true"]) .programmeTabsWrapperPinned,
   .programmeTabsWrapperPinned[data-nav-visible="true"] {
-    top: 56px !important;
+    top: var(--nav-height) !important;
   }
   :global(html[data-nav-visible="false"]) .programmeTabsWrapperPinned,
   .programmeTabsWrapperPinned[data-nav-visible="false"] {
@@ -2931,16 +2931,18 @@
 .refDocFullGradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(var(--navy-900-rgb), 0.86) 0%,
-    rgba(var(--navy-900-rgb), 0.65) 24%,
-    rgba(var(--navy-900-rgb), 0.32) 42%,
-    rgba(var(--navy-900-rgb), 0.06) 55%,
-    rgba(var(--black-rgb), 0) 68%
-  );
+  background: var(--card-doctor-scrim);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-doctor-mask);
+  mask-image: var(--card-doctor-mask);
   pointer-events: none;
   z-index: 1;
+  transition: background var(--duration-base) var(--ease-out);
+}
+
+.refDoctorCard:hover .refDocFullGradient {
+  background: var(--card-scrim-hover);
 }
 
 .refDocOverlayContent {
@@ -3216,6 +3218,37 @@
 
 .featuredDoctorCarouselControls {
   display: none;
+}
+
+.doctorCarouselDots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+.doctorCarouselDot {
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--slate-300);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: width var(--duration-base) var(--ease-out), background var(--duration-base) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.doctorCarouselDot:hover:not(.doctorActiveDot) {
+  background: var(--slate-400);
+}
+
+.doctorActiveDot,
+.doctorCarouselDot.doctorActiveDot {
+  background: var(--blue-brand);
+  width: calc(var(--space-16) + var(--space-4));
+  height: var(--space-6);
+  border-radius: var(--radius-full);
 }
 
 .doctorBlendCard {
@@ -3535,20 +3568,22 @@
 
   .topDoctorsGrid {
     gap: 12px;
+    align-items: flex-start;
   }
 
   .doctorBlendCard {
     display: grid !important;
     grid-template-columns: auto 1fr !important;
-    grid-template-rows: auto auto !important;
+    grid-template-rows: max-content 1fr !important;
     grid-template-areas:
       "photo identity"
       "bio   bio" !important;
     align-items: start !important;
+    align-content: start !important;
     flex: 0 0 clamp(300px, calc(100vw - 64px), 440px) !important;
     width: clamp(300px, calc(100vw - 64px), 440px) !important;
     max-width: 440px !important;
-    min-height: auto !important;
+    min-height: 296px !important;
     padding: 16px 18px !important;
     gap: 14px 14px !important;
     border-radius: 20px !important;
@@ -3673,9 +3708,10 @@
     font-size: 13.5px !important;
     line-height: 1.6 !important;
     color: #334155 !important;
-    display: block !important;
-    -webkit-line-clamp: unset !important;
-    overflow: visible !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 5 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
     margin: 0 !important;
   }
 }
@@ -3790,8 +3826,55 @@
   width: 100%;
 }
 
+.featuredEdgeFadeLeft,
+.featuredEdgeFadeRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(96px, 14vw, 232px);
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.featuredEdgeFadeLeft {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    var(--white) 0%,
+    rgba(var(--white-rgb), 0.92) 34%,
+    rgba(var(--white-rgb), 0.45) 68%,
+    transparent 100%
+  );
+}
+
+.featuredEdgeFadeRight {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    var(--white) 0%,
+    rgba(var(--white-rgb), 0.92) 34%,
+    rgba(var(--white-rgb), 0.45) 68%,
+    transparent 100%
+  );
+}
+
+.featuredEdgeFadeVisible {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .featuredEdgeFadeLeft,
+  .featuredEdgeFadeRight {
+    display: none;
+  }
+}
+
 @media (min-width: 1025px) {
   .featuredDoctorsContainerCarousel {
+    --fd-fade-left: 0px;
+    --fd-fade-right: 0px;
     overflow-x: auto !important;
     overflow-y: hidden !important;
     scroll-snap-type: x mandatory !important;
@@ -3801,6 +3884,31 @@
     padding-right: calc(max(4vw, 40px) + 184px) !important;
     scroll-padding-left: calc(max(4vw, 40px) + 184px) !important;
     scroll-padding-right: calc(max(4vw, 40px) + 184px) !important;
+  }
+
+  .featuredDoctorsContainerCarousel[data-fade-left="true"] {
+    --fd-fade-left: clamp(64px, 10vw, 180px);
+  }
+
+  .featuredDoctorsContainerCarousel[data-fade-right="true"] {
+    --fd-fade-right: clamp(64px, 10vw, 180px);
+  }
+
+  .featuredDoctorsContainerCarousel:is([data-fade-left="true"], [data-fade-right="true"]) {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--black) var(--fd-fade-left),
+      var(--black) calc(100% - var(--fd-fade-right)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--black) var(--fd-fade-left),
+      var(--black) calc(100% - var(--fd-fade-right)),
+      transparent 100%
+    );
   }
 
   .featuredDoctorsContainerCarousel::-webkit-scrollbar {
@@ -3836,9 +3944,10 @@
   .topDoctorsGridCarousel .doctorCardBio {
     font-size: clamp(13.5px, 1.05vw, 14.5px) !important;
     line-height: 1.6 !important;
-    display: block !important;
-    -webkit-line-clamp: unset !important;
-    overflow: visible !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 7 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
   }
 
   .topDoctorsGridCarousel .name {
@@ -4137,4 +4246,59 @@
     max-height: calc(100dvh - var(--nav-height) - var(--space-64));
     white-space: normal;
   }
+}
+
+
+/* ─── Web carousel edge fades: white overlay + soft blur on the left & right edges ─── */
+.edgeFadeWrap {
+  position: relative;
+}
+
+@media (min-width: 1101px) {
+  .edgeFadeWrap::before,
+  .edgeFadeWrap::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: clamp(72px, 12vw, 200px);
+    z-index: 3;
+    pointer-events: none;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+  }
+
+  .edgeFadeWrap::before {
+    left: 0;
+    background: linear-gradient(to right, rgba(var(--white-rgb), 0.95) 0%, rgba(var(--white-rgb), 0.7) 40%, rgba(var(--white-rgb), 0) 100%);
+    -webkit-mask-image: linear-gradient(to right, #000 0%, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 0%, #000 40%, transparent 100%);
+  }
+
+  .edgeFadeWrap::after {
+    right: 0;
+    background: linear-gradient(to left, rgba(var(--white-rgb), 0.95) 0%, rgba(var(--white-rgb), 0.7) 40%, rgba(var(--white-rgb), 0) 100%);
+    -webkit-mask-image: linear-gradient(to left, #000 0%, #000 40%, transparent 100%);
+    mask-image: linear-gradient(to left, #000 0%, #000 40%, transparent 100%);
+  }
+}
+
+/* Standard web hero position: content anchored from the bottom, same as every detail hero */
+@media (min-width: 1101px) {
+  .hero {
+    justify-content: flex-end;
+    padding-bottom: clamp(56px, 10vh, 120px);
+  }
+
+  .heroContent {
+    padding-top: 0;
+  }
+}
+
+/* Specialty detail pinned bar: the active (last) crumb is DS black. COE uses its own dropdown, not this class. */
+.programmeTabsWrapperPinned.programmeTabsWrapperLight .breadcrumbSpecialityBtn.specialityActiveBreadcrumbBtn,
+.programmeTabsWrapperPinned[data-theme="light"] .breadcrumbSpecialityBtn.specialityActiveBreadcrumbBtn,
+.programmeTabsWrapperPinned.programmeTabsWrapperLight .specialityActiveBreadcrumbBtn span,
+.programmeTabsWrapperPinned[data-theme="light"] .specialityActiveBreadcrumbBtn span {
+  color: var(--black) !important;
 }

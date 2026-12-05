@@ -6,6 +6,7 @@ import { Search, X, ArrowDownAZ, SlidersHorizontal, RotateCcw } from "lucide-rea
 import OrganSystemChipsCarousel, { OrganFilterOption } from "@/components/ui/OrganSystemChipsCarousel";
 import StickyBreadcrumbBar, { BreadcrumbSiblingPage, BreadcrumbTitleOption } from "@/features/clinical-library/components/ui/StickyBreadcrumbBar";
 import PinnedStickyShell from "@/components/ui/PinnedStickyShell";
+import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
 import RewriteHeadingText from "@/components/ui/RewriteHeadingText";
 import styles from "@/features/clinical-library/components/ui/LibraryDiscoveryDock.module.css";
 
@@ -114,6 +115,7 @@ export default function LibraryDiscoveryDock({
   alwaysPinOnScroll = false,
   children,
 }: LibraryDiscoveryDockProps) {
+  const scrim = useClinicalScrim();
   const [isF5AlphaOpen, setIsF5AlphaOpen] = useState(defaultAlphaOpen);
   const [isSecondaryRevealed, setIsSecondaryRevealed] = useState(false);
   const [isStickyPinned, setIsStickyPinned] = useState(false);
@@ -378,7 +380,7 @@ export default function LibraryDiscoveryDock({
       {topSlot}
 
       {/* ─── IN-FLOW FILTERS SECTION (ZERO CARD JUMP ON STICKY PIN) ─── */}
-      <div className={styles.inFlowFilterHeader}>
+      <div className={styles.inFlowFilterHeader} data-hero-search={followsHero ? scrim : undefined}>
         <div className={styles.stickyFilterHeaderInner} data-secondary-revealed={isSecondaryRevealed}>
           {/* Level 1 Row: Search + Unified Filter Toolbar (Organs + Browse A–Z + Sub-Filter Chips) */}
           <div className={styles.filterBlockUnit}>

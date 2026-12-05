@@ -137,7 +137,7 @@ export default function ClinicalFloatingSideActions({
 
   useEffect(() => {
     const checkViewport = () => {
-      setIsMobileOrTablet(typeof window !== "undefined" && window.innerWidth <= 1024);
+      setIsMobileOrTablet(typeof window !== "undefined" && window.innerWidth <= 1100);
     };
     checkViewport();
     window.addEventListener("resize", checkViewport, { passive: true });
@@ -171,7 +171,7 @@ export default function ClinicalFloatingSideActions({
   }, [propIsScrolled]);
 
   const showActions = propIsScrolled !== undefined ? propIsScrolled : internalScrolled;
-  const showMobileDock = showActions && !hideOnMobile && !isNearFooter;
+  const showMobileDock = showActions && !emergency && !hideOnMobile && !isNearFooter;
 
   // Normalize generic "Book\nConsultation" to page-aware label so all pages share consistent context-aware phrasing
   const isGenericConsultLabel =

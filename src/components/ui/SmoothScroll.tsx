@@ -1,46 +1,52 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import type Lenis from "lenis";
 
 export default function SmoothScroll() {
+  const pathname = usePathname();
   useEffect(() => {
+    const scrollWindow = window as unknown as { lenis?: Lenis; __lenis?: Lenis };
+    let active = true;
     let lenis: Lenis | undefined;
     let rafId = 0;
-    let disposed = false;
-    const scrollWindow = window as unknown as { lenis?: Lenis; __lenis?: Lenis };
 
-    const initLenis = async () => {
-      const { default: Lenis } = await import("lenis");
-      // Strict Mode can clean up this effect before the import resolves. Never
-      // leave a second scroll controller and RAF loop running after remount.
-      if (disposed) return;
-      lenis = new Lenis({
+    async function initLenis() {
+      const { default: SmoothScroller } = await import("lenis");
+      // An effect can be cleaned up before its import resolves, including during a development remount.
+      if (!active) return;
+      // Landing-page choreography follows native wheel movement rather than
+      // adding a second, delayed scroll animation to every gesture.
+      const nativeWheel = Boolean(document.getElementById("hero-section-search-first"));
+      const instance = new SmoothScroller({
+        smoothWheel: !nativeWheel,
         duration: 1.2,
         easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         touchMultiplier: 2,
         infinite: false,
       });
-      scrollWindow.lenis = lenis;
-      scrollWindow.__lenis = lenis;
+      lenis = instance;
+      scrollWindow.lenis = instance;
+      scrollWindow.__lenis = instance;
 
       function raf(time: number) {
-        if (disposed) return;
-        lenis?.raf(time);
+        if (!active) return;
+        instance.raf(time);
         rafId = requestAnimationFrame(raf);
       }
       rafId = requestAnimationFrame(raf);
-    };
+    }
 
-    initLenis();
+    void initLenis();
     return () => {
-      disposed = true;
-      lenis?.destroy();
+      active = false;
       cancelAnimationFrame(rafId);
+      lenis?.destroy();
       if (scrollWindow.lenis === lenis) delete scrollWindow.lenis;
       if (scrollWindow.__lenis === lenis) delete scrollWindow.__lenis;
     };
-  }, []);
+  }, [pathname]);
 
   return null;
 }

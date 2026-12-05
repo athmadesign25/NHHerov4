@@ -1,15 +1,17 @@
 "use client";
 
+import controls from "@/components/ui/ListingControls.module.css";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import ListingHeroSection from "@/features/clinical-library/components/ui/ListingHeroSection";
-import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
+import FacilityDirectoryHero from "./FacilityDirectoryHero";
 import useFacilityOrganFilter from "@/components/facility/useFacilityOrganFilter";
+import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/components/ui/OrganSystemChipsCarousel";
 import SearchCityPicker from "@/components/ui/search-location/SearchCityPicker";
-import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
-import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import { requestDoctorPosition, type DoctorPosition } from "@/features/search/doctorPosition";
 import { calculateHaversineKm } from "@/components/search/NHSearchExperience/searchData";
 import type { DirectoryFacility } from "./facilities";
@@ -26,11 +28,13 @@ const facilityTypes = [
 ] as const;
 const nearbyRadiusKm = 25;
 
-export default function FacilityDirectory({ facilities }: { facilities: DirectoryFacility[] }) {
+export default function FacilityDirectory({ facilities, initialType = "all" }: {
+  facilities: DirectoryFacility[]; initialType?: DirectoryFacility["type"] | "all";
+}) {
   const { pageMotionStyle } = useLibraryHeroBlendShrink();
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("All");
-  const [kind, setKind] = useState("all");
+  const [kind, setKind] = useState<string>(initialType);
   const [selectedSpecialities, setSelectedSpecialities] = useState<string[]>([]);
   const reducedMotion = useReducedMotion();
   const { showOrganFilters, organ, setOrgan } = useFacilityOrganFilter();
@@ -104,17 +108,12 @@ export default function FacilityDirectory({ facilities }: { facilities: Director
     })),
   ];
   if (organ) appliedFilters.push({ key: "organ", label: organOptions.find(option => option.value === organ)?.label ?? organ, remove: () => setOrgan(null) });
-  const facilityType = facilityTypes.find(type => type.id === kind);
-  if (facilityType) appliedFilters.push({ key: "kind", label: facilityType.label, remove: () => setKind("all") });
   if (letter) appliedFilters.push({ key: "letter", label: `Starts with ${letter}`, remove: () => setLetter(null) });
   if (query.trim()) appliedFilters.push({ key: "query", label: query.trim(), remove: () => setQuery("") });
 
-  return <motion.div style={pageMotionStyle}>
-    <ListingHeroSection id="facilities" title="Hospitals & Clinics" rightFocal
-      breadcrumbs={[{ label: "Home", href: "/" }, { label: "Hospitals & Clinics" }]}
-      subtext="Find a hospital or neighbourhood clinic, explore its specialities and book a doctor at the location that works for you."
-      backgroundImage="/images/hospitals/cardiac-sciences-campus.webp" imageAlt="Narayana Institute of Cardiac Sciences campus in Bommasandra"
-      stats={[
+  return <motion.div className={styles.directoryPage} style={pageMotionStyle}>
+    <FacilityDirectoryHero
+      parameters={[
         { value: facilities.filter(f => f.type === "hospital").length, label: "Hospitals" },
         { value: facilities.filter(f => f.type === "clinic").length, label: "Clinics" },
         { value: cities.length, label: "Cities" }, { value: specialities.length, label: "Specialities & services" },
@@ -142,7 +141,7 @@ export default function FacilityDirectory({ facilities }: { facilities: Director
           {appliedFilters.map(filter => <AppliedFilterChip key={filter.key} label={filter.label} tone="neutral"
             reducedMotion={!!reducedMotion} onRemove={button => {
               const next = button.nextElementSibling ?? button.previousElementSibling
-                ?? button.parentElement?.parentElement?.querySelector("input");
+                ?? button.closest("[data-discovery-toolbar]")?.querySelector('input[type="search"]');
               if (next instanceof HTMLElement) next.focus({ preventScroll: true });
               filter.remove();
             }} />)}
@@ -156,10 +155,10 @@ export default function FacilityDirectory({ facilities }: { facilities: Director
       hasAdditionalFilters={city !== "All" || selectedSpecialities.length > 0 || kind !== "all"}
       headingText={kind === "all" ? "Hospitals & clinics" : kind === "clinic" ? "Clinics" : "Hospitals"}
       resultCount={visible.length} onResetAll={reset}>
-      <div className={styles.grid}>
+      <div className={styles.grid} data-count={visible.length > 0 ? Math.min(visible.length, 3) : 0}>
         {notice && <p role="status" className={styles.message}>{notice}</p>}
         {visible.map(({ facility, distance }) => <FacilityCard key={facility.id} facility={facility} selectedSpecialities={selectedSpecialities} nearby={distance <= nearbyRadiusKm} />)}
-        {!visible.length && <div className={styles.message}><p>No facilities match these filters.</p><button className={styles.control} onClick={reset}>Clear filters</button></div>}
+        {!visible.length && <div className={styles.message}><p>No facilities match these filters.</p><button className={controls.secondary} onClick={reset}>Clear filters</button></div>}
       </div>
     </LibraryDiscoveryDock>
     <BlogCtaBanner bg="white" title="Connect with a Narayana Health Specialist Today"

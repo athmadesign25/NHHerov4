@@ -13,7 +13,10 @@ interface DetailStickyBreadcrumbProps {
   parentHref?: string;
   siblingPages?: BreadcrumbSiblingPage[];
   showCurrentTitleSwitcher?: boolean;
+  showLanguageChanger?: boolean;
   motionKey?: string;
+  solidSurface?: boolean;
+  untilId?: string;
 }
 
 /**
@@ -27,19 +30,24 @@ export default function DetailStickyBreadcrumb({
   parentHref,
   siblingPages = HEALTH_LIBRARY_SIBLING_PAGES,
   showCurrentTitleSwitcher = false,
+  showLanguageChanger = false,
+  untilId,
   motionKey = "detail-sticky-breadcrumb",
+  solidSurface = false,
 }: DetailStickyBreadcrumbProps) {
   const [isPinned, setIsPinned] = useState(false);
   const topSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const end = untilId ? document.getElementById(untilId) : null;
     const syncPinnedState = () => {
       const sentinel = topSentinelRef.current;
       if (!sentinel) return;
       const topY = sentinel.getBoundingClientRect().top;
       const nearFooter =
         window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 420;
-      setIsPinned(topY <= 92 && !nearFooter);
+      const beforeEnd = !end || end.getBoundingClientRect().top > 92;
+      setIsPinned(topY <= 92 && beforeEnd && !nearFooter);
     };
 
     syncPinnedState();
@@ -49,7 +57,7 @@ export default function DetailStickyBreadcrumb({
       window.removeEventListener("scroll", syncPinnedState);
       window.removeEventListener("resize", syncPinnedState);
     };
-  }, []);
+  }, [untilId]);
 
   return (
     <>
@@ -58,14 +66,19 @@ export default function DetailStickyBreadcrumb({
         style={{ height: 1, width: "100%", pointerEvents: "none" }}
         aria-hidden="true"
       />
-      <PinnedStickyShell isPinned={isPinned} motionKey={motionKey} gradientBlur={false}>
+      <PinnedStickyShell
+        isPinned={isPinned}
+        motionKey={motionKey}
+        gradientBlur={false}
+        solidSurface={solidSurface}
+      >
         <StickyBreadcrumbBar
           currentTitle={currentTitle}
           parentLabel={parentLabel}
           parentHref={parentHref}
           siblingPages={siblingPages}
           showCurrentTitleSwitcher={showCurrentTitleSwitcher}
-          onScrollToTop={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          showLanguageChanger={showLanguageChanger}
         />
       </PinnedStickyShell>
     </>

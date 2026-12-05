@@ -5,14 +5,12 @@
   right: 0;
   z-index: 940;
   pointer-events: none;
-  transform: translate3d(0, 68px, 0);
+  transform: translate3d(0, var(--nav-height), 0);
   transition: transform var(--duration-slowest) var(--ease-spring);
 }
 
-@media (max-width: 1099px) {
-  .fixedStickyShell {
-    transform: translate3d(0, 56px, 0);
-  }
+.fixedStickyShellElevated {
+  z-index: 950;
 }
 
 :global(html[data-nav-visible="false"]) .fixedStickyShell {
@@ -45,6 +43,14 @@
   transition: background-color 0.4s ease, backdrop-filter 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
 }
 
+/* Opaque variant for pages whose dense content would otherwise show through
+ * the pinned breadcrumb surface while scrolling. */
+.fixedStickyPanelSolid::before {
+  background-color: var(--color-surface);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 /* Filter-pinned bar: blurred frosted glass matching Navbar */
 .fixedStickyPanelBlurred {
   padding: 0 0 var(--space-8, 8px);
@@ -72,6 +78,12 @@
   -webkit-backdrop-filter: blur(24px) saturate(180%);
   border-bottom: 1px solid rgba(var(--white-rgb), 0.15);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+:global(html[data-nav-theme-active="dark"]) .fixedStickyPanelSolid::before {
+  background-color: var(--navy-900);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 @media (max-width: 768px) {

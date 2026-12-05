@@ -1,6 +1,7 @@
 "use client";
 
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
+import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,30 +9,25 @@ import { specialityBookingEntry } from "@/features/search/specialityBookingEntry
 import { motion, AnimatePresence } from "framer-motion";
 import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
-import { useFeaturedDoctorsCarousel } from "@/lib/useFeaturedDoctorsCarousel";
+import FeaturedDoctorsSection from "@/components/ui/FeaturedDoctorsSection";
 import {
   Link as LinkIcon,
   PhoneCall,
   Plus,
   Minus,
   Share2,
-  ChevronLeft,
-  ChevronRight,
   ArrowUpRight,
   CheckCircle2,
   Check,
   XCircle,
   AlertCircle,
 } from "lucide-react";
-import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
-import RollingNumber from "@/components/ui/RollingNumber";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
-import { getProcedureDetailData, ProcedureDetailData } from "@/features/clinical-library/data/procedureDetailGenerator";
-import { HospitalCard } from "@/features/clinical-library/components/ui/HospitalCarousel";
-import carouselStyles from "@/features/clinical-library/components/ui/HospitalCarousel.module.css";
+import { getProcedureDetailData, ProcedureDetailData } from "@/data/procedureDetailGenerator";
+import { HospitalCard } from "@/components/ui/HospitalCarousel";
+import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityFAQ from "@/features/clinical-library/components/ui/SpecialityFAQ";
-import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
+import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
@@ -46,10 +42,8 @@ import ProfileShare from "@/app/search/designs/d20/ProfileShare";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
-import { DetailBulletList, DetailNumberedSteps, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
-import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
-import { duration, ease } from "@/lib/motion";
-import specialityStyles from "@/components/speciality/SpecialityDesign2.module.css";
+import { DetailParagraph, DetailBulletList, DetailNumberedSteps, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import styles from "./ProcedureDetail.module.css";
 
 interface PageProps {
@@ -65,17 +59,6 @@ export default function ProcedureDetailPage({ params }: PageProps) {
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [copyToast, setCopyToast] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
-  const {
-    activeIndex: activeFeaturedDoctorIndex,
-    canScrollLeft: canScrollFeaturedLeft,
-    canScrollRight: canScrollFeaturedRight,
-    trackRef: featuredDoctorTrackRef,
-    cardRefs: featuredDoctorCardRefs,
-    handleScroll: handleFeaturedDoctorScroll,
-    scrollTo: scrollToFeaturedDoctor,
-    scrollPrev: scrollFeaturedDoctorPrev,
-    scrollNext: scrollFeaturedDoctorNext,
-  } = useFeaturedDoctorsCarousel(slug);
 
   // CoE-style sticky hero inset over clean white reading surface
   const { containerRef: heroShrinkRef, wrapperStyle: heroWrapperStyle, heroMotionStyle, pageMotionStyle } =
@@ -204,145 +187,23 @@ export default function ProcedureDetailPage({ params }: PageProps) {
     >
       {/* ─── DETAIL HERO (MATCHING SPECIALTY HERO ARCHITECTURE WITH IMAGE CANVAS) ───── */}
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
-        <motion.section
-          className={`${styles.detailHero} ${styles.detailHeroV2}`}
-          data-nav-theme="dark"
-          style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
-        >
-          <ClinicalHeroBackdrop src={detail.heroImage} />
-
-          <div className={styles.heroInner}>
-            <div className={styles.heroSplitLayout}>
-              <div className={styles.heroContent}>
-                <motion.div
-                  className={styles.heroBreadcrumbs}
-                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-                >
-                  <Breadcrumbs
-                    items={[
-                      { label: "Home", href: "/" },
-                      { label: "Treatments & Procedures", href: "/treatments" },
-                      { label: detail.shortTitle },
-                    ]}
-                    theme="dark"
-                  />
-                </motion.div>
-
-                {/* Title with TextSweepEffect */}
-                <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
-                </h1>
-
-                {/* Subtext */}
-                {(detail.leadParagraph || detail.heroSubtitle) && (
-                  <motion.p
-                    className={styles.heroDesc}
-                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
-                  >
-                    {detail.leadParagraph || detail.heroSubtitle}
-                  </motion.p>
-                )}
-
-                {/* Actions: Primary CTA Button */}
-                <motion.div
-                  initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
-                  style={{ display: "inline-flex" }}
-                >
-                  <Link
-                    href={specialityBookingEntry(detail.specialitySlug)}
-                    className={styles.heroButton}
-                  >
-                    Book Consultation
-                  </Link>
-                </motion.div>
-
-                {/* Desktop Horizontal Stats Grid below CTA Button (> 1100px) */}
-                {statsList.length > 0 && (
-                  <motion.div
-                    className={styles.desktopStatsContainer}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
-                  >
-                    <div data-hero-stats className={styles.desktopStatsGrid}>
-                      {statsList.map((stat, i) => (
-                        <div className={styles.desktopMetricItem} key={i}>
-                          <div className={styles.desktopMetricInner}>
-                            <div className={styles.desktopMetricValue}>
-                              <RollingNumber
-                                value={stat.value}
-                                delay={0.15 + i * 0.08}
-                                duration={1.2}
-                              />
-                            </div>
-                            <div className={styles.desktopMetricLabel}>
-                              {stat.label}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </div>
-
-              {/* Right side panel adjacent to hero title (Responsive mweb <= 1100px) */}
-              {statsList.length > 0 && (
-                <div className={styles.heroSidePanelWrap}>
-                  <motion.div
-                    className={styles.statsGlassContainer}
-                    initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    {/* Responsive mweb continuous auto-scrolling ticker (<= 1100px) */}
-                    <div className={styles.mobileTickerContainer}>
-                      <div className={styles.mobileTickerTrack}>
-                        {[1, 2].map((setNum) => (
-                          <div
-                            key={setNum}
-                            data-hero-stats
-                            className={styles.mobileTickerGroup}
-                            aria-hidden={setNum === 2 ? "true" : undefined}
-                          >
-                            {statsList.map((stat, i) => (
-                              <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
-                                <div className={styles.metricItemInner}>
-                                  <div className={styles.metricValue}>
-                                    <RollingNumber
-                                      value={stat.value}
-                                      delay={0.15 + i * 0.08}
-                                      duration={1.2}
-                                    />
-                                  </div>
-                                  <div className={styles.metricLabel}>
-                                    {stat.label}
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                </div>
-              )}
-            </div>
-          </div>
-        </motion.section>
+        <DetailReadingHero
+          style={heroMotionStyle}
+          image={warmClinicalImage(detail.heroImage, "hero")}
+          parent={{ label: "Treatments & Procedures", href: "/treatments" }}
+          title={detail.heroTitle}
+          currentLabel={detail.shortTitle}
+          introduction={detail.leadParagraph || detail.heroSubtitle}
+          primaryAction={{ label: "Book Consultation", href: `/doctors?speciality=${encodeURIComponent(detail.speciality)}` }}
+          metrics={statsList}
+        />
       </div>
 
       <DetailStickyBreadcrumb
         currentTitle={detail.shortTitle}
         parentLabel="Treatments & Procedures"
         parentHref="/treatments"
+        showLanguageChanger
         motionKey={`proc-sticky-breadcrumb-${detail.slug}`}
       />
 
@@ -351,174 +212,12 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         className={`${styles.readingExperienceWrapper} ${styles.readingExperienceWrapperV2}`}
         data-nav-theme="light"
       >
+        <FeaturedDoctorsSection
+          doctors={detail.topDoctors ?? []}
+          dependencyKey={slug}
+          subtitle={`Senior Narayana Health clinicians answering patient queries, providing second opinions, and performing advanced ${detail.shortTitle.toLowerCase()} procedures.`}
+        />
         <main className={styles.mainLayoutContainer}>
-          {/* ─── TOP FEATURED DOCTORS SECTION (DIRECTLY BELOW HERO) ─── */}
-          {detail.topDoctors && detail.topDoctors.length > 0 && (() => {
-            const featuredDoctors = detail.topDoctors;
-            const isSingle = featuredDoctors.length === 1;
-            const isMulti = featuredDoctors.length > 2;
-            return (
-              <section className={styles.topDoctorsSection} id="featured-doctors" aria-label="Featured Doctors">
-                <div className={styles.topDoctorsHeader}>
-                  <h2 className={styles.topDoctorsTitle}>
-                    <TextSweepEffect
-                      words={["Featured Doctors"]}
-                      sweepMs={1500}
-                      sweepColor="#034EA2"
-                      sweepHighlightColor="#ED1C24"
-                      finalColor="var(--v2-heading, #0f172a)"
-                    />
-                  </h2>
-                  <motion.p
-                    className={styles.topDoctorsSubtitle}
-                    initial={{ opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.6, delay: 0.1 }}
-                  >
-                    Senior Narayana Health clinicians answering patient queries, providing second opinions, and performing advanced {detail.shortTitle.toLowerCase()} procedures.
-                  </motion.p>
-                </div>
-
-                <div className={specialityStyles.featuredDoctorsCarouselWrapper}>
-                  {isMulti && (
-                    <>
-                      <div
-                        className={`${specialityStyles.featuredEdgeFadeLeft} ${canScrollFeaturedLeft ? specialityStyles.featuredEdgeFadeVisible : ""}`}
-                        aria-hidden="true"
-                      />
-                      <button
-                        type="button"
-                        className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnLeft} ${specialityStyles.desktopOnly}`}
-                        onClick={() => scrollFeaturedDoctorPrev()}
-                        disabled={!canScrollFeaturedLeft && activeFeaturedDoctorIndex === 0}
-                        aria-label="Previous featured doctors"
-                      >
-                        <ChevronLeft size={22} strokeWidth={2} />
-                      </button>
-                    </>
-                  )}
-
-                  <div
-                    className={`${specialityStyles.featuredDoctorsContainer} ${isSingle ? specialityStyles.featuredDoctorsContainerSingle : ""} ${isMulti ? specialityStyles.featuredDoctorsContainerCarousel : ""}`}
-                    ref={featuredDoctorTrackRef}
-                    onScroll={handleFeaturedDoctorScroll}
-                    data-fade-left={canScrollFeaturedLeft ? "true" : "false"}
-                    data-fade-right={canScrollFeaturedRight ? "true" : "false"}
-                  >
-                    <div className={`${specialityStyles.topDoctorsGrid} ${isSingle ? specialityStyles.topDoctorsGridSingle : ""} ${isMulti ? specialityStyles.topDoctorsGridCarousel : ""}`}>
-                      {featuredDoctors.map((doc, idx) => (
-                        <motion.div
-                          key={`${doc.name}-${idx}`}
-                          ref={(el) => {
-                            featuredDoctorCardRefs.current[idx] = el;
-                          }}
-                          className={`${specialityStyles.doctorBlendCard} ${isSingle ? specialityStyles.doctorBlendCardSingle : ""}`}
-                          initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
-                          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                          viewport={{ once: true, margin: "-60px" }}
-                          transition={{
-                            duration: 0.6,
-                            delay: 0.1 * idx,
-                            ease: ease.spring,
-                          }}
-                        >
-                          {/* Left: Image Container inside Card */}
-                          <Link
-                            href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                            className={specialityStyles.doctorImageBlendCol}
-                            aria-label={`View profile of ${doc.name}`}
-                          >
-                            <Image
-                              src={doc.image}
-                              alt={doc.name}
-                              fill
-                              sizes="(max-width: 640px) 260px, (max-width: 1024px) 340px, 420px"
-                              className={specialityStyles.doctorBlendImg}
-                            />
-                          </Link>
-
-                          {/* Right: Text Col */}
-                          <div className={specialityStyles.doctorTextCol}>
-                            <div className={specialityStyles.doctorTextTop}>
-                              {doc.bio && (
-                                <div className={specialityStyles.doctorCardBioWrapper}>
-                                  {doc.bio.split("\n\n").map((para, pIdx) => (
-                                    <p key={pIdx} className={specialityStyles.doctorCardBio}>
-                                      {para}
-                                    </p>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-
-                            <div className={specialityStyles.identityText}>
-                              <h3 className={specialityStyles.name} aria-label={doc.name}>
-                                <span>{doc.name}</span>
-                              </h3>
-                              <div className={specialityStyles.identityMeta}>
-                                <div className={specialityStyles.specialityGroup}>
-                                  <span className={specialityStyles.speciality}>
-                                    {doc.speciality || doc.designation}
-                                  </span>
-                                </div>
-                              </div>
-                              <Link
-                                href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                                className={specialityStyles.profileLink}
-                                aria-label={`View profile of ${doc.name}`}
-                              >
-                                View profile
-                              </Link>
-                            </div>
-                          </div>
-                        </motion.div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {isMulti && (
-                    <>
-                      <div
-                        className={`${specialityStyles.featuredEdgeFadeRight} ${canScrollFeaturedRight ? specialityStyles.featuredEdgeFadeVisible : ""}`}
-                        aria-hidden="true"
-                      />
-                      <button
-                        type="button"
-                        className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnRight} ${specialityStyles.desktopOnly}`}
-                        onClick={() => scrollFeaturedDoctorNext(featuredDoctors.length)}
-                        disabled={!canScrollFeaturedRight}
-                        aria-label="Next featured doctors"
-                      >
-                        <ChevronRight size={22} strokeWidth={2} />
-                      </button>
-                    </>
-                  )}
-                </div>
-
-                {/* Responsive & Web Carousel Controls */}
-                {featuredDoctors.length > 1 && (
-                  <div className={`${specialityStyles.featuredDoctorCarouselControls} ${isMulti ? specialityStyles.featuredDoctorCarouselControlsWeb : ""}`}>
-                    <div className={specialityStyles.doctorCarouselDots} role="tablist" aria-label="Featured doctors carousel pagination">
-                      {featuredDoctors.map((_, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          role="tab"
-                          aria-selected={activeFeaturedDoctorIndex === idx}
-                          aria-label={`Featured Doctor ${idx + 1} of ${featuredDoctors.length}`}
-                          className={`${specialityStyles.doctorCarouselDot} ${activeFeaturedDoctorIndex === idx ? specialityStyles.doctorActiveDot : ""}`}
-                          onClick={() => scrollToFeaturedDoctor(idx)}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </section>
-            );
-          })()}
-
-          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
           <ClinicalAtAGlanceCard
             bookingHref="/book-an-appointment"
             secondOpinionHref="/book-an-appointment?flow=second-opinion"
@@ -603,7 +302,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 {/* Clean Clinical Figure (No nested cards or duplicate metrics) */}
                 <div className={styles.clinicalFigureContainer}>
                   <Image
-                    src={detail.heroImage}
+                    src={warmClinicalImage(detail.heroImage, "hero")}
                     alt={`${detail.title} clinical reference`}
                     fill
                     sizes="(max-width: 900px) 100vw, 840px"
@@ -620,9 +319,9 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 <h2 className={styles.mainSectionTitle}>
                   {detail.whatIsIt.title}
                 </h2>
-                <p className={styles.bodyParagraph}>
+                <DetailParagraph spaceAfter>
                   {detail.whatIsIt.description}
-                </p>
+                </DetailParagraph>
                 <div className={styles.keyPointsCard}>
                   <DetailBulletList items={detail.whatIsIt.keyPoints} marginTop="none" />
                 </div>
@@ -633,9 +332,9 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 <h2 className={styles.mainSectionTitle}>
                   {detail.symptoms.title}
                 </h2>
-                <p className={styles.bodyParagraph}>
+                <DetailParagraph spaceAfter>
                   {detail.symptoms.description}
-                </p>
+                </DetailParagraph>
                 <div className={styles.symptomsTriageList}>
                   {detail.symptoms.items.map((sym, i) => (
                     <Link
@@ -662,15 +361,15 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 <h2 className={styles.mainSectionTitle}>
                   {detail.whoNeedsCare.title}
                 </h2>
-                <p className={styles.bodyParagraph}>
+                <DetailParagraph spaceAfter>
                   {detail.whoNeedsCare.description}
-                </p>
+                </DetailParagraph>
                 <div className={styles.conditionDossierContainer}>
                   {detail.whoNeedsCare.conditions.map((item, i) => (
                     <div key={i} className={styles.conditionDossierRow}>
                       <div className={styles.conditionDossierBody}>
                         <h4 className={styles.conditionDossierTitle}>{item.name}</h4>
-                        <p className={styles.conditionDossierDesc}>{item.desc}</p>
+                        <DetailParagraph>{item.desc}</DetailParagraph>
                       </div>
                     </div>
                   ))}
@@ -682,9 +381,9 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 <h2 className={styles.mainSectionTitle}>
                   {detail.whenRecommended.title}
                 </h2>
-                <p className={styles.bodyParagraph}>
+                <DetailParagraph spaceAfter>
                   {detail.whenRecommended.description}
-                </p>
+                </DetailParagraph>
                 <DetailBulletList items={detail.whenRecommended.recommendations} marginTop="md" />
               </section>
 
@@ -747,9 +446,9 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 <h2 className={styles.mainSectionTitle}>
                   {detail.approach.title}
                 </h2>
-                <p className={styles.bodyParagraph}>
+                <DetailParagraph spaceAfter>
                   {detail.approach.description}
-                </p>
+                </DetailParagraph>
 
                 {/* Clean Editorial Step Sequence (Shared CMS Numbered Steps) */}
                 <DetailNumberedSteps
@@ -780,9 +479,9 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 <h2 className={styles.mainSectionTitle}>
                   {detail.recoveryCare.title}
                 </h2>
-                <p className={styles.bodyParagraph}>
+                <DetailParagraph spaceAfter>
                   {detail.recoveryCare.description}
-                </p>
+                </DetailParagraph>
 
                 <DetailBulletList items={detail.recoveryCare.highlights} marginTop="sm" />
 
@@ -901,7 +600,6 @@ export default function ProcedureDetailPage({ params }: PageProps) {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         noPaddingTop
-        eyebrow="WORLD-CLASS SURGICAL & CLINICAL EXCELLENCE"
         title="Looking for a Surgical Second Opinion or Cost Estimate?"
         subtitle="Our senior surgical boards review complex diagnoses, imaging reports, and recommend minimally invasive surgical alternatives with transparent, all-inclusive pricing."
         primaryBtn={{

@@ -108,7 +108,7 @@
 }
 
 .boxLabel {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 600;
   line-height: 1.25;
@@ -122,8 +122,53 @@
   color: var(--blue-brand);
 }
 
-/* Tablet adjustments (641px - 900px) */
-@media (max-width: 900px) and (min-width: 641px) {
+/* ─── RESPONSIVE MWEB FLOATING ACTION DOCK (<= 1024px, SpecialityMobileBookingFAB Parity) ─── */
+@property --clinical-booking-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.dock {
+  --clinical-booking-lap: 3.5s;
+  display: none;
+}
+
+@keyframes clinicalAccentLap {
+  from {
+    --clinical-booking-angle: 0deg;
+  }
+  to {
+    --clinical-booking-angle: 360deg;
+  }
+}
+
+@keyframes clinicalAccentIntro {
+  0%, 100% {
+    opacity: 0;
+  }
+  10%, 85% {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .dock .bookingAccent {
+    display: none;
+    animation: none;
+  }
+  .dock .accentTrack {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .accentGlow {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
   .floatingSideBoxes {
     right: 8px;
     padding: 6px 4px;
@@ -132,7 +177,209 @@
     width: 68px;
     padding: 6px 4px;
   }
-  .boxIconWrap {
+
+  .animatedSurface {
+    position: relative;
+    border-radius: var(--radius-xl);
+    will-change: transform, opacity;
+  }
+
+  .bookingAccent {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    animation: clinicalAccentIntro var(--clinical-booking-lap) linear both;
+  }
+
+  .accentStroke,
+  .accentGlow,
+  .accentTrack {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .accentTrack {
+    padding: var(--space-1);
+    -webkit-mask: linear-gradient(var(--white) 0 0) content-box, linear-gradient(var(--white) 0 0);
+    mask: linear-gradient(var(--white) 0 0) content-box, linear-gradient(var(--white) 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    background: conic-gradient(
+      from var(--clinical-booking-angle),
+      var(--color-primary), var(--cyan-bright) 24%, var(--blue-600) 48%,
+      var(--violet-400) 68%, var(--pink-500) 82%, var(--red-400) 90%, var(--color-primary)
+    );
+    animation: clinicalAccentLap var(--clinical-booking-lap) linear both;
+  }
+
+  .accentGlow {
+    filter: blur(var(--space-8));
+    opacity: 0.5;
+  }
+
+  .accentGlow .accentTrack {
+    padding: var(--space-4);
+  }
+
+  .surface {
+    pointer-events: auto;
+    position: relative;
+    overflow: clip;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border, #e2e8f0));
+    border-radius: var(--radius-xl);
+    background: var(--color-surface, #ffffff);
+    box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+  }
+
+  .summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    padding: var(--space-16);
+    box-sizing: border-box;
+  }
+
+  .infoCol {
+    min-width: 0;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .infoCol strong {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    line-height: var(--leading-body);
+    color: var(--color-text);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .infoCol span {
+    display: block;
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-body);
+    color: var(--color-text-secondary);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .actionGroup {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8, 8px);
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .callAction {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    height: 44px;
+    width: 44px;
+    border: 1px solid rgba(var(--slate-800-rgb), 0.12);
+    border-radius: var(--radius-md);
+    color: var(--color-primary);
+    background: #ffffff;
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+    flex-shrink: 0;
+  }
+
+  .callAction svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+    stroke-width: 0;
+  }
+
+  .callAction:active {
+    background: var(--color-bg-alt, #f8fafc);
+  }
+
+  .pulseAction {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    height: 44px;
+    width: 44px;
+    border: 1px solid rgba(var(--slate-800-rgb), 0.12);
+    border-radius: var(--radius-md);
+    background: #ffffff;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
+    flex-shrink: 0;
+  }
+
+  .pulseAction:active {
+    transform: scale(0.96);
+    background: var(--color-bg-alt, #f8fafc);
+  }
+
+  .mobilePulseLottieBox {
+    width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .primary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--radius-md);
+    padding: 0 14px;
+    background: var(--color-primary);
+    color: var(--color-text-inverse);
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--transition-fast), opacity var(--transition-fast);
+    gap: var(--space-8);
+    white-space: nowrap;
+    flex: 1 1 auto;
+  }
+
+  .primary:active {
+    background: var(--color-primary-dark);
+  }
+}
+
+@media (max-width: 639px) {
+  .summary {
+    padding: var(--space-12);
+  }
+}
+
+@media (max-width: 374px) {
+  .summary {
+    padding: 10px 10px;
+    gap: 6px;
+  }
+
+  .callAction,
+  .pulseAction {
     width: 38px;
     height: 38px;
   }

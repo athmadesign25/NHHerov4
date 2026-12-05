@@ -1,0 +1,128 @@
+.parameters {
+  inline-size: 100%;
+  max-inline-size: calc(var(--space-128) * 5);
+  min-inline-size: 0;
+  margin-block-start: var(--space-24);
+  text-align: start;
+  text-shadow: none;
+}
+
+.group {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-inline: var(--space-12);
+  min-inline-size: 0;
+}
+
+.item + .item { border-inline-start: var(--space-1) solid var(--stat-divider-color, rgba(var(--white-rgb), .1)); }
+.item:first-child { padding-inline-start: 0; }
+.item:last-child { padding-inline-end: 0; }
+
+.value {
+  order: -1;
+  margin: 0;
+  color: var(--hero-parameter-value, var(--white));
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  color: var(--hero-parameter-label, rgba(var(--white-rgb), .75));
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  line-height: var(--leading-snug);
+}
+
+.group[aria-hidden] { display: none; }
+
+@media (max-width: 768px) {
+  .parameters {
+    max-inline-size: 100%;
+    margin-block-start: var(--space-16);
+    overflow: hidden;
+    container-type: inline-size;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--black) 6%,
+      var(--black) 94%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--black) 6%,
+      var(--black) 94%,
+      transparent 100%
+    );
+  }
+  .track { display: flex; inline-size: max-content; min-inline-size: 100%; }
+  .track:has(.group[aria-hidden]) { animation: roll var(--duration-hero-ticker) linear infinite; }
+  .parameters:is(:active, :focus-within) .track { animation-play-state: paused; }
+  .group, .group[aria-hidden] { display: flex; flex: 1 0 auto; min-inline-size: 100cqi; }
+  .item { flex: 1 0 auto; gap: var(--space-4); }
+  .group .item { padding-inline: var(--space-16); }
+  .group .item:last-child { border-inline-end: var(--space-1) solid var(--stat-divider-color, rgba(var(--white-rgb), .1)); }
+  .value { font-size: var(--font-size-xl); }
+}
+
+@keyframes roll {
+  to { transform: translateX(-50%); }
+}
+
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) {
+  .parameters { overflow-x: auto; }
+  .track:has(.group[aria-hidden]) { animation: none; }
+  .group[aria-hidden] { display: none; }
+}
+
+/* Static detail-page metrics stay readable together, including on touchscreens. */
+.parameters[data-static] { mask-image: none; overflow: visible; }
+.parameters[data-static] .track { display: block; inline-size: 100%; }
+.parameters[data-static] .group { display: grid; min-inline-size: 0; }
+.parameters[data-static] .item { padding-inline: var(--space-8); overflow-wrap: break-word; }
+.parameters[data-static] .item:first-child { padding-inline-start: 0; }
+.parameters[data-static] .item:last-child { border-inline-end: 0; }
+.parameters[data-static] .value {
+  font-size: clamp(var(--font-size-xl), 2vw, var(--font-size-2xl));
+  font-weight: 500;
+}
+
+@media (max-width: 640px) {
+  .parameters[data-static] .group:has(> :nth-child(4)) {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--space-12);
+  }
+  .parameters[data-static] .group:has(> :nth-child(4)) .item:nth-child(odd) {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}
+
+/* Stats appear together with the title reveal (no waiting for the subtext). */
+@keyframes parametersIn {
+  from { opacity: 0; transform: translateY(var(--font-size-xs)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .parameters { animation: parametersIn .45s var(--ease-out, ease-out) .15s backwards; }
+}
+
+/* A text item (e.g. a milestone) that rides along in the row. On wide screens the parent shows it separately. */
+.trailing { gap: var(--space-2); white-space: nowrap; }
+.trailing strong { color: var(--hero-parameter-value, var(--white)); font-size: var(--font-size-sm); font-weight: 700; line-height: var(--leading-snug); }
+.trailing span { color: var(--hero-parameter-label, rgba(var(--white-rgb), .75)); font-size: var(--font-size-xs); line-height: var(--leading-snug); }
+@media (min-width: 1101px) {
+  .trailing { display: none; }
+}

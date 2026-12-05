@@ -11,10 +11,11 @@ type Package = FacilityProfile["packages"][number] & { detailUrl?: string };
 export default function FacilityPackages({ packages, phone, name }: { packages: Package[]; phone: string; name: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<Package>();
+  if (!packages.length) return null;
   const call = `tel:${phone.replace(/[^+\d]/g, "")}`;
   return <section id="packages" className={`${styles.container} ${styles.section}`}>
     <FacilityHeading centered>Curated health packages</FacilityHeading>
-    <div className={styles.grid}>{packages.map(pkg => <article className={styles.photoCard} key={pkg.code || pkg.title}>
+    <div className={styles.grid} data-count={Math.min(packages.length, 3)}>{packages.map(pkg => <article className={styles.photoCard} key={pkg.code || pkg.title}>
       <Image src={pkg.image} alt="" fill sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 31vw" />
       <div className={styles.cardScrim} />
       <div className={styles.cardCopy}><h3>{pkg.title}</h3>

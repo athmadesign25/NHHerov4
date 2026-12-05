@@ -10,7 +10,7 @@ import { announcementStore } from "@/components/marketing/AnnouncementCenter/ann
 import { searchDockProgress } from "./dockProgress";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion, useMotionValue, useTransform, useMotionValueEvent, MotionValue } from "framer-motion";
-import { Search, X, CalendarCheck, Activity, HeartPulse, Mic, Sparkles } from "lucide-react";
+import { Search, X, Mic, Sparkles } from "lucide-react";
 import Lottie from "lottie-react";
 import pulseAnimation from "../../../../public/assets/pulse animation.json";
 import styles from "./NHSearchExperience.module.css";
@@ -106,7 +106,7 @@ export default function NHSearchExperience({
   // Floating search / Pulse AI modal state (when triggered from docked control in fold 2+)
   const [isDocked, setIsDocked] = useState(false);
   const [isIslandReady, setIsIslandReady] = useState(false);
-  const [isMoreLinksVisible, setIsMoreLinksVisible] = useState(false);
+  const [isDockExitVisible, setIsDockExitVisible] = useState(false);
   const [isPulseWorkspaceOpen, setIsPulseWorkspaceOpen] = useState(false);
   const [pulseInitialQuery, setPulseInitialQuery] = useState("");
   const collapseMode = useSyncExternalStore(bannerCollapse.subscribe, bannerCollapse.get, bannerCollapse.getServerSnapshot);
@@ -152,7 +152,8 @@ export default function NHSearchExperience({
   const islandLeft = Math.round((winSize.w - islandTotalWidth) / 2);
 
   // Raised above the bottom edge by the height of the compact search for an elevated floating dock
-  const bottomClearance = isMobile ? 32 : 56;
+  const dockClearance = (isMobile ? 32 : 56) / 2;
+  const bottomClearance = dockClearance;
   const targetTop = winSize.h > 0 ? winSize.h - bottomClearance - spotlightHeight : 600;
   const targetLeft = islandLeft;
 
@@ -196,6 +197,7 @@ export default function NHSearchExperience({
   const composerTop = useTransform(activeProgress, [0.02, 0.14], [startTop, targetTop]);
   const composerHeight = useTransform(activeProgress, [0.02, 0.14], [startHeight, spotlightHeight]);
   const composerRadius = useTransform(activeProgress, [0.02, 0.14], [20, 9999]);
+  const atmosphereOpacity = useTransform(activeProgress, [0.18, 0.34], [0, 1]);
   const composerPaddingTop = useTransform(activeProgress, [0.02, 0.14], [isMobile ? 12 : 18, 0]);
   const composerPaddingBottom = useTransform(activeProgress, [0.02, 0.14], [isMobile ? 10 : 12, 0]);
 
@@ -263,10 +265,11 @@ export default function NHSearchExperience({
       const vh = window.innerHeight;
       const moreLinks = document.querySelector("[data-seo-links]");
       const main = document.getElementById("main-content");
-      // The footer can be pinned behind the page. Wait for the actual
-      // Show More Links section to enter the visible foreground.
-      const moreLinksTop = moreLinks ? Math.max(moreLinks.getBoundingClientRect().top, main?.getBoundingClientRect().bottom ?? -Infinity) : Infinity;
-      setIsMoreLinksVisible(isMobile && moreLinksTop < vh);
+      // A fixed footer is already behind the page. Its visible entrance is
+      // the foreground curtain's end, not the footer rectangle alone.
+      const exitSection = isMobile ? moreLinks : document.querySelector("[data-site-footer]");
+      const exitTop = exitSection ? Math.max(exitSection.getBoundingClientRect().top, main?.getBoundingClientRect().bottom ?? -Infinity) : Infinity;
+      setIsDockExitVisible(exitTop < vh);
 
       const coeEl = document.getElementById("centre-of-excellence") || document.querySelector('[class*="gridSection"]');
       const healthEl = document.getElementById("health-packages");
@@ -290,7 +293,7 @@ export default function NHSearchExperience({
 
       // Sample theme at the exact center of the docked floating island
       const probeX = Math.round(window.innerWidth / 2);
-      const probeY = Math.round(window.innerHeight - (isMobile ? 32 : 56) - 23);
+      const probeY = Math.round(window.innerHeight - (isMobile ? 32 : 56) / 2 - 23);
       const elements = document.elementsFromPoint(probeX, probeY);
       let detectedTheme = "light";
 
@@ -321,6 +324,8 @@ export default function NHSearchExperience({
     const moreLinks = document.querySelector("[data-seo-links]");
     if (main) resizeObserver.observe(main);
     if (moreLinks) resizeObserver.observe(moreLinks);
+    const footer = document.querySelector("[data-site-footer]");
+    if (footer) resizeObserver.observe(footer);
     handleSectionScroll();
     return () => {
       window.removeEventListener("scroll", onScroll);
@@ -716,13 +721,13 @@ export default function NHSearchExperience({
       ? styles.statePulse
       : styles.stateResults;
 
-  const hideDockForMoreLinks = hasScroll && isMobile && isDocked && isMoreLinksVisible && searchState === "landing";
+  const hideDockForFooter = hasScroll && isDocked && isDockExitVisible && searchState === "landing";
 
   return (
     <div
-      inert={hideDockForMoreLinks}
-      aria-hidden={hideDockForMoreLinks || undefined}
-      data-more-links-hidden={hideDockForMoreLinks}
+      inert={hideDockForFooter}
+      aria-hidden={hideDockForFooter || undefined}
+      data-more-links-hidden={hideDockForFooter}
       data-search-ready={mounted}
       className={`${styles.searchExperienceWrapper} ${searchTheme === "white" ? styles.themeWhite : styles.themeDark}`}
       data-search-theme={searchTheme}
@@ -742,6 +747,10 @@ export default function NHSearchExperience({
           : undefined
       }
     >
+      {hasScroll && searchState === "landing" && <motion.div
+        className={styles.islandAtmosphere} data-island-atmosphere aria-hidden="true"
+        style={{ height: bottomClearance + spotlightHeight / 2, opacity: atmosphereOpacity }}
+      />}
       {/* Landing / Hero search composer (morphs to floating dock on scroll) */}
       <motion.div
         ref={landingShellRef}
@@ -846,16 +855,6 @@ export default function NHSearchExperience({
           >
             <div className={styles.spotlightLeft}>
               <div className={styles.spotlightIconWrapper}>
-                <svg width="0" height="0" style={{ position: "absolute", pointerEvents: "none" }} aria-hidden="true">
-                  <defs>
-                    <linearGradient id="nhSearchPillGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor="#00C4FF" />
-                      <stop offset="35%" stopColor="#8B5CF6" />
-                      <stop offset="70%" stopColor="#FF2E93" />
-                      <stop offset="100%" stopColor="#ED1C24" />
-                    </linearGradient>
-                  </defs>
-                </svg>
                 <Search size={17} className={styles.spotlightSearchIcon} strokeWidth={2.0} />
               </div>
               <AnimatePresence mode="wait">
@@ -924,7 +923,7 @@ export default function NHSearchExperience({
             aria-label="Book Appointment"
           >
             <div className={styles.morphingActionIcon}>
-              <CalendarCheck size={18} strokeWidth={1.8} />
+              <Image src="/navigation/island/book-appointment.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.dockActionIcon} />
             </div>
             <span className={styles.dockedBtnText}>Book Appt</span>
           </motion.button>
@@ -957,12 +956,12 @@ export default function NHSearchExperience({
             aria-label="Book Health Checkups"
           >
             <div className={styles.morphingActionIcon}>
-              <HeartPulse size={18} strokeWidth={2} />
+              <Image src="/navigation/island/checkups.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.dockActionIcon} />
             </div>
             <span className={styles.dockedBtnText}>Checkups</span>
           </motion.button>
 
-          {bannerBubble && isIslandReady && !hideDockForMoreLinks && <AnnouncementCenter entries={announcements} top={targetTop} left={dockBtn3Left} size={bubbleWidth3} mobile={isMobile} docked={isDocked} emphasized={collapseMode === "island"}
+          {bannerBubble && isIslandReady && !hideDockForFooter && <AnnouncementCenter entries={announcements} top={targetTop} left={dockBtn3Left} size={bubbleWidth3} mobile={isMobile} docked={isDocked} emphasized={collapseMode === "island"}
             className={`${styles.morphingActionBtn} ${styles.waterBubblePill} ${isDocked ? styles.morphingActionBtnDocked : ""} ${isDocked ? (isDockOverDark ? styles.dockBtnDark : styles.dockBtnLight) : ""}`} />}
 
         </>
@@ -990,7 +989,7 @@ export default function NHSearchExperience({
               router.push(`/search/doctors?design=d21&location=${encodeURIComponent(selectedLocation)}`);
             }}
           >
-            <CalendarCheck size={14} className={styles.mwebHeroActionIcon} strokeWidth={1.8} />
+            <Image src="/navigation/island/book-appointment.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.heroActionIcon} />
             <span>Book Appointment</span>
           </button>
           <button
@@ -1001,7 +1000,7 @@ export default function NHSearchExperience({
               handleSelectActionPill("checkups");
             }}
           >
-            <HeartPulse size={14} className={styles.mwebHeroActionIcon} strokeWidth={2} />
+            <Image src="/navigation/island/checkups.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.heroActionIcon} />
             <span>Health Checkups</span>
           </button>
         </motion.div>

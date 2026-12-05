@@ -26,7 +26,6 @@ import RewriteHeadingText from "@/components/ui/RewriteHeadingText";
 import { Button } from "@/components/ui/Button";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import {
-  NH_CAREER_STATS,
   OPEN_ROLES,
   CareerRoleItem,
   CareerShowcaseCardItem,
@@ -170,17 +169,18 @@ export default function CareersPage() {
         ]}
         title="Work with Us"
         subtext="At Narayana Health, we believe that world-class medical care is not a privilege, but a human right. Join 18,000+ clinicians, nurses, scientists, healthcare innovators, and operational leaders delivering life-transforming healing across India and beyond."
-        backgroundImage="/images/careers/healthcare_team_hero.jpg"
-        imageAlt="Group of Narayana Health nurses, doctors, and clinical professionals smiling in modern hospital"
-        imagePosition="right center"
+        backgroundImage="/images/heroes/careers-team.webp"
+        mobileBackgroundImage="/images/heroes/careers-team-mobile.webp"
+        imageAlt="Two nurses talking in a hospital corridor"
         imagePriority={true}
-        stats={NH_CAREER_STATS}
-        cta={{
-          label: "Explore Open Positions",
-          href: "#open-roles",
-          variant: "white",
-        }}
-        shrinkOnScroll={true}
+        parameters={[
+          { value: "18,000+", label: "Healthcare Professionals" },
+          { value: "25+", label: "Hospitals Nationwide" },
+          { value: "2.5M+", label: "Patients Healed Yearly" },
+          { value: "40+", label: "Clinical & Research Disciplines" },
+        ]}
+        rightFocal
+        fullFoldBelowId="careers-explore"
       />
 
       {/* ── 2. HORIZONTAL SCROLL SHOWCASE (ABOUT NH, FRESHERS, EXPERIENCED) ── */}
@@ -392,7 +392,6 @@ export default function CareersPage() {
       <BlogCtaBanner
         bg="white"
         noPaddingTop
-        eyebrow={null}
         title="Join Our Talent Team"
         subtitle="Stay connected by joining our network! Enter your email and tell us a bit about yourself, and we'll keep you informed about upcoming events and opportunities that match your interests."
       >

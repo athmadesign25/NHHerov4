@@ -30,7 +30,8 @@ function useCarouselShowingCount(total: number, trackRef: React.RefObject<HTMLDi
     const slides = track.children;
     if (!slides || slides.length === 0) return;
     const firstSlide = slides[0] as HTMLElement;
-    const step = firstSlide.offsetWidth + 18;
+    const secondSlide = slides[1] as HTMLElement | undefined;
+    const step = secondSlide ? secondSlide.offsetLeft - firstSlide.offsetLeft : firstSlide.offsetWidth;
     const visibleSlots = Math.max(1, Math.floor((track.clientWidth + 18) / Math.max(step, 1)));
     const scrolledSlides = step > 0 ? Math.round(track.scrollLeft / step) : 0;
     const nextShown = Math.min(total, Math.max(visibleSlots, scrolledSlides + visibleSlots));
@@ -62,6 +63,8 @@ export interface SpecialistCarouselItem {
   experience: string;
   hospital: string;
   image: string;
+  profileHref?: string;
+  actionHref?: string;
 }
 
 export interface NearbySpecialistsCarouselProps {
@@ -70,7 +73,9 @@ export interface NearbySpecialistsCarouselProps {
   subtitle?: string;
   doctors: SpecialistCarouselItem[];
   specialityFilter?: string;
+  directoryHref?: string;
   actionLabel?: string;
+  actionIcon?: React.ReactNode;
   defaultVisible?: boolean;
   hideCount?: boolean;
   sideControls?: boolean;
@@ -84,7 +89,9 @@ export function NearbySpecialistsCarousel({
   subtitle = "Our senior surgeons and clinical specialists bring decades of experience, board certifications, and high procedural success rates.",
   doctors,
   specialityFilter = "",
+  directoryHref,
   actionLabel = "Book",
+  actionIcon,
   hideCount = true,
   sideControls = false,
   viewAllHref,
@@ -133,7 +140,8 @@ export function NearbySpecialistsCarousel({
 
   const doctorCards = doctors.map((doc, idx) => (
           <div key={`${doc.name}-${idx}`} className={styles.carouselSlide}>
-            <div className={styles.doctorCard}>
+            <div className={`${styles.doctorCard} ${doc.profileHref ? styles.linkedDoctorCard : ""}`}>
+              {doc.profileHref && <Link href={doc.profileHref} className={styles.doctorProfileLink} aria-label={`View ${doc.name}’s profile`} />}
               {doc.image ? <Image
                 src={doc.image}
                 alt={doc.name}
@@ -157,14 +165,11 @@ export function NearbySpecialistsCarousel({
                     </div>
                   </div>
 
-                  <Link
-                    href={
-                      procedureDoctorBookingHref(doc.name)
-                    }
-                    className={styles.bookBtn}
-                  >
-                    {actionLabel}
-                  </Link>
+                  {doc.actionHref?.startsWith("tel:") ? <a href={doc.actionHref} className={styles.bookBtn} aria-label={`Call about ${doc.name}`}>
+                    {actionIcon}<span>{actionLabel}</span>
+                  </a> : <Link href={doc.actionHref ?? directoryHref ?? procedureDoctorBookingHref(doc.name)} className={styles.bookBtn}>
+                    {actionIcon}<span>{actionLabel}</span>
+                  </Link>}
                 </div>
               </div>
             </div>
@@ -189,10 +194,10 @@ export function NearbySpecialistsCarousel({
       {!sideControls && doctors.length > 1 && <div className={styles.mobileDotsRow} role="tablist" aria-label="Specialists pagination">
         {doctors.map((doctor, index) => <button key={`${doctor.name}-${index}`} type="button" role="tab" aria-selected={activeIndex === index} aria-label={`Doctor ${index + 1} of ${doctors.length}`} className={`${styles.mobileDot} ${activeIndex === index ? styles.mobileDotActive : ""}`} onClick={() => scrollToSlide(index)} />)}
       </div>}
-      <div className={styles.footerLinkRow}>
+      <div className={`${styles.footerLinkRow} ${sectionActions ? styles.sectionActionFooter : ""}`}>
         <Link
           href={
-            viewAllHref ?? (specialityFilter
+            viewAllHref ?? directoryHref ?? (specialityFilter
               ? `/doctors?speciality=${encodeURIComponent(specialityFilter)}`
               : "/doctors")
           }

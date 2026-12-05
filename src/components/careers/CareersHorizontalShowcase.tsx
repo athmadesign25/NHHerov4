@@ -11,9 +11,8 @@ import {
   useMotionValueEvent,
   useReducedMotion,
 } from "framer-motion";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import clinicalResearchStyles from "@/app/clinical-research/ClinicalResearch.module.css";
 import { CAREERS_SHOWCASE_CARDS, CareerShowcaseCardItem } from "@/data/careersData";
-import heroStyles from "@/components/ui/ListingHeroSection.module.css";
 import styles from "./CareersHorizontalShowcase.module.css";
 
 interface CareersHorizontalShowcaseProps {
@@ -79,6 +78,8 @@ export default function CareersHorizontalShowcase({
   });
 
   const whiteBgOpacity = useTransform(smoothEnterProgress, [0.45, 0.96], [0, 1]);
+
+  const darkFadeOpacity = useTransform(whiteBgOpacity, (v) => 1 - v);
 
   useMotionValueEvent(whiteBgOpacity, "change", (latest) => {
     setIsLightSurface(latest > 0.5);
@@ -199,11 +200,22 @@ export default function CareersHorizontalShowcase({
           aria-hidden="true"
         />
 
+        {/* Web edge fades: navy on the dark background, white once the surface crossfades to light */}
+        <motion.div
+          className={`${styles.edgeFades} ${styles.edgeFadesDark}`}
+          style={{ opacity: prefersReducedMotion ? 0 : darkFadeOpacity }}
+          aria-hidden="true"
+        />
+        <motion.div
+          className={`${styles.edgeFades} ${styles.edgeFadesLight}`}
+          style={{ opacity: prefersReducedMotion ? 1 : whiteBgOpacity }}
+          aria-hidden="true"
+        />
+
         <div ref={maskRef} className={styles.trackMask}>
           <motion.div
             ref={trackRef}
             className={styles.horizontalTrack}
-            style={isDesktop && !prefersReducedMotion ? { x } : undefined}
           >
             {CAREERS_SHOWCASE_CARDS.map((card) => (
               <div
@@ -214,14 +226,7 @@ export default function CareersHorizontalShowcase({
                 <article className={styles.valueCard}>
                   <div className={styles.valueContent}>
                     <div className={styles.valueContentText}>
-                      <h3 className={styles.cardTitle}>
-                        <TextSweepEffect
-                          words={[card.title]}
-                          sweepMs={1200}
-                          delayMs={80}
-                          finalColor="currentColor"
-                        />
-                      </h3>
+                      <h2 className={clinicalResearchStyles.cardTitle}>{card.title}</h2>
                       <p className={styles.cardDesc}>{card.description}</p>
 
                       <div className={styles.ctaWrap}>
@@ -259,12 +264,7 @@ export default function CareersHorizontalShowcase({
                       className={styles.coverImage}
                       loading="lazy"
                     />
-                    <div className={styles.heroOverlays} aria-hidden="true">
-                      <div className={heroStyles.heroGlassOverlay} />
-                      <div className={heroStyles.heroLeftScrim} />
-                      <div className={heroStyles.heroBgOverlay} />
-                      <div className={heroStyles.heroBottomOverlay} />
-                    </div>
+                    <div className={styles.mediaScrim} aria-hidden="true" />
                   </div>
                 </article>
               </div>

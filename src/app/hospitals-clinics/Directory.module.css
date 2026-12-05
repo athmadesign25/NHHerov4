@@ -1,5 +1,38 @@
+.directoryPage {
+  composes: pageContainer from "../treatments/TreatmentsLibrary.module.css";
+  composes: facilityScrim from "../../components/facility/FacilityPhotography.module.css";
+  --photo-fade-duration: calc(var(--duration-slowest) * 2);
+  --clinical-hero-edges-height: 46%;
+  --clinical-hero-edges-mid-alpha: 0.44;
+  --clinical-hero-edges-blur: var(--space-8);
+  --clinical-hero-edges-mask: linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), .78) 42%, var(--black) 78%);
+  --fold-bleed-mask: linear-gradient(to bottom, var(--black) 0%, var(--black) 48%, rgba(var(--black-rgb), 0.82) 64%, rgba(var(--black-rgb), 0.36) 80%, transparent 100%);
+}
+/* Same hero→controls overlap as the Treatments listing (--library-search-margin). */
+
+/* Keep focus on the controls while the filtered cards and footer change position. */
+:root:has(.directoryPage [data-discovery-toolbar]:focus-within) {
+  overflow-anchor: none;
+}
+
 .grid {
   composes: cardsGrid from "../treatments/TreatmentsLibrary.module.css";
+}
+@media (min-width: 641px) {
+  .grid[data-count="1"] {
+    grid-template-columns: minmax(0, calc(var(--space-128) * 3.8));
+    justify-content: center;
+  }
+}
+@media (min-width: 1025px) {
+  .grid[data-count="1"] {
+    grid-template-columns: minmax(0, calc(var(--space-128) * 4));
+    justify-content: center;
+  }
+  .grid[data-count="2"] {
+    grid-template-columns: repeat(2, minmax(0, calc(var(--space-128) * 3.8)));
+    justify-content: center;
+  }
 }
 .city {
   flex: 0 1 auto;
@@ -7,7 +40,7 @@
   max-width: 45%;
   padding-right: var(--space-12);
   margin-right: var(--space-12);
-  border-right: thin solid var(--color-border);
+  border-right: thin solid var(--dyn-search-divider, var(--color-border));
 }
 .city > button { color: var(--dyn-search-text, var(--color-text)); }
 .control {
@@ -28,58 +61,22 @@
 }
 .control:hover { color: var(--blue-brand); }
 
-.specialityField {
-  display: flex;
-  min-width: 0;
-  align-items: stretch;
-  border: thin solid var(--dyn-search-border, var(--color-border));
-  border-radius: var(--radius-full);
-  background: var(--dyn-search-bg, var(--color-surface));
-  color: var(--dyn-heading, var(--color-text));
-}
-.specialityField:hover, .specialityField:focus-within {
-  border-color: var(--dyn-search-border-hover, var(--color-primary));
-}
-.specialityField[data-active] {
-  border-color: var(--dyn-red-sel-border);
-  color: var(--dyn-red-sel-text);
-  background: var(--dyn-red-sel-bg);
-}
-
-.specialityTrigger {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-8);
-  min-height: var(--space-32);
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: var(--font-size-sm);
-  line-height: var(--leading-normal);
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.specialityTrigger { flex: 1; min-width: 0; justify-content: space-between; padding-inline: var(--space-16); font-weight: 600; border-radius: inherit; }
-.specialityTrigger:hover span { text-decoration: underline; text-underline-offset: var(--space-4); }
+.specialityField { display: flex; min-width: 0; }
+.specialityField .specialityTrigger { width: 100%; justify-content: space-between; padding-inline: var(--space-16); }
 .specialityTrigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.specialityTrigger[aria-expanded="true"] svg { transform: rotate(180deg); }
 .specialityTrigger svg { flex-shrink: 0; }
-.specialityField button:focus-visible {
-  outline: solid var(--space-2) var(--blue-500);
-  outline-offset: var(--space-2);
-}
+.specialityTrigger[aria-expanded="true"] svg { transform: rotate(180deg); }
 
-.message { grid-column: 1 / -1; color: var(--dyn-heading, var(--color-text)); padding-block: var(--space-16); }
+.message { grid-column: 1 / -1; color: var(--dyn-heading, var(--color-text)); padding-block: var(--space-16); font: var(--listing-body-font); }
 
 .card {
   composes: procedureCard from "../hospitals/HospitalsLibrary.module.css";
-  --card-ink: var(--navy-900);
+  --card-tint: color-mix(in srgb, var(--blue-brand) 24%, var(--black));
+  --card-hover-tint: color-mix(in srgb, var(--blue-brand) 32%, var(--color-library-v3-surface));
   --tag-start: var(--blue-900);
   --tag-end: var(--blue-700);
   isolation: isolate;
+  background-color: var(--color-library-v3-surface, var(--slate-800));
   color: var(--white);
   text-decoration: none;
 }
@@ -87,9 +84,50 @@
 .card > img { object-fit: cover; z-index: -2; transition: transform var(--duration-slow) var(--ease-out); }
 .card:is(:hover,:focus-within) > img { transform: scale(1.05); }
 .card[data-kind="clinic"] {
-  --card-ink: color-mix(in srgb, var(--pink-500) 9%, var(--navy-900));
+  --card-tint: color-mix(in srgb, var(--pink-500) 20%, var(--black));
+  --card-hover-tint: color-mix(in srgb, var(--pink-500) 28%, var(--color-library-v3-surface));
   --tag-start: color-mix(in srgb, var(--pink-500) 42%, var(--navy-900));
   --tag-end: color-mix(in srgb, var(--pink-500) 72%, var(--black));
+}
+
+.scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 250px;
+  max-height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--card-tint) 18%, transparent) 18%,
+    color-mix(in srgb, var(--card-tint) 48%, transparent) 42%,
+    color-mix(in srgb, var(--card-tint) 68%, transparent) 72%,
+    color-mix(in srgb, var(--card-tint) 80%, transparent) 100%
+  );
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-scrim-mask);
+  mask-image: var(--card-scrim-mask);
+  transition: height 0.48s var(--ease-spring), backdrop-filter 0.36s ease;
+}
+
+.scrim::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    color-mix(in srgb, var(--card-tint) 6%, transparent) 22%,
+    color-mix(in srgb, var(--card-hover-tint) 30%, transparent) 44%,
+    color-mix(in srgb, var(--card-tint) 60%, transparent) 68%,
+    color-mix(in srgb, var(--card-tint) 78%, transparent) 100%
+  );
+  opacity: 0;
+  transition: opacity 0.36s ease;
 }
 .tags {
   position: absolute;
@@ -115,13 +153,10 @@
 .nearby { display: inline-flex; align-items: center; gap: var(--space-4); margin: var(--space-12); padding: var(--space-4) var(--space-8); color: var(--blue-brand); background: var(--white); border-radius: var(--radius-sm); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
 .content {
   padding: var(--space-64) var(--space-20) var(--space-20);
-  background: linear-gradient(to bottom, transparent,
-    color-mix(in srgb, var(--card-ink) 24%, transparent) 14%,
-    color-mix(in srgb, var(--card-ink) 65%, transparent) var(--space-64),
-    color-mix(in srgb, var(--card-ink) 82%, transparent));
+  background: transparent;
 }
-.content h3 { margin: 0; font-size: var(--font-size-xl); line-height: var(--leading-snug); }
-.content p, .content ul { margin: var(--space-8) 0 0; font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.content h3 { margin: 0; font: var(--listing-card-title-font); text-shadow: 0 var(--space-1) var(--space-8) rgba(var(--black-rgb), 0.44); }
+.content p, .content ul { margin: var(--space-8) 0 0; font: var(--listing-preview-font); text-shadow: 0 var(--space-1) var(--space-6) rgba(var(--black-rgb), 0.38); }
 .content ul { list-style: disc; padding-inline-start: var(--space-16); }
 .content h3 a { color: inherit; text-decoration: none; }
 .content h3 a::after { content: ""; position: absolute; inset: 0; }
@@ -136,15 +171,14 @@
 .more { display: none; }
 @media (max-width: 768px) {
   .control { min-height: calc(var(--space-40) + var(--space-4)); }
-  .specialityField { box-sizing: border-box; height: var(--directory-control-height); border-radius: var(--radius-full); }
-  .specialityTrigger, .city > button {
+  .city > button {
     min-height: 0;
     height: 100%;
     font-size: var(--font-size-sm);
     line-height: var(--leading-normal);
     font-weight: 500;
   }
-  .specialityTrigger { padding-inline: var(--space-12); }
+  .specialityField .specialityTrigger { padding-inline: var(--space-12); }
   .city { width: max-content; align-self: stretch; max-width: 45%; padding-right: var(--space-8); margin-right: var(--space-8); }
 }
 @media (max-width: 640px) {
@@ -158,10 +192,32 @@
     transition: grid-template-rows var(--duration-emphasis) var(--ease-out), opacity var(--duration-base) var(--ease-out);
   }
   .reveal > div { min-height: 0; overflow: hidden; }
+  .card:is(:hover,:focus-within) .scrim {
+    height: 100%;
+    max-height: 100%;
+    backdrop-filter: blur(var(--space-8));
+    -webkit-backdrop-filter: blur(var(--space-8));
+    -webkit-mask-image: var(--card-scrim-hover-mask);
+    mask-image: var(--card-scrim-hover-mask);
+  }
+  .card:is(:hover,:focus-within) .scrim::after { opacity: 1; }
   .card:is(:hover,:focus-within) :is(.nearby,.reveal) { opacity: 1; visibility: visible; }
   .card:is(:hover,:focus-within) .reveal { grid-template-rows: 1fr; }
 }
 @media (max-width: 768px), (hover: none) {
+  .scrim {
+    backdrop-filter: blur(var(--space-4));
+    -webkit-backdrop-filter: blur(var(--space-4));
+  }
+  .card[data-expanded] .scrim {
+    height: 100%;
+    backdrop-filter: blur(var(--space-8));
+    -webkit-backdrop-filter: blur(var(--space-8));
+  }
+  .card[data-expanded] .scrim::after { opacity: 1; }
+  .tags { position: static; align-items: center; margin-bottom: var(--space-6); }
+  .kindTag { padding: 0; background: none; }
+  .nearby { margin: 0; }
   .details { display: none; }
   .card[data-expanded] .details { display: block; }
   .card[data-expanded] { aspect-ratio: auto; padding-top: var(--space-64); }
@@ -175,7 +231,6 @@
 }
 @media (max-width: 640px) {
   .content { padding-inline: var(--space-16); padding-bottom: var(--space-16); }
-  .content h3 { font-size: var(--font-size-lg); }
 }
 @media (prefers-reduced-motion: reduce) {
   .card, .card > img, .nearby, .reveal { transition: none; }

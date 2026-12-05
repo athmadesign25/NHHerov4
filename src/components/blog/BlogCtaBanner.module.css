@@ -97,19 +97,8 @@
   gap: 14px;
 }
 
-.eyebrowBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(var(--white-rgb), 0.75);
-}
-
 .ctaTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(var(--font-size-3xl), 4.1vw, var(--font-size-display));
   font-weight: 800;
   letter-spacing: -0.025em;
@@ -119,9 +108,8 @@
 }
 
 .ctaSubtitle {
-  font-size: clamp(var(--font-size-base), 2vw, var(--font-size-base));
+  font: var(--listing-body-font);
   color: rgba(241, 245, 249, 0.9);
-  line-height: var(--leading-relaxed);
   margin: 0 0 12px 0;
 }
 
@@ -129,11 +117,6 @@
   .ctaTitle {
     font-size: var(--font-size-2xl);
     line-height: var(--leading-snug);
-  }
-
-  .ctaSubtitle {
-    font-size: var(--font-size-sm);
-    line-height: var(--leading-relaxed);
   }
 }
 

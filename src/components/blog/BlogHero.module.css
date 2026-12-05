@@ -47,35 +47,29 @@
 .scrimOverlay {
   position: absolute;
   inset: 0;
-  background: 
+  background:
     /* Horizontal gradient: dark on left for clean text readability, transparent on right to showcase festive blog photo */
-    linear-gradient(
-      90deg,
+    linear-gradient(90deg,
       rgba(6, 12, 24, 0.86) 0%,
       rgba(6, 12, 24, 0.68) 35%,
       rgba(6, 12, 24, 0.28) 65%,
-      rgba(6, 12, 24, 0.08) 100%
-    ),
+      rgba(6, 12, 24, 0.08) 100%),
     /* Vertical subtle gradient: navbar protection at top, gentle wash at bottom */
-    linear-gradient(
-      180deg,
+    linear-gradient(180deg,
       rgba(6, 12, 24, 0.45) 0%,
       transparent 22%,
       transparent 60%,
       rgba(6, 12, 24, 0.65) 85%,
-      rgba(6, 12, 24, 0.92) 100%
-    );
+      rgba(6, 12, 24, 0.92) 100%);
 }
 
 @media (max-width: 900px) {
   .scrimOverlay {
-    background: linear-gradient(
-      180deg,
-      rgba(6, 12, 24, 0.88) 0%,
-      rgba(6, 12, 24, 0.65) 40%,
-      rgba(6, 12, 24, 0.88) 80%,
-      #060c18 100%
-    );
+    background: linear-gradient(180deg,
+        rgba(6, 12, 24, 0.88) 0%,
+        rgba(6, 12, 24, 0.65) 40%,
+        rgba(6, 12, 24, 0.88) 80%,
+        #060c18 100%);
   }
 }
 
@@ -137,7 +131,7 @@
 }
 
 .heroTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(28px, 4vw, 46px);
   font-weight: 800;
   color: var(--white);
@@ -148,7 +142,7 @@
 }
 
 .heroSubtitle {
-  font-size: clamp(15px, 1.4vw, 17px);
+  font-size: clamp(15px, 1.9vw, 17px);
   color: rgba(241, 245, 249, 0.92);
   line-height: 1.6;
   margin: 0;
@@ -288,6 +282,7 @@
 }
 
 @media (max-width: 640px) {
+
   .subCardsCarouselTrack,
   .subCardsGrid {
     display: flex;
@@ -381,17 +376,15 @@
   transform: scale(1.05);
 }
 
-/* Card Scrim Overlay (Softened per review feedback) */
+/* Card Scrim Overlay — neutral frosted glass */
 .cardScrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    transparent 0%,
-    rgba(6, 12, 24, 0.28) 44%,
-    rgba(6, 12, 24, 0.78) 80%,
-    rgba(6, 12, 24, 0.90) 100%
-  );
+  background: var(--card-doctor-scrim);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-doctor-mask);
+  mask-image: var(--card-doctor-mask);
   z-index: 2;
   transition: opacity var(--duration-emphasis) ease;
 }
@@ -494,7 +487,7 @@
   }
 
   .heroSubtitle {
-    font-size: clamp(13.5px, 1.2vw, 15px);
+    font-size: clamp(14px, 1.8vw, 15px);
     line-height: 1.48;
   }
 

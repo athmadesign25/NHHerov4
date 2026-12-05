@@ -109,7 +109,7 @@
 }
 
 .ctaTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(var(--font-size-3xl), 4.1vw, var(--font-size-display));
   font-weight: 800;
   letter-spacing: -0.025em;

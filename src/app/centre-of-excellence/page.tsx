@@ -94,7 +94,7 @@ function CentreOfExcellenceContent() {
       data-design="d20"
       data-nav-theme="light"
       data-coe-page="true"
-      style={pageMotionStyle}
+      style={{ position: "relative", ...pageMotionStyle }}
     >
       {/* ── 1. CONFIGURABLE LISTING HERO SECTION (MATCHING SPECIALTY LISTING) ── */}
       <ListingHeroSection
@@ -104,31 +104,23 @@ function CentreOfExcellenceContent() {
           { label: "Centres of Excellence" },
         ]}
         title="Centres of Excellence"
-        subtext="Narayana Health's flagship institutes of specialized medicine — where India's leading clinical experts, breakthrough robotic & surgical technology, and compassionate care converge across cardiac sciences, oncology, neurosciences, organ transplants, and joint replacement."
-        stats={[
-          {
-            value: "10+",
-            label: "Flagship centres of excellence,\ndelivering high-volume complex care.",
-          },
-          {
-            value: "150K+",
-            label: "Advanced procedures performed,\nwith clinical precision and safety.",
-          },
-          {
-            value: "1,200+",
-            label: "Senior pioneer surgeons,\nleading multi-disciplinary care.",
-          },
-          {
-            value: "98.4%",
-            label: "Clinical success rate,\nacross complex tertiary interventions.",
-          },
+        subtext="Narayana Health's flagship institutes of specialized medicine — where leading clinical experts, robotic and surgical technology, and compassionate care converge across cardiac sciences, oncology, neurosciences and transplants."
+        parameters={[
+          { value: "10+", label: "Flagship Centres" },
+          { value: "150K+", label: "Advanced Procedures" },
+          { value: "1,200+", label: "Senior Surgeons" },
+          { value: "98.4%", label: "Clinical Success Rate" },
         ]}
-        backgroundImage="/clinical-excellence.png"
-        imageAlt="Senior clinicians and specialists reviewing advanced medical scans at Narayana Health Centre of Excellence"
+        rightFocal
+        fullFoldBelowId="coe-directory"
+        backgroundImage="/images/heroes/coe-surgical-planning.webp"
+        mobileBackgroundImage="/images/heroes/coe-surgical-planning-mobile.webp"
+        imageAlt="A surgeon reviewing scans beside a surgical robot"
       />
 
+
       {/* ── 2. FULL-WIDTH CENTRES OF EXCELLENCE GRID ── */}
-      <section className={heroStyles.coeContainer} aria-label="Centres of Excellence directory">
+      <section id="coe-directory" className={heroStyles.coeContainer} aria-label="Centres of Excellence directory">
         <AnimatePresence mode="popLayout">
           <motion.div className={heroStyles.coeGrid} layout>
             {filtered.map((spec, i) => (

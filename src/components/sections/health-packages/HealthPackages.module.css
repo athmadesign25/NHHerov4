@@ -1,25 +1,18 @@
-/* ─── Sticky scroll runway ───────────────────────────────────────────── */
+/* Natural scroll: grow on approach and shrink on exit, without a pinned runway. */
 .section {
   position: relative;
   width: 100%;
-  height: 260vh;
+  height: auto;
   background: var(--navy-900);
 }
 
-/* stickyViewport is what's actually visible while pinned (this element's
-   own background sits underneath it, permanently hidden). It starts dark,
-   matching Patient Stories exactly, then swaps to light once the frame
-   fully covers the viewport (hidden behind that opaque photo), so it's
-   already light by the time the exit shrink reveals its edges again,
-   matching straight into Why NH. The color itself is set directly by JS
-   (same rAF tick as the frame's own width/height), not by toggling this
-   class — a React-state-driven class had just enough render lag to flash
-   the wrong color on a fast scroll-up. */
+/* Change the backing only while the full-size frame covers it. Entry and
+   reverse entry retain navy; the exit shrink reveals the next light surface. */
 .stickyViewport {
-  position: sticky;
+  position: relative;
   top: 0;
   width: 100%;
-  height: 100vh;
+  height: 100dvh;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -28,18 +21,18 @@
   /* The covered handoff is instant, including reversal before shrinking. */
 }
 
-/* JS drives width/height/border-radius (phase 1 grow-in) and transform:
-   scale (exit shrink) via inline style. */
+/* A full-size frame crops on entry and scales on exit without reflow. */
 .frame {
   position: relative;
-  width: 76%;
-  height: 72%;
-  border-radius: 26px;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  clip-path: inset(14% 12% round var(--radius-xl));
   overflow: hidden;
   background: var(--navy-900);
   box-sizing: border-box;
   transform-origin: center top;
-  will-change: transform, width, height, border-radius;
+  will-change: transform, clip-path;
 }
 
 .bgVideo {
@@ -804,6 +797,7 @@
     height: auto !important;
     border-radius: 0 !important;
     transform: none !important;
+    clip-path: none !important;
   }
 
   .bgVideo {

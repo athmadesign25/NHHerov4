@@ -1,40 +1,27 @@
 "use client";
 
-import { clinicalCardImage } from "@/lib/clinicalCardImage";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
-import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import controls from "@/components/ui/ListingControls.module.css";
+import LibrarySubFilterTabs from "@/components/ui/LibrarySubFilterTabs";
+import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
+import ClinicianContributorCard from "@/components/ui/ClinicianContributorCard";
+import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLibraryHeroBlendShrink, LIBRARY_WHITE_PAGE_VARS } from "@/features/clinical-library/lib/useHeroShrink";
-import {
-  X,
-  RotateCcw,
-  Play,
-  Pause,
-  Clock,
-  Radio,
-  ExternalLink,
-  Volume2,
-  PhoneCall,
-  ShieldCheck,
-} from "lucide-react";
-import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
-import RollingNumber from "@/components/ui/RollingNumber";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
-import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
-import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
-import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/features/clinical-library/components/ui/StickyBreadcrumbBar";
-import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
+import { useLibraryHeroBlendShrink, LIBRARY_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
+import { X, RotateCcw, Play, Pause, Clock, Radio, ExternalLink, Volume2, PhoneCall, ShieldCheck, ChevronLeft, ChevronRight } from "lucide-react";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { buildCardHoverReading } from "@/components/ui/CardTitleText";
+import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
+import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
+import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import {
-  COMMUNITY_RADIO_HERO,
-  RADIO_CATEGORIES,
-  RADIO_EPISODES,
-  RadioEpisode,
-  RADIO_BROADCASTERS,
-} from "@/data/communityRadioData";
+import { COMMUNITY_RADIO_HERO, RADIO_CATEGORIES, RADIO_EPISODES, RadioEpisode, RADIO_BROADCASTERS } from "@/data/communityRadioData";
+import EditorialListingHero from "@/components/blog/EditorialListingHero";
+import featuredStyles from "@/components/blog/MoreFromOurBlogCarousel.module.css";
 import styles from "./CommunityRadio.module.css";
 
 const RADIO_SIBLING_PAGES = [
@@ -50,6 +37,34 @@ const RADIO_SIBLING_PAGES = [
   },
   ...HEALTH_LIBRARY_SIBLING_PAGES,
 ];
+
+function EpisodeCard({ episode, featured = false, onPlay }: {
+  episode: RadioEpisode;
+  featured?: boolean;
+  onPlay: (episode: RadioEpisode) => void;
+}) {
+  return (
+    <LibraryPhotoCard
+      placement={featured ? "rail" : "grid"}
+      title={episode.title}
+      category={episode.category}
+      image={warmClinicalImage(episode.image, "card")}
+      description={buildCardHoverReading([
+        episode.summary,
+        `Hosted by ${episode.doctor}, ${episode.doctorRole}`,
+        `Broadcast in ${episode.language} · Duration: ${episode.duration} · Aired ${episode.airDate}`,
+        `Over ${episode.listenCount} community listeners`,
+      ])}
+      badge={<><Clock size={12} aria-hidden />{episode.duration}</>}
+      metadata={<span><Radio size={13} aria-hidden />{episode.doctor}</span>}
+      primary={{
+        label: featured ? "Listen Now" : "Listen Episode",
+        icon: featured ? <Play size={13} aria-hidden /> : <Volume2 size={14} aria-hidden />,
+        onActivate: () => onPlay(episode),
+      }}
+    />
+  );
+}
 
 export default function CommunityRadioPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
@@ -68,8 +83,7 @@ export default function CommunityRadioPage() {
   const [activeFeaturedIdx, setActiveFeaturedIdx] = useState<number>(0);
 
   // Blended dark landing above the fold -> hero shrinks over white & podcasts crossfade cleanly on scroll
-  const { pageMotionStyle, heroMotionStyle } =
-    useLibraryHeroBlendShrink();
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   useEffect(() => {
     const updateScroll = () => {
@@ -80,13 +94,20 @@ export default function CommunityRadioPage() {
     return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
-  // Featured episodes for carousel
+  // Featured episodes for carousel (at least 6–8 episodes for full-bleed corridor rotation)
   const featuredEpisodes = useMemo(() => {
-    return RADIO_EPISODES.filter((ep) => ep.isFeatured || ep.listenCount.includes("42") || ep.listenCount.includes("38"));
+    const featured = RADIO_EPISODES.filter(
+      (ep) => ep.isFeatured || ep.listenCount.includes("42") || ep.listenCount.includes("38")
+    );
+    if (featured.length >= 6) return featured;
+    const remaining = RADIO_EPISODES.filter((ep) => !featured.some((item) => item.id === ep.id));
+    return [...featured, ...remaining].slice(0, 8);
   }, []);
 
+  useCarouselPeekHint(carouselTrackRef, featuredEpisodes.length);
+
   // Filtered episodes for category explore
-  const filteredEpisodes = useMemo(() => {
+  const matchingEpisodes = useMemo(() => {
     let list = [...RADIO_EPISODES];
 
     if (selectedCategory !== "all") {
@@ -114,6 +135,11 @@ export default function CommunityRadioPage() {
       });
     }
 
+    return list;
+  }, [selectedCategory, searchQuery]);
+
+  const filteredEpisodes = useMemo(() => {
+    let list = [...matchingEpisodes];
     if (selectedLetter) {
       list = list.filter((ep) => ep.title.toUpperCase().startsWith(selectedLetter));
     }
@@ -125,18 +151,10 @@ export default function CommunityRadioPage() {
     }
 
     return list;
-  }, [selectedCategory, searchQuery, selectedLetter, sortBy]);
+  }, [matchingEpisodes, selectedLetter, sortBy]);
 
-  const availableLetters = useMemo(() => {
-    const set = new Set<string>();
-    RADIO_EPISODES.forEach((ep) => {
-      const char = ep.title[0]?.toUpperCase();
-      if (char >= "A" && char <= "Z") {
-        set.add(char);
-      }
-    });
-    return set;
-  }, []);
+  const availableLetters = useMemo(() => new Set(matchingEpisodes.map(item => item.title.charAt(0).toUpperCase())), [matchingEpisodes]);
+
 
   const radioOrganOptions = useMemo(
     () =>
@@ -169,10 +187,6 @@ export default function CommunityRadioPage() {
     return base;
   }, [selectedCategory, searchQuery, selectedLetter]);
 
-  const hasAnyRadioFilter = Boolean(
-    selectedCategory !== "all" || searchQuery.trim() || selectedLetter || sortBy !== "latest"
-  );
-
   const handleResetRadioFilters = () => {
     setSelectedCategory("all");
     setSearchQuery("");
@@ -187,20 +201,34 @@ export default function CommunityRadioPage() {
     setCanScrollLeft(el.scrollLeft > 10);
     setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 10);
     const firstCard = el.querySelector(`.${styles.carouselCardItem}`) as HTMLElement | null;
-    const step = firstCard ? firstCard.offsetWidth + 20 : 320;
+    const step = firstCard ? firstCard.offsetWidth + 20 : 380;
     const idx = Math.round(el.scrollLeft / Math.max(step, 1));
     setActiveFeaturedIdx(Math.min(Math.max(idx, 0), Math.max(0, featuredEpisodes.length - 1)));
   }, [featuredEpisodes.length]);
 
+  useEffect(() => {
+    const el = carouselTrackRef.current;
+    if (!el) return;
+    checkCarouselScroll();
+    window.addEventListener("resize", checkCarouselScroll);
+    return () => window.removeEventListener("resize", checkCarouselScroll);
+  }, [checkCarouselScroll]);
+
+  const scrollFeaturedByDirection = useCallback((dir: "left" | "right") => {
+    const el = carouselTrackRef.current;
+    if (!el) return;
+    const firstCard = el.querySelector(`.${styles.carouselCardItem}`) as HTMLElement | null;
+    const step = firstCard ? firstCard.offsetWidth + 20 : 380;
+    el.scrollBy({ left: dir === "left" ? -step : step, behavior: "smooth" });
+  }, []);
+
   const scrollFeaturedToDot = useCallback((dotIdx: number) => {
     const el = carouselTrackRef.current;
     if (!el) return;
-    const cards = el.querySelectorAll<HTMLElement>(`.${styles.carouselCardItem}`);
-    const targetCard = cards[dotIdx];
-    if (targetCard) {
-      targetCard.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
-      setActiveFeaturedIdx(dotIdx);
-    }
+    const firstCard = el.querySelector(`.${styles.carouselCardItem}`) as HTMLElement | null;
+    const step = firstCard ? firstCard.offsetWidth + 20 : 380;
+    el.scrollTo({ left: dotIdx * step, behavior: "smooth" });
+    setActiveFeaturedIdx(dotIdx);
   }, []);
 
   // Play an episode in floating player
@@ -214,213 +242,109 @@ export default function CommunityRadioPage() {
       className={styles.pageMain}
       style={pageMotionStyle}
     >
-      {/* ──────────────────────────────────────────────────────────────────
-          1. HERO SECTION & FEATURED PODCASTS CAROUSEL (Blog V3 Parity)
-          ────────────────────────────────────────────────────────────────── */}
-      <div>
-        <div style={{ position: "relative", overflowX: "clip" }}>
-          <motion.section
-            className={styles.heroSection}
-            data-nav-theme="dark"
-            style={heroMotionStyle}
-          >
-            <ClinicalHeroBackdrop src={COMMUNITY_RADIO_HERO.image} alt="Community radio presenter at the microphone" />
-
-          <div className={styles.heroInner}>
-            <motion.div
-              className={styles.heroLeftCol}
-              initial={{ opacity: 0, scale: 0.97, y: 14 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className={styles.breadcrumbsWrapper}>
-                <Breadcrumbs
-                  items={COMMUNITY_RADIO_HERO.breadcrumbs}
-                  theme="dark"
-                />
-              </div>
-
-              <h1 className={styles.heroTitle}>
+      <EditorialListingHero
+        heroId="radio-hero"
+        featuredId="featured-podcasts"
+        image={warmClinicalImage(COMMUNITY_RADIO_HERO.image, "hero")}
+        imageAlt="Community radio presenter at the microphone"
+        breadcrumbs={COMMUNITY_RADIO_HERO.breadcrumbs}
+        title={COMMUNITY_RADIO_HERO.title}
+        subtitle={COMMUNITY_RADIO_HERO.subtitle}
+        stats={COMMUNITY_RADIO_HERO.stats}
+      >
+        <section className={`${featuredStyles.carouselSection} ${featuredStyles.carouselSectionSeamless}`}>
+          <div className={featuredStyles.container}>
+            <div className={featuredStyles.header}>
+              <motion.h2
+                className={featuredStyles.title}
+                style={{
+                  color: "var(--dyn-heading)",
+                  ["--featured-title-color" as string]: "var(--dyn-heading)",
+                }}
+              >
                 <TextSweepEffect
-                  words={[COMMUNITY_RADIO_HERO.title]}
-                  sweepMs={2400}
-                  delayMs={80}
-                  finalColor="var(--dyn-heading, #FFFFFF)"
+                  words={["Featured & Suggested Podcasts"]}
+                  sweepMs={1400}
+                  finalColor="var(--featured-title-color, #0f172a)"
                 />
-              </h1>
+              </motion.h2>
+              <motion.p
+                className={featuredStyles.subtitle}
+                style={{ color: "var(--dyn-subtitle)" }}
+              >
+                Doctor-curated broadcasts, community pulse breakthroughs, and preventive audio insights
+              </motion.p>
+            </div>
 
-              <p className={styles.heroSubtitle}>
-                {COMMUNITY_RADIO_HERO.subtitle}
-              </p>
-
-              <div className={styles.actionRow}>
-                <a
-                  href="#featured-podcasts"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById("featured-podcasts")?.scrollIntoView({ behavior: "smooth" });
-                  }}
-                  className={styles.exploreBtn}
-                >
-                  <span>Explore More</span>
-                </a>
-              </div>
-
-              <MobileRollingStats
-                items={COMMUNITY_RADIO_HERO.stats.map((s) => ({
-                  staticValue: s.value,
-                  label: s.label,
-                }))}
+            {/* Carousel Track with Outer Margin Gradient Fades & Floating Arrows (Featured Blogs Parity) */}
+            <div className={styles.carouselTrackWrapper}>
+              <div
+                className={`${styles.edgeFade} ${styles.edgeFadeLeft} ${canScrollLeft ? styles.edgeFadeVisible : ""}`}
+                aria-hidden="true"
               />
-            </motion.div>
 
-            {/* Bottom Column: Horizontal Metrics Row (Matching CSR & Blog V3 Hero) */}
-            <motion.div
-              className={styles.metricsBottomWrap}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div data-hero-stats className={styles.statsGrid}>
-                {COMMUNITY_RADIO_HERO.stats.map((stat, idx) => (
-                  <div key={idx} className={styles.statBlock}>
-                    <span className={styles.statNumber}>
-                      <RollingNumber value={stat.value} />
-                    </span>
-                    <span className={styles.statLabel}>{stat.label}</span>
+              <button
+                type="button"
+                className={`${styles.navBtn} ${styles.navBtnFloating} ${styles.navBtnLeft} ${!canScrollLeft ? styles.navBtnDisabled : ""}`}
+                onClick={() => scrollFeaturedByDirection("left")}
+                disabled={!canScrollLeft}
+                aria-label="Previous featured podcasts"
+              >
+                <ChevronLeft size={22} strokeWidth={2} />
+              </button>
+
+              <div
+                ref={carouselTrackRef}
+                onScroll={checkCarouselScroll}
+                className={styles.carouselTrack}
+                data-fade-left={canScrollLeft ? "true" : "false"}
+                data-fade-right={canScrollRight ? "true" : "false"}
+              >
+                {featuredEpisodes.map((ep) => (
+                  <div key={ep.id} className={styles.carouselCardItem}>
+                    <EpisodeCard episode={ep} featured onPlay={handlePlayEpisode} />
                   </div>
                 ))}
               </div>
-            </motion.div>
-          </div>
-          </motion.section>
-        </div>
 
-        {/* ── SECTION 2: FEATURED & SUGGESTED PODCASTS CAROUSEL ── */}
-        <div id="featured-podcasts" className={styles.featuredCarouselWrapper} data-nav-theme="light">
-          <section className={styles.carouselSection}>
-            <div className={styles.carouselContainer}>
-              <div className={styles.carouselHeader}>
-                <motion.h2
-                  className={styles.carouselTitle}
-                  style={{
-                    color: "var(--dyn-heading)",
-                    ["--featured-title-color" as string]: "var(--dyn-heading)",
-                  }}
-                >
-                  <TextSweepEffect
-                    words={["Featured & Suggested Podcasts"]}
-                    sweepMs={1600}
-                    finalColor="var(--featured-title-color, #0f172a)"
-                  />
-                </motion.h2>
-                <motion.p
-                  className={styles.carouselSubtitle}
-                  style={{ color: "var(--dyn-subtitle)" }}
-                >
-                  Doctor-curated broadcasts, community pulse breakthroughs, and preventive audio insights
-                </motion.p>
-              </div>
+              <div
+                className={`${styles.edgeFade} ${styles.edgeFadeRight} ${canScrollRight ? styles.edgeFadeVisible : ""}`}
+                aria-hidden="true"
+              />
 
-              {/* Carousel Track with Universal Card Syntax */}
-              <div className={styles.carouselTrackWrapper}>
-                <div
-                  ref={carouselTrackRef}
-                  onScroll={checkCarouselScroll}
-                  className={styles.carouselTrack}
-                >
-                  {featuredEpisodes.map((ep) => (
-                    <div key={ep.id} className={styles.carouselCardItem}>
-                      <article
-                        className={styles.universalCard}
-                        onClick={() => handlePlayEpisode(ep)}
-                      >
-                        <Image
-                          src={clinicalCardImage(ep.image)}
-                          alt={ep.title}
-                          fill
-                          sizes="(max-width: 640px) 82vw, (max-width: 1024px) 45vw, 32vw"
-                          className={styles.cardBgImage}
-                        />
-                        <div className={styles.cardAtmosphericScrim} />
-                        <span className={styles.cardMetaBadge}>
-                          <Clock size={12} />
-                          <span>{ep.duration}</span>
-                        </span>
+              <button
+                type="button"
+                className={`${styles.navBtn} ${styles.navBtnFloating} ${styles.navBtnRight} ${!canScrollRight ? styles.navBtnDisabled : ""}`}
+                onClick={() => scrollFeaturedByDirection("right")}
+                disabled={!canScrollRight}
+                aria-label="Next featured podcasts"
+              >
+                <ChevronRight size={22} strokeWidth={2} />
+              </button>
+            </div>
 
-                        <div className={styles.cardContent}>
-                          <span className={styles.cardCategoryEyebrow}>{ep.category}</span>
-                          <h3 className={styles.cardTitle}>
-                            <CardTitleText title={ep.title} />
-                          </h3>
-                          <div className={styles.cardSubReveal}>
-                            <div className={styles.cardSubInner}>
-                              <p className={styles.cardSub}>
-                                {buildCardHoverReading([
-                                  ep.summary,
-                                  `Hosted by ${ep.doctor}, ${ep.doctorRole}`,
-                                  `Broadcast in ${ep.language} · Duration: ${ep.duration} · Aired ${ep.airDate}`,
-                                  `Over ${ep.listenCount} community listeners`,
-                                ])}
-                              </p>
-                            </div>
-                          </div>
-
-                          {/* Dual-Slot Resting vs Hover Action Button */}
-                          <div className={styles.cardBottomSlot}>
-                            <div className={styles.cardRestingBottom}>
-                              <div className={styles.authorGroup}>
-                                <div className={styles.authorAvatar}>
-                                  <Radio size={13} color="#ffffff" />
-                                </div>
-                                <span className={styles.authorNameText}>{ep.doctor}</span>
-                              </div>
-                            </div>
-
-                            <div className={styles.cardActions}>
-                              <button
-                                type="button"
-                                className={styles.hoverCtaButton}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handlePlayEpisode(ep);
-                                }}
-                              >
-                                <Play size={13} style={{ fill: "currentColor" }} />
-                                <span>Listen Now</span>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      </article>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Expanding Pill Pagination Dots (Featured Blogs Parity) */}
-              <div className={styles.carouselControlsRow}>
-                <div className={styles.mobileDotsRow} role="tablist" aria-label="Featured podcasts pagination">
-                  {featuredEpisodes.map((_, dotIdx) => {
-                    const isActive = activeFeaturedIdx === dotIdx;
-                    return (
-                      <button
-                        key={dotIdx}
-                        type="button"
-                        role="tab"
-                        aria-selected={isActive}
-                        aria-label={`Podcast ${dotIdx + 1} of ${featuredEpisodes.length}`}
-                        className={`${styles.mobileDot} ${isActive ? styles.mobileDotActive : ""}`}
-                        onClick={() => scrollFeaturedToDot(dotIdx)}
-                      />
-                    );
-                  })}
-                </div>
+            {/* Expanding Pill Pagination Dots (Featured Blogs Parity) */}
+            <div className={styles.carouselControlsRow}>
+              <div className={styles.mobileDotsRow} role="tablist" aria-label="Featured podcasts pagination">
+                {Array.from({ length: Math.min(featuredEpisodes.length, 6) }).map((_, dotIdx) => {
+                  const isActive = Math.min(activeFeaturedIdx, 5) === dotIdx;
+                  return (
+                    <button
+                      key={dotIdx}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-label={`Podcast ${dotIdx + 1} of ${featuredEpisodes.length}`}
+                      className={`${styles.mobileDot} ${isActive ? styles.mobileDotActive : ""}`}
+                      onClick={() => scrollFeaturedToDot(dotIdx)}
+                    />
+                  );
+                })}
               </div>
             </div>
-          </section>
-        </div>
-      </div>
+          </div>
+        </section>
+      </EditorialListingHero>
 
       {/* ── SECTIONS 2, 3, 4 & 5: DYNAMIC CONTENT CANVAS (White -> Dark for CTA Card) ── */}
       <div>
@@ -451,7 +375,7 @@ export default function CommunityRadioPage() {
           <LibraryDiscoveryDock
             id="radio-directory"
             currentTitle="Community Radio"
-            parentLabel="About Narayana Health"
+            parentLabel="CSR"
             parentHref="/csr"
             siblingPages={RADIO_SIBLING_PAGES}
             alwaysPinOnScroll={true}
@@ -474,115 +398,17 @@ export default function CommunityRadioPage() {
             headingText={dynamicPodcastHeading}
             resultCount={filteredEpisodes.length}
             onResetAll={handleResetRadioFilters}
+            hasAdditionalFilters={sortBy !== "latest"}
             headingRightSlot={
-              <div className={styles.centeredSortRow} role="tablist" aria-label="Sort podcasts">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={sortBy === "latest"}
-                  className={`${styles.sortChipBtn} ${sortBy === "latest" ? styles.sortChipBtnActive : ""}`}
-                  onClick={() => setSortBy("latest")}
-                >
-                  <span>Latest</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={sortBy === "listened"}
-                  className={`${styles.sortChipBtn} ${sortBy === "listened" ? styles.sortChipBtnActive : ""}`}
-                  onClick={() => setSortBy("listened")}
-                >
-                  <span>Most Listened</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={sortBy === "doctor"}
-                  className={`${styles.sortChipBtn} ${sortBy === "doctor" ? styles.sortChipBtnActive : ""}`}
-                  onClick={() => setSortBy("doctor")}
-                >
-                  <span>Doctor Talks</span>
-                </button>
-                {hasAnyRadioFilter && (
-                  <button
-                    type="button"
-                    className={styles.resetHeaderBtn}
-                    onClick={handleResetRadioFilters}
-                  >
-                    <RotateCcw size={13} aria-hidden="true" />
-                    <span>Reset filters</span>
-                  </button>
-                )}
-              </div>
+              <LibrarySubFilterTabs tabs={[{ id: "latest", label: "Latest" }, { id: "listened", label: "Most Listened" }, { id: "doctor", label: "Doctor Talks" }]}
+                activeTab={sortBy} onTabChange={setSortBy} allowDeselect={false} ariaLabel="Sort podcasts" />
             }
           >
             {filteredEpisodes.length > 0 ? (
               <div className={styles.episodesGrid}>
-                {filteredEpisodes.map((ep) => (
-              <article
-                key={ep.id}
-                className={styles.universalCard}
-                onClick={() => handlePlayEpisode(ep)}
-              >
-                <Image
-                  src={clinicalCardImage(ep.image)}
-                  alt={ep.title}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className={styles.cardBgImage}
-                />
-                <div className={styles.cardAtmosphericScrim} />
-                <span className={styles.cardMetaBadge}>
-                  <Clock size={11} />
-                  <span>{ep.duration}</span>
-                </span>
-
-                <div className={styles.cardContent}>
-                  <span className={styles.cardCategoryEyebrow}>{ep.category}</span>
-                  <h3 className={styles.cardTitle}>
-                    <CardTitleText title={ep.title} />
-                  </h3>
-                  <div className={styles.cardSubReveal}>
-                    <div className={styles.cardSubInner}>
-                      <p className={styles.cardSub}>
-                        {buildCardHoverReading([
-                          ep.summary,
-                          `Hosted by ${ep.doctor}, ${ep.doctorRole}`,
-                          `Broadcast in ${ep.language} · Duration: ${ep.duration} · Aired ${ep.airDate}`,
-                          `Over ${ep.listenCount} community listeners`,
-                        ])}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Dual-Slot Resting vs Hover Action Button */}
-                  <div className={styles.cardBottomSlot}>
-                    <div className={styles.cardRestingBottom}>
-                      <div className={styles.authorGroup}>
-                        <div className={styles.authorAvatar}>
-                          <Radio size={13} color="#ffffff" />
-                        </div>
-                        <span className={styles.authorNameText}>{ep.doctor}</span>
-                      </div>
-                    </div>
-
-                    <div className={styles.cardActions}>
-                      <button
-                        type="button"
-                        className={styles.hoverCtaButton}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handlePlayEpisode(ep);
-                        }}
-                      >
-                        <Volume2 size={14} />
-                        <span>Listen Episode</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </article>
-            ))}
+                {filteredEpisodes.map(ep => (
+                  <EpisodeCard key={ep.id} episode={ep} onPlay={handlePlayEpisode} />
+                ))}
               </div>
             ) : (
               <div className={styles.noResultsBox}>
@@ -593,7 +419,7 @@ export default function CommunityRadioPage() {
                 <button
                   type="button"
                   onClick={handleResetRadioFilters}
-                  className={styles.resetHeaderBtn}
+                  className={controls.secondary}
                 >
                   <RotateCcw size={13} aria-hidden="true" />
                   <span>Reset all filters</span>
@@ -602,86 +428,13 @@ export default function CommunityRadioPage() {
             )}
           </LibraryDiscoveryDock>
 
-          {/* Mobile Filters Drawer */}
-          <AnimatePresence>
-            {isFilterSheetOpen && (
-              <div className={styles.filterSheetOverlay} onClick={() => setIsFilterSheetOpen(false)}>
-                <motion.div
-                  className={styles.filterSheetContent}
-                  initial={{ y: "100%" }}
-                  animate={{ y: 0 }}
-                  exit={{ y: "100%" }}
-                  transition={{ type: "spring", damping: 28, stiffness: 280 }}
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <div className={styles.filterSheetHeader}>
-
-                    <div className={styles.filterSheetTitleRow}>
-                      <h3 className={styles.filterSheetTitle}>Filter by Topic</h3>
-                      <button
-                        type="button"
-                        className={styles.filterSheetCloseBtn}
-                        onClick={() => setIsFilterSheetOpen(false)}
-                        aria-label="Close filters"
-                      >
-                        <X size={18} />
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className={styles.filterSheetBody}>
-                    <div className={styles.filterSheetGrid}>
-                      {radioOrganOptions.map((opt) => {
-                        const isActive = selectedCategory === opt.value;
-                        return (
-                          <button
-                            key={opt.value}
-                            type="button"
-                            className={`${styles.filterSheetItem} ${isActive ? styles.filterSheetItemActive : ""}`}
-                            onClick={() => {
-                              setSelectedCategory(opt.value);
-                              setIsFilterSheetOpen(false);
-                            }}
-                          >
-                            <div className={styles.filterSheetImgWrap}>
-                              <Image
-                                src={opt.image}
-                                alt={opt.label}
-                                fill
-                                sizes="40px"
-                                className={styles.filterSheetImg}
-                              />
-                            </div>
-                            <span className={styles.filterSheetLabel}>{opt.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div className={styles.filterSheetFooter}>
-                    <button
-                      type="button"
-                      className={styles.filterSheetResetBtn}
-                      onClick={() => {
-                        setSelectedCategory("all");
-                        setIsFilterSheetOpen(false);
-                      }}
-                    >
-                      Reset
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.filterSheetApplyBtn}
-                      onClick={() => setIsFilterSheetOpen(false)}
-                    >
-                      Apply Filter
-                    </button>
-                  </div>
-                </motion.div>
-              </div>
-            )}
-          </AnimatePresence>
+          {isFilterSheetOpen && (
+            <LibraryFilterSheet
+              title="Filter by topic" allLabel="All topics" options={radioOrganOptions}
+              selected={selectedCategory === "all" ? null : selectedCategory} onSelect={value => setSelectedCategory(value ?? "all")}
+              onDismiss={() => setIsFilterSheetOpen(false)}
+            />
+          )}
         </section>
 
       {/* ──────────────────────────────────────────────────────────────────
@@ -706,50 +459,13 @@ export default function CommunityRadioPage() {
           {/* 4-Column Doctors Grid using Exact refDoctorCard Specification */}
           <div className={styles.doctorsGrid}>
             {RADIO_BROADCASTERS.map((doc, idx) => (
-              <motion.div
-                key={doc.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.45, delay: idx * 0.1, ease: [0.16, 1, 0.3, 1] }}
-                className={styles.refDoctorCard}
-              >
-                <Image
-                  src={doc.image}
-                  alt={doc.name}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className={styles.refDocFullImage}
-                />
-                <div className={styles.refDocFullGradient} />
-
-                <div className={styles.refDocOverlayContent}>
-                  <div className={styles.refDocBottomFlex}>
-                    <div className={styles.refDocTextCol}>
-                      <h3 className={styles.refDocName} title={doc.name}>
-                        {doc.name}
-                      </h3>
-                      <div className={styles.refDocSpecialty}>{doc.role}</div>
-                      <div className={styles.refDocExpRow}>
-                        <span>{doc.experience}</span>
-                      </div>
-                      <div className={styles.refDocHospital} title={doc.hospital}>
-                        {doc.hospital}
-                      </div>
-                    </div>
-
-                    <Link href="/doctors" className={styles.refBookBtnWhite}>
-                      Consult
-                    </Link>
-                  </div>
-                </div>
-              </motion.div>
+              <ClinicianContributorCard key={doc.name} {...doc} speciality={doc.role} index={idx} />
             ))}
           </div>
 
           {/* Centered Clickable Text CTA (Clean Text Only, No Button Frame or Arrow) */}
           <div className={styles.centerActionWrap}>
-            <Link href="/doctors" className={styles.viewAllTextLink}>
+            <Link href="/doctors" className={controls.link}>
               <span>View All NH Doctors</span>
             </Link>
           </div>
@@ -778,7 +494,7 @@ export default function CommunityRadioPage() {
             {/* Large Card: 14 Hours Daily Airtime & Live Studio */}
             <div className={styles.bentoLargeCard}>
               <Image
-                src={COMMUNITY_RADIO_HERO.image}
+                src={warmClinicalImage(COMMUNITY_RADIO_HERO.image, "hero")}
                 alt="Broadcast studio"
                 fill
                 sizes="(max-width: 900px) 100vw, 60vw"

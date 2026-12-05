@@ -1,0 +1,55 @@
+import Link from "next/link";
+import Image from "next/image";
+import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
+import { Award, BookOpen, Camera, CalendarDays, HeartHandshake, Newspaper, Play, Headphones, Radio } from "lucide-react";
+import type { MediaStory } from "./media";
+import { storyFormat } from "./storyFormat";
+import styles from "./NewsMedia.module.css";
+
+const icons = { Photo: Camera, Award, Podcast: Headphones, "CSR · Community radio": Radio, Blog: BookOpen, "Health observance": CalendarDays, "Community event": HeartHandshake };
+export function formatDate(value: string) {
+  return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(value + "T00:00:00Z"));
+}
+
+type Props = { story: MediaStory; small?: boolean; sizes?: string; attribution?: string } & (
+  { href: string; onOpen?: never } | { onOpen: () => void; href?: never }
+);
+
+export default function MediaTile({ story, href, onOpen, small = false, sizes, attribution }: Props) {
+  const Icon = story.videoId ? Play : story.photos?.length ? Camera : icons[story.kind as keyof typeof icons] || Newspaper;
+  const storyHref = !story.videoId && !story.photos?.length ? story.href : undefined;
+  const destination = href ?? storyHref;
+  const { action } = storyFormat(story);
+  const category = <>{story.kind}{story.date && <time dateTime={story.date}> · {formatDate(story.date)}</time>}</>;
+  if (!small) {
+    const primary = href !== undefined ? { label: action, href }
+      : storyHref ? { label: action, href: storyHref }
+      : { label: action, onActivate: onOpen, opensDialog: true };
+    return (
+      <LibraryPhotoCard
+        title={story.title}
+        category={category}
+        image={story.image}
+        sizes={sizes}
+        description={story.summary}
+        badge={<Icon size={16} aria-hidden />}
+        metadata={attribution || story.source}
+        primary={primary}
+      />
+    );
+  }
+
+  const contents = <>
+    <Image src={story.image} alt="" fill sizes={sizes || "(max-width: 768px) 64vw, 25vw"} />
+    <span className={styles.tileShade} />
+    <span className={styles.typeIcon}><Icon aria-hidden /></span>
+    <span className={styles.tileCopy}>
+      <span className={styles.eyebrow}>{category}</span>
+      <strong>{story.title}</strong>
+      <span className={styles.tileAction}>{action}</span>
+    </span>
+  </>;
+  const props = { className: styles.tile, "data-small": small || undefined };
+  return destination ? <Link {...props} href={destination}>{contents}</Link> :
+    <button {...props} type="button" aria-label={`${action}: ${story.title}`} aria-haspopup="dialog" onClick={onOpen}>{contents}</button>;
+}

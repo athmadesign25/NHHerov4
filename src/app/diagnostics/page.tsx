@@ -1,30 +1,25 @@
 "use client";
 
-import { clinicalCardImage } from "@/lib/clinicalCardImage";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import React, { useState, useMemo, useEffect, useTransition, useCallback } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import {
   Search,
   X,
   Clock,
   Activity
 } from "lucide-react";
-import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
-import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
-import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
+import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
+import { buildCardHoverReading } from "@/components/ui/CardTitleText";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import {
   DEFAULT_ORGAN_FILTER_OPTIONS,
 } from "@/components/ui/OrganSystemChipsCarousel";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
-import { MetricValueReveal } from "@/features/clinical-library/components/sections/hero/Hero";
 import { DIAGNOSTICS_DATA, DiagnosticItem } from "@/data/diagnosticsData";
 import styles from "./DiagnosticsLibrary.module.css";
 
@@ -36,12 +31,11 @@ const DIAGNOSTICS_MODALITY_CHIPS = [
 // 14 Key Organ & Clinical Filters
 const ORGAN_FILTER_OPTIONS = DEFAULT_ORGAN_FILTER_OPTIONS;
 
-// Secondary credentials on right hero column
 const HERO_ANALYTICS_PARAMETERS = [
-  { value: 1500, suffix: "+", label: "Diagnostic Tests" },
-  { staticValue: "100%", label: "NABL Accredited" },
-  { staticValue: "2–6 Hrs", label: "Report Turnaround" },
-  { staticValue: "24×7", label: "Lab Access" },
+  { value: "1,500+", label: "Diagnostic Tests" },
+  { value: "100%", label: "NABL Accredited" },
+  { value: "2–6 Hrs", label: "Report Turnaround" },
+  { value: "24×7", label: "Lab Access" },
 ];
 
 export default function DiagnosticsLibraryPage() {
@@ -189,102 +183,27 @@ export default function DiagnosticsLibraryPage() {
   };
 
   // Blended dark landing above the fold -> hero shrinks over white & filters crossfade cleanly on scroll
-  const { pageMotionStyle, heroMotionStyle } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   return (
     <motion.div
       className={styles.pageContainer}
       style={pageMotionStyle}
     >
-      {/* ─── TWO-COLUMN HERO SECTION (BLENDED DARK AT REST -> INSETS OVER WHITE) ─── */}
-      <div style={{ position: "relative", overflowX: "clip" }}>
-        <motion.section
-          className={styles.hero}
-          data-nav-theme="dark"
-          style={heroMotionStyle}
-        >
-          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/diagnostics.webp" alt="A laboratory scientist handling a sample" />
-
-        <div className={styles.heroInner}>
-          {/* Left Column */}
-          <div className={styles.heroLeftCol}>
-            <motion.div
-              className={styles.breadcrumbsContainer}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.08 }}
-            >
-              <Breadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  { label: "Diagnostics & Lab Tests" },
-                ]}
-                theme="dark"
-              />
-            </motion.div>
-
-            <motion.h1
-              className={styles.heroTitle}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <span className={styles.desktopTitleText}>
-                <TextSweepEffect
-                  words={["Diagnostics & Lab Tests"]}
-                  sweepMs={2400}
-                  delayMs={80}
-                  finalColor="var(--dyn-heading, #FFFFFF)"
-                />
-              </span>
-              <span className={styles.mobileTitleText}>
-                <TextSweepEffect
-                  words={["Diagnostics & Lab Tests"]}
-                  sweepMs={2400}
-                  delayMs={80}
-                  finalColor="var(--dyn-heading, #FFFFFF)"
-                />
-              </span>
-            </motion.h1>
-
-            <motion.p
-              className={styles.heroSubtitle}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            >
-              Access over 1,500+ NABL &amp; NABH accredited laboratory investigations, advanced MRI, CT scans, digital PET-CT, and endoscopy with rapid turnaround times and verified digital reports.
-            </motion.p>
-
-            {/* Mobile Web Rolling Single-Row Credential Ticker (One by one in same space on mobile) */}
-            <MobileRollingStats items={HERO_ANALYTICS_PARAMETERS} />
-
-            {/* L1 Compact Inline Numerical Credentials */}
-            <motion.div
-              className={styles.l1InlineStatsWrap}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div data-hero-stats="compact" className={styles.l1InlineStatsGrid}>
-                {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
-                  <div key={index} className={styles.statBlock}>
-                    <span className={styles.statNumber}>
-                      {item.staticValue ? (
-                        item.staticValue
-                      ) : (
-                        <MetricValueReveal value={item.value!} suffix={item.suffix} />
-                      )}
-                    </span>
-                    <span className={styles.statLabel}>{item.label}</span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-        </div>
-        </motion.section>
-      </div>
+      <ListingHeroSection
+        id="diagnostics-hero"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Diagnostics & Lab Tests" },
+        ]}
+        title="Diagnostics & Lab Tests"
+        subtext="Access over 1,500+ NABL &amp; NABH accredited laboratory investigations, advanced MRI, CT scans, digital PET-CT, and endoscopy with rapid turnaround times and verified digital reports."
+        parameters={HERO_ANALYTICS_PARAMETERS}
+        rightFocal
+        backgroundImage="/images/clinical-library/nh-palette/warm/diagnostics.webp"
+        imageAlt="A laboratory scientist handling a sample"
+        fullFoldBelowId="diagnostics-directory"
+      />
 
       {/* ─── F5 DISCOVERY, SMOOTH REVEAL & BLURRED STICKY BREADCRUMB DOCK ─── */}
       <LibraryDiscoveryDock
@@ -380,77 +299,33 @@ export default function DiagnosticsLibraryPage() {
                   const doctorsUrl = `/doctors?speciality=${encodeURIComponent(item.specialitySlug)}`;
 
                   return (
-                    <motion.article
+                    <motion.div
                       key={item.id}
-                      className={styles.procedureCard}
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.96 }}
                       transition={{ duration: 0.24, delay: Math.min(idx * 0.02, 0.15) }}
                     >
-                      {/* 1. Full Background Image */}
-                      <Image
-                        src={clinicalCardImage(item.image)}
-                        alt={item.title}
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 380px"
-                        className={styles.cardBgImage}
+                      <LibraryPhotoCard
+                        heading="h2"
+                        title={item.title}
+                        category={item.modality}
+                        image={warmClinicalImage(item.image, "card")}
+                        description={buildCardHoverReading([
+                          item.overview,
+                          item.summary,
+                          item.testProcedure,
+                          item.turnaroundTime ? `Report turnaround: ${item.turnaroundTime}` : null,
+                          item.preparation ? `Preparation: ${item.preparation}` : null,
+                        ])}
+                        metadata={<>
+                          <span>{item.turnaroundTime || "Within 30 Minutes"}</span>
+                          <span>{item.preparation || "No Fasting Required"}</span>
+                        </>}
+                        secondary={[{ href: doctorsUrl, label: "Book test" }]}
+                        primary={{ href: detailUrl, label: "Test details" }}
                       />
-
-                      {/* 2. Atmospheric Gradient Scrim (Exact Figma "Image fade") */}
-                      <div className={styles.cardGradient} />
-
-                      {/* 3. Content Overlaid on Scrim */}
-                      <div className={styles.cardContent}>
-                        <div className={styles.cardTextGroup}>
-                          <div className={styles.cardEyebrow}>
-                            {item.modality}
-                          </div>
-
-                          <Link href={detailUrl} className={styles.cardTitleLink}>
-                            <h2 className={styles.cardTitle}>
-                              <CardTitleText title={item.title} />
-                            </h2>
-                          </Link>
-
-                          <div className={styles.cardSubReveal}>
-                            <div className={styles.cardSubInner}>
-                              <p className={styles.cardSub}>
-                                {buildCardHoverReading([
-                                  item.overview,
-                                  item.summary,
-                                  item.testProcedure,
-                                  item.turnaroundTime ? `Report turnaround: ${item.turnaroundTime}` : null,
-                                  item.preparation ? `Preparation: ${item.preparation}` : null,
-                                ])}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className={styles.cardBottomSlot}>
-                          <div className={styles.cardRestingMeta}>
-                            <span className={styles.metaBadge}>
-                              <span>{item.turnaroundTime || "Within 30 Minutes"}</span>
-                            </span>
-                            <span className={styles.metaDivider} aria-hidden="true" />
-                            <span className={styles.metaBadge}>
-                              <span>{item.preparation || "No Fasting Required"}</span>
-                            </span>
-                          </div>
-
-                          <div className={styles.cardActions}>
-                            <Link href={doctorsUrl} className={styles.cardDoctorBtn}>
-                              Book test
-                            </Link>
-
-                            <Link href={detailUrl} className={styles.cardDetailBtn}>
-                              <span>Test details</span>
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.article>
+                    </motion.div>
                   );
                 })}
               </AnimatePresence>
@@ -463,7 +338,6 @@ export default function DiagnosticsLibraryPage() {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         bg="transparent"
-        eyebrow="NABL ACCREDITED LABORATORY NETWORK"
         title="Need Doorstep Home Sample Collection or Specialist Advice?"
         subtitle="Our trained, vaccinated phlebotomists collect blood and pathology samples directly from your home with barcode verification and automated temperature-controlled transit."
         primaryBtn={{

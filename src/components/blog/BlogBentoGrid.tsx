@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import Image from "next/image";
 import { motion, AnimatePresence, useTransform, useMotionValue, MotionValue } from "framer-motion";
 import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import styles from "./BlogBentoGrid.module.css";
@@ -16,29 +15,10 @@ interface BlogBentoGridProps {
   scrollYProgress?: MotionValue<number>;
 }
 
-export default function BlogBentoGrid({ scrollYProgress }: BlogBentoGridProps) {
+export default function BlogBentoGrid(_props: BlogBentoGridProps) {
   const [statIndex, setStatIndex] = useState(0);
   const comprehensiveVideoRef = useRef<HTMLVideoElement>(null);
   const bentoRef = useRef<HTMLDivElement>(null);
-
-  const fallbackProgress = useMotionValue(1);
-  const activeBgProgress = scrollYProgress || fallbackProgress;
-
-  const eyebrowColor = useTransform(
-    activeBgProgress,
-    [0, 0.5, 1],
-    ["#034EA2", "rgba(255, 255, 255, 0.72)", "rgba(255, 255, 255, 0.72)"]
-  );
-  const titleColor = useTransform(
-    activeBgProgress,
-    [0, 0.5, 1],
-    ["#0f172a", "#ffffff", "#ffffff"]
-  );
-  const subtitleColor = useTransform(
-    activeBgProgress,
-    [0, 0.5, 1],
-    ["#475569", "rgba(255, 255, 255, 0.75)", "rgba(255, 255, 255, 0.75)"]
-  );
 
   // Deterministic bounding-box scroll expansion to fill full screen width
   const enterProgress = useMotionValue(0);
@@ -63,8 +43,8 @@ export default function BlogBentoGrid({ scrollYProgress }: BlogBentoGridProps) {
     };
   }, [enterProgress]);
 
-  const gridScale = useTransform(enterProgress, [0, 1], [0.95, 1.0]);
-  const gridWidth = useTransform(enterProgress, [0, 1], ["94%", "100%"]);
+  const gridScale = useTransform(enterProgress, [0, 1], [0.97, 1.0]);
+  const gridWidth = useTransform(enterProgress, [0, 1], ["96%", "100%"]);
 
   // Auto-rotating stat counter
   useEffect(() => {
@@ -123,26 +103,19 @@ export default function BlogBentoGrid({ scrollYProgress }: BlogBentoGridProps) {
   }, []);
 
   return (
-    <section id="why-us" className={styles.bentoSection} data-nav-theme="dark">
+    <section id="why-us" className={styles.bentoSection} data-nav-theme="light">
       <div className={styles.container}>
-        {/* Section Header (Centered with TextSweepEffect Settling to Dark Stage) */}
+        {/* Section Header (Centered on White Stage with TextSweepEffect) */}
         <div className={styles.sectionHeader}>
-          <motion.h2
-            className={styles.sectionTitle}
-            style={{
-              color: titleColor,
-              ["--bento-title-color" as string]: titleColor,
-            }}
-          >
+          <h2 className={styles.sectionTitle}>
             <TextSweepEffect
               words={["Why Millions Trust Narayana Health Information"]}
               sweepMs={1500}
-              finalColor="var(--bento-title-color, #ffffff)"
+              finalColor="var(--color-text)"
             />
-          </motion.h2>
+          </h2>
           <motion.p
             className={styles.sectionSubtitle}
-            style={{ color: subtitleColor }}
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -172,7 +145,7 @@ export default function BlogBentoGrid({ scrollYProgress }: BlogBentoGridProps) {
                 transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
               >
                 <img
-                  src="/images/clinical-library/nh-palette/procedures.webp"
+                  src="/images/clinical-library/nh-palette/warm/procedures.webp"
                   alt="Clinical Rigour at Narayana Health"
                   className={styles.heroBgImage}
                 />
@@ -214,7 +187,7 @@ export default function BlogBentoGrid({ scrollYProgress }: BlogBentoGridProps) {
                 transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
               >
                 <img
-                  src="/images/clinical-library/nh-palette/pediatric.webp"
+                  src="/images/clinical-library/nh-palette/warm/pediatric.webp"
                   alt="Patient-First Support"
                   className={styles.cardBgImage}
                 />
@@ -237,7 +210,7 @@ export default function BlogBentoGrid({ scrollYProgress }: BlogBentoGridProps) {
                 transition={{ duration: 0.6, delay: 0.16, ease: [0.16, 1, 0.3, 1] }}
               >
                 <img
-                  src="/images/clinical-library/nh-palette/robotics.webp"
+                  src="/images/clinical-library/nh-palette/warm/robotics.webp"
                   alt="Advanced Technology"
                   className={styles.cardBgImage}
                 />
@@ -260,7 +233,7 @@ export default function BlogBentoGrid({ scrollYProgress }: BlogBentoGridProps) {
                 transition={{ duration: 0.6, delay: 0.22, ease: [0.16, 1, 0.3, 1] }}
               >
                 <img
-                  src="/images/clinical-library/nh-palette/diseases.webp"
+                  src="/images/clinical-library/nh-palette/warm/diseases.webp"
                   alt="Top Medical Experts"
                   className={styles.cardBgImage}
                 />

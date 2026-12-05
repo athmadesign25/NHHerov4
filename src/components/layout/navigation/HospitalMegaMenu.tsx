@@ -8,6 +8,7 @@ import { ChevronDown } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import MenuImageCard from "./MenuImageCard";
+import MenuAction from "./MenuAction";
 import { FACILITY_CITIES, getFacilitiesForCity, type Facility } from "@/lib/data/facilities";
 import mobilePatterns from "./MobileMenuPatterns.module.css";
 import styles from "./HospitalMegaMenu.module.css";
@@ -165,6 +166,9 @@ function FacilityTypeDirectory({ onNavigate, mobile, defaultCity, facilityType }
   const id = useId();
   const [expanded, setExpanded] = useState<string | null>(`${facilityType ?? "hospital"}-${defaultCity}`);
   const CityHeading = mobile && facilityType ? "h3" : "h4";
+  const listingType = mobile ? facilityType : undefined;
+  const viewAllLabel = listingType ? `View all ${listingType === "hospital" ? "hospitals" : "clinics"}` : "View all hospitals & clinics";
+  const viewAllHref = listingType ? `/hospitals-clinics?type=${listingType}` : "/hospitals-clinics";
   return <div className={mobile ? styles.mobile : `${styles.menu} ${styles.withImage} ${styles.typeDirectoryMenu}`} data-hospital-menu data-hospital-variant="by-type">
     {!mobile && <HospitalAccreditationCard />}
     <div className={styles.typeDirectory} data-facility-directory role="region" aria-label="Hospitals and clinics grouped by type">
@@ -196,6 +200,7 @@ function FacilityTypeDirectory({ onNavigate, mobile, defaultCity, facilityType }
         </section>;
       })}
     </div>
+    <div className={styles.viewAll}><MenuAction href={viewAllHref} label={viewAllLabel} context={viewAllLabel} onClick={onNavigate} /></div>
   </div>;
 }
 

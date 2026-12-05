@@ -1,13 +1,16 @@
 "use client";
 
+import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import FullFoldLibraryBackdrop from "./FullFoldLibraryBackdrop";
 import React from "react";
 import Link from "next/link";
-import { motion, type MotionStyle } from "framer-motion";
+import { motion, useReducedMotion, type MotionStyle } from "framer-motion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import RollingNumber from "@/components/ui/RollingNumber";
-import { duration, ease } from "@/lib/motion";
+import HeroParameters, { type HeroParameter } from "./HeroParameters";
+import ListingHeroStats, { type ListingHeroStat } from "./ListingHeroStats";
+export type { ListingHeroStat } from "./ListingHeroStats";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import styles from "./ListingHeroSection.module.css";
 
@@ -21,20 +24,19 @@ export interface ListingHeroCta {
   external?: boolean;
 }
 
-export interface ListingHeroStat {
-  value: string | number;
-  label: string;
-  suffix?: string;
-}
-
 export interface ListingHeroSectionProps {
   breadcrumbs: Array<{ label: string; href?: string }>;
   title: string | string[];
   titleSweepMs?: number;
   subtext: string | React.ReactNode;
   cta?: ListingHeroCta | React.ReactNode;
+  parameters?: readonly HeroParameter[];
+  /** Existing Speciality and Centre of Excellence presentation. */
   stats?: ListingHeroStat[];
   backgroundImage?: string;
+  mobileBackgroundImage?: string;
+  slides?: readonly string[];
+  activeIndex?: number;
   imageAlt?: string;
   imagePriority?: boolean;
   rightFocal?: boolean;
@@ -44,6 +46,9 @@ export interface ListingHeroSectionProps {
   shrinkOnScroll?: boolean;
   imagePosition?: string;
   heroMotionStyle?: MotionStyle;
+  hideBackdropMedia?: boolean;
+  fullFoldBelowId?: string;
+  warmPhoto?: boolean;
 }
 
 export default function ListingHeroSection(props: ListingHeroSectionProps) {
@@ -52,18 +57,22 @@ export default function ListingHeroSection(props: ListingHeroSectionProps) {
 }
 
 function ShrinkingListingHero(props: ListingHeroSectionProps) {
-  const { heroMotionStyle } = useLibraryHeroBlendShrink();
-  return <ListingHeroContent {...props} heroMotionStyle={heroMotionStyle} />;
+  const { heroMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
+  return <ListingHeroContent {...props} heroMotionStyle={heroMotionStyle} isFullFoldStage={isFullFoldStage} />;
 }
 
 function ListingHeroContent({
   breadcrumbs,
   title,
-  titleSweepMs = 1200,
+  titleSweepMs = 2400,
   subtext,
   cta,
   stats,
+  parameters,
   backgroundImage = "/doctor_patient.png",
+  mobileBackgroundImage,
+  slides,
+  activeIndex,
   imageAlt = "Doctor and clinical team providing compassionate healthcare",
   imagePriority = true,
   rightFocal = false,
@@ -72,7 +81,14 @@ function ListingHeroContent({
   id,
   imagePosition,
   heroMotionStyle,
-}: ListingHeroSectionProps) {
+  hideBackdropMedia = false,
+  fullFoldBelowId,
+  warmPhoto,
+  isFullFoldStage = false,
+}: ListingHeroSectionProps & { isFullFoldStage?: boolean }) {
+  const version = useClinicalScrim();
+  const reduceMotion = useReducedMotion();
+  const heroTheme = version === "v1" ? "light" : "dark";
   // Title content helper (TextSweepEffect or plain text)
   const titleWords = Array.isArray(title) ? title : [title];
 
@@ -150,29 +166,49 @@ function ListingHeroContent({
   };
 
   return (
+    <>
+    {fullFoldBelowId && (
+      <FullFoldLibraryBackdrop
+        src={backgroundImage} mobileSrc={mobileBackgroundImage} slides={slides} activeIndex={activeIndex} alt={imageAlt}
+        priority={imagePriority} rightFocal={rightFocal} warmPhoto={warmPhoto}
+        heroId={id} belowHeroId={fullFoldBelowId}
+      />
+    )}
     <div className={styles.heroOuterWrapper}>
       <motion.section
         className={`${styles.hero} ${className}`}
-        data-nav-theme="dark"
+        data-nav-theme={heroTheme}
+        data-scrim-mode={version}
+        data-listing-hero
         id={id}
         style={heroMotionStyle}
       >
         {/* ── 1. BACKGROUND LAYERS & PARALLAX IMAGE ── */}
-      <ClinicalHeroBackdrop src={backgroundImage} alt={imageAlt} priority={imagePriority} rightFocal={rightFocal} imagePosition={imagePosition} />
+      <ClinicalHeroBackdrop
+        src={backgroundImage} mobileSrc={mobileBackgroundImage}
+        slides={slides}
+        activeIndex={activeIndex}
+        alt={imageAlt}
+        priority={imagePriority}
+        rightFocal={rightFocal}
+        warmPhoto={warmPhoto}
+        imagePosition={imagePosition}
+        showMedia={!hideBackdropMedia && !(fullFoldBelowId && isFullFoldStage)}
+      />
 
-      {/* ── 2. FOREGROUND CONTENT ── */}
+      {/* ── 2. FOREGROUND CONTENT (MATCHING BLOG LIBRARY ENTRANCE) ── */}
       <div className={styles.heroInner} data-listing-hero-content>
-        <div className={styles.heroContent}>
+        <motion.div
+          className={styles.heroContent}
+          initial={reduceMotion ? false : { opacity: 0, scale: 0.97, y: 14 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+        >
           {/* Breadcrumbs */}
           {breadcrumbs && breadcrumbs.length > 0 && (
-            <motion.div
-              className={styles.breadcrumbsContainer}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: duration.slow, delay: 0.08, ease: ease.out }}
-            >
-              <Breadcrumbs items={breadcrumbs} theme="dark" />
-            </motion.div>
+            <div className={styles.breadcrumbsContainer}>
+              <Breadcrumbs items={breadcrumbs} theme={heroTheme} />
+            </div>
           )}
 
           {/* Title */}
@@ -191,109 +227,25 @@ function ListingHeroContent({
 
           {/* Subtext */}
           {subtext && (
-            <motion.p
-              className={styles.heroSubtitle}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.6, ease: ease.spring }}
-            >
+            <p className={styles.heroSubtitle}>
               {subtext}
-            </motion.p>
+            </p>
           )}
 
           {/* Button - CTA */}
-          {cta && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.72, ease: ease.spring }}
-            >
-              {renderCta()}
-            </motion.div>
-          )}
+          {cta && renderCta()}
 
           {/* And then below it - Stats */}
-          {stats && stats.length > 0 && (
-            <motion.div
-              className={styles.statsContainer}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.8, ease: ease.spring }}
-            >
-              {/* Desktop Grid Layout (hidden on mweb) */}
-              <div data-hero-stats={rightFocal && stats.length === 4 ? "compact" : ""} className={styles.statsGrid}>
-                {stats.map((stat, idx) => (
-                  <div key={idx} className={styles.metricItem}>
-                    <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
-                      <div className={styles.metricValue}>
-                        <RollingNumber
-                          value={`${stat.value}${stat.suffix || ""}`}
-                          delay={0.15 + idx * 0.08}
-                          duration={1.2}
-                        />
-                      </div>
-                      <div className={styles.metricLabel}>
-                        {stat.label.split("\n").map((line, lIdx, arr) => (
-                          <React.Fragment key={lIdx}>
-                            {line}
-                            {lIdx !== arr.length - 1 && (
-                              <>
-                                <br className={styles.metricBreak} />
-                                <span className={styles.metricSpace}> </span>
-                              </>
-                            )}
-                          </React.Fragment>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Responsive Mweb Continuous Auto-Scrolling Ticker (<= 900px) */}
-              <div className={styles.mobileTickerContainer}>
-                <div className={styles.mobileTickerTrack}>
-                  {[1, 2].map((setNum) => (
-                    <div
-                      key={setNum}
-                      data-hero-stats
-                      className={styles.mobileTickerGroup}
-                      aria-hidden={setNum === 2 ? "true" : undefined}
-                    >
-                      {stats.map((stat, i) => (
-                        <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
-                          <div style={{ display: "flex", flexDirection: "column", minWidth: 0, width: "100%", overflow: "hidden" }}>
-                            <div className={styles.metricValue}>
-                              <span>{`${stat.value}${stat.suffix || ""}`}</span>
-                            </div>
-                            <div className={styles.metricLabel}>
-                              {stat.label.split("\n").map((line, lIdx, arr) => (
-                                <React.Fragment key={lIdx}>
-                                  {line}
-                                  {lIdx !== arr.length - 1 && (
-                                    <>
-                                      <br className={styles.metricBreak} />
-                                      <span className={styles.metricSpace}> </span>
-                                    </>
-                                  )}
-                                </React.Fragment>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
+          {parameters ? <HeroParameters items={parameters} /> : stats && stats.length > 0 && (
+            <ListingHeroStats stats={stats} compact={rightFocal && stats.length === 4} />
           )}
 
           {/* Optional Extra Children */}
           {children}
-        </div>
+        </motion.div>
       </div>
     </motion.section>
   </div>
+  </>
 );
 }

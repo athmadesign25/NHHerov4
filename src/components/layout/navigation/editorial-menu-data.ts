@@ -1,6 +1,6 @@
 import {
   BookCheck, Stethoscope, Gauge, HeartHandshake, Play, BookOpen,
-  FileText, NotebookPen, Cpu, ScrollText, Users, GraduationCap, Radio,
+  FileText, NotebookPen, Cpu, ScrollText, Users, GraduationCap,
   ChartNoAxesCombined, Waypoints, BriefcaseBusiness, Newspaper, Handshake,
   type LucideIcon,
 } from "lucide-react";
@@ -57,16 +57,15 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
       id: "who-we-are", label: "Who we are",
       links: [
         { label: "Narayana Health Story", href: "/about-us", description: "How we started and where we're going", icon: ScrollText },
-        { label: "Leadership", href: "/about-us/leadership", description: "The people behind Narayana Health", icon: Users },
+        { label: "Leadership", href: "/leadership", description: "The people behind Narayana Health", icon: Users },
         { label: "CSR & Sustainability", href: "/csr", description: "Our commitment to communities", icon: HeartHandshake },
-        { label: "Community Radio (90.4 FM)", href: "/community-radioprogram", description: "Namma Naadi grassroots health broadcasts", icon: Radio },
       ],
     },
     {
       id: "work-with-us", label: "Work with us",
       links: [
         { label: "Careers", href: "/careers", description: "Join our teams", icon: BriefcaseBusiness },
-        { label: "News & Articles", href: "https://www.narayanahealth.org/news-and-media-relations", description: "Press releases and media", icon: Newspaper },
+        { label: "News & Articles", href: "/news-media", description: "Press releases and media", icon: Newspaper },
         { label: "Stakeholder Relations", href: "https://www.narayanahealth.org/stakeholder-relations", description: "Reports and disclosures", icon: Handshake },
       ],
     },

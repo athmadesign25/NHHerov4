@@ -130,26 +130,13 @@ function FactIconReports() {
 const PHASE1_END = 0.32;
 const MOBILE_BREAKPOINT = 900;
 
-// Once the frame has grown past this fraction of its own grow-in (p1),
-// it COMMITS to being fully grown regardless of exact further scroll
-// position — removes the need to scroll precisely to land on "100% grown"
-// for the section to feel fully "stuck". Release back to normal
-// scroll-linked growth only once scrolled back up past a distinctly lower
-// fraction (hysteresis avoids flicker right at one boundary value).
+// Reveal cards once, independently of the continuous frame crop.
 const GROW_COMMIT_FRACTION = 0.7;
-const GROW_RELEASE_FRACTION = 0.55;
-// How long the snap (frame width/height/radius/scale, on commit or
-// release) takes to visually settle — a real CSS transition, applied only
-// for this one moment, not during normal per-scroll updates.
-const SNAP_TRANSITION_MS = 420;
-
 // Card/label/explore reveal is time-based once "full", not scroll-linked
 // — scrolling further (or stopping) doesn't change how it plays out.
-// Scrolling back up out of "full" reverses it over a fixed, quicker
-// duration instead of unwinding at the same pace it played forward.
+// Returning to the section keeps cards readable instead of replaying blur.
 const AUTO_REVEAL_STAGGER_MS = 130;
 const AUTO_REVEAL_ITEM_MS = 500;
-const AUTO_REVERSE_MS = 420;
 
 // Package card entrance: blur + grow into place, plus a small per-card
 // vertical offset so the three don't all settle from the exact same
@@ -200,11 +187,6 @@ const EXIT_SCALE_TO = 0.9;
 const EXIT_RADIUS_PX = 20;
 const EXIT_DURATION = 0.75;
 
-// Threshold (on phase-1 progress) past which the frame is fully grown and
-// covers the whole viewport — the page bg swaps to light exactly then, so
-// the switch is hidden behind opaque content instead of ever being seen.
-const LIGHT_SWITCH_THRESHOLD = 0.98;
-
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export default function HealthPackages() {
@@ -244,7 +226,7 @@ export default function HealthPackages() {
   const [textRevealed, setTextRevealed] = useState(false);
 
 
-  // "growing": frame size/radius tracks raw scroll (p1raw) as before.
+  // "growing" and "full" govern the card reveal, not frame dimensions.
   // "full": frame is pinned at its fully-grown end values and the card
   // reveal plays out on its own timer instead of scroll position — see
   // GROW_COMMIT_FRACTION/GROW_RELEASE_FRACTION above for how the two sides
@@ -254,15 +236,9 @@ export default function HealthPackages() {
   const sectionPhaseRef = useRef<"growing" | "full">("growing");
   const hasInitializedRef = useRef(false);
   // Current position (ms) within the card-reveal timeline — driven by
-  // startAutoForward/startAutoReverse's own rAF loops, not by scroll.
+  // startAutoForward's own rAF loops, not by scroll.
   const autoElapsedRef = useRef(0);
   const autoRafRef = useRef<number | null>(null);
-  const snapTimeoutRef = useRef<number | null>(null);
-  // Tracks the bg color actually painted right now (vs. what applyState's
-  // per-tick math would compute) — see the light-switch delay in
-  // applyState for why these can briefly differ on entry into "full".
-  const stickyIsLightRef = useRef(false);
-  const lightSwitchTimeoutRef = useRef<number | null>(null);
   // True only once the forward reveal has fully settled (elapsed reached
   // totalAutoMs) — gates the mouse-follow tilt handlers below so they
   // never fight the entrance animation's own inline-style writes to the
@@ -283,7 +259,7 @@ export default function HealthPackages() {
 
     // Drives the card row + label + explore button + bottom overlay +
     // text-block parallax purely off elapsed ms within the reveal
-    // timeline — startAutoForward/startAutoReverse below are the only
+    // timeline — startAutoForward below are the only
     // things that ever change what `elapsedMs` is; scroll position
     // itself never touches this.
     const applyAutoReveal = (elapsedMs: number) => {
@@ -349,53 +325,6 @@ export default function HealthPackages() {
       autoRafRef.current = requestAnimationFrame(step);
     };
 
-    // Unwinds elapsed back to 0 over a fixed short duration regardless of
-    // how far in the reveal currently is — a quick "close" rather than the
-    // slower forward pace played in reverse.
-    const startAutoReverse = () => {
-      if (autoRafRef.current) cancelAnimationFrame(autoRafRef.current);
-      cardsSettledRef.current = false;
-      const from = autoElapsedRef.current;
-      if (from <= 0) {
-        applyAutoReveal(0);
-        return;
-      }
-      const startTime = performance.now();
-      const step = (now: number) => {
-        const t = clamp01((now - startTime) / AUTO_REVERSE_MS);
-        const elapsed = from * (1 - t);
-        autoElapsedRef.current = elapsed;
-        applyAutoReveal(elapsed);
-        if (t < 1) {
-          autoRafRef.current = requestAnimationFrame(step);
-        } else {
-          autoRafRef.current = null;
-        }
-      };
-      autoRafRef.current = requestAnimationFrame(step);
-    };
-
-    // Real CSS transition applied only for the one "snap" moment (commit
-    // or release), then cleared — so normal per-scroll updates during the
-    // "growing" phase stay instant or, once dependent CSS var is set,
-    // the transition doesn't fight later continuous updates.
-    const enableFrameSnapTransition = () => {
-      const frame = frameRef.current;
-      const grid = gridRef.current;
-      const bgVideo = bgVideoRef.current;
-      const transition = `width ${SNAP_TRANSITION_MS}ms ease, height ${SNAP_TRANSITION_MS}ms ease, border-radius ${SNAP_TRANSITION_MS}ms ease, transform ${SNAP_TRANSITION_MS}ms ease`;
-      if (frame) frame.style.transition = transition;
-      if (grid) grid.style.transition = `transform ${SNAP_TRANSITION_MS}ms ease`;
-      if (bgVideo) bgVideo.style.transition = `transform ${SNAP_TRANSITION_MS}ms ease`;
-      if (snapTimeoutRef.current) window.clearTimeout(snapTimeoutRef.current);
-      snapTimeoutRef.current = window.setTimeout(() => {
-        if (frame) frame.style.transition = "";
-        if (grid) grid.style.transition = "";
-        if (bgVideo) bgVideo.style.transition = "";
-        snapTimeoutRef.current = null;
-      }, SNAP_TRANSITION_MS + 60);
-    };
-
     const applyState = (p: number, exitP: number) => {
       const frame = frameRef.current;
       const bgVideo = bgVideoRef.current;
@@ -403,7 +332,8 @@ export default function HealthPackages() {
       if (!frame || !bgVideo || !grid) return;
 
       const p1raw = clamp01(p / PHASE1_END);
-      const exitT = clamp01(exitP / EXIT_DURATION);
+      const exitProgress = clamp01(exitP / EXIT_DURATION);
+      const exitT = exitProgress * exitProgress * (3 - 2 * exitProgress);
 
       if (!hasInitializedRef.current) {
         // First-ever call (mount): if the page happens to load already
@@ -423,43 +353,31 @@ export default function HealthPackages() {
         const wasFull = sectionPhaseRef.current === "full";
         if (!wasFull && p1raw >= GROW_COMMIT_FRACTION) {
           sectionPhaseRef.current = "full";
-          enableFrameSnapTransition();
           startAutoForward();
-        } else if (wasFull && p1raw < GROW_RELEASE_FRACTION) {
-          sectionPhaseRef.current = "growing";
-          enableFrameSnapTransition();
-          startAutoReverse();
         }
       }
 
       // Re-checked on every scroll tick (not just at the exact moment a
-      // phase transition fires startAutoForward/startAutoReverse's own
+      // phase transition fires startAutoForward's own
       // per-frame applyAutoReveal calls) — otherwise this stays stuck at
       // whichever value it last had from mount or the last transition,
       // e.g. never noticing hasAppearedRef flipped true while just
       // continuing to scroll within an already-settled phase.
       videoShouldPlayRef.current = hasAppearedRef.current;
 
-      const isFull = sectionPhaseRef.current === "full";
-      const p1 = isFull ? 1 : p1raw;
+      // Grow continuously; the reveal threshold must not snap the frame.
+      const growProgress = clamp01(p1raw / GROW_COMMIT_FRACTION);
+      const p1 = growProgress * growProgress * (3 - 2 * growProgress);
 
-      // Frame: box grow (width/height/radius) while entering, then a
-      // separate scale-down + un-round as it exits — the two never
-      // overlap in time, so they can share the one element cleanly.
+      // Clip a full-size frame instead of changing its layout dimensions.
+      // Scroll position stays stable, and copy scales only once on exit.
       const enterScale = ENTER_SCALE_FROM + (1 - ENTER_SCALE_FROM) * p1;
       const exitScale = 1 - (1 - EXIT_SCALE_TO) * exitT;
-      frame.style.width = `${76 + 24 * p1}%`;
-      frame.style.height = `${72 + 28 * p1}%`;
-      const exitRadiusPx = EXIT_RADIUS_PX * exitT;
-      const enterRadiusPx = 26 * (1 - p1);
-      frame.style.borderRadius = `${exitRadiusPx > 0 ? exitRadiusPx : enterRadiusPx}px`;
+      const radius = Math.max(26 * (1 - p1), EXIT_RADIUS_PX * exitT);
+      frame.style.clipPath = `inset(${14 * (1 - p1)}% ${12 * (1 - p1)}% round ${radius}px)`;
       frame.style.transform = `scale(${exitScale})`;
       bgVideo.style.transform = `scale(${1.14 - 0.08 * p1})`;
-
-      // Content (copy + rail) grows in with the frame, then eases back
-      // down together with it on exit — restores the "text enlarges with
-      // the section" feel from the previous version.
-      grid.style.transform = `scale(${enterScale * exitScale})`;
+      grid.style.transform = `scale(${enterScale})`;
 
       // Left-column text reveal: one-shot gate, flips the React state on
       // as soon as the section/frame has actually entered the screen
@@ -475,44 +393,13 @@ export default function HealthPackages() {
         setTextRevealed(true);
       }
 
-      // Keep the dark backing until the grow transition has actually settled.
-      // Scroll ticks must not cancel a pending handoff or apply it early.
+      // The backing changes only behind a completely opaque, full-width
+      // frame. Restore navy before opening any entry-side margins on reversal.
       const stickyViewport = stickyViewportRef.current;
-      const nextIsLight = p1 >= LIGHT_SWITCH_THRESHOLD;
-      const applyBg = (light: boolean) => {
-        stickyIsLightRef.current = light;
-        if (stickyViewport) {
-          stickyViewport.style.backgroundColor = light ? "var(--color-bg)" : "var(--navy-900)";
-        }
-      };
-      if (!nextIsLight) {
-        if (lightSwitchTimeoutRef.current !== null) {
-          cancelAnimationFrame(lightSwitchTimeoutRef.current);
-          lightSwitchTimeoutRef.current = null;
-        }
-        applyBg(false);
-      } else if (!stickyIsLightRef.current && lightSwitchTimeoutRef.current === null) {
-        if (snapTimeoutRef.current !== null) {
-          const finishHandoff = () => {
-            if (sectionPhaseRef.current !== "full" || !stickyViewport) {
-              lightSwitchTimeoutRef.current = null;
-              return;
-            }
-            const bounds = frame.getBoundingClientRect();
-            const viewport = stickyViewport.getBoundingClientRect();
-            const radius = Number.parseFloat(getComputedStyle(frame).borderTopLeftRadius);
-            if (bounds.width >= viewport.width && bounds.height >= viewport.height && radius === 0) {
-              lightSwitchTimeoutRef.current = null;
-              applyBg(true);
-            } else {
-              lightSwitchTimeoutRef.current = requestAnimationFrame(finishHandoff);
-            }
-          };
-          lightSwitchTimeoutRef.current = requestAnimationFrame(finishHandoff);
-        } else {
-          applyBg(true);
-        }
+      if (stickyViewport) {
+        stickyViewport.style.backgroundColor = p1 === 1 ? "var(--color-bg)" : "var(--navy-900)";
       }
+
     };
 
     const computeProgress = () => {
@@ -520,8 +407,8 @@ export default function HealthPackages() {
       if (!section) return { p: 0, exitP: 0 };
       const rect = section.getBoundingClientRect();
       const vh = window.innerHeight;
-      const total = rect.height - vh;
-      const p = total <= 0 ? 0 : clamp01(-rect.top / total);
+      // Grow on approach, then let the page carry the section away normally.
+      const p = clamp01((vh - rect.top) / (vh * 0.4)) * PHASE1_END;
       const exitP = clamp01((vh - rect.bottom) / vh);
       return { p, exitP };
     };
@@ -662,8 +549,6 @@ export default function HealthPackages() {
       mq.removeEventListener?.("change", onMotionChange);
       observer?.disconnect();
       if (autoRafRef.current) cancelAnimationFrame(autoRafRef.current);
-      if (snapTimeoutRef.current) window.clearTimeout(snapTimeoutRef.current);
-      if (lightSwitchTimeoutRef.current) cancelAnimationFrame(lightSwitchTimeoutRef.current);
       if (pingPongRafRef.current) cancelAnimationFrame(pingPongRafRef.current);
     };
   }, [railSlots.length]);
@@ -694,11 +579,8 @@ export default function HealthPackages() {
       ref={sectionRef}
       className={styles.section}
       id="health-packages"
-      // Always "dark" here, deliberately not tied to the sticky viewport's
-      // own bg-color switch above (applyState's nextIsLight) — that flips
-      // early, as soon as the frame is fully grown, purely so the color is
-      // already correct once the exit shrink reveals it, while it's safely
-      // hidden behind the still-opaque frame the entire time in between.
+      // The visible photograph remains dark even when its covered backing
+      // changes to light ahead of the exit crop.
       // The FAB/navbar probe THIS attribute to decide text color, so it
       // needs to track what's actually on screen (dark photo/video/cards
       // for virtually the whole dwell), not that internal pre-emption.
@@ -839,8 +721,8 @@ export default function HealthPackages() {
                                     <FactIconTests />
                                   </span>
                                   <span className={styles.packageCardFactText}>
+                                    <span className={styles.factLight}>Includes</span>
                                     <span className={styles.factBold}>{pkg.testsCount} tests</span>
-                                    <span className={styles.factLight}>included</span>
                                   </span>
                                 </div>
                                 <div className={styles.packageCardFact}>

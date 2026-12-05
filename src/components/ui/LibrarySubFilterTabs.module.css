@@ -40,10 +40,10 @@
   min-height: 34px;
   padding: 5px 14px;
   border-radius: var(--radius-full, 9999px);
-  border: 1px solid var(--dyn-filter-border, rgba(var(--white-rgb), 0.16));
-  background: var(--dyn-filter-bg, rgba(var(--white-rgb), 0.04));
-  color: var(--dyn-filter-text, rgba(var(--white-rgb), 0.78));
-  font-family: Inter, var(--font-sans), sans-serif;
+  border: 1px solid var(--dyn-filter-border, var(--color-border));
+  background: var(--dyn-filter-bg, var(--color-surface));
+  color: var(--dyn-filter-text, var(--color-text-secondary));
+  font-family: var(--font-family);
   font-size: var(--font-size-xs, 12.5px);
   font-weight: 500;
   line-height: 1.25;
@@ -61,7 +61,7 @@
 .tabBtn:hover {
   background: var(--dyn-filter-bg-hover, rgba(var(--white-rgb), 0.08));
   border-color: var(--dyn-red-sel-border, rgba(237, 28, 36, 0.45));
-  color: var(--dyn-filter-text-hover, #ffffff);
+  color: var(--dyn-filter-text-hover, var(--color-text));
 }
 
 .chip:active,
@@ -71,8 +71,8 @@
 
 .chip:focus-visible,
 .tabBtn:focus-visible {
-  outline: 2px solid rgba(var(--white-rgb), 0.35);
-  outline-offset: 2px;
+  outline: var(--space-2) solid var(--color-primary);
+  outline-offset: calc(-1 * var(--space-2));
 }
 
 /* Active / Pressed state — Book Appointment Red Outline Selection Style */
@@ -185,3 +185,5 @@
     font-size: 10.5px;
   }
 }
+
+@media (pointer: coarse) { .chip { min-height: calc(var(--space-40) + var(--space-4)); } }

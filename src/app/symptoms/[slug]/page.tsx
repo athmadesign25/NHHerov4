@@ -1,6 +1,7 @@
 "use client";
 
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
+import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
@@ -17,14 +18,12 @@ import {
   Stethoscope,
   Share2,
 } from "lucide-react";
-import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
-import RollingNumber from "@/components/ui/RollingNumber";
 import { getSymptomDetailData, SymptomDetailData } from "@/data/symptomsData";
 import { HospitalCard } from "@/features/clinical-library/components/ui/HospitalCarousel";
 import carouselStyles from "@/features/clinical-library/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import SpecialityFAQ from "@/features/clinical-library/components/ui/SpecialityFAQ";
-import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
+import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
@@ -35,14 +34,15 @@ import {
 } from "@/components/ui/NearbyClinicalCarousels";
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
+import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
-import DetailStickyBreadcrumb from "@/features/clinical-library/components/ui/DetailStickyBreadcrumb";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
-import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import { useHeroShrink } from "@/lib/useHeroShrink";
 import MedicallyReviewedBand, {
   DoctorReviewer,
 } from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import {
+  DetailParagraph,
   DetailBulletList,
   DetailNumberedSteps,
   DetailSimpleFactsRow,
@@ -173,145 +173,23 @@ export default function SymptomDetailPage({ params }: PageProps) {
   return (
     <motion.div className={styles.detailPageContainer} style={pageMotionStyle}>
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
-        <motion.section
-          className={`${styles.detailHero} ${styles.detailHeroV2}`}
-          data-nav-theme="dark"
-          style={{ ...heroMotionStyle, backgroundColor: "var(--color-library-hero-base)" }}
-        >
-          <ClinicalHeroBackdrop src={detail.heroImage} />
-
-          <div className={styles.heroInner}>
-            <div className={styles.heroSplitLayout}>
-              <div className={styles.heroContent}>
-                <motion.div
-                  className={styles.heroBreadcrumbs}
-                  initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                  animate={{ opacity: 0.85, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.1, duration: 0.5, ease: "easeOut" }}
-                >
-                  <Breadcrumbs
-                    items={[
-                      { label: "Home", href: "/" },
-                      { label: "Symptoms", href: "/symptoms" },
-                      { label: detail.shortTitle },
-                    ]}
-                    theme="dark"
-                  />
-                </motion.div>
-
-                {/* Title with TextSweepEffect */}
-                <h1 className={styles.heroTitle}>
-                  <TextSweepEffect words={[detail.heroTitle]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, #FFFFFF)" />
-                </h1>
-
-                {/* Subtext */}
-                {(detail.leadParagraph || detail.heroSubtitle) && (
-                  <motion.p
-                    className={styles.heroDesc}
-                    initial={{ opacity: 0, y: -16, filter: "blur(12px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ delay: 0.6, duration: 0.5, ease: "easeOut" }}
-                  >
-                    {detail.leadParagraph || detail.heroSubtitle}
-                  </motion.p>
-                )}
-
-                {/* Actions: Primary CTA Button (Text only, matching heroButton) */}
-                <motion.div
-                  initial={{ opacity: 0, y: 16, filter: "blur(12px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.75, duration: 0.5, ease: "easeOut" }}
-                  style={{ display: "inline-flex" }}
-                >
-                  <Link
-                    href={specialityBookingEntry(detail.specialitySlug)}
-                    className={styles.heroButton}
-                  >
-                    Consult Specialist
-                  </Link>
-                </motion.div>
-
-                {/* Desktop Horizontal Stats Grid below CTA Button (> 1100px) */}
-                {statsList.length > 0 && (
-                  <motion.div
-                    className={styles.desktopStatsContainer}
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.85, duration: 0.5, ease: "easeOut" }}
-                  >
-                    <div data-hero-stats className={styles.desktopStatsGrid}>
-                      {statsList.map((stat, i) => (
-                        <div className={styles.desktopMetricItem} key={i}>
-                          <div className={styles.desktopMetricInner}>
-                            <div className={styles.desktopMetricValue}>
-                              <RollingNumber
-                                value={stat.value}
-                                delay={0.15 + i * 0.08}
-                                duration={1.2}
-                              />
-                            </div>
-                            <div className={styles.desktopMetricLabel}>
-                              {stat.label}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                )}
-              </div>
-
-              {/* Right side panel adjacent to hero title (Responsive mweb <= 1100px) */}
-              {statsList.length > 0 && (
-                <div className={styles.heroSidePanelWrap}>
-                  <motion.div
-                    className={styles.statsGlassContainer}
-                    initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    transition={{ duration: 0.7, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                  >
-                    {/* Responsive mweb continuous auto-scrolling ticker (<= 1100px) */}
-                    <div className={styles.mobileTickerContainer}>
-                      <div className={styles.mobileTickerTrack}>
-                        {[1, 2].map((setNum) => (
-                          <div
-                            key={setNum}
-                            data-hero-stats
-                            className={styles.mobileTickerGroup}
-                            aria-hidden={setNum === 2 ? "true" : undefined}
-                          >
-                            {statsList.map((stat, i) => (
-                              <div className={styles.metricItem} key={`ticker-${setNum}-${i}`}>
-                                <div className={styles.metricItemInner}>
-                                  <div className={styles.metricValue}>
-                                    <RollingNumber
-                                      value={stat.value}
-                                      delay={0.15 + i * 0.08}
-                                      duration={1.2}
-                                    />
-                                  </div>
-                                  <div className={styles.metricLabel}>
-                                    {stat.label}
-                                  </div>
-                                </div>
-                              </div>
-                            ))}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                </div>
-              )}
-            </div>
-          </div>
-        </motion.section>
+        <DetailReadingHero
+          style={heroMotionStyle}
+          image={warmClinicalImage(detail.heroImage, "hero")}
+          parent={{ label: "Symptoms", href: "/symptoms" }}
+          title={detail.heroTitle}
+          currentLabel={detail.shortTitle}
+          introduction={detail.leadParagraph || detail.heroSubtitle}
+          primaryAction={{ label: "Consult Specialist", href: `/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}` }}
+          metrics={statsList}
+        />
       </div>
 
       <DetailStickyBreadcrumb
         currentTitle={detail.shortTitle}
         parentLabel="Symptoms"
         parentHref="/symptoms"
+        showLanguageChanger
         motionKey={`symptom-sticky-breadcrumb-${detail.slug}`}
       />
 
@@ -385,6 +263,9 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 subtitle="Toll-free doctor appointment & triage"
                 theme="dynamic"
               />
+
+              {/* Compact On-Demand Feedback Widget */}
+              <GuideFeedbackWidget guideType="symptom guide" theme="dynamic" />
             </aside>
 
             {/* Reading Content Focus Canvas */}
@@ -451,14 +332,14 @@ export default function SymptomDetailPage({ params }: PageProps) {
               {/* SECTION: Common Causes */}
               <section id="causes" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Common Medical Causes</h2>
-                <p className={styles.sectionLeadText}>
+                <DetailParagraph spaceAfter>
                   A symptom can result from localized organ distress or complex systemic conditions. Our consultants systematically differentiate between benign triggers and conditions requiring medical or surgical intervention:
-                </p>
+                </DetailParagraph>
                 <div className={styles.clinicalReadingList}>
                   {detail.causes.map((cause, idx) => (
                     <div key={idx} className={styles.clinicalReadingItem}>
                       <h3 className={styles.clinicalItemTitle}>{cause.name}</h3>
-                      <p className={styles.clinicalItemDesc}>{cause.desc}</p>
+                      <DetailParagraph>{cause.desc}</DetailParagraph>
                     </div>
                   ))}
                 </div>
@@ -467,18 +348,18 @@ export default function SymptomDetailPage({ params }: PageProps) {
               {/* SECTION: When to Consult */}
               <section id="when-to-consult" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>When to Consult a Specialist</h2>
-                <p className={styles.sectionLeadText}>
+                <DetailParagraph spaceAfter>
                   Even in the absence of acute emergency red flags, early specialist consultation prevents disease progression. Schedule an outpatient appointment if:
-                </p>
+                </DetailParagraph>
                 <DetailBulletList items={detail.whenToSeekCare} marginTop="sm" />
               </section>
 
               {/* SECTION: Diagnostic Pathway */}
               <section id="diagnostic-pathway" className={styles.contentSection}>
                 <h2 className={styles.sectionHeading}>Evidence-Based Diagnostic Pathway</h2>
-                <p className={styles.sectionLeadText}>
+                <DetailParagraph spaceAfter>
                   At Narayana Health, precision diagnostics rapidly differentiate etiologies to establish targeted treatment plans without unnecessary delays:
-                </p>
+                </DetailParagraph>
                 <DetailNumberedSteps
                   steps={detail.diagnosticPath.map((step) => ({
                     title: step.title,
@@ -489,7 +370,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 <ClinicalEditorialFigures
                   items={[
                     {
-                      src: detail.heroImage || "/images/procedures/procedure_mri.png",
+                      src: warmClinicalImage(detail.heroImage, "hero") || "/images/procedures/procedure_mri.png",
                       alt: `${detail.shortTitle} clinical triage`,
                       caption: `Clinical Triage & Differential Evaluation · ${detail.shortTitle}`,
                     },
@@ -550,7 +431,6 @@ export default function SymptomDetailPage({ params }: PageProps) {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         noPaddingTop
-        eyebrow="24×7 EMERGENCY & TRIAGE NETWORK"
         title="Experiencing Severe or Sudden Symptoms?"
         subtitle="Don't ignore critical warning signs. Our emergency care units and rapid triage helpline are available 24×7 with state-of-the-art ambulances, cath labs, and trauma specialists."
         primaryBtn={{

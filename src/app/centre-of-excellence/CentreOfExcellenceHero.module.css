@@ -10,7 +10,7 @@
   background: #060e1b;
   margin-left: -48px;
   margin-right: -48px;
-  margin-top: calc(-1 * var(--nav-actual-height, var(--page-nav-height, 68px)));
+  margin-top: calc(-1 * var(--nav-height));
   margin-bottom: var(--sp-4, 32px);
 }
 
@@ -470,4 +470,14 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
+}
+
+/* First content starts 120px (web) / 70px (mobile) below the hero text, like the Treatments listing. */
+.coeContainer {
+  margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--space-32));
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+  .coeContainer { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--space-24)); }
 }

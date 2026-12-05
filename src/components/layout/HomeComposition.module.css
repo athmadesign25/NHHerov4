@@ -1,3 +1,13 @@
+/* Clamp the homepage at its footer boundary. Elastic overscroll can separate
+   fixed footer layers from the app section and expose the light page backing. */
+:global(html):has(.home) {
+  overscroll-behavior-y: none;
+}
+
+.home {
+  --section-button-weight: 500;
+}
+
 .desktopApp {
   display: block;
 }

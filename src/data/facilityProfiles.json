@@ -333,6 +333,7 @@
       "The hospital is equipped with a state-of-the-art operation theatre complex comprising three fully functional operating theatres designed to support major surgeries as well as short-stay procedures. It also features an advanced Cardiac Catheterization Laboratory (Cath Lab), providing round-the-clock support for emergency and elective cardiac interventions. Services include Coronary Angiography (CAG), Angioplasty (PTCA), Pacemaker Implantation, AICD and CRT-D Implantation, Transcatheter Aortic Valve Implantation (TAVI), device closure procedures, and other complex interventional cardiology treatments.",
       "Narayana Multispeciality Hospital offers expert care across a broad spectrum of specialties, including Cardiology, Neurology, Orthopaedics and Joint Replacement, Gastroenterology, Gastrointestinal and Minimally Invasive Surgery, Urology, Nephrology, Obstetrics and Gynaecology, ENT, Internal Medicine, Dental and Maxillofacial Surgery, Diabetology, Endocrinology, and Respiratory Medicine. The hospital also provides 24/7 Trauma and Critical Care services for the prompt management of medical emergencies."
     ],
+    "heroImage": "/images/hospitals/hero/hsr-hospital.webp",
     "gallery": [
       "/speciality-media/aRn89LPQ7p1zMCysRFNO.webp",
       "/images/hospitals/profiles/32-view-2.webp",
@@ -449,8 +450,15 @@
       "MSMC is a multispecialty flagship hospital for cancer care, neurology, neurosurgery, nephrology, urology, gastroenterology, paediatrics, Obstetrics & Gynecology and a host of other clinical services including a stem cell bank and one of India's largest bone marrow transplant units. It is a preferred center for a solid organ transplant and specializes in Liver, Kidney, and Lung transplants. A dedicated cath lab for neuro interventions and the da Vinci Robotic Surgical system are some other prominent features. The unit accredited with NABH and NABL is also a recognized center for training in robotic surgery.",
       "Mazumdar Shaw Cancer Center (MSCC) is one of Asia’s largest and most advanced cancer centers with highly qualified and experienced doctors. It houses state-of-the-art technology which includes BMT and advanced therapeutics units. MSCC runs a highly successful stem cell transplant program including a high-tech stem cell research center. It aims towards a holistic approach in combating cancer."
     ],
+    "heroImage": "/images/hospitals/hero/mazumdar-shaw.webp",
+    "heroAlternates": [
+      "/images/hospitals/hero/mazumdar-shaw/atrium.webp",
+      "/images/hospitals/hero/mazumdar-shaw/waiting-lounge.webp",
+      "/images/hospitals/hero/mazumdar-shaw/garden-arrival.webp",
+      "/images/hospitals/hero/mazumdar-shaw/atrium-detail.webp"
+    ],
     "gallery": [
-      "/speciality-media/KztpC4GYDq70ncLAFLSv.webp",
+      "/images/hospitals/profiles/msmc-hero-cinematic.webp",
       "/images/hospitals/profiles/38-view-2.webp",
       "/images/hospitals/profiles/38-view-3.webp",
       "/images/hospitals/profiles/38-view-4.webp"
@@ -489,20 +497,20 @@
       {
         "id": "3",
         "name": "CAR T-cell therapy",
-        "desc": "High-resolution imaging for accurate diagnosis.",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/July2026/Adv-technology77.webp"
+        "desc": "Next-generation cellular immunotherapy engineering a patient's own T-cells to target blood cancers with precision.",
+        "image": "/images/procedures/immunotherapy_hd.jpg"
       },
       {
         "id": "4",
         "name": "Plasmapheresis",
-        "desc": "High-resolution imaging for accurate diagnosis.",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/July2026/Adv-technology78.webp"
+        "desc": "Therapeutic plasma exchange removing harmful antibodies to treat complex autoimmune, neurological, and haematological conditions.",
+        "image": "/images/clinical-library/nh-palette/warm/cards/infusion.webp"
       },
       {
         "id": "5",
         "name": "AI-based stroke imaging (RAPID)",
-        "desc": "High-resolution imaging for accurate diagnosis.",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/July2026/Adv-technology79.webp"
+        "desc": "Automated AI brain perfusion analysis delivering rapid stroke triage and clinical decision support within minutes.",
+        "image": "/images/clinical-library/nh-palette/warm/cards/neuro.webp"
       }
     ],
     "awards": [
@@ -628,6 +636,7 @@
       "Accredited by JCI, NABH, NABL, and CAP, Narayana Health City adheres to the highest standards of clinical excellence, patient safety, and laboratory quality. The preventive health check programmes are tailored based on age, gender, lifestyle, and medical history, enabling timely diagnosis, risk assessment, and proactive healthcare management.",
       "The International Wing provides a seamless health check experience with comprehensive laboratory investigations, advanced imaging, cardiac evaluation, specialist consultations, and detailed health reports with expert medical guidance. With a patient-centric approach and world-class infrastructure, the International Wing at Narayana Health City is committed to helping individuals achieve better health through preventive and personalized care."
     ],
+    "heroImage": "/images/hospitals/hero/international-wing.webp",
     "gallery": [
       "/speciality-media/IZDfHNBQPDDr8xXnifex.webp",
       "/images/hospitals/profiles/55-view-2.webp"
@@ -789,6 +798,13 @@
       "Narayana Institute of Cardiac Sciences is a JCI and NABH accredited super speciality heart hospital located at NH Health City, Bengaluru. As the flagship cardiac centre of Narayana Health, it is one of the largest cardiac hospitals in the world, equipped with 19 dedicated Cardiac Operation Theatres, including 2 advanced Robotic Operation Theatres, and 7 state-of-the-art Cath Labs, including 1 Hybrid Cath Lab capable of performing both complex heart surgeries and interventional cardiac procedures.",
       "Narayana Institute of Cardiac Sciences performs heart surgeries both on adults & children. This cardiac centre has dedicated critical care beds for post-operative care and performs Cath Lab procedures routinely. It also has 80 bed dedicated paediatric cardiac ICU, the largest in the world.",
       "Narayana Institute of Cardiac Sciences specialises in complex cardiac surgeries & other cardiac procedures such as Pulmonary Endarterectomy for chronic pulmonary embolism, Aneurysm repairs, Electrophysiology, Endovascular interventions for aneurysms and radio frequency ablations, Valve repairs and ROSS procedures, Left Ventricular remodelling / Dor's procedure, device closure for ASD and VSD and Tetralogy of Fallot."
+    ],
+    "heroImage": "/images/hospitals/hero/institute-of-cardiac-sciences.webp",
+    "heroAlternates": [
+      "/images/hospitals/hero/cardiac-sciences/entrance-hall.webp",
+      "/images/hospitals/hero/cardiac-sciences/family-lounge.webp",
+      "/images/hospitals/hero/cardiac-sciences/reception.webp",
+      "/images/hospitals/hero/cardiac-sciences/ward-passage.webp"
     ],
     "gallery": [
       "/speciality-media/gjdktEVS3ZedbGj9vxIt.webp",
@@ -1300,6 +1316,7 @@
       "BNMH is a centers of excellence that have unique multidimensional treatment approach to patient care- the department Cardiac Surgery, Cardiology, Pediatric Cardiology, Orthopaedics & Joint Replacement Surgery, neurosurgery, Neurology, Surgical Oncology, Medical Oncology, Nephrology, Urology, General & Laparoscopic Surgery, General Medicine & Diabetology, Gastroenterology, Gynecology & Fertility, Chest Medicine, Dentistry & Accident & Trauma. It has a Dialysis unit offering round the clock services.",
       "It also has a special cell to assist underprivileged patients with financial support from government organizations and NGOs for surgery and treatment."
     ],
+    "heroImage": "/images/hospitals/hero/brahmananda-reception.webp",
     "gallery": [
       "/images/hospitals/profiles/181-view-1.webp",
       "/images/hospitals/profiles/181-view-2.webp",
@@ -2111,6 +2128,7 @@
       "Fellowship Result 2023-24 Head and Neck Surgical Oncology Click Here",
       "Fellowship in Oncology Rehabilitation updated - 01.03.2023 Click Here"
     ],
+    "heroImage": "/images/hospitals/hero/dharamshila.webp",
     "gallery": [
       "/images/hospitals/profiles/254-view-1.webp",
       "/images/hospitals/profiles/254-view-2.webp",
@@ -3075,6 +3093,7 @@
       "Looking for a health checkup clinic in Electronic City or a diagnostic centre near Electronic City? Our in-house lab, 24/7 pharmacy and advanced diagnostics - including 2D echocardiography and bone mineral density screening - mean tests, treatment and medicines are all available in one visit.",
       "As a comprehensive care clinic in Electronic City, we support everything from routine illnesses to ongoing conditions, with dedicated diabetic foot care, dialysis, chemotherapy and mom-and-child services. Dr. Aarti Sunil Kamath and Dr. Arti Priya R are available for doctor consultation in Electronic City across general medicine, diabetology and dermatology."
     ],
+    "heroImage": "/images/hospitals/hero/electronic-city-clinic.webp",
     "gallery": [
       "/speciality-media/IpzMkJGpvFtxTOr7yPAD.webp",
       "/images/hospitals/profiles/1134-view-2.webp",
@@ -3266,6 +3285,13 @@
       "At Narayana Clinic in Jayanagar, we bring together paediatric orthopaedics and dermatology & cosmetology consultations with everyday healthcare services under one roof, so your family never has to travel far for reliable care. As a trusted primary care facility in Jayanagar, we combine the warmth of a neighbourhood clinic with the clinical strength of the wider Narayana Health network.",
       "Looking for a health checkup clinic in Jayanagar or a diagnostic centre near Jayanagar? Our in-house lab, home sample collection and vaccination programmes mean routine care and preventive health are both easy to access in one place.",
       "As a comprehensive care clinic in Jayanagar, we support children's orthopaedic needs and skin and cosmetic care, along with dialysis and chemotherapy services (insurance accepted) for patients needing ongoing treatment. Dr. Puneeth K Pai and Dr. Varsha Babu Hunashikatti are available for doctor consultation in Jayanagar."
+    ],
+    "heroImage": "/images/hospitals/hero/jayanagar-waiting-room.webp",
+    "heroAlternates": [
+      "/images/hospitals/hero/jayanagar-clinic/street-arrival.webp",
+      "/images/hospitals/hero/jayanagar-clinic/pharmacy.webp",
+      "/images/hospitals/hero/jayanagar-clinic/arched-passage.webp",
+      "/images/hospitals/hero/jayanagar-clinic/waiting-detail.webp"
     ],
     "gallery": [
       "/speciality-media/QiHPO9fJ1zysLG0voLsT.webp",
@@ -3459,6 +3485,7 @@
       "Looking for a health checkup clinic in Harlur Road or a diagnostic centre near Harlur Road? Our in-house lab and pharmacy mean consultations, tests and medicines are all available in a single visit, so you are not running between multiple centres for routine care.",
       "As a comprehensive care clinic in Harlur Road, we support every stage of life. Dr. Kavya J and Dr. Sheethal N Kumar are available for doctor consultation in Harlur Road, along with General Physicians for everyday illnesses, paediatric care for your child, and Gynaecology and Dermatology specialists."
     ],
+    "heroImage": "/images/hospitals/hero/harlur-road-clinic.webp",
     "gallery": [
       "/speciality-media/mx1SGnI99gMCzaw2P2HM.webp",
       "/images/hospitals/profiles/1350-view-2.webp"
@@ -3553,6 +3580,7 @@
       "Looking for a health checkup clinic in HSR Layout or a diagnostic centre near HSR Layout? Our 24/7 pharmacy, dialysis, diabetes foot care and dermatology & hair treatment services mean routine and ongoing care are both available in one place.",
       "As a comprehensive care clinic in HSR Layout, we support families through every stage of life, from mom-and-child services to chemotherapy and cancer care for patients needing ongoing treatment. Dr. Mohammad Sunon Shah and Dr. Manjula H M are available for doctor consultation in HSR Layout across family medicine and obstetrics & gynaecology."
     ],
+    "heroImage": "/images/hospitals/hero/hsr-layout-clinic.webp",
     "gallery": [
       "/speciality-media/7VLUoOV5XveF032qbL1b.webp",
       "/images/hospitals/profiles/1413-view-2.webp",
@@ -3643,6 +3671,7 @@
       "Looking for a health checkup clinic in Chandapura or a diagnostic centre near Chandapura? Our in-house lab and pharmacy handle routine tests and medicines on the spot, all conveniently available in a single visit.",
       "As a comprehensive care clinic in Chandapura, we support everything from everyday illnesses to long-term condition management. Dr. Ashwini A Sagar and Dr. Akhila P are available for doctor consultation in Chandapura across general and family medicine."
     ],
+    "heroImage": "/images/hospitals/hero/chandapura-clinic.webp",
     "gallery": [
       "/speciality-media/X9LPjGaxsejoIT5Aracu.webp",
       "/images/hospitals/profiles/1518-view-2.webp",
@@ -3733,6 +3762,13 @@
       "At Narayana Aarogyam, we offer a wide range of preventive health check packages designed for individuals, families, and corporate employees. Our programs combine advanced laboratory investigations, diagnostic imaging, cardiac assessments, cancer screening, and specialist consultations to provide a complete evaluation of an individual's health under one roof.",
       "Our services are delivered through world-class healthcare facilities equipped with state-of-the-art diagnostic technology and supported by experienced doctors, super specialists, and NABL-accredited laboratories. Every health check is followed by a detailed report review and personalized health counselling, enabling participants to make informed decisions about their health and lifestyle."
     ],
+    "heroImage": "/images/hospitals/hero/aarogyam/lounge.webp",
+    "heroAlternates": [
+      "/images/hospitals/hero/aarogyam/glass-entry.webp",
+      "/images/hospitals/hero/aarogyam/reception.webp",
+      "/images/hospitals/hero/aarogyam/window-seat.webp",
+      "/images/hospitals/hero/aarogyam/reception-shelves.webp"
+    ],
     "gallery": [
       "/images/hospitals/profiles/1537-view-1.webp",
       "/images/hospitals/profiles/1537-view-2.webp",
@@ -3810,6 +3846,7 @@
       "Looking for a health checkup clinic in JP Nagar or a diagnostic centre near JP Nagar? Our clinic offers lab tests, an in-house pharmacy, skin and hair treatments and day-care services, backed by modern diagnostic technology and home sample collection.",
       "As a comprehensive care clinic in JP Nagar, we support everyday illnesses as well as diabetes and weight-related care. Dr. Khudsiya Firdose and Dr. Kavya J are available for doctor consultation in JP Nagar across family medicine, general medicine and diabetology."
     ],
+    "heroImage": "/images/hospitals/hero/jp-nagar-clinic.webp",
     "gallery": [
       "/speciality-media/JK9SNJbsNOCWIFrsyV6T.webp",
       "/images/hospitals/profiles/1729-view-2.webp",
@@ -4083,52 +4120,76 @@
     "directions": "https://maps.app.goo.gl/MagDK7YJrgwi2f3r9",
     "map": "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3519.006852460217!2d77.542872!3d12.931540099999998!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae3ff2790f2e79%3A0x1e7550810678bd33!2sKS%20Narayana%20Hospital%2C%20Bananshankari!5e1!3m2!1sen!2sin!4v1785498202736!5m2!1sen!2sin",
     "overview": [
-      "KS Narayana Hospital, Banashankari, is dedicated to building lasting relationships with patients through comprehensive healthcare, from preventive health check-ups and consultations to specialised treatment and follow-up care. With experienced healthcare professionals, advanced technology, and a patient-focused approach, the hospital supports individuals and families at every stage of their healthcare journey..",
+      "KS Narayana Hospital, Banashankari, is dedicated to building lasting relationships with patients through comprehensive healthcare, from preventive health check-ups and consultations to specialised treatment and follow-up care. With experienced healthcare professionals, advanced technology, and a patient-focused approach, the hospital supports individuals and families at every stage of their healthcare journey.",
       "You arrive unwell, often frightened, and usually unprepared. You are treated, you settle the bill, and you go home. The relationship begins with an illness and ends with a discharge summary, and neither side expects to hear from the other until something goes wrong again. For most modern medicine, this has been accepted as normal. We do not think it should be.",
       "We want to be present in that earlier, quieter stretch of time. Present when you are well, available at the moment you need us, and watching over chronic conditions long before they turn into emergencies."
     ],
+    "heroImage": "/images/hospitals/hero/banashankari-hospital.webp",
+    "heroAlternates": [
+      "/images/hospitals/hero/banashankari-hospital/entry-canopy.webp",
+      "/images/hospitals/hero/banashankari-hospital/garden-walk.webp",
+      "/images/hospitals/hero/banashankari-hospital/ward-passage.webp",
+      "/images/hospitals/hero/banashankari-hospital/facade-detail.webp"
+    ],
     "gallery": [
-      "/images/hospitals/profiles/1974-view-1.webp",
-      "/images/hospitals/profiles/1974-view-2.webp",
+      "/images/hospitals/profiles/banashankari-hero-cinematic.webp",
+      "/images/hospitals/profiles/38-view-2.webp",
       "/images/hospitals/profiles/1974-view-3.webp"
     ],
-    "stats": [],
+    "stats": [
+      {
+        "label": "Centres of Excellence",
+        "value": "5+"
+      },
+      {
+        "label": "Emergency & ICU",
+        "value": "24×7"
+      },
+      {
+        "label": "Advanced Diagnostics",
+        "value": "6+"
+      },
+      {
+        "label": "Patient-First Care",
+        "value": "100%"
+      }
+    ],
     "technologies": [
       {
         "id": "1",
         "name": "CT Scan – 256 Slice",
         "desc": "Advanced 256-slice CT imaging that delivers high-resolution, fast, and detailed diagnostic scans with enhanced accuracy.",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/August2026/Adv-technology53.webp"
+        "image": "/images/clinical-library/nh-palette/warm/cards/chest-ct.webp"
       },
       {
         "id": "2",
-        "name": "MRI – 1.5 tesla",
+        "name": "MRI – 1.5 Tesla",
         "desc": "High-field 1.5 Tesla MRI delivers detailed, radiation-free images of the brain, spine, joints and soft tissues to support accurate diagnosis.",
-        "image": "/images/procedures/procedure_mri.png"
+        "image": "/images/clinical-library/nh-palette/warm/cards/mri.webp"
       },
       {
         "id": "3",
         "name": "Ultrasound",
         "desc": "Safe, radiation-free ultrasound imaging for abdominal, pelvic, obstetric and small-parts scans, giving real-time views of organs and soft tissue.",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/August2026/Adv-technology55.webp"
+        "image": "/images/clinical-library/nh-palette/warm/cards/abdomen.webp"
       },
       {
         "id": "4",
         "name": "Echo Cardiography",
         "desc": "A non-invasive ultrasound scan of the heart that assesses chamber size, valve function and pumping efficiency (ejection fraction) to diagnose a wide range of heart conditions.",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/August2026/Adv-technology56.webp"
+        "image": "/images/clinical-library/nh-palette/warm/cards/echo.webp"
       },
       {
         "id": "5",
         "name": "TMT",
         "desc": "A treadmill stress test that tracks your ECG, heart rate and blood pressure during exercise to detect reduced blood flow to the heart, exertion-related rhythm problems and overall cardiac fitness.",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/August2026/Adv-technology57.webp"
+        "image": "/images/clinical-library/nh-palette/warm/cards/ecg.webp"
       },
       {
         "id": "6",
         "name": "EEG / NCS / ENMG / Sleep Study",
         "desc": "Comprehensive neuro-diagnostics — brain wave recording, nerve conduction and muscle studies, and overnight sleep tests — used to evaluate seizures, neuropathy, muscle weakness and sleep apnoea.",
-        "image": "/bento-advanced-technology.jpg"
+        "image": "/images/clinical-library/nh-palette/warm/cards/neuro.webp"
       }
     ],
     "awards": [],
@@ -4296,10 +4357,11 @@
     "directions": "https://share.google/kAu6Mx2qsrR1R7SKE",
     "map": "https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d441.7742717902098!2d77.5425629!3d12.9317262!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae3fbb8e9c42c1%3A0xda67e4c733c1a99a!2sNarayana%20Clinic%2C%20Banashankari!5e1!3m2!1sen!2sin!4v1795069955628!5m2!1sen!2sin",
     "overview": [
-      "At Narayana Clinic in Banshankari, we bring together internal medicine and paediatric medicine consultations with everyday healthcare services under one roof, so your family never has to travel far for reliable care. As a trusted primary care facility in Banshankari, we combine the warmth of a neighbourhood clinic with the clinical strength of the wider Narayana Health network, serving the community here.",
-      "Looking for a health checkup clinic in Banshankari or a diagnostic centre near Banshankari? Our on-site pharmacy and advanced diagnostics mean consultations, tests and medicines are all available in a single visit.",
-      "As a comprehensive care clinic in Banshankari, we support adults and children alike. Dr. Anju Victor and Dr. Inchara K M are available for doctor consultation in Banshankari for general medicine."
+      "At Narayana Clinic in Banashankari, we bring together internal medicine and paediatric medicine consultations with everyday healthcare services under one roof, so your family never has to travel far for reliable care. As a trusted primary care facility in Banashankari, we combine the warmth of a neighbourhood clinic with the clinical strength of the wider Narayana Health network, serving the community here.",
+      "Looking for a health checkup clinic in Banashankari or a diagnostic centre near Banashankari? Our on-site pharmacy and advanced diagnostics mean consultations, tests and medicines are all available in a single visit.",
+      "As a comprehensive care clinic in Banashankari, we support adults and children alike. Dr. Anju Victor and Dr. Inchara K M are available for doctor consultation in Banashankari for general medicine."
     ],
+    "heroImage": "/images/hospitals/hero/banashankari-clinic.webp",
     "gallery": [
       "/images/hospitals/profiles/2041-view-1.webp",
       "/images/hospitals/profiles/2041-view-2.webp"
@@ -4322,38 +4384,38 @@
       {
         "id": "1",
         "name": "Sample Collection",
-        "desc": "",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/November2026/Adv-technology.webp"
+        "desc": "Hygienic on-site blood and pathology sample collection with fast digital lab reporting.",
+        "image": "/images/clinical-library/nh-palette/warm/cards/blood-sample.webp"
       },
       {
         "id": "2",
         "name": "X-ray",
-        "desc": "",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/November2026/Adv-technology5.webp"
+        "desc": "Low-dose digital X-ray imaging for chest, orthopaedic, and routine clinical evaluation.",
+        "image": "/images/clinical-library/nh-palette/warm/cards/xray.webp"
       },
       {
         "id": "3",
         "name": "ECG",
-        "desc": "",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/November2026/Adv-technology4.webp"
+        "desc": "Rapid 12-lead electrocardiogram monitoring to evaluate heart rhythm and cardiac health.",
+        "image": "/images/clinical-library/nh-palette/warm/cards/ecg.webp"
       },
       {
         "id": "4",
         "name": "ECHO (Adult & Pediatric)",
-        "desc": "",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/November2026/Adv-technology3.webp"
+        "desc": "Non-invasive ultrasound imaging of the heart tailored for both adult and paediatric patients.",
+        "image": "/images/clinical-library/nh-palette/warm/cards/echo.webp"
       },
       {
         "id": "5",
         "name": "Ultrasound",
-        "desc": "",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/November2026/Adv-technology2.webp"
+        "desc": "Safe, radiation-free ultrasound diagnostics for abdominal, pelvic, and routine screening.",
+        "image": "/images/clinical-library/nh-palette/warm/cards/abdomen.webp"
       },
       {
         "id": "6",
         "name": "2D Echo",
-        "desc": "",
-        "image": "https://stgaccinwbsprdlrs02.blob.core.windows.net/corporatewebsite/hospitals/November2026/Adv-technology1.webp"
+        "desc": "Detailed two-dimensional echocardiography assessing valve structure and cardiac pumping function.",
+        "image": "/images/clinical-library/nh-palette/warm/cards/heart.webp"
       }
     ],
     "awards": [],

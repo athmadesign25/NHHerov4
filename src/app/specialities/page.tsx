@@ -298,7 +298,7 @@ function SpecialitiesContent() {
       data-design="d20"
       data-nav-theme="light"
       data-specialities-page="true"
-      style={pageMotionStyle}
+      style={{ position: "relative", ...pageMotionStyle }}
     >
       {/* ── 1. CONFIGURABLE LISTING HERO SECTION ── */}
       <ListingHeroSection
@@ -309,31 +309,23 @@ function SpecialitiesContent() {
         ]}
         title="Our Medical Specialities"
         subtext="From complex cardiac surgeries to advanced oncology and robotic orthopaedics — Narayana Health covers every dimension of your health across 25+ hospitals and specialized clinics nationwide."
-        stats={[
-          {
-            value: "50+",
-            label: "Medical specialities,\ndelivered with specialized care.",
-          },
-          {
-            value: "25+",
-            label: "Hospitals nationwide,\nwith advanced tertiary infrastructure.",
-          },
-          {
-            value: "4,000+",
-            label: "Expert clinicians,\nwith specialized fellowship training.",
-          },
-          {
-            value: "10M+",
-            label: "Patients healed,\nwith compassionate, evidence-based care.",
-          },
+        parameters={[
+          { value: "50+", label: "Medical Specialities" },
+          { value: "25+", label: "Hospitals Nationwide" },
+          { value: "4,000+", label: "Expert Clinicians" },
+          { value: "10M+", label: "Patients Healed" },
         ]}
-        backgroundImage="/doctor_patient.png"
-        imageAlt="Doctor examining patient with stethoscope"
+        rightFocal
+        fullFoldBelowId="specialities-directory"
+        backgroundImage="/images/heroes/specialities-consultation.webp"
+        mobileBackgroundImage="/images/heroes/specialities-consultation-mobile.webp"
+        imageAlt="A physician listening to a patient during a consultation"
       />
 
       {/* ── 2. SPECIALITIES DIRECTORY & FILTERS (Clean padding-based layout matching Treatments & Blog) ── */}
-      <section aria-label="Medical specialities results">
+      <section aria-label="Medical specialities results" style={{ position: "relative", zIndex: 2 }}>
         <LibraryDiscoveryDock
+            followsHero
             id="specialities-directory"
             defaultAlphaOpen
             currentTitle="Medical Specialties"

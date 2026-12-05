@@ -1,0 +1,77 @@
+.card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  min-height: var(--contributor-card-height);
+  overflow: hidden;
+  border-radius: var(--space-16);
+  background: var(--color-library-v3-surface);
+  color: var(--white);
+}
+.photo { object-fit: cover; object-position: center 20%; transition: transform var(--duration-slow) var(--ease-out); }
+.shade {
+  position: absolute;
+  inset: 0;
+  background: var(--card-doctor-scrim);
+  backdrop-filter: blur(var(--space-6));
+  mask-image: var(--card-doctor-mask);
+  pointer-events: none;
+}
+.content {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-12);
+  width: 100%;
+  padding: var(--space-16);
+}
+.details { flex: 1; min-width: 0; display: grid; gap: var(--space-2); }
+.name, .hospital {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.name {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  color: var(--white);
+  -webkit-line-clamp: 2;
+}
+.speciality, .experience, .hospital { font-size: var(--font-size-xs); line-height: var(--leading-snug); }
+.speciality { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.experience { color: rgba(var(--white-rgb), .80); }
+.hospital { -webkit-line-clamp: 1; color: rgba(var(--white-rgb), .80); }
+.consult {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-8) var(--space-16);
+  background: var(--white);
+  color: var(--blue-brand);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  font-weight: 600;
+  border-radius: var(--space-8);
+  text-decoration: none;
+}
+.consult:focus-visible { outline: var(--space-2) solid var(--white); outline-offset: var(--space-2); }
+@media (hover: hover) and (pointer: fine) {
+  .card:is(:hover, :focus-within) .photo { transform: scale(1.05); }
+  .card:is(:hover, :focus-within) .shade { background: var(--card-scrim-hover); }
+  .consult:hover { color: var(--color-primary-dark); background: var(--slate-100); }
+}
+@media (max-width: 768px) {
+  .card { min-height: var(--contributor-card-phone-height); }
+  .consult { font-size: var(--font-size-xs); }
+}
+@media (pointer: coarse) {
+  .consult { min-height: var(--library-card-touch-target); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo { transition: none; }
+  .card:is(:hover, :focus-within) .photo { transform: none; }
+}

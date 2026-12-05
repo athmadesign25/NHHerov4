@@ -160,7 +160,7 @@
 
 /* Headline */
 .heroTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(28px, 4.2vw, 52px);
   font-weight: 800;
   line-height: 1.18;

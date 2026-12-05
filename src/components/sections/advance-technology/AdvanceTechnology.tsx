@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import AdvanceTestsCarousel from "@/components/ui/AdvanceTestsCarousel";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -108,18 +108,19 @@ function TechnologyShowcase({ technologies, mobileCarousel, contained }: { techn
   const [isPaused, setIsPaused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const reduced = useReducedMotion();
   const DURATION_SECONDS = 3.2;
 
-  // Auto-advance timer: moves to next card every 5 seconds unless hovered
+  // Auto-advance timer: moves to next card smoothly unless hovered or reduced-motion
   useEffect(() => {
-    if (isPaused || contained) return;
+    if (isPaused || reduced || technologies.length < 2) return;
 
     const interval = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % technologies.length);
     }, DURATION_SECONDS * 1000);
 
     return () => clearInterval(interval);
-  }, [isPaused, activeIndex, technologies.length, contained]);
+  }, [isPaused, activeIndex, technologies.length, reduced]);
 
   // Scroll-linked expansion to fill full screen width with Why Choose Us margins
   const { scrollYProgress: enterProgress } = useScroll({
@@ -143,7 +144,7 @@ function TechnologyShowcase({ technologies, mobileCarousel, contained }: { techn
     >
       <motion.div
         className={styles.bentoExpandWrapper}
-        style={contained ? undefined : {
+        style={contained || reduced ? undefined : {
           scale: gridScale,
           width: gridWidth,
         }}
@@ -177,18 +178,26 @@ function TechnologyShowcase({ technologies, mobileCarousel, contained }: { techn
                       <h3 className={styles.itemTitle}>{item.name}</h3>
                     </div>
 
-                    {/* Button icon: circular arrow, dark filled with right arrow when active */}
-                    {!contained || item.ctaLink ? <Link
-                      href={item.ctaLink || "#overview"}
-                      className={`${styles.actionBtn} ${isActive ? styles.actionBtnActive : ""}`}
-                      onClick={(e) => {
-                        // Allow click to trigger selection or link navigation
-                        e.stopPropagation();
-                      }}
-                      aria-label={`${item.name} - ${item.ctaText || "Know more"}`}
-                    >
-                      <ArrowRight size={15} />
-                    </Link> : null}
+                    {/* Button icon: circular arrow matching speciality active state */}
+                    {item.ctaLink ? (
+                      <Link
+                        href={item.ctaLink}
+                        className={`${styles.actionBtn} ${isActive ? styles.actionBtnActive : ""}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                        }}
+                        aria-label={`${item.name} - ${item.ctaText || "Know more"}`}
+                      >
+                        <ArrowRight size={15} />
+                      </Link>
+                    ) : (
+                      <span
+                        className={`${styles.actionBtn} ${isActive ? styles.actionBtnActive : ""}`}
+                        aria-hidden="true"
+                      >
+                        <ArrowRight size={15} />
+                      </span>
+                    )}
                   </div>
 
                   {/* No per-row expanded block — description lives in descPanel below */}

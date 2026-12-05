@@ -14,7 +14,7 @@ discovery and booking journey. It starts from `demo-no-tokens` at
 | Member selection and new member | Latest Summary 5 flow |
 | Booking summary | Summary 5, with ticket-style benefits, collapsible receipt and applied credit savings |
 | Payment and recovery | Current shared payment, cancellation, retry and reservation states |
-| Confirmation | Confirmation 7 |
+| Confirmation | Confirmation 8 |
 
 These are the normal routes, including local development. Booking design
 switchers and alternative design query overrides are removed. Existing links
@@ -143,3 +143,15 @@ Validation for this handoff:
   No screenshot passes were performed, per the design-review preference.
 - Full-repository lint still reports the existing 16 errors and 8 warnings in
   unrelated baseline files. None of those files is modified by this update.
+
+## Booking handoff — 6 December 2026
+
+Commit `46dfa87a` contains the booking updates since `2eeafd48`. The handoff
+also incorporates the designers’ `demo-no-tokens` baseline at `6313d7d2`.
+Designers on that exact baseline can fast-forward to this handoff.
+
+The production build, TypeScript, all 494 automated tests and the booking
+module boundary check passed on the combined tree. Repository-wide lint
+reported 15 errors and 7 warnings in files outside the booking update. The
+source-file checksum manifest for the next incremental handoff is stored
+locally at `/private/tmp/nh-aditya-final2-source-20261206-manifest.json`.

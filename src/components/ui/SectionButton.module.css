@@ -20,7 +20,7 @@
   font-family: inherit;
   font-size: var(--section-button-font-size, var(--font-size-base));
   line-height: var(--leading-normal);
-  font-weight: 600;
+  font-weight: var(--section-button-weight, 600);
   text-align: center;
   text-decoration: none;
   cursor: pointer;

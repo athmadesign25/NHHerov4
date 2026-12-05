@@ -28,6 +28,7 @@ export default function Navbar() {
   const lastMenuIndex = useRef(0);
   const [menuDirection, setMenuDirection] = useState(1);
   const openDropdown = (key: string) => {
+    if (activeDropdown === key) return;
     const index = DESKTOP_NAV_ITEMS.findIndex((item) => item.id === key);
     setMenuDirection(index >= lastMenuIndex.current ? 1 : -1);
     lastMenuIndex.current = index;
@@ -133,6 +134,13 @@ export default function Navbar() {
         return;
       }
 
+      // A page may briefly lock the nav state while it repositions scroll itself (e.g. tab switches
+      // under a pinned bar) so the nav — and anything docked to it — does not slide.
+      if (typeof document !== "undefined" && document.documentElement.dataset.navLock === "true") {
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
       const delta = currentScrollY - lastScrollY.current;
 
       // Dead zone: ignore tiny scroll movements / Lenis momentum jitter (less than 12px)
@@ -158,6 +166,12 @@ export default function Navbar() {
       lastScrollY.current = currentScrollY;
     };
 
+    // Lets a page ask for the nav to be revealed without the page itself moving
+    const showNav = () => {
+      setIsVisible(true);
+      document.documentElement.setAttribute("data-nav-visible", "true");
+    };
+    window.addEventListener("nh:show-nav", showNav);
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", probeTheme);
     const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
@@ -166,6 +180,7 @@ export default function Navbar() {
     }
     handleScroll();
     return () => {
+      window.removeEventListener("nh:show-nav", showNav);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", probeTheme);
       if (lenis && typeof lenis.off === "function") {
@@ -236,6 +251,7 @@ export default function Navbar() {
         "--nav-fg-color": isNavbarLight ? "var(--color-text)" : "var(--color-text-inverse)"
       } as React.CSSProperties}
     >
+      <div className={styles.navAtmosphere} aria-hidden="true" />
       <div className={styles.navBackdrop} aria-hidden="true" />
       {activeDropdown && <>
         <button type="button" className={styles.navMenuOverlay} aria-label="Close navigation menu"
@@ -253,19 +269,19 @@ export default function Navbar() {
               <li key={item.id} className={styles.navItem} onMouseEnter={() => openDropdown(item.id)} onFocus={() => openDropdown(item.id)}>
                 {item.id === "find-a-doctor" ? <Link href={item.href} className={styles.navLink} data-menu-trigger={item.id}
                   aria-expanded={activeDropdown === item.id} aria-controls="desktop-navigation-panel">
-                  <span>{item.label}</span><ChevronDown size={14} strokeWidth={activeDropdown === item.id ? 2.5 : 2} aria-hidden="true" />
+                  <span data-nav-label={item.label}>{item.label}</span><ChevronDown size={14} strokeWidth={activeDropdown === item.id ? 2.5 : 2} aria-hidden="true" />
                 </Link> : <button type="button" className={styles.navLink} data-menu-trigger={item.id}
                   aria-expanded={activeDropdown === item.id} aria-controls="desktop-navigation-panel">
-                  <span>{item.label}</span><ChevronDown size={14} strokeWidth={activeDropdown === item.id ? 2.5 : 2} aria-hidden="true" />
+                  <span data-nav-label={item.label}>{item.label}</span><ChevronDown size={14} strokeWidth={activeDropdown === item.id ? 2.5 : 2} aria-hidden="true" />
                 </button>}
               </li>
             ))}
           </ul>
         </div>
         <div className={`${styles.desktopOnly} ${styles.desktopActions}`} onMouseEnter={() => setActiveDropdown(null)}>
-          <motion.a href="tel:18003090309" className={styles.desktopCallUs} initial="initial" whileHover="animate" whileFocus="animate">
+          <motion.a href="tel:08067506836" className={styles.desktopCallUs} aria-label="Call 080 6750 6836" initial="initial" whileHover="animate" whileFocus="animate">
             <PhoneCall animateOnHover />
-            <span>Call Us</span>
+            <span>080 6750 6836</span>
           </motion.a>
 
           <MotionLink
@@ -306,7 +322,7 @@ export default function Navbar() {
 
           <div className={styles.mobileActionGroup}>
             {!isMobileMenuOpen && <>
-              <motion.a href="tel:18003090309" className={`${styles.callUs} ${styles.mobileCallUs}`} aria-label="Call us" initial="initial" whileHover="animate" whileFocus="animate">
+              <motion.a href="tel:08067506836" className={`${styles.desktopCallUs} ${styles.mobileCallUs}`} aria-label="Call 080 6750 6836" initial="initial" whileHover="animate" whileFocus="animate">
                 <PhoneCall animateOnHover />
               </motion.a>
               <Link href="/emergency" className={styles.mobileEmergency} aria-label="Emergency">

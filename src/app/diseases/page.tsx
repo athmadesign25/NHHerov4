@@ -1,42 +1,30 @@
 "use client";
 
-import { clinicalCardImage } from "@/lib/clinicalCardImage";
-import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
-import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
-import React, { useState, useMemo, useEffect, useTransition } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import controls from "@/components/ui/ListingControls.module.css";
+import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
+import { warmClinicalImage } from "@/lib/clinicalCardImage";
+import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
+import { useState, useMemo, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useLibraryHeroBlendShrink } from "@/features/clinical-library/lib/useHeroShrink";
-import { 
-  Search, 
-  X, 
-  Activity,
-  Layers
-} from "lucide-react";
-import Breadcrumbs from "@/features/clinical-library/components/ui/Breadcrumbs";
-import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
-import { CardTitleText, buildCardHoverReading } from "@/components/ui/CardTitleText";
-import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
+import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import { Search } from "lucide-react";
+import { buildCardHoverReading } from "@/components/ui/CardTitleText";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import LibraryDiscoveryDock from "@/features/clinical-library/components/ui/LibraryDiscoveryDock";
-import MobileRollingStats from "@/components/ui/MobileRollingStats";
-import {
-  DEFAULT_ORGAN_FILTER_OPTIONS,
-} from "@/components/ui/OrganSystemChipsCarousel";
-import { MetricValueReveal } from "@/features/clinical-library/components/sections/hero/Hero";
-import { DISEASES_DATA, DiseaseItem } from "@/features/clinical-library/data/diseasesData";
+import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
+import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/components/ui/OrganSystemChipsCarousel";
+import { DISEASES_DATA, DiseaseItem } from "@/data/diseasesData";
 import styles from "./DiseasesLibrary.module.css";
 
 // 14 Key Organ & Clinical Filters
 const ORGAN_FILTER_OPTIONS = DEFAULT_ORGAN_FILTER_OPTIONS;
 
-// Secondary credentials on right hero column
 const HERO_ANALYTICS_PARAMETERS = [
   { value: 500, suffix: "+", label: "Documented Diseases" },
   { value: 40, suffix: "+", label: "Clinical Specialities" },
-  { staticValue: "98.6%", label: "Clinical Safety Score" },
-  { staticValue: "1L+", label: "Complex Surgeries" },
+  { value: "98.6%", label: "Clinical Safety Score" },
+  { value: "1L+", label: "Complex Surgeries" },
 ];
 
 export default function DiseasesLibraryPage() {
@@ -47,18 +35,6 @@ export default function DiseasesLibraryPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isApiLoading, setIsApiLoading] = useState<boolean>(false);
   const [isPageOpening, setIsPageOpening] = useState<boolean>(true);
-  const [, startTransition] = useTransition();
-
-  useEffect(() => {
-    if (isFilterSheetOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isFilterSheetOpen]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -156,91 +132,28 @@ export default function DiseasesLibraryPage() {
   };
 
   // Blended dark landing above the fold -> hero shrinks over white & filters crossfade cleanly on scroll
-  const { pageMotionStyle, heroMotionStyle } = useLibraryHeroBlendShrink();
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
 
   return (
     <motion.div
       className={styles.pageContainer}
       style={pageMotionStyle}
     >
-      {/* ─── TWO-COLUMN HERO SECTION (BLENDED DARK AT REST -> INSETS OVER WHITE) ─── */}
-      <div style={{ position: "relative", overflowX: "clip" }}>
-        <motion.section
-          className={styles.hero}
-          data-nav-theme="dark"
-          style={heroMotionStyle}
-        >
-          <ClinicalHeroBackdrop src="/images/clinical-library/nh-palette/diseases.webp" alt="A physician discussing care with a patient" />
-
-        <div className={styles.heroInner}>
-          {/* Left Column */}
-          <div className={styles.heroLeftCol}>
-            <motion.div
-              className={styles.breadcrumbsContainer}
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: 0.08 }}
-            >
-              <Breadcrumbs
-                items={[
-                  { label: "Home", href: "/" },
-                  { label: "Diseases & Conditions" },
-                ]}
-                theme="dark"
-              />
-            </motion.div>
-
-            <motion.h1
-              className={styles.heroTitle}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <TextSweepEffect
-                words={["Diseases & Conditions"]}
-                sweepMs={2400}
-                delayMs={80}
-                finalColor="var(--dyn-heading, #FFFFFF)"
-              />
-            </motion.h1>
-
-            <motion.p
-              className={styles.heroSubtitle}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            >
-              Authoritative clinical guides to symptoms, causes, staging, and advanced surgical and medical interventions across Narayana Health&apos;s multidisciplinary centers of excellence.
-            </motion.p>
-
-            <MobileRollingStats items={HERO_ANALYTICS_PARAMETERS} />
-
-            {/* L1 Compact Inline Numerical Credentials */}
-            <motion.div
-              className={styles.l1InlineStatsWrap}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.45, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div data-hero-stats="compact" className={styles.l1InlineStatsGrid}>
-                {HERO_ANALYTICS_PARAMETERS.map((item, index) => (
-                  <div key={index} className={styles.statBlock}>
-                    <span className={styles.statNumber}>
-                      {item.staticValue ? (
-                        item.staticValue
-                      ) : (
-                        <MetricValueReveal value={item.value!} suffix={item.suffix} />
-                      )}
-                    </span>
-                    <span className={styles.statLabel}>{item.label}</span>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          </div>
-        </div>
-        </motion.section>
-      </div>
+      <ListingHeroSection
+        id="diseases-hero"
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Diseases & Conditions" },
+        ]}
+        title="Diseases & Conditions"
+        subtext="Authoritative clinical guides to symptoms, causes, staging, and advanced surgical and medical interventions across Narayana Health&apos;s multidisciplinary centers of excellence."
+        parameters={HERO_ANALYTICS_PARAMETERS}
+        rightFocal
+        backgroundImage="/images/clinical-library/nh-palette/warm/diseases.webp"
+        mobileBackgroundImage="/images/clinical-library/nh-palette/warm/diseases-mobile-portrait.webp"
+        imageAlt="A physician discussing care with a patient"
+        fullFoldBelowId="diseases-directory"
+      />
 
       {/* ─── F5 DISCOVERY, SMOOTH REVEAL & BLURRED STICKY BREADCRUMB DOCK ─── */}
       <LibraryDiscoveryDock
@@ -251,7 +164,7 @@ export default function DiseasesLibraryPage() {
         searchPlaceholder="Search disease, condition or disorder..."
         searchAriaLabel="Search disease, condition or disorder"
         searchQuery={searchQuery}
-        onSearchChange={(val) => startTransition(() => setSearchQuery(val))}
+        onSearchChange={setSearchQuery}
         gradId="nhSearchPillGradDiseases"
         organOptions={ORGAN_FILTER_OPTIONS}
         selectedOrgan={selectedOrgan}
@@ -319,88 +232,46 @@ export default function DiseasesLibraryPage() {
                   <p className={styles.emptyDesc}>
                     We couldn&apos;t find any diseases or conditions matching your query. Try searching for related organ terms or symptoms.
                   </p>
-                  <button className={styles.resetFiltersBtn} onClick={handleResetFilters}>
+                  <button className={controls.secondary} onClick={handleResetFilters}>
                     Reset Filters
                   </button>
                 </div>
               ) : (
                 <AnimatePresence mode="popLayout">
                   {displayedItems.map((item, idx) => {
-                  const detailUrl = `/diseases/${item.slug}`;
-                  const doctorsUrl = specialityBookingEntry(item.specialitySlug);
+                    const detailUrl = `/diseases/${item.slug}`;
+                    const doctorsUrl = `/doctors?speciality=${encodeURIComponent(item.specialitySlug)}`;
 
-                  return (
-                    <motion.article
-                      key={item.id}
-                      className={styles.procedureCard}
-                      initial={{ opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.96 }}
-                      transition={{ duration: 0.24, delay: Math.min(idx * 0.02, 0.15) }}
-                    >
-                      <div className={styles.cardImageWrap}>
-                        <Image
-                          src={clinicalCardImage(item.image)}
-                          alt={item.title}
-                          fill
-                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          className={styles.cardBgImage}
+                    return (
+                      <motion.div
+                        key={item.id}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, scale: 0.96 }}
+                        transition={{ duration: 0.24, delay: Math.min(idx * 0.02, 0.15) }}
+                      >
+                        <LibraryPhotoCard
+                          heading="h2"
+                          title={item.title}
+                          category={item.speciality}
+                          image={warmClinicalImage(item.image, "card")}
+                          description={buildCardHoverReading([
+                            item.overview,
+                            item.summary,
+                            item.symptoms?.length ? `Key symptoms: ${item.symptoms.slice(0, 3).join(", ")}` : null,
+                            item.treatments?.length ? `Care options: ${item.treatments.slice(0, 2).join(", ")}` : null,
+                          ])}
+                          metadata={<>
+                            <span>{item.stageOrType}</span>
+                            <span>Comprehensive Care</span>
+                          </>}
+                          secondary={[{ href: doctorsUrl, label: "Find doctors" }]}
+                          primary={{ href: detailUrl, label: "Read more" }}
                         />
-                        <div className={styles.cardGradient} />
-                      </div>
-
-                      <div className={styles.cardContent}>
-                        <div className={styles.cardTextGroup}>
-                          <div className={styles.cardEyebrow}>
-                            {item.speciality}
-                          </div>
-
-                          <Link href={detailUrl} className={styles.cardTitleLink}>
-                            <h2 className={styles.cardTitle}>
-                              <CardTitleText title={item.title} />
-                            </h2>
-                          </Link>
-
-                          <div className={styles.cardSubReveal}>
-                            <div className={styles.cardSubInner}>
-                              <p className={styles.cardSub}>
-                                {buildCardHoverReading([
-                                  item.overview,
-                                  item.summary,
-                                  item.symptoms?.length ? `Key symptoms: ${item.symptoms.slice(0, 3).join(", ")}` : null,
-                                  item.treatments?.length ? `Care options: ${item.treatments.slice(0, 2).join(", ")}` : null,
-                                ])}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className={styles.cardBottomSlot}>
-                          <div className={styles.cardRestingMeta}>
-                            <span className={styles.metaBadge}>
-                              <span>{item.stageOrType}</span>
-                            </span>
-                            <span className={styles.metaDivider} aria-hidden="true" />
-                            <span className={styles.metaBadge}>
-                              <span>Comprehensive Care</span>
-                            </span>
-                          </div>
-
-                          <div className={styles.cardActions}>
-                            <Link href={doctorsUrl} className={styles.cardDoctorBtn}>
-                              Find doctors
-                            </Link>
-
-                            <Link href={detailUrl} className={styles.cardDetailBtn}>
-                              <span>Read more</span>
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-                    </motion.article>
-                  );
-                })}
-              </AnimatePresence>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
             )}
           </motion.main>
         )}
@@ -410,7 +281,6 @@ export default function DiseasesLibraryPage() {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         bg="transparent"
-        eyebrow="MULTIDISCIPLINARY TUMOR & HEART BOARDS"
         title="Need an Expert Second Opinion on a Complex Diagnosis?"
         subtitle="Our institutional clinical boards review imaging, histology, and molecular staging to formulate personalized treatment protocols with transparent care pathways."
         primaryBtn={{
@@ -426,85 +296,13 @@ export default function DiseasesLibraryPage() {
       />
       <ClinicalFloatingSideActions />
 
-      {/* Mobile Filters Drawer */}
-      <AnimatePresence>
-        {isFilterSheetOpen && (
-          <div className={styles.filterSheetOverlay} onClick={() => setIsFilterSheetOpen(false)}>
-            <motion.div
-              className={styles.filterSheetContent}
-              initial={{ y: "100%" }}
-              animate={{ y: 0 }}
-              exit={{ y: "100%" }}
-              transition={{ type: "spring", damping: 28, stiffness: 280 }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className={styles.filterSheetHeader}>
-
-                <div className={styles.filterSheetTitleRow}>
-                  <h3 className={styles.filterSheetTitle}>Filter by Organ System</h3>
-                  <button
-                    className={styles.filterSheetCloseBtn}
-                    onClick={() => setIsFilterSheetOpen(false)}
-                    aria-label="Close filters"
-                  >
-                    <X size={18} />
-                  </button>
-                </div>
-              </div>
-
-              <div className={styles.filterSheetBody}>
-                <div className={styles.filterSheetGrid}>
-                  {ORGAN_FILTER_OPTIONS.map((opt) => {
-                    const isActive = selectedOrgan === opt.value;
-                    return (
-                      <button
-                        key={opt.value}
-                        type="button"
-                        className={`${styles.filterSheetItem} ${isActive ? styles.filterSheetItemActive : ""}`}
-                        onClick={() => {
-                          handleToggleOrgan(opt.value);
-                          setIsFilterSheetOpen(false);
-                        }}
-                      >
-                        <div className={styles.filterSheetImgWrap}>
-                          <Image
-                            src={opt.image}
-                            alt={opt.label}
-                            fill
-                            sizes="40px"
-                            className={styles.filterSheetImg}
-                          />
-                        </div>
-                        <span className={styles.filterSheetLabel}>{opt.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className={styles.filterSheetFooter}>
-                <button
-                  type="button"
-                  className={styles.filterSheetResetBtn}
-                  onClick={() => {
-                    setSelectedOrgan(null);
-                    setIsFilterSheetOpen(false);
-                  }}
-                >
-                  Reset
-                </button>
-                <button
-                  type="button"
-                  className={styles.filterSheetApplyBtn}
-                  onClick={() => setIsFilterSheetOpen(false)}
-                >
-                  Apply Filter
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {isFilterSheetOpen && (
+        <LibraryFilterSheet
+          title="Filter by organ system" allLabel="All organ systems"
+          options={ORGAN_FILTER_OPTIONS} selected={selectedOrgan} onSelect={setSelectedOrgan}
+          onDismiss={() => setIsFilterSheetOpen(false)}
+        />
+      )}
     </motion.div>
   );
 }

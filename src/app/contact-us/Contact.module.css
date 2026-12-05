@@ -1,37 +1,17 @@
 .heroSurface {
   display: flow-root;
   position: relative;
+  z-index: 1;
   isolation: isolate;
-  background: var(--navy-900);
-}
-
-.heroSurface .contactHero {
-  background-color: var(--navy-900);
-}
-
-.contactHero::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 30%;
-  background: linear-gradient(to bottom, transparent, var(--navy-900));
-  pointer-events: none;
 }
 
 .section {
-  margin-block-start: calc(var(--hero-text-shift, 0px) - calc(var(--space-80) + var(--space-32)));
+  margin-block-start: 0;
   padding-inline: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56));
   padding-block: 0 var(--section-y);
   scroll-margin-top: calc(var(--nav-height) + var(--space-48));
 }
 
-.backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--color-surface);
-}
 
 .section a {
   color: var(--color-primary);
@@ -55,6 +35,7 @@
 }
 
 @media (min-width: 1024px) {
+  .section { padding-block-start: var(--space-24); }
   .form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .form > * { grid-column: 1 / -1; }
   .form > input[type="email"] { grid-column: 1; }
@@ -86,6 +67,8 @@
 .phone input { min-width: 0; width: 100%; border: 0; }
 
 .consent {
+  --d3-ui-selection: var(--red-600);
+  cursor: pointer;
   display: flex;
   align-items: flex-start;
   gap: var(--space-12);
@@ -94,7 +77,8 @@
   line-height: var(--leading-body);
 }
 
-.consent input { accent-color: var(--color-primary); margin-top: var(--space-4); }
+.consent > span:first-child { margin-top: var(--space-2); }
+.consent input { width: 100%; height: 100%; }
 .actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-12); }
 .actions small { color: var(--color-text-secondary); }
 .actions button {
@@ -116,32 +100,50 @@
   .section { padding-inline: clamp(var(--space-16), 4vw, var(--space-32)); }
 }
 
-@media (max-width: 1023px) {
-  .section { margin-block-start: calc(var(--hero-text-shift, 0px) - var(--space-8)); }
-}
-
 @media (max-width: 640px) {
-  .section { padding-inline: var(--space-16); }
+  .section { padding-inline: var(--space-16); padding-block-start: var(--space-16); }
   .actions button { width: 100%; }
 }
 
+/* Sits in the hero's stats slot: same top gap, same row height and the same reveal as the other pages' stats. */
 .heroContacts {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-24);
-  margin-top: var(--space-12);
+  align-items: center;
+  gap: var(--space-8) var(--space-32);
+  margin-top: var(--space-24);
+  min-block-size: calc(var(--font-size-3xl) * var(--leading-tight) + var(--space-6) + var(--font-size-xs) * var(--leading-snug));
+  text-shadow: none;
+}
+
+@keyframes heroContactsIn {
+  from { opacity: 0; transform: translateY(var(--font-size-xs)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .heroContacts { animation: heroContactsIn .45s var(--ease-out, ease-out) .15s backwards; }
+}
+
+@media (max-width: 768px) {
+  .heroContacts { margin-top: var(--space-16); gap: var(--space-4) var(--space-24); }
 }
 
 .heroContacts a {
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);
-  min-height: var(--space-48);
+  min-height: calc(var(--space-40) + var(--space-4));
   color: var(--color-text-inverse);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
+  font-weight: 600;
   line-height: var(--leading-normal);
   text-decoration: underline;
   text-underline-offset: var(--space-4);
+}
+
+.heroContacts a > svg {
+  width: var(--space-16);
+  height: var(--space-16);
 }
 
 .heroContacts a:hover { text-decoration-thickness: var(--space-2); }
@@ -183,6 +185,8 @@
 
 .locationSection {
   display: block;
+  position: relative;
+  z-index: 0;
   padding-block: calc(var(--space-48) + var(--space-12)) var(--section-y);
   padding-inline: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56));
   background: var(--color-surface);
@@ -465,4 +469,27 @@ a.locationLine.locationEmergency:hover { color: var(--red-emergency-dark); }
     padding: 0;
     cursor: default;
   }
+}
+
+.enquiryFold { display: contents; }
+
+@media (max-width: 640px) {
+  .section { padding-block: var(--space-8) 0; }
+  .form { gap: var(--space-8); padding: var(--space-12); }
+  .form > input, .form .phone {
+    min-height: calc(var(--space-40) + var(--space-4));
+    padding-block: var(--space-8);
+  }
+  .form textarea { height: var(--space-64); }
+  .actions { gap: var(--space-4); }
+}
+
+/* Form starts 120px (web) / 70px (mobile) below the hero text, like the Treatments listing. */
+.section {
+  margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 25px);
+  position: relative;
+  z-index: 2;
+}
+@media (max-width: 768px) {
+  .section { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 25px); }
 }

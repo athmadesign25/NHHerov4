@@ -84,7 +84,7 @@ export default function FooterRevealWrapper({ children }: { children: React.Reac
   const [pinned, setPinned] = useState(false);
 
   const pathname = usePathname();
-  const isHomePage = pathname === "/" || pathname === "/services-v2" || /^\/L[12]banner\/?$/.test(pathname);
+  const isHomePage = pathname === "/" || pathname === "/services-v2" || pathname === "/services-v3" || /^\/L[12]banner\/?$/.test(pathname);
   const revealFooter = isHomePage && pinned;
 
   useEffect(() => {
@@ -92,7 +92,7 @@ export default function FooterRevealWrapper({ children }: { children: React.Reac
     if (!footerEl || !isHomePage) return;
 
     const measure = () => {
-      const height = Math.ceil(footerEl.getBoundingClientRect().height);
+      const height = footerEl.getBoundingClientRect().height;
       setFooterHeight(height);
       // The real constraint is only whether the unit fits on screen: pinned
       // to `bottom: 0`, anything taller than the viewport puts its own top
