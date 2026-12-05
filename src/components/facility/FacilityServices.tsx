@@ -8,7 +8,6 @@ import { useState } from "react";
 import FacilitySpecialityCard from "./FacilitySpecialityCard";
 import useFacilityOrganFilter from "@/components/facility/useFacilityOrganFilter";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
-import type { BreadcrumbSiblingPage } from "@/components/ui/StickyBreadcrumbBar";
 import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/components/ui/OrganSystemChipsCarousel";
 import { LIBRARY_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
 import { organs } from "@/app/hospitals-clinics/organPatterns";
@@ -19,13 +18,11 @@ import styles from "./FacilityProfile.module.css";
 interface FacilityServicesProps {
   cards: ServiceCard[];
   unitName?: string;
-  siblingPages?: BreadcrumbSiblingPage[];
 }
 
 export default function FacilityServices({
   cards,
   unitName = "Services we offer",
-  siblingPages,
 }: FacilityServicesProps) {
   const [query, setQuery] = useState("");
   const [letter, setLetter] = useState<string | null>(null);
@@ -47,7 +44,7 @@ export default function FacilityServices({
     <FacilityHeading centered>Services we offer</FacilityHeading>
     <LibraryDiscoveryDock id="facility-services-directory" currentTitle={unitName}
       parentLabel="Hospitals & Clinics" parentHref="/hospitals-clinics"
-      siblingPages={siblingPages} breadcrumbStartId="facility-breadcrumb-start" stickyElevated
+      showBreadcrumbSwitcher={false} breadcrumbStartId="facility-breadcrumb-start" stickyElevated
       searchPlaceholder="Search specialities" searchAriaLabel="Search specialities" searchQuery={query}
       onSearchChange={value => { setQuery(value); selectLetter(null); }} gradId="facility-services-search"
       showOrgans={showOrganFilters && options.length > 0} organOptions={options} selectedOrgan={organ}

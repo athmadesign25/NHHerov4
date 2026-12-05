@@ -30,9 +30,7 @@
   mask-image: var(--card-scrim-mask);
   pointer-events: none;
 }
-.badge {
-  position: absolute;
-  inset: var(--space-16) var(--space-16) auto auto;
+.badgeSurface {
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
@@ -42,6 +40,11 @@
   backdrop-filter: blur(var(--space-6));
   font-size: var(--font-size-xs);
   line-height: var(--leading-normal);
+}
+.badge {
+  composes: badgeSurface;
+  position: absolute;
+  inset: var(--space-16) var(--space-16) auto auto;
 }
 .content {
   width: 100%;

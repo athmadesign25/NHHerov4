@@ -18,8 +18,6 @@ import {
   Share2,
 } from "lucide-react";
 import { getSymptomDetailData, SymptomDetailData } from "@/data/symptomsData";
-import { HospitalCard } from "@/components/ui/HospitalCarousel";
-import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
@@ -398,6 +396,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 title="Specialised Care Centers"
                 subtitle="Receive multidisciplinary emergency and clinical care across our multiple Bangalore units and tertiary centers:"
                 hospitals={detail.hospitals}
+                cardVariant="directory"
               />
 
               {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}

@@ -8,6 +8,8 @@ import {
   animate,
   useInView,
 } from "framer-motion";
+import Image from "next/image";
+import cardStyles from "@/app/specialities/page.module.css";
 import styles from "./CentreOfExcellence.module.css";
 import { COE_SPECIALITIES as SPECIALITIES } from "@/data/specialities";
 
@@ -99,43 +101,45 @@ function SpecialityCardItem({ spec, screenMode = "desktop" }: { spec: typeof SPE
     <a
       ref={ref}
       aria-label={spec.name}
-      className={styles.specialityCard}
+      className={`${cardStyles.specialityCard} ${styles.specialityCard}`}
       href={spec.href}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <img
+      <Image
+        fill
+        sizes="(max-width: 1024px) 50vw, 25vw"
         alt={spec.name}
         loading="lazy"
         src={spec.img}
-        className={styles.cardImage}
+        className={cardStyles.cardImage}
       />
       {spec.video && (
         <video
           ref={videoRef}
           src={spec.video}
-          className={`${styles.cardVideo} ${isHovered ? styles.cardVideoActive : ""}`}
+          className={`${cardStyles.cardVideo} ${isHovered ? cardStyles.cardVideoActive : ""}`}
           muted
           loop
           playsInline
         />
       )}
-      <div className={styles.cardOverlay} />
+      <div className={cardStyles.cardOverlay} />
 
-      <div className={styles.cardTextWrap}>
+      <div className={`${cardStyles.cardTextWrap} ${styles.cardTextWrap}`}>
         {spec.stats && (
-          <div className={styles.cardStats}>
-            <div className={styles.metricValue}>{spec.stats.value}</div>
-            <div className={styles.metricLabel}>{spec.stats.label}</div>
+          <div className={`${cardStyles.cardStats} ${styles.cardStats}`}>
+            <div className={cardStyles.metricValue}>{spec.stats.value}</div>
+            <div className={cardStyles.metricLabel}>{spec.stats.label}</div>
           </div>
         )}
-        <div className={styles.specialityNameRow}>
-          <span className={styles.specialityName}>{spec.name}</span>
-          <ArrowRight className={styles.nameArrow} size={16} strokeWidth={2.5} />
+        <div className={cardStyles.specialityNameRow}>
+          <span className={cardStyles.specialityName}>{spec.name}</span>
+          <ArrowRight className={`${cardStyles.nameArrow} ${styles.nameArrow}`} size={16} strokeWidth={2.5} />
         </div>
-        <span className={styles.cardAction}>
+        <span className={`${cardStyles.cardAction} ${styles.cardAction}`}>
           Explore
-          <span className={styles.actionUnderline} aria-hidden />
+          <span className={cardStyles.actionUnderline} aria-hidden />
         </span>
       </div>
     </a>

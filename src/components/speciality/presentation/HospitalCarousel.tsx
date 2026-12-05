@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Phone, ChevronLeft, ChevronRight } from "lucide-react";
 import { HospitalItem } from "@/data/hospitalsData";
 import WholeCardCarousel from "@/components/ui/WholeCardCarousel";
-import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
+import { facilityCarouselSlides } from "@/components/facility/facilityCarouselSlides";
 import styles from "./HospitalCarousel.module.css";
 
 interface HospitalCarouselProps {
@@ -29,29 +29,15 @@ export interface HospitalCardProps {
 export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = false, className }: HospitalCardProps) {
   const images = hosp.images && hosp.images.length > 0 ? hosp.images : [hosp.image];
   const [currentImgIndex, setCurrentImgIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
 
   // Reset image index when hospital changes
   useEffect(() => {
     setCurrentImgIndex(0);
   }, [hosp.id]);
 
-  // Automatic image rotation (changes every 3.5s, pauses on user hover)
-  useEffect(() => {
-    if (images.length <= 1 || isHovered) return;
-
-    const timer = setInterval(() => {
-      setCurrentImgIndex((prev) => (prev + 1) % images.length);
-    }, 3500);
-
-    return () => clearInterval(timer);
-  }, [images.length, isHovered]);
-
   return (
     <div
       className={`${styles.card} ${isLight ? styles.cardLight : ""} ${className || ""}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
       <div className={styles.imageWrap}>
         <AnimatePresence initial={false}>
@@ -161,13 +147,14 @@ export default function HospitalCarousel(props: HospitalCarouselProps) {
 
 function SpecialtyHospitalCarousel({ hospitals, theme = "dark" }: HospitalCarouselProps) {
   const isLight = theme === "light";
-  const cardsCount = hospitals.length;
+  const cards = facilityCarouselSlides(hospitals, { showSpecialities: true });
+  const cardsCount = cards.length;
   // By default, card 1 (2nd card) sits at center slot (slot 2)
   const [centerIndex, setCenterIndex] = useState(1);
   const [direction, setDirection] = useState(1);
   const [mobileActiveIndex, setMobileActiveIndex] = useState(0);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  useCarouselPeekHint(scrollContainerRef, cardsCount);
+  if (!cardsCount) return null;
 
   const handleMobileScroll = () => {
     if (!scrollContainerRef.current) return;
@@ -215,7 +202,7 @@ function SpecialtyHospitalCarousel({ hospitals, theme = "dark" }: HospitalCarous
       <div className={`${styles.trackViewport} ${styles.desktopOnly}`}>
         <div className={styles.track}>
           {slots.map(({ slotPos, realIndex }) => {
-            const hosp = hospitals[realIndex];
+            const slide = cards[realIndex];
             const slideOffsetEnter = direction * 48;
             const slideOffsetExit = direction * -48;
 
@@ -230,7 +217,8 @@ function SpecialtyHospitalCarousel({ hospitals, theme = "dark" }: HospitalCarous
               >
                 <AnimatePresence mode="popLayout" initial={false}>
                   <motion.div
-                    key={`card-${hosp.id}`}
+                    key={slide.id}
+                    className={styles.directoryCardSlot}
                     initial={{
                       opacity: 0,
                       filter: "blur(12px)",
@@ -251,7 +239,7 @@ function SpecialtyHospitalCarousel({ hospitals, theme = "dark" }: HospitalCarous
                       ease: [0.16, 1, 0.3, 1],
                     }}
                   >
-                    <HospitalCard hosp={hosp} cardIndex={realIndex} priority={slotPos === 2} isLight={isLight} />
+                    {slide.card}
                   </motion.div>
                 </AnimatePresence>
               </div>
@@ -293,17 +281,17 @@ function SpecialtyHospitalCarousel({ hospitals, theme = "dark" }: HospitalCarous
         onScroll={handleMobileScroll}
         className={`${styles.mobileCarouselContainer} ${styles.mobileOnly}`}
       >
-        {hospitals.map((hosp, index) => (
-          <div key={`mobile-hosp-${hosp.id}`} className={styles.mobileCarouselItem}>
-            <HospitalCard hosp={hosp} cardIndex={index} isLight={isLight} />
+        {cards.map(slide => (
+          <div key={slide.id} className={styles.mobileCarouselItem}>
+            {slide.card}
           </div>
         ))}
       </div>
 
       <div className={`${styles.mobileNavigator} ${styles.mobileOnly}`}>
-        {hospitals.map((_, i) => (
+        {cards.map((slide, i) => (
           <button
-            key={i}
+            key={slide.id}
             type="button"
             className={`${styles.navDot} ${!isLight ? styles.navDotDark : ""} ${
               i === mobileActiveIndex ? `${styles.navDotActive} ${!isLight ? styles.navDotActiveDark : ""}` : ""

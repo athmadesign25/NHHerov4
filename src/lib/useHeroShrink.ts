@@ -269,6 +269,7 @@ const SPECIALITY_LISTING_VARS = {
   "--dyn-bubble-border": "light-dark(#cbd5e1, rgba(255, 255, 255, 0.22))",
   "--dyn-bubble-bg": "light-dark(#f8fafc, rgba(255, 255, 255, 0.06))",
   "--dyn-arrow": "light-dark(#334155, rgba(255, 255, 255, 0.80))",
+  "--dyn-search-divider": "light-dark(var(--slate-400), rgba(255, 255, 255, 0.3))",
   "--dyn-arrow-hover": "light-dark(#0f172a, #ffffff)",
   "--dyn-filter-border": "light-dark(#cbd5e1, rgba(255, 255, 255, 0.22))",
   "--dyn-filter-bg": "light-dark(#ffffff, rgba(255, 255, 255, 0.06))",

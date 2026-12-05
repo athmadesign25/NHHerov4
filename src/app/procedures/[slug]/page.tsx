@@ -22,8 +22,6 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { getProcedureDetailData, ProcedureDetailData } from "@/data/procedureDetailGenerator";
-import { HospitalCard } from "@/components/ui/HospitalCarousel";
-import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
@@ -563,6 +561,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 title="Equipped Surgical Centres & Clinics"
                 subtitle="Advanced tertiary hospitals and multispeciality clinical centres across Bangalore and the Narayana Health network equipped with hybrid cath labs and 24×7 critical care."
                 hospitals={detail.hospitals}
+                cardVariant="directory"
               />
 
               {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}

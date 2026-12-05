@@ -27,29 +27,15 @@ export interface HospitalCardProps {
 export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = false, className }: HospitalCardProps) {
   const images = hosp.images && hosp.images.length > 0 ? hosp.images : [hosp.image];
   const [currentImgIndex, setCurrentImgIndex] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
 
   // Reset image index when hospital changes
   useEffect(() => {
     setCurrentImgIndex(0);
   }, [hosp.id]);
 
-  // Automatic image rotation (changes every 3.5s, pauses on user hover)
-  useEffect(() => {
-    if (images.length <= 1 || isHovered) return;
-
-    const timer = setInterval(() => {
-      setCurrentImgIndex((prev) => (prev + 1) % images.length);
-    }, 3500);
-
-    return () => clearInterval(timer);
-  }, [images.length, isHovered]);
-
   return (
     <div
       className={`${styles.card} ${isLight ? styles.cardLight : ""} ${className || ""}`}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
     >
       <div className={styles.imageWrap}>
         <AnimatePresence initial={false}>

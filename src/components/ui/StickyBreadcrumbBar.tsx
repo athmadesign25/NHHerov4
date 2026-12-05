@@ -117,7 +117,8 @@ export default function StickyBreadcrumbBar({
 
   const hasParent = Boolean(parentLabel && parentLabel !== currentTitle);
   const hasTitleOptions = Boolean(titleOptions && titleOptions.length > 0);
-  const hasSiblingSwitcher = Boolean(showCurrentTitleSwitcher && siblingPages && siblingPages.length > 0);
+  // The page switcher was removed everywhere: the bar always shows the plain title.
+  const hasSiblingSwitcher = false;
   const resolvedParentUrl = resolveParentHref(parentLabel, parentHref);
 
   useEffect(() => {

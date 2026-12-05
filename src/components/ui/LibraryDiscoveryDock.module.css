@@ -15,7 +15,7 @@
 
 .directoryStickyScope {
   position: relative;
-  z-index: 2;
+  z-index: 100; /* keeps the pinned breadcrumb above sections with their own z-index (e.g. blog experts) */
   width: 100%;
   margin-top: var(--directory-gap, 44px);
   display: flex;
@@ -34,7 +34,7 @@
 
 .inFlowFilterHeader {
   position: relative;
-  z-index: 3;
+  z-index: 100;
   width: 100%;
   padding: 16px 0 8px;
 }
