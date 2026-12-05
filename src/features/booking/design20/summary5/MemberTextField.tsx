@@ -19,6 +19,9 @@ export default function MemberTextField({ id, label, helper, error, prefix, trai
       <input {...input} id={id} placeholder=" " aria-invalid={Boolean(error)} aria-describedby={describedBy} />
       <label htmlFor={id}>{label}{input.required && <span className={styles.required} aria-hidden> *</span>}</label>
       {trailing && <span className={styles.trailing}>{trailing}</span>}
+      <fieldset className={styles.glassOutline} aria-hidden="true">
+        <legend>{label}{input.required && " *"}</legend>
+      </fieldset>
     </div>
     {helper && <p id={`${id}-helper`} className={styles.support}>{helper}</p>}
     {error && <p id={`${id}-error`} className={styles.error} role="alert">{error}</p>}

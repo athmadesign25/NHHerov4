@@ -134,7 +134,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const bookedDoctors = useMemo(() => design17ConsultationHistory(sessionBookedDoctors, {
         variant: "d21", live, authenticated: doctorTab && isUserLoggedIn, memberId: historyMember.selectedId, firstMemberDemo,
     }), [sessionBookedDoctors, live, doctorTab, isUserLoggedIn, historyMember.selectedId, firstMemberDemo]);
-    const historyLabel = "Previously booked";
+    const historyLabel = "Previously consulted";
     const [pendingUrl, setPendingUrl] = useState<string | null>(null);
     const detailsBookingUrl = useRef<string | null>(null);
     const [historyLogin, setHistoryLogin] = useState(false);
@@ -519,7 +519,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
             loading={loading} error={error}
             fallback={loading ? <ResultSkeletons doctors/> : <SearchState recovery={recovery ? { message: `The next matching appointments are on ${dateLabel(recovery.date)}. Your other filters will stay selected.`, label: `View ${dateLabel(recovery.date)}`, onApply: () => changeDate(recovery.date) } : filterRecovery ? { message: `${filterRecovery.count} doctors are available without the ${filterRecovery.label} filter. Your other preferences will stay selected.`, label: `Clear ${filterRecovery.label} filter`, onApply: () => changeDoctorFilters(filterRecovery.filters) } : undefined} emptyState={previouslyBooked ? {
                 title: bookedDoctors.size ? `No ${historyLabel.toLowerCase()} doctors match` : `No ${historyLabel.toLowerCase()} doctors yet`,
-                message: bookedDoctors.size ? `Try another location or remove a filter to find a doctor you’ve ${"booked"} before.` : "Doctors you book will appear here, making your next visit easier.",
+                message: bookedDoctors.size ? `Try another location or remove a filter to find a doctor you’ve consulted before.` : "Doctors you book will appear here, making your next visit easier.",
                 action: "Browse doctors",
             } : undefined} error={error} filtered={filterCount > 0} onRetry={request.retry} onReset={previouslyBooked ? () => setHistory(false) : filterCount ? clearFilters : () => update((next) => { next.delete("q"); next.delete("location"); })}/>}
             cards={results.slice(0, shownDoctors).map((doctor, index) => ({ id: doctor.id, content: <Card doctor={doctor} mode={design21CardMode(doctor, mode, availabilityNow)} live={live} bookedEarlier={bookedDoctors.has(doctor.id)} onBook={book} onDetails={setDoctorDetails} priority={index < 3} bookingDate={customDate} listingReturnTo={listingReturnTo} cardDesign={"d20"} focusTerms={[...filters.expertise, query]} active={bookingId === doctor.id} onClose={closeBookingCard} initialSelection={bookingId === doctor.id ? activeCardSelection : undefined} resume={resumeCard} onHospitalChange={sort === "nearest" ? hospital => chooseNearestUnit(doctor.id, hospital) : undefined}/> }))}

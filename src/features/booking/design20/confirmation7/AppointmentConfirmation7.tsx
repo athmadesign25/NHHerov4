@@ -1,5 +1,7 @@
 "use client";
 
+import { getDesign16HospitalPreview } from "@/features/search/design16HospitalPreview";
+import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
@@ -8,8 +10,6 @@ import Link from "next/link";
 import { CalendarDays, CalendarPlus, MapPin, Video } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
-import { getDesign16HospitalPreview } from "@/features/search/design16HospitalPreview";
-import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import type { BookingDoctorSummary } from "../../types";
 import { formatBookingDate } from "../../format";
 import { receiptCalendar } from "../../design7/model";
@@ -43,11 +43,11 @@ export default function AppointmentConfirmation7({ doctor, draft, pricing, headi
   const member = draft.patients.find(item => item.id === draft.selectedPatientId);
   const patient = member?.patient;
   const selection = draft.receipt?.selection ?? draft.selection;
-  const payment = draft.receipt?.payment ?? draft.payment;
-  const hospitalVisit = selection.mode === "hospital";
   const travel = getDesign16HospitalPreview(selection.hospital);
   const profile = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: selection.hospital }));
   const distance = profile?.practiceLocations?.find(location => location.hospital === selection.hospital)?.distanceKm ?? travel?.distanceKm;
+  const payment = draft.receipt?.payment ?? draft.payment;
+  const hospitalVisit = selection.mode === "hospital";
   const calendarUrl = draft.receipt ? `data:text/calendar;charset=utf-8,${encodeURIComponent(receiptCalendar(draft.receipt, doctor.name))}` : undefined;
 
   return <article className={`${styles.confirmation} ${layout.confirmation}`} aria-labelledby={`${id}-title`}>
@@ -65,7 +65,7 @@ export default function AppointmentConfirmation7({ doctor, draft, pricing, headi
           <div className={layout.detailRow}>
             <BookingAvatar src={design17PatientAvatar(member)} name={patient.name} />
             <dl className={styles.personDetails}>
-              <dt className={styles.srOnly}>Patient</dt>
+              <dt className={styles.srOnly}>Member</dt>
               <dd><span className={styles.value}>{patient.name}</span>{patient.age !== "" && <span className={styles.supporting}>{patient.age} {patient.age === "1" ? "year" : "years"}</span>}</dd>
             </dl>
           </div>

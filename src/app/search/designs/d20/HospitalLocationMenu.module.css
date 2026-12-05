@@ -11,6 +11,8 @@
 .sheetOptions { list-style: none; margin: 0; padding: var(--space-8); }
 .sheetOptions > li + li, .menu .options > li + li { margin-top: 0; padding-top: 0; border-top: var(--space-1) solid var(--color-border); }
 
+.sheetOptions > li + li { border-top-color: var(--color-sheet-row-divider); }
+
 .menu:popover-open {
   display: flex;
   flex-direction: column;

@@ -26,7 +26,7 @@ registerHooks({
 });
 
 const { confirmDesign20, design20ConfirmedDraft, design20PaymentDraft, design20RequestedSelection, design20SafeStep, design20SavedAppointment, parseDesign20Draft } = await import("../src/features/booking/design20/model.ts");
-const { confirmDesign20AfterPaymentFailure, interruptDesign20Payment, settleDesign20ConfirmedPayment, skipDesign20Payment, startDesign20ConfirmedPayment } = await import("../src/features/booking/design20/paymentRecovery.ts");
+const { confirmDesign20AfterPaymentInterruption, interruptDesign20Payment, settleDesign20ConfirmedPayment, skipDesign20Payment, startDesign20ConfirmedPayment } = await import("../src/features/booking/design20/paymentRecovery.ts");
 const { Design20DraftStore } = await import("../src/features/booking/design20/serverDraftStore.ts");
 const { patientsForIdentity, failureHoldExpired } = await import("../src/features/booking/design15/model.ts");
 const { getDesign20BookingDoctor } = await import("../src/features/search/design20Directory.ts");
@@ -121,13 +121,13 @@ test("an expired recovery remains visible on reload even before Pay later was se
   assert.equal(design20PaymentDraft(restored, "online", true, failed.failureHold.expiresAt), null);
 });
 
-test("dual-method online failure confirms hospital payment and preserves every benefit", () => {
+for (const status of ["failed", "cancelled"]) test(`dual-method online payment (${status}) confirms hospital payment and preserves every benefit`, () => {
   const newMember = { ...payment, patients: payment.patients.map(entry => ({ ...entry, registrationFeeDue: true })) };
-  const confirmed = confirmDesign20AfterPaymentFailure(newMember, true, true, now);
+  const confirmed = confirmDesign20AfterPaymentInterruption(newMember, true, true, status, now);
   assert.equal(confirmed.stage, "confirmation");
   assert.equal(confirmed.receipt.payment, "hospital");
   assert.equal(confirmed.payment, "hospital");
-  assert.equal(confirmed.confirmedPaymentPending, "failed");
+  assert.equal(confirmed.confirmedPaymentPending, status);
   assert.equal(confirmed.failureHold, null);
   assert.equal(confirmed.paymentRecovery, undefined);
   assert.equal(confirmed.registrationFeeIncluded, true);
@@ -135,10 +135,10 @@ test("dual-method online failure confirms hospital payment and preserves every b
   assert.equal(confirmed.discountCode, payment.discountCode);
   assert.equal(confirmed.useHealthCredits, payment.useHealthCredits);
   assert.deepEqual(confirmed.receipt.selection, payment.selection);
-  assert.equal(parseDesign20Draft(JSON.parse(JSON.stringify(confirmed))).confirmedPaymentPending, "failed");
-  assert.equal(confirmDesign20AfterPaymentFailure(payment, true, false, now), null, "online-only remains unconfirmed");
-  assert.equal(confirmDesign20AfterPaymentFailure(payment, false, true, now), null, "authentication is required");
-  assert.equal(confirmDesign20AfterPaymentFailure({ ...payment, selection: { ...selection, mode: "video" } }, true, true, now), null);
+  assert.equal(parseDesign20Draft(JSON.parse(JSON.stringify(confirmed))).confirmedPaymentPending, status);
+  assert.equal(confirmDesign20AfterPaymentInterruption(payment, true, false, status, now), null, "online-only remains unconfirmed");
+  assert.equal(confirmDesign20AfterPaymentInterruption(payment, false, true, status, now), null, "authentication is required");
+  assert.equal(confirmDesign20AfterPaymentInterruption({ ...payment, selection: { ...selection, mode: "video" } }, true, true, status, now), null);
 });
 
 test("a confirmed hospital receipt can be paid online without changing its reference or appointment", () => {

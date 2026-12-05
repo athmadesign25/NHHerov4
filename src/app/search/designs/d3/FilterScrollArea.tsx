@@ -5,9 +5,13 @@ import { motion, useMotionValue } from "framer-motion";
 import styles from "./FilterScrollArea.module.css";
 
 /** Native scrolling with a non-layout-consuming pointer scrollbar. */
-export default function FilterScrollArea({ children }: { children: ReactNode }) {
+export default function FilterScrollArea({ children, fixedHeader, label = "Filter options", className = "" }: {
+  children: ReactNode; fixedHeader?: ReactNode; label?: string; className?: string;
+}) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLDivElement>(null);
+  const hasHeader = Boolean(fixedHeader);
   const railRef = useRef<HTMLDivElement>(null);
   const thumbRef = useRef<HTMLDivElement>(null);
   const dragOffset = useRef<number | null>(null);
@@ -21,11 +25,11 @@ export default function FilterScrollArea({ children }: { children: ReactNode }) 
     const content = contentRef.current;
     const rail = railRef.current;
     if (!viewport || !content || !rail) return;
-    const sidebar = viewport.closest("aside");
+    const sidebar = hasHeader ? null : viewport.closest("aside");
     const tools = sidebar?.querySelector<HTMLElement>("[data-filter-tools]");
     const page = sidebar?.closest<HTMLElement>("[data-design]");
     const toolbar = page?.querySelector<HTMLElement>("[data-d3-search-bar]");
-    const wheelSurface = sidebar ?? rail;
+    const wheelSurface = sidebar ?? viewport.parentElement ?? rail;
     const visualViewport = window.visualViewport;
     let frame = 0;
     let toolbarMoving = false;
@@ -64,6 +68,13 @@ export default function FilterScrollArea({ children }: { children: ReactNode }) 
       const setProperty = (element: HTMLElement | null, name: string, value: string | null | undefined) => {
         if (element && value != null && element.style.getPropertyValue(name) !== value) element.style.setProperty(name, value);
       };
+      if (hasHeader) {
+        setProperty(viewport.parentElement, "--filter-header-height", `${headerRef.current?.offsetHeight ?? 0}px`);
+        viewport.toggleAttribute("data-scrolled", scrollTop > 0);
+        const remaining = Math.max(0, range - scrollTop);
+        setProperty(viewport.parentElement, "--member-scroll-remaining", `${remaining}px`);
+        viewport.toggleAttribute("data-more-below", remaining > 1);
+      }
       setProperty(page ?? null, "--d3-toolbar-bottom", toolbarBottom);
       setProperty(sidebar, "--filter-header-height", headerHeight);
       setProperty(sidebar, "--filter-panel-max-height", panelHeight);
@@ -95,6 +106,7 @@ export default function FilterScrollArea({ children }: { children: ReactNode }) 
     const observer = new ResizeObserver(schedule);
     observer.observe(viewport); observer.observe(content); observer.observe(rail);
     if (tools) observer.observe(tools);
+    if (headerRef.current) observer.observe(headerRef.current);
     // A chip row can grow without a scroll event. Update the panel before paint
     // so the taller toolbar cannot cover it for a frame.
     const toolbarObserver = new ResizeObserver(measure);
@@ -138,7 +150,7 @@ export default function FilterScrollArea({ children }: { children: ReactNode }) 
       sidebar?.style.removeProperty("--filter-pinned-height");
       sidebar?.removeAttribute("data-pinned-filter-category");
     };
-  }, [thumbHeight, thumbY]);
+  }, [thumbHeight, thumbY, hasHeader]);
 
   const moveThumb = (event: PointerEvent<HTMLDivElement>) => {
     const viewport = viewportRef.current;
@@ -152,8 +164,9 @@ export default function FilterScrollArea({ children }: { children: ReactNode }) 
   };
   const endDrag = () => { dragOffset.current = null; setDragging(false); };
 
-  return <div className={styles.area} data-overflow={overflow} data-dragging={dragging}>
-    <motion.div ref={viewportRef} layoutScroll className={styles.viewport} role="region" aria-label="Filter options" tabIndex={0} data-filter-scroll-viewport data-lenis-prevent>
+  return <div className={`${styles.area} ${className}`} data-overflow={overflow} data-dragging={dragging}>
+    {hasHeader && <div ref={headerRef} className={styles.fixedHeading} data-scroll-heading>{fixedHeader}</div>}
+    <motion.div ref={viewportRef} layoutScroll className={styles.viewport} role="region" aria-label={label} data-member-list={hasHeader || undefined} tabIndex={0} data-filter-scroll-viewport data-lenis-prevent>
       <div ref={contentRef} className={styles.content}>{children}</div>
     </motion.div>
     <div ref={railRef} className={styles.rail} data-filter-scrollbar aria-hidden="true"

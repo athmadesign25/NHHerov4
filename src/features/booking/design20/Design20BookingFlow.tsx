@@ -1,6 +1,6 @@
 "use client";
 
-import { design20RegistrationDue } from "./model";
+import { design20BackUrl, design20RegistrationDue } from "./model";
 
 import { getAppointmentFee } from "@/features/booking/executiveSlots";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -54,7 +54,8 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
   const baseDoctor = listingDoctor ? { ...doctor, name: listingDoctor.name, hospital: listingDoctor.hospital, fee: listingDoctor.fee } : doctor;
   const activeDoctor = { ...baseDoctor, fee: getAppointmentFee(baseDoctor.fee, pricingSelection) };
   const needsSlotSelection = flow.loaded && confirmationRef === undefined && !draft.receipt && !flow.missingReceipt && !draft.selection.time;
-  const slotEntry = design20BookingEntryUrl({ ...doctor, hospital: draft.selection.hospital }, draft.selection.mode, draft.selection.date, flow.returnTo);
+  const slotEntry = draft.needsReplacementTime ? design20BackUrl(draft, flow.returnTo, params.get("bookingEntry"))
+    : design20BookingEntryUrl({ ...doctor, hospital: draft.selection.hospital }, draft.selection.mode, draft.selection.date, flow.returnTo);
   useEffect(() => {
     if (needsSlotSelection) router.replace(slotEntry);
   }, [needsSlotSelection, router, slotEntry]);

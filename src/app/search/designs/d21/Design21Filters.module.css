@@ -58,7 +58,6 @@
 .drawerClear:disabled { color: var(--color-text-muted); cursor: default; }
 .drawerClear:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .drawerClear { transition: none; } }
-/* Both filter rails stay within the page gutters at every viewport. */
 .refinements { grid-template-columns: minmax(0, 1fr); max-width: 100%; }
 /* Location feedback floats over the page rather than creating a third toolbar row. */
 .locationNotice { position: absolute; z-index: 3; inset-inline: 0; top: calc(100% + var(--sp-1)); display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); max-width: calc(var(--sp-16) * 4); padding: var(--sp-1) var(--sp-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-bg-card); color: var(--color-text-secondary); box-shadow: var(--shadow-md); font-size: var(--font-size-sm); line-height: 1.5; }

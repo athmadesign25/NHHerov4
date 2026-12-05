@@ -10,3 +10,7 @@
 .option[aria-pressed="true"] .check { background: var(--color-selection-indicator-bg); }
 @media (forced-colors: active) { .option[aria-pressed="true"] .check { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) { .option:hover:not(:active) { background: var(--color-menu-hover); } }
+
+@media (max-width: 767px) {
+  .option + .option { border-top: var(--space-1) solid var(--color-sheet-row-divider); }
+}

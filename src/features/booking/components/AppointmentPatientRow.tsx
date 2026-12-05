@@ -1,20 +1,34 @@
-import type { RefObject } from "react";
 import type { PatientDraft } from "../design7/model";
 import { memberDescription } from "../design20/summary5/presentation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Check } from "lucide-react";
+import { duration, ease } from "@/lib/motion";
 import styles from "./AppointmentPatientRow.module.css";
 
-/** Shared with the selection handoff so its final frame matches the slot header. */
-export default function AppointmentPatientRow({ patient, identityRef, busy = false, onChange, presentationOnly = false }: {
+export default function AppointmentPatientRow({ patient, busy = false, feedback, onChange }: {
   patient: PatientDraft;
-  identityRef?: RefObject<HTMLDivElement | null>;
   busy?: boolean;
+  feedback?: string;
   onChange?: () => void;
-  presentationOnly?: boolean;
 }) {
-  return <div ref={identityRef} className={styles.row} data-appointment-patient-row>
-    <strong className={styles.name} title={patient.name}>{patient.name}</strong>
-    <span className={styles.separator} aria-hidden>·</span>
-    <span className={styles.description}>{memberDescription(patient)}</span>
-    <button type="button" onClick={onChange} disabled={busy} tabIndex={presentationOnly ? -1 : undefined} aria-label={`Change member, currently ${patient.name}`}>Change</button>
-  </div>;
+  const reduced = useReducedMotion();
+  return (
+    <div className={styles.group}>
+      <div className={styles.row} data-appointment-patient-row>
+        <strong className={styles.name} title={patient.name}>{patient.name}</strong>
+        <button type="button" onClick={onChange} disabled={busy} aria-label={`Change member, currently ${patient.name}`}>Change</button>
+        <span role="status" className={styles.status}>
+          <AnimatePresence>
+            {feedback && <motion.small className={styles.feedback} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.fast, ease: ease.out }}>
+              <Check aria-hidden />
+              {feedback === "Member added successfully"
+                ? <>Member added<span className={styles.successSuffix}> successfully</span></>
+                : feedback}
+            </motion.small>}
+          </AnimatePresence>
+        </span>
+      </div>
+      <span className={styles.description}>{memberDescription(patient)}</span>
+    </div>
+  );
 }

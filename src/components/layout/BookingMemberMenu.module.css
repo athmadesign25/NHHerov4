@@ -35,3 +35,7 @@
 .sheetContent { padding: var(--space-8) var(--space-16); }
 .sheetContent .member { min-height: var(--space-64); gap: var(--space-12); }
 .sheetContent .account :is(a, button) { min-height: var(--space-48); }
+
+.sheetContent .member + .member,
+.sheetContent .account > * + * { border-top: var(--space-1) solid var(--color-sheet-row-divider); }
+.sheetContent .account { border-top-color: var(--color-sheet-row-divider); }

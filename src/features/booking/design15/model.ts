@@ -36,7 +36,7 @@ export function patientsForIdentity(identity: AuthIdentity): SavedPatient[] {
 }
 export function patientErrors(patient: PatientDraft, identity: AuthIdentity | null): Record<string, string> {
   const errors: Record<string, string> = {};
-  if (patient.name.trim().length < 2 || patient.name.trim().length > 80) errors.name = "Enter the patient’s full name.";
+  if (patient.name.trim().length < 2 || patient.name.trim().length > 80) errors.name = "Enter the member’s full name.";
   if (!/^\d{1,3}$/.test(patient.age) || Number(patient.age) > 120) errors.age = "Enter an age from 0 to 120.";
   if (!["female", "male", "other"].includes(patient.gender)) errors.gender = "Select a gender.";
   if (!["self", "spouse", "child", "parent", "other"].includes(patient.relation)) errors.relation = "Choose a relationship.";

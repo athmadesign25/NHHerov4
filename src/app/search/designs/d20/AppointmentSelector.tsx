@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { getDesign20ProfileDoctor } from "@/features/clinical-library/features/search/design20Directory";
 import { appointmentDates, DESIGN16_BOOKING_DAYS, indiaDate } from "@/features/booking/appointmentTime";
@@ -26,16 +26,18 @@ const PREVIEW_SLOTS: TimeSlot[] = [
   ...["12:00 PM", "12:15 PM", "12:30 PM", "12:45 PM", "01:00 PM", "01:15 PM", "01:30 PM", "01:45 PM", "02:00 PM", "02:15 PM", "02:30 PM", "02:45 PM"].map(time => ({ time, available: true, period: "afternoon" as const })),
 ];
 
-export default function AppointmentSelector({ doctor, selection: incomingSelection, now, onChange, autoSelectFirst = false, showHospitalDirections = false, preserveModeHeight = false, slotGate, patientDetails }: {
+export default function AppointmentSelector({ doctor, selection: incomingSelection, now, onChange, autoSelectFirst = false, needsReplacementTime = false, showHospitalDirections = false, preserveModeHeight = false, animateFieldPositions = true, slotGate, patientDetails }: {
   doctor: BookingDoctorSummary;
   selection: AppointmentSelection;
   now: number;
   autoSelectFirst?: boolean;
+  needsReplacementTime?: boolean;
   slotGate?: SlotAccessGate;
   patientDetails?: ReactNode;
   showHospitalDirections?: boolean;
   preserveModeHeight?: boolean;
-  onChange: (selection: AppointmentSelection) => void;
+  animateFieldPositions?: boolean;
+  onChange: (selection: AppointmentSelection, action?: "next-available") => void;
 }) {
   const selection = slotGate ? { ...incomingSelection, time: "" } : incomingSelection;
   const dates = appointmentDates(now, DESIGN16_BOOKING_DAYS);
@@ -50,12 +52,13 @@ export default function AppointmentSelector({ doctor, selection: incomingSelecti
   const focusNextSlot = useRef(false);
   const firstExecutiveTime = slots.find(slot => slot.isExecutive)?.time;
   const firstAvailableTime = slots[0]?.time;
+  const showSlotWarning = needsReplacementTime && !slotGate;
   useEffect(() => {
     // Default only an empty selection; never overwrite a visitor's chosen time.
-    if (!slotGate && autoSelectFirst && !selection.time && firstAvailableTime) {
+    if (!slotGate && !needsReplacementTime && autoSelectFirst && !selection.time && firstAvailableTime) {
       onChange({ ...selection, time: firstAvailableTime });
     }
-  }, [slotGate, autoSelectFirst, firstAvailableTime, selection, onChange]);
+  }, [slotGate, needsReplacementTime, autoSelectFirst, firstAvailableTime, selection, onChange]);
   const months = [...new Set(dates.map(date => date.slice(0, 7)))].map(month => ({
     key: month,
     label: new Date(`${month}-01T12:00:00Z`).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" }),
@@ -142,7 +145,7 @@ export default function AppointmentSelector({ doctor, selection: incomingSelecti
     const nextSlot = availableSlots(nextAvailableDate)[0];
     if (!nextSlot) return;
     focusNextSlot.current = true;
-    onChange({ ...selection, date: nextAvailableDate, time: nextSlot.time });
+    onChange({ ...selection, date: nextAvailableDate, time: nextSlot.time }, "next-available");
   };
   const timeOptions = <div className={styles.scrollRow} data-appointment-time-body data-lenis-prevent-horizontal>
         <div className={styles.times} ref={times} id={`${id}-times`} data-d20-times data-rows={slots.length > 4 ? 2 : 1} data-fade-start={timeEdges.start} data-fade-end={timeEdges.end} onScroll={updateTimeEdges} data-lenis-prevent-horizontal role="group" aria-labelledby={`${id}-time-title`}>
@@ -162,8 +165,11 @@ export default function AppointmentSelector({ doctor, selection: incomingSelecti
         </div>
         {scrollControls("times", timeEdges)}
       </div>;
+  const emptyDate = <div id={`${id}-unavailable-date`} role="status" aria-atomic="true">
+    {slots.length === 0 && <NoSlotsAvailable onNextSlot={nextAvailableDate ? chooseNextAvailableSlot : undefined} />}
+  </div>;
   const availability = <div className={styles.picker}>
-    <motion.section layout={reduced ? false : "position"} layoutDependency={`${selection.mode}:${selection.hospital}`} transition={{ layout: cardLayoutTransition }} className={styles.fieldset} aria-labelledby={`${id}-date-title`}><div className={styles.timeHeading} data-appointment-field-heading><h3 id={`${id}-date-title`}>Select date</h3></div><div className={styles.scrollRow} data-date-row data-fade-start={dateEdges.start} data-lenis-prevent-horizontal><div className={styles.dates} id={`${id}-dates`} ref={dateStrip} onScroll={updateDateEdges} data-fade-start={dateEdges.start} data-fade-end={dateEdges.end} data-lenis-prevent-horizontal>{months.map(month => <div key={month.key} className={styles.monthGroup}>
+    <motion.section layout={animateFieldPositions && !reduced ? "position" : false} layoutDependency={`${selection.mode}:${selection.hospital}`} transition={{ layout: cardLayoutTransition }} className={styles.fieldset} aria-labelledby={`${id}-date-title`}><div className={styles.timeHeading} data-appointment-field-heading><h3 id={`${id}-date-title`}>Select date</h3></div><div className={styles.scrollRow} data-date-row data-fade-start={dateEdges.start} data-lenis-prevent-horizontal><div className={styles.dates} id={`${id}-dates`} ref={dateStrip} onScroll={updateDateEdges} data-fade-start={dateEdges.start} data-fade-end={dateEdges.end} data-lenis-prevent-horizontal>{months.map(month => <div key={month.key} className={styles.monthGroup}>
       <span className={styles.monthPill} data-month-pill data-month-label={month.label} aria-hidden><span>{month.label}</span></span>{month.dates.map(date => {
       const available = availableSlots(date).length > 0;
       const unavailableActive = !available && selection.date === date;
@@ -175,13 +181,15 @@ export default function AppointmentSelector({ doctor, selection: incomingSelecti
         <span>{value.toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" })}</span><strong>{value.getUTCDate()}</strong>
       </button>;
     })}</div>)}</div><span className={styles.stickyMonth} data-appointment-sticky-month aria-hidden><span>{activeMonth}</span></span>{scrollControls("dates", dateEdges)}</div>
-      <div id={`${id}-unavailable-date`} role="status" aria-atomic="true">
-        {slots.length === 0 && <NoSlotsAvailable onNextSlot={nextAvailableDate ? chooseNextAvailableSlot : undefined} />}
-      </div>
+      {!showSlotWarning && emptyDate}
     </motion.section>
-    {slots.length > 0 && <motion.section layout={reduced ? false : "position"} layoutDependency={`${selection.mode}:${selection.hospital}`} transition={{ layout: cardLayoutTransition }} className={styles.fieldset} aria-labelledby={`${id}-time-title`}>
+    {(slots.length > 0 || showSlotWarning) && <motion.section layout={animateFieldPositions && !reduced ? "position" : false} layoutDependency={`${selection.mode}:${selection.hospital}`} transition={{ layout: cardLayoutTransition }} className={styles.fieldset} aria-labelledby={`${id}-time-title`}>
       <div className={styles.timeHeading} data-appointment-field-heading><h3 id={`${id}-time-title`}>Select time</h3>{firstExecutiveTime && <ExecutiveSlotTag discovery selection={{ ...selection, time: firstExecutiveTime }} />}</div>
-      {slotGate ? <SlotAccessPreview {...slotGate} date={selection.date}>{timeOptions}</SlotAccessPreview> : timeOptions}
+      {showSlotWarning && <p role="alert" className={styles.slotWarning}>
+        <TriangleAlert aria-hidden />
+        <span>That time is no longer available. Choose another time. Your other selections are saved.</span>
+      </p>}
+      {slots.length === 0 ? emptyDate : slotGate ? <SlotAccessPreview {...slotGate} date={selection.date}>{timeOptions}</SlotAccessPreview> : timeOptions}
     </motion.section>}
   </div>;
   return <div className={styles.picker} data-appointment-selector data-preserve-mode-height={preserveModeHeight || undefined}>

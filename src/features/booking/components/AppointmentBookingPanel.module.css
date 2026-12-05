@@ -44,6 +44,16 @@
 }
 
 .panel { min-height: 0; flex: 1 1 auto; }
+/* Header, patient, slots and footer reveal as a single surface. */
+.root[data-slot-reveal] {
+  overflow: clip;
+  border-radius: inherit;
+  animation: revealSlots var(--duration-fast) var(--ease-out) var(--duration-fast) backwards;
+}
+@keyframes revealSlots {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 .summary { flex-shrink: 0; }
 .mobileExecutive { display: none; }
 .slotLine { flex-wrap: wrap; align-items: baseline; row-gap: var(--space-4); }
@@ -75,6 +85,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .root :is(a, button) { transition: none; }
+  .root[data-slot-reveal] { animation: none; }
 }
 
 /* Retain the hospital row's space beneath the slots in video mode. This keeps
@@ -186,4 +197,10 @@
   .guestFooter { display: flex; flex-shrink: 0; margin-top: auto; padding: var(--space-16) var(--appointment-panel-inset) max(var(--space-16), env(safe-area-inset-bottom)); border-top: var(--space-1) solid var(--color-border-light); background: var(--color-bg-card); }
   .guestFooter > button { width: 100%; }
   .root[data-slot-access] [data-appointment-selector] { gap: var(--space-16); }
+}
+
+/* These pickers provide their own gutters and viewport. Keep the surrounding slot shell stationary. */
+.root[data-expanded="true"] [data-appointment-scroll]:has([data-mrn-step], [data-member-list]) {
+  padding: 0;
+  overflow: clip;
 }

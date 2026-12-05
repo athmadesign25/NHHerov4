@@ -16,13 +16,12 @@
 .page.page[data-confirmation-design="8"] {
   --outcome-fade: var(--color-success);
   background: linear-gradient(to bottom,
-    color-mix(in srgb, var(--outcome-fade) 5%, var(--slate-100)) 0,
-    color-mix(in srgb, var(--outcome-fade) 3%, var(--slate-100)) calc(var(--nav-height) + var(--space-128)),
-    transparent calc(var(--nav-height) + var(--space-128) * 3)),
-    var(--booking-page-background);
+    color-mix(in srgb, var(--outcome-fade) 25%, var(--slate-100)) 0,
+    color-mix(in srgb, var(--outcome-fade) 16%, var(--slate-100)) calc(var(--nav-height) + var(--space-128)),
+    var(--white) calc(var(--nav-height) + var(--space-128) * 3));
 }
-.page.page[data-booking-outcome="failed"], .page.page[data-booking-outcome="cancelled"] { --outcome-fade: var(--journey-paper-danger); }
-.page.page[data-booking-outcome="reserved"], .page.page[data-booking-outcome="expired"] { --outcome-fade: var(--amber-500); }
+.page.page:is([data-booking-outcome="failed"], [data-booking-outcome="cancelled"], [data-booking-outcome="reserved"]) { --outcome-fade: var(--red-500); }
+.page.page[data-booking-outcome="expired"] { --outcome-fade: var(--amber-500); }
 
 .confirmation {
   --confirmation-line: var(--color-border);

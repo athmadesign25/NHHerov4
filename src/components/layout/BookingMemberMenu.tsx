@@ -87,7 +87,7 @@ export default function BookingMemberMenu({ onLogout, confirmed: confirmationRou
   return <div ref={root} className={styles.root} data-booking-member-menu onKeyDown={onKeyDown} onBlur={event => {
     if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) close();
   }}>
-    <button ref={trigger} type="button" className={styles.trigger} aria-label={member ? `${confirmed ? "Booked" : "Booking"} for ${memberName}. ${confirmed ? "Your account" : "Change patient"}` : "Your account"}
+    <button ref={trigger} type="button" className={styles.trigger} aria-label={member ? `${confirmed ? "Booked" : "Booking"} for ${memberName}. ${confirmed ? "Your account" : "Change member"}` : "Your account"}
       aria-haspopup={mobileSheet ? "dialog" : "menu"} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => open ? close() : openMenu()}>
       <MemberAvatar colorfulInitials src={member ? bookingMemberAvatar(member) : undefined} name={memberName} className={styles.triggerAvatar} />
       <span className={styles.triggerCopy}><strong>{memberName}</strong></span>

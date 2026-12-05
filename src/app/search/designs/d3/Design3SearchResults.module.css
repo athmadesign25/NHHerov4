@@ -3,7 +3,7 @@
 .page.doctorPage { --d3-gutter-start: clamp(calc(var(--sp-1) * 1.5), 3.5vw, calc(var(--sp-2) + var(--sp-1) / 4)); --d3-gutter-end: var(--d3-gutter-start); --d3-nav-height: calc(var(--nav-height) - var(--sp-2)); --filter-bottom-gap: var(--sp-2); background: var(--color-bg); overflow-anchor: none; color-scheme: light; }
 /* A quiet continuation of the booking-page canvas, bounded independently of result count. */
 .page.doctorPage:is([data-design="d20"], [data-design="d21"]) {
-  background: var(--booking-page-background);
+  background: var(--doctor-listing-background);
 }
 @media (forced-colors: active) {
   .page.doctorPage:is([data-design="d20"], [data-design="d21"]) { background: Canvas; }
@@ -23,19 +23,11 @@
 .context { margin-top: var(--sp-1); color: var(--color-text-secondary); font-size: var(--font-size-sm); overflow-wrap: anywhere; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); align-items: start; }
 .sidebar {
+  composes: surface from "../../../../components/ui/ScrollHeaderGlass.module.css";
   --filter-header-height: var(--sp-4);
   --filter-category-height: calc(var(--sp-6) - var(--sp-1) / 2);
-  --filter-glass-surface: color-mix(in srgb, var(--color-text) 5%, var(--color-bg-card));
-  --filter-glass-fill: color-mix(in srgb, var(--filter-glass-surface) 56%, transparent);
-  --filter-glass-blur: calc(var(--sp-1) * 1.5);
   --filter-glass-height: calc(var(--filter-header-height) + var(--sp-3) + var(--filter-pinned-height, 0px));
   display: none; min-width: 0; padding: var(--sp-3); border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-bg-card);
-}
-/* One backdrop spans both headings. Labels never create their own glass panes. */
-.sidebar::before {
-  content: ""; position: absolute; inset: 0 0 auto; z-index: 1; pointer-events: none;
-  height: var(--filter-glass-height); border-radius: calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px) 0 0;
-  background: var(--filter-glass-surface);
 }
 /* Draw the panel edge above the frosted heading so blur cannot wash it out. */
 .page:is([data-design="d16"], [data-design="d17"], [data-design="d17-lite"], [data-design="d18"], :is([data-design="d19"], :is([data-design="d20"], [data-design="d21"]))) .sidebar::after {
@@ -50,15 +42,6 @@
   clip-path: inset(calc(var(--filter-pinned-clip, 0px) - var(--sp-1)) calc(var(--sp-1) * -1) calc(var(--sp-1) * -1));
 }
 .filterHeading { position: relative; z-index: 3; display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: var(--sp-1); height: calc(var(--filter-header-height) + var(--sp-3)); margin: calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) 0; padding: var(--sp-1) var(--sp-3); }
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .sidebar::before {
-    height: calc(var(--filter-glass-height) + var(--sp-1));
-    background: var(--filter-glass-fill);
-    -webkit-backdrop-filter: blur(var(--filter-glass-blur)); backdrop-filter: blur(var(--filter-glass-blur));
-    -webkit-mask-image: linear-gradient(180deg, var(--color-text-inverse) calc(var(--filter-glass-height) - var(--sp-1)), transparent);
-    mask-image: linear-gradient(180deg, var(--color-text-inverse) calc(var(--filter-glass-height) - var(--sp-1)), transparent);
-  }
-}
 .filterHeading h2, .filterHeading button { position: relative; z-index: 1; }
 .filterHeading h2 { display: flex; align-items: center; gap: var(--sp-1); font-size: var(--font-size-base); font-weight: 600; }
 .filterHeading button { min-height: var(--sp-6); flex-shrink: 0; white-space: nowrap; font-size: var(--font-size-sm); font-weight: 500; color: var(--d3-ui-neutral-ink, var(--color-primary)); border-radius: var(--radius-sm); transition: opacity var(--d3-ui-fast, var(--transition-fast)), color var(--d3-ui-fast, var(--transition-fast)); }
@@ -68,6 +51,9 @@
 .results { min-width: 0; }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); align-items: stretch; }
 .page:is([data-design="d20"], [data-design="d21"]) .grid { grid-auto-rows: 1fr; }
+@media (max-width: 767px) {
+  .page[data-design="d21"] [data-doctor-results-grid] { grid-auto-rows: auto; }
+}
 .grid.doctorGrid { grid-template-columns: minmax(0, 1fr); }
 .resultMeta { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: var(--sp-1); padding-block: var(--sp-2); font-size: var(--font-size-sm); color: var(--color-text-secondary); }
 .resultMeta strong { color: var(--color-text); }
@@ -136,9 +122,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .filterHeading button, .primaryButton, .secondaryButton, .doctorPage .secondaryButton, :global([data-doctor-preview]) .secondaryButton, .textLink { transition: none; } }
 @media (forced-colors: active) { .page.doctorPage h1:focus-visible { outline-color: Highlight; } }
-@media (prefers-reduced-transparency: reduce) {
-  .sidebar::before { height: var(--filter-glass-height); background: var(--filter-glass-surface); -webkit-backdrop-filter: none; backdrop-filter: none; -webkit-mask-image: none; mask-image: none; }
-}
+
 
 /* Bound the listing independently of the shared website navigation. */
 .page.doctorPage:is([data-design="d16"], [data-design="d17"], [data-design="d17-lite"], [data-design="d18"], :is([data-design="d19"], :is([data-design="d20"], [data-design="d21"]))) {
@@ -180,16 +164,13 @@
   --d3-ui-action-pressed: color-mix(in srgb, var(--red-600) 80%, var(--color-text));
 }
 
-.page.doctorPage[data-discovery-review] { position: relative; isolation: isolate; background: var(--white); }
-/* Fade a bounded layer, not the background of every loaded doctor card row. */
-.discoveryBackdrop {
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: -1;
-  height: calc(100svh + var(--space-128) * 5);
-  max-height: 100%;
-  pointer-events: none;
-  background: linear-gradient(to bottom, var(--journey-ink-bg) 80%, transparent);
+.page.doctorPage[data-discovery-review] {
+  position: relative;
+  isolation: isolate;
+  --review-page-bg: var(--doctor-listing-surface);
+  --review-ink: var(--slate-900);
+  --review-search-ink: var(--slate-900);
+  --review-selection-ink: var(--red-600);
 }
 .page.doctorPage[data-discovery-review] .sidebar {
   --filter-glass-surface: var(--review-page-bg);
@@ -203,14 +184,10 @@
 }
 .page.doctorPage[data-discovery-review] .sidebar::after { border-color: inherit; }
 .page.doctorPage[data-discovery-review] .filterHeading { --d3-ui-action: var(--review-selection-ink); }
-@media (max-width: 768px), (prefers-reduced-motion: reduce) {
-  .discoveryBackdrop { display: none; }
-}
 @media (prefers-reduced-transparency: reduce) {
   .page.doctorPage[data-discovery-review] .sidebar { background: var(--review-page-bg); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 @media (forced-colors: active) {
-  .discoveryBackdrop { display: none; }
   .page.doctorPage[data-discovery-review], .page.doctorPage[data-discovery-review] .sidebar { background: Canvas; color: CanvasText; }
 }
 

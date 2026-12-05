@@ -3,7 +3,49 @@
 .notice p { margin: 0; }
 .textButton { display: inline; border: 0; padding: 0; background: none; color: var(--color-primary); font: inherit; font-weight: 500; cursor: pointer; border-radius: var(--radius-sm); }
 .description { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.linkedBody {
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  font-weight: 400;
+  flex: 1;
+  min-block-size: 0;
+  display: grid;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-24);
+  padding: var(--space-12) var(--member-inset) var(--space-16);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.linkedBody :is(strong, h3) { margin: 0; font: inherit; font-weight: 500; }
+.linkedBody p { margin: 0; color: var(--color-text-secondary); }
+.linkedIdentityText, .verification {
+  display: grid;
+  gap: var(--space-4);
+}
+.linkedIdentityText { min-width: 0; overflow-wrap: anywhere; }
+.verification strong { color: var(--journey-paper-success); }
+.bookingContacts dl {
+  display: grid;
+  gap: var(--space-8);
+  margin: var(--space-8) 0 0;
+}
+.bookingContacts dl > div {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-12);
+}
+.bookingContacts dt { display: grid; align-content: center; height: 1lh; color: var(--color-primary); }
+.bookingContacts svg { display: block; width: var(--space-24); height: var(--space-24); }
+.contactLabel { composes: srOnly from "./BookingSummary5.module.css"; }
+.bookingContacts dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 374px), (max-height: 600px) {
+  .linkedBody { gap: var(--space-16); }
+}
 .field { display: grid; gap: var(--space-6); min-width: 0; }
+.glassOutline { display: none; }
 .outline { position: relative; display: flex; align-items: center; min-width: 0; min-height: var(--member-field-height, var(--space-56)); border: var(--space-1) solid var(--slate-400); border-radius: var(--radius-md); background: var(--color-surface); transition: border-color var(--duration-fast), box-shadow var(--duration-fast); }
 .outline input { width: 100%; min-width: 0; min-height: var(--member-field-height, var(--space-56)); border: 0; border-radius: inherit; padding: var(--space-12) var(--space-16); background: transparent; color: var(--color-text); font: inherit; font-size: var(--font-size-base); line-height: var(--leading-snug); }
 .field .outline input:focus, .field .outline input:focus-visible { outline: none; box-shadow: none; border: 0; }
@@ -65,3 +107,43 @@
   .detectButton:hover:not(:disabled) { color: var(--color-primary-dark); }
 }
 @media (prefers-reduced-motion: reduce) { .outline, .outline label, .genderOption { transition: none; } .detectSpinner { animation: none; } }
+
+/* A real notch lets the glass show through behind the floating label. */
+:global([data-appointment-members]) .outline,
+:global([data-appointment-members]) .genderOption:not(:has(input:checked)) {
+  background: rgba(var(--white-rgb), 0.2);
+}
+:global([data-appointment-members]) .outline {
+  border-width: 0;
+  padding: var(--space-1);
+  box-shadow: none;
+}
+:global([data-appointment-members]) .outline:focus-within { box-shadow: none; }
+:global([data-appointment-members]) .outline label { background: transparent; }
+:global([data-appointment-members]) .glassOutline {
+  display: block;
+  position: absolute;
+  inset: calc(-1 * var(--space-6)) 0 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--space-12);
+  border: var(--space-1) solid;
+  border-color: inherit;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.glassOutline legend {
+  visibility: hidden;
+  height: var(--space-12);
+  max-width: 0;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-none);
+}
+.outline:is([data-floating], :focus-within, :has(input:-webkit-autofill)) .glassOutline legend {
+  max-width: 100%;
+  padding-inline: var(--space-4);
+}
+.outline:focus-within .glassOutline { border-width: var(--space-2); }

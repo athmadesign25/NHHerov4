@@ -187,7 +187,7 @@ export default function MemberSelector({ selectedMemberId, onSelectMember }: Mem
               onClick={handleOpenAddModal}
             >
               <Plus size={16} />
-              Add new patient / member
+              Add new member
             </button>
           </motion.div>
         )}

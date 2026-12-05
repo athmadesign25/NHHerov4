@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, ChevronDown, ChevronRight, UserRound } from "lucide-react";
-import DoctorCardTags, { DoctorCardTagClearance } from "./DoctorCardTags";
+import DoctorCardTags, { DoctorCardTagClearance, PreviouslyConsultedPill } from "./DoctorCardTags";
 import { indiaDate } from "@/features/booking/appointmentTime";
 import { doctorHospitals, readListingParams, withSelectedDoctorHospital, type ConsultationMode, type DoctorListingItem } from "@/features/search/doctorListing";
 import { presentationDoctorName } from "@/features/design-preview/presentationCopy";
@@ -48,6 +48,7 @@ interface Props {
 export default function DoctorCard({ doctor, mode, live, priority = false, cardDesign = "d17", listingReturnTo, bookingDate = "", bookedEarlier = false, focusTerms = [], expandFromSurface = false, bookingActive = false, onBook, onHospitalChange }: Props) {
   const doc = { ...doctor, name: presentationDoctorName(doctor.name) };
   const isDesign21 = new URLSearchParams(listingReturnTo?.split("?")[1] ?? "").get("design") === "d21";
+  const showMobileHistory = bookedEarlier;
   const reduced = useReducedMotion();
   // Shared-element motion belongs to opening a booking, not search/filter refreshes.
   const cardLayout = !reduced && (!isDesign21 || bookingActive);
@@ -116,7 +117,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   return <motion.article aria-labelledby={nameId} className={styles.card} data-doctor-card data-locations-open={locOpen || undefined} data-expanding-preview={expandFromSurface || undefined}
     layoutId={cardDesign === "d20" && cardLayout && !expandFromSurface ? `d20-card-${doc.id}` : undefined}
     initial={reduced || isDesign21 ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25, ease: [.22, 1, .36, 1] }}>
-    <DoctorCardTags executive={doc.isExecutive} previouslyBooked={bookedEarlier} />
+    {doc.isExecutive && <DoctorCardTags />}
     <div className={styles.overview}>
     <div className={styles.portraitStack}>
     <div className={`${styles.portrait} ${officialPortrait ? styles.officialPortrait : ""} ${thumbnailPortrait ? styles.thumbnailPortrait : ""}`}>
@@ -125,15 +126,22 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
           {thumbnailPortrait && <Image src={doc.img} alt="" fill sizes={isDesign21 ? "(max-width: 767px) 100vw, 408px" : "(max-width: 639px) 100vw, 408px"} className={styles.photoAmbient} aria-hidden />}</>
         : <div className={styles.portraitFallback}><UserRound size={64} strokeWidth={1} aria-hidden /><span>Photo unavailable</span></div>}
     </div>
-    <Link href={profileUrl} className={styles.mobileProfileLink} aria-label={`View profile of ${doc.name}`}><span>View profile</span><ChevronRight size={14} aria-hidden /></Link>
     </div>
     <span className={styles.scrim} aria-hidden />
     <ProfileShare className={styles.share} doctorName={doc.name} profileUrl={profileUrl} />
     <header className={styles.identity}>
+      {showMobileHistory && <div className={styles.mobileHistory}>
+        {doc.isExecutive && <DoctorCardTagClearance />}
+        <PreviouslyConsultedPill />
+      </div>}
       <div className={styles.identityText}>
         <h2 id={nameId} className={styles.name} aria-label={doc.name}>
-          <DoctorCardTagClearance executive={doc.isExecutive} previouslyBooked={bookedEarlier} />
-          <motion.span layout={cardLayout ? "position" : false} layoutId={cardDesign === "d20" && cardLayout ? `d20-name-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}><Link href={profileUrl} className={styles.nameLink} aria-label={`View profile of ${doc.name}`}><span>{doc.name}</span><ArrowRight size={14} className={styles.nameCue} aria-hidden /></Link><span className={styles.mobileName}>{doc.name.replace(/^Dr\.\s+/, "Dr.\u00a0")}</span></motion.span>
+          {doc.isExecutive && !showMobileHistory && <DoctorCardTagClearance />}
+          <motion.span layout={cardLayout ? "position" : false} layoutId={cardDesign === "d20" && cardLayout ? `d20-name-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>
+            <Link href={profileUrl} className={styles.nameLink} aria-label={`View profile of ${doc.name}`}><span>{doc.name}</span><ArrowRight size={14} className={styles.nameCue} aria-hidden /></Link>
+            <span className={styles.mobileName}>{doc.name.replace(/^Dr\.\s+/, "Dr.\u00a0")}</span>
+            {bookedEarlier && <PreviouslyConsultedPill besideName />}
+          </motion.span>
         </h2>
         {(content.speciality || content.experienceValue) && <div className={styles.identityMeta}>
           {content.speciality && <SpecialitySummary text={content.speciality} animateLayout={cardLayout}
@@ -145,9 +153,12 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
         </div>}
         <ExpertiseSummary terms={content.fullExpertise} />
         {content.language && <p className={styles.languageMatch}>Speaks {content.language}</p>}
-        <Link href={profileUrl} className={styles.profileLink} aria-label={`View profile of ${doc.name}`}>View profile <ArrowRight size={14} aria-hidden /></Link>
+        <Link href={profileUrl} className={styles.profileLink} aria-label={`View profile of ${doc.name}`}>View profile <ChevronRight size={14} aria-hidden /></Link>
       </div>
     </header>
+    <div className={styles.mobileProfileRow}>
+      <Link href={profileUrl} className={styles.mobileProfileLink} aria-label={`View profile of ${doc.name}`}>View profile <ChevronRight size={14} aria-hidden /></Link>
+    </div>
     </div>
     <motion.div className={styles.body} layoutId={cardDesign === "d20" && cardLayout && !expandFromSurface ? `d20-summary-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>
       {/* The booking container grows into the slot panel; the portrait and

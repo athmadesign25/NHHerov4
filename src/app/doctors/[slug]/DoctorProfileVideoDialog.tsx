@@ -37,7 +37,7 @@ export default function DoctorProfileVideoDialog({ videos, initialVideo, doctorN
     <header className={styles.dialogHeader}><div>
       {video && videos.length > 1 ? <button className={styles.backToGallery} type="button" onClick={() => setVideo(null)}><ArrowLeft size={16} aria-hidden />All videos</button> : <span>{doctorName} · {videos.length} videos</span>}
       <h2 id="profile-video-title">{video ? video.title : "All videos"}</h2>
-    </div><button ref={close} type="button" onClick={onClose} aria-label="Close videos"><X size={20} aria-hidden /></button></header>
+    </div><button ref={close} className={styles.close} type="button" onClick={onClose} aria-label="Close videos"><X size={20} aria-hidden /></button></header>
     {video ? <>
       <div className={styles.player}><iframe key={video.id} src={`https://www.youtube-nocookie.com/embed/${video.id}?autoplay=1&rel=0`} title={video.title} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" allowFullScreen /></div>
       <footer className={styles.dialogFooter}><span>Narayana Health{video.year ? ` · ${video.year}` : ""}</span><a href={`https://www.youtube.com/watch?v=${video.id}`} target="_blank" rel="noopener noreferrer">Watch on YouTube<ArrowUpRight size={15} aria-hidden /></a></footer>

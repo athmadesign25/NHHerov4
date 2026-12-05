@@ -73,3 +73,5 @@
 
 .sheetContent { padding: var(--space-8) var(--space-16); font-size: var(--font-size-base); line-height: var(--leading-normal); }
 .sheetContent .option { min-height: var(--space-48); gap: var(--space-12); }
+
+.sheetContent .option + .option { border-top: var(--space-1) solid var(--color-sheet-row-divider); }

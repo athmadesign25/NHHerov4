@@ -84,7 +84,16 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
             <div className={styles.row} data-confirmation-location><span className={styles.detailIcon} aria-hidden>{hospitalVisit ? <MapPin size={20} /> : <Video size={20} />}</span><div className={styles.inlineDetail}><p className={styles.value} title={hospitalVisit ? selection.hospital : undefined}>{hospitalVisit ? <ClinicLocationName location={selection.hospital} /> : "Video consultation"}</p>{hospitalVisit && <HospitalDirections location={selection.hospital} className={styles.directions} />}</div></div>
             <div className={styles.row} data-confirmation-slot>
               <span className={styles.detailIcon} aria-hidden><CalendarDays size={20} /></span>
-              <div className={styles.slotValue}><p className={styles.value}><time dateTime={selection.date}>{formatBookingDate(selection.date, "short")}</time><span className={styles.dot}>·</span><span className={styles.time}>{selection.time}</span></p><span className={styles.slotType} title="Executive slot"><ExecutiveSlotTag selection={selection} /></span></div>
+              <div className={`${styles.slotValue} ${styles.value}`}>
+                <time dateTime={selection.date}>{formatBookingDate(selection.date, "short")}<span className={styles.dot} aria-hidden>·</span></time>
+                <span className={styles.time}>
+                  {selection.time}
+                  {calendarUrl && !hospitalPayable && <a className={styles.calendar} href={calendarUrl} download="nh-appointment.ics" onClick={() => setCalendarReady(true)}>
+                    <CalendarPlus size={16} aria-hidden />Add to calendar
+                  </a>}
+                </span>
+                <span className={styles.slotType} title="Executive slot"><ExecutiveSlotTag selection={selection} /></span>
+              </div>
             </div>
           </div>
       </div>
@@ -115,10 +124,7 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
           </> : hospitalPayable ? <>
             {directionsUrl && <a className={styles.home} href={directionsUrl} target="_blank" rel="noopener noreferrer">Get directions</a>}
             {calendarUrl && <a className={styles.secondary} href={calendarUrl} download="nh-appointment.ics" onClick={() => setCalendarReady(true)}>Add to calendar</a>}
-          </> : <>
-            {calendarUrl && <a className={styles.secondary} href={calendarUrl} download="nh-appointment.ics" onClick={() => setCalendarReady(true)}><CalendarPlus size={16} aria-hidden />Add to calendar</a>}
-            <Link href="/" className={styles.home}>Back to home</Link>
-          </>}
+          </> : <Link href="/" className={styles.home}>Back to home</Link>}
         </div>
       </div>
     </BookingActionDock>}

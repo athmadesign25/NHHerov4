@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Check, ChevronDown, Mail, Smartphone, ArrowLeft } from "lucide-react";
 import { isNewPatientDemoSession, setDemoSession } from "./demo-session";
+import sheetClose from "@/components/ui/SheetCloseButton.module.css";
 import styles from "./LoginModal.module.css";
 import filterStyles from "@/app/search/doctors/DoctorFilters.module.css";
 import OtpResend from "./OtpResend";
@@ -68,7 +69,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
       .filter((element) => element.tabIndex >= 0 && !element.matches(':disabled') && element.getClientRects().length > 0);
     (modal.querySelector<HTMLInputElement>('input') ?? focusable()[0])?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { event.preventDefault(); closeRef.current(); }
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeRef.current(); }
       if (event.key !== 'Tab') return;
       const elements = focusable();
       const first = elements[0]; const last = elements.at(-1);
@@ -268,7 +269,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
             ref={modalRef}
             role={manageFocus ? "dialog" : undefined}
             aria-modal={manageFocus ? true : undefined}
-            aria-label={manageFocus ? (purpose === "history" ? "Sign in to see previously booked doctors" : "Login or register to book an appointment") : undefined}
+            aria-label={manageFocus ? (purpose === "history" ? "Sign in to see doctors you’ve consulted before" : "Login or register to book an appointment") : undefined}
             className={`${styles.modalContainer} ${manageFocus ? styles.accessibleDialog : ""}`}
           >
             {/* Image Column */}
@@ -289,26 +290,8 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
           <div className={styles.formColumn}>
             {/* Header */}
             <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end", padding: "24px" }}>
-              <button
-                onClick={onClose}
-                aria-label={manageFocus ? "Close login" : undefined}
-                style={{
-                  background: "var(--color-bg-alt, #f8fafc)",
-                  border: "none",
-                  width: "36px",
-                  height: "36px",
-                  borderRadius: "50%",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  cursor: "pointer",
-                  color: "var(--color-text-secondary, #475569)",
-                  transition: "background 0.2s"
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.background = "#e2e8f0"}
-                onMouseLeave={(e) => e.currentTarget.style.background = "var(--color-bg-alt, #f8fafc)"}
-              >
-                <X size={18} />
+              <button type="button" className={sheetClose.control} onClick={onClose} aria-label="Close login">
+                <X aria-hidden />
               </button>
             </div>
 
@@ -317,7 +300,7 @@ export default function LoginModal({ isOpen, onClose, onLoginSuccess, manageFocu
               <div style={{ flexShrink: 0, textAlign: "center", marginBottom: "24px" }}>
                 <h2 style={{ fontSize: "var(--font-size-xl, 20px)", fontWeight: 700, color: "var(--color-text, #0f172a)", margin: "0 0 8px 0" }}>Login / Register</h2>
                 <p style={{ fontSize: "var(--font-size-sm, 14px)", color: "var(--color-text-secondary, #475569)", margin: 0, lineHeight: 1.5 }}>
-                  {purpose === "history" ? "Sign in to see doctors you’ve booked before." : "Sign in to manage appointments, access reports, and stay connected with your doctors."}
+                  {purpose === "history" ? "Sign in to see doctors you’ve consulted before." : "Sign in to manage appointments, access reports, and stay connected with your doctors."}
                 </p>
               </div>
 

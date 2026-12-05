@@ -92,6 +92,26 @@
 /* An inspected closed date stays distinct from the red, bookable selection. */
 .dates button[data-unavailable-active] strong { outline: var(--space-1) solid currentColor; outline-offset: calc(var(--space-1) * -1); }
 .unavailableNotice { margin-top: var(--space-12); padding: var(--space-16); border-radius: var(--radius-md); background: var(--red-50); color: var(--color-text); text-align: center; }
+.slotWarning {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin: 0 0 var(--space-8);
+  padding: var(--space-8) var(--space-12);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-warning) 16%, var(--color-surface));
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  text-align: start;
+}
+.slotWarning svg {
+  flex: none;
+  width: var(--space-16);
+  height: var(--space-16);
+  margin-top: var(--space-2);
+  color: var(--journey-paper-gold);
+}
 .unavailableNotice h4 { margin: 0; color: var(--journey-paper-danger); font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 600; }
 .unavailableNotice p { margin: var(--space-4) 0 0; font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .unavailableNotice p + p { margin-top: var(--space-12); }
@@ -325,6 +345,8 @@
     color: var(--d3-ui-ink-hover, var(--color-text));
   }
 }
+
+.footer[hidden] { display: none; }
 
 @media (min-width: 768px) and (hover: hover) and (pointer: fine) { .member:hover:not(:active):not(:disabled) { background: var(--color-menu-hover); } }
 .member:active:not(:disabled) { background: var(--color-menu-pressed); }
