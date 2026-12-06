@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef } from "react";
-import { AnimatePresence, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { duration, ease } from "@/lib/motion";
 import type { DoctorFilters } from "@/features/search/doctorListing";
 import { design21AppliedFilters, type AppliedDoctorFilter } from "@/features/search/design21AppliedFilters";
 import AppliedFilterChip from "../../doctors/AppliedFilterChip";
@@ -20,7 +21,7 @@ export default function AppliedFilterSummary({ value, extraChips, smartLanguage,
   const root = useRef<HTMLDivElement>(null);
   const reducedMotion = Boolean(useReducedMotion());
   const chips = design21AppliedFilters(value, onChange, extraChips, [
-    "appointmentDate", "mode", "previouslyBooked",
+    "appointmentDate", "mode", "previouslyBooked", "oneClinic",
     ...(value.availability === "today" || value.availability === "tomorrow" ? ["availability"] : []),
     ...(smartLanguage ? [`languages-${smartLanguage}`] : []),
   ]);
@@ -37,17 +38,19 @@ export default function AppliedFilterSummary({ value, extraChips, smartLanguage,
     if (next) next.focus({ preventScroll: true }); else focusFallback();
     action();
   };
-  if (!chips.length) return null;
-
-  return <div ref={root} className={styles.row} data-d21-applied-filters data-d3-ui>
+  return <AnimatePresence initial={false} mode="popLayout">{chips.length > 0 && <motion.div key="applied" ref={root} className={styles.row} data-d21-applied-filters data-d3-ui
+    initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }}
+    exit={{ opacity: 0, pointerEvents: "none" }}
+    transition={{ duration: reducedMotion ? 0 : duration.base, ease: ease.out }}>
     <span className={styles.label}>Applied</span>
     <div className={styles.tags}>
       <DoctorRefinementRow wrap={wrap} label="Applied filters">
         <AnimatePresence initial={false} mode="popLayout">{chips.map(chip =>
           <AppliedFilterChip key={chip.key} label={chip.label} accessibleLabel={chip.accessibleLabel} tone="neutral" reducedMotion={reducedMotion}
+            hospitalLocation={chip.key.startsWith("hospitals-") ? chip.label : undefined}
             onRemove={button => remove(button, chip.remove)} />
         )}</AnimatePresence>
       </DoctorRefinementRow>
     </div>
-  </div>;
+  </motion.div>}</AnimatePresence>;
 }

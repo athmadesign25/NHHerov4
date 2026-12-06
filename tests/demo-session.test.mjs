@@ -52,3 +52,18 @@ test('unavailable storage does not throw', () => {
   auth.setDemoSession(true);
   assert.equal(auth.getDemoSession(), true);
 });
+
+test('first-member demo survives reload using only a scenario flag and resets on logout', () => {
+  const { load, window } = session(false);
+  const auth = load();
+  auth.setDemoSession(true, true);
+  assert.equal(auth.isNewPatientDemoSession(), true);
+  assert.equal(load().isNewPatientDemoSession(), true);
+  assert.equal(window.localStorage.getItem('nh:demo-account'), 'new-patient');
+  auth.setDemoSession(true);
+  assert.equal(auth.isNewPatientDemoSession(), true);
+  auth.setDemoSession(false);
+  assert.equal(load().isNewPatientDemoSession(), false);
+  auth.setDemoSession(true, false);
+  assert.equal(load().isNewPatientDemoSession(), false);
+});

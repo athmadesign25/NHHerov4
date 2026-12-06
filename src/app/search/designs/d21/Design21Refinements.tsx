@@ -1,12 +1,15 @@
 "use client";
+import Image from "next/image";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { duration, ease } from "@/lib/motion";
+import DoctorShortcutButton, { DoctorShortcutClear } from "../../doctors/DoctorShortcutButton";
 import { useState, useSyncExternalStore, type ComponentProps } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpDown, ChevronDown, Filter, History, Video, X } from "lucide-react";
+import { ArrowUpDown, ChevronDown, Funnel, History, Video, X } from "lucide-react";
 import { appliedMobileFilterCategories, type MobileFilterCategory } from "@/features/search/mobileDoctorFilters";
 import type Design16Refinements from "../d16/Design16Refinements";
 import DoctorRefinementRow from "../d3/DoctorRefinementRow";
 import DoctorCallToBook from "../../doctors/DoctorCallToBook";
-import ChooseDate from "../d16/ChooseDate";
 import NearMeLocation from "../d16/NearMeLocation";
 import chip from "../../doctors/DoctorControlChip.module.css";
 import styles from "./Design21Filters.module.css";
@@ -21,49 +24,78 @@ function mobileSnapshot() { return window.matchMedia(mobileQuery).matches; }
 function serverSnapshot() { return false; }
 
 export default function Design21Refinements(props: ComponentProps<typeof Design16Refinements> & { reviewDiscovery?: boolean; onOpenFilterCategory: (category: MobileFilterCategory) => void }) {
+  const reduced = useReducedMotion();
   const mobile = useSyncExternalStore(subscribeViewport, mobileSnapshot, serverSnapshot);
   const params = useSearchParams();
   const nearbySelected = params.get("nearby") === props.location;
   const [feedback, setFeedback] = useState("");
   const unavailable = !props.hasDates || props.loading || props.error;
   const appliedCategories = appliedMobileFilterCategories({ filters: props.filters, date: props.date, video: props.mode === "video", sort: props.sort, history: props.historySelected });
-  const appliedCount = appliedCategories.reduce((total, category) => total + category.count, 0);
+  const appliedCount = appliedCategories.reduce((total, category) => total + category.count, 0) + Number(Boolean(props.filters.oneClinic));
   const represented = (category: MobileFilterCategory) => appliedCategories.some(item => item.key === category) || undefined;
   const careControls = [
     { key: "nearby", selected: nearbySelected, control: <NearMeLocation key="nearby" reserveSelectionClear cityOnly label="Near me" location={props.location} selected={nearbySelected} disabled={props.loading || props.error} onLocated={props.onNearMe} onClear={() => props.onNearMe("")} onFeedback={setFeedback} /> },
-    { key: "video", selected: props.mode === "video", control: <button key="video" type="button" className={chip.chip} aria-pressed={props.mode === "video"} onClick={() => props.onModeChange(props.mode === "video" ? "hospital" : "video")}>
+    { key: "clinic", selected: Boolean(props.filters.oneClinic), control: <DoctorShortcutButton key="clinic" type="button" className={chip.chip} aria-label="ONE Clinic" aria-pressed={Boolean(props.filters.oneClinic)}
+      onClick={() => props.onFiltersChange({ ...props.filters, oneClinic: !props.filters.oneClinic })}>
+      <Image className={styles.clinicLogo} src="/icons/doctor-card/one-logo.svg" alt="" width={37} height={13} sizes="29px" unoptimized /><span>Clinic</span>
+      <DoctorShortcutClear selected={Boolean(props.filters.oneClinic)} />
+    </DoctorShortcutButton> },
+    { key: "video", selected: props.mode === "video", control: <DoctorShortcutButton key="video" type="button" className={chip.chip} aria-pressed={props.mode === "video"} onClick={() => props.onModeChange(props.mode === "video" ? "hospital" : "video")}>
       <Video size={16} aria-hidden />Video consultation
-      <span className={chip.selectionClear} data-selected={props.mode === "video"} aria-hidden><X size={14} /></span>
-    </button> },
+      <DoctorShortcutClear selected={props.mode === "video"} />
+    </DoctorShortcutButton> },
   ];
-  const appliedScrollKey = mobile ? JSON.stringify([props.filters, props.date, props.mode, props.sort, props.historySelected, nearbySelected]) : undefined;
-  const earliestControl = <button type="button" className={chip.chip} data-mobile-represented={represented("preferences")} aria-label="Order by earliest appointment" aria-pressed={props.sort === "earliest"}
-          disabled={unavailable && props.sort !== "earliest"} onClick={() => props.onSortChange(props.sort === "earliest" ? "relevance" : "earliest")}>
-          <ArrowUpDown size={16} aria-hidden />Earliest slot
-          <span className={chip.selectionClear} data-selected={props.sort === "earliest"} aria-hidden><X size={14} /></span>
-        </button>;
-  return <div className={`${styles.refinements} ${props.reviewDiscovery ? styles.review : ""}`} data-d21-smart-filters>
-    <div className={styles.quickRow}>
-      <button type="button" className={`${chip.chip} ${styles.mobileFilters}`} data-mobile-applied={appliedCount > 0 || undefined} onClick={props.onOpenFilters} aria-haspopup="dialog" aria-label={`Filters${appliedCount ? `, ${appliedCount} applied` : ""}`}>
-        <Filter size={16} aria-hidden /><span>Filters</span>{appliedCount > 0 && <span className={styles.appliedCount} aria-hidden>{appliedCount}</span>}
-      </button>
-      <DoctorRefinementRow wrap={props.reviewDiscovery} resetScrollKey={appliedScrollKey}>
-        {/* Video keeps its explicit, directly toggleable shortcut below. */}
-        {appliedCategories.filter(category => category.key !== "consultation").map(category => <button key={category.key} type="button" className={`${chip.chip} ${styles.appliedCategory}`} data-selected="true"
-          aria-haspopup="dialog" aria-label={`${category.label}, ${category.count} applied. Edit filters`}
-          onClick={() => props.onOpenFilterCategory(category.key)}>
-          <span>{category.label}</span><span className={styles.appliedCount} aria-hidden>{category.count}</span><ChevronDown size={14} aria-hidden />
-        </button>)}
-        {mobile && careControls.filter(item => item.selected).map(item => item.control)}
-        <div className={styles.chipGroup} data-mobile-represented={represented("availability")} role="group" aria-label="Appointment date">
-        {props.reviewDiscovery && <span className={styles.groupLabel}>Date</span>}
-        {(["today", "tomorrow"] as const).map(day => <button key={day} type="button" className={chip.chip}
+  const activeCategories = appliedCategories.filter(category => category.key !== "consultation");
+  const dateControls = (["today", "tomorrow"] as const).map(day => <DoctorShortcutButton key={day} type="button" className={chip.chip}
           aria-pressed={!props.date && props.filters.availability === day} disabled={unavailable && props.filters.availability !== day}
           onClick={() => props.onFiltersChange({ ...props.filters, availability: !props.date && props.filters.availability === day ? "any" : day })}>
           {day === "today" ? "Today" : "Tomorrow"}
-          <span className={chip.selectionClear} data-selected={!props.date && props.filters.availability === day} aria-hidden><X size={14} /></span>
-        </button>)}
-        <ChooseDate tone="red" showSelectionClear value={props.date} min={props.minDate} max={props.maxDate} disabled={unavailable && !props.date} onChange={props.onDateChange} />
+          <DoctorShortcutClear selected={!props.date && props.filters.availability === day} />
+        </DoctorShortcutButton>);
+  const historyControl = <DoctorShortcutButton type="button" className={chip.chip} aria-pressed={props.historySelected} aria-haspopup={props.historyRequiresLogin ? "dialog" : undefined}
+          title={props.historyRequiresLogin ? "Sign in to see doctors you’ve consulted before" : undefined} onClick={props.onHistoryChange}>
+          <History size={16} aria-hidden />{props.historyLabel}
+          <DoctorShortcutClear selected={props.historySelected} />
+        </DoctorShortcutButton>;
+  const earliestControl = <DoctorShortcutButton type="button" className={chip.chip} aria-label="Order by earliest appointment" aria-pressed={props.sort === "earliest"}
+          disabled={unavailable && props.sort !== "earliest"} onClick={() => props.onSortChange(props.sort === "earliest" ? "relevance" : "earliest")}>
+          <ArrowUpDown size={16} aria-hidden />Earliest slot
+          <DoctorShortcutClear selected={props.sort === "earliest"} />
+        </DoctorShortcutButton>;
+  const mobileControls = [
+    ...activeCategories.map(category => ({ key: `category-${category.key}`, control:
+      <DoctorShortcutButton className={`${chip.chip} ${styles.appliedCategory}`} data-selected="true"
+        aria-haspopup="dialog" aria-label={`${category.label}, ${category.count} applied. Edit filters`}
+        onClick={() => props.onOpenFilterCategory(category.key)}>
+        <span>{category.label}</span><span className={styles.appliedCount} aria-hidden>{category.count}</span><ChevronDown size={14} aria-hidden />
+      </DoctorShortcutButton> })),
+    ...(!represented("availability") ? dateControls.map((control, index) => ({ key: index === 0 ? "today" : "tomorrow", control })) : []),
+    ...careControls,
+    ...(!represented("preferences") ? [{ key: "history", control: historyControl }] : []),
+    ...(!represented("languages") && props.children ? [{ key: "language", control: props.children }] : []),
+    ...(!represented("preferences") ? [{ key: "earliest", control: earliestControl }] : []),
+  ];
+  const filtersButton = (
+    <DoctorShortcutButton type="button" className={`${chip.chip} ${styles.mobileFilters}`} data-mobile-applied={appliedCount > 0 || undefined} onClick={props.onOpenFilters} aria-haspopup="dialog" aria-label={`Filters${appliedCount ? `, ${appliedCount} applied` : ""}`}>
+      <Funnel size={18} aria-hidden />{appliedCount > 0 && <span className={styles.appliedCount} aria-hidden>{appliedCount}</span>}
+    </DoctorShortcutButton>
+  );
+  return <div className={`${styles.refinements} ${props.reviewDiscovery ? styles.review : ""}`} data-d21-smart-filters>
+    <div className={styles.quickRow}>
+      {!mobile && filtersButton}
+      <DoctorRefinementRow wrap={props.reviewDiscovery && !mobile}>
+        {mobile && filtersButton}
+        {mobile ? <AnimatePresence initial={false} mode="popLayout">{mobileControls.map(item =>
+          <motion.div key={item.key} className={styles.motionItem}
+            initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : duration.fast, ease: ease.out }}>
+            {item.control}
+          </motion.div>
+        )}</AnimatePresence> : <>
+
+        <div className={styles.chipGroup} data-mobile-represented={represented("availability")} role="group" aria-label="Appointment date">
+        {props.reviewDiscovery && <span className={styles.groupLabel}>Date</span>}
+        {dateControls}
         </div>
         <div className={styles.chipGroup} data-mobile-represented={mobile && careControls.every(item => item.selected) || undefined} role="group" aria-label="Access to care">
         {props.reviewDiscovery && <span className={styles.groupLabel}>Care options</span>}
@@ -71,15 +103,11 @@ export default function Design21Refinements(props: ComponentProps<typeof Design1
         </div>
         <div className={styles.chipGroup} data-mobile-preferences={represented("preferences")} data-mobile-language={represented("languages")} role="group" aria-label="Personal preferences">
         {props.reviewDiscovery && <span className={styles.groupLabel}>Preferences</span>}
-        <button type="button" className={chip.chip} data-mobile-represented={represented("preferences")} aria-pressed={props.historySelected} aria-haspopup={props.historyRequiresLogin ? "dialog" : undefined}
-          title={props.historyRequiresLogin ? "Sign in to see your previous doctors" : undefined} onClick={props.onHistoryChange}>
-          <History size={16} aria-hidden />{props.historyLabel}
-          <span className={chip.selectionClear} data-selected={props.historySelected} aria-hidden><X size={14} /></span>
-        </button>
-        {props.reviewDiscovery && earliestControl}
+        {historyControl}
         <div className={styles.languageShortcut} data-mobile-represented={represented("languages")}>{props.children}</div>
         </div>
-        {!props.reviewDiscovery && earliestControl}
+        {earliestControl}
+        </>}
       </DoctorRefinementRow>
       <DoctorCallToBook placement="filters" />
     </div>

@@ -131,7 +131,7 @@
 
 .input:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(var(--blue-brand-rgb), 0.08);
+  box-shadow: none;
 }
 
 .inputError {
@@ -140,7 +140,7 @@
 
 .inputError:focus {
   border-color: var(--color-emergency);
-  box-shadow: 0 0 0 3px rgba(237, 28, 36, 0.1);
+  box-shadow: none;
 }
 
 /* ─── TEXTAREA ───────────────────────────────────────────────────────────── */
@@ -168,7 +168,7 @@
 
 .textarea:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(var(--blue-brand-rgb), 0.08);
+  box-shadow: none;
 }
 
 /* ─── ERROR / CHAR COUNT ─────────────────────────────────────────────────── */

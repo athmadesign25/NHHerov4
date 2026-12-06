@@ -101,3 +101,76 @@ test("resolution leaves the card's fee, selected practice and source data unchan
   resolve(doctor, "video", "2026-10-25");
   assert.deepEqual(doctor, before);
 });
+
+test("secondary hospitals advertise their own sessions and hand off the same next slot to booking", () => {
+  const date = indiaDate(now, 1);
+  for (const id of ["dr-ashley", "dr-3"]) {
+    const source = design20Directory.find(entry => entry.id === id);
+    const hospitals = doctorHospitals(source);
+    assert.ok(hospitals.length > 1, `${id} has multiple demo practices`);
+    for (const mode of ["hospital", "video"].filter(mode => source.modes[mode] === true)) {
+      const advertised = hospitals.map(hospital => {
+        const selected = { ...source, hospital, hospitals: [...hospitals].reverse() };
+        const slot = resolve(selected, mode, date);
+        assert.ok(slot, `${id}, ${hospital}, ${mode}`);
+        const first = getDesign3BookingSlots(id, date, mode, hospital, now, 21, "d20").find(slot => slot.available);
+        assert.equal(indiaClock(slot), first.time);
+        assert.equal(isDesign3BookingSlotAvailable(id, date, first.time, mode, hospital, now, 21, "d20"), true);
+        return slot.getTime();
+      });
+      assert.equal(new Set(advertised).size, hospitals.length, `${id}: ${mode} varies by practice`);
+      const primarySlots = getDesign3BookingSlots(id, date, mode, hospitals[0], now, 21, "d20");
+      assert.ok(primarySlots.some(slot => slot.available && slot.period === "morning"), "Primary session keeps its morning slots");
+      if (source.isExecutive && mode === "hospital") {
+        assert.ok(primarySlots.some(slot => slot.available && slot.isExecutive), "Primary session keeps its executive slots");
+      }
+    }
+  }
+});
+
+test("hospital-specific sessions retain closed dates and never advertise an elapsed slot", () => {
+  const source = design20Directory.find(entry => entry.id === "dr-3");
+  const afterSessions = new Date("2026-10-20T16:00:00Z");
+  for (const hospital of doctorHospitals(source)) {
+    const selected = { ...source, hospital };
+    assert.equal(resolve(selected, "hospital", indiaDate(now, 3)), null, "Closed date stays unavailable for each practice");
+    assert.equal(resolve(selected, "hospital", "", "today", afterSessions), null);
+    const slot = resolve(selected, "hospital", "", "any", afterSessions);
+    assert.ok(slot && slot > afterSessions);
+    assert.equal(isDesign3BookingSlotAvailable(source.id, indiaDate(slot), indiaClock(slot), "hospital", hospital, afterSessions, 21, "d20"), true);
+  }
+});
+
+test("supplied per-practice availability is used for live doctors without borrowing another hospital's slot", () => {
+  const locations = [
+    { hospital: "Practice A", city: "Bangalore", fee: "₹1,000", availability: { hospital: "2026-10-23, 10:30 AM", video: "2026-10-23, 11:30 AM" } },
+    { hospital: "Practice B", city: "Bangalore", fee: "₹1,200", availability: { hospital: "2026-10-24, 03:15 PM" } },
+  ];
+  const live = { ...doctor, id: "live-practice-specific", hospital: "Practice A", hospitals: locations.map(location => location.hospital), practiceLocations: locations, availability: locations[0].availability };
+  const before = structuredClone(live);
+  assert.equal(resolve(live)?.toISOString(), "2026-10-23T05:00:00.000Z");
+  assert.equal(resolve({ ...live, hospital: "Practice B" })?.toISOString(), "2026-10-24T09:45:00.000Z");
+  assert.equal(resolve({ ...live, hospital: "Practice B" }, "video"), null, "Missing practice video slot must not use Practice A's slot");
+  assert.deepEqual(live, before);
+});
+
+
+test("hospital travel includes stable demo kilometres for every clinic and the correct destination", async () => {
+  const { getDesign16HospitalPreview } = await import("../src/features/search/design16HospitalPreview.ts");
+  const name = "Narayana ONE Clinic, Demo locality";
+  const first = getDesign16HospitalPreview(name);
+  assert.ok(first.distanceKm > 0);
+  assert.deepEqual(getDesign16HospitalPreview(name), first);
+  assert.equal(new URL(first.directionsUrl).searchParams.get("destination"), name);
+  assert.equal(getDesign16HospitalPreview(""), null);
+});
+
+test("nearest badge requires more than two locations and respects supplied distances", async () => {
+  const { nearestPreviewHospital } = await import("../src/features/search/design16HospitalPreview.ts");
+  const names = ["Clinic A", "Hospital B", "Hospital C"];
+  const practices = names.map((hospital, index) => ({ hospital, distanceKm: [8, 2, 5][index] }));
+  assert.equal(nearestPreviewHospital(names.slice(0, 2), practices), null);
+  assert.equal(nearestPreviewHospital(names, practices), "Hospital B");
+  assert.equal(nearestPreviewHospital([...names].reverse(), practices), "Hospital B");
+  assert.deepEqual(names, ["Clinic A", "Hospital B", "Hospital C"]);
+});

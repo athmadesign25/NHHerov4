@@ -1,0 +1,42 @@
+.rail { display: none; }
+
+/* Only the document uses the overlay. Touch, high contrast, and no-JS clients
+   retain their platform scrollbar. The rail never takes up layout space. */
+@media (scripting: enabled) and (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-contrast: no-preference) {
+  :global(html):has(> :global(body) > .rail) { scrollbar-width: none; }
+  :global(html):has(> :global(body) > .rail)::-webkit-scrollbar { display: none; }
+
+  .rail {
+    display: var(--page-scrollbar-display, block);
+    position: fixed;
+    z-index: 1000;
+    inset-block: 0;
+    right: 0;
+    width: var(--space-8);
+    overflow: clip;
+    pointer-events: none;
+    touch-action: none;
+    user-select: none;
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+  .rail[data-scrolling] { opacity: 1; pointer-events: auto; }
+  .rail[inert], :global(html.lenis-stopped) .rail { display: none; }
+
+  .thumb {
+    position: absolute;
+    inset-inline: 0;
+    min-height: min(100%, var(--space-32));
+    border-inline: var(--space-2) solid transparent;
+    border-radius: var(--radius-full);
+    background: var(--color-page-scrollbar-thumb) padding-box;
+    translate: 100% 0;
+    transition: translate var(--duration-fast) var(--ease-out);
+  }
+  .rail[data-scrolling] .thumb { translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail, .thumb { transition: none; }
+  .thumb { translate: none; }
+}

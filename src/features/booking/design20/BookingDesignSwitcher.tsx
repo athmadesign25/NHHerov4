@@ -16,7 +16,7 @@ export default function BookingDesignSwitcher({ active, disabled, onChange }: {
   const trigger = useRef<HTMLButtonElement>(null);
   const id = useId();
 
-  // Keep this preview control clear of each version's fixed payment actions.
+  // Keep this preview control clear as the payment row settles into its receipt.
   useLayoutEffect(() => {
     const element = root.current;
     if (!element) return;
@@ -29,15 +29,30 @@ export default function BookingDesignSwitcher({ active, disabled, onChange }: {
         dock = nextDock;
         if (dock) observer.observe(dock);
       }
+      placeSwitcher();
+    };
+    const placeSwitcher = () => {
       const rect = dock?.getBoundingClientRect();
       const fixed = dock && getComputedStyle(dock).position === "fixed";
-      element.style.setProperty("--preview-dock-offset", `${fixed && rect ? Math.max(0, window.innerHeight - rect.top) : 0}px`);
+      const bounds = element.getBoundingClientRect();
+      const edge = parseFloat(getComputedStyle(element).getPropertyValue("--preview-edge"));
+      const overlapsReceipt = rect && dock?.closest("[data-booking-receipt]") &&
+        rect.right > bounds.left && rect.left < bounds.right &&
+        rect.bottom > window.innerHeight - edge - bounds.height;
+      const offset = rect && (fixed || overlapsReceipt) ? Math.max(0, window.innerHeight - rect.top) : 0;
+      element.style.setProperty("--preview-dock-offset", `${offset}px`);
     };
     measure();
     const portals = new MutationObserver(measure);
     portals.observe(document.body, { childList: true });
     window.addEventListener("resize", measure);
-    return () => { observer.disconnect(); portals.disconnect(); window.removeEventListener("resize", measure); };
+    if (active === 5) window.addEventListener("scroll", placeSwitcher, { passive: true });
+    return () => {
+      observer.disconnect();
+      portals.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("scroll", placeSwitcher);
+    };
   }, [active]);
 
   useEffect(() => {

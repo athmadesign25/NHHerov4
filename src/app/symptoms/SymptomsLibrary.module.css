@@ -1912,14 +1912,6 @@
     flex-direction: column;
 }
 
-.filterSheetHandle {
-    width: 36px;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--slate-300);
-    margin: 0 auto 10px;
-}
-
 .filterSheetTitleRow {
     display: flex;
     align-items: center;
@@ -2057,9 +2049,7 @@
 .sheetBackdrop {
     position: fixed;
     inset: 0;
-    background: rgba(var(--slate-900-rgb), 0.45);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: var(--scrim);
     z-index: 9998;
 }
 
@@ -2078,14 +2068,6 @@
     display: flex;
     flex-direction: column;
     overflow: hidden;
-}
-
-.sheetDragHandle {
-    width: 36px;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--slate-300);
-    margin: 12px auto 6px;
 }
 
 .sheetHeader {

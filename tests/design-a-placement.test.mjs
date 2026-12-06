@@ -130,15 +130,18 @@ test("interior cards in wider grids remain symmetric and never cross the filter 
   }
 });
 
-test("hospital and video content heights cannot change the top or baseline card height", () => {
+test("content grows upward while preserving the bottom and horizontal anchor", () => {
   const source = { left: 384, top: 350, width: 320, height: 560 };
   const viewport = { width: 1440, height: 800 };
   const results = { left: 384, width: 1008 };
   const hospital = expandedBookingPlacement(source, viewport, { width: 896, height: 600 }, gutter, results);
   const video = expandedBookingPlacement(source, viewport, { width: 896, height: 400 }, gutter, results);
-  assert.deepEqual(hospital, video);
-  assert.equal(hospital.top, viewport.height - gutter - source.height);
-  assert.equal(hospital.height, source.height);
+  assert.equal(hospital.top + hospital.height, video.top + video.height);
+  assert.equal(hospital.left, video.left);
+  assert.equal(hospital.width, video.width);
+  assert.equal(hospital.height, 600);
+  assert.equal(video.height, source.height);
+  assert.equal(hospital.top, video.top - 40);
 });
 
 test("a narrow results grid constrains expansion even on a wide viewport", () => {
@@ -168,7 +171,7 @@ test("mobile and short viewports reserve safe gutters without negative placement
       assert.ok(result.top >= gutter);
       assert.ok(result.left + result.width <= width - gutter);
       assert.ok(result.top + result.height <= height - gutter);
-      assert.equal(result.height, Math.min(560, height - gutter * 2));
+      assert.equal(result.height, Math.min(640, height - gutter * 2));
     }
   }
 });
@@ -204,5 +207,21 @@ test("mobile docking reserves home-indicator space and fits short viewports", ()
     assert.equal(result.top + result.height, height - bottomInset);
     assert.ok(result.top >= gutter);
     assert.equal(result.height, Math.min(600, height - gutter - bottomInset));
+  }
+});
+
+
+test("taller content keeps all three column anchors and the exact visible source bottom", () => {
+  const results = { left: 384, width: 1008 };
+  for (const [left, edge] of [[384, "left"], [728, "center"], [1072, "right"]]) {
+    const source = { left, top: 220, width: 320, height: 560 };
+    const result = expandedBookingPlacement(source, { width: 1440, height: 1000 }, { width: 896, height: 720 }, gutter, results);
+    assert.equal(result.height, 720);
+    assert.equal(result.top + result.height, source.top + source.height);
+    assert.equal(result.width, 896);
+    assert.equal(result.edge, edge);
+    if (edge === "left") assert.equal(result.left, source.left);
+    if (edge === "right") assert.equal(result.left + result.width, source.left + source.width);
+    if (edge === "center") assert.equal(result.left + result.width / 2, source.left + source.width / 2);
   }
 });

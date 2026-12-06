@@ -144,6 +144,13 @@ export default function Navbar() {
 
       probeTheme();
 
+      // Profile tab/hero links own their scroll destination. Keep the current
+      // navbar state until they arrive, including when moving upwards.
+      if (document.querySelector("[data-profile-section-picker][data-profile-navigating]")) {
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
       // Always show navbar near the top
       if (currentScrollY < 120) {
         setIsVisible(true);

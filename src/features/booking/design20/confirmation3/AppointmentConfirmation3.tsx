@@ -1,12 +1,15 @@
 "use client";
 
-import { useId, useState, type RefObject } from "react";
-import Link from "next/link";
-import { CalendarDays, CalendarPlus, MapPin, Stethoscope, UserRound, Video } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
-import { duration, ease } from "@/lib/motion";
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { getDesign16HospitalPreview } from "@/features/search/design16HospitalPreview";
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
+import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
+import HospitalDirections from "@/features/booking/shared/HospitalDirections";
+import { useId, useState, type RefObject } from "react";
+import Link from "next/link";
+import { CalendarDays, MapPin, Stethoscope, UserRound, Video } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { duration, ease } from "@/lib/motion";
 import type { BookingDoctorSummary } from "../../types";
 import { formatBookingDate } from "../../format";
 import { receiptCalendar } from "../../design7/model";
@@ -29,13 +32,11 @@ export default function AppointmentConfirmation3({ doctor, draft, pricing, headi
   const [calendarReady, setCalendarReady] = useState(false);
   const patient = draft.patients.find(item => item.id === draft.selectedPatientId)?.patient;
   const selection = draft.receipt?.selection ?? draft.selection;
-  const payment = draft.receipt?.payment ?? draft.payment;
-  const hospitalVisit = selection.mode === "hospital";
   const travel = getDesign16HospitalPreview(selection.hospital);
   const profile = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: selection.hospital }));
   const distance = profile?.practiceLocations?.find(location => location.hospital === selection.hospital)?.distanceKm ?? travel?.distanceKm;
-  const distanceLabel = distance !== undefined ? `${distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km` : "Directions";
-  const directions = travel?.directionsUrl ?? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selection.hospital)}`;
+  const payment = draft.receipt?.payment ?? draft.payment;
+  const hospitalVisit = selection.mode === "hospital";
   const calendarUrl = draft.receipt ? `data:text/calendar;charset=utf-8,${encodeURIComponent(receiptCalendar(draft.receipt, doctor.name))}` : undefined;
 
   return <article className={styles.confirmation} aria-labelledby={`${id}-title`}>
@@ -52,7 +53,7 @@ export default function AppointmentConfirmation3({ doctor, draft, pricing, headi
         <h2 id={`${id}-appointment`}>Your appointment</h2>
         <dl className={styles.facts}>
           {patient && <div className={styles.fact}>
-            <dt><UserRound size={18} aria-hidden />Patient</dt>
+            <dt><UserRound size={18} aria-hidden />Member</dt>
             <dd><span className={styles.value}>{patient.name}</span>{patient.age !== "" && <span className={styles.supporting}>{patient.age} {patient.age === "1" ? "year" : "years"}</span>}</dd>
           </div>}
           <div className={styles.fact}>
@@ -61,14 +62,14 @@ export default function AppointmentConfirmation3({ doctor, draft, pricing, headi
           </div>
           <div className={styles.fact}>
             <dt>{hospitalVisit ? <MapPin size={18} aria-hidden /> : <Video size={18} aria-hidden />}{hospitalVisit ? "Hospital" : "Consultation"}</dt>
-            <dd><span className={styles.value}>{hospitalVisit ? selection.hospital : "Video consultation"}
-              {hospitalVisit && <a className={styles.distance} href={directions} target="_blank" rel="noopener noreferrer" aria-label={`${distanceLabel}. Get directions to ${travel?.directionsDestination ?? selection.hospital} (opens in a new tab)`} title="Get directions">{distanceLabel}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m10.6 2.6-8 8a2 2 0 0 0 0 2.8l8 8a2 2 0 0 0 2.8 0l8-8a2 2 0 0 0 0-2.8l-8-8a2 2 0 0 0-2.8 0Z" /><path d="M8.5 15v-4h7m-3-3 3 3-3 3" /></svg></a>}
+            <dd><span className={styles.value}>{hospitalVisit ? <ClinicLocationName location={selection.hospital} /> : "Video consultation"}
+              {hospitalVisit && <HospitalDirections location={selection.hospital} distanceKm={distance} />}
             </span></dd>
           </div>
           <div className={styles.fact}>
             <dt><CalendarDays size={18} aria-hidden />Slot date &amp; time</dt>
             <dd><span className={styles.slot}><time dateTime={selection.date}>{formatBookingDate(selection.date)}</time><span><span className={styles.dateDot} aria-hidden>·</span>{selection.time}</span></span>
-              {calendarUrl && <a className={styles.calendar} href={calendarUrl} download="nh-appointment.ics" onClick={() => setCalendarReady(true)}><CalendarPlus size={16} aria-hidden />Add to calendar</a>}
+              {calendarUrl && <a className={styles.calendar} href={calendarUrl} download="nh-appointment.ics" onClick={() => setCalendarReady(true)}><BookingActionLabel>Add to calendar</BookingActionLabel></a>}
             </dd>
           </div>
         </dl>

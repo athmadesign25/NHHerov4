@@ -1,5 +1,6 @@
 "use client";
 
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import type { CapturedDoctorProfile } from "@/features/search/doctorProfileSource";
@@ -93,7 +94,7 @@ function SourceBiography({ text }: { text: string }) {
       {paragraphs.slice(1).map((paragraph, index) => <p key={index} hidden={!expanded}>{paragraph}</p>)}
     </div>
     {hasMore && <button type="button" className={sourceStyles.readMore} aria-expanded={expanded} aria-controls="profile-biography-text" onClick={() => setExpanded(value => !value)}>
-      {expanded ? "Show less" : "Read full biography"}<ChevronDown size={16} aria-hidden />
+      <BookingActionLabel>{expanded ? "Show less" : "Read full biography"}</BookingActionLabel><ChevronDown size={16} aria-hidden />
     </button>}
   </div>;
 }
@@ -101,8 +102,8 @@ function SourceBiography({ text }: { text: string }) {
 function SourceItems({ items, sourceUrl }: { items: readonly LinkedItem[]; sourceUrl: string }) {
   return <ul className={sourceStyles.sourceItems}>{items.filter(item => sourceText(item.text).trim()).map((item, index) => {
     const href = sourceLink(item.link, sourceUrl);
-    return <li key={index}>{href ? <a href={href} target="_blank" rel="noopener noreferrer">
-      {sourceText(item.text)}<ArrowUpRight size={16} aria-hidden /><span className={styles.srOnly}> (opens in a new tab)</span>
+    return <li key={index}>{href ? <a className={sourceStyles.sourceLink} href={href} target="_blank" rel="noopener noreferrer">
+      <BookingActionLabel>{sourceText(item.text)}</BookingActionLabel><ArrowUpRight size={16} aria-hidden /><span className={styles.srOnly}> (opens in a new tab)</span>
     </a> : sourceText(item.text)}</li>;
   })}</ul>;
 }
@@ -150,7 +151,7 @@ export default function DoctorProfileSourceSections2({ source, section }: { sour
         {!!subSpecialties.length && <div className={styles.subsection}><h3>Areas of expertise</h3><ul className={styles.clinicalList}>{subSpecialties.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
         {!!treatments.length && <div className={styles.subsection}><h3>{sourceText(source.treatments?.title ?? "") || "Treatments & procedures"}</h3>
           <ul className={styles.clinicalList}>{treatments.slice(0, 6).map((item, index) => <li key={index}>{item}</li>)}</ul>
-          {treatments.length > 6 && <details className={styles.more}><summary><span className={styles.whenClosed}>View all {treatments.length} items</span><span className={styles.whenOpen}>Show fewer</span><ChevronDown size={16} aria-hidden /></summary><ul className={styles.clinicalList}>{treatments.slice(6).map((item, index) => <li key={index}>{item}</li>)}</ul></details>}
+          {treatments.length > 6 && <details className={styles.more}><summary className={styles.moreAction}><BookingActionLabel className={styles.whenClosed}>View all {treatments.length} items</BookingActionLabel><BookingActionLabel className={styles.whenOpen}>Show fewer</BookingActionLabel><ChevronDown size={16} aria-hidden /></summary><ul className={styles.clinicalList}>{treatments.slice(6).map((item, index) => <li key={index}>{item}</li>)}</ul></details>}
         </div>}
         <AdditionalSections source={source} group="expertise" />
       </div>

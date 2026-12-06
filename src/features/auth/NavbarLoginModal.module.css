@@ -44,7 +44,7 @@
 .edit { min-height: var(--space-48); padding-inline: var(--space-8); border: 0; background: transparent; font-family: inherit; font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; cursor: pointer; }
 .otp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-6); }
 .otp input { padding: var(--space-8) 0; min-height: var(--space-56); border-radius: var(--radius-md); text-align: center; font-size: var(--font-size-xl); line-height: var(--leading-snug); font-weight: 600; }
-.modalContainer :is(button, input, select, a):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
+.modalContainer :is(button, input[type="checkbox"], a):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 @media (min-width: 768px) { .imageColumn { display: block; } .formColumn { flex-basis: 50%; max-width: 50%; } .body { padding-inline: var(--space-32); } }
 @media (max-width: 360px) { .body { padding-inline: var(--space-16); } .country { width: var(--space-80); } .country select { padding-left: var(--space-12); } .otp { gap: var(--space-4); } }
 @media (prefers-reduced-motion: reduce) { .primary, .secondary { transition: none; } }

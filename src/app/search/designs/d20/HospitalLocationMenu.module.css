@@ -3,56 +3,65 @@
   inset: auto;
   margin: 0;
   padding: 0;
+  width: min(calc(var(--space-128) * 4 + var(--space-48)), calc(100vw - var(--space-16)));
   max-height: calc(var(--space-128) * 2 + var(--space-96) + var(--space-8));
   overflow: hidden;
 }
+
+.sheetOptions { list-style: none; margin: 0; --booking-choice-inset: var(--space-20); padding: var(--booking-list-padding) 0; container-type: inline-size; }
+.menu .options > li + li { margin-top: 0; padding-top: 0; border-top: 0; }
 
 .menu:popover-open {
   display: flex;
   flex-direction: column;
 }
 
-.menu.menu > p {
-  flex: none;
-  margin: 0;
-  padding: var(--space-16);
-  line-height: var(--leading-normal);
-}
-
 .menu .options {
-  padding: var(--space-8);
+  --color-sheet-row-divider: var(--color-border);
+  --booking-choice-inset: var(--space-24);
+  padding: var(--booking-list-padding) 0;
+  container-type: inline-size;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-gutter: stable;
+  overscroll-behavior-y: none;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-text-muted) transparent;
+  scrollbar-color: color-mix(in srgb, var(--color-text-secondary) 38%, transparent) transparent;
 }
 
 /* The site hides WebKit scrollbars globally; this menu needs an overflow cue. */
 .options::-webkit-scrollbar {
   display: block !important;
-  width: var(--space-6);
-  height: var(--space-6);
+  width: var(--space-4);
+  height: var(--space-4);
 }
 
 .options::-webkit-scrollbar-thumb {
   border-radius: var(--radius-full);
-  background: var(--color-text-muted);
+  background: color-mix(in srgb, var(--color-text-secondary) 38%, transparent);
 }
 
 .options::-webkit-scrollbar-track {
   background: transparent;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .menu:popover-open {
-    animation: appear var(--duration-fast) var(--ease-out);
-  }
+/* Match the filter panel's 4px thumb and resting/hover tones. */
+.options::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-text-secondary) 65%, transparent);
+}
+@supports selector(::-webkit-scrollbar) {
+  .menu .options { scrollbar-width: auto; scrollbar-color: auto; }
 }
 
-@keyframes appear {
-  from { opacity: 0; }
-  to { opacity: 1; }
+:global([data-appointment-hospital]) :is(.menu .options, div:has(> .sheetOptions)) {
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  scrollbar-width: none;
+}
+:global([data-appointment-hospital]) :is(.menu .options, div:has(> .sheetOptions))::-webkit-scrollbar {
+  display: none !important;
+}
+@media (forced-colors: active) {
+  .menu .options { scrollbar-color: auto; }
+  .options::-webkit-scrollbar-thumb { background: ButtonText; }
 }

@@ -1,9 +1,11 @@
 "use client";
 
+import useSelectionDismiss from "@/components/ui/useSelectionDismiss";
+import SelectionTick from "@/components/ui/SelectionTick";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { duration, ease } from "@/lib/motion";
 import type { SavedPatient } from "../../design14/patients";
 import MemberAvatar from "../../design17/MemberAvatar";
@@ -20,7 +22,7 @@ interface BookingMemberPickerProps {
   enhanced?: boolean;
 }
 
-const mobileQuery = "(max-width: 640px)";
+const mobileQuery = "(max-width: 767px)";
 const subscribeMobile = (notify: () => void) => {
   const query = window.matchMedia(mobileQuery);
   query.addEventListener("change", notify);
@@ -49,6 +51,7 @@ export default function BookingMemberPicker({ patients, selectedId, busy, onSele
   const addButton = useRef<HTMLButtonElement>(null);
   const pendingFocus = useRef(0);
   const [open, setOpen] = useState(false);
+  const afterSelection = useSelectionDismiss(open);
   const [activeIndex, setActiveIndex] = useState(0);
   const selected = patients.find(entry => entry.id === selectedId);
   const mobile = useSyncExternalStore(subscribeMobile, getMobile, getServerMobile);
@@ -183,10 +186,10 @@ export default function BookingMemberPicker({ patients, selectedId, busy, onSele
   </>;
   const choices = <>
       <div id={menuId} role="listbox" aria-label="Select member">
-        {patients.map((entry, index) => <button key={entry.id} ref={element => { options.current[index] = element; }} type="button" role="option" aria-selected={entry.id === selectedId} tabIndex={index === activeIndex ? 0 : -1} disabled={busy} className={styles.option} onFocus={() => setActiveIndex(index)} onClick={() => { onSelect(entry.id); close(true); }}>
-          <MemberAvatar src={design17PatientAvatar(entry)} name={entry.patient.name} className={styles.avatar} />
+        {patients.map((entry, index) => <button key={entry.id} ref={element => { options.current[index] = element; }} type="button" role="option" aria-selected={entry.id === selectedId} tabIndex={index === activeIndex ? 0 : -1} disabled={busy} className={styles.option} onFocus={() => setActiveIndex(index)} onClick={() => { onSelect(entry.id); afterSelection(entry.id !== selectedId, () => close(true)); }}>
+          <MemberAvatar src={design17PatientAvatar(entry)} name={entry.patient.name} size={48} className={styles.avatar} />
           <span className={styles.copy}><strong>{entry.patient.name}</strong><small>{memberMeta(entry)}</small></span>
-          <span className={styles.check} aria-hidden>{entry.id === selectedId && <Check size={12} strokeWidth={3} />}</span>
+          <span className={styles.check} aria-hidden><SelectionTick selected={entry.id === selectedId} /></span>
         </button>)}
       </div>
       {patients.length < 10 && <button ref={addButton} type="button" className={styles.add} disabled={busy} onClick={() => { setOpen(false); onAdd(); }}><span className={styles.addIcon} aria-hidden><Plus size={16} /></span><span>Add new member</span></button>}
@@ -195,7 +198,7 @@ export default function BookingMemberPicker({ patients, selectedId, busy, onSele
   return <div ref={root} className={styles.container} data-enhanced={enhanced || undefined} data-open={open || undefined} onKeyDown={onKeyDown} onBlur={event => {
     if (!mobileSheet && event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget) && !popup.current?.contains(event.relatedTarget)) setOpen(false);
   }}>
-    <button ref={trigger} type="button" className={styles.trigger} disabled={busy} aria-label={selected ? `Change patient. Booking for ${selected.patient.name}` : "Choose a patient"} aria-haspopup={mobileSheet ? "dialog" : "listbox"} aria-expanded={open} aria-controls={open ? mobileSheet ? `${menuId}-heading-dialog` : menuId : undefined} onClick={() => open ? close() : show()}>
+    <button ref={trigger} type="button" className={styles.trigger} disabled={busy} aria-label={selected ? `Change member. Booking for ${selected.patient.name}` : "Choose a member"} aria-haspopup={mobileSheet ? "dialog" : "listbox"} aria-expanded={open} aria-controls={open ? mobileSheet ? `${menuId}-heading-dialog` : menuId : undefined} onClick={() => open ? close() : show()}>
       {enhanced ? <>
         <AnimatePresence initial={false}><motion.span key={`feedback-${selectedId}`} className={styles.selectionFlash} aria-hidden initial={{ opacity: 1 }} animate={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.slowest, ease: ease.out }} /></AnimatePresence>
         <AnimatePresence initial={false} mode="popLayout"><motion.span key={selectedId ?? "empty"} className={styles.identity} initial={reduced ? false : { opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.base, ease: ease.out }}>{identity}</motion.span></AnimatePresence>

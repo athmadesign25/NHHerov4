@@ -20,3 +20,17 @@
   line-height: var(--leading-normal);
   font-weight: 500;
 }
+
+/* Mobile web: the listing's call FAB owns the bottom-left corner, so this
+   review tool moves to the top-left (below the header) and opens downwards. */
+@media (max-width: 1023px) {
+  .preview.preview {
+    top: calc(max(var(--space-8), env(safe-area-inset-top)) + var(--nav-height));
+    bottom: auto;
+  }
+  .options.options {
+    top: calc(100% + var(--space-8));
+    bottom: auto;
+    max-height: calc(100dvh - var(--nav-height) - var(--space-128));
+  }
+}

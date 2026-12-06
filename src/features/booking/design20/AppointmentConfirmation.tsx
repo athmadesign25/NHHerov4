@@ -1,5 +1,7 @@
 "use client";
 
+import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
+import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import { useState, type RefObject } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -36,7 +38,7 @@ export default function AppointmentConfirmation({ doctor, draft, pricing, headin
       <section className={styles.appointment} aria-labelledby="confirmed-doctor-name">
         <header className={styles.doctor}>
           {doctor.img && failedImage !== doctor.img
-            ? <Image src={doctor.img} alt="" width={80} height={96} sizes="80px" className={styles.portrait} onError={() => setFailedImage(doctor.img)} />
+            ? <Image src={doctor.img} alt="" width={80} height={80} sizes="(max-width: 639px) 64px, 80px" className={styles.portrait} onError={() => setFailedImage(doctor.img)} />
             : <span className={styles.portrait}><UserRound size={28} aria-hidden /></span>}
           <div><h2 id="confirmed-doctor-name">{doctor.name}</h2>{doctor.speciality && <p>{doctor.speciality}</p>}</div>
         </header>
@@ -49,7 +51,7 @@ export default function AppointmentConfirmation({ doctor, draft, pricing, headin
             <dt><UserRound size={20} aria-hidden />Booking for</dt><dd>{patient.name}{patient.age !== "" && <span className={styles.secondaryText}> · {patient.age} {patient.age === "1" ? "year" : "years"}</span>}</dd>
           </div>}
           <div className={styles.detail}>
-            <dt>{hospitalVisit ? <MapPin size={20} aria-hidden /> : <Video size={20} aria-hidden />}{hospitalVisit ? "Hospital" : "Consultation"}</dt><dd>{hospitalVisit ? selection.hospital : "Video consultation"}</dd>
+            <dt>{hospitalVisit ? <MapPin size={20} aria-hidden /> : <Video size={20} aria-hidden />}{hospitalVisit ? "Hospital" : "Consultation"}</dt><dd>{hospitalVisit ? <><ClinicLocationName location={selection.hospital} /><HospitalDirections location={selection.hospital} /></> : "Video consultation"}</dd>
           </div>
         </dl>
         {!hospitalVisit && <p className={styles.note}>Have a stable connection and your reports ready.</p>}

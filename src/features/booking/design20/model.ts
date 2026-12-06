@@ -1,25 +1,68 @@
 import type { AppointmentSelection, PaymentChoice, PreviewReceipt } from "../design7/model";
-import { sameSelection } from "../design7/model";
+import { HOLD_DURATION_MS, sameSelection } from "../design7/model";
 import type { BookingDoctorSummary } from "../types";
 import { appointmentDates, DESIGN16_BOOKING_DAYS } from "../appointmentTime";
 import { getDesign3BookingSlots, isDesign3BookingSlotAvailable } from "../design3Availability";
 import { confirmDesign15, failureHoldExpired, parseDesign15Draft, patientErrors, patientForIdentity, type Design15Draft, type Design15Step } from "../design15/model";
 import type { BookingMemberSelection } from "./memberSelection";
-import type { AuthIdentity } from "../design15/auth";
+import { isNewPatientDemoIdentity, type AuthIdentity } from "../design15/auth";
 import { design17Patients } from "../design17/patients";
 import { design17ListingReturnTo } from "@/features/search/design17Navigation";
-import { getDesign20DirectoryDoctor } from "@/features/search/design20Directory";
+import { getAppointmentFee } from "../executiveSlots";
+import { design20VisitPaymentMethods, getDesign20DirectoryDoctor, getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { doctorProfilePath } from "@/features/search/doctorProfileUrl";
 import { defaultSponsorshipForPatient, design20Pricing, isSponsorshipId, type SponsorshipId } from "./pricing";
 
-export type Design20Phase = "slots" | "auth" | "member";
+export type Design20Phase = "slots" | "auth" | "member" | "change-member";
 export interface Design20Draft extends Design15Draft {
   /** undefined: legacy/unselected; null: explicitly no benefit. */
   sponsorshipId?: SponsorshipId | null;
+  /** Immutable fee snapshot for a confirmed receipt. */
+  registrationFeeIncluded?: boolean;
   /** An account-level preference, independent of the selected member. */
   useHealthCredits?: boolean;
   paymentRecovery?: "cancelled" | "failed";
+  /** The appointment is confirmed; only its optional online payment is outstanding. */
+  confirmedPaymentPending?: "cancelled" | "failed";
+  confirmedRetryUntil?: number;
   reservationSkipped?: boolean;
+  /** The patient was explicitly chosen before revealing appointment slots. */
+  memberSelectionComplete?: boolean;
+  /** A previously chosen time was lost and needs an explicit replacement. */
+  needsReplacementTime?: boolean;
+}
+
+/** Resolve the fee, location and allowed actions for the visit currently under review. */
+export function design20AppointmentDoctor(
+  doctor: BookingDoctorSummary,
+  selection: AppointmentSelection,
+  profile = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: selection.hospital })),
+): BookingDoctorSummary {
+  return {
+    ...doctor,
+    name: profile?.name ?? doctor.name,
+    hospital: profile?.hospital ?? doctor.hospital,
+    fee: getAppointmentFee(profile?.fee ?? doctor.fee, selection),
+    paymentMethods: design20VisitPaymentMethods(doctor, selection.mode),
+  };
+}
+
+export function design20RegistrationDue(draft: Design20Draft): boolean {
+  return draft.receipt ? draft.registrationFeeIncluded === true
+    : draft.patients.find(entry => entry.id === draft.selectedPatientId)?.registrationFeeDue === true;
+}
+
+export function design20ConfirmedDraft(draft: Design20Draft, receipt: PreviewReceipt): Design20Draft {
+  return { ...draft, registrationFeeIncluded: design20RegistrationDue(draft),
+    patients: draft.patients.map(entry => entry.id === draft.selectedPatientId ? { ...entry, registrationFeeDue: false } : entry),
+    receipt, payment: receipt.payment, failureHold: null, paymentRecovery: undefined,
+    confirmedPaymentPending: undefined, confirmedRetryUntil: undefined, reservationSkipped: undefined, stage: "confirmation" };
+}
+
+/** Authentication and an explicit patient choice precede slot selection. */
+export function design20CanChooseSlot(draft: Design20Draft, authenticated: boolean): boolean {
+  return Boolean(authenticated && draft.identity && draft.memberSelectionComplete
+    && draft.patients.some(entry => entry.id === draft.selectedPatientId));
 }
 
 /** Default only an unanswered member choice; returning bookings keep every explicit choice. */
@@ -40,6 +83,8 @@ export function design20SignedInDraft(draft: Design20Draft, identity: AuthIdenti
   if (draft.receipt) return draft;
   const sameAccount = draft.identity?.method === identity.method && draft.identity.value === identity.value;
   return design20DefaultMember({ ...draft, identity, patients: design17Patients(identity, sameAccount ? draft.patients : []),
+    needsReplacementTime: sameAccount ? draft.needsReplacementTime : undefined,
+    memberSelectionComplete: sameAccount ? draft.memberSelectionComplete : false,
     selectedPatientId: sameAccount ? draft.selectedPatientId : null, stage: "patient",
     sponsorshipId: sameAccount ? draft.sponsorshipId : undefined, discountCode: sameAccount ? draft.discountCode : undefined,
     useHealthCredits: sameAccount ? draft.useHealthCredits : undefined,
@@ -50,8 +95,17 @@ export function design20SignedInDraft(draft: Design20Draft, identity: AuthIdenti
 /** Apply the navbar's patient choice without changing appointment or payment selections. */
 export function design20WithBookingMember(draft: Design20Draft, preference: BookingMemberSelection): Design20Draft {
   if (!draft.identity || draft.receipt || draft.reservationSkipped) return draft;
-  const missing = preference.members.filter(member => !draft.patients.some(entry => entry.id === member.id));
-  const patients = missing.length ? [...draft.patients, ...missing.map(({ id, ...profile }) => ({ id, patient: patientForIdentity(draft.identity!, { ...profile, phone: "", email: "" }) }))].slice(0, 10) : draft.patients;
+  const members = isNewPatientDemoIdentity(draft.identity) ? preference.members.filter(member => !member.id.startsWith("existing-")) : preference.members;
+  const missing = members.filter(member => !draft.patients.some(entry => entry.id === member.id));
+  // A member can arrive from another doctor or a newer member-selection session.
+  // Keep registration status in sync even when this draft already contains the ID.
+  const updated = draft.patients.map(entry => {
+    const shared = members.find(member => member.id === entry.id);
+    return shared?.registrationFeeDue !== undefined && shared.registrationFeeDue !== entry.registrationFeeDue
+      ? { ...entry, registrationFeeDue: shared.registrationFeeDue } : entry;
+  });
+  const existing = updated.some((entry, index) => entry !== draft.patients[index]) ? updated : draft.patients;
+  const patients = missing.length ? [...existing, ...missing.map(({ id, registrationFeeDue, ...profile }) => ({ id, registrationFeeDue, patient: patientForIdentity(draft.identity!, { ...profile, phone: profile.phone ?? "", email: profile.email ?? "" }) }))] : existing;
   const member = patients.find(entry => entry.id === preference.selectedId);
   const changed = member && member.id !== draft.selectedPatientId;
   if (!changed && patients === draft.patients) return draft;
@@ -92,7 +146,7 @@ export function design20PaymentDraft(draft: Design20Draft, payment: PaymentChoic
 export function design20PaymentIntent(draft: Design20Draft, payment: PaymentChoice, fee: string, authenticated: boolean, now = Date.now()) {
   const next = design20PaymentDraft(draft, payment, authenticated, now);
   if (!next) return null;
-  const pricing = design20Pricing(fee, next.discountCode, next.sponsorshipId, next.useHealthCredits);
+  const pricing = design20Pricing(fee, next.discountCode, next.sponsorshipId, next.useHealthCredits, design20RegistrationDue(next));
   return { draft: next, destination: pricing.minorUnits.total === 0 ? "covered" as const : payment === "online" ? "gateway" as const : "hospital" as const };
 }
 
@@ -105,8 +159,10 @@ export function design20HealthCreditDraft(draft: Design20Draft, enabled: boolean
 export function design20SummaryDraft(draft: Design20Draft, now = Date.now()): Design20Draft {
   if (draft.receipt) return draft;
   const available = design20Available(draft.selection, now) && !failureHoldExpired(draft.failureHold, draft.selection, now);
+  const needsReplacementTime = !available && Boolean(draft.selection.time || draft.needsReplacementTime);
   return { ...draft, stage: draft.identity && draft.selectedPatientId ? "appointment" : "patient",
     selection: available ? draft.selection : { ...draft.selection, time: "" },
+    needsReplacementTime: needsReplacementTime || undefined,
     failureHold: available ? draft.failureHold : null, reservationSkipped: undefined,
     paymentRecovery: available ? draft.paymentRecovery : undefined };
 }
@@ -116,7 +172,7 @@ export function design20SavedAppointment(draft: Design20Draft, selection: Appoin
   if (!authenticated || !draft.identity || draft.receipt || selection.doctorId !== draft.doctorId || !design20Available(selection, now)) return null;
   const failureHold = draft.failureHold && sameSelection(draft.failureHold.selection, selection) ? draft.failureHold : null;
   if (failureHoldExpired(failureHold, selection, now)) return null;
-  return { ...draft, selection: { ...selection }, failureHold, reservationSkipped: undefined,
+  return { ...draft, selection: { ...selection }, needsReplacementTime: undefined, failureHold, reservationSkipped: undefined,
     paymentRecovery: failureHold ? draft.paymentRecovery : undefined,
     stage: draft.selectedPatientId ? "appointment" : "patient", payment: selection.mode === "video" ? "online" : draft.payment };
 }
@@ -134,21 +190,50 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
   const raw = value as Record<string, unknown>;
   if (typeof raw.doctorId !== "string" || (expectedDoctorId !== undefined && raw.doctorId !== expectedDoctorId)) return null;
+  const registrationFeeIncluded = raw.registrationFeeIncluded;
+  if (registrationFeeIncluded !== undefined && typeof registrationFeeIncluded !== "boolean") return null;
   const sponsorshipId = raw.sponsorshipId;
   if (sponsorshipId !== undefined && sponsorshipId !== null && !isSponsorshipId(sponsorshipId)) return null;
   if (sponsorshipId && (!raw.identity || !raw.selectedPatientId)) return null;
+  const memberSelectionComplete = raw.memberSelectionComplete;
+  if (raw.needsReplacementTime !== undefined && typeof raw.needsReplacementTime !== "boolean") return null;
+  if (memberSelectionComplete !== undefined && typeof memberSelectionComplete !== "boolean") return null;
+  if (memberSelectionComplete && (!raw.identity || !raw.selectedPatientId)) return null;
   const useHealthCredits = raw.useHealthCredits;
   if (useHealthCredits !== undefined && typeof useHealthCredits !== "boolean") return null;
   if (useHealthCredits && !raw.identity) return null;
   const paymentRecovery = raw.paymentRecovery;
+  const confirmedPaymentPending = raw.confirmedPaymentPending;
+  const confirmedRetryUntil = raw.confirmedRetryUntil;
   const reservationSkipped = raw.reservationSkipped;
   if (paymentRecovery !== undefined && paymentRecovery !== "cancelled" && paymentRecovery !== "failed") return null;
+  if (confirmedPaymentPending !== undefined && confirmedPaymentPending !== "cancelled" && confirmedPaymentPending !== "failed") return null;
+  if (confirmedPaymentPending && (!raw.receipt || raw.payment !== "hospital" || paymentRecovery || raw.failureHold)) return null;
+  if (confirmedRetryUntil !== undefined && (!confirmedPaymentPending || typeof confirmedRetryUntil !== "number" || !Number.isSafeInteger(confirmedRetryUntil) || confirmedRetryUntil <= 0)) return null;
   if (reservationSkipped !== undefined && typeof reservationSkipped !== "boolean") return null;
   if (paymentRecovery && (!raw.identity || !raw.selectedPatientId || !raw.failureHold || raw.receipt || raw.payment !== "online")) return null;
   if (reservationSkipped && (!paymentRecovery || raw.stage !== "review")) return null;
   if (raw.identity) {
-    const safe = parseDesign15Draft(raw, raw.doctorId);
-    return safe ? { ...safe, ...(sponsorshipId !== undefined ? { sponsorshipId } : {}), ...(useHealthCredits !== undefined ? { useHealthCredits } : {}), ...(paymentRecovery ? { paymentRecovery } : {}), ...(reservationSkipped ? { reservationSkipped } : {}) } : null;
+    // An optional online attempt never changes the existing hospital receipt
+    // until it succeeds. Validate the receipt normally, then restore its overlay.
+    const confirmedGateway = Boolean(raw.receipt && raw.stage === "payment" && raw.payment === "hospital");
+    const safe = parseDesign15Draft(confirmedGateway ? { ...raw, stage: "confirmation" } : raw, raw.doctorId);
+    if (!safe) return null;
+    return {
+      ...safe,
+      ...(raw.needsReplacementTime && !safe.selection.time && !safe.receipt ? { needsReplacementTime: true } : {}),
+      ...(confirmedGateway ? { stage: "payment" as const } : {}),
+      ...(registrationFeeIncluded !== undefined ? { registrationFeeIncluded } : {}),
+      ...(memberSelectionComplete !== undefined ? { memberSelectionComplete } : {}),
+      ...(sponsorshipId !== undefined ? { sponsorshipId } : {}),
+      ...(useHealthCredits !== undefined ? { useHealthCredits } : {}),
+      ...(paymentRecovery ? { paymentRecovery } : {}),
+      ...(confirmedPaymentPending && safe.receipt ? {
+        confirmedPaymentPending,
+        confirmedRetryUntil: typeof confirmedRetryUntil === "number" ? confirmedRetryUntil : safe.receipt.createdAt + HOLD_DURATION_MS,
+      } : {}),
+      ...(reservationSkipped ? { reservationSkipped } : {}),
+    };
   }
   if (raw.stage !== "patient" || !Array.isArray(raw.patients) || raw.patients.length || raw.selectedPatientId || raw.failureHold || raw.receipt ||
     typeof raw.selection !== "object" || raw.selection === null || Array.isArray(raw.selection)) return null;
@@ -156,7 +241,7 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
   const time = selection.time;
   if (typeof time !== "string" || (time && !/^(0[1-9]|1[0-2]):[0-5]\d [AP]M$/.test(time))) return null;
   const safe = parseDesign15Draft({ ...raw, selection: { ...selection, time: "" } }, raw.doctorId);
-  return safe ? { ...safe, selection: { ...safe.selection, time } } : null;
+  return safe ? { ...safe, ...(registrationFeeIncluded !== undefined ? { registrationFeeIncluded } : {}), selection: { ...safe.selection, time } } : null;
 }
 
 export function design20ListingReturnTo(returnTo: string): string {
@@ -241,7 +326,7 @@ export function design20ContinuePhase(draft: Design15Draft, authenticated: boole
 export function design20SafeStep(requested: string | null, draft: Design20Draft, authenticated: boolean, now = Date.now()): Design15Step {
   if (!authenticated || !draft.identity || !draft.selectedPatientId) return "patient";
   if (draft.receipt) return "confirmation";
-  if (draft.reservationSkipped && draft.paymentRecovery && draft.failureHold) return "review";
+  if (draft.paymentRecovery && draft.failureHold && (draft.reservationSkipped || failureHoldExpired(draft.failureHold, draft.selection, now))) return "review";
   if (requested === "patient") return "patient";
   if (!design20Available(draft.selection, now) || failureHoldExpired(draft.failureHold, draft.selection, now) || requested === "appointment") return "appointment";
   return requested === "payment" && draft.payment === "online" ? "payment" : "review";

@@ -1,0 +1,15 @@
+.avatar.avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 var(--booking-row-visual);
+  width: var(--booking-row-visual);
+  height: var(--booking-row-visual);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--booking-avatar-radius);
+  object-fit: cover;
+  object-position: center;
+  background: var(--journey-paper-raised);
+}
+
+.avatar.doctor { object-position: center 20%; }

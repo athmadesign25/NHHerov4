@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
+import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import DoctorFAQAccordion from "@/components/ui/DoctorFAQAccordion";
 import faqStyles from "@/components/ui/DoctorFAQAccordion.module.css";
 import { ChevronDown, MapPin, PhoneCall } from "lucide-react";
@@ -12,7 +14,6 @@ import type { DoctorListingItem } from "@/features/search/doctorListing";
 import type { DoctorProfileContent } from "@/features/search/doctorProfileContent";
 import { getDesign16HospitalPreview } from "@/features/search/design16HospitalPreview";
 import styles from "./DoctorProfileDetails.module.css";
-import summaryStyles from "@/features/booking/design20/BookingSummary.module.css";
 
 interface Props { doctor: DoctorListingItem; content: DoctorProfileContent }
 
@@ -59,10 +60,8 @@ export default function DoctorProfileDetails({ doctor, content }: Props) {
       <header className={styles.sectionHeading}><h2 id="profile-locations-heading">Locations & availability</h2></header>
       <ul className={styles.locationList}>{hospitals.map(hospital => {
         const preview = getDesign16HospitalPreview(hospital);
-        const directions = preview?.directionsUrl ?? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(hospital)}`;
         const distance = doctor.practiceLocations?.find(location => location.hospital === hospital)?.distanceKm ?? preview?.distanceKm;
-        const distanceLabel = distance !== undefined ? `${distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km` : "Get directions";
-        return <li key={hospital}><MapPin size={19} aria-hidden /><div className={styles.practiceDetails}><h3>{hospital}{" "}<a className={summaryStyles.distancePill} href={directions} target="_blank" rel="noopener noreferrer" title="Get directions" aria-label={`${distanceLabel}. Get directions to ${hospital} (opens in a new tab)`}>{distanceLabel}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10.6 2.6-8 8a2 2 0 0 0 0 2.8l8 8a2 2 0 0 0 2.8 0l8-8a2 2 0 0 0 0-2.8l-8-8a2 2 0 0 0-2.8 0Z" /><path d="M8.5 15v-4h7m-3-3 3 3-3 3" /></svg></a></h3><DoctorProfileAvailability doctor={selectDesign17ProfileHospital(doctor, hospital)} mode="hospital" /></div></li>;
+        return <li key={hospital}><MapPin size={19} aria-hidden /><div className={styles.practiceDetails}><h3><ClinicLocationName location={hospital} />{" "}<HospitalDirections location={hospital} distanceKm={distance} /></h3><DoctorProfileAvailability doctor={selectDesign17ProfileHospital(doctor, hospital)} mode="hospital" /></div></li>;
       })}{doctor.modes.video === true && <li><Image src="/icons/doctor-card/video.svg" width={19} height={19} alt="" /><div className={styles.practiceDetails}><h3>Video consultation</h3><DoctorProfileAvailability doctor={doctor} mode="video" /></div></li>}</ul>
     </section>}
 
@@ -74,7 +73,7 @@ export default function DoctorProfileDetails({ doctor, content }: Props) {
     </section>}
 
     <aside className={styles.assistance} aria-label="Appointment assistance">
-      <details className={styles.bookingHelp}><summary>Booking help<ChevronDown size={16} aria-hidden /></summary><p>Choose Book appointment to select your hospital, consultation type and time. Sign in when prompted, then choose the patient and review your booking. You can edit the appointment before payment.</p></details>
+      <details className={styles.bookingHelp}><summary>Booking help<ChevronDown size={16} aria-hidden /></summary><p>Choose Book appointment to select your hospital, consultation type and time. Sign in when prompted, then choose the member and review your booking. You can edit the appointment before payment.</p></details>
       <a href="tel:08067506836"><PhoneCall size={16} aria-hidden />Call 080 6750 6836</a>
     </aside>
     <DoctorProfileCallback doctorName={doctor.name} />

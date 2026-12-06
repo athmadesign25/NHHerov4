@@ -453,7 +453,7 @@ export default function DiseasesLibraryPage() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className={styles.filterSheetHeader}>
-                <div className={styles.filterSheetHandle} />
+
                 <div className={styles.filterSheetTitleRow}>
                   <h3 className={styles.filterSheetTitle}>Filter by Organ System</h3>
                   <button

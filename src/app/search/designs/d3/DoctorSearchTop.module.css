@@ -1,14 +1,25 @@
-.header.header { grid-template-columns: minmax(0, 1fr); }
-.header > p { grid-column: 1; }
-.header.compactHeading { padding-block: var(--space-16) var(--space-8); row-gap: var(--space-8); }
-.compactHeading .breadcrumbs { --color-border: var(--slate-500); margin: 0; }
-/* Keep moving portraits from reducing search contrast beneath the sticky glass. */
-:global([data-discovery-review]) .reviewToolbar.reviewToolbar::before { background: color-mix(in srgb, var(--review-page-bg) 85%, transparent); }
+.navGap { height: calc(var(--d3-nav-height) + env(safe-area-inset-top, 0px)); }
+.headerSurface.headerSurface {
+  top: calc(var(--d3-nav-height) + env(safe-area-inset-top, 0px) - var(--listing-intro-height, 0px));
+  padding-block-start: var(--space-12);
+}
+.headerSurface.withIntro { padding-block-start: 0; }
+.withIntro > .filterToolbar { padding-block-start: var(--space-12); }
+.headerSurface > :is(.header, .filterToolbar) {
+  --listing-safe-start: max(var(--d3-gutter-start), env(safe-area-inset-left, 0px));
+  --listing-safe-end: max(var(--d3-gutter-end), env(safe-area-inset-right, 0px));
+  width: calc(100% - var(--listing-safe-start) - var(--listing-safe-end));
+  margin-inline: var(--listing-safe-start) var(--listing-safe-end);
+}
+.header.header { position: relative; z-index: 1; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-8); }
+.header > p { grid-column: 1; margin-block: 0; line-height: var(--leading-body); }
+.header.compactHeading { padding-block: var(--space-16) var(--space-8); }
+.reviewToolbar { --listing-toolbar-tint: 85%; }
 .reviewToolbar input[id="d3-search"] { color: var(--review-ink); }
 .reviewToolbar input[id="d3-search"]::placeholder { color: var(--review-ink); }
 .reviewToolbar [data-doctor-location] { color: var(--d3-ui-text); }
 .reviewToolbar.reviewToolbar { --d3-control-surface: transparent; --d3-control-muted: transparent; }
-/* Treatments search fill and outline, sharing the booking hero's scroll signal. */
+/* The review outline shares the hero's scroll signal. */
 .reviewToolbar .searchOutlineSurface.searchOutlineSurface {
   --review-ink: var(--review-search-ink);
   --color-text: var(--review-search-ink);
@@ -21,24 +32,20 @@
   --search-hint-color: var(--review-search-ink);
   position: relative;
   border-color: transparent;
-  background: var(--review-search-fill, rgba(var(--white-rgb), 0.08));
-  backdrop-filter: blur(var(--space-20)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--space-20)) saturate(140%);
+  background: var(--d3-control-surface);
 }
 @media (max-width: 768px), (prefers-reduced-motion: reduce), (prefers-reduced-transparency: reduce) {
   .reviewToolbar .searchOutlineSurface.searchOutlineSurface {
     --review-search-ink: var(--slate-900);
-    --review-keyword-glow: 0;
     --search-hint-accent: var(--color-primary);
     --search-hint-glow: none;
     --dyn-search-grad-1: var(--slate-600);
     --dyn-search-grad-2: var(--slate-600);
     --dyn-search-grad-3: var(--slate-600);
-    background: var(--white);
   }
 }
 .searchOutline.searchOutline { inset: calc(var(--space-1) * -1); box-sizing: border-box; }
-.searchOutlineSurface:is(:hover, :focus-within) > .searchOutline { opacity: 0.6; }
+.searchOutlineSurface:is(:hover, :focus-within):not(:has(dialog[open])) > .searchOutline { opacity: 0.6; }
 @media (prefers-reduced-motion: reduce) {
   .searchOutline.searchOutline { animation: none; transition: none; }
 }
@@ -46,10 +53,18 @@
   .searchOutline { display: none; }
   .reviewToolbar .searchOutlineSurface.searchOutlineSurface { border-color: CanvasText; }
 }
-@media (prefers-reduced-transparency: reduce) {
-  :global([data-discovery-review]) .reviewToolbar.reviewToolbar::before { background: var(--review-page-bg); }
-}
 
 /* The compact listing keeps its filter entry point in the smart-chip row. */
 :global([data-d3-search-bar]) .mobileFilterButton.mobileFilterButton { display: none; }
-.desktopRefinements { display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+.desktopRefinements { position: relative; display: flex; flex-direction: column; gap: var(--space-8); min-width: 0; }
+
+/* Each chip's visible edge sits 6px inside its hit area. */
+[data-d3-search-bar] > .filterToolbar {
+  --filter-row-gap: var(--space-12);
+  row-gap: calc(var(--filter-row-gap) - var(--space-6));
+}
+
+@media (width > 768px) {
+  .filterToolbar .desktopRefinements { row-gap: calc(var(--filter-row-gap) - 2 * var(--space-6)); }
+  .desktopRefinements > [data-d21-applied-filters] { margin-block-start: 0; }
+}

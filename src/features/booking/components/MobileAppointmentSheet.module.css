@@ -1,0 +1,62 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  background: var(--scrim);
+}
+.sheet {
+  position: fixed;
+  z-index: 1002;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: min(94dvh, calc(100dvh - max(var(--space-24), env(safe-area-inset-top) + var(--space-8))));
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  box-sizing: border-box;
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  min-height: 0;
+  --booking-chrome-stroke: 0px;
+  overflow: clip;
+  background: var(--color-bg-card);
+  color: var(--d17-lite-ink);
+  outline: none;
+}
+
+.sheet [data-appointment-booking-panel] { height: 100%; min-height: 0; }
+.sheet [data-appointment-options] { flex: 1; min-height: 0; max-height: none; }
+.sheet [data-appointment-scroll] {
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: none;
+  overflow-anchor: none;
+  touch-action: pan-x pan-y pinch-zoom;
+}
+.sheet [data-appointment-hospital][data-reserved="true"] { display: none; }
+/* The sheet already has the card's inner padding. Allow for the listing's
+   page gutters, card border and column gap when there is no source card. */
+.sheet[data-card-footer] [data-appointment-summary] {
+  --card-footer-space: calc(2 * (var(--space-16) + var(--space-1)) + var(--space-12));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--listing-book-action-width, calc((100% - var(--card-footer-space)) * var(--booking-mobile-card-action-share))));
+}
+.sheet [data-appointment-summary] {
+  flex-shrink: 0;
+  background: var(--color-bg-card);
+}
+.sheet [data-appointment-booking-panel][data-expanded="true"] [data-appointment-summary] {
+  padding-bottom: max(var(--space-16), env(safe-area-inset-bottom));
+}
+
+/* Keep the action pinned in landscape. At extreme zoom the header and footer
+   can fill the viewport themselves, so let the whole sheet scroll there. */
+@media (max-height: 16rem) {
+  .sheet { overflow-y: auto; overscroll-behavior-y: none; }
+  .sheet [data-appointment-booking-panel] { height: auto; min-height: 100%; }
+  .sheet [data-appointment-options] { flex: none; }
+  .sheet [data-appointment-scroll] { overflow: visible; }
+}
+
+@media (forced-colors: active) {
+  .sheet { border: var(--space-1) solid CanvasText; background: Canvas; }
+}

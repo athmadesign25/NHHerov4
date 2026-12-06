@@ -24,9 +24,9 @@
 .fact dd { margin: var(--space-8) 0 0; }
 .value, .slot { font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 500; overflow-wrap: anywhere; }
 .supporting { display: block; margin-top: var(--space-4); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
-.slot { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-8); }
+.slot { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-4); }
 .slot > span, .slot time { white-space: nowrap; }
-.dateDot { margin-right: var(--space-8); color: var(--color-text-secondary); }
+.dateDot { margin-right: var(--space-4); color: var(--color-text-secondary); }
 .timezone { color: var(--color-text-secondary); font-size: var(--font-size-xs); font-weight: 400; }
 .distance { display: inline-flex; align-items: center; gap: var(--space-4); margin-left: var(--space-8); min-height: var(--space-24); padding: var(--space-2) var(--space-8); border-radius: var(--radius-full); vertical-align: baseline; white-space: nowrap; color: var(--color-text-secondary); background: color-mix(in srgb, var(--color-primary) 5%, var(--color-surface)); font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 400; text-decoration: none; transition: background-color var(--duration-base), color var(--duration-base); }
 .calendar { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--space-32); margin-top: var(--space-4); color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 500; text-decoration: none; transition: color var(--duration-base); }

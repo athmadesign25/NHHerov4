@@ -1,6 +1,9 @@
 "use client";
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import LoginModal from "@/features/auth/LoginModal";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
+import { isNewPatientDemoSession } from "@/features/auth/demo-session";
+import { getBookingMemberSelection, getServerBookingMemberSelection, subscribeBookingMembers } from "@/features/booking/design20/memberSelection";
 import { DESIGN16_BOOKING_DAYS,indiaDate } from "@/features/booking/appointmentTime";
 import { design20ListingReturnTo,design20RequestedSelection } from "@/features/booking/design20/model";
 import { bookingHistoryEntryState } from "@/features/booking/designA/bookingHistoryLease";
@@ -17,16 +20,17 @@ import { catalogResults,emptyCatalogFilters,filterCatalog,readCatalogFilters,rea
 import { DOCTOR_LANDING_CITIES,getDoctorLandingContext,getDoctorListingCopy } from "@/features/search/doctorLandingPages";
 import { activeFilterCount,emptyDoctorFilters,fromApiDoctor,readListingParams,withSelectedDoctorHospital,type ConsultationMode,type DoctorFilters as DoctorFilterValues,type DoctorListingItem } from "@/features/search/doctorListing";
 import { doctorListingParams,doctorListingUrl } from "@/features/search/doctorListingNavigation";
-import { mobileFilterCategories, mobileFilterCategoryCount, resetMobileFilterCategory, resetMobileFilterCategoryParams, type MobileFilterCategory } from "@/features/search/mobileDoctorFilters";
+import { mobileFilterCategories, mobileFilterCategoryCount, resetMobileFilterCategory, resetMobileFilterCategoryParams, resetAllMobileFiltersParams, type MobileFilterCategory } from "@/features/search/mobileDoctorFilters";
 import { getSearchTabById,getSearchTabFromPathname,getSearchTabPath,type SearchTabId } from "@/features/search/searchTabs";
 import { useDesign3BookedDoctors } from "@/features/search/useDesign3BookedDoctors";
 import { useDesign3Search } from "@/features/search/useDesign3Search";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, cubicBezier, motion, useReducedMotion } from "framer-motion";
+import { duration, ease } from "@/lib/motion";
 import { useDiscoveryHeroMotion } from "../d21/useDiscoveryHeroMotion";
 import type Lenis from "lenis";
-import { ArrowRight,Filter,Info,PhoneCall,X } from "lucide-react";
+import { ArrowRight,Funnel,Info,PhoneCall,X } from "lucide-react";
 import { usePathname,useRouter,useSearchParams } from "next/navigation";
-import { useCallback,useEffect,useMemo,useRef,useState,type ComponentProps,type ComponentType,type MouseEvent } from "react";
+import { useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ComponentProps,type ComponentType,type MouseEvent } from "react";
 import DoctorFilters from "../../doctors/DoctorFilters";
 import DoctorCallToBook from "../../doctors/DoctorCallToBook";
 import LanguageShortcut from "../d16/LanguageShortcut";
@@ -36,6 +40,7 @@ import AppliedFilterSummary from "../d21/AppliedFilterSummary";
 import d21 from "../d21/Design21Filters.module.css";
 import glass from "../d21/DiscoveryGlass.module.css";
 import Design21Refinements from "../d21/Design21Refinements";
+import DoctorResultsGrid from "../d21/DoctorResultsGrid";
 import FilterSearch from "../d21/FilterSearch";
 import MobileFilterPreferences from "../d21/MobileFilterPreferences";
 import MobileDoctorFilters from "../d21/MobileDoctorFilters";
@@ -73,6 +78,8 @@ interface Props {
     }>;
     gridClassName?: string;
 }
+const easeListingReturn = cubicBezier(...ease.standard);
+
 export default function Design3SearchResults({ catalogs, cardComponent: Card = DoctorCard, gridClassName = "" }: Props) {
     const Refinements = Design21Refinements;
     const refineDoctors = refineDesign21Doctors;
@@ -82,6 +89,8 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const listingPreview = resolveListingPreview(searchParams.get("listingPreview"));
     const pagePreview = resolveListingPagePreview(searchParams.get("discoveryPreview"));
     const reviewDiscovery = pagePreview === "latest";
+    const reducedMotion = useReducedMotion();
+    const filterLayoutTransition = { layout: { duration: reducedMotion ? 0 : duration.emphasis, ease: ease.out } };
     const pathname = usePathname();
     const router = useRouter();
     const landing = getDoctorLandingContext(pathname);
@@ -135,7 +144,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         previousBooking.current = bookingId;
         if (bookingId) {
             visitedCards.current.add(bookingId);
-            // Design A reveals its source before mounting the expanding surface.
+            // Centered dialogs open and close at the current document position.
             // The inline previews still restore their selected card here.
             if (!openedHere.current && listingPreview !== "a") {
                 const frame = requestAnimationFrame(() => {
@@ -183,10 +192,12 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     }
     const { isUserLoggedIn } = useAuthState();
     const sessionBookedDoctors = useDesign3BookedDoctors(doctorTab && true && isUserLoggedIn);
+    const historyMember = useSyncExternalStore(subscribeBookingMembers, getBookingMemberSelection, getServerBookingMemberSelection);
+    const firstMemberDemo = isUserLoggedIn && isNewPatientDemoSession();
     const bookedDoctors = useMemo(() => design17ConsultationHistory(sessionBookedDoctors, {
-        variant: "d21", live, authenticated: doctorTab && isUserLoggedIn,
-    }), [sessionBookedDoctors, live, doctorTab, isUserLoggedIn]);
-    const historyLabel = "Previously booked";
+        variant: "d21", live, authenticated: doctorTab && isUserLoggedIn, memberId: historyMember.selectedId, firstMemberDemo,
+    }), [sessionBookedDoctors, live, doctorTab, isUserLoggedIn, historyMember.selectedId, firstMemberDemo]);
+    const historyLabel = "Previously consulted";
     const [pendingUrl, setPendingUrl] = useState<string | null>(null);
     const detailsBookingUrl = useRef<string | null>(null);
     const [historyLogin, setHistoryLogin] = useState(false);
@@ -206,7 +217,14 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const [draftDate, setDraftDate] = useState("");
     const [draftHistory, setDraftHistory] = useState(false);
     const [draftCatalog, setDraftCatalog] = useState(emptyCatalogFilters);
-    const [visible, setVisible] = useState(16);
+    // A new refinement starts at one batch in the same render, avoiding a
+    // frame of the previous (possibly much longer) result window.
+    const [resultWindow, setResultWindow] = useState({ key: listingReturnTo, count: 16 });
+    const visible = resultWindow.key === listingReturnTo ? resultWindow.count : 16;
+    const setVisible = (value: number | ((count: number) => number)) => setResultWindow(previous => ({
+        key: listingReturnTo,
+        count: typeof value === "function" ? value(previous.key === listingReturnTo ? previous.count : 16) : value,
+    }));
     const [nearestUnits, setNearestUnits] = useState<Record<string, string>>({});
     const previouslyBooked = isUserLoggedIn && params.get("previouslyBooked") === "true";
     // Keep badges, date filters, ordering and counts in sync as slots expire.
@@ -224,17 +242,87 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         };
     }, [doctorTab, live]);
     const moreRef = useRef<HTMLDivElement>(null);
-    const returnToTopPending = useRef(false);
-    const returnToResultsTop = useCallback(() => {
-        if (!returnToTopPending.current)
-            return;
-        returnToTopPending.current = false;
-        {
-            const results = document.getElementById("d21-result-count");
-            if (results && results.getBoundingClientRect().top < 0)
-                results.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
-            return;
+    // Scrolling is independent of rendering the matching doctors. Consecutive edits
+    // share the same return, without re-rendering the directory when it finishes.
+    const resultsGrid = useRef<HTMLDivElement>(null);
+    const cancelListingReturn = useRef<(() => void) | null>(null);
+    useEffect(() => () => cancelListingReturn.current?.(), []);
+    const requestListingTop = useCallback(() => {
+        if (cancelListingReturn.current) return;
+        const grid = resultsGrid.current;
+        // Show results immediately. Let their entrance play where the user will see it.
+        if (grid && (window.scrollY > 0 || document.querySelector("dialog[open]"))) {
+            grid.dataset.returning = "";
         }
+        const events = new AbortController();
+        let waiting: MutationObserver | undefined;
+        let frame = 0;
+        const finish = () => {
+            if (events.signal.aborted) return;
+            events.abort();
+            waiting?.disconnect();
+            cancelAnimationFrame(frame);
+            if (grid) delete grid.dataset.returning;
+            cancelListingReturn.current = null;
+        };
+        cancelListingReturn.current = finish;
+        const scrollToTop = () => {
+            const dialog = document.querySelector("dialog[open]");
+            if (dialog) {
+                // City selection can stay open for multiple choices. Wait for the
+                // picker or exiting filter sheet to release focus and scroll.
+                waiting = new MutationObserver(() => {
+                    if (dialog.isConnected && dialog.hasAttribute("open")) return;
+                    waiting?.disconnect();
+                    frame = requestAnimationFrame(scrollToTop);
+                });
+                waiting.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["open"] });
+                return;
+            }
+            const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
+            if (lenis?.isStopped) {
+                // React can detach the dialog a frame before its cleanup restarts Lenis.
+                waiting = new MutationObserver(() => {
+                    if (lenis.isStopped) return;
+                    waiting?.disconnect();
+                    frame = requestAnimationFrame(scrollToTop);
+                });
+                waiting.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+                return;
+            }
+            if (window.scrollY === 0 && !lenis?.isScrolling) {
+                finish();
+                return;
+            }
+            const immediate = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            // A reader can interrupt the return and keep browsing at this position.
+            for (const event of ["wheel", "touchmove"]) {
+                window.addEventListener(event, finish, { once: true, passive: true, signal: events.signal });
+            }
+            window.addEventListener("keydown", event => {
+                if (event.defaultPrevented || !(event.target instanceof Element)) return;
+                if (event.target.closest("input, textarea, select, [contenteditable=true]")) return;
+                if (event.key === " " && event.target.closest("button, [role=button]")) return;
+                if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) finish();
+            }, { signal: events.signal });
+            if (lenis) {
+                const unsubscribe = lenis.on("scroll", () => {
+                    if (lenis.isStopped) finish();
+                });
+                events.signal.addEventListener("abort", unsubscribe, { once: true });
+                // Scale the return by distance and share it across successive filter edits.
+                const distance = Math.min(1, window.scrollY / (2 * window.innerHeight));
+                const seconds = duration.moderate + distance * (duration.slow - duration.moderate);
+                lenis.scrollTo(0, { duration: seconds, easing: easeListingReturn, immediate, onComplete: finish });
+            } else {
+                const animate = !immediate && window.scrollY > 0 && "onscrollend" in document;
+                if (animate) document.addEventListener("scrollend", finish, { once: true, signal: events.signal });
+                window.scrollTo({ top: 0, behavior: animate ? "smooth" : "instant" });
+                if (!animate) finish();
+            }
+        };
+        frame = requestAnimationFrame(scrollToTop);
+        window.addEventListener("popstate", finish, { once: true, signal: events.signal });
     }, []);
     const doctors = localDoctorSearch ? searchDesign17Directory(design16DoctorsInLocation(directory, location), query, design20SearchableIds)
         : live ? (request.data?.doctors ?? []).map(fromApiDoctor)
@@ -250,9 +338,8 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const recovery = !loading && !error && !results.length && (customDate || filters.availability !== "any")
         ? (findDesign21NextAvailability(doctors, filters, mode, "relevance", customDate, previouslyBooked, bookedDoctors, availabilityNow)) : null;
     const filterRecovery = !results.length && !recovery ? design21FilterRecovery(doctors, filters, mode, sort, customDate, previouslyBooked, bookedDoctors, availabilityNow) : null;
-    const catalog = catalogResults(catalogs, query, location, request.data);
-    const items = doctorTab ? [] : filterCatalog(catalog[tab.id as Exclude<SearchTabId, "doctors">], catalogFilters);
-    const currentItems = doctorTab ? [] : catalog[tab.id as Exclude<SearchTabId, "doctors">];
+    const currentItems = doctorTab ? [] : catalogResults(catalogs, query, location, request.data)[tab.id as Exclude<SearchTabId, "doctors">];
+    const items = doctorTab ? [] : filterCatalog(currentItems, catalogFilters);
     const total = doctorTab ? results.length : items.length;
     const shownDoctors = bookingId ? Math.max(visible, results.findIndex(doctor => doctor.id === bookingId) + 1) : visible;
     const filterCount = doctorTab ? activeFilterCount(filters) + Number(Boolean(customDate)) + Number(previouslyBooked) + Number(mode === "video") : Object.values(catalogFilters).flat().length;
@@ -268,12 +355,12 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         if (url.split("?")[0] !== pathname) {
             // Resolve a new server route so metadata and back/forward state stay correct.
             // Same-page refinements keep native history for instant, focus-preserving edits.
-            router[replace ? "replace" : "push"](url, { scroll: false });
+            router[replace ? "replace" : "push"](url, { scroll: doctorTab });
         }
         else
             window.history[replace ? "replaceState" : "pushState"](null, "", url);
     };
-    const update = (change: (next: URLSearchParams) => void, replace = false, returnToTop = false) => {
+    const update = (change: (next: URLSearchParams) => void, replace = false) => {
         const next = doctorListingParams(pathname, window.location.search);
         next.delete("tab");
         next.delete("city");
@@ -293,8 +380,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         if (location !== "All")
             next.set("location", location);
         change(next);
-        if (doctorTab && returnToTop && (filterDrawer))
-            returnToTopPending.current = true;
+        if (doctorTab) requestListingTop();
         navigate(doctorTab ? doctorListingUrl(pathname, next) : `${getSearchTabPath(tab.id)}?${next}`, replace);
     };
     const changeDoctorFilters = (nextFilters: DoctorFilterValues) => update((next) => {
@@ -302,12 +388,14 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
             next.delete(key);
             nextFilters[key].forEach((value) => next.append(key, value));
         }
+        next.delete("oneClinic");
+        if (nextFilters.oneClinic) next.set("oneClinic", "true");
         next.delete("availability");
         if (nextFilters.availability !== "any")
             next.set("availability", nextFilters.availability);
         if (nextFilters.availability !== filters.availability)
             next.delete("appointmentDate");
-    }, false, true);
+    });
     const changeCatalogFilters = (nextFilters: CatalogFilterValues) => update((next) => {
         for (const key of ["letters", "types", "hospitals", "genders"] as const) {
             next.delete(`${tab.id}.${key}`);
@@ -321,17 +409,17 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
             next.delete("previouslyBooked");
         }
         next.delete("mode");
-    }, false, true) : changeCatalogFilters(emptyCatalogFilters());
+    }) : changeCatalogFilters(emptyCatalogFilters());
     const changeDate = (date: string) => update(next => {
         next.delete("availability");
         next.delete("appointmentDate");
         if (date)
             next.set("appointmentDate", date);
-    }, false, true);
+    });
     const setHistory = (value: boolean) => update(next => { if (value)
         next.set("previouslyBooked", "true");
     else
-        next.delete("previouslyBooked"); }, false, true);
+        next.delete("previouslyBooked"); });
     const changeHistory = () => {
         if (isUserLoggedIn)
             setHistory(!previouslyBooked);
@@ -405,7 +493,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     };
     const stateKey = listingReturnTo;
     useEffect(() => {
-        setVisible(16);
+        setResultWindow(current => current.key === stateKey && current.count === 16 ? current : { key: stateKey, count: 16 });
         const preserveSheet = resetSheetStateKey.current === stateKey;
         resetSheetStateKey.current = null;
         if (!preserveSheet) setFilterDrawer(false);
@@ -419,17 +507,6 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         }
     }, [filterDrawer, router]);
     useEffect(() => {
-        if (!doctorTab || filterDrawer || !returnToTopPending.current)
-            return;
-        const frame = requestAnimationFrame(() => {
-            // A mobile drawer keeps Lenis stopped until its exit animation completes.
-            // AnimatePresence's onExitComplete handles that case after cleanup.
-            if (!document.querySelector("dialog[open]"))
-                returnToResultsTop();
-        });
-        return () => cancelAnimationFrame(frame);
-    }, [stateKey, doctorTab, filterDrawer, returnToResultsTop]);
-    useEffect(() => {
         const element = moreRef.current;
         // Reveal the next batch shortly before the user reaches the current end.
         if (!element || loading || error || visible >= total)
@@ -439,10 +516,12 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         observer.observe(element);
         return () => observer.disconnect();
     }, [total, visible, loading, error]);
-    const dateFilteredDoctors = (draft: boolean) => refineDoctors(doctors.map(doctor => withSelectedDoctorHospital(doctor, (draft ? draftDoctors : filters).hospitals)), { ...emptyDoctorFilters(), availability: (draft ? draftDoctors : filters).availability }, draft ? (draftVideo ? "video" : "hospital") : mode, "relevance", draft ? draftDate : customDate, draft ? draftHistory : previouslyBooked, bookedDoctors, availabilityNow, {}, scheduleContext);
-    const smartLanguage = getDesign16LanguageShortcut(doctors, filters, filterMode, location, availabilityNow, dateFilteredDoctors(false), true)?.value;
+    const getDateFilteredDoctors = (draft: boolean) => refineDoctors(doctors.map(doctor => withSelectedDoctorHospital(doctor, (draft ? draftDoctors : filters).hospitals)), { ...emptyDoctorFilters(), availability: (draft ? draftDoctors : filters).availability }, draft ? (draftVideo ? "video" : "hospital") : mode, "relevance", draft ? draftDate : customDate, draft ? draftHistory : previouslyBooked, bookedDoctors, availabilityNow, {}, scheduleContext);
+    const matchingDoctors = getDateFilteredDoctors(false);
+    const matchingDraftDoctors = filterDrawer ? getDateFilteredDoctors(true) : [];
+    const smartLanguage = getDesign16LanguageShortcut(doctors, filters, filterMode, location, availabilityNow, matchingDoctors, true)?.value;
     const doctorFilterProps = (draft: boolean): Omit<ComponentProps<typeof DoctorFilters>, "onChange" | "onClearCustomDate"> => ({
-        doctors, matchingDoctors: dateFilteredDoctors(draft), value: draft ? draftDoctors : filters,
+        doctors, matchingDoctors: draft ? matchingDraftDoctors : matchingDoctors, value: draft ? draftDoctors : filters,
         // Search matches live in their own popover; browsing keeps its accordion state.
         filterQuery: "",
         customDateLabel: (draft ? draftDate : customDate) ? dateLabel(draft ? draftDate : customDate) : undefined,
@@ -457,24 +536,35 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const renderFilters = (draft: boolean) => doctorTab
         ? <DoctorFilters {...doctorFilterProps(draft)} onChange={draft ? changeDraftDoctorFilters : changeDoctorFilters} onClearCustomDate={(draft ? clearDraftDate : clearDate)}/>
         : <CatalogFilters tab={tab.id} items={currentItems} value={draft ? draftCatalog : catalogFilters} onChange={draft ? setDraftCatalog : changeCatalogFilters}/>;
-    const draftCount = doctorTab ? (refineDoctors(doctors, draftDoctors, (draftVideo ? "video" : "hospital"), sort, draftDate, draftHistory, bookedDoctors, availabilityNow, {}, scheduleContext).length) : filterCatalog(currentItems, draftCatalog).length;
+    const draftCount = !filterDrawer ? 0 : doctorTab ? (refineDoctors(doctors, draftDoctors, (draftVideo ? "video" : "hospital"), sort, draftDate, draftHistory, bookedDoctors, availabilityNow, {}, scheduleContext).length) : filterCatalog(currentItems, draftCatalog).length;
     const sample = !live || !apiCategory;
     const draftHasFilters = draftSort !== "relevance" || activeFilterCount(draftDoctors) > 0 || Boolean(draftDate) || draftHistory || draftVideo;
-    const clearDraftFilters = () => { setDraftSort("relevance"); setDraftDoctors(emptyDoctorFilters()); setDraftVideo(false); setDraftDate(""); setDraftHistory(false); setDraftFilterQuery(""); };
     const mobileDraft = { filters: draftDoctors, date: draftDate, video: draftVideo, sort: draftSort, history: draftHistory };
     const mobileApplied = { filters, date: customDate, video: mode === "video", sort, history: previouslyBooked };
-    const resetDraftCategory = () => {
-        const next = resetMobileFilterCategory(mobileFilterCategory, mobileDraft);
-        setDraftDoctors(next.filters); setDraftDate(next.date); setDraftVideo(next.video); setDraftSort(next.sort); setDraftHistory(next.history); setDraftFilterQuery("");
+    const commitFilterSheetReset = (reset: URLSearchParams) => {
         const applied = doctorListingParams(pathname, window.location.search);
-        const reset = resetMobileFilterCategoryParams(mobileFilterCategory, applied);
         if (reset.toString() === applied.toString()) return;
         const url = doctorListingUrl(pathname, reset);
+        requestListingTop();
         resetSheetStateKey.current = design20ListingReturnTo(url);
         resetRouteNeedsRefresh.current ||= url.split("?")[0] !== pathname;
         // Native history updates the applied results without remounting the
         // sheet, including when clearing a route's defining speciality.
         window.history.pushState(null, "", url);
+    };
+    const clearDraftFilters = () => {
+        setDraftSort("relevance"); setDraftDoctors(emptyDoctorFilters()); setDraftVideo(false);
+        setDraftDate(""); setDraftHistory(false); setDraftFilterQuery(""); setFilterQuery("");
+        setDraftCatalog(emptyCatalogFilters());
+        if (doctorTab) {
+            setNearestUnits({});
+            commitFilterSheetReset(resetAllMobileFiltersParams(doctorListingParams(pathname, window.location.search)));
+        } else changeCatalogFilters(emptyCatalogFilters());
+    };
+    const resetDraftCategory = () => {
+        const next = resetMobileFilterCategory(mobileFilterCategory, mobileDraft);
+        setDraftDoctors(next.filters); setDraftDate(next.date); setDraftVideo(next.video); setDraftSort(next.sort); setDraftHistory(next.history); setDraftFilterQuery("");
+        commitFilterSheetReset(resetMobileFilterCategoryParams(mobileFilterCategory, doctorListingParams(pathname, window.location.search)));
     };
     const mobilePreferences = {
         video: draftVideo, onVideoChange: () => setDraftVideo(!draftVideo),
@@ -487,16 +577,15 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         date: draftDate, onDateChange: setDraftDate,
         minDate: indiaDate(availabilityNow), maxDate: indiaDate(availabilityNow, DESIGN16_BOOKING_DAYS - 1),
     };
-    const filterHeading = <div className={styles.filterHeading}><h2><Filter size={16} aria-hidden/>Filters</h2>{(filterCount > 0) && <button type="button" disabled={filterCount === 0} aria-hidden={filterCount === 0} aria-label="Clear all filters" onClick={event => { const panel = event.currentTarget.closest("aside"); clearFilters(); setFilterQuery(""); panel?.querySelector<HTMLElement>("[data-filter-search] input")?.focus({ preventScroll: true }); }}>Clear all</button>}</div>;
-    return <motion.div className={`${styles.page} ${doctorTab ? `${styles.doctorPage} ${ui.theme}` : ""}`} data-design={"d21"} data-nav-theme="light" data-discovery-review={doctorTab && reviewDiscovery || undefined} style={discoveryHeroMotion.pageStyle}>
-    {doctorTab && reviewDiscovery && <motion.div aria-hidden className={styles.discoveryBackdrop} style={discoveryHeroMotion.backdropStyle} />}
+    const filterHeading = <div className={styles.filterHeading}><h2><Funnel size={16} aria-hidden/>Filters</h2>{(filterCount > 0) && <button type="button" disabled={filterCount === 0} aria-hidden={filterCount === 0} aria-label="Clear all filters" onClick={event => { const panel = event.currentTarget.closest("aside"); clearFilters(); setFilterQuery(""); panel?.querySelector<HTMLElement>("[data-filter-search] input")?.focus({ preventScroll: true }); }}><BookingActionLabel>Clear all</BookingActionLabel></button>}</div>;
+    return <motion.div className={`${styles.page} ${doctorTab ? `${styles.doctorPage} ${ui.theme}` : ""}`} data-design={"d21"} data-doctor-listing={doctorTab || undefined} data-nav-theme="light" data-discovery-review={doctorTab && reviewDiscovery || undefined} style={discoveryHeroMotion.pageStyle}>
     {doctorTab && <p id="d3-refinement-help" className={styles.srOnly}>{"Filters update matching doctors. Sort changes their order. Video consultation limits results to doctors offering video."}</p>}
-    {(doctorTab ? <DoctorSearchTop compactHeading={pagePreview === "v1"} heroMotionStyle={discoveryHeroMotion.heroStyle} reviewDiscovery={reviewDiscovery} compactMobile={true} hideTotal={true} allConsultationTypes={mode !== "video"} locationFirst={true} query={query} location={location} total={total} mode={mode} heading={doctorCopy.heading} summary={doctorCopy.summary} loading={loading} error={error} filterCount={filterCount} onOpenFilters={openFilters} onQuery={(value) => update((next) => { if (value)
+    {(doctorTab ? <DoctorSearchTop onShowResults={requestListingTop} compactHeading={pagePreview === "v1"} heroMotionStyle={discoveryHeroMotion.heroStyle} reviewDiscovery={reviewDiscovery} compactMobile={true} hideTotal={true} allConsultationTypes={mode !== "video"} locationFirst={true} query={query} location={location} total={total} mode={mode} heading={doctorCopy.heading} summary={doctorCopy.summary} loading={loading} error={error} filterCount={filterCount} onOpenFilters={openFilters} onQuery={(value) => update((next) => { if (value)
             next.set("q", value);
         else
             next.delete("q"); }, true)} onLocation={(value) => update((next) => { next.delete("location"); next.delete("nearby"); if (value !== "All")
             next.set("location", value); if (next.get("sort") === "nearest")
-            next.delete("sort"); }, false, true)}>
+            next.delete("sort"); })}>
       {<Refinements compactMobile={true} videoSmartFilter={true} onOpenFilters={openFilters} onOpenFilterCategory={openFilterCategory} filterCount={filterCount} location={location} mode={mode} sort={sort} filters={filters} date={customDate} minDate={indiaDate(availabilityNow)} maxDate={indiaDate(availabilityNow, DESIGN16_BOOKING_DAYS - 1)} hasDates={hasDates} loading={loading} error={error} historyRequiresLogin={!isUserLoggedIn} historySelected={previouslyBooked} historyLabel={historyLabel} onNearMe={city => { setNearestUnits({}); update(next => { {
                 next.delete("location");
                 next.delete("nearby");
@@ -504,16 +593,16 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
                     next.set("location", city);
                     next.set("nearby", city);
                 }
-            } }, false, true); }} onModeChange={value => update(next => { if (value !== "video")
+            } }); }} onModeChange={value => update(next => { if (value !== "video")
                 next.delete("mode");
             else
                 next.set("mode", value); if (value === "video" && next.get("sort") === "nearest")
-                next.delete("sort"); }, false, true)} onSortChange={value => { if (value === "nearest")
+                next.delete("sort"); })} onSortChange={value => { if (value === "nearest")
                 setNearestUnits({}); update(next => { if (value === "relevance")
                 next.delete("sort");
             else
-                next.set("sort", value); }, false, true); }} onFiltersChange={changeDoctorFilters} onDateChange={changeDate} onHistoryChange={changeHistory}>
-        <LanguageShortcut reserveSelectionClear doctors={doctors} matchingDoctors={dateFilteredDoctors(false)} filters={filters} mode={filterMode} location={location} now={availabilityNow} requireSuppliedLanguage={true} onChange={changeDoctorFilters}/>
+                next.set("sort", value); }); }} onFiltersChange={changeDoctorFilters} onDateChange={changeDate} onHistoryChange={changeHistory}>
+        <LanguageShortcut reserveSelectionClear doctors={doctors} matchingDoctors={matchingDoctors} filters={filters} mode={filterMode} location={location} now={availabilityNow} requireSuppliedLanguage={true} onChange={changeDoctorFilters}/>
         {false}
       </Refinements>}
       {<AppliedFilterSummary value={filters} smartLanguage={smartLanguage} extraChips={appliedExtraChips} onChange={changeDoctorFilters}/>}
@@ -528,18 +617,18 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         <div><p className={styles.eyebrow}>Care that’s right for you</p><h1 id="d3-results-title" tabIndex={-1}>{titles[tab.id]}</h1>
           <p className={styles.context}>{query.trim() ? <>Results for <strong>“{query.trim()}”</strong> · </> : null}{location === "All" ? "Across Narayana Health" : location}</p>
         </div>
-        <button type="button" className={styles.mobileFilter} onClick={openFilters} aria-haspopup="dialog"><Filter size={18} aria-hidden/>Filters{filterCount > 0 && <span>{filterCount}</span>}</button>
+        <button type="button" className={styles.mobileFilter} onClick={openFilters} aria-haspopup="dialog"><Funnel size={18} aria-hidden/>Filters{filterCount > 0 && <span>{filterCount}</span>}</button>
       </header>}
       <div className={`${styles.layout} ${""}`}>
-        <aside className={`${styles.sidebar} ${doctorTab && reviewDiscovery ? glass.glass : ""}`} aria-label={`${tab.label} filters`} aria-describedby={doctorTab ? "d3-refinement-help" : undefined} data-lenis-prevent data-d3-ui>
+        <motion.aside layout={doctorTab && !reducedMotion ? "position" : false} layoutDependency={listingReturnTo} transition={filterLayoutTransition} className={`${styles.sidebar} ${doctorTab && reviewDiscovery ? glass.glass : ""}`} aria-label={`${tab.label} filters`} aria-describedby={doctorTab ? "d3-refinement-help" : undefined} data-lenis-prevent data-d3-ui>
           {<div className={d21.filterTools} data-filter-tools>{filterHeading}</div>}
           <FilterScrollArea key={tab.id}>{<div className={d21.scrollSearch}>{renderFilterSearch(false)}</div>}{doctorTab && true && false && <SidebarDoctorFilters value={filters} onChange={changeDoctorFilters} onClearAll={clearFilters} extraChips={appliedExtraChips}/>}{renderFilters(false)}</FilterScrollArea>
-        </aside>
+        </motion.aside>
         <section className={styles.results} aria-label={tab.label}>
           {false}
           <div hidden={false} inert={false} className={undefined}>
           {doctorTab && true && <>
-            <p id="d21-result-count" tabIndex={-1} className={d21.srOnly} role="status" aria-live="polite" aria-atomic="true">{loading ? "Finding doctors…" : error ? "Results unavailable" : "Doctor results updated"}</p>
+            <p id="d21-result-count" tabIndex={-1} className={d21.srOnly} role="status" aria-live="polite" aria-atomic="true">{loading ? "Finding doctors…" : error ? "Results unavailable" : `${total} ${total === 1 ? "doctor matches" : "doctors match"} your search and filters`}</p>
             {incompatibleHospitals.length > 0 && <p className={d21.recovery}>A selected hospital is not in these search results.
               <button type="button" onClick={() => changeDoctorFilters({ ...filters, hospitals: filters.hospitals.filter(name => !incompatibleHospitals.includes(name)) })}>Clear unavailable hospital filters</button>
             </p>}
@@ -549,15 +638,20 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
             {sample && <span className={styles.sample}><Info size={14} aria-hidden/>Sample directory</span>}
           </div>}
           {!sample && doctorTab && !loading && !error && <p className={styles.dataNote}>Contact NH to confirm appointment times and consultation fees.</p>}
-          <div className={`${styles.grid} ${doctorTab ? gridClassName || styles.doctorGrid : ""}`} data-doctor-results-grid={doctorTab || undefined} aria-busy={loading}>
-            {loading ? <ResultSkeletons doctors={doctorTab}/> : error || !total ? <SearchState recovery={recovery ? { message: `The next matching appointments are on ${dateLabel(recovery.date)}. Your other filters will stay selected.`, label: `View ${dateLabel(recovery.date)}`, onApply: () => changeDate(recovery.date) } : filterRecovery ? { message: `${filterRecovery.count} doctors are available without the ${filterRecovery.label} filter. Your other preferences will stay selected.`, label: `Clear ${filterRecovery.label} filter`, onApply: () => changeDoctorFilters(filterRecovery.filters) } : undefined} emptyState={previouslyBooked ? {
+          {doctorTab ? <DoctorResultsGrid
+            gridRef={resultsGrid}
+            className={`${styles.grid} ${gridClassName || styles.doctorGrid}`}
+            resultKey={listingReturnTo} loading={loading} error={error}
+            fallback={loading ? <ResultSkeletons doctors/> : <SearchState recovery={recovery ? { message: `The next matching appointments are on ${dateLabel(recovery.date)}. Your other filters will stay selected.`, label: `View ${dateLabel(recovery.date)}`, onApply: () => changeDate(recovery.date) } : filterRecovery ? { message: `${filterRecovery.count} doctors are available without the ${filterRecovery.label} filter. Your other preferences will stay selected.`, label: `Clear ${filterRecovery.label} filter`, onApply: () => changeDoctorFilters(filterRecovery.filters) } : undefined} emptyState={previouslyBooked ? {
                 title: bookedDoctors.size ? `No ${historyLabel.toLowerCase()} doctors match` : `No ${historyLabel.toLowerCase()} doctors yet`,
-                message: bookedDoctors.size ? `Try another location or remove a filter to find a doctor you’ve ${"booked"} before.` : "Doctors you book will appear here, making your next visit easier.",
+                message: bookedDoctors.size ? `Try another location or remove a filter to find a doctor you’ve consulted before.` : "Doctors you book will appear here, making your next visit easier.",
                 action: "Browse doctors",
-            } : undefined} error={error} filtered={filterCount > 0} onRetry={request.retry} onReset={previouslyBooked ? () => setHistory(false) : filterCount ? clearFilters : () => update((next) => { next.delete("q"); next.delete("location"); })}/>
-            : doctorTab ? results.slice(0, shownDoctors).map((doctor, index) => <Card key={`${doctor.id}:${sort === "nearest"}`} browsingPreview={listingPreview === "2"} expandingPreview={listingPreview === "a"} doctor={doctor} mode={design21CardMode(doctor, mode, availabilityNow)} live={live} bookedEarlier={bookedDoctors.has(doctor.id)} onBook={book} onDetails={setDoctorDetails} priority={index < 3} bookingDate={customDate} listingReturnTo={listingReturnTo} cardDesign={"d20"} focusTerms={[...filters.expertise, query]} active={bookingId === doctor.id} onClose={closeBookingCard} initialSelection={bookingId === doctor.id ? activeCardSelection : undefined} resume={resumeCard} onHospitalChange={sort === "nearest" ? hospital => chooseNearestUnit(doctor.id, hospital) : undefined}/>)
-                : items.slice(0, visible).map((item) => <ResultCard key={item.id} item={item} onDetails={() => setItemDetails(item)}/>)}
-          </div>
+            } : undefined} error={error} filtered={filterCount > 0} onRetry={request.retry} onReset={previouslyBooked ? () => setHistory(false) : filterCount ? clearFilters : () => update((next) => { next.delete("q"); next.delete("location"); })}/>}
+            cards={results.slice(0, shownDoctors).map((doctor, index) => ({ id: doctor.id, content: <Card browsingPreview={listingPreview === "2"} expandingPreview={listingPreview === "a"} doctor={doctor} mode={design21CardMode(doctor, mode, availabilityNow)} live={live} bookedEarlier={bookedDoctors.has(doctor.id)} onBook={book} onDetails={setDoctorDetails} priority={index < 3} bookingDate={customDate} listingReturnTo={listingReturnTo} cardDesign={"d20"} focusTerms={[...filters.expertise, query]} active={bookingId === doctor.id} onClose={closeBookingCard} initialSelection={bookingId === doctor.id ? activeCardSelection : undefined} resume={resumeCard} onHospitalChange={sort === "nearest" ? hospital => chooseNearestUnit(doctor.id, hospital) : undefined}/> }))}
+          /> : <div className={styles.grid} aria-busy={loading}>
+            {loading ? <ResultSkeletons doctors={false}/> : error || !total ? <SearchState error={error} filtered={filterCount > 0} onRetry={request.retry} onReset={filterCount ? clearFilters : () => update(next => { next.delete("q"); next.delete("location"); })}/>
+              : items.slice(0, visible).map(item => <ResultCard key={item.id} item={item} onDetails={() => setItemDetails(item)}/>)}
+          </div>}
           {doctorTab && <p className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{!loading && !error && visible > 16 ? "More doctors loaded" : ""}</p>}
           {!loading && !error && total > 0 && <div ref={moreRef} className={styles.more} data-d3-ui>{!(doctorTab && true) && <p>Showing {Math.min(visible, total)} of {total}</p>}{!doctorTab && visible < total && <button type="button" className={styles.secondaryButton} onClick={() => setVisible((value) => Math.min(value + 16, total))}>Show more results</button>}</div>}
           {doctorTab && <div hidden={loading || error || visible < total}>
@@ -569,7 +663,6 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     </div>
     <AnimatePresence onExitComplete={() => {
             requestAnimationFrame(() => {
-                returnToResultsTop();
                 const url = detailsBookingUrl.current;
                 if (url) {
                     detailsBookingUrl.current = null;
@@ -577,7 +670,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
                 }
             });
         }}>
-    {filterDrawer && <SearchDialog key="filters" className={doctorTab ? mobileFilters.sheet : undefined} title={doctorTab && true ? "Filters" : "Refine your search"} mobileOnly doctorPreview={doctorTab} onClose={() => setFilterDrawer(false)} headerAction={draftHasFilters ? <button type="button" className={d21.drawerClear} aria-label="Clear all filters" onClick={event => { const dialog = event.currentTarget.closest("dialog"); clearDraftFilters(); const tab = dialog?.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]'); if (tab?.getClientRects().length) tab.focus({ preventScroll: true }); else Array.from(dialog?.querySelectorAll<HTMLInputElement>('[data-filter-search] input') ?? []).find(input => input.getClientRects().length)?.focus(); }}>Clear all</button> : undefined} footer={<>
+    {filterDrawer && <SearchDialog key="filters" className={doctorTab ? mobileFilters.sheet : undefined} title={doctorTab && true ? "Filters" : "Refine your search"} mobileOnly doctorPreview={doctorTab} onClose={() => setFilterDrawer(false)} headerAction={draftHasFilters ? <button type="button" className={d21.drawerClear} aria-label="Clear all filters" onClick={() => { clearDraftFilters(); setFilterDrawer(false); }}><BookingActionLabel>Clear all</BookingActionLabel></button> : undefined} footer={<>
       {doctorTab && <span className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{loading ? "Searching…" : error ? "Results unavailable" : `${draftCount} ${draftCount === 1 ? "doctor matches" : "doctors match"} your filters`}</span>}
       {false}
       <button type="button" disabled={draftCount === 0} className={styles.primaryButton} onClick={() => {
@@ -594,6 +687,8 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
                                 next.delete(key);
                                 draftDoctors[key].forEach(value => next.append(key, value));
                             }
+                            next.delete("oneClinic");
+                            if (draftDoctors.oneClinic) next.set("oneClinic", "true");
                             next.delete("availability");
                             next.delete("appointmentDate");
                             next.delete("previouslyBooked");
@@ -603,13 +698,13 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
                                 next.set("availability", draftDoctors.availability);
                             if (draftHistory)
                                 next.set("previouslyBooked", "true");
-                        }, false, true);
+                        });
                     else if (doctorTab)
                         changeDoctorFilters(draftDoctors);
                     else
                         changeCatalogFilters(draftCatalog);
                     setFilterDrawer(false);
-                }}>{doctorTab ? <><span className={mobileFilters.applyLabel}>Apply filters</span><span className={mobileFilters.showLabel}>Show {draftCount} {draftCount === 1 ? "doctor" : "doctors"}</span></> : <>Show {draftCount} {draftCount === 1 ? "result" : "results"}</>}</button>
+                }}>Apply</button>
       {doctorTab && (mobileFilterCategoryCount(mobileFilterCategory, mobileDraft) > 0 || mobileFilterCategoryCount(mobileFilterCategory, mobileApplied) > 0) && <button type="button" className={mobileFilters.resetCategory} onClick={event => {
         const tab = event.currentTarget.closest("dialog")?.querySelector<HTMLButtonElement>('[role="tab"][aria-selected="true"]');
         resetDraftCategory();

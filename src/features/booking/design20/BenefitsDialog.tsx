@@ -1,14 +1,18 @@
 "use client";
 
+import { dismissBookingSheet } from "../shared/dismissBookingSheet";
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { useEffect, useId, useRef, useState } from "react";
-import { Check, X } from "lucide-react";
+import { X } from "lucide-react";
 import type Lenis from "lenis";
 import { COUPONS, SPONSORSHIP_PLANS, design20Pricing, isDesign20CouponEligible, type SponsorshipId } from "./pricing";
-import BenefitIcon, { SponsorMark } from "./BenefitIcon";
 import styles from "./BenefitsDialog.module.css";
+import BenefitApplied, { type AppliedOffer } from "./BenefitApplied";
+import BenefitOfferCard from "./BenefitOfferCard";
+import type { BenefitKind } from "./BenefitIcon";
 
 interface BenefitsDialogProps {
-  kind: "coupon" | "sponsorship";
+  kind: BenefitKind;
   fee: string;
   discountCode?: string;
   sponsorshipId?: SponsorshipId | null;
@@ -23,11 +27,17 @@ interface BenefitsDialogProps {
 export default function BenefitsDialog({ kind, fee, discountCode, sponsorshipId, memberName, onCoupon, onSponsorship, onClose, busy = false, context = "appointment" }: BenefitsDialogProps) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  const codeInput = useRef<HTMLInputElement>(null);
+  const close = () => dismissBookingSheet(dialog.current, onClose);
   const startedOnBackdrop = useRef(false);
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
+  const [selectedOffer, setApplied] = useState<AppliedOffer | null>(null);
   const coupons = kind === "coupon";
-  const pricing = design20Pricing(fee, discountCode, sponsorshipId);
+  const pricing = design20Pricing(fee, discountCode, sponsorshipId, kind === "credits");
+  const applied: AppliedOffer | null = kind === "credits"
+    ? { kind, label: "Health credits", saving: pricing.healthCreditsDiscount }
+    : selectedOffer;
 
   useEffect(() => {
     const element = dialog.current;
@@ -37,15 +47,24 @@ export default function BenefitsDialog({ kind, fee, discountCode, sponsorshipId,
     const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
     const wasStopped = lenis?.isStopped ?? false;
     element.showModal();
-    document.body.style.overflow = "hidden";
+    element.querySelector<HTMLButtonElement>("[data-benefit-done]")?.focus({ preventScroll: true });
+    document.body.style.setProperty("overflow", "hidden");
     if (!wasStopped) lenis?.stop();
     return () => {
       element.close();
-      document.body.style.overflow = overflow;
+      document.body.style.setProperty("overflow", overflow);
       if (!wasStopped) lenis?.start();
       if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);
+
+  const confirmOffer = (label: string, saving: string, sponsorId?: SponsorshipId) => {
+    if (context === "appointment" && dialog.current) {
+      setApplied({ kind, label, saving, sponsorId, origin: dialog.current.getBoundingClientRect() });
+    } else {
+      close();
+    }
+  };
 
   const applyCoupon = (value: string) => {
     const normalized = value.trim().toUpperCase();
@@ -57,67 +76,97 @@ export default function BenefitsDialog({ kind, fee, discountCode, sponsorshipId,
       setError("This coupon does not meet the minimum payable amount.");
       return;
     }
-    if (onCoupon(normalized)) onClose();
-    else setError("Your booking changed. Close this panel and try again.");
+    if (!onCoupon(normalized)) {
+      setError("Your booking changed. Close this panel and try again.");
+    } else if (!normalized && context === "appointment") {
+      setCode("");
+      setError("");
+    } else if (normalized && normalized !== pricing.coupon?.code) {
+      confirmOffer(normalized, design20Pricing(fee, normalized, sponsorshipId).couponDiscount);
+    } else {
+      close();
+    }
   };
 
   const applySponsorship = (value: SponsorshipId | null) => {
-    if (onSponsorship(value)) onClose();
-    else setError("Your booking changed. Close this panel and try again.");
+    if (!onSponsorship(value)) {
+      setError("Your booking changed. Close this panel and try again.");
+      return;
+    }
+    const next = design20Pricing(fee, discountCode, value);
+    if (!value && context === "appointment") {
+      setError("");
+    } else if (value !== sponsorshipId && next.sponsorship) {
+      confirmOffer(next.sponsorship.label, next.sponsorshipDiscount, next.sponsorship.id);
+    } else {
+      close();
+    }
   };
 
   return <dialog
     ref={dialog}
     className={styles.dialog}
     data-benefit={kind}
+    data-applied={applied ? true : undefined}
+    data-context={context}
     aria-labelledby={`${id}-heading`}
-    aria-describedby={`${id}-description`}
+    aria-describedby={applied ? `${id}-heading-offer` : context === "checkup" ? `${id}-description` : undefined}
     data-lenis-prevent
-    onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}
+    onCancel={event => { event.preventDefault(); if (!busy) close(); }}
     onPointerDown={event => { startedOnBackdrop.current = event.target === event.currentTarget; }}
-    onClick={event => { if (!busy && startedOnBackdrop.current && event.target === event.currentTarget) onClose(); }}
+    onClick={event => { if (!busy && startedOnBackdrop.current && event.target === event.currentTarget) close(); }}
   >
-    <div className={styles.surface}>
-      <span className={styles.handle} aria-hidden />
-      <header className={styles.header}>
-        <span className={styles.headingIcon} aria-hidden><BenefitIcon kind={coupons ? "coupon" : "sponsorship"} /></span>
-        <div><h2 id={`${id}-heading`}>{coupons ? "Coupons for you" : "Sponsorship benefits"}</h2><p id={`${id}-description`}>{coupons ? `Savings for your ${context}` : memberName ? `Available for ${memberName}` : `Available for your ${context}`}</p></div>
-        <button type="button" className={styles.close} aria-label="Close benefits" disabled={busy} onClick={onClose}><X size={20} aria-hidden /></button>
+    {applied ? <BenefitApplied offer={applied} headingId={`${id}-heading`} onClose={close} /> : <div className={styles.surface}>
+      <header className={styles.header} data-booking-header="modal">
+        <h2 id={`${id}-heading`}>{coupons ? "Coupons for you" : "Sponsorship benefits"}</h2>
+        <button type="button" className={styles.close} aria-label={coupons ? "Close coupons" : "Close sponsorship benefits"} disabled={busy} onClick={close}><X size={20} aria-hidden /></button>
       </header>
-
-      {coupons ? <>
-        <form className={styles.codeForm} onSubmit={event => { event.preventDefault(); applyCoupon(code); }}>
-          <label htmlFor={`${id}-code`}>Have a coupon code?</label>
-          <div><input id={`${id}-code`} value={code} placeholder="Enter code" autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={24} disabled={busy} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} onChange={event => { setCode(event.target.value.toUpperCase()); setError(""); }} /><button type="submit" className={styles.apply} aria-label="Apply entered coupon code" disabled={busy || !code.trim()}>Apply</button></div>
-        </form>
-        {error && <p id={`${id}-error`} className={styles.error} role="alert">{error}</p>}
-        <ul className={styles.offers} aria-label="Available coupons">
-          {COUPONS.map(coupon => {
-            const eligible = isDesign20CouponEligible(fee, coupon.code, sponsorshipId);
-            const selected = pricing.coupon?.code === coupon.code && pricing.hasCoupon;
-            const saving = design20Pricing(fee, coupon.code, sponsorshipId).couponDiscount;
-            return <li key={coupon.code} className={`${styles.offer} ${selected ? styles.selected : ""}`}>
-              <div className={styles.offerCopy}><span className={styles.code}>{coupon.code}</span><h3>{eligible ? `Save ${saving}` : coupon.title}</h3><p>{context === "checkup" ? coupon.description.replace("consultation", "checkup") : coupon.description}</p>{!eligible && <small>Not eligible for this payable amount</small>}</div>
-              <div className={styles.offerAction}>{selected ? <span className={styles.applied}><Check className={styles.check} size={16} strokeWidth={2.5} aria-hidden />Applied</span> : <button className={styles.apply} type="button" disabled={busy || !eligible} aria-label={`Apply ${coupon.code}`} onClick={() => applyCoupon(coupon.code)}>Apply</button>}</div>
-            </li>;
-          })}
-        </ul>
-        {pricing.hasCoupon && <footer className={styles.footer}><button className={styles.remove} type="button" disabled={busy} onClick={() => applyCoupon("")}>Remove coupon</button></footer>}
-      </> : <>
-        <ul className={styles.offers} aria-label="Available sponsorship benefits">
-          {SPONSORSHIP_PLANS.map(plan => {
-            const selected = plan.id === sponsorshipId;
-            const saving = design20Pricing(fee, undefined, plan.id).sponsorshipDiscount;
-            return <li className={`${styles.offer} ${styles.planOffer} ${selected ? styles.selected : ""}`} key={plan.id}>
-              <SponsorMark id={plan.id} />
-              <div className={styles.offerCopy}><strong className={styles.planName}>{plan.label}</strong><h3>Save {saving}</h3><p>{context === "checkup" ? plan.description.replace("consultation", "checkup") : plan.description}</p></div>
-              <div className={styles.offerAction}>{selected ? <span className={styles.applied}><Check className={styles.check} size={16} strokeWidth={2.5} aria-hidden />Applied</span> : <button className={styles.apply} type="button" disabled={busy} aria-label={`Apply ${plan.label}`} onClick={() => applySponsorship(plan.id)}>Apply</button>}</div>
-            </li>;
-          })}
-        </ul>
-        {pricing.hasSponsorship && <footer className={styles.footer}><button className={styles.remove} type="button" disabled={busy} onClick={() => applySponsorship(null)}>Remove sponsorship benefit</button></footer>}
-        {error && <p className={styles.error} role="alert">{error}</p>}
-      </>}
-    </div>
+      <div className={styles.scrollBody}>
+        {context === "checkup" && <p className={styles.description} id={`${id}-description`}>{coupons ? "Savings for your checkup" : memberName ? `Available for ${memberName}` : "Available for your checkup"}</p>}
+        {coupons ? <>
+          <form className={styles.codeForm} onSubmit={event => { event.preventDefault(); if (code.trim() && !busy) applyCoupon(code); }}>
+            <label className={styles.srOnly} htmlFor={`${id}-code`}>Coupon code</label>
+            <div>
+              <input ref={codeInput} id={`${id}-code`} value={code} placeholder="Enter coupon code" autoCapitalize="characters" autoComplete="off" spellCheck={false} maxLength={24} disabled={busy} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} onChange={event => { setCode(event.target.value.toUpperCase()); setError(""); }} />
+              {code && (
+                <button type="button" className={styles.clearCode} aria-label="Clear coupon code" disabled={busy} onClick={() => {
+                  setCode("");
+                  setError("");
+                  codeInput.current?.focus();
+                }}>
+                  <X size={16} aria-hidden />
+                </button>
+              )}
+              {code.trim() && <button type="submit" className={styles.apply} aria-label="Apply entered coupon code" disabled={busy}><BookingActionLabel>Apply</BookingActionLabel></button>}
+            </div>
+            {error && <p id={`${id}-error`} className={styles.error} role="alert">{error}</p>}
+          </form>
+          <ul className={styles.offers} aria-label="Available coupons">
+            {COUPONS.map(coupon => {
+              const eligible = isDesign20CouponEligible(fee, coupon.code, sponsorshipId);
+              const selected = pricing.coupon?.code === coupon.code && pricing.hasCoupon;
+              const saving = design20Pricing(fee, coupon.code, sponsorshipId).couponDiscount;
+              return <BenefitOfferCard kind="coupon" key={coupon.code} name={coupon.code}
+                saving={eligible ? `${selected ? "You saved" : "Save"} ${saving} on this booking` : coupon.title}
+                description={coupon.percent ? `${coupon.percent}% off the ${context === "checkup" ? "checkup" : "consultation"} fee, up to ₹${coupon.maximum}.` : `Minimum payable ₹${coupon.minimum}${pricing.hasSponsorship ? " after sponsorship" : ""}.`}
+                selected={selected} disabled={busy} eligible={eligible}
+                onApply={() => applyCoupon(coupon.code)} onRemove={() => applyCoupon("")} />;
+            })}
+          </ul>
+        </> : <>
+          <ul className={styles.offers} aria-label="Available sponsorship benefits">
+            {SPONSORSHIP_PLANS.map(plan => {
+              const selected = plan.id === sponsorshipId;
+              const saving = design20Pricing(fee, undefined, plan.id).sponsorshipDiscount;
+              return <BenefitOfferCard kind="sponsorship" key={plan.id} name={plan.label} sponsorId={plan.id}
+                saving={`${selected ? "You saved" : "Save"} ${saving} on this booking`}
+                description={context === "checkup" ? plan.description.replace("consultation", "checkup") : plan.description}
+                selected={selected} disabled={busy} onApply={() => applySponsorship(plan.id)} onRemove={() => applySponsorship(null)} />;
+            })}
+          </ul>
+          {error && <p className={styles.error} role="alert">{error}</p>}
+        </>}
+      </div>
+    </div>}
   </dialog>;
 }

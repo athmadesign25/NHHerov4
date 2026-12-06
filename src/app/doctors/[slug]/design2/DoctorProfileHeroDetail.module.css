@@ -1,0 +1,20 @@
+.detail { position: relative; display: flex; align-items: center; min-height: var(--space-32); min-width: 0; max-width: 100%; }
+.measure { display: block; position: absolute; inset: 0; overflow: hidden; visibility: hidden; white-space: nowrap; pointer-events: none; }
+.text { display: block; min-width: 0; margin: 0; font: inherit; overflow-wrap: anywhere; }
+.copy { flex: 1; }
+.jump { display: flex; align-items: center; gap: var(--space-4); width: 100%; min-height: var(--space-32); min-width: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: color var(--duration-base) var(--ease-out); }
+.chevron { position: relative; display: grid; place-items: center; flex: 0 0 var(--space-24); align-self: stretch; }
+.chevron::before { content: ""; position: absolute; inset: 50% 0 auto; height: var(--space-24); transform: translateY(-50%); border-radius: var(--radius-full); background: rgba(var(--white-rgb), 0.1); opacity: 0; transition: opacity var(--duration-fast) var(--ease-out); }
+.chevron svg { position: relative; width: var(--space-16); height: var(--space-16); }
+.jump:focus-visible { outline: var(--space-2) solid var(--white); outline-offset: var(--space-4); border-radius: var(--radius-sm); }
+.detail[data-can-jump="true"] .text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.detail[data-overflow="true"] .copy { display: none; }
+.jump .text { flex: 1 1 auto; }
+@media (max-width: 767px) {
+  .detail, .jump { min-height: var(--target); }
+}
+.jump:active, .jump:focus-visible { color: var(--white); }
+.jump:active .chevron::before, .jump:focus-visible .chevron::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .jump:hover { color: var(--white); } .jump:hover .chevron::before { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .jump, .chevron::before { transition: none; } }
+@media (forced-colors: active) { .jump { color: LinkText; } .jump:focus-visible { outline-color: Highlight; } }

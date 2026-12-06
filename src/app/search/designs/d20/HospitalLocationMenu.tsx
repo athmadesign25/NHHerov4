@@ -1,6 +1,9 @@
 "use client";
 
 import { useLayoutEffect, useRef, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { X } from "lucide-react";
+import closeStyles from "@/components/ui/SheetCloseButton.module.css";
+import DoctorDetailsSheet, { useDoctorDetailsSheet } from "./DoctorDetailsSheet";
 import cardStyles from "./DefaultDoctorCard.module.css";
 import styles from "./HospitalLocationMenu.module.css";
 
@@ -17,9 +20,10 @@ interface Props {
 export default function HospitalLocationMenu({ id, label, anchorRef, triggerRef, onClose, children }: Props) {
   const panelRef = useRef<HTMLDivElement>(null);
   const optionsRef = useRef<HTMLUListElement>(null);
+  const mobile = useDoctorDetailsSheet();
 
   const revealOption = (option: HTMLElement) => {
-    const list = optionsRef.current;
+    const list = mobile ? optionsRef.current?.parentElement : optionsRef.current;
     if (!list) return;
     const optionRect = option.getBoundingClientRect();
     const listRect = list.getBoundingClientRect();
@@ -28,6 +32,7 @@ export default function HospitalLocationMenu({ id, label, anchorRef, triggerRef,
   };
 
   useLayoutEffect(() => {
+    if (mobile) return;
     const panel = panelRef.current;
     const list = optionsRef.current;
     const anchor = anchorRef.current;
@@ -42,7 +47,9 @@ export default function HospitalLocationMenu({ id, label, anchorRef, triggerRef,
     const viewportTop = viewport?.offsetTop ?? 0;
     const viewportWidth = viewport?.width ?? window.innerWidth;
     const viewportBottom = viewportTop + (viewport?.height ?? window.innerHeight);
-    const width = Math.min(rect.width, viewportWidth - gap * 2);
+    // Keep the menu compact even when its trigger spans the booking panel.
+    const preferredWidth = panel.getBoundingClientRect().width;
+    const width = Math.min(preferredWidth, viewportWidth - gap * 2);
     panel.style.width = `${width}px`;
     panel.style.left = `${Math.max(viewportLeft + gap, Math.min(rect.left, viewportLeft + viewportWidth - width - gap))}px`;
 
@@ -54,6 +61,7 @@ export default function HospitalLocationMenu({ id, label, anchorRef, triggerRef,
     const naturalHeight = titleHeight + list.scrollHeight + parseFloat(computed.borderTopWidth) + parseFloat(computed.borderBottomWidth);
     const desiredHeight = Math.min(parseFloat(computed.maxHeight), naturalHeight);
     const opensAbove = below < desiredHeight && above > below;
+    panel.toggleAttribute("data-opens-above", opensAbove);
     const height = Math.min(desiredHeight, opensAbove ? above : below);
     panel.style.maxHeight = `${height}px`;
     panel.style.top = `${opensAbove ? rect.top - gap - height : rect.bottom + gap}px`;
@@ -77,17 +85,17 @@ export default function HospitalLocationMenu({ id, label, anchorRef, triggerRef,
       onClose();
     };
     document.addEventListener("pointerdown", outside);
-    document.addEventListener("keydown", escape);
+    panel.addEventListener("keydown", escape);
     window.addEventListener("scroll", dismissOnScroll, true);
     window.addEventListener("resize", onClose);
     return () => {
       panel.hidePopover();
       document.removeEventListener("pointerdown", outside);
-      document.removeEventListener("keydown", escape);
+      panel.removeEventListener("keydown", escape);
       window.removeEventListener("scroll", dismissOnScroll, true);
       window.removeEventListener("resize", onClose);
     };
-  }, [anchorRef, triggerRef, onClose]);
+  }, [anchorRef, triggerRef, onClose, mobile]);
 
   const navigateOptions = (event: KeyboardEvent<HTMLUListElement>) => {
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
@@ -99,9 +107,20 @@ export default function HospitalLocationMenu({ id, label, anchorRef, triggerRef,
     options[next]?.focus({ preventScroll: true });
   };
 
+  if (mobile) return <DoctorDetailsSheet id={id} title="Choose hospital" label={label} triggerRef={triggerRef} onClose={onClose}>
+    <ul ref={optionsRef} className={styles.sheetOptions} onKeyDown={navigateOptions}
+      onFocus={event => revealOption(event.target)}>{children}</ul>
+  </DoctorDetailsSheet>;
+
   return <div ref={panelRef} popover="manual" id={id} role="region" aria-label={label}
     className={`${cardStyles.locationsPopover} ${styles.menu}`} data-lenis-prevent>
-    <p>Choose hospital</p>
+    <header className={cardStyles.popoverHeader} data-booking-header="popover">
+      <h3>Choose hospital</h3>
+      <button type="button" className={closeStyles.control} aria-label="Close hospital picker" onClick={() => {
+        onClose();
+        triggerRef.current?.focus({ preventScroll: true });
+      }}><X aria-hidden /></button>
+    </header>
     <ul ref={optionsRef} className={styles.options} onKeyDown={navigateOptions}
       onFocus={event => revealOption(event.target)}>{children}</ul>
   </div>;

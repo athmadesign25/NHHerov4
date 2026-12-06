@@ -1,10 +1,28 @@
-.page.page[data-booking-confirmed] {
+.page.page[data-booking-confirmed], .page.page[data-booking-outcome] {
   --color-text: var(--d17-lite-ink);
   --color-text-secondary: var(--journey-paper-muted);
+  --outcome-fade: var(--color-success);
+  --outcome-fade-depth: calc(var(--space-128) * 2 + var(--space-64));
   color: var(--color-text);
-  background: var(--booking-page-background);
+  background:
+    radial-gradient(ellipse 75% var(--outcome-fade-depth) at 50% var(--nav-height),
+      color-mix(in srgb, var(--outcome-fade) var(--outcome-spot-strength, 35%), transparent), transparent),
+    linear-gradient(to bottom,
+      color-mix(in srgb, var(--outcome-fade) var(--outcome-wash-strength, 20%), transparent),
+      transparent calc(var(--nav-height) + var(--outcome-fade-depth))),
+    var(--white);
   padding-top: calc(var(--nav-height) + var(--space-40));
   padding-bottom: var(--space-64);
+}
+
+.page.page[data-booking-outcome="confirmed"] {
+  --outcome-spot-strength: 25%;
+  --outcome-wash-strength: 12%;
+}
+
+.page.page[data-confirmation-design="8"] {
+  --color-text: var(--navy-ink);
+  --color-text-secondary: var(--slate-600);
 }
 
 .page.page[data-confirmation-design="2"],
@@ -12,6 +30,9 @@
 .page.page[data-confirmation-design="4"],
 .page.page[data-confirmation-design="5"],
 .page.page[data-confirmation-design="6"] { padding-top: calc(var(--nav-height) + var(--space-24)); }
+
+.page.page:is([data-booking-outcome="failed"], [data-booking-outcome="cancelled"]) { --outcome-fade: var(--amber-500); }
+.page.page:is([data-booking-outcome="reserved"], [data-booking-outcome="expired"], [data-booking-outcome="payment-pending"]) { --outcome-fade: var(--amber-500); }
 
 .confirmation {
   --confirmation-line: var(--color-border);
@@ -29,7 +50,7 @@
 .appointment, .payment { min-width: 0; }
 .doctor { display: flex; align-items: center; gap: var(--space-16); margin-bottom: var(--space-24); }
 .doctor > div { min-width: 0; }
-.portrait { flex-shrink: 0; display: grid; place-items: center; width: var(--space-80); height: var(--space-96); object-fit: cover; object-position: center 20%; border-radius: var(--radius-md); color: var(--color-text-secondary); background: var(--color-primary-light); }
+.portrait { flex-shrink: 0; display: grid; place-items: center; width: var(--space-80); height: var(--space-80); object-fit: cover; object-position: center 20%; border-radius: var(--booking-avatar-radius); color: var(--color-text-secondary); background: var(--color-primary-light); }
 .doctor h2 { margin: 0; font-size: var(--font-size-xl); line-height: var(--leading-snug); font-weight: 600; letter-spacing: -.025em; overflow-wrap: anywhere; }
 .doctor p { margin-top: var(--space-6); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .details { display: grid; gap: var(--space-20); margin: 0; }
@@ -37,9 +58,9 @@
 .detail dt { display: flex; align-items: center; gap: var(--space-12); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-body); }
 .detail dt > svg { flex-shrink: 0; }
 .detail dd { margin: var(--space-4) 0 0 var(--space-32); font-size: var(--font-size-base); font-weight: 500; line-height: var(--leading-body); overflow-wrap: anywhere; }
-.slot { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); }
+.slot { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-4); }
 .slot > span { white-space: nowrap; }
-.dot { margin-right: var(--space-8); color: var(--color-text-secondary); font-weight: 400; }
+.dot { margin-right: var(--space-4); color: var(--color-text-secondary); font-weight: 400; }
 .timezone { color: var(--color-text-secondary); font-size: var(--font-size-xs); font-weight: 400; }
 .secondaryText { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: 400; }
 .payment { border-top: var(--space-1) solid var(--confirmation-line); padding-top: var(--space-24); }
@@ -52,7 +73,7 @@
 .breakdown dd { margin: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .breakdown .discount { color: var(--journey-paper-success); }
 .breakdown .total { padding-top: var(--space-16); margin-top: var(--space-4); border-top: var(--space-1) solid var(--confirmation-line); color: var(--color-text); font-weight: 500; }
-.total dd { font-size: var(--font-size-xl); font-weight: 600; line-height: var(--leading-snug); }
+.total dd { font-size: var(--font-size-sm); font-weight: 600; line-height: var(--leading-body); }
 .note { max-width: 50ch; margin: var(--space-16) 0 0; font-size: var(--font-size-sm); line-height: var(--leading-body); color: var(--color-text-secondary); }
 .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-24); padding-top: var(--space-24); border-top: var(--space-1) solid var(--confirmation-line); }
 .footer > div { min-width: 0; }
@@ -72,7 +93,7 @@
   .heading { gap: var(--space-12); padding-bottom: var(--space-24); }
   .successMark { width: var(--space-48); height: var(--space-48); }
   .content { padding-block: var(--space-24); gap: var(--space-24); }
-  .portrait { width: var(--space-64); height: var(--space-80); }
+  .portrait { width: var(--space-64); height: var(--space-64); }
   .doctor h2 { font-size: var(--font-size-lg); }
   .actions { width: 100%; }
 }
@@ -80,4 +101,4 @@
 @keyframes appear { from { opacity: 0; transform: translateY(var(--space-8)); } to { opacity: 1; transform: translateY(0); } }
 @keyframes confirm { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .confirmation, .successMark svg { animation: none; } .primary, .home { transition: none; } }
-@media (forced-colors: active) { .page.page[data-booking-confirmed] { background: Canvas; } .primary { border: var(--space-1) solid ButtonText; } }
+@media (forced-colors: active) { .page.page:is([data-booking-confirmed], [data-booking-outcome]) { background: Canvas; } .primary { border: var(--space-1) solid ButtonText; } }

@@ -28,7 +28,7 @@ export default function SearchHeader({ query, location, onQuery, onLocation }: P
     <header className={`${styles.header} ${!navVisible ? styles.navHidden : ""}`}>
       <div className={styles.container}>
         <form role="search" className={styles.form} onSubmit={(event) => { event.preventDefault(); document.getElementById("d3-results-title")?.focus({ preventScroll: true }); }}>
-          <div className={styles.searchField}>
+          <div data-field-frame className={styles.searchField}>
             <Search size={20} aria-hidden />
             <label className={styles.srOnly} htmlFor="d3-search">Search Narayana Health</label>
             <input id="d3-search" type="search" value={query} autoComplete="off" enterKeyHint="search"

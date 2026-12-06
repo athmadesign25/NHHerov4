@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type FormEvent } from "react";
-import { ChevronDown, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, MapPin, Search, Funnel, X } from "lucide-react";
 import { NH_CITIES } from "@/lib/searchService";
 import styles from "./DoctorSearchHeader.module.css";
 
@@ -22,14 +22,14 @@ export default function DoctorSearchHeader({ query, location, onQueryChange, onL
     <div className={styles.spacer} aria-hidden />
     <header className={`${styles.header} ${!navVisible ? styles.compact : ""}`}>
       <form role="search" aria-label="Find a doctor" className={styles.form} onSubmit={onSubmit}>
-        <div className={styles.search}>
+        <div data-field-frame className={styles.search}>
           <Search size={20} aria-hidden />
           <input ref={inputRef} type="search" value={query} onChange={(event) => onQueryChange(event.target.value)}
             placeholder="Doctor, specialty or condition" aria-label="Search doctors by name, specialty or condition" enterKeyHint="search" autoComplete="off" />
           {query && <button type="button" className={styles.clear} aria-label="Clear search" onClick={() => { onQueryChange(""); inputRef.current?.focus(); }}><X size={18} /></button>}
           <button type="submit" className={styles.submit}>Search<Arrow /></button>
         </div>
-        <div className={styles.location}>
+        <div data-field-frame className={styles.location}>
           <MapPin size={18} aria-hidden />
           <label className={styles.srOnly} htmlFor="doctor-city">Choose city</label>
           <select id="doctor-city" value={location} onChange={(event) => onLocationChange(event.target.value)}>
@@ -39,7 +39,7 @@ export default function DoctorSearchHeader({ query, location, onQueryChange, onL
           <ChevronDown size={16} className={styles.chevron} aria-hidden />
         </div>
         <button type="button" className={styles.filters} onClick={onOpenFilters} aria-haspopup="dialog" aria-label={`Filters${filterCount ? `, ${filterCount} active` : ""}`}>
-          <SlidersHorizontal size={18} aria-hidden /><span>Filters</span>{filterCount > 0 && <span className={styles.badge}>{filterCount}</span>}
+          <Funnel size={18} aria-hidden /><span>Filters</span>{filterCount > 0 && <span className={styles.badge}>{filterCount}</span>}
         </button>
       </form>
     </header>

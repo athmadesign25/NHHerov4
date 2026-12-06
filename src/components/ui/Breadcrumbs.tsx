@@ -15,6 +15,7 @@ interface BreadcrumbsProps {
   theme?: "light" | "dark";
   className?: string;
   hideOnMobile?: boolean;
+  placement?: "page-heading";
 }
 
 export default function Breadcrumbs({
@@ -22,6 +23,7 @@ export default function Breadcrumbs({
   theme = "dark",
   className = "",
   hideOnMobile = false,
+  placement,
 }: BreadcrumbsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const isDark = theme === "dark";
@@ -35,6 +37,7 @@ export default function Breadcrumbs({
   return (
     <nav
       aria-label="Breadcrumb"
+      data-placement={placement}
       className={`${styles.nav} ${hideOnMobile ? styles.hideOnMobile : ""} ${className}`}
     >
       <ol className={styles.list}>
@@ -82,7 +85,7 @@ export default function Breadcrumbs({
                   {item.label}
                 </Link>
               ) : (
-                <span style={{ color: activeColor }}>
+                <span aria-current={isLast ? "page" : undefined} style={{ color: activeColor }}>
                   {item.label}
                 </span>
               )}

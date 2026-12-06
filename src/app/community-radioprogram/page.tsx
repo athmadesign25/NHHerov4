@@ -656,7 +656,7 @@ export default function CommunityRadioPage() {
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className={styles.filterSheetHeader}>
-                    <div className={styles.filterSheetHandle} />
+
                     <div className={styles.filterSheetTitleRow}>
                       <h3 className={styles.filterSheetTitle}>Filter by Topic</h3>
                       <button

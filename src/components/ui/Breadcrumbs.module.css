@@ -2,6 +2,12 @@
   margin-bottom: 16px;
 }
 
+.nav[data-placement="page-heading"] {
+  --color-border: var(--slate-500);
+  margin: 0 0 var(--space-4);
+  max-width: 100%;
+}
+
 .list {
   display: flex;
   align-items: center;

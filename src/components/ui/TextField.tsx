@@ -11,7 +11,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
     
     if (prefixElement) {
       return (
-        <div className={`${styles.prefixContainer} ${className}`}>
+        <div data-field-frame className={`${styles.prefixContainer} ${className}`}>
           <div className={styles.prefix}>
             {prefixElement}
           </div>

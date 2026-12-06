@@ -1,0 +1,45 @@
+.sheet {
+  --booking-chrome-stroke: 0px;
+  --card-ink: var(--d17-lite-ink);
+  --card-muted: var(--color-text-secondary);
+  --card-line: var(--color-border);
+  --card-target: calc(var(--space-40) + var(--space-4));
+  --next-slot-fill: linear-gradient(90deg, rgba(var(--red-500-rgb), .1), rgba(var(--red-500-rgb), .03) 65%, transparent);
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: min(85dvh, calc(100dvh - max(var(--space-16), env(safe-area-inset-top))));
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-bg-card);
+  color: var(--card-ink);
+  box-shadow: var(--elevation-5);
+  pointer-events: auto;
+}
+.sheet[open] { display: flex; flex-direction: column; }
+.sheet::backdrop { background: var(--scrim); }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet::backdrop { transition: opacity var(--duration-moderate) var(--ease-out); }
+  @starting-style { .sheet[open]::backdrop { opacity: 0; } }
+  .sheet[inert]::backdrop { opacity: 0; }
+}
+.header { display: flex; align-items: center; justify-content: space-between; flex: none; gap: var(--space-12); padding: var(--space-10) var(--space-16); border-bottom: var(--booking-sheet-header-border); }
+.header h2 { margin: 0; font-size: var(--booking-sheet-heading-size); line-height: var(--leading-snug); font-weight: var(--booking-heading-weight); }
+.close { composes: control from "../../../../components/ui/SheetCloseButton.module.css"; }
+.body { min-height: 0; overflow-y: auto; overscroll-behavior-y: none; padding-bottom: env(safe-area-inset-bottom); scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--color-text-secondary) 38%, transparent) transparent; }
+.body::-webkit-scrollbar { display: block !important; width: var(--space-4); }
+.body::-webkit-scrollbar-thumb { border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-text-secondary) 38%, transparent); }
+.body::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--color-text-secondary) 65%, transparent); }
+.body::-webkit-scrollbar-track { background: transparent; }
+.sheet :is(a, button):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(-1 * var(--space-2)); }
+.expertiseList { list-style: none; margin: 0; padding: var(--space-8) var(--space-20); }
+.expertiseList li { padding-block: var(--space-12); font-size: var(--font-size-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
+.expertiseList li + li { border-top: var(--space-1) solid var(--color-sheet-row-divider); }
+.srOnly { position: absolute; width: var(--space-1); height: var(--space-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@supports selector(::-webkit-scrollbar) { .body { scrollbar-width: auto; scrollbar-color: auto; } }
+@media (prefers-reduced-motion: reduce) { .sheet[open], .sheet::backdrop { animation: none; } }
+@media (forced-colors: active) { .sheet { border: var(--space-1) solid CanvasText; } .body { scrollbar-color: auto; } }

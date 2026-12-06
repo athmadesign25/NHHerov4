@@ -1,5 +1,7 @@
 "use client";
 
+import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
+import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
@@ -16,8 +18,9 @@ import NewPatient from "../../design15/NewPatient";
 import MemberAvatar from "../../design17/MemberAvatar";
 import { design20Pricing, HEALTH_CREDIT_BALANCE } from "../pricing";
 import AppointmentEditor from "../AppointmentEditor";
-import BenefitIcon, { SponsorMark } from "../BenefitIcon";
+import BenefitIcon from "../BenefitIcon";
 import BenefitsDialog from "../BenefitsDialog";
+import useBookingBenefits from "../useBookingBenefits";
 import BookingMemberPicker from "./BookingMemberPicker";
 import BookingPaymentBar from "./BookingPaymentBar";
 import BookingAmount from "./BookingAmount";
@@ -45,7 +48,6 @@ export default function BookingSummary({ doctor, flow, onEditingChange, doctorPl
     onEditingChange?.(editor || addingMember);
     return () => onEditingChange?.(false);
   }, [editor, addingMember, onEditingChange]);
-  const [benefits, setBenefits] = useState<"coupon" | "sponsorship" | null>(null);
   const [couponCelebration, setCouponCelebration] = useState(0);
   const [appointmentUpdated, setAppointmentUpdated] = useState(0);
   useEffect(() => {
@@ -56,14 +58,13 @@ export default function BookingSummary({ doctor, flow, onEditingChange, doctorPl
   const [imageFailed, setImageFailed] = useState(false);
   const memberHeading = useRef<HTMLHeadingElement>(null);
   const pricing = design20Pricing(doctor.fee, draft.discountCode, draft.sponsorshipId, draft.useHealthCredits);
+  const { benefits, setBenefits, toggleCredits } = useBookingBenefits(flow, pricing);
   const selectedMember = draft.patients.find(entry => entry.id === draft.selectedPatientId);
   const paymentDisabled = busy || expired || !selection.time || !selectedMember || Boolean(editor) || addingMember;
-  const paymentFeedback = editor ? "Save your appointment changes to continue." : addingMember ? "Save the new member to continue." : expired || !selection.time ? "Choose an available time to continue." : !selectedMember ? "Select a member to continue." : undefined;
+  const paymentFeedback = editor ? "Confirm your appointment changes to continue." : addingMember ? "Save the new member to continue." : expired || !selection.time ? "Choose an available time to continue." : !selectedMember ? "Select a member to continue." : undefined;
   const travel = getDesign16HospitalPreview(selection.hospital);
   const profile = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: selection.hospital }));
   const distanceKm = profile?.practiceLocations?.find(location => location.hospital === selection.hospital)?.distanceKm ?? travel?.distanceKm;
-  const distanceLabel = distanceKm !== undefined ? `${distanceKm.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km` : "Get directions";
-  const directionsUrl = travel?.directionsUrl ?? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(selection.hospital)}`;
   const closeEditor = () => {
     setEditor(false);
     requestAnimationFrame(() => {
@@ -109,12 +110,17 @@ export default function BookingSummary({ doctor, flow, onEditingChange, doctorPl
           {doctorPlacement === "appointment" && <div className={`${styles.doctor} ${styles.appointmentDoctor}`} data-summary-doctor-row>{doctorDetails}</div>}
           <span className={styles.updateAnnouncement} role="status" aria-live="polite">{appointmentUpdated > 0 ? `Appointment updated. ${formatBookingDate(selection.date, "short")}, ${selection.time}.` : ""}</span>
           <AnimatePresence initial={false} mode="popLayout">
-          {editor ? <motion.div key="editor" layout={enhanced && !reduced ? "position" : false} initial={enhanced && !reduced ? { opacity: 0, y: 4 } : false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: enhanced ? 0 : 1 }} transition={editorTransition}><AppointmentEditor doctor={doctor} selection={selection} now={flow.now} busy={busy} onSave={next => { const changed = !sameSelection(selection, next); if (flow.saveAppointment(next)) { closeEditor(); if (changed) setAppointmentUpdated(Date.now()); } }} onCancel={closeEditor} /></motion.div>
+          {editor ? <motion.div key="editor" layout={enhanced && !reduced ? "position" : false} initial={enhanced && !reduced ? { opacity: 0, y: 4 } : false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: enhanced ? 0 : 1 }} transition={editorTransition}><AppointmentEditor member={selectedMember} doctor={doctor} selection={selection} now={flow.now} busy={busy} onSave={next => {
+              if (!flow.saveAppointment(next)) return false;
+              closeEditor();
+              if (!sameSelection(selection, next)) setAppointmentUpdated(Date.now());
+              return true;
+            }} onCancel={closeEditor} /></motion.div>
             : <motion.div key="appointment" layout={enhanced && !reduced ? "position" : false} className={styles.appointment} data-summary-appointment initial={enhanced && !reduced ? { opacity: 0, y: 4 } : false} animate={{ opacity: 1, y: 0 }} exit={{ opacity: enhanced ? 0 : 1 }} transition={editorTransition}>
               <div className={styles.detailRow}>
                 {enhanced ? <span className={styles.detailIcon} aria-hidden>{selection.mode === "hospital" ? <MapPin size={18} /> : <Video size={18} />}</span> : selection.mode === "hospital" ? <MapPin size={18} aria-hidden /> : <Video size={18} aria-hidden />}
-                <div><span className={styles.label} data-summary-label>{consistentDetails ? "Consultation details" : selection.mode === "hospital" ? "Hospital" : "Consultation"}</span><p className={styles.hospitalLine} data-summary-location>{selection.mode === "hospital" ? selection.hospital : "Video consultation"}
-                  {selection.mode === "hospital" && <a className={styles.distancePill} href={directionsUrl} target="_blank" rel="noopener noreferrer" title="Get directions" aria-label={`${distanceLabel}. Get directions to ${travel?.directionsDestination ?? selection.hospital} (opens in a new tab)`}>{distanceLabel}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10.6 2.6-8 8a2 2 0 0 0 0 2.8l8 8a2 2 0 0 0 2.8 0l8-8a2 2 0 0 0 0-2.8l-8-8a2 2 0 0 0-2.8 0Z" /><path d="M8.5 15v-4h7m-3-3 3 3-3 3" /></svg></a>}</p>
+                <div><span className={styles.label} data-summary-label>{consistentDetails ? "Consultation details" : selection.mode === "hospital" ? "Hospital" : "Consultation"}</span><p className={styles.hospitalLine} data-summary-location>{selection.mode === "hospital" ? <ClinicLocationName location={selection.hospital} /> : "Video consultation"}
+                  {selection.mode === "hospital" && <HospitalDirections location={selection.hospital} distanceKm={distanceKm} />}</p>
                 </div>
               </div>
               <div className={`${styles.detailRow} ${styles.updatedSlot}`}>
@@ -160,10 +166,10 @@ export default function BookingSummary({ doctor, flow, onEditingChange, doctorPl
             <div className={`${styles.benefit} ${styles.sponsorship}`} data-applied={pricing.hasSponsorship || undefined}>
               {benefitFeedback(draft.sponsorshipId ?? "none")}
               <button type="button" className={styles.benefitMain} disabled={busy || !selectedMember} onClick={() => setBenefits("sponsorship")} aria-label={pricing.hasSponsorship ? `Change sponsorship, ${pricing.sponsorship?.label} applied` : undefined} aria-haspopup="dialog">
-                {pricing.sponsorship ? <SponsorMark id={pricing.sponsorship.id} /> : <BenefitIcon kind="sponsorship" />}<span><strong>{pricing.sponsorship ? `${pricing.sponsorship.label} applied` : "Apply sponsorship benefit"}</strong></span><ChevronRight size={16} aria-hidden />
+                <BenefitIcon kind="sponsorship" sponsorId={pricing.sponsorship?.id} /><span><strong>{pricing.sponsorship ? `${pricing.sponsorship.label} applied` : "Apply sponsorship benefit"}</strong></span><ChevronRight size={16} aria-hidden />
               </button>
             </div>
-            <button type="button" role="switch" aria-checked={Boolean(draft.useHealthCredits)} aria-label={`Use ${HEALTH_CREDIT_BALANCE} health credits`} className={`${styles.benefit} ${styles.credits}`} data-applied={pricing.hasHealthCredits || undefined} disabled={busy || (!draft.useHealthCredits && pricing.amounts.total === 0)} onClick={() => flow.setUseHealthCredits(!draft.useHealthCredits)}>
+            <button type="button" role="switch" aria-checked={Boolean(draft.useHealthCredits)} aria-label={`Use ${HEALTH_CREDIT_BALANCE} health credits`} className={`${styles.benefit} ${styles.credits}`} data-applied={pricing.hasHealthCredits || undefined} disabled={busy || (!draft.useHealthCredits && pricing.minorUnits.total <= pricing.minorUnits.registrationFee)} onClick={toggleCredits}>
               {benefitFeedback(String(pricing.hasHealthCredits))}
               <BenefitIcon kind="credits" /><strong>{pricing.hasHealthCredits ? `${pricing.healthCreditsUsed} health credits applied` : `Use ${HEALTH_CREDIT_BALANCE} health credits`}</strong><span className={styles.switch} aria-hidden><span /></span>
             </button>
@@ -177,7 +183,7 @@ export default function BookingSummary({ doctor, flow, onEditingChange, doctorPl
               {pricing.hasSponsorship && <motion.div key="sponsorship" {...paymentRowMotion} className={styles.saving}><dt>Sponsorship applied</dt><dd>−{pricing.sponsorshipDiscount}</dd></motion.div>}
               {pricing.hasCoupon && <motion.div key="coupon" {...paymentRowMotion} className={styles.saving}><dt>Coupon applied</dt><dd>−{pricing.couponDiscount}</dd></motion.div>}
               {pricing.hasHealthCredits && <motion.div key="credits" {...paymentRowMotion} className={styles.saving}><dt>Health credits applied</dt><dd>−{pricing.healthCreditsDiscount}</dd></motion.div>}
-              <motion.div key="total" {...paymentRowMotion} className={styles.total}><dt>Total payable</dt><dd><BookingAmount value={pricing.total} animated={enhanced} /></dd></motion.div>
+              <motion.div key="total" {...paymentRowMotion} className={styles.total}><dt>Total amount</dt><dd><BookingAmount value={pricing.total} animated={enhanced} /></dd></motion.div>
             </AnimatePresence>
           </dl>
           <div className={styles.savingsFeedback} data-summary-savings>
@@ -194,6 +200,6 @@ export default function BookingSummary({ doctor, flow, onEditingChange, doctorPl
     </motion.div>
     {benefits && <BenefitsDialog kind={benefits} fee={doctor.fee} discountCode={draft.discountCode} sponsorshipId={draft.sponsorshipId} memberName={selectedMember?.patient.name} onCoupon={applyCoupon} onSponsorship={flow.applySponsorship} onClose={() => setBenefits(null)} busy={busy} />}
   </motion.section>
-    <BookingPaymentBar paymentRecovery={Boolean(draft.paymentRecovery)} onSkip={flow.skipPayment} skipDisabled={Boolean(editor) || addingMember || !selectedMember} pricing={pricing} hospitalVisit={selection.mode === "hospital"} disabled={paymentDisabled} busy={busy} feedback={paymentFeedback} enhanced={enhanced} onSubmit={payment => { void flow.submitReview(payment); }} />
+    <BookingPaymentBar allowed={doctor.paymentMethods} paymentRecovery={Boolean(draft.paymentRecovery)} onSkip={flow.skipPayment} skipDisabled={Boolean(editor) || addingMember || !selectedMember} pricing={pricing} hospitalVisit={selection.mode === "hospital"} disabled={paymentDisabled} busy={busy} feedback={paymentFeedback} enhanced={enhanced} onSubmit={payment => { void flow.submitReview(payment); }} />
   </>;
 }

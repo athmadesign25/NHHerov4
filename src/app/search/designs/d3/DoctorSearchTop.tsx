@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { motion, useReducedMotion, type MotionStyle } from "framer-motion";
 import DiscoveryReviewHero from "../d21/DiscoveryReviewHero";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import { Filter } from "lucide-react";
-import type Lenis from "lenis";
+import { Funnel } from "lucide-react";
 import { NH_CITIES } from "@/lib/searchService";
 import type { ConsultationMode } from "@/features/search/doctorListing";
 import { requestDoctorCity } from "@/features/search/doctorLocation";
@@ -30,11 +29,14 @@ interface Props {
   compactMobile?: boolean; hideTotal?: boolean;
   loading: boolean; error: boolean; filterCount: number; children: ReactNode;
   onQuery: (query: string) => void; onLocation: (location: string) => void;
+  onShowResults: () => void;
   onOpenFilters: () => void;
 }
 
-export default function DoctorSearchTop({ query, location, total, mode, allConsultationTypes = false, reviewDiscovery = false, compactHeading = false, heroMotionStyle, heading, summary, locationFirst = false, compactMobile = false, hideTotal = false, loading, error, filterCount, children, onQuery, onLocation, onOpenFilters }: Props) {
+export default function DoctorSearchTop({ query, location, total, mode, allConsultationTypes = false, reviewDiscovery = false, compactHeading = false, heroMotionStyle, heading, summary, locationFirst = false, compactMobile = false, hideTotal = false, loading, error, filterCount, children, onQuery, onLocation, onOpenFilters, onShowResults }: Props) {
   const reducedMotion = Boolean(useReducedMotion());
+  const headerSurface = useRef<HTMLDivElement>(null);
+  const intro = useRef<HTMLElement>(null);
   const [navVisible, setNavVisible] = useState(true);
   const [detectingLocation, setDetectingLocation] = useState<string | null>(null);
   const [locationFeedback, setLocationFeedback] = useState(false);
@@ -42,6 +44,18 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
   const locationOffered = useRef(false);
   const automaticRequest = useRef(0);
   const locationChange = useRef(onLocation);
+  useLayoutEffect(() => {
+    const surface = headerSurface.current;
+    const heading = intro.current;
+    if (!surface || !heading) return;
+    // Let the intro scroll away naturally while the same surface keeps search
+    // and filters sticky. Re-measure only when content or viewport size changes.
+    const measure = () => surface.style.setProperty("--listing-intro-height", `${heading.offsetHeight}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(heading);
+    return () => { observer.disconnect(); surface.style.removeProperty("--listing-intro-height"); };
+  }, [reviewDiscovery]);
   useEffect(() => { locationChange.current = onLocation; }, [onLocation]);
   const rememberLocationOffer = () => {
     locationOffered.current = true;
@@ -95,34 +109,30 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
     }, 0);
     return () => { cancelled = true; window.clearTimeout(timer); };
   }, [location, locationFirst]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     // Follow the navbar's actual state, including an open navigation menu.
     // Independent direction/dead-zone tracking can disagree after restoration.
     const nav = document.querySelector<HTMLElement>("[data-site-nav]");
     if (!nav) return;
+    const page = headerSurface.current?.closest<HTMLElement>("[data-design]");
+    const measure = () => {
+      if (page && nav.offsetHeight) page.style.setProperty("--d3-nav-height", `${nav.offsetHeight}px`);
+    };
     const sync = () => setNavVisible(nav.dataset.navHidden !== "true");
     sync();
+    measure();
+    const sizeObserver = new ResizeObserver(measure);
+    sizeObserver.observe(nav);
     const observer = new MutationObserver(sync);
     observer.observe(nav, { attributes: true, attributeFilter: ["data-nav-hidden"] });
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); sizeObserver.disconnect(); page?.style.removeProperty("--d3-nav-height"); };
   }, []);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const heading = reviewDiscovery
-      ? document.querySelector<HTMLElement>("[data-d3-search-bar]")
-      : document.getElementById("d3-results-title");
-    if (!heading) return;
-    const page = heading.closest<HTMLElement>("[data-design]");
-    const inset = document.querySelector("nav")?.getBoundingClientRect().height ?? 0;
-    const gap = page ? parseFloat(getComputedStyle(page).getPropertyValue("--sp-2")) : 0;
-    const top = Math.max(0, window.scrollY + heading.getBoundingClientRect().top - inset - gap);
-    // Finish editing immediately; a cancelled scroll must not leave the input active.
-    (reviewDiscovery ? document.getElementById("d21-result-count") : heading)?.focus({ preventScroll: true });
-    // Hand scrolling to Lenis so its momentum cannot fight the search submission.
-    const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
-    if (lenis) lenis.scrollTo(top, { duration: .4, immediate: reducedMotion });
-    else window.scrollTo({ top, behavior: "instant" });
+    const heading = document.getElementById(reviewDiscovery ? "d21-result-count" : "d3-results-title");
+    heading?.focus({ preventScroll: true });
+    onShowResults();
   };
 
   const handleLocationChange = (value: string) => {
@@ -142,14 +152,14 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
     describedBy="d3-location-status d3-refinement-help" onChange={handleLocationChange} />;
   const filterButton = <button type="button" className={`${styles.filterButton} ${compactMobile ? listing.mobileFilterButton : ""}`} data-active={filterCount > 0 || undefined} onClick={onOpenFilters} aria-haspopup="dialog"
     aria-label={`Filters${filterCount ? `, ${filterCount} active` : ""}`} title="Filters">
-    <Filter size={compactMobile ? 20 : 16} aria-hidden /><span className={styles.filterLabel}>Filters</span>{filterCount > 0 && <span className={styles.filterCount} aria-hidden>{filterCount}</span>}
+    <Funnel size={compactMobile ? 20 : 16} aria-hidden /><span className={styles.filterLabel}>Filters</span>{filterCount > 0 && <span className={styles.filterCount} aria-hidden>{filterCount}</span>}
   </button>;
 
   return <>
-    {reviewDiscovery ? <DiscoveryReviewHero heading={heading} heroMotionStyle={heroMotionStyle} /> : <>
-    <div className={styles.navGap} aria-hidden />
-    <header className={`${styles.container} ${styles.titleRow} ${listing.header} ${compactHeading ? listing.compactHeading : ""}`}>
-      {compactHeading && <Breadcrumbs theme="light" className={listing.breadcrumbs}
+    {reviewDiscovery ? <DiscoveryReviewHero heading={heading} heroMotionStyle={heroMotionStyle} /> : <div className={`${styles.navGap} ${listing.navGap}`} aria-hidden />}
+    <motion.div ref={headerSurface} className={`${styles.searchBar} ${listing.headerSurface} ${!navVisible ? styles.navHidden : ""} ${reviewDiscovery ? `${listing.reviewToolbar} ${glass.glass}` : listing.withIntro}`} data-d3-search-bar data-d3-ui data-fab-guard>
+    {!reviewDiscovery && <header ref={intro} className={`${styles.container} ${styles.titleRow} ${listing.header} ${compactHeading ? listing.compactHeading : ""}`}>
+      {compactHeading && <Breadcrumbs theme="light" placement="page-heading"
         items={[{ label: "Home", href: "/" }, { label: "Book an appointment" }]} />}
       <div className={styles.title}>
         <h1 id="d3-results-title" tabIndex={-1}>{heading}</h1>
@@ -162,7 +172,7 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
             sweepColor="var(--d3-ui-accent, var(--color-primary))" finalColor="var(--color-text)" />
         </div>
       </div>
-      <div className={`${styles.summary} ${hideTotal && !loading && !error ? styles.srOnly : ""}`}>
+      <div className={`${styles.summary} ${hideTotal ? styles.srOnly : ""}`}>
         <p role="status" aria-live="polite" aria-atomic="true">
           {loading ? "Searching…" : error ? "Results unavailable" : hideTotal ? "Doctor results updated" : <><strong>{total}</strong> {total === 1 ? "doctor" : "doctors"}</>}
           <span className={styles.srOnly}>{query.trim() ? ` matching ${query.trim()}` : ""}, {location === "All" ? "all locations" : location}, {allConsultationTypes ? "all consultation types" : mode === "hospital" ? "hospital visits" : "video consultations"}</span>
@@ -170,10 +180,8 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
       </div>
       <p className={styles.pageSummary}>{summary}</p>
       {!locationFirst && locationSelect(styles.mobileLocation)}
-    </header>
-    </>}
-    <motion.div className={`${styles.searchBar} ${!navVisible ? styles.navHidden : ""} ${reviewDiscovery ? `${listing.reviewToolbar} ${glass.glass}` : ""}`} data-d3-search-bar data-d3-ui>
-      <div className={`${styles.container} ${styles.toolbarContent}`}>
+    </header>}
+      <div className={`${styles.container} ${styles.toolbarContent} ${listing.filterToolbar}`}>
         <div className={`${styles.searchRow} ${locationFirst ? styles.locationFirst : ""} ${compactMobile ? styles.compactMobile : ""}`}>
           <SearchLocationUnit id="d3-search" query={query} onQuery={onQuery} onSubmit={submit}
             className={reviewDiscovery && locationFirst ? listing.searchOutlineSurface : undefined}

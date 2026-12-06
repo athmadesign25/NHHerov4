@@ -1,0 +1,74 @@
+.line, .when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-4) var(--space-8);
+}
+
+.when {
+  composes: emphasis from "./BookingTypography.module.css";
+  max-width: 100%;
+  column-gap: var(--space-12);
+  overflow: clip;
+}
+
+.when time, .time { white-space: nowrap; }
+.time { position: relative; }
+
+/* The separator lives in the gap and disappears when time starts a new line. */
+.time::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--space-8));
+  top: 50%;
+  width: var(--space-2);
+  height: var(--space-2);
+  transform: translateY(-50%);
+  border-radius: var(--radius-full);
+  background: var(--color-text-secondary);
+}
+
+@media (max-width: 639px) {
+  [data-summary-slot] .line { column-gap: var(--space-12); row-gap: var(--space-4); }
+}
+
+[data-confirmation-slot] .line {
+  column-gap: var(--space-20);
+}
+
+[data-confirmation-slot] .line > a {
+  --calendar-target: var(--space-48);
+  min-height: var(--calendar-target);
+  margin-block: calc((1lh - var(--calendar-target)) / 2);
+}
+
+[data-confirmation-slot] .when {
+  --slot-gap: var(--space-16);
+  column-gap: var(--slot-gap);
+}
+
+/* Let the Executive badge wrap independently of the time. */
+[data-confirmation-slot] .when > div { display: contents; }
+[data-confirmation-slot] .time::before {
+  inset-inline-start: calc(-0.5 * var(--slot-gap) - var(--space-1));
+}
+
+@media (max-width: 767px) {
+  [data-summary-design="5"] [data-summary-slot] .when {
+    line-height: var(--space-20);
+  }
+  [data-confirmation-slot] .line {
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: var(--booking-row-copy-gap);
+  }
+  [data-confirmation-slot] .when {
+    --slot-gap: var(--space-12);
+    font-size: var(--booking-detail-value-size, var(--font-size-base));
+    line-height: var(--space-20);
+  }
+  [data-confirmation-slot] .line > a {
+    --calendar-target: var(--booking-mobile-cta-height);
+  }
+}

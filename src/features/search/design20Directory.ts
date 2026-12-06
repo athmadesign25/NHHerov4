@@ -52,6 +52,20 @@ export const design20BangaloreDoctors: DoctorListingItem[] = design20DirectorySo
 const bangaloreIds = new Set(design20BangaloreDoctors.map(doctor => doctor.id));
 const legacyDirectory = [...withDesign3DemoMetadata(searchDoctorsData.map(fromDirectoryDoctor)), ...design3CityDoctors];
 
+/** Fixed to clinician identity so sorting or filtering the demo never changes its payment rules. */
+type PaymentMethods = NonNullable<BookingDoctorSummary["paymentMethods"]>;
+const previewPaymentMethods: Readonly<Partial<Record<string, { hospital: PaymentMethods; video?: PaymentMethods }>>> = {
+  "dr-1": { hospital: ["online", "hospital"] },
+  "dr-ashley": { hospital: ["online"] },
+  "dr-3": { hospital: ["hospital"], video: ["online"] },
+  "d20-dr-abhishek-s": { hospital: ["online"] },
+  "d20-dr-abhinandan-s-punit": { hospital: ["hospital"] },
+};
+
+export function design20VisitPaymentMethods(doctor: BookingDoctorSummary, mode: ConsultationMode) {
+  return previewPaymentMethods[doctor.id]?.[mode] ?? doctor.paymentMethods;
+}
+
 /** Keep the previous first row ahead of the verified sample, as requested for this preview. */
 const featuredPreviewDoctors = ["dr-1", "dr-ashley", "dr-3"].flatMap(id => {
   const doctor = legacyDirectory.find(entry => entry.id === id);
@@ -74,6 +88,8 @@ export const design20Directory = withDoctorProfileSlugs([
   ...design20BangaloreDoctors,
   ...legacyDirectory.filter(doctor => getCityId(doctor.city) !== getCityId("Bangalore")),
 ].map(withPreviewExperience).map(doctor => {
+  // Stakeholder demo: show both the Executive and booking-history states on this card.
+  if (doctor.id === "d20-dr-abhishek-s") doctor = { ...doctor, isExecutive: true };
   // Requested preview-only location swap; keep source clinical data and all other fields intact.
   const locationSource = previewLocations.get(doctor.id);
   if (!locationSource) return doctor;
@@ -153,6 +169,7 @@ export function getDesign20BookingDoctor(id: string, name?: string | null): Book
   return {
     id: doctor.id, name: presentationDoctorName(doctor.name), speciality: doctor.speciality,
     subSpeciality: doctor.degrees, hospital: doctor.hospital, city: doctor.city,
+    paymentMethods: previewPaymentMethods[doctor.id]?.hospital,
     locations: [...new Set([doctor.hospital, ...(doctor.hospitals ?? [])])].map(name => ({ name, city: doctor.city })),
     experienceYears: doctor.experience, rating: doctor.rating, reviews: doctor.reviews,
     img: doctor.img, fee: doctor.fee, languages: [...(doctor.languages ?? [])],

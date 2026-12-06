@@ -4,6 +4,7 @@ import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue
 import { getAppointmentFee } from "@/features/booking/executiveSlots";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { ArrowLeft } from "lucide-react";
+import type Lenis from "lenis";
 import { AnimatePresence, LayoutGroup, motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { BookingBackdrop, BookingFocusGlow } from "@/features/booking/components/BookingFocus";
 import useBookingFocus from "@/features/booking/components/useBookingFocus";
@@ -13,10 +14,11 @@ import type { BookingDoctorSummary } from "@/features/booking/types";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { design20RequestedSelection } from "@/features/booking/design20/model";
 import { appointmentPricing } from "@/features/booking/design17/pricing";
-import LoginModal from "@/features/auth/LoginModal";
+import BookingAccessDialogs from "@/features/booking/components/BookingAccessDialogs";
 import useDesign20Booking from "@/features/booking/design20/useDesign20Booking";
 import { presentationDoctorName } from "@/features/design-preview/presentationCopy";
 import Design17DoctorCard from "./DefaultDoctorCard";
+import AppointmentPatientRow from "@/features/booking/components/AppointmentPatientRow";
 import AppointmentSelector from "./AppointmentSelector";
 import CardScrollArea from "./CardScrollArea";
 import styles from "./DoctorCard.module.css";
@@ -26,7 +28,6 @@ import { readListingParams } from "@/features/search/doctorListing";
 import useInlineBookingSpotlight from "./useInlineBookingSpotlight";
 import { duration } from "@/lib/motion";
 import ExpandingDoctorBooking from "@/features/booking/designA/ExpandingDoctorBooking";
-import { revealBookingSource } from "@/features/booking/designA/revealBookingSource";
 import { acquireBookingHistoryLease } from "@/features/booking/designA/bookingHistoryLease";
 
 type Props = Omit<ComponentProps<typeof Design17DoctorCard>, "cardDesign"> & {
@@ -43,10 +44,7 @@ type BookingFlow = ReturnType<typeof useDesign20Booking>;
 /** The browsing card defines the responsive footprint for every booking state. */
 export default function DoctorCard({ active, onClose, initialSelection, resume, onBook, live, browsingPreview = false, expandingPreview = false, ...props }: Props) {
   const sourceRef = useRef<HTMLDivElement>(null);
-  const pendingReveal = useRef<AbortController | null>(null);
   const releaseHistory = useRef<(() => void) | null>(null);
-  const returnFocusFrame = useRef(0);
-  const reducedMotion = Boolean(useReducedMotion());
   const [authOpen, setAuthOpen] = useState(false);
   const [remembered, setRemembered] = useState<{ context: string; selection: AppointmentSelection } | null>(null);
   const contextParams = new URLSearchParams(props.listingReturnTo?.split("?")[1] ?? "");
@@ -55,48 +53,42 @@ export default function DoctorCard({ active, onClose, initialSelection, resume, 
   const expansionRequest = active && expandingPreview ? selectionContext : null;
   const [expansion, setExpansion] = useState({ request: expansionRequest, ready: false });
   // Reset readiness before rendering a new URL/history activation. This also
-  // prevents browser Forward from reusing a prior activation's completed reveal.
+  // prevents browser Forward from reusing a prior activation's readiness.
   if (expansion.request !== expansionRequest) setExpansion({ request: expansionRequest, ready: false });
   const expansionReady = expansion.request === expansionRequest && expansion.ready;
-  const closeRequest = useRef(onClose);
   useEffect(() => {
     if (expansionRequest) return;
     releaseHistory.current?.();
     releaseHistory.current = null;
   }, [expansionRequest]);
   useEffect(() => () => releaseHistory.current?.(), []);
-  useEffect(() => { closeRequest.current = onClose; }, [onClose]);
   useEffect(() => {
-    if (!expansionRequest || expansionReady || !sourceRef.current) return;
-    const controller = new AbortController();
-    pendingReveal.current = controller;
-    const intentUrl = window.location.href;
+    if (!expansionRequest || expansionReady) return;
+    // An outgoing dialog may still own focus during Back/Forward navigation.
+    // Keep the new surface at the current scroll position while it finishes.
     const started = performance.now();
     let frame = 0;
-    const prepare = () => {
-      if (controller.signal.aborted || !sourceRef.current) return;
-      // A history change can replace another card while its return morph is
-      // finishing. Wait for that surface to release its scroll/focus ownership.
+    const open = () => {
       if (document.querySelector('[data-booking-focus][aria-modal="true"]')
         && performance.now() - started < (duration.slow + duration.slowest) * 1000) {
-        frame = requestAnimationFrame(prepare);
-        return;
+        frame = requestAnimationFrame(open);
+      } else {
+        setExpansion({ request: expansionRequest, ready: true });
       }
-      void revealBookingSource(sourceRef.current, reducedMotion, controller.signal).then(ready => {
-        if (controller.signal.aborted || pendingReveal.current !== controller) return;
-        pendingReveal.current = null;
-        if (ready) setExpansion({ request: expansionRequest, ready: true });
-        else if (window.location.href === intentUrl) closeRequest.current?.();
-      });
     };
-    // Let browser Back/Forward restore the document before measuring its source.
-    frame = requestAnimationFrame(() => { frame = requestAnimationFrame(prepare); });
-    return () => { controller.abort(); cancelAnimationFrame(frame); };
-  }, [expansionRequest, expansionReady, reducedMotion]);
-  useEffect(() => () => cancelAnimationFrame(returnFocusFrame.current), []);
+    // A route snapshot pauses animation frames until its destination is ready.
+    // Only wait for a frame when a departing dialog actually owns focus.
+    open();
+    return () => cancelAnimationFrame(frame);
+  }, [expansionRequest, expansionReady]);
   const rememberSelection = useCallback((selection: AppointmentSelection) => {
     setRemembered({ context: selectionContext, selection });
-  }, [selectionContext]);
+  }, [selectionContext, setRemembered]);
+  const hospitalChanged = useCallback((hospital: string) => {
+    // An explicit card choice takes precedence over a previously closed sheet.
+    setRemembered(previous => previous?.selection.hospital === hospital ? previous : null);
+    props.onHospitalChange?.(hospital);
+  }, [props.onHospitalChange, setRemembered]);
   // Dismissing the focus treatment should not discard a changed hospital or
   // consultation mode. A new listing/filter intent still starts a fresh choice.
   const restoredSelection = remembered?.context === selectionContext ? remembered.selection : undefined;
@@ -104,16 +96,6 @@ export default function DoctorCard({ active, onClose, initialSelection, resume, 
   const query = new URLSearchParams({ mode: props.mode, hospital: props.doctor.hospital });
   if (props.bookingDate) query.set("date", props.bookingDate);
   const booking = Boolean(active && bookingDoctor);
-  const finishExpansion = () => {
-    if (!expandingPreview || booking) return;
-    cancelAnimationFrame(returnFocusFrame.current);
-    // The exiting surface keeps focus/scroll ownership until its unmount cleanup.
-    returnFocusFrame.current = requestAnimationFrame(() => {
-      if (!document.querySelector('[data-booking-focus][aria-modal="true"]')) {
-        sourceRef.current?.querySelector<HTMLAnchorElement>("[data-book-doctor]")?.focus({ preventScroll: true });
-      }
-    });
-  };
   const { active: dimRequested, highlight, start: startSpotlight } = useInlineBookingSpotlight(booking, authOpen);
   const spotlight = dimRequested && !browsingPreview && !expandingPreview;
   const openBooking: Props["onBook"] = useCallback((event, doctor, mode, includeSlot) => {
@@ -121,9 +103,14 @@ export default function DoctorCard({ active, onClose, initialSelection, resume, 
     if (!live && !expandingPreview) startSpotlight();
     if (!live && expandingPreview && !releaseHistory.current) {
       releaseHistory.current = acquireBookingHistoryLease();
+      // End an in-flight wheel glide at the click, including while the booking
+      // draft loads. The dialog takes its normal scroll lock when it mounts.
+      const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
+      if (window.matchMedia("(min-width: 640px)").matches && lenis?.isScrolling === "smooth" && !lenis.isStopped) {
+        lenis.stop();
+        lenis.start();
+      }
     }
-    // Consume the original event synchronously; the surface itself waits for
-    // reveal, so clicks, direct URLs and browser return follow the same sequence.
     onBook(event, doctor, mode, includeSlot);
     // An alternate caller may consume the action without opening this doctor.
     if (new URLSearchParams(window.location.search).get("booking") !== doctor.id) {
@@ -140,9 +127,9 @@ export default function DoctorCard({ active, onClose, initialSelection, resume, 
         booking container can return without a blank frame or portrait jump.
         The baseline stays inert and hidden from assistive technology. */}
     <div className={styles.baseline} data-concealed={booking && !expandingPreview || undefined} aria-hidden={booking || undefined} inert={booking}>
-      <Design17DoctorCard {...props} live={live} cardDesign="d20" expandFromSurface={expandingPreview} onBook={openBooking} />
+      <Design17DoctorCard {...props} live={live} cardDesign="d20" expandFromSurface={expandingPreview} bookingActive={booking} onBook={openBooking} onHospitalChange={hospitalChanged} />
     </div>
-    <AnimatePresence initial={false} onExitComplete={finishExpansion}>{bookingDoctor && (expandingPreview ? <ExpandingDoctorBooking key="expanded-booking" sourceRef={sourceRef}
+    <AnimatePresence initial={false}>{bookingDoctor && (expandingPreview ? <ExpandingDoctorBooking key="expanded-booking" sourceCardRef={sourceRef}
       doctor={{ ...bookingDoctor, name: presentationDoctorName(bookingDoctor.name), speciality: cardContent.speciality }}
       initialSelection={restoredSelection ?? initialSelection ?? design20RequestedSelection(bookingDoctor, query)}
       returnTo={props.listingReturnTo ?? "/search/doctors?design=d21"} onClose={onClose ?? (() => undefined)}
@@ -159,21 +146,22 @@ function BookingCard({ doctor, initialSelection, returnTo, onClose, resume, onAu
   onAuthChange: (open: boolean) => void;
   onSelectionChange: (selection: AppointmentSelection) => void;
 }) {
-  const flow = useDesign20Booking(doctor, { initialSelection, returnTo, inline: true, resume });
+  const flow = useDesign20Booking(doctor, { initialSelection, returnTo, inline: true, resume, onCancelBooking: onClose });
   const reduced = useReducedMotion();
   const id = useId();
   const cardRef = useRef<HTMLElement>(null);
   const present = useIsPresent();
   // Once the user scrolls to compare doctors, restore background controls and
   // normal keyboard navigation while leaving this booking selection intact.
-  useBookingFocus(present && spotlight, cardRef, false);
+  useBookingFocus(present && spotlight && flow.phase === "slots", cardRef, false);
   const heading = useRef<HTMLHeadingElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const footer = useRef<HTMLElement>(null);
   const previousPhase = useRef(flow.phase);
   const { draft } = flow;
   useEffect(() => { if (flow.loaded) onSelectionChange(draft.selection); }, [flow.loaded, draft.selection, onSelectionChange]);
-  const signingIn = flow.phase === "auth" && !flow.isUserLoggedIn;
+  const member = draft.patients.find(entry => entry.id === draft.selectedPatientId);
+  const signingIn = flow.phase === "auth" || flow.memberPickerOpen;
   useEffect(() => { onAuthChange(signingIn); return () => onAuthChange(false); }, [signingIn, onAuthChange]);
   const selectedDoctor = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: draft.selection.hospital }));
   const pricing = appointmentPricing(getAppointmentFee(selectedDoctor?.fee ?? doctor.fee, draft.selection), draft.discountCode);
@@ -205,7 +193,7 @@ function BookingCard({ doctor, initialSelection, returnTo, onClose, resume, onAu
     return () => cancelAnimationFrame(frame);
   }, [flow.phase]);
 
-  return <><motion.article ref={cardRef} className={styles.card} data-booking-focus data-doctor-card data-d20-booking-card={doctor.id} data-booking-card={doctor.id} aria-labelledby={`${id}-doctor`}
+  return <><motion.article ref={cardRef} className={spotlight ? `${styles.card} ${styles.modalCard}` : styles.card} data-booking-focus data-doctor-card data-d20-booking-card={doctor.id} data-booking-card={doctor.id} aria-labelledby={`${id}-doctor`}
     role={spotlight ? "dialog" : "region"} aria-modal={spotlight || undefined} tabIndex={-1}
     onKeyDown={event => {
       if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector(':popover-open, dialog[open], [role="dialog"][aria-modal="true"]:not([data-booking-focus])')) {
@@ -227,16 +215,16 @@ function BookingCard({ doctor, initialSelection, returnTo, onClose, resume, onAu
       {/* Reserve the final selector geometry immediately while saved choices load.
           Swapping a one-line loader for these rows during projection caused a jump. */}
       <div aria-busy={!flow.loaded} inert={!flow.loaded}>
-        <AppointmentSelector showHospitalDirections doctor={doctor} selection={draft.selection} now={flow.now} onChange={flow.selectTime} autoSelectFirst={flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired} />
+        <AppointmentSelector needsReplacementTime={draft.needsReplacementTime} patientDetails={flow.isUserLoggedIn && draft.memberSelectionComplete && member ? <AppointmentPatientRow patient={member.patient} feedback={flow.memberFeedback} busy={flow.busy} onChange={() => flow.openMemberSelection("change-member")} /> : undefined} slotGate={!flow.isUserLoggedIn ? { onUnlock: flow.continueBooking } : undefined} showHospitalDirections doctor={doctor} selection={draft.selection} now={flow.now} onChange={flow.selectTime} autoSelectFirst={!flow.slotsLocked && flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired} />
       </div>
     </motion.div>
     </CardScrollArea>
-    <motion.footer ref={footer} className={styles.footer} layoutId={reduced ? undefined : `d20-summary-${doctor.id}`} transition={{ layout: cardLayoutTransition }}>
+    <motion.footer ref={footer} hidden={!flow.isUserLoggedIn} className={styles.footer} layoutId={reduced ? undefined : `d20-summary-${doctor.id}`} transition={{ layout: cardLayoutTransition }}>
       <motion.div layout={reduced ? false : "position"} transition={{ layout: cardLayoutTransition }} className={styles.reassurance}>
-        <div className={styles.slotSummary} aria-live="polite" aria-atomic="true"><div><span>Your appointment</span><div className={styles.slotSummaryValue}><SlotSelectionValue selection={draft.selection}><strong>{draft.selection.time ? <><span>{formatBookingDate(draft.selection.date, "short")}</span>{" "}<span>{draft.selection.time}</span></> : "Choose a time to continue"}</strong></SlotSelectionValue></div></div></div>
+        <div className={styles.slotSummary} aria-live="polite" aria-atomic="true"><div><span>Your appointment</span><div className={styles.slotSummaryValue}><SlotSelectionValue selection={draft.selection}><strong>{draft.selection.time ? <><span>{formatBookingDate(draft.selection.date, "short")}</span><span className={styles.slotSeparator} aria-hidden>·</span><span>{draft.selection.time}</span></> : "Choose a time to continue"}</strong></SlotSelectionValue></div></div></div>
       </motion.div>
       <div className={styles.paymentRow}>
-      <motion.div className={styles.price} layout={reduced ? false : "position"} layoutId={reduced ? undefined : `d20-fee-${doctor.id}`} transition={{ layout: cardLayoutTransition }} aria-label={`${pricing.total} onwards`}><strong>{pricing.total}</strong><span>onwards</span></motion.div>
+      <motion.div className={styles.price} layout={reduced ? false : "position"} layoutId={reduced ? undefined : `d20-fee-${doctor.id}`} transition={{ layout: cardLayoutTransition }} aria-label={`${pricing.total}${draft.selection.time ? "" : " onwards"}`}><strong>{pricing.total}</strong>{!draft.selection.time && <span>onwards</span>}</motion.div>
       <motion.div className={styles.actionSlot} layout={reduced ? false : "position"} layoutId={reduced ? undefined : `d20-action-${doctor.id}`} transition={{ layout: cardLayoutTransition }}><button type="button" className={styles.continue}
         disabled={!flow.loaded || !draft.selection.time || flow.busy || flow.expired}
         onClick={flow.continueBooking}>
@@ -245,7 +233,7 @@ function BookingCard({ doctor, initialSelection, returnTo, onClose, resume, onAu
       </div>
     </motion.footer>
   </motion.article>
-    <LoginModal previewOtp isOpen={signingIn} onClose={() => flow.setLoginOpen(false)} onLoginSuccess={() => flow.onSignedIn()} manageFocus />
+    <BookingAccessDialogs flow={flow} />
   </>;
 }
 

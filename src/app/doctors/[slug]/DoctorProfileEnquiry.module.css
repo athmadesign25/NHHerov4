@@ -9,20 +9,19 @@
 .field label { color: var(--color-text); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; }
 .field input, .field textarea { width: 100%; min-width: 0; min-height: var(--space-48); padding: var(--space-12) var(--space-16); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); color: var(--color-text); background: var(--color-surface); font: inherit; font-size: var(--font-size-base); line-height: var(--leading-body); transition: border-color var(--duration-fast) var(--ease-out); }
 .field textarea { resize: vertical; }
-.field input[readonly] { color: var(--color-text-secondary); background: var(--color-bg-alt); }
-.field :is(input, textarea):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
+.field input[readonly] { color: var(--color-text-secondary); background: var(--color-bg-alt); cursor: default; caret-color: transparent; }
+.field > :is(input, textarea):focus-visible { outline: var(--field-focus-width) solid var(--field-focus-color); outline-offset: calc(-1 * var(--field-focus-width)); }
 .field :is(input, textarea)[aria-invalid="true"], .phoneField[data-invalid="true"] { border-color: var(--red-600); }
-.phoneField { display: flex; align-items: center; min-width: 0; padding-left: var(--space-16); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.phoneField { display: flex; align-items: center; min-width: 0; padding-left: 0; border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
 .phoneField > span { padding-right: var(--space-12); border-right: var(--space-1) solid var(--color-border); color: var(--color-text-secondary); font-size: var(--font-size-sm); }
 .phoneField input { flex: 1; border: 0; background: transparent; }
-.phoneField:focus-within { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 .phoneField input:focus-visible { outline: none; }
 .error { margin: 0; color: var(--red-600); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .consent { display: flex; align-items: flex-start; gap: var(--space-12); min-height: var(--space-48); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .consent input { flex-shrink: 0; width: var(--space-20); height: var(--space-20); margin: calc((1lh - var(--space-20)) / 2) 0 0; font: inherit; accent-color: var(--color-primary); }
 .consent label { min-width: 0; padding-block: 0 var(--space-12); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
-.consent a { color: var(--color-primary); text-underline-offset: var(--space-4); }
-.consent a:hover { color: var(--color-primary-dark); }
+.consent input:enabled + label { cursor: pointer; }
+.textLink { composes: action from "./DoctorProfileTextAction.module.css"; }
 .actions { display: flex; flex-direction: column; gap: var(--space-16); align-items: flex-start; }
 .actions p { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-body); }
 .primaryButton, .secondaryButton { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-12); min-height: var(--space-48); padding: var(--space-12) var(--space-24); border: var(--space-1) solid var(--color-primary); border-radius: var(--radius-md); font-size: var(--font-size-sm); font-weight: 600; line-height: var(--leading-body); cursor: pointer; transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out); }
@@ -48,20 +47,97 @@
 .formFooter { display: grid; gap: var(--space-24); }
 .consentGroup { min-width: 0; }
 .section.embedded.bannerForm { width: 100%; max-width: none; padding: 0; }
-.bannerForm .form { gap: var(--space-16); }
-.bannerForm .field :is(input, textarea), .bannerForm .phoneField { background: rgba(var(--white-rgb), .8); }
+.bannerForm { container-type: inline-size; }
+.bannerForm .form { grid-template-columns: minmax(0, 1fr); gap: var(--space-16); }
+.bannerForm .field label, .bannerForm .confirmation h3 { color: var(--color-text-inverse); }
+.bannerForm .optional, .bannerForm .consent label, .bannerForm .confirmation p { color: color-mix(in srgb, var(--slate-100) 90%, transparent); }
+.bannerForm .field :is(input, textarea), .bannerForm .phoneField {
+  background: rgba(var(--white-rgb), 0.12);
+  border-color: rgba(var(--white-rgb), 0.25);
+  color: var(--color-text-inverse);
+}
 .bannerForm .phoneField input { background: transparent; }
+.bannerForm .phoneField > span { color: color-mix(in srgb, var(--slate-100) 90%, transparent); border-color: rgba(var(--white-rgb), 0.25); }
+.bannerForm .field :is(input, textarea)::placeholder { color: rgba(var(--white-rgb), 0.7); }
+.bannerForm .consent input {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  border: var(--space-1) solid rgba(var(--white-rgb), 0.25);
+  border-radius: var(--radius-sm);
+  background: rgba(var(--white-rgb), 0.12);
+  cursor: pointer;
+}
+.bannerForm .consent input::before {
+  content: "";
+  width: var(--space-6);
+  height: var(--space-10);
+  margin-top: calc(-1 * var(--space-2));
+  border-right: var(--space-2) solid var(--color-text-inverse);
+  border-bottom: var(--space-2) solid var(--color-text-inverse);
+  transform: rotate(45deg);
+  opacity: 0;
+}
+.bannerForm .consent input:checked { background: var(--red-600); border-color: var(--red-600); }
+.bannerForm .consent input:checked::before { opacity: 1; }
+.bannerForm .textLink { --profile-action-color: var(--color-text-inverse); --profile-action-hover: var(--slate-200); }
+.bannerForm .error { color: var(--red-50); }
+.bannerForm .field :is(input, textarea)[aria-invalid="true"], .bannerForm .phoneField[data-invalid="true"] { border-color: var(--red-400); }
+.bannerForm .field :is(input, textarea):focus-visible, .bannerForm .phoneField:focus-within,
+.bannerForm :is(button, a, input[type="checkbox"]):focus-visible, .bannerForm .confirmation:focus { outline-color: var(--color-text-inverse); }
 .bannerForm .formFooter { gap: var(--space-16); }
 .bannerForm .consent { min-height: 0; }
 .bannerForm .consent label { padding-block: 0; }
-.bannerForm .primaryButton { white-space: nowrap; }
-@media (min-width: 640px) and (max-width: 1023px) { .bannerForm .field:has(input[type="email"]) { grid-column: 1 / -1; } }
+.bannerForm .primaryButton { white-space: nowrap; background: var(--color-surface); color: var(--color-primary); border-color: var(--color-surface); }
+.bannerForm .primaryButton:hover { background: var(--slate-50); border-color: var(--slate-50); }
+.bannerForm .secondaryButton { background: rgba(var(--white-rgb), 0.12); color: var(--color-text-inverse); border-color: rgba(var(--white-rgb), 0.25); }
+.bannerForm .secondaryButton:hover { background: rgba(var(--white-rgb), 0.2); border-color: rgba(var(--white-rgb), 0.4); }
+
 @media (min-width: 768px) {
   .bannerForm .formFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16) var(--space-24); }
   .bannerForm .consentGroup { flex: 1 1 55%; }
   .bannerForm .actions { flex: 0 0 auto; }
 }
-@media (min-width: 1024px) {
-  .bannerForm .form { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Size the rows from available form width, reserving the largest share for email. */
+@container (min-width: 640px) {
+  .bannerForm .form { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
+  .bannerForm .field:has(input[type="email"]) { grid-column: 1 / -1; }
 }
-@media (forced-colors: active) { .bannerForm .field :is(input, textarea), .bannerForm .phoneField { background: Field; } }
+@container (min-width: 768px) {
+  .bannerForm .form { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) minmax(0, 1.35fr); }
+  .bannerForm .field:has(input[type="email"]) { grid-column: auto; }
+}
+@media (forced-colors: active) {
+  .bannerForm .consent input { appearance: auto; background: Canvas; border-color: ButtonText; accent-color: auto; }
+  .bannerForm .consent input::before { display: none; }
+  .bannerForm .field :is(input, textarea), .bannerForm .phoneField { background: Field; color: FieldText; border-color: FieldText; }
+  .bannerForm .phoneField > span { color: FieldText; border-color: FieldText; }
+  .bannerForm .field label, .bannerForm .optional, .bannerForm .consent label,
+  .bannerForm .confirmation h3, .bannerForm .confirmation p, .bannerForm .error { color: CanvasText; }
+  .bannerForm .consent a { color: LinkText; }
+  .bannerForm .primaryButton, .bannerForm .secondaryButton { background: ButtonFace; color: ButtonText; border-color: ButtonText; }
+}
+
+.countryCode { position: relative; flex: 0 0 auto; width: calc(var(--space-64) + var(--space-40)); border-right: var(--space-1) solid var(--color-border); }
+.phoneField .countryCode > :is(select, button) { border: 0; border-radius: var(--radius-md) 0 0 var(--radius-md); background: transparent; color: inherit; }
+.countryCode > svg { position: absolute; inset-inline-end: var(--space-12); top: 50%; transform: translateY(-50%); pointer-events: none; color: inherit; }
+.phoneField .countryCode > :is(select, button):focus-visible { outline: none; }
+.countryCode option { color: var(--color-text); background: var(--color-bg-card); }
+.bannerForm .countryCode { border-color: rgba(var(--white-rgb), 0.25); }
+@media (forced-colors: active) { .countryCode { border-color: FieldText; } }
+
+/* Chrome paints autofill above author backgrounds. Clip that paint to the text
+   and restore the field surface with an inset fill, preserving the banner gradient. */
+.section { --enquiry-autofill-fill: var(--color-surface); --enquiry-autofill-text: var(--color-text); }
+.bannerForm { --enquiry-autofill-fill: rgba(var(--white-rgb), 0.12); --enquiry-autofill-text: var(--color-text-inverse); }
+.phoneField :is(input, select) { --enquiry-autofill-fill: transparent; }
+@media (forced-colors: none) {
+  .field :is(input, select, textarea):is(:-webkit-autofill, :autofill) {
+    appearance: none;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: var(--enquiry-autofill-text);
+    caret-color: var(--enquiry-autofill-text);
+    box-shadow: inset 0 0 0 var(--space-128) var(--enquiry-autofill-fill);
+  }
+}

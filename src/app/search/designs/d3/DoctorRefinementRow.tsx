@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import RailScrollButton from "@/components/ui/RailScrollButton";
 import styles from "./DoctorRefinementRow.module.css";
 
 interface ScrollEdges {
@@ -11,12 +11,12 @@ interface ScrollEdges {
   next: boolean;
 }
 
-export default function DoctorRefinementRow({ children, label = "Consultation and filters", wrap = false, resetScrollKey }: { children: ReactNode; label?: string; wrap?: boolean; resetScrollKey?: string }) {
+export default function DoctorRefinementRow({ children, label = "Consultation and filters", wrap = false }: { children: ReactNode; label?: string; wrap?: boolean }) {
   if (wrap) return <div className={styles.wrapped} role="group" aria-label={label} data-d3-refinement-row>{children}</div>;
-  return <ScrollableRefinementRow label={label} resetScrollKey={resetScrollKey}>{children}</ScrollableRefinementRow>;
+  return <ScrollableRefinementRow label={label}>{children}</ScrollableRefinementRow>;
 }
 
-function ScrollableRefinementRow({ children, label, resetScrollKey }: { children: ReactNode; label: string; resetScrollKey?: string }) {
+function ScrollableRefinementRow({ children, label }: { children: ReactNode; label: string }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const spacerRef = useRef<HTMLSpanElement>(null);
@@ -54,16 +54,6 @@ function ScrollableRefinementRow({ children, label, resetScrollKey }: { children
   }, []);
 
   useEffect(() => {
-    if (resetScrollKey === undefined) return;
-    const frame = requestAnimationFrame(() => {
-      viewportRef.current?.scrollTo({ left: 0, behavior: "instant" });
-      // Keep keyboard focus visible when a shortcut moves into the applied group.
-      if (document.activeElement instanceof HTMLElement) revealControl(document.activeElement);
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [resetScrollKey, revealControl]);
-
-  useEffect(() => {
     const viewport = viewportRef.current;
     const content = contentRef.current;
     const spacer = spacerRef.current;
@@ -82,7 +72,7 @@ function ScrollableRefinementRow({ children, label, resetScrollKey }: { children
           repairTimer = window.setTimeout(schedule, remaining + 1);
         } else {
           geometryChanged = false;
-          if (document.activeElement instanceof HTMLElement) revealControl(document.activeElement);
+          if (document.activeElement instanceof HTMLElement && document.activeElement.matches(":focus-visible")) revealControl(document.activeElement);
         }
       }
       const padding = parseFloat(getComputedStyle(viewport).paddingInlineStart) || 0;
@@ -140,7 +130,7 @@ function ScrollableRefinementRow({ children, label, resetScrollKey }: { children
   }, [revealControl]);
 
   const revealFocusedControl = (event: FocusEvent<HTMLDivElement>) => {
-    if (!(event.target instanceof HTMLElement)) return;
+    if (!(event.target instanceof HTMLElement) || !event.target.matches(":focus-visible")) return;
     manualScrollUntilRef.current = 0;
     revealControl(event.target);
   };
@@ -173,14 +163,10 @@ function ScrollableRefinementRow({ children, label, resetScrollKey }: { children
         </div>
       </motion.div>
       <div className={`${styles.affordance} ${styles.previous}`} data-visible={edges.previous}>
-        <button ref={previousRef} type="button" aria-label={label === "Applied filters" ? "Show earlier applied filters" : "Show earlier consultation and filter controls"} aria-controls={viewportId} aria-hidden={!edges.previous} tabIndex={edges.previous ? 0 : -1} disabled={!edges.previous} onPointerDown={event => event.preventDefault()} onClick={() => scrollControls(-1)}>
-          <ChevronLeft size={18} aria-hidden="true" />
-        </button>
+        <RailScrollButton direction="previous" ref={previousRef} aria-label={label === "Applied filters" ? "Show earlier applied filters" : "Show earlier consultation and filter controls"} aria-controls={viewportId} aria-hidden={!edges.previous} tabIndex={edges.previous ? 0 : -1} disabled={!edges.previous} onPointerDown={event => event.preventDefault()} onClick={() => scrollControls(-1)} />
       </div>
       <div className={`${styles.affordance} ${styles.next}`} data-visible={edges.next}>
-        <button ref={nextRef} type="button" aria-label={label === "Applied filters" ? "Show more applied filters" : "Show more consultation and filter controls"} aria-controls={viewportId} aria-hidden={!edges.next} tabIndex={edges.next ? 0 : -1} disabled={!edges.next} onPointerDown={event => event.preventDefault()} onClick={() => scrollControls(1)}>
-          <ChevronRight size={18} aria-hidden="true" />
-        </button>
+        <RailScrollButton direction="next" ref={nextRef} aria-label={label === "Applied filters" ? "Show more applied filters" : "Show more consultation and filter controls"} aria-controls={viewportId} aria-hidden={!edges.next} tabIndex={edges.next ? 0 : -1} disabled={!edges.next} onPointerDown={event => event.preventDefault()} onClick={() => scrollControls(1)} />
       </div>
     </div>
   );

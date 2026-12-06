@@ -19,9 +19,9 @@
 .dateStamp strong { font-size: var(--font-size-2xl); font-weight: 600; line-height: var(--leading-none); font-variant-numeric: tabular-nums; }
 .dateText { min-width: 0; }
 .dateText > span, .label { display: block; color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-body); font-weight: 400; }
-.dateText h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-8); margin: var(--space-4) 0 0; font-size: clamp(var(--font-size-base), 1.6vw, var(--font-size-lg)); line-height: var(--leading-snug); font-weight: 600; }
+.dateText h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4) var(--space-4); margin: var(--space-4) 0 0; font-size: clamp(var(--font-size-base), 1.6vw, var(--font-size-lg)); line-height: var(--leading-snug); font-weight: 600; }
 .dateText time { white-space: nowrap; }
-.time { display: inline-flex; align-items: baseline; gap: var(--space-8); white-space: nowrap; }
+.time { display: inline-flex; align-items: baseline; gap: var(--space-4); white-space: nowrap; }
 .time > span { color: var(--color-text-secondary); font-weight: 400; }
 .time .timezone { font-size: var(--font-size-xs); }
 .calendar { grid-column: 2; display: inline-flex; align-items: center; justify-self: start; min-height: var(--confirmation-target); gap: var(--space-8); color: var(--color-primary); text-decoration: none; font-size: var(--font-size-sm); font-weight: 500; line-height: var(--leading-normal); transition: color var(--duration-base); }
@@ -32,7 +32,7 @@
 .sectionTitle { margin: 0 0 var(--space-16); font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-snug); }
 .doctor { display: flex; align-items: center; gap: var(--space-12); }
 .doctor > div { min-width: 0; }
-.portrait { flex-shrink: 0; display: grid; place-items: center; width: var(--space-56); height: var(--space-64); border-radius: var(--radius-md); object-fit: cover; object-position: center 20%; color: var(--color-text-secondary); background: var(--color-primary-light); }
+.portrait { flex-shrink: 0; display: grid; place-items: center; width: var(--space-56); height: var(--space-56); border-radius: var(--booking-avatar-radius); object-fit: cover; object-position: center 20%; color: var(--color-text-secondary); background: var(--color-primary-light); }
 .doctor h3 { margin: 0; color: var(--color-text); font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-snug); overflow-wrap: anywhere; }
 .doctor p { margin: var(--space-4) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .location { display: flex; align-items: flex-start; gap: var(--space-12); margin-top: var(--space-24); }

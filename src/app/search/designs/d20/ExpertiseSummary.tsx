@@ -1,7 +1,11 @@
 "use client";
 
+import { AnimatePresence } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
+import closeStyles from "@/components/ui/SheetCloseButton.module.css";
+import DoctorDetailsSheet, { useDoctorDetailsSheet } from "./DoctorDetailsSheet";
+import sheetStyles from "./DoctorDetailsSheet.module.css";
 import styles from "./DefaultDoctorCard.module.css";
 
 export default function ExpertiseSummary({ terms }: { terms: string[] }) {
@@ -14,6 +18,7 @@ export default function ExpertiseSummary({ terms }: { terms: string[] }) {
   const id = useId();
   const [overflow, setOverflow] = useState(false);
   const [open, setOpen] = useState(false);
+  const mobile = useDoctorDetailsSheet();
 
   useEffect(() => {
     const element = measure.current;
@@ -30,7 +35,7 @@ export default function ExpertiseSummary({ terms }: { terms: string[] }) {
   }, [text]);
 
   useEffect(() => {
-    if (!open || !overflow) return;
+    if (!open || !overflow || mobile) return;
     const popover = panel.current;
     const button = trigger.current;
     if (!popover || !button) return;
@@ -44,9 +49,10 @@ export default function ExpertiseSummary({ terms }: { terms: string[] }) {
       const above = Math.max(0, rect.top - inset - gap);
       popover.style.width = `${width}px`;
       const maxPanelHeight = parseFloat(tokens.getPropertyValue("--sp-16")) * 2;
-      const preferredHeight = Math.min(popover.scrollHeight, maxPanelHeight);
+      const preferredHeight = Math.min((popover.querySelector("header")?.offsetHeight ?? 0) + (popover.querySelector("ul")?.scrollHeight ?? 0), maxPanelHeight);
       const opensAbove = below < preferredHeight && above > below;
       popover.style.left = `${Math.max(inset, Math.min(rect.left, window.innerWidth - width - inset))}px`;
+      popover.toggleAttribute("data-opens-above", opensAbove);
       popover.style.top = opensAbove ? "auto" : `${rect.bottom + gap}px`;
       popover.style.bottom = opensAbove ? `${window.innerHeight - rect.top + gap}px` : "auto";
       popover.style.maxHeight = `${Math.min(maxPanelHeight, opensAbove ? above : below)}px`;
@@ -78,7 +84,7 @@ export default function ExpertiseSummary({ terms }: { terms: string[] }) {
       window.removeEventListener("resize", position);
       window.removeEventListener("scroll", scroll, true);
     };
-  }, [open, overflow, text]);
+  }, [open, overflow, text, mobile]);
 
   return <div ref={root} className={styles.expertise}
     onBlur={event => { if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
@@ -88,10 +94,18 @@ export default function ExpertiseSummary({ terms }: { terms: string[] }) {
       onClick={event => { keyboardOpen.current = event.detail === 0; setOpen(value => !value); }}>
       <span className={styles.expertiseText}>Expertise: {text}</span><ChevronDown size={14} aria-hidden />
     </button> : <p className={styles.expertiseText}>Expertise: {text}</p>}
-    {open && overflow && <div ref={panel} id={id} popover="manual" role="dialog" aria-labelledby={`${id}-heading`}
+    <AnimatePresence>{open && overflow && (mobile ? <DoctorDetailsSheet id={id} title="Expertise" triggerRef={trigger} onClose={() => setOpen(false)}>
+      <ul className={sheetStyles.expertiseList}>{terms.map(term => <li key={term}>{term}</li>)}</ul>
+    </DoctorDetailsSheet> : <div ref={panel} id={id} popover="manual" role="dialog" aria-labelledby={`${id}-heading`}
       tabIndex={-1} className={`${styles.locationsPopover} ${styles.expertisePopover}`} data-lenis-prevent>
-      <h3 id={`${id}-heading`}>Expertise</h3>
+      <header className={styles.popoverHeader} data-booking-header="popover">
+        <h3 id={`${id}-heading`}>Expertise</h3>
+        <button type="button" className={closeStyles.control} aria-label="Close expertise" onClick={() => {
+          setOpen(false);
+          trigger.current?.focus({ preventScroll: true });
+        }}><X aria-hidden /></button>
+      </header>
       <ul>{terms.map(term => <li key={term}>{term}</li>)}</ul>
-    </div>}
+    </div>)}</AnimatePresence>
   </div>;
 }

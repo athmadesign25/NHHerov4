@@ -10104,7 +10104,7 @@
 
 .openPulseSearchBar:focus-within {
   border-color: #034EA2;
-  box-shadow: 0 8px 30px -4px rgba(3, 78, 162, 0.18), 0 0 0 3px rgba(3, 78, 162, 0.1);
+  box-shadow: 0 8px 30px -4px rgba(3, 78, 162, 0.18);
 }
 
 .openPulseAvatarWrap {
@@ -10273,7 +10273,7 @@
 [data-search-theme="dark"] .openPulseSearchBar:hover,
 [data-search-theme="dark"] .openPulseSearchBar:focus-within {
   border-color: #38BDF8;
-  box-shadow: 0 8px 30px -4px rgba(56, 189, 248, 0.2), 0 0 0 3px rgba(56, 189, 248, 0.12);
+  box-shadow: 0 8px 30px -4px rgba(56, 189, 248, 0.2);
 }
 
 [data-search-theme="dark"] .openPulseInput {

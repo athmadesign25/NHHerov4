@@ -1,0 +1,38 @@
+.footer { position: relative; min-width: 0; border-radius: 0 0 var(--radius-lg) var(--radius-lg); }
+.footer[data-obscured] { pointer-events: none; }
+.controls { display: grid; gap: var(--space-12); padding-top: var(--space-16); }
+.amount { display: none; }
+.choices { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-12); min-width: 0; }
+.choices > button { min-width: 0; }
+.footer button:disabled { opacity: 0.5; cursor: not-allowed; }
+.footer button:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
+
+@media (min-width: 768px) {
+  .choices > [data-primary] { order: 1; }
+}
+
+@media (max-width: 767px) {
+  .controls { gap: var(--space-8); }
+  .footer { transition: box-shadow var(--duration-fast) var(--ease-out); }
+  .choices { gap: var(--space-8); }
+  .choices > button { padding-inline: var(--space-8); font-size: var(--font-size-sm); line-height: var(--space-20); }
+  .amount {
+    position: absolute;
+    inset: auto 0 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-16);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-out), visibility var(--duration-fast);
+  }
+  .footer[data-docked] .amount { position: static; opacity: 1; visibility: inherit; }
+  .amount > span { color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--space-16); }
+  .amount strong { font-size: var(--font-size-sm); line-height: var(--space-20); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .footer, .amount { transition: none; }
+}
+@media (forced-colors: active) { .footer[data-docked] { border-top: var(--space-1) solid CanvasText; } }

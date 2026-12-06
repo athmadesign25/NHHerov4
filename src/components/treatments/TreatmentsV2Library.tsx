@@ -549,7 +549,7 @@ export default function TreatmentsV2Library() {
               exit={{ y: "100%" }}
               transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className={styles.sheetDragHandle} />
+
 
               <div className={styles.sheetHeader}>
                 <div className={styles.sheetTitleWrap}>

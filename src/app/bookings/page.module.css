@@ -164,35 +164,17 @@
   gap: 24px;
 }
 
-.doctorInfo {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-}
-
-.docAvatar {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--color-primary-light);
-  color: var(--color-primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  flex-shrink: 0;
-}
+.doctorInfo { composes: detail from "../../features/booking/shared/BookingRow.module.css"; }
 
 .docName {
-  font-size: var(--font-size-base);
-  font-weight: 700;
+  composes: label from "../../features/booking/shared/BookingRow.module.css";
   color: var(--color-text);
-  margin-bottom: 4px;
+  margin-bottom: var(--booking-row-copy-gap);
 }
 
 .docSpec {
   font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
   color: var(--color-text-secondary);
 }
 

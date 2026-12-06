@@ -14,21 +14,21 @@ registerHooks({
     return nextLoad(url, context);
   },
 });
-const { bookingSourceSafeTop, bookingSourceRevealScroll } = await import(sourceUrl.href);
+const { visibleBookingSource } = await import(sourceUrl.href);
+const viewport = { left: 0, top: 120, right: 1440, bottom: 900 };
 
-test("a fully visible source keeps its exact scroll position", () => {
-  assert.equal(bookingSourceRevealScroll({ top: 240, height: 560 }, 1000, 600, 3000, 220, 16), 600);
+test("the morph uses the source at its current viewport position", () => {
+  assert.deepEqual(visibleBookingSource({ left: 80, top: 200, right: 400, bottom: 720 }, viewport),
+    { left: 80, top: 200, width: 320, height: 520 });
 });
-test("partially hidden sources use the minimum displacement in either direction", () => {
-  assert.equal(bookingSourceRevealScroll({ top: 100, height: 560 }, 1000, 600, 3000, 220, 16), 480);
-  assert.equal(bookingSourceRevealScroll({ top: 500, height: 560 }, 1000, 600, 3000, 220, 16), 676);
+
+test("a partially visible card morphs from the area below the toolbar and above the fold", () => {
+  assert.deepEqual(visibleBookingSource({ left: 80, top: -140, right: 400, bottom: 380 }, viewport),
+    { left: 80, top: 120, width: 320, height: 260 });
+  assert.deepEqual(visibleBookingSource({ left: 80, top: 850, right: 400, bottom: 1250 }, viewport),
+    { left: 80, top: 850, width: 320, height: 50 });
 });
-test("short viewports use a compact top gutter rather than hide the booking action", () => {
-  assert.equal(bookingSourceSafeTop(560, 1000, 16, 204), 220);
-  assert.equal(bookingSourceSafeTop(560, 700, 16, 204), 16);
-  assert.equal(bookingSourceRevealScroll({ top: -120, height: 700 }, 500, 600, 3000, 16, 16), 464);
-});
-test("the reveal never overscrolls at the start or end of the document", () => {
-  assert.equal(bookingSourceRevealScroll({ top: 50, height: 560 }, 1000, 0, 3000, 220, 16), 0);
-  assert.equal(bookingSourceRevealScroll({ top: 700, height: 560 }, 1000, 2900, 3000, 220, 16), 3000);
+
+test("an offscreen source lets the dialog enter in place", () => {
+  assert.equal(visibleBookingSource({ left: 80, top: 950, right: 400, bottom: 1450 }, viewport), null);
 });

@@ -1,0 +1,19 @@
+.overlay { position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.scrim { position: absolute; inset: 0; background: rgba(var(--navy-900-rgb), 0.5); backdrop-filter: blur(var(--space-8)); }
+.surface {
+  composes: modal from "../../shared/BookingOverlay.module.css";
+  position: absolute;
+  box-shadow: var(--elevation-3);
+  transform-origin: top left;
+}
+@media (max-width: 767px) {
+  .surface { border-radius: var(--radius-xl); background: var(--color-surface); }
+}
+.identity { position: absolute; display: flex; align-items: center; gap: var(--booking-row-gap); color: var(--color-text); opacity: 0; }
+.identity > div { min-width: 0; }
+.identity > div strong { display: block; font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: var(--booking-heading-weight); overflow-wrap: anywhere; }
+.identity > div > span { display: block; margin-top: var(--space-2); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
+@media (max-width: 639px) { .identity { align-items: flex-start; } }
+@media (prefers-reduced-motion: reduce) { .overlay { display: none; } }
+@media (prefers-reduced-transparency: reduce) { .scrim { backdrop-filter: none; } }
+

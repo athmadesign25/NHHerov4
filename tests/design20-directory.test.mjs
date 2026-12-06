@@ -360,3 +360,25 @@ test('D20 hides unsupported language suggestions and can enable a supplied langu
   assert.equal(getDesign16LanguageShortcut([{ ...doctor, languages: ['English'] }], filters, 'hospital', 'Bangalore', now, undefined, true), null);
   assert.deepEqual(getDesign16LanguageShortcut(design20BangaloreDoctors, filters, 'hospital', 'Bangalore', now), { value: 'Kannada', selected: false, count: 0 });
 });
+
+
+test("D21 seeds only Aditya's two demo doctors and clears history on another member", () => {
+  const session = new Set(["d20-dr-aditi-rao", "existing-session-doctor"]);
+  const context = { variant: "d21", live: false, authenticated: true, memberId: "existing-self", firstMemberDemo: false };
+  const history = design17ConsultationHistory(session, context);
+  assert.deepEqual([...history], ["d20-dr-aditi-rao", "existing-session-doctor", "d20-dr-abhishek-s"]);
+  assert.deepEqual([...session], ["d20-dr-aditi-rao", "existing-session-doctor"]);
+  assert.equal(design17ConsultationHistory(new Set(), { ...context, memberId: null }).size, 2);
+  for (const change of [{ memberId: "existing-child" }, { memberId: "existing-spouse" }, { memberId: "new-family-member" }, { firstMemberDemo: true }, { authenticated: false }]) {
+    assert.equal(design17ConsultationHistory(session, { ...context, ...change }).size, 0);
+  }
+  const doctors = refineDesign16Doctors(design20BangaloreDoctors, emptyDoctorFilters(), "hospital", "relevance", "", true, history, now);
+  assert.deepEqual(doctors.map(doctor => doctor.id), ["d20-dr-abhishek-s", "d20-dr-aditi-rao"]);
+  assert.equal(design17ConsultationHistory(session, { ...context, live: true }), session);
+});
+
+
+test("Abhishek demonstrates Executive plus history while Aditi is history-only", () => {
+  assert.equal(design20Directory.find(doctor => doctor.id === "d20-dr-abhishek-s").isExecutive, true);
+  assert.ok(!design20Directory.find(doctor => doctor.id === "d20-dr-aditi-rao").isExecutive);
+});

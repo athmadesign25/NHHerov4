@@ -50,7 +50,7 @@
 .avatar {
   width: 26px;
   height: 26px;
-  border-radius: 50%;
+  border-radius: var(--booking-avatar-radius);
   object-fit: cover;
   background: var(--slate-200);
 }
@@ -127,7 +127,7 @@
 .optionAvatar {
   width: 32px;
   height: 32px;
-  border-radius: 50%;
+  border-radius: var(--booking-avatar-radius);
   object-fit: cover;
   background: var(--slate-200);
 }

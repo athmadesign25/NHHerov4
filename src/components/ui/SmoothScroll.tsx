@@ -22,6 +22,7 @@ export default function SmoothScroll() {
         infinite: false,
       });
       scrollWindow.lenis = lenis;
+      scrollWindow.__lenis = lenis;
 
       function raf(time: number) {
         if (disposed) return;
@@ -29,11 +30,6 @@ export default function SmoothScroll() {
         rafId = requestAnimationFrame(raf);
       }
       rafId = requestAnimationFrame(raf);
-
-      // Exposed so other components (e.g. the draggable scroll-progress pill)
-      // can drive scroll position through Lenis instead of fighting its own
-      // smoothing loop with a raw window.scrollTo().
-      scrollWindow.__lenis = lenis;
     };
 
     initLenis();

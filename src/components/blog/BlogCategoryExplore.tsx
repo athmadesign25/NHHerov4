@@ -407,7 +407,7 @@ export default function BlogCategoryExplore({
               onClick={(e) => e.stopPropagation()}
             >
               <div className={styles.filterSheetHeader}>
-                <div className={styles.filterSheetHandle} />
+
                 <div className={styles.filterSheetTitleRow}>
                   <h3 className={styles.filterSheetTitle}>Filter by Category</h3>
                   <button

@@ -13,9 +13,8 @@
 .content .detail { font-size: var(--font-size-xs); }
 .footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-1); padding: var(--sp-2) var(--sp-3); border-top: 1px solid var(--color-border-light); }
 .footer strong { display: block; font-size: var(--font-size-xl); }
-.footer span { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
+.footer > div > span { font-size: var(--font-size-xs); color: var(--color-text-secondary); }
 .footer button { display: flex; align-items: center; gap: var(--sp-1); min-height: var(--sp-6); color: var(--color-primary); font-size: var(--font-size-sm); font-weight: 600; }
-.footer button:hover { text-decoration: underline; }
 .footer button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 @media (max-width: 640px) { .content { padding: var(--sp-2); } }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }

@@ -38,7 +38,7 @@ export default function PatientDetailsForm({ value, onChange }: PatientDetailsFo
       {/* Relation selector */}
       <fieldset className={styles.fieldset}>
         <legend className={styles.legend}>Booking for</legend>
-        <div className={styles.pillGroup} role="group" aria-label="Patient relation">
+        <div className={styles.pillGroup} role="group" aria-label="Member relationship">
           {RELATION_OPTIONS.map((rel) => {
             const isActive = value.relation === rel.value;
             return (
@@ -61,7 +61,7 @@ export default function PatientDetailsForm({ value, onChange }: PatientDetailsFo
       <div className={styles.row}>
         <div className={styles.field}>
           <label className={styles.label} htmlFor="patient-name">
-            Patient Name <span className={styles.required} aria-hidden>*</span>
+            Member name <span className={styles.required} aria-hidden>*</span>
           </label>
           <input
             id="patient-name"

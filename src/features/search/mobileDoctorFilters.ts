@@ -4,7 +4,7 @@ export type MobileFilterCategory = DoctorMultiFilterKey | "availability" | "cons
 
 export const mobileFilterCategories: { key: MobileFilterCategory; label: string; search?: string }[] = [
   { key: "specialties", label: "Speciality", search: "specialities" },
-  { key: "hospitals", label: "Hospitals & clinics", search: "hospitals" },
+  { key: "hospitals", label: "Hospitals & Clinics", search: "hospitals" },
   { key: "availability", label: "Availability" },
   { key: "consultation", label: "Consultation" },
   { key: "expertise", label: "Expertise", search: "expertise" },
@@ -64,5 +64,14 @@ export function resetMobileFilterCategoryParams(category: MobileFilterCategory, 
       break;
     default: next.delete(category);
   }
+  return next;
+}
+
+/** Clear every applied filter while retaining the search, city and preview route. */
+export function resetAllMobileFiltersParams(applied: URLSearchParams): URLSearchParams {
+  const next = mobileFilterCategories.reduce((params, category) => resetMobileFilterCategoryParams(category.key, params), new URLSearchParams(applied));
+  next.delete("sort");
+  next.delete("nearby");
+  next.delete("oneClinic");
   return next;
 }

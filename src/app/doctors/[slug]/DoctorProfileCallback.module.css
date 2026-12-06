@@ -21,33 +21,30 @@
 .primaryButton:hover { background: var(--color-primary-dark); }
 .requestButton:focus-visible, .primaryButton:focus-visible, .close:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
 
+:where(.dialog) { border: var(--space-1) solid rgba(var(--white-rgb), 0.8); }
 .dialog {
+  composes: dialogEntrance from "../../../features/booking/shared/BookingOverlay.module.css";
+  composes: modal from "../../../features/booking/shared/BookingOverlay.module.css";
   position: fixed;
   inset: 0;
   margin: auto;
   width: min(calc(100% - var(--space-32)), calc(var(--space-128) * 4));
   max-height: calc(100dvh - var(--space-32));
-  overflow-y: auto;
-  padding: var(--space-32);
-  border: var(--space-1) solid rgba(var(--white-rgb), 0.8);
-  border-radius: var(--radius-xl);
-  background: rgba(var(--white-rgb), 0.95);
-  backdrop-filter: blur(var(--blur-md));
+  overflow-y: auto; overscroll-behavior-y: none;
+  --callback-inset: var(--space-32);
+  padding: 0 var(--callback-inset) var(--callback-inset);
   color: var(--color-text);
   box-shadow: var(--elevation-5);
 }
 .dialog::backdrop { background: var(--scrim); backdrop-filter: blur(var(--blur-sm)); }
 .dialog[open] { animation: arrive var(--duration-base) var(--ease-out); }
-.close { position: absolute; inset-block-start: var(--space-16); inset-inline-end: var(--space-16); display: grid; place-items: center; width: var(--space-48); height: var(--space-48); border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-text-secondary); cursor: pointer; transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out); }
-.close:hover { color: var(--color-text); background: var(--color-bg-alt); }
-.close svg { width: var(--space-20); height: var(--space-20); }
-.dialogIcon { margin-bottom: var(--space-24); }
-.dialog h2 { margin: 0; padding-right: var(--space-24); font-size: var(--font-size-2xl); font-weight: 600; line-height: var(--leading-snug); }
+.close { composes: modalControl from "../../../components/ui/SheetCloseButton.module.css"; }
+.dialogHeader { margin-inline-end: calc(-1 * var(--callback-inset)); display: flex; align-items: center; gap: var(--space-12); }
+.dialog h2 { flex: 1; min-width: 0; margin: 0; font-size: var(--booking-modal-heading-size); font-weight: var(--booking-heading-weight); line-height: var(--leading-snug); }
 .dialog p { margin: var(--space-12) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .form { display: grid; gap: var(--space-12); margin-top: var(--space-24); }
 .form label { font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 500; }
 .phoneField { display: flex; align-items: center; gap: var(--space-12); min-height: var(--space-48); padding: 0 var(--space-16); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
-.phoneField:focus-within { border-color: var(--color-primary); outline: var(--space-2) solid rgba(var(--blue-brand-rgb), 0.12); }
 .phoneField[data-invalid="true"] { border-color: var(--red-600); }
 .phoneField > span { padding-right: var(--space-12); border-right: var(--space-1) solid var(--color-border); font-size: var(--font-size-base); line-height: var(--leading-normal); color: var(--color-text-secondary); }
 .phoneField input { min-width: 0; flex: 1; width: 100%; padding: var(--space-12) 0; border: 0; outline: none; background: transparent; font-size: var(--font-size-base); line-height: var(--leading-normal); color: var(--color-text); }
@@ -63,10 +60,16 @@
   .copy { align-items: center; }
 }
 @media (max-width: 639px) {
-  .dialog { padding: var(--space-24); }
+  .dialog h2 { font-size: var(--booking-sheet-heading-size); }
+  .dialog { --callback-inset: var(--space-24); }
   .copy { flex-direction: column; }
   .requestButton { width: 100%; }
 }
+
+@media (max-width: 767px) {
+  .dialog { border-radius: var(--radius-xl); background: rgba(var(--white-rgb), 0.95); backdrop-filter: blur(var(--blur-md)); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dialog[open] { animation: none; }
   .requestButton, .primaryButton, .close { transition: none; }
@@ -86,11 +89,10 @@
 .dark .icon { width: var(--space-32); height: var(--space-32); color: var(--sky-400); background: transparent; border-radius: 0; }
 .dark .requestButton { color: var(--navy-900); background: var(--color-text-inverse); box-shadow: none; border-radius: var(--radius-full); white-space: nowrap; }
 .dark .requestButton:hover { background: var(--slate-200); color: var(--navy-900); box-shadow: none; }
-.dark.dialog { color: var(--color-text-inverse); background: var(--navy-900); border-color: rgba(var(--white-rgb), 0.16); }
+.dark.dialog { color: var(--color-text-inverse); background: var(--navy-900); }
+@media (max-width: 767px) { .dark.dialog { border-color: rgba(var(--white-rgb), 0.16); } }
 .dark.dialog p { color: rgba(var(--white-rgb), 0.7); }
 .dark .dialogIcon { color: var(--sky-400); background: rgba(var(--white-rgb), 0.08); }
-.dark .close { color: rgba(var(--white-rgb), 0.7); }
-.dark .close:hover { color: var(--color-text-inverse); background: rgba(var(--white-rgb), 0.08); }
 .dark .phoneField { background: rgba(var(--white-rgb), 0.05); border-color: rgba(var(--white-rgb), 0.3); }
 .dark .phoneField:focus-within { border-color: var(--sky-400); outline-color: var(--sky-400); }
 .dark .phoneField > span { color: rgba(var(--white-rgb), 0.7); border-color: rgba(var(--white-rgb), 0.2); }

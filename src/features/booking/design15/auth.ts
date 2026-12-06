@@ -1,12 +1,18 @@
 export type AuthIdentity = { method: "mobile" | "email"; value: string };
 
+/** Reserved presentation account for testing first-member registration. */
+export const NEW_PATIENT_DEMO_PHONE = "1111111111";
+export function isNewPatientDemoIdentity(identity: AuthIdentity | null | undefined): boolean {
+  return identity?.method === "mobile" && identity.value === NEW_PATIENT_DEMO_PHONE;
+}
+
 /** Contact validation for this in-memory presentation flow, not authentication. */
 export function normalizeAuthIdentity(method: AuthIdentity["method"], value: string): AuthIdentity | null {
   if (method === "mobile") {
     let phone = value.trim().replace(/[\s()-]/g, "");
     if (phone.startsWith("+91")) phone = phone.slice(3);
     else if (phone.length === 12 && phone.startsWith("91")) phone = phone.slice(2);
-    return /^[6-9]\d{9}$/.test(phone) ? { method, value: phone } : null;
+    return phone === NEW_PATIENT_DEMO_PHONE || /^[6-9]\d{9}$/.test(phone) ? { method, value: phone } : null;
   }
 
   if (method !== "email") return null;

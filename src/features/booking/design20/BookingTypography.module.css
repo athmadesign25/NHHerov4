@@ -1,7 +1,7 @@
 /* Booking details use two sizes. Hierarchy comes from role, weight and proximity. */
 .value {
   color: var(--color-text);
-  font-size: var(--font-size-base);
+  font-size: var(--booking-detail-value-size, var(--font-size-base));
   line-height: var(--leading-body);
   font-weight: 500;
   letter-spacing: normal;

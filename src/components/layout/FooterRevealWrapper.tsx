@@ -9,7 +9,8 @@ import SeoLinksBand from "./SeoLinksBand";
 function WebsiteFooter() {
   const pathname = usePathname();
   const params = useSearchParams();
-  if (isBookingJourney(pathname, params.get("tab"))) return null;
+  const isDoctorProfile = /^\/doctors\/[^/]+\/?$/.test(pathname);
+  if (!isDoctorProfile && isBookingJourney(pathname, params.get("tab"))) return null;
   return <><Footer /><SeoLinksBand /></>;
 }
 
