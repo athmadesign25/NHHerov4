@@ -1,8 +1,10 @@
 "use client";
 
+import SelectionTick from "@/components/ui/SelectionTick";
+import ActionLabel from "@/components/ui/ActionLabel";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { Check, ChevronDown, Loader2, MapPin, LocateFixed, Search, X } from "lucide-react";
+import { ChevronDown, Loader2, MapPin, LocateFixed, Search, X } from "lucide-react";
 import type Lenis from "lenis";
 import styles from "./SearchCityPicker.module.css";
 import PickerActions from "./PickerActions";
@@ -168,10 +170,10 @@ function CityPanel({ cities, value, busy, showDeviceLocation, applyOnMobile, pan
         <ul ref={options} className={styles.options} aria-label="Cities">
           {showDeviceLocation && !query.trim() && <li><button type="button" className={styles.option} disabled={busy} onClick={() => choose("__device")}><LocateFixed aria-hidden /><span className={styles.optionLabel}>Use my location</span></button></li>}
           {visibleCities.map(city => <li key={city.value}><button type="button" className={styles.option} role="checkbox" aria-checked={isSelected(city.value)} onClick={() => choose(city.value)}>
-            <span className={styles.check} aria-hidden>{isSelected(city.value) && <Check size={14} strokeWidth={2} absoluteStrokeWidth />}</span><span className={styles.optionLabel}>{city.label}</span>
+            <span className={styles.check} aria-hidden><SelectionTick selected={isSelected(city.value)} /></span><span className={styles.optionLabel}>{city.label}</span>
           </button></li>)}
         </ul>
-        {!visibleCities.length && <div className={styles.empty} role="status"><p>No matching cities</p><button type="button" onClick={() => { setQuery(""); input.current?.focus(); }}>Clear search</button></div>}
+        {!visibleCities.length && <div className={styles.empty} role="status"><p>No matching cities</p><button type="button" onClick={() => { setQuery(""); input.current?.focus(); }}><ActionLabel>Clear search</ActionLabel></button></div>}
       </div>
     </div>
     <CityPickerScrollbar viewport={scrollViewport} />

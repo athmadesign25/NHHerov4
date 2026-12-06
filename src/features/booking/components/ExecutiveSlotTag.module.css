@@ -68,6 +68,7 @@
   }
 }
 @media (max-width: 640px) {
+  .dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .header h2 { font-size: var(--booking-sheet-heading-size); }
   .dialog { background: var(--color-bg-card); }
   .surface { background: var(--background-executive-tint); }
@@ -88,4 +89,4 @@
   .tag, .close { transition: none; }
 }
 
-@media (max-width: 640px) { .dialog { --overlay-enter-y: min(15%, var(--space-48)); } }
+@media (max-width: 640px) { .dialog { --booking-sheet-travel: 100%; --overlay-enter-y: var(--booking-sheet-travel); --overlay-enter-opacity: 1; } }

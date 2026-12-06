@@ -6,13 +6,23 @@
   color: var(--color-text);
   background:
     radial-gradient(ellipse 75% var(--outcome-fade-depth) at 50% var(--nav-height),
-      color-mix(in srgb, var(--outcome-fade) 35%, transparent), transparent),
+      color-mix(in srgb, var(--outcome-fade) var(--outcome-spot-strength, 35%), transparent), transparent),
     linear-gradient(to bottom,
-      color-mix(in srgb, var(--outcome-fade) 20%, transparent),
+      color-mix(in srgb, var(--outcome-fade) var(--outcome-wash-strength, 20%), transparent),
       transparent calc(var(--nav-height) + var(--outcome-fade-depth))),
     var(--white);
   padding-top: calc(var(--nav-height) + var(--space-40));
   padding-bottom: var(--space-64);
+}
+
+.page.page[data-booking-outcome="confirmed"] {
+  --outcome-spot-strength: 25%;
+  --outcome-wash-strength: 12%;
+}
+
+.page.page[data-confirmation-design="8"] {
+  --color-text: var(--navy-ink);
+  --color-text-secondary: var(--slate-600);
 }
 
 .page.page[data-confirmation-design="2"],
@@ -21,8 +31,8 @@
 .page.page[data-confirmation-design="5"],
 .page.page[data-confirmation-design="6"] { padding-top: calc(var(--nav-height) + var(--space-24)); }
 
-.page.page:is([data-booking-outcome="failed"], [data-booking-outcome="cancelled"]) { --outcome-fade: var(--red-500); }
-.page.page:is([data-booking-outcome="reserved"], [data-booking-outcome="expired"]) { --outcome-fade: var(--amber-500); }
+.page.page:is([data-booking-outcome="failed"], [data-booking-outcome="cancelled"]) { --outcome-fade: var(--amber-500); }
+.page.page:is([data-booking-outcome="reserved"], [data-booking-outcome="expired"], [data-booking-outcome="payment-pending"]) { --outcome-fade: var(--amber-500); }
 
 .confirmation {
   --confirmation-line: var(--color-border);

@@ -122,6 +122,7 @@ export default function AppointmentBookingPanel({
   </div> : <button type="button" className={presentation.summaryPrompt} onClick={onOpen}
     disabled={busy} aria-expanded={false} aria-controls={panelId}><BookingActionLabel>Choose date &amp; time</BookingActionLabel></button>;
   const appointmentPrice = <div className={presentation.price}>
+    {editingSlot && <span>Consultation fee</span>}
     <strong>{price}</strong>{showOnwards && !selection.time && <span>onwards</span>}
     {getExecutiveSlot(selection) && <span className={styles.mobileExecutive}><ExecutiveSlotTag selection={selection} /></span>}
   </div>;
@@ -135,7 +136,7 @@ export default function AppointmentBookingPanel({
         className={`${presentation.panel} ${styles.panel}`} data-appointment-options layoutDependency={expanded} layout={projectControls ? "position" : false}
         initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : duration.base, ease: ease.out, layout: { duration: reduced ? 0 : duration.emphasis, ease: ease.out } }}>
-        {!selectingMember && <header className={`${presentation.header} ${showDoctorImage ? styles.doctorHeader : ""}`} data-appointment-header data-booking-header="modal">
+        {!selectingMember && <header className={`${presentation.header} ${showDoctorImage ? styles.doctorHeader : ""}`} data-appointment-header data-booking-header={inMobileSheet ? "sheet" : "modal"}>
           <div className={styles.headerIdentities}>
           {showDoctorImage ? <div className={styles.identity}>
             <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
@@ -145,7 +146,7 @@ export default function AppointmentBookingPanel({
             </div>
           </div> : <div><h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>Choose your appointment</h2><p>{doctor.name}</p></div>}
           </div>
-          <button type="button" className={presentation.collapse} onClick={onClose} aria-label={closeLabel}>
+          <button type="button" className={presentation.collapse} onClick={onClose} aria-label={inMobileSheet ? editingSlot ? "Close edit slot" : "Close slot selection" : closeLabel}>
             <X aria-hidden />
           </button>
         </header>}

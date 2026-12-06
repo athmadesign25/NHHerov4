@@ -13,7 +13,6 @@
 }
 .dialog[open] { display: flex; flex-direction: column; }
 .dialog::backdrop { background: rgba(var(--navy-900-rgb), 0.5); backdrop-filter: blur(var(--space-8)); }
-:global(body):has([data-mobile-appointment-sheet]) .dialog::backdrop { background: transparent; }
 .dialog[inert]::backdrop {
   opacity: 0;
   transition: opacity var(--duration-instant) var(--ease-standard);
@@ -74,7 +73,9 @@
 .add { display: flex; color: var(--color-primary); }
 .member:active:not(:disabled), .add:active:not(:disabled) { background: var(--color-menu-pressed); }
 :is(.inline, .dialog) :is(.member, .add):focus-visible { outline-offset: calc(-1 * var(--space-2)); }
-.check { display: grid; place-items: center; justify-self: center; width: var(--space-20); height: var(--space-20); border-radius: var(--radius-full); background: var(--color-selection-indicator-bg); color: var(--color-text-inverse); }
+.check { display: grid; place-items: center; justify-self: center; width: var(--selection-circle-size); height: var(--selection-circle-size); border-radius: var(--radius-full); background: var(--color-selection-indicator-bg); color: var(--color-text-inverse); }
+.member > :is(.check, .chevron) { grid-area: 1 / 2; }
+.member[aria-pressed="false"] .check { visibility: hidden; }
 .memberIdentity { display: flex; align-items: center; flex: 1; min-width: 0; gap: var(--booking-row-gap); }
 .chevron { --disclosure-icon-hover: transparent; justify-self: center; width: var(--space-20); height: var(--space-20); color: var(--color-text-secondary); }
 .memberCopy { composes: copy from "../../shared/BookingRow.module.css"; flex: 1; }
@@ -94,7 +95,9 @@
 .dialog button:disabled { opacity: 0.5; cursor: not-allowed; }
 .dialog .primary:disabled { opacity: 1; border-color: var(--color-bg-alt); background: var(--color-bg-alt); color: var(--color-text-muted); }
 @media (min-width: 768px) { .dialog[data-registration] { width: min(calc(100% - var(--space-48)), calc(var(--space-128) * 6)); } }
-@media (max-width: 767px) {
+@media (max-width: 767px), (pointer: coarse) and (orientation: landscape) and (max-height: 480px) {
+  .dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dialog[data-shared-backdrop]::backdrop, .dialog:has(dialog:modal)::backdrop { background: transparent; }
   .dialog .header, :global([data-mobile-appointment-sheet]) .header { border-bottom: var(--booking-sheet-header-border); }
   .choices [data-scroll-heading] { background: var(--color-surface); }
   .choices [data-scroll-heading]::before { content: none; }
@@ -196,7 +199,7 @@
   padding: var(--space-12) var(--member-inset) max(var(--member-inset), env(safe-area-inset-bottom));
 }
 
-@media (max-width: 767px) {
+@media (max-width: 767px), (pointer: coarse) and (orientation: landscape) and (max-height: 480px) {
   .primary { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
 }
 

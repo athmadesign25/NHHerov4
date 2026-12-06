@@ -49,6 +49,10 @@ const format = (minor: number): string => new Intl.NumberFormat("en-IN", {
   style: "currency", currency: "INR", maximumFractionDigits: 2,
 }).format(minor / 100).replace(/\.00$/, "");
 
+export function formatConsultationFee(fee: string): string {
+  return format(toMinorUnits(fee));
+}
+
 /** Sponsorship, then one eligible coupon, then opted-in account credits. All arithmetic uses paise. */
 export function design20Pricing(fee: string, discountCode?: string, sponsorshipId?: SponsorshipId | null, useHealthCredits = false, registrationFeeDue = false) {
   const base = toMinorUnits(fee);

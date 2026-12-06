@@ -197,6 +197,18 @@
   .actionGroup { order: 2; }
   .dock[data-expanded="false"] .consultationSummary { display: block; }
 }
+@media (min-width: 640px) and (max-width: 767px) {
+  :global([data-mobile-appointment-sheet]) .summaryDetails { display: flex; }
+  :global([data-mobile-appointment-sheet]) .summaryDetails .price {
+    order: 0;
+    margin: 0;
+    flex-direction: row;
+    align-items: baseline;
+    text-align: start;
+    gap: var(--space-4);
+  }
+  :global([data-mobile-appointment-sheet]) .selected { flex: none; }
+}
 @media (hover: hover) { .callAction:hover { background: rgba(var(--white-rgb), 0.9); } }
 @media (prefers-reduced-motion: reduce) { .callAction { transition: none; } }
 @media (prefers-reduced-transparency: reduce) {

@@ -8,7 +8,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Phone } from "lucide-react";
 import AppointmentBookingPanel from "@/features/booking/components/AppointmentBookingPanel";
 import MobileAppointmentSheet from "@/features/booking/components/MobileAppointmentSheet";
-import useMobileBookingSheet from "@/features/booking/components/useMobileBookingSheet";
+import { useAppointmentSheetViewport } from "@/features/booking/components/useMobileBookingSheet";
 import BookingAccessDialogs from "@/features/booking/components/BookingAccessDialogs";
 import useDesign20Booking from "@/features/booking/design20/useDesign20Booking";
 import { design20RequestedSelection } from "@/features/booking/design20/model";
@@ -38,7 +38,7 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
   const dock = useRef<HTMLElement>(null);
   const externalTrigger = useRef<HTMLElement | null>(null);
   const reduced = useReducedMotion();
-  const mobile = useMobileBookingSheet();
+  const mobile = useAppointmentSheetViewport();
   const bookingDoctor = getDesign20BookingDoctor(doctor.id);
   const available = !!bookingDoctor && Object.values(doctor.modes).some(Boolean);
   const id = useId();
@@ -182,7 +182,7 @@ function BookingControls({ doctor, initialSelection, returnTo, bookingRequest, r
     <AnimatePresence onExitComplete={() => {
       if (mobile && !expanded) restoreFocus();
     }}>
-      {mobile && expanded && <MobileAppointmentSheet key="mobile-slots" labelledBy={`${panelId}-heading`} onClose={close} suspended={covered}>
+      {mobile && expanded && <MobileAppointmentSheet changingMember={flow.phase === "change-member"} key="mobile-slots" labelledBy={`${panelId}-heading`} onClose={close} suspended={covered}>
         {panel}
       </MobileAppointmentSheet>}
     </AnimatePresence>

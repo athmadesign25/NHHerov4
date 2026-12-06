@@ -6,7 +6,7 @@ import BookingAccessDialogs from "@/features/booking/components/BookingAccessDia
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import AppointmentBookingPanel from "@/features/booking/components/AppointmentBookingPanel";
 import AppointmentSlotDialog from "@/features/booking/components/AppointmentSlotDialog";
-import useMobileBookingSheet from "@/features/booking/components/useMobileBookingSheet";
+import { useAppointmentSheetViewport } from "@/features/booking/components/useMobileBookingSheet";
 import useDesign20Booking from "@/features/booking/design20/useDesign20Booking";
 import MemberSelection from "@/features/booking/design20/summary5/MemberSelection";
 import { appointmentPricing } from "@/features/booking/design17/pricing";
@@ -37,7 +37,7 @@ export default function ExpandingDoctorBooking(props: Props) {
 function ExpandedBooking({ doctor, initialSelection, returnTo, resume, onClose, onSelectionChange, sourceCardRef }: Props) {
   const flow = useDesign20Booking(doctor, { initialSelection, returnTo, inline: true, resume, onCancelBooking: onClose });
   const { draft } = flow;
-  const mobile = useMobileBookingSheet();
+  const mobile = useAppointmentSheetViewport();
   const id = useId();
   const [glowReplay, setGlowReplay] = useState(0);
   const choosingMember = !mobile && flow.loaded && flow.isUserLoggedIn && (flow.memberPickerOpen || flow.slotsLocked);
@@ -72,7 +72,7 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, onClose, 
   if (!flow.loaded) return null;
 
   return <BookingAccessDialogs flow={flow} inlineMembers={!mobile}>{covered =>
-    <AppointmentSlotDialog mobile={mobile} doctorId={doctor.id} labelledBy={`${id}-heading`}
+    <AppointmentSlotDialog changingMember={flow.phase === "change-member"} mobile={mobile} doctorId={doctor.id} labelledBy={`${id}-heading`}
       onClose={dismiss} suspended={covered} showingMembers={choosingMember}
       glowReplay={glowReplay} sourceCardRef={sourceCardRef}>
       {panel}

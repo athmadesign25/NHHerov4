@@ -1,6 +1,6 @@
 .choice {
   composes: row from "../../../components/ui/LabelDivider.module.css";
-  --row-padding-y: var(--space-8);
+  --row-padding-y: var(--space-12);
   --row-divider-start: calc(var(--booking-choice-inset) + var(--booking-row-visual) + var(--booking-row-gap));
   --row-divider-end: var(--booking-choice-inset);
   --row-divider-columns: auto;
@@ -62,9 +62,6 @@
 
 @media (max-width: 767px) {
   .choice { --row-padding-y: var(--space-10); }
-}
-@media (min-width: 768px) {
-  .memberChoice { --row-padding-y: var(--space-12); }
 }
 @media (max-width: 639px) {
   .detail { align-items: start; }

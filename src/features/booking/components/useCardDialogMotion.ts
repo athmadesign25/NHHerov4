@@ -3,6 +3,7 @@
 import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from "react";
 import { usePresence, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
+import { visibleBookingSource } from "../designA/sourceReveal";
 
 /** Project a single painted surface from the card before its first frame. The
  * untransformed frame supplies the destination even when an exit interrupts entry. */
@@ -24,7 +25,16 @@ export default function useCardDialogMotion(
       return;
     }
     const card = sourceCard?.current;
-    const source = (card?.querySelector("[data-booking-source-surface]") ?? card)?.getBoundingClientRect();
+    const sourceBox = (card?.querySelector("[data-booking-source-surface]") ?? card)?.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const left = viewport?.offsetLeft ?? 0;
+    const top = viewport?.offsetTop ?? 0;
+    const toolbar = card?.closest("[data-doctor-listing]")?.querySelector("[data-d3-search-bar]");
+    const source = sourceBox && visibleBookingSource(sourceBox, {
+      left, top: Math.max(top, toolbar?.getBoundingClientRect().bottom ?? top),
+      right: left + (viewport?.width ?? window.innerWidth),
+      bottom: top + (viewport?.height ?? window.innerHeight),
+    });
     const transform = source?.width && source.height && bounds.width && bounds.height
       ? `translate(${source.left - bounds.left}px, ${source.top - bounds.top}px) scale(${source.width / bounds.width}, ${source.height / bounds.height})`
       : "scale(.98)";

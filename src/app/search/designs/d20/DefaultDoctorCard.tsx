@@ -1,9 +1,10 @@
 "use client";
 
+import useSelectionDismiss from "@/components/ui/useSelectionDismiss";
 import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, ChevronRight, UserRound } from "lucide-react";
 import DoctorCardTags, { DoctorCardTagClearance, PreviouslyConsultedPill } from "./DoctorCardTags";
 import { indiaDate } from "@/features/booking/appointmentTime";
@@ -46,7 +47,7 @@ interface Props {
 export default function DoctorCard({ doctor, mode, live, priority = false, cardDesign = "d17", listingReturnTo, bookingDate = "", bookedEarlier = false, focusTerms = [], expandFromSurface = false, bookingActive = false, onBook, onHospitalChange }: Props) {
   const doc = { ...doctor, name: presentationDoctorName(doctor.name) };
   const isDesign21 = new URLSearchParams(listingReturnTo?.split("?")[1] ?? "").get("design") === "d21";
-  const showMobileHistory = bookedEarlier;
+  const showMobileHistory = isDesign21 && bookedEarlier;
   const reduced = useReducedMotion();
   // Shared-element motion belongs to opening a booking, not search/filter refreshes.
   const cardLayout = !reduced && (!isDesign21 || bookingActive);
@@ -55,6 +56,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   const locations = doc.practiceLocations?.length ? doc.practiceLocations.map(location => location.hospital) : doctorHospitals(doc);
   const [selectedHospital, setSelectedHospital] = useState(doc.hospital);
   const [locOpen, setLocOpen] = useState(false);
+  const afterSelection = useSelectionDismiss(locOpen);
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const hasPhoto = Boolean(doc.img) && failedImage !== doc.img;
   const [announcement, setAnnouncement] = useState("");
@@ -99,10 +101,12 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
     const selected = practice ? { ...doc, ...practice } : withSelectedDoctorHospital(doc, [hospital]);
     const next = getDesign20Availability(selected, mode, bookingDate, availabilityFilter);
     setSelectedHospital(hospital);
-    setLocOpen(false);
     setAnnouncement(`${hospital} selected. ${next ? `Next appointment ${formatNextAppointment(next)}.` : "Check appointment availability."} ${selected.fee ? `Consultation fee ${selected.fee}.` : "Contact NH to confirm the fee."}`);
     onHospitalChange?.(hospital);
-    locationButtonRef.current?.focus({ preventScroll: true });
+    afterSelection(hospital !== activeHospital, () => {
+      setLocOpen(false);
+      locationButtonRef.current?.focus({ preventScroll: true });
+    });
   };
 
   const closeLocations = useCallback(() => setLocOpen(false), []);
@@ -160,9 +164,6 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
         {content.language && <p className={styles.languageMatch}>Speaks {content.language}</p>}
       </div>
     </header>
-    <div className={styles.mobileProfileRow}>
-      <Link href={profileUrl} className={styles.mobileProfileLink} aria-label={`View profile of ${doc.name}`}>View profile <ChevronRight size={14} aria-hidden /></Link>
-    </div>
     </div>
     <motion.div className={styles.body} layoutId={cardDesign === "d20" && cardLayout && !expandFromSurface ? `d20-summary-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>
       {/* The booking container grows into the slot panel; the portrait and
@@ -178,7 +179,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
           </button> : <p className={styles.hospital} title={activeHospital}><Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}><ClinicLocationName location={activeHospital || "Contact NH for hospital details"} /></span>{mobileHospitalName}</p>}
           <HospitalDirections location={activeHospital} distanceKm={activePractice?.distanceKm} />
         </div>
-        {locOpen && <HospitalLocationMenu id={popId} label={`Practice locations for ${doc.name}`}
+        <AnimatePresence>{locOpen && <HospitalLocationMenu id={popId} label={`Practice locations for ${doc.name}`}
           anchorRef={locationRef} triggerRef={locationButtonRef} onClose={closeLocations}>
           {locations.map(hospital => {
             const practice = doc.practiceLocations?.find(location => location.hospital === hospital);
@@ -190,7 +191,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
                 slot={getDesign20Availability(practiceDoctor, value, bookingDate, availabilityFilter)} emptyLabel={unavailableLabel(value)} />)}
             </HospitalLocationOption>;
           })}
-        </HospitalLocationMenu>}
+        </HospitalLocationMenu>}</AnimatePresence>
       </div>
       <div className={styles.bookingGroup}>
         <div className={styles.availability} id={slotId}>

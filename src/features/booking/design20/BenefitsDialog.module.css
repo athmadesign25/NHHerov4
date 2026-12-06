@@ -7,7 +7,6 @@
   --benefit-success: var(--journey-paper-success);
   --benefit-accent: var(--benefit-success);
   --benefit-gutter: var(--space-24);
-  --offer-inset: var(--space-20);
   width: min(calc(100% - var(--space-32)), calc(var(--space-128) * 4 + var(--space-48)));
   max-width: none;
   max-height: calc(100dvh - var(--space-48));
@@ -41,14 +40,14 @@
   gap: var(--space-12);
   padding: var(--space-12) var(--benefit-gutter);
 }
-.header h2 { min-width: 0; flex: 1; margin: 0; font-size: var(--booking-modal-heading-size); font-weight: var(--booking-heading-weight); line-height: var(--leading-snug); }
-.description { margin: 0 0 var(--space-16); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.header h2 { min-width: 0; flex: 1; margin: 0; font-size: var(--booking-modal-heading-size); font-weight: var(--booking-heading-weight); line-height: var(--space-24); }
+.description { margin: 0 0 var(--space-16); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--space-20); }
 .close { composes: modalControl from "../../../components/ui/SheetCloseButton.module.css"; }
 .codeForm { margin: 0 0 var(--space-16); }
 .codeForm > div { display: flex; align-items: center; gap: var(--space-4); padding-inline-end: var(--space-4); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); transition: border-color var(--duration-fast) var(--ease-out); }
 .codeForm > div:focus-within { border-color: var(--color-primary); box-shadow: none; }
 .codeForm > div:has([aria-invalid="true"]) { border-color: var(--red-600); }
-.codeForm input { min-width: 0; flex: 1; width: 100%; min-height: var(--space-56); padding: var(--space-12) var(--space-16); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--benefit-ink); font: inherit; font-size: var(--font-size-base); line-height: var(--leading-body); }
+.codeForm input { min-width: 0; flex: 1; width: 100%; min-height: var(--space-48); padding: var(--space-12) var(--space-16); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--benefit-ink); font: inherit; font-size: var(--font-size-base); line-height: var(--space-24); }
 .codeForm input::placeholder { color: var(--color-text-secondary); }
 .clearCode {
   display: grid;
@@ -63,26 +62,9 @@
   cursor: pointer;
 }
 .dialog .codeForm input:focus, .dialog .codeForm input:focus-visible { outline: none; box-shadow: none; border: 0; }
-.apply { flex-shrink: 0; min-height: var(--benefit-target); padding: var(--space-8) var(--space-12); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-primary); font: inherit; font-size: var(--font-size-sm); font-weight: 600; line-height: var(--leading-body); cursor: pointer; transition: color var(--duration-fast) var(--ease-out); }
-.offers { display: grid; gap: var(--space-16); list-style: none; margin: 0; padding: 0; }
-.offer { position: relative; isolation: isolate; min-width: 0; padding: var(--space-16) var(--offer-inset); }
-.offer[data-kind="coupon"] { --ticket-tint: var(--color-success); }
-.offerHeader { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-12); }
-.offerCopy { min-width: 0; }
-.offerTitle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); margin: 0; color: var(--benefit-ink); font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-snug); }
-.offerTitle > span:first-child { min-width: 0; overflow-wrap: anywhere; }
-.saving { margin: var(--space-4) 0 0; color: var(--benefit-success); font-size: var(--font-size-sm); font-weight: 700; line-height: var(--leading-snug); }
-.offerDetails { position: relative; margin-top: var(--space-16); padding-top: var(--space-12); border-top: var(--space-1) dashed var(--color-border); }
-.offerDetails p { white-space: pre-line; margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
-.offerDetails .eligibility { margin-top: var(--space-8); color: var(--journey-paper-gold); font-size: var(--font-size-xs); }
-.offer[data-unavailable] .saving { color: var(--color-text-secondary); }
-.offer[data-selected] {
-  --ticket-line: var(--space-2);
-  --ticket-stroke: var(--benefit-success);
-  container: applied-offer / inline-size;
-}
-.offer[data-selected] .apply { color: var(--red-600); }
-.error { margin: 0 0 var(--space-16); font-size: var(--font-size-sm); color: var(--red-600); line-height: var(--leading-body); }
+.apply { flex-shrink: 0; min-height: var(--benefit-target); padding: var(--space-8) var(--space-12); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-primary); font: inherit; font-size: var(--font-size-sm); font-weight: 600; line-height: var(--space-20); cursor: pointer; transition: color var(--duration-fast) var(--ease-out); }
+.offers { display: grid; gap: var(--space-12); list-style: none; margin: 0; padding: 0; }
+.error { margin: 0 0 var(--space-16); font-size: var(--font-size-sm); color: var(--red-600); line-height: var(--space-20); }
 .codeForm .error { margin: var(--space-4) 0 0; }
 .dialog button:disabled { opacity: .45; cursor: not-allowed; }
 .dialog button:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
@@ -90,12 +72,10 @@
 @media (hover: hover) {
   .clearCode:hover:not(:disabled) { color: var(--color-text); }
   .apply:hover:not(:disabled) { color: var(--color-primary-dark); }
-  .offer[data-selected] .apply:hover:not(:disabled) { color: var(--red-600); }
 }
 @media (max-width: 767px) {
-  .offerDetails { border-top-color: var(--color-sheet-row-divider); }
-  .offers > li + li::before { content: ""; position: absolute; inset: calc(-1 * var(--space-8)) 0 auto; border-top: var(--space-1) solid var(--color-sheet-row-divider); }
-  .dialog { --benefit-gutter: var(--space-16); background: var(--slate-50); --offer-inset: var(--space-16); width: 100%; max-height: calc(100dvh - var(--space-24)); margin: auto 0 0; border-bottom: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+  .dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .dialog { --benefit-gutter: var(--space-16); background: var(--slate-50); width: 100%; max-height: calc(100dvh - var(--space-24)); margin: auto 0 0; border-bottom: 0; border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
   .scrollBody { padding-block-start: var(--space-12); }
   .header {
     gap: var(--space-8);
@@ -103,26 +83,38 @@
     border-bottom: var(--booking-sheet-header-border);
   }
   .header h2 { font-size: var(--booking-sheet-heading-size); }
-  .description { font-size: var(--font-size-xs); }
-  .offerHeader { gap: var(--space-8); }
+  .description { font-size: var(--font-size-xs); line-height: var(--space-16); }
   .apply { padding-inline: var(--space-8); }
 }
 @media (prefers-reduced-motion: reduce) { .dialog[open], .dialog[open]::backdrop { animation: none; } .dialog * { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .dialog::backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; } }
 
-/* Keep every line of offer copy aligned beside its stable icon column. */
-.offer .offerHeader { align-items: center; }
-.offer .offerCopy { display: grid; grid-template-columns: var(--space-32) minmax(0, 1fr); column-gap: var(--space-8); }
-.offer .offerTitle, .offer .saving { grid-column: 2; }
-.offer .offerDetails { padding-inline-start: calc(var(--space-32) + var(--space-8)); }
-.offerMark { --benefit-icon-size: calc(var(--space-24) + var(--space-4)); display: inline-flex; align-items: center; justify-content: center; grid-column: 1; grid-row: 1 / span 2; align-self: center; width: var(--space-32); height: var(--space-32); }
-.offerMark img { max-width: var(--space-32); }
-@container applied-offer (max-width: 20rem) {
-  .offer .offerHeader { grid-template-columns: var(--space-32) minmax(0, 1fr) auto; gap: 0 var(--space-8); }
-  .offer .offerCopy { display: contents; }
-  .offer .offerTitle { grid-column: 2 / -1; }
-  .offer .saving { grid-row: 2; margin: 0; }
-  .offerHeader > .apply { grid-column: 3; grid-row: 2; }
-}
+@media (max-width: 767px) { .dialog { --booking-sheet-travel: 100%; --overlay-enter-y: var(--booking-sheet-travel); --overlay-enter-opacity: 1; } }
 
-@media (max-width: 767px) { .dialog { --overlay-enter-y: min(15%, var(--space-48)); } }
+/* The open native dialog keeps its backdrop and focus trap through the morph.
+   Its transparent top layer hosts the celebration behind the opaque card. */
+.dialog[open][data-applied] {
+  --booking-sheet-travel: 100%;
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(var(--space-16), env(safe-area-inset-top)) var(--space-16) max(var(--space-16), env(safe-area-inset-bottom));
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open][data-applied][data-sheet-exiting] { animation: appliedExit var(--duration-base) var(--ease-standard) forwards; }
+}
+@keyframes appliedExit { to { opacity: 0; } }

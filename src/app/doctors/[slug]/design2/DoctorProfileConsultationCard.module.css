@@ -31,7 +31,8 @@
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-4);
+  justify-content: center;
+  width: var(--space-80);
   min-height: var(--space-32);
   padding: var(--space-6) var(--space-10);
   border-start-start-radius: var(--radius-lg);
@@ -41,15 +42,13 @@
   font-size: var(--font-size-2xs);
   font-weight: 700;
   line-height: var(--leading-normal);
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
   pointer-events: none;
 }
 .kindTag[data-kind="clinic"] {
   background: linear-gradient(110deg, color-mix(in srgb, var(--pink-500) 42%, var(--navy-900)), color-mix(in srgb, var(--pink-500) 72%, var(--black)));
 }
-.oneLogo { display: inline-flex; align-items: center; padding: var(--space-2) var(--space-6); border-radius: var(--radius-full); background: rgba(var(--white-rgb), 0.85); }
-.oneLogo img { display: block; width: auto; height: var(--space-12); transform: scale(0.85); transform-origin: center; }
 .card[data-mode="hospital"][data-has-image="false"] .content { padding-block-start: calc(var(--space-32) + var(--space-20)); }
 .image { object-fit: cover; transition: transform var(--duration-slower) var(--ease-out); }
 .card[data-mode="video"] .image {
@@ -66,6 +65,7 @@
 .booking { display: flex; align-items: last baseline; flex-wrap: wrap; gap: var(--space-4) var(--space-16); margin-top: auto; }
 .booking > div { flex: 0 1 auto; }
 .action {
+  composes: action from "../DoctorProfileTextAction.module.css";
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;
@@ -76,12 +76,6 @@
   padding: var(--space-8) 0;
   border: 0;
   background: transparent;
-  color: var(--color-primary);
-  font-size: var(--font-size-sm);
-  font-weight: 500;
-  line-height: var(--leading-body);
-  cursor: pointer;
-  transition: color var(--duration-base) var(--ease-out);
 }
 /* One keyboard action covers the whole tile; directions remains independent. */
 .action::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-lg); }

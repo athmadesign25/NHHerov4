@@ -24,7 +24,8 @@ export default function useProfileFocusClearance() {
 
     const reveal = (target: HTMLElement) => {
       if (!target.isConnected || !page.contains(target) || dock.contains(target)
-        || target.closest("dialog, [role='dialog'], [popover], [data-profile-preview]")) return;
+        || target.closest("dialog, [role='dialog'], [popover], [data-profile-preview], [data-profile-section-picker]")
+        || page.querySelector("[data-profile-section-picker][data-profile-navigating]")) return;
       const bounds = target.getBoundingClientRect();
       const dockBounds = dock.getBoundingClientRect();
       const navbar = document.querySelector<HTMLElement>("[data-site-nav]");

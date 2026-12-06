@@ -8,7 +8,8 @@ import type { BookingMemberSelection } from "./memberSelection";
 import { isNewPatientDemoIdentity, type AuthIdentity } from "../design15/auth";
 import { design17Patients } from "../design17/patients";
 import { design17ListingReturnTo } from "@/features/search/design17Navigation";
-import { getDesign20DirectoryDoctor } from "@/features/search/design20Directory";
+import { getAppointmentFee } from "../executiveSlots";
+import { design20VisitPaymentMethods, getDesign20DirectoryDoctor, getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { doctorProfilePath } from "@/features/search/doctorProfileUrl";
 import { defaultSponsorshipForPatient, design20Pricing, isSponsorshipId, type SponsorshipId } from "./pricing";
 
@@ -29,6 +30,21 @@ export interface Design20Draft extends Design15Draft {
   memberSelectionComplete?: boolean;
   /** A previously chosen time was lost and needs an explicit replacement. */
   needsReplacementTime?: boolean;
+}
+
+/** Resolve the fee, location and allowed actions for the visit currently under review. */
+export function design20AppointmentDoctor(
+  doctor: BookingDoctorSummary,
+  selection: AppointmentSelection,
+  profile = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: selection.hospital })),
+): BookingDoctorSummary {
+  return {
+    ...doctor,
+    name: profile?.name ?? doctor.name,
+    hospital: profile?.hospital ?? doctor.hospital,
+    fee: getAppointmentFee(profile?.fee ?? doctor.fee, selection),
+    paymentMethods: design20VisitPaymentMethods(doctor, selection.mode),
+  };
 }
 
 export function design20RegistrationDue(draft: Design20Draft): boolean {

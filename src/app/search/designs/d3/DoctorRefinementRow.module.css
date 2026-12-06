@@ -31,6 +31,7 @@
   flex-wrap: nowrap;
 }
 
+:global([data-d21-applied-filters]) .content { gap: var(--space-8); }
 .content > * { flex-shrink: 0; }
 .endSpace { display: none; }
 .root[data-overflow="true"] .endSpace { display: block; width: calc(var(--sp-6) - var(--sp-2)); }
@@ -57,55 +58,15 @@
 .root:has(.next[data-visible="true"]) { --refinement-mask-end: transparent; }
 .viewport {
   --refinement-edge: calc(var(--sp-6) - var(--sp-1) / 2);
-  mask-image: linear-gradient(to right, var(--refinement-mask-start, var(--color-text-inverse)) var(--refinement-edge), var(--color-text-inverse) var(--sp-6), var(--color-text-inverse) calc(100% - var(--sp-6)), var(--refinement-mask-end, var(--color-text-inverse)) calc(100% - var(--refinement-edge)));
-  -webkit-mask-image: linear-gradient(to right, var(--refinement-mask-start, var(--color-text-inverse)) var(--refinement-edge), var(--color-text-inverse) var(--sp-6), var(--color-text-inverse) calc(100% - var(--sp-6)), var(--refinement-mask-end, var(--color-text-inverse)) calc(100% - var(--refinement-edge)));
+  --refinement-fade-end: var(--space-48);
+  --refinement-mask: linear-gradient(to right, var(--refinement-mask-start, var(--color-text-inverse)) var(--refinement-edge), var(--color-text-inverse) var(--refinement-fade-end), var(--color-text-inverse) calc(100% - var(--refinement-fade-end)), var(--refinement-mask-end, var(--color-text-inverse)) calc(100% - var(--refinement-edge)));
+  -webkit-mask-image: var(--refinement-mask);
+  mask-image: var(--refinement-mask);
 }
 
-
-.affordance button {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: calc(var(--sp-6) - var(--sp-1) / 2);
-  min-height: calc(var(--sp-6) - var(--sp-1) / 2);
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  color: var(--color-text-secondary);
-  pointer-events: auto;
-  transition: color var(--d3-ui-fast, var(--transition-fast));
-}
-
-.affordance button::before {
-  content: "";
-  position: absolute;
-  inset: calc(var(--sp-1) / 2);
-  border: 1px solid var(--color-border);
-  border-radius: inherit;
-  background: var(--d3-control-surface, var(--color-bg-card));
-  pointer-events: none;
-  transition: background-color var(--d3-ui-fast, var(--transition-fast)), border-color var(--d3-ui-fast, var(--transition-fast));
-}
-
-.affordance button svg { position: relative; width: var(--font-size-base); height: var(--font-size-base); }
-.affordance button:disabled { pointer-events: none; color: var(--color-text-muted); }
-.affordance button:disabled::before { border-color: var(--color-border); background: var(--d3-control-muted, var(--color-bg-alt)); }
-.affordance button:focus-visible { outline: 2px solid var(--d3-ui-focus, var(--color-primary)); outline-offset: 2px; }
-
-@media (hover: hover) {
-  .affordance button:not(:disabled):hover { color: var(--d3-ui-ink-hover, var(--color-text)); }
-}
-
-.affordance button:not(:disabled):active { color: var(--d3-ui-ink-pressed, var(--color-text)); }
-
-@media (min-width: 1024px) and (pointer: fine) {
-  .affordance button::before { inset: calc(var(--sp-1) * .75); }
-}
-
-/* Navigation capsules match the discovery pills on touch and desktop. */
-:global(:is([data-d21-smart-filters], [data-d21-applied-filters])) .affordance button::before {
-  inset: var(--space-6);
+:global([data-d21-applied-filters]) .viewport {
+  --refinement-edge: var(--space-32);
+  --refinement-fade-end: var(--space-56);
 }
 
 @media (max-width: 639px) {
@@ -114,15 +75,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .affordance, .affordance button, .affordance button::before { transition: none; }
+  .affordance { transition: none; }
 }
 
 @media (forced-colors: active) {
-  .affordance button::before { background: ButtonFace; border-color: ButtonText; }
-  .affordance button:not(:disabled):is(:hover, :active)::before { background: ButtonFace; border-color: Highlight; }
-  .affordance button:focus-visible { outline-color: Highlight; }
-  .affordance button:disabled { color: GrayText; }
-  .affordance button:disabled::before { background: ButtonFace; border-color: GrayText; }
+  :global([data-d21-applied-filters]) .viewport { -webkit-mask-image: none; mask-image: none; }
 }
 
 .wrapped {
@@ -138,14 +95,28 @@
 /* Native swiping exposes every mobile shortcut without arrow overlays. */
 @media (max-width: 768px) {
   :global([data-d21-smart-filters]) .root {
-    margin-inline-end: calc(-1 * var(--d3-gutter-end));
+    margin-inline: calc(-1 * var(--d3-gutter-start)) calc(-1 * var(--d3-gutter-end));
   }
   :global([data-d21-smart-filters]) .affordance,
   :global([data-d21-smart-filters]) .root[data-overflow="true"] .endSpace { display: none; }
   :global([data-d21-smart-filters]) .viewport {
-    scroll-padding-inline: var(--space-4);
+    padding-inline: var(--d3-gutter-start) var(--d3-gutter-end);
+    scroll-padding-inline: var(--d3-gutter-start) var(--d3-gutter-end);
     mask-image: none;
     -webkit-mask-image: none;
   }
-  :global([data-d21-smart-filters]) .content { gap: var(--space-8); }
+  :global([data-d21-smart-filters]) .content { gap: var(--space-6); }
+}
+
+/* Fade only the edges with more shortcuts offscreen. Keep keyboard focus fully visible. */
+@media (max-width: 768px) and (forced-colors: none) {
+  :global([data-d21-smart-filters]) .root[data-overflow="true"] .viewport:not(:has(:focus-visible)) {
+    --chip-edge-mask: linear-gradient(to right,
+      var(--refinement-mask-start, var(--color-text-inverse)),
+      var(--color-text-inverse) var(--space-16),
+      var(--color-text-inverse) calc(100% - var(--space-16)),
+      var(--refinement-mask-end, var(--color-text-inverse)));
+    -webkit-mask-image: var(--chip-edge-mask);
+    mask-image: var(--chip-edge-mask);
+  }
 }

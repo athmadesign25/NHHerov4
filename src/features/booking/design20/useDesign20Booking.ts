@@ -33,6 +33,8 @@ export interface Design20BookingOptions {
   confirmationRef?: string;
 }
 
+import { navigateBookingScreen } from "../shared/bookingScreenMotion";
+
 export default function useDesign20Booking(doctor: BookingDoctorSummary, options: Design20BookingOptions) {
   const params = useSearchParams();
   const router = useRouter();
@@ -292,7 +294,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
         bookingEntry.current = design20ProfileEntryUrl(`${window.location.pathname}${window.location.search}`, doctor.id);
         window.history.replaceState(null, "", design20BackUrl(next, returnTo, bookingEntry.current));
       } else window.history.replaceState(null, "", design20InlineUrl(next, returnTo));
-      router.push(design20FlowUrl(next, returnTo, bookingEntry.current));
+      navigateBookingScreen("summary", () => router.push(design20FlowUrl(next, returnTo, bookingEntry.current)));
     }
     else if (authenticated.current && sameAccount && !options.inline) window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
     setBusy(false); reviewing.current = false;
@@ -332,9 +334,13 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     committing.current = true; setBusy(true);
     rememberBookingMembers(next.patients, next.selectedPatientId);
     const saved = await saveDesign20Draft(next);
-    setRecoveryUnavailable(!saved); update(next); setNotice("");
-    if (saved) router.replace(design20FlowUrl(next, returnTo, bookingEntry.current));
-    setBusy(false); committing.current = false;
+    const showReceipt = () => {
+      setRecoveryUnavailable(!saved); update(next); setNotice("");
+      if (saved) router.replace(design20FlowUrl(next, returnTo, bookingEntry.current));
+      setBusy(false); committing.current = false;
+    };
+    if (latest.current.receipt) showReceipt();
+    else navigateBookingScreen("outcome", showReceipt);
   };
   const finish = async (paid: boolean, current = latest.current) => {
     if (committing.current || !ready()) return;
@@ -368,7 +374,11 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     const hospitalAllowed = design20VisitPaymentMethods(doctor, current.selection.mode)?.includes("hospital") ?? true;
     const confirmed = confirmDesign20AfterPaymentInterruption(current, authenticated.current, hospitalAllowed, status);
     if (confirmed) await saveConfirmation(confirmed);
-    else go("review", interruptDesign20Payment(current, status));
+    else {
+      const showRecovery = () => go("review", interruptDesign20Payment(current, status));
+      if (current.failureHold && current.paymentRecovery) showRecovery();
+      else navigateBookingScreen("outcome", showRecovery);
+    }
     setNow(Date.now());
     setPaymentOutcome("success");
   };
@@ -454,7 +464,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     setRecoveryUnavailable(!saved);
     const sameAccount = latest.current.identity?.method === next.identity?.method && latest.current.identity?.value === next.identity?.value;
     if (!options.inline && sameAccount && sameSelection(latest.current.selection, next.selection)) {
-      router.replace(design20BackUrl(next, returnTo, bookingEntry.current), { scroll: false });
+      navigateBookingScreen("slots", () => router.replace(design20BackUrl(next, returnTo, bookingEntry.current), { scroll: false }));
     }
     setBusy(false); reviewing.current = false;
   };

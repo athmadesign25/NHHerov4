@@ -1,10 +1,27 @@
-.grid { position: relative; }
 .item { display: grid; min-width: 0; }
-.fullWidth { grid-column: 1 / -1; }
-.placeholders { width: 100%; }
+.fullWidth { grid-column: 1 / -1; min-width: 0; }
 
-/* New results appear together, in place; existing cards never replay an entrance. */
-@media (prefers-reduced-motion: no-preference) {
-  .item { animation: resultReveal var(--duration-fast) var(--ease-standard); }
+@keyframes resultEnter {
+  from {
+    opacity: var(--doctor-card-enter-opacity);
+    transform: translateY(var(--result-rise)) scale(var(--doctor-card-enter-scale));
+  }
+  to { opacity: 1; transform: none; }
 }
-@keyframes resultReveal { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .item {
+    --result-rise: var(--space-24);
+    animation: resultEnter var(--duration-slowest) var(--ease-out);
+  }
+
+  [data-returning] > .item { animation-play-state: paused; }
+  .item[data-restart] { animation-name: none; }
+}
+
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .item {
+    --result-rise: var(--space-32);
+    animation-duration: var(--doctor-card-enter-duration-desktop);
+  }
+}

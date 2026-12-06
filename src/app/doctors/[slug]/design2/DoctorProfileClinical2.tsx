@@ -1,3 +1,4 @@
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import type { DoctorListingItem } from "@/features/search/doctorListing";
@@ -18,7 +19,7 @@ export default function DoctorProfileClinical2({ doctor, content, section, child
         {!!expertise.length && <ul className={styles.expertise}>{expertise.map(item => <li key={item}>{item}</li>)}</ul>}
         {!!treatments.length && <div className={styles.subsection}><h3>Conditions & treatments<ProfileSampleLabel show={sampleFields.includes("treatments")} /></h3>
           <ul className={styles.clinicalList}>{treatments.slice(0, 6).map(item => <li key={item}>{item}</li>)}</ul>
-          {treatments.length > 6 && <details className={styles.more}><summary><span className={styles.whenClosed}>View all {treatments.length} conditions & treatments</span><span className={styles.whenOpen}>Show fewer</span><ChevronDown size={16} aria-hidden /></summary><ul className={styles.clinicalList}>{treatments.slice(6).map(item => <li key={item}>{item}</li>)}</ul></details>}
+          {treatments.length > 6 && <details className={styles.more}><summary className={styles.moreAction}><BookingActionLabel className={styles.whenClosed}>View all {treatments.length} conditions & treatments</BookingActionLabel><BookingActionLabel className={styles.whenOpen}>Show fewer</BookingActionLabel><ChevronDown size={16} aria-hidden /></summary><ul className={styles.clinicalList}>{treatments.slice(6).map(item => <li key={item}>{item}</li>)}</ul></details>}
         </div>}
       </div>
     </section>}

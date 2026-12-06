@@ -1,5 +1,6 @@
 "use client";
 
+import SelectionTick from "@/components/ui/SelectionTick";
 import React, { Fragment, useId, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup, useReducedMotion } from "framer-motion";
 import {
@@ -7,7 +8,6 @@ import {
   SlidersHorizontal,
   ChevronDown,
   Search,
-  Check,
   Star,
 } from "lucide-react";
 import { keepFilterHeadingVisible, prepareFilterListToggle } from "./filterScrolling";
@@ -428,13 +428,7 @@ export default function SpecialityFilters({
                                     id={`filter-cat-${option.value.toLowerCase().replace(/[^a-z0-9]/g, "-")}`}
                                     onChange={() => toggleOption(group.key, option.value)}
                                   />
-                                  <Check
-                                    size={14}
-                                    strokeWidth={2}
-                                    absoluteStrokeWidth
-                                    className={styles.checkIcon}
-                                    aria-hidden
-                                  />
+                                  <SelectionTick selected={isSelected} className={styles.checkIcon} />
                                 </span>
                                 <span className={styles.optionLabel}>
                                   {option.icon}

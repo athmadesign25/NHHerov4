@@ -1,7 +1,9 @@
 "use client";
 
+import { AnimatePresence } from "framer-motion";
+import useSelectionDismiss from "@/components/ui/useSelectionDismiss";
+import SelectionTick from "@/components/ui/SelectionTick";
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { Check } from "lucide-react";
 import DoctorDetailsSheet, { useDoctorDetailsSheet } from "@/app/search/designs/d20/DoctorDetailsSheet";
 import styles from "./CountryCodePicker.module.css";
 
@@ -19,11 +21,19 @@ export default function CountryCodePicker({ className, name, onChange }: {
   const mobile = useDoctorDetailsSheet();
   const [code, setCode] = useState<string>("+91");
   const [open, setOpen] = useState(false);
+  const afterSelection = useSelectionDismiss(open);
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const id = useId();
   const selected = countries.find(country => country.code === code) ?? countries[0];
-  const choose = (value: string) => { setCode(value); onChange?.(value); setOpen(false); trigger.current?.focus({ preventScroll: true }); };
+  const choose = (value: string) => {
+    setCode(value);
+    onChange?.(value);
+    afterSelection(value !== code, () => {
+      setOpen(false);
+      trigger.current?.focus({ preventScroll: true });
+    });
+  };
 
   useLayoutEffect(() => {
     const element = panel.current;
@@ -74,7 +84,7 @@ export default function CountryCodePicker({ className, name, onChange }: {
     {countries.map(country => <button key={country.code} type="button" className={styles.option}
       aria-pressed={country.code === code} onClick={() => choose(country.code)}>
       <span aria-hidden>{country.flag}</span><span className={styles.name}>{country.name}</span>
-      <span>{country.code}</span><span className={styles.check} aria-hidden>{country.code === code && <Check size={12} strokeWidth={3} />}</span>
+      <span>{country.code}</span><span className={styles.check} aria-hidden><SelectionTick selected={country.code === code} /></span>
     </button>)}
   </div>;
 
@@ -85,12 +95,12 @@ export default function CountryCodePicker({ className, name, onChange }: {
       aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(value => !value)}>
       {selected.flag} {code}
     </button>
-    {open && (mobile ? <DoctorDetailsSheet id={id} title="Country calling code" triggerRef={trigger} onClose={() => setOpen(false)}>
+    <AnimatePresence>{open && (mobile ? <DoctorDetailsSheet id={id} title="Country calling code" triggerRef={trigger} onClose={() => setOpen(false)}>
       {options}
     </DoctorDetailsSheet> : <div ref={panel} id={id} popover="auto" role="dialog" aria-label="Country calling code" className={styles.popover}
       data-lenis-prevent onToggle={event => { if (event.newState === "closed") setOpen(false); }}
       onBlur={event => { if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget) && event.relatedTarget !== trigger.current) setOpen(false); }}>
       {options}
-    </div>)}
+    </div>)}</AnimatePresence>
   </>;
 }

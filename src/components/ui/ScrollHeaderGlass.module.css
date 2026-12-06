@@ -16,7 +16,7 @@
 }
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .surface::before {
-    height: calc(var(--filter-glass-height) + var(--space-8));
+    height: calc(var(--filter-glass-height) + var(--filter-glass-tail, var(--space-8)));
     background: var(--filter-glass-fill);
     -webkit-backdrop-filter: blur(var(--filter-glass-blur));
     backdrop-filter: blur(var(--filter-glass-blur));

@@ -11,7 +11,7 @@
 }
 .identity { position: absolute; display: flex; align-items: center; gap: var(--booking-row-gap); color: var(--color-text); opacity: 0; }
 .identity > div { min-width: 0; }
-.identity > div strong { display: block; font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 500; overflow-wrap: anywhere; }
+.identity > div strong { display: block; font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: var(--booking-heading-weight); overflow-wrap: anywhere; }
 .identity > div > span { display: block; margin-top: var(--space-2); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 @media (max-width: 639px) { .identity { align-items: flex-start; } }
 @media (prefers-reduced-motion: reduce) { .overlay { display: none; } }

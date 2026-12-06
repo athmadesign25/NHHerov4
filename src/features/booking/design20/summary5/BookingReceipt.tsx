@@ -9,14 +9,14 @@ import type { design20Pricing } from "../pricing";
 import BookingAmount from "../previous/BookingAmount";
 import styles from "./BookingReceipt.module.css";
 
-export default function BookingReceipt({ pricing, headingId, payment, showHeading = true, defaultExpanded = false, collapsible = true, savingsCopy }: { pricing: ReturnType<typeof design20Pricing>; headingId: string; showHeading?: boolean; defaultExpanded?: boolean; collapsible?: boolean; payment?: "online" | "hospital"; savingsCopy?: string }) {
+export default function BookingReceipt({ pricing, headingId, payment, showHeading = true, defaultExpanded = false, collapsible = true, highlightSavings = false, savingsCopy }: { pricing: ReturnType<typeof design20Pricing>; headingId: string; showHeading?: boolean; defaultExpanded?: boolean; collapsible?: boolean; highlightSavings?: boolean; payment?: "online" | "hospital"; savingsCopy?: string }) {
   const reduced = useReducedMotion();
   const [disclosed, setExpanded] = useState(defaultExpanded);
   const expanded = !collapsible || disclosed;
   const TotalHeading = collapsible ? "button" : "div";
   const breakdownId = useId();
   const covered = pricing.minorUnits.total === 0;
-  const amountLabel = payment ? covered ? "No payment due" : payment === "online" ? "Paid online" : "Pay at hospital" : "To pay";
+  const amountLabel = payment ? covered ? "No payment due" : payment === "online" ? "Paid online" : "Pay at hospital" : "Total payable";
   const coveredBy = [pricing.hasSponsorship ? pricing.sponsorship?.label : null, pricing.hasCoupon ? "coupon savings" : null, pricing.hasHealthCredits ? "health credits" : null].filter(Boolean).join(" + ");
 
   const project = !reduced && collapsible;
@@ -53,7 +53,6 @@ export default function BookingReceipt({ pricing, headingId, payment, showHeadin
             </span>
             {collapsible && <ChevronDown className={styles.plainArrow} aria-hidden />}
           </TotalHeading>
-          {/* The grid's stretched appointment card follows this same animation. */}
           <motion.div id={breakdownId} className={styles.reveal} data-receipt-reveal initial={false}
             animate={{ height: expanded ? "auto" : 0, opacity: expanded ? 1 : 0 }}
             transition={{ height: { duration: reduced ? 0 : duration.slow, ease: ease.out }, opacity: { duration: reduced ? 0 : duration.base, ease: ease.out } }}
@@ -86,6 +85,7 @@ export default function BookingReceipt({ pricing, headingId, payment, showHeadin
         exit={{ opacity: 0 }}
         transition={rowTransition}
       >
+        {highlightSavings && <span key={pricing.discount} className={styles.savingsShimmer} aria-hidden="true" />}
         <p className={styles.savingsRow}>{savingsCopy ?? <>{payment ? "You saved " : "You’re saving "}<BookingAmount value={pricing.discount} animated /> on this booking!</>}</p>
         {covered && <p className={styles.coverage}>No payment required. {coveredBy ? `Covered by ${coveredBy}.` : "Your appointment is fully covered."}</p>}
       </motion.div>}

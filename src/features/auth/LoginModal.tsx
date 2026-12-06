@@ -1,14 +1,17 @@
 "use client";
 
+import SelectionTick from "@/components/ui/SelectionTick";
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import React, { useState, useEffect, useRef, useId } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
-import { X, Check, ChevronDown, Mail, Smartphone, ArrowLeft } from "lucide-react";
+import { X, ChevronDown } from "lucide-react";
 import { isNewPatientDemoSession, setDemoSession } from "./demo-session";
 import sheetClose from "@/components/ui/SheetCloseButton.module.css";
 import styles from "./LoginModal.module.css";
 import filterStyles from "@/app/search/doctors/DoctorFilters.module.css";
+import { useAppointmentSheetViewport } from "@/features/booking/components/useMobileBookingSheet";
 import OtpResend from "./OtpResend";
 import CountryCodePicker from "@/components/ui/CountryCodePicker";
 import Image from "next/image";
@@ -28,13 +31,15 @@ interface LoginModalProps {
   purpose?: "booking" | "history";
   /** Accept any complete OTP only in explicitly opted-in design previews. */
   previewOtp?: boolean;
+  sharedBackdrop?: boolean;
 }
 
-export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuccess, manageFocus = false, purpose = "booking", previewOtp = false }: LoginModalProps) {
+export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuccess, manageFocus = false, purpose = "booking", previewOtp = false, sharedBackdrop = false }: LoginModalProps) {
   const reduced = useReducedMotion();
+  const mobile = useAppointmentSheetViewport();
   const acceptsPreviewOtp = DESIGN_PREVIEW_ENABLED && previewOtp;
   const [activeTab, setActiveTab] = useState<"mobile" | "email">("mobile");
-  const [step, setStep] = useState<"phone" | "otp">("phone");
+  const [step, setStep] = useState<"phone" | "edit" | "otp">("phone");
   const [mobileNumber, setMobileNumber] = useState("");
   const [mobileError, setMobileError] = useState(false);
   const [email, setEmail] = useState("");
@@ -55,11 +60,15 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
   const [mounted, setMounted] = useState(false);
   const [isVerifying, setIsVerifying] = useState(false);
   const modalRef = useRef<HTMLDivElement>(null);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const identityRef = useRef<HTMLInputElement>(null);
   const verified = useRef(false);
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
   useEffect(() => {
-    if (isOpen && step === "otp") otpRefs.current[0]?.focus();
+    if (!isOpen) return;
+    if (step === "otp") otpRefs.current[0]?.focus();
+    if (step === "edit") identityRef.current?.focus();
   }, [isOpen, step]);
 
   useEffect(() => {
@@ -185,6 +194,24 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
     setMounted(true);
   }, []);
 
+  // Some mobile keyboards resize only the visual viewport. Keep the footer inside it.
+  useEffect(() => {
+    const layer = layerRef.current;
+    const viewport = window.visualViewport;
+    if (!mounted || !isOpen || !layer || !viewport) return;
+    const sync = () => {
+      layer.style.setProperty("--login-visible-height", viewport.height + "px");
+      layer.style.setProperty("--login-visible-top", viewport.offsetTop + "px");
+    };
+    sync();
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      viewport.removeEventListener("scroll", sync);
+    };
+  }, [mounted, isOpen]);
+
   // Reset modal state when it opens
   useEffect(() => {
     if (isOpen) {
@@ -228,18 +255,7 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
         <div
           data-booking-login={manageFocus && purpose === "booking" || undefined}
           data-lenis-prevent="true"
-          style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          zIndex: 9999,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: "20px"
-        }}>
+          ref={layerRef} className={styles.layer} data-login-sheet={mobile || undefined}>
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -248,22 +264,14 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
             transition={{ duration: reduced ? 0 : duration.fast }}
             onClick={onClose}
             className={styles.scrim}
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
-            }}
+            data-shared-backdrop={sharedBackdrop || undefined}
           />
 
           {/* Modal */}
           <motion.div
-            initial={reduced ? false : { opacity: 0, scale: 0.98, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.fast } }}
+            initial={reduced ? false : mobile ? { y: "100%" } : { opacity: 0, scale: 0.98, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: mobile ? "0%" : 0 }}
+            exit={mobile ? { y: "100%", transition: { duration: reduced ? 0 : duration.moderate, ease: ease.standard } } : { opacity: 0, transition: { duration: reduced ? 0 : duration.fast } }}
             transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }}
             ref={modalRef} tabIndex={-1}
             role={manageFocus ? "dialog" : undefined}
@@ -277,18 +285,16 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
                 src="/assets/doctor_team.png"
                 alt="Narayana Health"
                 fill
-                style={{ objectFit: "cover", objectPosition: "center" }}
                 priority
               />
-              <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent)", zIndex: 1 }}></div>
-              <div style={{ position: "absolute", bottom: "32px", left: "32px", right: "32px", zIndex: 2, color: "#ffffff" }}>
-                <h3 style={{ fontSize: "24px", fontWeight: 700, marginBottom: "8px" }}>World-Class Care, Close to Home.</h3>
-                <p style={{ fontSize: "14px", opacity: 0.9, lineHeight: 1.5 }}>Join India&apos;s most trusted healthcare network and manage your health seamlessly.</p>
+              <div className={styles.imageCaption}>
+                <h3>World-Class Care, Close to Home.</h3>
+                <p>Join India&apos;s most trusted healthcare network and manage your health seamlessly.</p>
               </div>
             </div>
           <div className={styles.formColumn}>
             {/* Header */}
-            <header className={styles.header} data-booking-header="modal">
+            <header className={styles.header} data-booking-header={mobile ? "sheet" : "modal"}>
               <h2 className={styles.title}>Login / Register</h2>
               <button type="button" className={sheetClose.modalControl} onClick={onClose} aria-label="Close login">
                 <X aria-hidden />
@@ -297,102 +303,57 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
 
             {/* Body */}
             <div className={styles.body}>
-              <div style={{ flexShrink: 0, textAlign: "center", marginBottom: "24px" }}>
-                <p style={{ fontSize: "var(--font-size-sm, 14px)", color: "var(--color-text-secondary, #475569)", margin: 0, lineHeight: 1.5 }}>
+              <div className={styles.intro}>
+                <p>
                   {purpose === "history" ? "Sign in to see doctors you’ve consulted before." : "Sign in to manage appointments, access reports, and stay connected with your doctors."}
                 </p>
               </div>
 
-              <div className={styles.stepContent}>
-              {step === "phone" ? (
+              <div key={step} className={styles.stepContent} data-login-step={step}>
+              {step !== "otp" ? (
                 <>
               {/* Tabs */}
               <div className={styles.methodSwitch}>
-                <button
-                  onClick={() => setActiveTab("mobile")}
-                  style={{
-                    position: "relative",
-                    flex: 1,
-                    padding: "6px 16px",
-                    borderRadius: "20px",
-                    border: "none",
-                    background: "transparent",
-                    color: activeTab === "mobile" ? "var(--color-emergency)" : "var(--color-text-secondary)",
-                    fontWeight: activeTab === "mobile" ? 600 : 500,
-                    fontSize: "var(--font-size-sm, 14px)",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    outline: "none"
-                  }}
-                >
-                  {activeTab === "mobile" && (
-                    <motion.div
-                      layoutId="loginToggle"
-                      style={{ position: "absolute", inset: 0, background: "#ffffff", borderRadius: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", zIndex: 0 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                  <span style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center", gap: "8px" }}>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-                      <path d="M10.5 18.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
-                      <path fillRule="evenodd" d="M8.625.75A3.375 3.375 0 0 0 5.25 4.125v15.75a3.375 3.375 0 0 0 3.375 3.375h6.75a3.375 3.375 0 0 0 3.375-3.375V4.125A3.375 3.375 0 0 0 15.375.75h-6.75ZM7.5 4.125C7.5 3.504 8.004 3 8.625 3H9.75v.375c0 .621.504 1.125 1.125 1.125h2.25c.621 0 1.125-.504 1.125-1.125V3h1.125c.621 0 1.125.504 1.125 1.125v15.75c0 .621-.504 1.125-1.125 1.125h-6.75A1.125 1.125 0 0 1 7.5 19.875V4.125Z" clipRule="evenodd" />
-                    </svg> Mobile
-                  </span>
-                </button>
-                <button
-                  onClick={() => setActiveTab("email")}
-                  style={{
-                    position: "relative",
-                    flex: 1,
-                    padding: "6px 16px",
-                    borderRadius: "20px",
-                    border: "none",
-                    background: "transparent",
-                    color: activeTab === "email" ? "var(--color-emergency)" : "var(--color-text-secondary)",
-                    fontWeight: activeTab === "email" ? 600 : 500,
-                    fontSize: "var(--font-size-sm, 14px)",
-                    cursor: "pointer",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    outline: "none"
-                  }}
-                >
-                  {activeTab === "email" && (
-                    <motion.div
-                      layoutId="loginToggle"
-                      style={{ position: "absolute", inset: 0, background: "#ffffff", borderRadius: 20, boxShadow: "0 1px 3px rgba(0,0,0,0.1)", zIndex: 0 }}
-                      transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                    />
-                  )}
-                  <span style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center", gap: "8px" }}>
-                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
-                      <path d="M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0L1.5 8.67Z" />
-                      <path d="M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0L22.5 6.908Z" />
-                    </svg> Email
-                  </span>
-                </button>
+                {(["mobile", "email"] as const).map(method => (
+                  <button key={method} type="button" aria-pressed={activeTab === method}
+                    className={styles.methodOption} onClick={() => setActiveTab(method)}>
+                    {activeTab === method && <motion.span layoutId={`${termsId}-method`} className={styles.methodFill}
+                      transition={{ duration: reduced ? 0 : duration.base, ease: ease.out }} />}
+                    <span>
+                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                        {method === "mobile" ? (
+                          <>
+                            <path d="M10.5 18.75a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+                            <path fillRule="evenodd" d="M8.625.75A3.375 3.375 0 0 0 5.25 4.125v15.75a3.375 3.375 0 0 0 3.375 3.375h6.75a3.375 3.375 0 0 0 3.375-3.375V4.125A3.375 3.375 0 0 0 15.375.75h-6.75ZM7.5 4.125C7.5 3.504 8.004 3 8.625 3H9.75v.375c0 .621.504 1.125 1.125 1.125h2.25c.621 0 1.125-.504 1.125-1.125V3h1.125c.621 0 1.125.504 1.125 1.125v15.75c0 .621-.504 1.125-1.125 1.125h-6.75A1.125 1.125 0 0 1 7.5 19.875V4.125Z" clipRule="evenodd" />
+                          </>
+                        ) : (
+                          <>
+                            <path d="M1.5 8.67v8.58a3 3 0 0 0 3 3h15a3 3 0 0 0 3-3V8.67l-8.928 5.493a3 3 0 0 1-3.144 0L1.5 8.67Z" />
+                            <path d="M22.5 6.908V6.75a3 3 0 0 0-3-3h-15a3 3 0 0 0-3 3v.158l9.714 5.978a1.5 1.5 0 0 0 1.572 0L22.5 6.908Z" />
+                          </>
+                        )}
+                      </svg>
+                      {method === "mobile" ? "Mobile" : "Email"}
+                    </span>
+                  </button>
+                ))}
               </div>
 
               {/* Form Fields */}
-              <div style={{ marginBottom: "24px" }}>
+              <div className={styles.identityField}>
                 {activeTab === "mobile" ? (
                   <div>
-                    <label style={{ display: "block", fontSize: "var(--font-size-sm, 14px)", fontWeight: 600, color: "var(--color-text, #0f172a)", marginBottom: "8px" }}>Mobile Number</label>
-                    <div style={{ display: "flex", gap: "12px" }}>
+                    <label htmlFor={`${termsId}-identity`}>Mobile Number</label>
+                    <div className={styles.phoneRow}>
                       {/* Country Code */}
-                      <div style={{ position: "relative", width: "100px", flexShrink: 0 }}>
+                      <div className={styles.country}>
                         <CountryCodePicker className={styles.countrySelect} />
-                        <div style={{ position: "absolute", right: "12px", top: "50%", transform: "translateY(-50%)", pointerEvents: "none", color: "var(--color-text-secondary, #475569)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                          <ChevronDown size={16} />
-                        </div>
+                        <ChevronDown aria-hidden />
                       </div>
 
                       {/* Phone Input */}
                       <input
-                        type="tel"
+                        id={`${termsId}-identity`} type="tel" autoComplete="tel-national" ref={identityRef}
                         aria-invalid={mobileError}
                         aria-label={manageFocus ? "Mobile number" : undefined}
                         maxLength={10}
@@ -403,18 +364,7 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
                           setMobileNumber(val);
                           setMobileError(false);
                         }}
-                        style={{
-                          flex: 1,
-                          padding: "14px 16px",
-                          borderRadius: "100px",
-                          border: `var(--field-focus-width) solid ${mobileError ? "var(--color-emergency)" : "var(--color-border, #e2e8f0)"}`,
-                          background: "#ffffff",
-                          fontSize: "var(--font-size-base, 16px)",
-                          color: "var(--color-text, #0f172a)",
-                          outline: "none"
-                        }}
-                        onFocus={(e) => e.target.style.borderColor = mobileError ? "var(--color-emergency)" : "var(--color-primary)"}
-                        onBlur={(e) => e.target.style.borderColor = mobileError ? "var(--color-emergency)" : "var(--color-border)"}
+
                         onKeyDown={(e) => {
                           if (e.key === "Enter") {
                             handleContinue();
@@ -423,16 +373,14 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
                       />
                     </div>
                     {mobileError && (
-                      <div style={{ color: "var(--color-emergency)", fontSize: "12px", fontWeight: 500, marginTop: "8px", marginLeft: "108px" }}>
-                        Please enter a valid 10-digit mobile number.
-                      </div>
+                      <p role="alert" className={styles.inputError}>Please enter a valid 10-digit mobile number.</p>
                     )}
                   </div>
                 ) : (
                   <div>
-                    <label style={{ display: "block", fontSize: "var(--font-size-sm, 14px)", fontWeight: 600, color: "var(--color-text, #0f172a)", marginBottom: "8px" }}>Email ID</label>
+                    <label htmlFor={`${termsId}-identity`}>Email ID</label>
                     <input
-                      type="email"
+                      id={`${termsId}-identity`} type="email" ref={identityRef}
                       aria-label={manageFocus ? "Email address" : undefined}
                       value={email}
                       maxLength={160}
@@ -441,25 +389,15 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
                       onChange={(event) => { setEmail(event.target.value); setEmailError(false); }}
                       onKeyDown={(event) => { if (event.key === "Enter") handleContinue(); }}
                       placeholder="Enter your email address"
-                      style={{
-                        width: "100%",
-                        padding: "14px 16px",
-                        borderRadius: "100px",
-                        border: "var(--field-focus-width) solid var(--color-border, #e2e8f0)",
-                        background: "#ffffff",
-                        fontSize: "var(--font-size-base, 16px)",
-                        color: "var(--color-text, #0f172a)",
-                        outline: "none"
-                      }}
                     />
                     {emailError && <p className={styles.inputError} role="alert">Enter a valid email address.</p>}
                   </div>
                 )}
               </div>
 
-              <div className={styles.termsGroup}>
+              <div>
                 <div className={styles.termsRow}>
-                  <span className={`${filterStyles.checkControl} ${styles.termsCheck}`}><input ref={termsRef} id={termsId} type="checkbox" required checked={termsAccepted} aria-invalid={termsError} aria-describedby={termsError ? `${termsId}-error` : undefined} onChange={event => { setTermsAccepted(event.target.checked); setTermsError(false); }} /><Check size={14} strokeWidth={2} absoluteStrokeWidth className={filterStyles.checkIcon} aria-hidden /></span>
+                  <span className={`${filterStyles.checkControl} ${styles.termsCheck}`}><input ref={termsRef} id={termsId} type="checkbox" required checked={termsAccepted} aria-invalid={termsError} aria-describedby={termsError ? `${termsId}-error` : undefined} onChange={event => { setTermsAccepted(event.target.checked); setTermsError(false); }} /><SelectionTick selected={termsAccepted} className={filterStyles.checkIcon} /></span>
                   <label htmlFor={termsId}>I have read and agree to the <a href="https://www.narayanahealth.org/terms-of-use" target="_blank" rel="noopener noreferrer">Terms of Use<span className={styles.srOnly}> (opens in a new tab)</span></a> and <a href="https://www.narayanahealth.org/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Notice<span className={styles.srOnly}> (opens in a new tab)</span></a></label>
                 </div>
                 {termsError && <p id={`${termsId}-error`} className={styles.termsError} role="alert">Please agree to the Terms of Use and Privacy Notice to continue.</p>}
@@ -467,55 +405,33 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
 
               {/* Divider */}
               {purpose !== "history" && activeTab === "email" && <>
-              <div style={{ display: "flex", alignItems: "center", margin: "24px 0" }}>
-                <div style={{ flex: 1, height: "1px", background: "var(--color-border, #e2e8f0)" }} />
-                <span style={{ padding: "0 16px", fontSize: "12px", color: "var(--color-text-secondary, #475569)", fontWeight: 500, textTransform: "uppercase" }}>OR</span>
-                <div style={{ flex: 1, height: "1px", background: "var(--color-border, #e2e8f0)" }} />
-              </div>
+              <div className={styles.methodDivider}>OR</div>
 
               {/* Google Button */}
               <button
                 type="button"
                 onClick={completeLogin}
-                style={{
-                  width: "100%",
-                  padding: "14px",
-                  background: "#ffffff",
-                  border: "1.5px solid var(--color-border, #e2e8f0)",
-                  borderRadius: "100px",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "12px",
-                  cursor: "pointer",
-                  fontSize: "var(--font-size-base, 16px)",
-                  fontWeight: 600,
-                  color: "var(--color-text, #0f172a)",
-                  transition: "background 0.2s"
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.background = "var(--color-bg-alt, #f8fafc)"}
-                onMouseLeave={(e) => e.currentTarget.style.background = "#ffffff"}
+                className={styles.googleAction}
+
               >
                 <img
                   src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-                  alt="Google"
-                  style={{ width: "20px", height: "20px" }}
+                  alt=""
                 />
                 Sign in with Google
               </button>
               </>}
 
-
                 </>
               ) : (
                 <div className={styles.otpContent}>
-                  <div style={{ marginTop: "32px" }}>
-                    <label style={{ display: "block", fontSize: "var(--font-size-sm, 14px)", fontWeight: 500, color: "var(--color-text-secondary, #475569)", marginBottom: "8px", textAlign: "center" }}>
+                  <div className={styles.verification}>
+                    <p>
                       Enter the 6-digit OTP sent to <br/>
-                      <span style={{ fontWeight: 700, color: "var(--color-text, #0f172a)" }}>{activeTab === "mobile" ? mobileNumber : email}</span>
-                      <button onClick={() => { setStep("phone"); setOtp(["", "", "", "", "", ""]); setCodeError(""); }} style={{ background: "none", border: "none", color: "var(--color-primary)", fontSize: "12px", fontWeight: 600, cursor: "pointer", marginLeft: "8px", textDecoration: "underline" }}>Edit</button>
-                    </label>
-                    <div style={{ display: "flex", gap: "8px", justifyContent: "center", marginTop: "16px" }}>
+                      <strong>{activeTab === "mobile" ? mobileNumber : email}</strong>
+                      <button onClick={() => { setStep("edit"); setOtp(["", "", "", "", "", ""]); setCodeError(""); }} className={styles.editIdentity}><BookingActionLabel>Edit</BookingActionLabel></button>
+                    </p>
+                    <div className={styles.digits}>
                       {[0, 1, 2, 3, 4, 5].map((i) => (
                         <input
                           key={i}
@@ -529,20 +445,7 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
                           onChange={(e) => handleOtpChange(i, e.target.value)}
                           onKeyDown={(e) => handleOtpKeyDown(i, e)}
                           onPaste={handleOtpPaste}
-                          style={{
-                            width: "48px",
-                            height: "56px",
-                            textAlign: "center",
-                            fontSize: "24px",
-                            fontWeight: 600,
-                            borderRadius: "12px",
-                            border: "var(--field-focus-width) solid var(--color-border, #e2e8f0)",
-                            background: "#ffffff",
-                            color: "var(--color-text, #0f172a)",
-                            outline: "none"
-                          }}
-                          onFocus={(e) => e.target.style.borderColor = "var(--color-primary)"}
-                          onBlur={(e) => e.target.style.borderColor = "var(--color-border)"}
+
                         />
                       ))}
                     </div>
@@ -556,8 +459,8 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
 
             </div>
             <footer className={styles.actionFooter} data-login-actions>
-              <button type="button" className={styles.primaryAction} onClick={step === "phone" ? handleContinue : () => handleVerify()} disabled={isVerifying}>
-                {isVerifying ? "Verifying…" : step === "phone" ? "Get OTP" : "Verify & Proceed"}
+              <button type="button" className={styles.primaryAction} onClick={step !== "otp" ? handleContinue : () => handleVerify()} disabled={isVerifying}>
+                {isVerifying ? "Verifying…" : step !== "otp" ? "Get OTP" : "Verify & Proceed"}
               </button>
             </footer>
             </div>

@@ -1,6 +1,8 @@
 "use client";
 
+import useSelectionDismiss from "@/components/ui/useSelectionDismiss";
 import { useCallback, useId, useRef, useState } from "react";
+import { AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { getDesign16HospitalPreview, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
 import { getDesign20Availability } from "@/features/search/design20Availability";
@@ -27,6 +29,7 @@ interface Props {
 /** Keeps a single practice location quiet, with a glass picker when there are choices. */
 export default function HospitalPicker({ doctor, doctorName, selectedDate, now, locations, value, onChange, showDirections = false, distanceKm }: Props) {
   const [open, setOpen] = useState(false);
+  const afterSelection = useSelectionDismiss(open);
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const panelId = useId();
@@ -63,7 +66,7 @@ export default function HospitalPicker({ doctor, doctorName, selectedDate, now, 
           {directions}
         </span>
       </div>
-      {open && <HospitalLocationMenu id={panelId} label={`Hospitals and clinics for ${doctorName}`}
+      <AnimatePresence>{open && <HospitalLocationMenu id={panelId} label={`Hospitals and clinics for ${doctorName}`}
         anchorRef={root} triggerRef={trigger} onClose={close}>
         {names.map(name => {
           const practice = doctor?.practiceLocations?.find(location => location.hospital === name);
@@ -73,15 +76,17 @@ export default function HospitalPicker({ doctor, doctorName, selectedDate, now, 
           return <HospitalLocationOption key={name} name={name} selected={name === hospital}
             nearest={name === nearestHospital} distanceKm={distance} onSelect={() => {
               onChange(name);
-              setOpen(false);
-              trigger.current?.focus({ preventScroll: true });
+              afterSelection(name !== hospital, () => {
+                setOpen(false);
+                trigger.current?.focus({ preventScroll: true });
+              });
             }}>
             {practiceDoctor && modes.map(mode => <NextAvailableSlot key={mode} mode={mode}
               slot={getDesign20Availability(practiceDoctor, mode, selectedDate, "any", new Date(now))}
               emptyLabel={selectedDate ? "No slots on this date" : "No upcoming slots"} />)}
           </HospitalLocationOption>;
         })}
-      </HospitalLocationMenu>}
+      </HospitalLocationMenu>}</AnimatePresence>
     </div>
   );
 }

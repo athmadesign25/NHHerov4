@@ -1,7 +1,8 @@
 "use client";
 
+import SelectionTick from "@/components/ui/SelectionTick";
 import { useEffect, useId, useRef, type ComponentProps, type KeyboardEvent } from "react";
-import { Check, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import type DoctorFilters from "../../doctors/DoctorFilters";
 import type MobileFilterPreferences from "./MobileFilterPreferences";
@@ -72,7 +73,7 @@ export default function MobileDoctorFilters({ filters, preferences: prefs, resul
         {options.map(option => <label key={option.value} className={styles.option}>
           <span className={styles.selectionControl}><input type="checkbox" checked={filters.value[facet].includes(option.value)} onChange={() => filters.onChange({ ...filters.value,
             [facet]: filters.value[facet].includes(option.value) ? filters.value[facet].filter(value => value !== option.value) : [...filters.value[facet], option.value],
-          })} /><Check size={14} strokeWidth={2} absoluteStrokeWidth className={filterStyles.checkIcon} aria-hidden /></span><span>{facet === "hospitals" ? <ClinicLocationName location={option.value} /> : option.value}</span>
+          })} /><SelectionTick selected={filters.value[facet].includes(option.value)} className={filterStyles.checkIcon} /></span><span>{facet === "hospitals" ? <ClinicLocationName location={option.value} /> : option.value}</span>
         </label>)}
         {!options.length && <p className={styles.hint} role="status">{query ? "No matches. Try another search." : "No options available with these filters."}</p>}
       </fieldset>}
@@ -89,9 +90,9 @@ export default function MobileDoctorFilters({ filters, preferences: prefs, resul
         <label className={styles.option}><input type="radio" name={`${id}-consultation`} checked={prefs.video} onChange={() => { if (!prefs.video) prefs.onVideoChange(); }} /><span>Video consultation</span></label>
       </fieldset>}
       {active === "preferences" && <fieldset className={styles.options}><legend className={styles.srOnly}>Preferences</legend>
-        <label className={styles.option}><span className={styles.selectionControl}><input type="checkbox" checked={prefs.earliest} onChange={prefs.onEarliestChange} /><Check size={14} strokeWidth={2} absoluteStrokeWidth className={filterStyles.checkIcon} aria-hidden /></span><span>Earliest slot first</span></label>
+        <label className={styles.option}><span className={styles.selectionControl}><input type="checkbox" checked={prefs.earliest} onChange={prefs.onEarliestChange} /><SelectionTick selected={prefs.earliest} className={filterStyles.checkIcon} /></span><span>Earliest slot first</span></label>
         {prefs.historyRequiresLogin ? <button type="button" className={styles.signIn} onClick={prefs.onHistoryChange} aria-haspopup="dialog"><span>Previously consulted</span><span>Sign in to view your doctors</span></button>
-          : <label className={styles.option}><span className={styles.selectionControl}><input type="checkbox" checked={prefs.history} onChange={prefs.onHistoryChange} /><Check size={14} strokeWidth={2} absoluteStrokeWidth className={filterStyles.checkIcon} aria-hidden /></span><span>Previously consulted</span></label>}
+          : <label className={styles.option}><span className={styles.selectionControl}><input type="checkbox" checked={prefs.history} onChange={prefs.onHistoryChange} /><SelectionTick selected={prefs.history} className={filterStyles.checkIcon} /></span><span>Previously consulted</span></label>}
       </fieldset>}
       {resultCount === 0 && <p className={styles.hint} role="status">No doctors match. Clear a selection or try another category.</p>}
     </div>

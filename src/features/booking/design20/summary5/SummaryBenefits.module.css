@@ -1,19 +1,34 @@
 .ticket {
+  --ticket-stroke: transparent;
   --benefit-accent: var(--journey-paper-success);
-  --ticket-tint: var(--color-success);
+  --ticket-paper: color-mix(in srgb, var(--color-text-secondary) 8%, var(--color-surface));
+  --ticket-gradient-start-opacity: 0.12;
+  --ticket-gradient-mid-opacity: 0.05;
   position: relative;
   isolation: isolate;
   min-width: 0;
   border-radius: var(--radius-lg);
 }
 .sponsorship {
-  --benefit-accent: var(--color-primary);
-  --ticket-tint: var(--color-primary);
+  --benefit-accent: var(--sky-600);
 }
 .credits {
   --benefit-accent: var(--journey-paper-gold);
-  --ticket-tint: var(--color-warning);
   --ticket-control-width: var(--space-32);
+}
+.ticket:not([data-applied]) {
+  --benefit-accent: var(--color-text-secondary);
+  --ticket-gradient-start-opacity: 0;
+  --ticket-gradient-mid-opacity: 0;
+}
+.ticket[data-applied] {
+  /* Opaque, perceptually mixed stops avoid tinting grey with a transparent overlay. */
+  --ticket-gradient-start-color: color-mix(in oklab, var(--benefit-accent) 12%, var(--color-surface));
+  --ticket-gradient-mid-color: color-mix(in oklab, var(--ticket-gradient-start-color) 35%, var(--ticket-paper));
+  --ticket-gradient-end-color: var(--ticket-paper);
+  --ticket-gradient-start-opacity: 1;
+  --ticket-gradient-mid-opacity: 1;
+  --ticket-gradient-end-opacity: 1;
 }
 .ticketButton {
   --disclosure-icon-hover: transparent;
@@ -32,11 +47,17 @@
   text-align: left;
   cursor: pointer;
 }
-.stub { color: var(--benefit-accent); display: grid; place-items: center; align-self: stretch; border-right: var(--space-1) dashed color-mix(in srgb, var(--benefit-accent) 25%, transparent); }
+.stub { color: var(--benefit-accent); display: grid; place-items: center; align-self: stretch; }
 .stub > span { display: inline-flex; }
 .copy { min-width: 0; }
-.copy strong { display: block; color: var(--color-text); font-size: var(--font-size-sm); font-weight: var(--booking-heading-weight); line-height: var(--leading-snug); }
-.supporting { composes: supporting from "../BookingTypography.module.css"; display: block; margin-top: var(--space-2); }
+.copy strong { display: block; color: var(--color-text); font-size: var(--font-size-sm); font-weight: var(--booking-heading-weight); line-height: var(--space-20); }
+.supporting { composes: supporting from "../BookingTypography.module.css"; display: block; margin-top: var(--space-4); }
+.copy .supporting { line-height: var(--space-20); }
+.ticket[data-applied] .supporting {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  line-height: var(--space-20);
+}
 .copy .textStack { display: grid; }
 .textStack > span { grid-area: 1 / 1; }
 .measure { visibility: hidden; pointer-events: none; user-select: none; }
@@ -45,11 +66,14 @@
 .ticketButton:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: calc(-1 * var(--space-4)); }
 @media (hover: hover) and (pointer: fine) {
   .ticket:has(.ticketButton:hover:not(:disabled)) {
-    --ticket-stroke: var(--slate-300);
+    --ticket-paper: color-mix(in srgb, var(--color-text-secondary) 10%, var(--color-surface));
   }
 }
-@media (max-width: 639px) {
-  .ticketButton { gap: var(--space-10); }
+@media (max-width: 767px) {
+  .ticketButton { grid-template-columns: var(--space-40) minmax(0, 1fr) var(--space-32); }
+  .ticketButton > svg { justify-self: end; }
+  /* Centre the visible copy, without space reserved for longer inactive labels. */
+  .copy .measure { display: none; }
 }
 .switch { display: block; width: var(--space-32); height: var(--space-20); padding: var(--space-2); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-text-secondary) 28%, transparent); transition: background-color var(--duration-base) var(--ease-out); }
 .switch > span { display: block; width: var(--space-16); height: var(--space-16); border-radius: var(--radius-full); background: var(--color-surface); box-shadow: var(--elevation-1); transition: transform var(--duration-base) var(--ease-out); }

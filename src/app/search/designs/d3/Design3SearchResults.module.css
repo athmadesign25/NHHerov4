@@ -14,7 +14,28 @@
 :global(body):has(.doctorPage) :global([data-search-theme-toggle]) { display: none; }
 /* The doctor toolbar owns city selection; suppress the navbar's static city. */
 :global(body):has(.doctorPage) :global([data-nav-city]) { display: none; }
-.doctorPage > .container { padding-top: var(--sp-2); }
+.doctorPage { --doctor-results-top-gap: var(--space-6); }
+.doctorPage > .container { padding-top: var(--doctor-results-top-gap); }
+@media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+  /* Keep the fade inside the toolbar gutter so resting cards stay crisp.
+     The same continuous layer softens cards only as they scroll beneath it. */
+  .page.doctorPage:is([data-design="d20"], [data-design="d21"]) [data-d3-search-bar]::before {
+    top: 0;
+    bottom: calc(-1 * var(--doctor-results-top-gap));
+    --toolbar-glass-mask: linear-gradient(to bottom,
+      transparent,
+      var(--white) var(--space-16),
+      var(--white) calc(100% - var(--space-24)),
+      rgba(var(--white-rgb), 0.8) calc(100% - var(--space-16)),
+      rgba(var(--white-rgb), 0.3) calc(100% - var(--space-8)),
+      transparent);
+    -webkit-mask-image: var(--toolbar-glass-mask);
+    mask-image: var(--toolbar-glass-mask);
+  }
+}
+@media (max-width: 768px) {
+  .doctorPage { --doctor-results-top-gap: var(--space-2); }
+}
 .doctorPage .results :is(button, a, input, select, summary) { scroll-margin-block-start: calc(var(--d3-toolbar-bottom, var(--nav-height)) + var(--sp-2)); }
 .page.doctorPage h1:focus-visible { outline: 2px solid var(--d3-ui-focus, var(--color-primary)); outline-offset: 2px; }
 .heading { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); padding-bottom: var(--sp-3); }
@@ -26,28 +47,34 @@
   composes: surface from "../../../../components/ui/ScrollHeaderGlass.module.css";
   --filter-header-height: var(--sp-4);
   --filter-category-height: calc(var(--sp-6) - var(--sp-1) / 2);
-  --filter-glass-height: calc(var(--filter-header-height) + var(--sp-3) + var(--filter-pinned-height, 0px));
+  --filter-glass-height: calc(var(--filter-header-height) + var(--space-24) + var(--filter-pinned-height, 0px));
   display: none; min-width: 0; padding: var(--sp-3); border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-bg-card);
 }
 /* Draw the panel edge above the frosted heading so blur cannot wash it out. */
+.doctorPage .sidebar:not([data-filters-scrolled]) { --filter-glass-tail: 0px; }
 .page:is([data-design="d16"], [data-design="d17"], [data-design="d17-lite"], [data-design="d18"], :is([data-design="d19"], :is([data-design="d20"], [data-design="d21"]))) .sidebar::after {
   content: ""; position: absolute; inset: -1px; z-index: 4; pointer-events: none;
   border: 1px solid var(--color-border); border-radius: inherit;
 }
-.sidebar [data-filter-group][data-expanded] > [data-filter-category-header] { z-index: auto; background: transparent; }
-.sidebar [data-filter-group][data-expanded] > [data-filter-category-header]::before { content: none; }
-.sidebar [data-filter-group] > [data-filter-category-header][data-pinned] {
+/* A sticky category owns its backing even during the first scrolled frame. */
+.sidebar [data-filter-group][data-expanded="true"] > [data-filter-category-header] {
   z-index: 2;
+  background: var(--color-bg-card);
+}
+.sidebar [data-filter-group][data-expanded] > [data-filter-category-header]::before { content: none; }
+.sidebar [data-filter-group][data-expanded="true"] > [data-filter-category-header][data-pinned] {
+  /* The panel's continuous glass now covers both headings. */
+  background: transparent;
   /* Clip the outgoing label as its section pushes it under Filters; leave room for focus. */
   clip-path: inset(calc(var(--filter-pinned-clip, 0px) - var(--sp-1)) calc(var(--sp-1) * -1) calc(var(--sp-1) * -1));
 }
 .filterHeading { position: relative; z-index: 3; display: flex; flex: 0 0 auto; align-items: center; justify-content: space-between; gap: var(--sp-1); height: calc(var(--filter-header-height) + var(--sp-3)); margin: calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) 0; padding: var(--sp-1) var(--sp-3); }
 .filterHeading h2, .filterHeading button { position: relative; z-index: 1; }
 .filterHeading h2 { display: flex; align-items: center; gap: var(--sp-1); font-size: var(--font-size-base); font-weight: 600; }
-.filterHeading button { min-height: var(--sp-6); flex-shrink: 0; white-space: nowrap; font-size: var(--font-size-sm); font-weight: 500; color: var(--d3-ui-neutral-ink, var(--color-primary)); border-radius: var(--radius-sm); transition: opacity var(--d3-ui-fast, var(--transition-fast)), color var(--d3-ui-fast, var(--transition-fast)); }
+.filterHeading button { min-height: var(--sp-6); flex-shrink: 0; white-space: nowrap; font-size: var(--font-size-sm); font-weight: 500; color: var(--color-primary); border-radius: var(--radius-sm); transition: opacity var(--d3-ui-fast, var(--transition-fast)), color var(--d3-ui-fast, var(--transition-fast)); }
 .filterHeading button:disabled { visibility: hidden; opacity: 0; pointer-events: none; }
-.doctorPage .filterHeading button { color: var(--d3-ui-action, var(--color-primary)); }
-.filterHeading button:not(:disabled):active { color: var(--d3-ui-neutral-ink, var(--color-primary-dark)); }
+.doctorPage .filterHeading button { color: var(--color-primary); }
+.filterHeading button:not(:disabled):active { color: var(--color-primary-dark); }
 .results { min-width: 0; }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); align-items: stretch; }
 .page:is([data-design="d20"], [data-design="d21"]) .grid { grid-auto-rows: 1fr; }
@@ -75,7 +102,7 @@
 .secondaryButton:not(:disabled):active { color: var(--d3-ui-neutral-ink, var(--color-primary-dark)); background: var(--d3-ui-pressed, var(--color-primary-light)); }
 .secondaryButton:disabled { color: var(--color-text-muted); cursor: not-allowed; }
 @media (hover: hover) {
-  .filterHeading button:not(:disabled):hover { color: var(--d3-ui-neutral-ink, var(--color-primary-dark)); }
+  .filterHeading button:not(:disabled):hover { color: var(--color-primary-dark); }
   .primaryButton:hover:not(:active) { background: var(--d3-ui-action-hover, var(--color-primary-dark)); }
   .secondaryButton:not(:disabled):hover:not(:active) { color: var(--d3-ui-neutral-ink, var(--color-primary-dark)); border-color: var(--d3-ui-neutral-border, var(--color-primary)); background: var(--d3-ui-hover, var(--color-bg-alt)); }
 }
@@ -84,12 +111,12 @@
 /* Doctor preview utilities share text-led feedback; their surfaces remain stable. */
 .doctorPage .secondaryButton, :global([data-doctor-preview]) .secondaryButton { transition: color var(--d3-ui-fast, var(--transition-fast)); }
 @media (hover: hover) {
-  .doctorPage .filterHeading button:not(:disabled):hover:not(:active) { color: var(--d3-ui-action-hover, var(--color-primary-dark)); text-decoration: none; }
+  .doctorPage .filterHeading button:not(:disabled):hover:not(:active) { color: var(--color-primary-dark); text-decoration: none; }
   .doctorPage .secondaryButton:not(:disabled):hover:not(:active),
   :global([data-doctor-preview]) .secondaryButton:not(:disabled):hover:not(:active) { color: var(--d3-ui-ink-hover, var(--color-text)); border-color: var(--d3-ui-border, var(--color-border)); background: var(--color-bg-card); }
   :global([data-doctor-preview]) .textLink:hover:not(:active) { color: var(--d3-ui-ink-hover, var(--color-text)); }
 }
-.doctorPage .filterHeading button:not(:disabled):active { color: var(--d3-ui-action-pressed, var(--color-primary-dark)); text-decoration: none; }
+.doctorPage .filterHeading button:not(:disabled):active { color: var(--color-primary-dark); text-decoration: none; }
 .doctorPage .secondaryButton:not(:disabled):active,
 :global([data-doctor-preview]) .secondaryButton:not(:disabled):active { color: var(--d3-ui-ink-pressed, var(--color-text)); border-color: var(--d3-ui-border, var(--color-border)); background: var(--color-bg-card); }
 :global([data-doctor-preview]) .textLink:active { color: var(--d3-ui-ink-pressed, var(--color-text)); }
@@ -106,7 +133,7 @@
   .sidebar { display: flex; flex-direction: column; position: sticky; top: calc(var(--nav-height) + var(--sp-12)); max-height: var(--filter-panel-max-height, calc(100dvh - var(--nav-height) - var(--sp-16))); }
   /* At the grid's bottom edge, sticky positioning pushes the panel upward.
      Keep its headings and scrollbar beneath the toolbar's glass and controls. */
-  .doctorPage .sidebar { z-index: 39; top: calc(var(--d3-toolbar-bottom, var(--nav-height)) + var(--sp-2)); }
+  .doctorPage .sidebar { z-index: 39; top: calc(var(--d3-toolbar-bottom, var(--nav-height)) + var(--doctor-results-top-gap)); }
   .mobileFilter { display: none; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sp-16) * 2 + var(--sp-6))), 1fr)); }
 }
@@ -148,6 +175,7 @@
   .page:is([data-design="d16"], [data-design="d17"], [data-design="d17-lite"], [data-design="d18"], :is([data-design="d19"], :is([data-design="d20"], [data-design="d21"]))) .sidebar { display: none; }
 }
 @media (min-width: 1200px) {
+  .doctorPage .layout { column-gap: var(--space-20); }
   .page:is([data-design="d16"], [data-design="d17"], [data-design="d17-lite"], [data-design="d18"], :is([data-design="d19"], :is([data-design="d20"], [data-design="d21"]))) { --d16-filter-width: calc(var(--sp-16) * 2 + var(--sp-8)); }
   .page:is([data-design="d16"], [data-design="d17"], [data-design="d17-lite"], [data-design="d18"], :is([data-design="d19"], :is([data-design="d20"], [data-design="d21"]))) .layout { grid-template-columns: var(--d16-filter-width) minmax(0, 1fr); }
   /* The fractional minimum explicitly caps the grid at three columns. auto-fill

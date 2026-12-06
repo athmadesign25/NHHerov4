@@ -1,14 +1,15 @@
-import type { ReactNode } from "react";
-import BenefitIcon, { AppliedBenefitBadge } from "./BenefitIcon";
+import BookingActionLabel from "../shared/BookingActionLabel";
 import BenefitTicketSurface from "./BenefitTicketSurface";
-import styles from "./BenefitsDialog.module.css";
+import BenefitIcon from "./BenefitIcon";
+import type { SponsorshipId } from "./pricing";
+import styles from "./BenefitOfferCard.module.css";
 
 interface BenefitOfferCardProps {
   kind: "coupon" | "sponsorship";
   name: string;
   saving: string;
   description: string;
-  mark?: ReactNode;
+  sponsorId?: SponsorshipId;
   selected: boolean;
   disabled: boolean;
   eligible?: boolean;
@@ -16,27 +17,25 @@ interface BenefitOfferCardProps {
   onRemove: () => void;
 }
 
-export default function BenefitOfferCard({ kind, name, saving, description, mark, selected, disabled, eligible = true, onApply, onRemove }: BenefitOfferCardProps) {
-  return <li className={styles.offer} data-kind={kind} data-selected={selected || undefined} data-unavailable={!eligible || undefined}>
-    <BenefitTicketSurface />
-    <div className={styles.offerHeader}>
-      <div className={styles.offerCopy}>
-        <span className={styles.offerMark} data-benefit-artwork>
-          {mark ?? <BenefitIcon kind={kind} />}
-        </span>
-        <h3 className={styles.offerTitle}>
-          <span>{name}</span>
-          {selected && <AppliedBenefitBadge />}
-        </h3>
-        <p className={styles.saving}>{saving}</p>
+export default function BenefitOfferCard({ kind, name, saving, description, sponsorId, selected, disabled, eligible = true, onApply, onRemove }: BenefitOfferCardProps) {
+  const action = selected ? "Remove" : "Apply";
+
+  return (
+    <li className={styles.offer} data-kind={kind} data-selected={selected || undefined}>
+      <BenefitTicketSurface />
+      <div className={styles.header}>
+        <span className={styles.mark} data-benefit-artwork aria-hidden="true"><BenefitIcon kind={kind} sponsorId={sponsorId} /></span>
+        <div className={styles.value}>
+          <h3>{name}</h3>
+          <p className={styles.name}>{saving}</p>
+        </div>
+        {eligible ? (
+          <button className={styles.action} type="button" disabled={disabled} aria-label={`${action} ${name}`} onClick={selected ? onRemove : onApply}>
+            <BookingActionLabel>{action}</BookingActionLabel>
+          </button>
+        ) : <span className={styles.unavailable}>Unavailable</span>}
       </div>
-      {selected
-        ? <button className={styles.apply} type="button" disabled={disabled} aria-label={`Remove ${name}`} onClick={onRemove}>Remove</button>
-        : <button className={styles.apply} type="button" disabled={disabled || !eligible} aria-label={`Apply ${name}`} onClick={onApply}>Apply</button>}
-    </div>
-    <div className={styles.offerDetails} data-benefit-tear>
-      <p>{description}</p>
-      {!eligible && <p className={styles.eligibility}>Not eligible for this payable amount</p>}
-    </div>
-  </li>;
+      <p className={styles.terms} data-benefit-tear>{description}</p>
+    </li>
+  );
 }

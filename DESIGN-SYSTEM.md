@@ -202,34 +202,33 @@ width for the separator beneath a sheet or popover heading.
 Use `features/booking/shared/BookingRow.module.css` for member and hospital
 choices. Rows include `--booking-choice-inset` (8px) on either side of their
 content so hover, press and keyboard focus frame both the avatar and the trailing
-control. The list supplies the rest of the gutter. Member options and their add/link
-actions use `memberChoice`: 12px above and below on desktop (72px minimum),
-and 10px on mobile (68px minimum). Hospital options use 8px on desktop
-(64px minimum) and 10px on mobile. Rows grow for wrapped text. Use `--booking-row-visual`,
+control. The list supplies the rest of the gutter. Hospital options, member options
+and add/link actions share 12px above and below on desktop (72px minimum)
+and 10px above and below on mobile (68px minimum). Rows grow for wrapped text. Use `--booking-row-visual`,
 `--booking-row-gap`, and `--booking-row-copy-gap` for the 48px leading visual,
 12px leading gap, and 4px between the 16px label and 14px supporting line.
 Hospital names use a smaller 14px label (`--booking-hospital-name-size`) in
 selection lists to accommodate long facility names. In booking summary and outcomes,
 hospital names share the 16px semibold style used for patient names, doctor names and slot times.
-Benefit descriptions use the same 14px regular secondary text as gender and age, including after application.
+In Choose hospital, leave 8px below the hospital details before the availability pills.
+These pills and the mobile doctor-card pills use 12px medium text on a 16px line,
+4px vertical and 8px horizontal padding, and a 16px icon with a 4px text gap.
+Use an 8px gap between doctor-card times on mobile and desktop.
+Hospital pickers use an 8px gap. Both wrap each time as a unit. Desktop doctor cards use unfilled
+13px labels on a 20px line.
+Benefit descriptions use the same 14px regular secondary text as gender and age. Applied savings in summary benefit rows use 14px medium text with a 20px line height and the applied-benefit green.
 Read-only appointment details share the leading column and use 24px web or
 20px mobile between rows. Keep the directions link independently operable
 with at least a 48px touch target and its compact visible pill.
-Filter panels are a separate control pattern: web and mobile share the square
-NH-red checkbox with a white tick; single-choice filters retain radio controls.
+On doctor cards, two availability labels share the row and stack when their
+text needs more space. A single label keeps its natural width.
 
-### Booking selection rows
-
-Patient, hospital/clinic, location and country choices keep the same
-neutral row surface when selected. A persistent checkmark, radio or checkbox
-uses `--color-selection-indicator` (NH red) on a circular
-`--color-selection-indicator-bg` (`--red-50`, #FEF2F2) fill, with no coloured
-border. Never rely on a row tint alone. Keep normal
-text colours and a separate visible keyboard-focus outline. Row hover feedback
-is limited to desktop fine pointers; touch uses brief pressed feedback. This
-pattern covers menu and bottom-sheet rows, not tabs or date/time pills.
-Filter panels are a separate control pattern: web and mobile share the square
-NH-red checkbox with a white tick; single-choice filters retain radio controls.
+Use `components/ui/SelectionTick` for selection checkmarks on web and mobile.
+The white mark is 14px with a fixed 2px stroke. Multi-select filters use an
+18px square (`--selection-checkbox-size`). Hospital and member pickers use a
+20px circle (`--selection-circle-size`), including the navigation member menu.
+Show the complete white mark as soon as the choice is selected. It settles to full size over 100ms, with an instant change for reduced motion.
+Single-choice filters with native radios keep their dot.
 
 ### Motion
 

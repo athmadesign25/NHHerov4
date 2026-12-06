@@ -69,6 +69,7 @@
 .dialog[data-mobile] .panel { padding: 0 var(--space-20) max(var(--space-16), env(safe-area-inset-bottom)); }
 .header { margin-inline-end: calc(-1 * var(--space-24)); display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
 .header h2 { margin: 0; font-size: var(--booking-modal-heading-size); line-height: var(--leading-snug); font-weight: var(--booking-heading-weight); }
+.dialog[data-mobile]::backdrop { background: var(--scrim); }
 .dialog[data-mobile] .header h2 { font-size: var(--booking-sheet-heading-size); }
 .dialog[data-mobile] .header {
   margin: 0 calc(-1 * var(--space-20)) var(--space-12);
@@ -166,4 +167,4 @@
 }
 
 
-.dialog[data-mobile] { --overlay-enter-y: min(15%, var(--space-48)); }
+.dialog[data-mobile] { --booking-sheet-travel: 100%; --overlay-enter-y: var(--booking-sheet-travel); --overlay-enter-opacity: 1; }

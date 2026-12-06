@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
-import { AnimatePresence, LayoutGroup, useReducedMotion } from "framer-motion";
+import { AnimatePresence, LayoutGroup } from "framer-motion";
 import { getDesign20BookingDoctor } from "@/features/clinical-library/features/search/design20Directory";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { design20RequestedSelection } from "@/features/booking/design20/model";
@@ -12,7 +12,6 @@ import { getDesign20CardContent } from "@/features/search/design20CardContent";
 import { readListingParams } from "@/features/search/doctorListing";
 import { duration } from "@/lib/motion";
 import ExpandingDoctorBooking from "@/features/booking/designA/ExpandingDoctorBooking";
-import { revealBookingSource } from "@/features/booking/designA/revealBookingSource";
 import { acquireBookingHistoryLease } from "@/features/booking/designA/bookingHistoryLease";
 
 type Props = Omit<ComponentProps<typeof DefaultDoctorCard>, "cardDesign"> & {
@@ -26,10 +25,8 @@ type Props = Omit<ComponentProps<typeof DefaultDoctorCard>, "cardDesign"> & {
 /** The browsing card defines the responsive footprint for every booking state. */
 export default function DoctorCard({ active, onClose, initialSelection, resume, onBook, live, ...props }: Props) {
   const sourceRef = useRef<HTMLDivElement>(null);
-  const pendingReveal = useRef<AbortController | null>(null);
   const releaseHistory = useRef<(() => void) | null>(null);
   const returnFocusFrame = useRef(0);
-  const reducedMotion = Boolean(useReducedMotion());
   const [remembered, setRemembered] = useState<{ context: string; selection: AppointmentSelection } | null>(null);
   const contextParams = new URLSearchParams(props.listingReturnTo?.split("?")[1] ?? "");
   const selectionContext = JSON.stringify([props.mode, props.doctor.hospital, props.bookingDate, props.listingReturnTo?.split("?")[0], contextParams.toString()]);
@@ -39,41 +36,31 @@ export default function DoctorCard({ active, onClose, initialSelection, resume, 
   // prevents browser Forward from reusing a prior activation's completed reveal.
   if (expansion.request !== expansionRequest) setExpansion({ request: expansionRequest, ready: false });
   const expansionReady = expansion.request === expansionRequest && expansion.ready;
-  const closeRequest = useRef(onClose);
   useEffect(() => {
     if (expansionRequest) return;
     releaseHistory.current?.();
     releaseHistory.current = null;
   }, [expansionRequest]);
   useEffect(() => () => releaseHistory.current?.(), []);
-  useEffect(() => { closeRequest.current = onClose; }, [onClose]);
   useEffect(() => {
-    if (!expansionRequest || expansionReady || !sourceRef.current) return;
-    const controller = new AbortController();
-    pendingReveal.current = controller;
-    const intentUrl = window.location.href;
+    if (!expansionRequest || expansionReady) return;
+    // An outgoing dialog may still own focus during Back/Forward navigation.
+    // Keep the new surface at the current scroll position while it finishes.
     const started = performance.now();
     let frame = 0;
-    const prepare = () => {
-      if (controller.signal.aborted || !sourceRef.current) return;
-      // A history change can replace another card while its return morph is
-      // finishing. Wait for that surface to release its scroll/focus ownership.
+    const open = () => {
       if (document.querySelector('[data-booking-focus][aria-modal="true"]')
         && performance.now() - started < (duration.slow + duration.slowest) * 1000) {
-        frame = requestAnimationFrame(prepare);
-        return;
+        frame = requestAnimationFrame(open);
+      } else {
+        setExpansion({ request: expansionRequest, ready: true });
       }
-      void revealBookingSource(sourceRef.current, reducedMotion, controller.signal).then(ready => {
-        if (controller.signal.aborted || pendingReveal.current !== controller) return;
-        pendingReveal.current = null;
-        if (ready) setExpansion({ request: expansionRequest, ready: true });
-        else if (window.location.href === intentUrl) closeRequest.current?.();
-      });
     };
-    // Let browser Back/Forward restore the document before measuring its source.
-    frame = requestAnimationFrame(() => { frame = requestAnimationFrame(prepare); });
-    return () => { controller.abort(); cancelAnimationFrame(frame); };
-  }, [expansionRequest, expansionReady, reducedMotion]);
+    // A route snapshot pauses animation frames until its destination is ready.
+    // Only wait for a frame when a departing dialog actually owns focus.
+    open();
+    return () => cancelAnimationFrame(frame);
+  }, [expansionRequest, expansionReady]);
   useEffect(() => () => cancelAnimationFrame(returnFocusFrame.current), []);
   const rememberSelection = useCallback((selection: AppointmentSelection) => {
     setRemembered({ context: selectionContext, selection });

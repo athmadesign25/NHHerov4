@@ -37,13 +37,17 @@ export default function FilterScrollArea({ children, fixedHeader, label = "Filte
     const measure = () => {
       // Read geometry together, then write. Interleaving sticky-inset writes
       // with getBoundingClientRect forced repeated layouts on every scroll frame.
-      const toolbarBottom = toolbar ? `${Math.max(0, toolbar.getBoundingClientRect().bottom)}px` : null;
+      const toolbarBottom = toolbar ? Math.max(0, toolbar.getBoundingClientRect().bottom) : null;
       let headerHeight: string | undefined;
       let panelHeight: string | undefined;
       if (sidebar && sidebar.getClientRects().length) {
         const styles = getComputedStyle(sidebar);
         if (tools) headerHeight = `${Math.max(0, tools.offsetHeight - parseFloat(styles.paddingTop))}px`;
-        const top = Math.max(sidebar.getBoundingClientRect().top, parseFloat(styles.top) || 0);
+        // Use the new toolbar position in this frame, before the sticky inset is written.
+        const resultsGap = parseFloat(styles.getPropertyValue("--doctor-results-top-gap"));
+        const top = toolbarBottom !== null && sidebar.parentElement && Number.isFinite(resultsGap)
+          ? Math.max(sidebar.parentElement.getBoundingClientRect().top, toolbarBottom + resultsGap)
+          : Math.max(sidebar.getBoundingClientRect().top, parseFloat(styles.top) || 0);
         const bottom = visualViewport ? visualViewport.offsetTop + visualViewport.height : window.innerHeight;
         const gap = parseFloat(styles.getPropertyValue("--filter-bottom-gap") || styles.getPropertyValue("--sp-4"));
         panelHeight = `${Math.max(0, Math.floor(bottom - top - gap))}px`;
@@ -61,7 +65,7 @@ export default function FilterScrollArea({ children, fixedHeader, label = "Filte
           return box.top <= pinTop + 1 && box.bottom > pinTop;
         }) ?? null;
       const pinnedBox = pinnedCategory?.getBoundingClientRect();
-      const visibleHeight = pinnedBox ? Math.max(0, Math.min(pinnedBox.height, pinnedBox.bottom - pinTop)) : 0;
+      const pinnedHeight = pinnedBox ? Math.min(pinnedBox.height, pinnedBox.bottom - pinTop) : 0;
       const minimum = parseFloat(getComputedStyle(rail).getPropertyValue("--thumb-min"));
       const height = Math.min(railHeight, Math.max(minimum, railHeight * Math.max(0, viewportHeight - headerOverlap) / Math.max(1, contentHeight - headerOverlap)));
 
@@ -75,10 +79,11 @@ export default function FilterScrollArea({ children, fixedHeader, label = "Filte
         setProperty(viewport.parentElement, "--member-scroll-remaining", `${remaining}px`);
         viewport.toggleAttribute("data-more-below", remaining > 1);
       }
-      setProperty(page ?? null, "--d3-toolbar-bottom", toolbarBottom);
+      setProperty(page ?? null, "--d3-toolbar-bottom", toolbarBottom === null ? null : `${toolbarBottom}px`);
       setProperty(sidebar, "--filter-header-height", headerHeight);
       setProperty(sidebar, "--filter-panel-max-height", panelHeight);
-      setProperty(sidebar, "--filter-pinned-height", `${visibleHeight}px`);
+      setProperty(sidebar, "--filter-pinned-height", `${pinnedHeight}px`);
+      sidebar?.toggleAttribute("data-filters-scrolled", scrollTop > 0);
       if (viewport.scrollTop !== scrollTop) viewport.scrollTop = scrollTop;
       if (pinnedHeader !== pinnedCategory) {
         pinnedHeader?.removeAttribute("data-pinned");
@@ -110,7 +115,12 @@ export default function FilterScrollArea({ children, fixedHeader, label = "Filte
     // A chip row can grow without a scroll event. Update the panel before paint
     // so the taller toolbar cannot cover it for a frame.
     const toolbarObserver = new ResizeObserver(measure);
-    if (toolbar) toolbarObserver.observe(toolbar);
+    // Reduced-motion navigation can move the toolbar without a resize or transition event.
+    const toolbarClassObserver = new MutationObserver(schedule);
+    if (toolbar) {
+      toolbarObserver.observe(toolbar);
+      toolbarClassObserver.observe(toolbar, { attributes: true, attributeFilter: ["class"] });
+    }
     toolbar?.addEventListener("transitionrun", trackToolbar);
     toolbar?.addEventListener("transitionend", trackToolbar);
     toolbar?.addEventListener("transitioncancel", trackToolbar);
@@ -132,7 +142,7 @@ export default function FilterScrollArea({ children, fixedHeader, label = "Filte
     wheelSurface.addEventListener("wheel", wheel, { passive: false });
     measure();
     return () => {
-      cancelAnimationFrame(frame); observer.disconnect(); toolbarObserver.disconnect();
+      cancelAnimationFrame(frame); observer.disconnect(); toolbarObserver.disconnect(); toolbarClassObserver.disconnect();
       toolbar?.removeEventListener("transitionrun", trackToolbar);
       toolbar?.removeEventListener("transitionend", trackToolbar);
       toolbar?.removeEventListener("transitioncancel", trackToolbar);
@@ -146,9 +156,10 @@ export default function FilterScrollArea({ children, fixedHeader, label = "Filte
       pinnedHeader?.removeAttribute("data-pinned");
       pinnedHeader?.style.removeProperty("--filter-pinned-clip");
       sidebar?.style.removeProperty("--filter-panel-max-height");
-      if (tools) sidebar?.style.removeProperty("--filter-header-height");
       sidebar?.style.removeProperty("--filter-pinned-height");
+      if (tools) sidebar?.style.removeProperty("--filter-header-height");
       sidebar?.removeAttribute("data-pinned-filter-category");
+      sidebar?.removeAttribute("data-filters-scrolled");
     };
   }, [thumbHeight, thumbY, hasHeader]);
 

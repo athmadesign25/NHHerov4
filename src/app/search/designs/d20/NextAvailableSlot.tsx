@@ -19,9 +19,9 @@ export default function NextAvailableSlot({ mode, slot, emptyLabel, listItem = f
 }) {
   const label = mode === "hospital" ? "Hospital" : "Video";
   const time = slot ? formatNextAppointment(slot) : emptyLabel;
-  return <span className={styles.consultationOption} role={listItem ? "listitem" : undefined} title={`${label}: ${time}`} data-consultation-mode={mode}>
-    <Image src={`/icons/doctor-card/${mode}.svg`} alt="" width={16} height={16} className={styles.consultationIcon} />
+  return <span className={styles.nextSlot} role={listItem ? "listitem" : undefined} title={`${label}: ${time}`} data-consultation-mode={mode}>
+    <Image src={`/icons/doctor-card/${mode}.svg`} alt="" width={16} height={16} />
     <span className={styles.srOnly}>{label}: </span>
-    <span className={styles.appointmentTime}>{slot ? <time dateTime={slot.toISOString()}>{time}</time> : time}</span>
+    <span>{slot ? <time dateTime={slot.toISOString()}>{time}</time> : time}</span>
   </span>;
 }

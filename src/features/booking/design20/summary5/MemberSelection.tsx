@@ -1,11 +1,13 @@
 "use client";
 
+import useSelectionDismiss from "@/components/ui/useSelectionDismiss";
+import SelectionTick from "@/components/ui/SelectionTick";
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, Check, ChevronRight, Link as LinkIcon, Plus, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, Link as LinkIcon, Plus, X } from "lucide-react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import type Lenis from "lenis";
 import { duration, ease } from "@/lib/motion";
-import useMobileBookingSheet from "../../components/useMobileBookingSheet";
+import { useAppointmentSheetViewport } from "../../components/useMobileBookingSheet";
 import FilterScrollArea from "@/app/search/designs/d3/FilterScrollArea";
 import BookingAvatar from "../../shared/BookingAvatar";
 import { design17PatientAvatar } from "../../design17/patients";
@@ -25,13 +27,14 @@ const revealTiming = {
   easing: `cubic-bezier(${ease.out.join(",")})`, fill: "backwards" as const,
 };
 
-export default function MemberSelection({ flow, selectedId, onContinue, onClose, inline = false, returnsToSlots = inline, headingId }: {
+export default function MemberSelection({ flow, selectedId, onContinue, onClose, inline = false, returnsToSlots = inline, sharedBackdrop = false, headingId }: {
   flow: ReturnType<typeof useDesign20Booking>;
   selectedId: string | null;
   onClose?: () => void;
   onContinue: (origin?: MemberTransferOrigin, feedback?: string) => void;
   inline?: boolean;
   returnsToSlots?: boolean;
+  sharedBackdrop?: boolean;
   headingId?: string;
 }) {
   const { draft, busy } = flow;
@@ -49,16 +52,20 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
   const adding = step === "add";
   const linking = step === "link" || step === "verify";
   const linked = step === "linked" ? draft.patients.find(entry => entry.id === draft.selectedPatientId) : undefined;
-  const choosing = useRef(false);
+  const [chosenId, setChosenId] = useState<string | null>(null);
+  const afterSelection = useSelectionDismiss(step === "members");
   const reduced = useReducedMotion();
-  const mobile = useMobileBookingSheet();
+  const mobile = useAppointmentSheetViewport();
   const morphSteps = !mobile && !reduced;
   const leavingStep = useRef<Animation | null>(null);
   const focusAfterStep = useRef<(() => void) | undefined>(undefined);
   const previousStep = useRef(step);
+  const previousDepth = useRef(steps.length);
   useLayoutEffect(() => {
     const changed = previousStep.current !== step;
     previousStep.current = step;
+    const back = steps.length < previousDepth.current;
+    previousDepth.current = steps.length;
     const content = inline ? inlineSurface.current : surface.current;
     if (!changed || !content) return;
     leavingStep.current?.cancel();
@@ -67,18 +74,25 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
     if (focusAfterStep.current) focusAfterStep.current();
     else title.current?.focus({ preventScroll: true });
     focusAfterStep.current = undefined;
-    if (!morphSteps) return;
+    if (reduced) return;
+    if (mobile) {
+      const offset = back ? "calc(-1 * var(--space-16))" : "var(--space-16)";
+      const reveal = content.animate([{ transform: `translateX(${offset})` }, { transform: "translateX(0)" }], {
+        duration: duration.base * 1000, easing: revealTiming.easing,
+      });
+      return () => reveal.cancel();
+    }
     // Reveal the new form as one piece while the surrounding card changes shape.
     const reveal = content.animate([{ opacity: 0 }, { opacity: 1 }], revealTiming);
     return () => reveal.cancel();
-  }, [step, inline, morphSteps]);
+  }, [step, steps.length, inline, reduced, mobile]);
   useLayoutEffect(() => () => {
     exitFade.current?.stop();
     leavingStep.current?.cancel();
   }, []);
 
   const navigate = (next: MemberStep[], focus?: () => void) => {
-    if (busy || leavingStep.current || exitFade.current) return;
+    if (busy || chosenId || leavingStep.current || exitFade.current) return;
     const commit = () => {
       focusAfterStep.current = focus;
       setSteps(next);
@@ -102,8 +116,8 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
     }
     if (exitFade.current) return;
     picker.inert = true;
-    exitFade.current = animate(picker, { opacity: 0 }, {
-      duration: duration.instant, ease: ease.standard,
+    exitFade.current = animate(picker, mobile ? { y: "100%" } : { opacity: 0 }, {
+      duration: mobile ? duration.moderate : duration.instant, ease: ease.standard,
       onComplete: () => onContinue(undefined, feedback),
     });
   };
@@ -129,24 +143,25 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
     };
   }, []);
   const close = () => {
-    if (busy || exitFade.current) return;
+    if (busy || chosenId || exitFade.current) return;
     if (linked) { finish(); return; }
     const dismiss = onClose ?? flow.backToSlots;
     const picker = dialog.current;
     if (!picker || reduced) { void dismiss(); return; }
     picker.inert = true;
-    exitFade.current = animate(picker, { opacity: 0, y: mobile ? 24 : 8 }, {
-      duration: duration.fast, ease: ease.standard, onComplete: () => { void dismiss(); },
+    exitFade.current = animate(picker, mobile ? { y: "100%" } : { opacity: 0, y: 8 }, {
+      duration: mobile ? duration.moderate : duration.fast, ease: ease.standard, onComplete: () => { void dismiss(); },
     });
   };
   const choose = (patientId: string, row: HTMLButtonElement) => {
-    if (busy || choosing.current || !draft.patients.some(entry => entry.id === patientId)) return;
-    choosing.current = true;
+    if (busy || chosenId || !draft.patients.some(entry => entry.id === patientId)) return;
+    setChosenId(patientId);
     const identity = row.querySelector<HTMLElement>("[data-member-identity]");
     const origin = !returnsToSlots && !reduced && identity && surface.current ? { identity: identity.getBoundingClientRect(), surface: surface.current.getBoundingClientRect() } : undefined;
     flow.selectPatient(patientId);
-    finish(origin);
+    afterSelection(patientId !== selectedId, () => finish(origin));
   };
+  const checkedMemberId = chosenId ?? selectedId;
   const canGoBack = steps.length > 1;
   const header = <header className={styles.header} data-booking-header="modal">
         {canGoBack && <button type="button" className={styles.back} aria-label="Back" disabled={busy} onClick={() => back()}>
@@ -176,12 +191,13 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
       }} />}</> : <>
         <FilterScrollArea className={styles.choices} label="Family members" fixedHeader={pickerHeading}>
           <div className={styles.members} role="group" aria-label="Choose a member">
-            {draft.patients.map(entry => <button type="button" className={styles.member} key={entry.id} data-selected={selectedId === entry.id || undefined} aria-pressed={selectedId === entry.id} disabled={busy} onClick={event => choose(entry.id, event.currentTarget)}>
+            {draft.patients.map(entry => <button type="button" className={styles.member} key={entry.id} data-selected={checkedMemberId === entry.id || undefined} aria-pressed={checkedMemberId === entry.id} disabled={busy} onClick={event => choose(entry.id, event.currentTarget)}>
               <span className={styles.memberIdentity} data-member-identity>
                 <BookingAvatar src={design17PatientAvatar(entry)} name={entry.patient.name} colorfulInitials />
                 <span className={styles.memberCopy}><strong>{entry.patient.name}</strong><small>{memberDescription(entry.patient)}</small></span>
               </span>
-              {selectedId === entry.id ? <span className={styles.check} aria-hidden><Check size={12} strokeWidth={3} /></span> : <ChevronRight className={styles.chevron} size={20} aria-hidden />}
+              <span className={styles.check} aria-hidden><SelectionTick selected={checkedMemberId === entry.id} /></span>
+              {checkedMemberId !== entry.id && <ChevronRight className={styles.chevron} size={20} aria-hidden />}
             </button>)}
           </div>
         </FilterScrollArea>
@@ -200,9 +216,9 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
     data-appointment-members={step} data-mrn-step={linking || !!linked || undefined}>{content}</motion.section>;
 
   return <motion.dialog ref={dialog} layout={morphSteps} layoutDependency={step}
-    initial={reduced ? false : { opacity: 0, y: mobile ? 24 : 8 }} animate={{ opacity: 1, y: 0 }}
+    initial={reduced ? false : mobile ? { y: "100%" } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: mobile ? "0%" : 0 }}
     transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out, layout: layoutTransition }}
-    className={styles.dialog} data-returns-to-slots={returnsToSlots || undefined} aria-labelledby={titleId} data-mrn-step={linking || !!linked || undefined} data-registration={adding && !linking || undefined} data-lenis-prevent
+    className={styles.dialog} data-shared-backdrop={sharedBackdrop || undefined} data-returns-to-slots={returnsToSlots || undefined} aria-labelledby={titleId} data-mrn-step={linking || !!linked || undefined} data-registration={adding && !linking || undefined} data-lenis-prevent
     onCancel={event => { event.preventDefault(); close(); }}
     onPointerDown={event => { startedOnBackdrop.current = event.target === event.currentTarget; }}
     onPointerCancel={() => { startedOnBackdrop.current = false; }}

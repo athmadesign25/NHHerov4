@@ -17,12 +17,12 @@
   min-height: var(--sp-6);
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--d3-ui-action, var(--color-primary));
+  color: var(--color-primary);
   font-size: var(--font-size-sm);
   font-weight: 500;
   transition: color var(--d3-ui-fast, var(--transition-fast));
 }
 .clear:focus-visible { outline: 2px solid var(--d3-ui-focus, var(--color-primary)); outline-offset: 2px; }
-.clear:active { color: var(--d3-ui-action-pressed, var(--color-primary-dark)); }
-@media (hover: hover) { .clear:hover:not(:active) { color: var(--d3-ui-action-hover, var(--color-primary-dark)); } }
+.clear:active { color: var(--color-primary-dark); }
+@media (hover: hover) { .clear:hover:not(:active) { color: var(--color-primary-dark); } }
 @media (prefers-reduced-motion: reduce) { .clear { transition: none; } }

@@ -1,5 +1,4 @@
 .sheet {
-  composes: sheetEntrance from "../../../../features/booking/shared/BookingOverlay.module.css";
   --booking-chrome-stroke: 0px;
   --card-ink: var(--d17-lite-ink);
   --card-muted: var(--color-text-secondary);
@@ -22,7 +21,12 @@
   pointer-events: auto;
 }
 .sheet[open] { display: flex; flex-direction: column; }
-.sheet::backdrop { background: rgba(var(--navy-900-rgb), .3); }
+.sheet::backdrop { background: var(--scrim); }
+@media (prefers-reduced-motion: no-preference) {
+  .sheet::backdrop { transition: opacity var(--duration-moderate) var(--ease-out); }
+  @starting-style { .sheet[open]::backdrop { opacity: 0; } }
+  .sheet[inert]::backdrop { opacity: 0; }
+}
 .header { display: flex; align-items: center; justify-content: space-between; flex: none; gap: var(--space-12); padding: var(--space-10) var(--space-16); border-bottom: var(--booking-sheet-header-border); }
 .header h2 { margin: 0; font-size: var(--booking-sheet-heading-size); line-height: var(--leading-snug); font-weight: var(--booking-heading-weight); }
 .close { composes: control from "../../../../components/ui/SheetCloseButton.module.css"; }

@@ -65,15 +65,3 @@
   .menu .options { scrollbar-color: auto; }
   .options::-webkit-scrollbar-thumb { background: ButtonText; }
 }
-
-/* Match the filter panel's 4px thumb and resting/hover tones. */
-.options::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--color-text-secondary) 65%, transparent);
-}
-@supports selector(::-webkit-scrollbar) {
-  .menu .options { scrollbar-width: auto; scrollbar-color: auto; }
-}
-@media (forced-colors: active) {
-  .menu .options { scrollbar-color: auto; }
-  .options::-webkit-scrollbar-thumb { background: ButtonText; }
-}

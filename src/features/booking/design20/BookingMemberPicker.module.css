@@ -15,7 +15,7 @@
 .copy { composes: copy from "../shared/BookingRow.module.css"; }
 .radio { position: absolute; width: var(--space-1); height: var(--space-1); margin: 0; clip-path: inset(50%); overflow: hidden; }
 .check {
-  display: grid; place-items: center; width: var(--space-20); height: var(--space-20); flex: 0 0 var(--space-20);
+  display: grid; place-items: center; width: var(--selection-circle-size); height: var(--selection-circle-size); flex: 0 0 var(--selection-circle-size);
   border: var(--space-1) solid var(--color-text-secondary); border-radius: var(--radius-full); background: var(--color-bg-card);
 }
 .radio:checked ~ .check { background: var(--color-selection-indicator-bg); border-color: transparent; color: var(--color-text-inverse); }

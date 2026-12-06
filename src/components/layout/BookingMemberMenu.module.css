@@ -21,7 +21,7 @@
 .member .avatar { width: var(--booking-row-visual); height: var(--booking-row-visual); }
 .member:disabled { opacity: 1; cursor: default; }
 .member:active:not(:disabled) { background: var(--color-menu-pressed); }
-.check { display: grid; place-items: center; flex: 0 0 var(--space-16); width: var(--space-16); height: var(--space-16); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-full); }
+.check { display: grid; place-items: center; flex: 0 0 var(--selection-circle-size); width: var(--selection-circle-size); height: var(--selection-circle-size); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-full); }
 .member:is([aria-checked="true"], [aria-pressed="true"]) .check { background: var(--color-selection-indicator-bg); border-color: transparent; color: var(--color-text-inverse); }
 .account { display: grid; margin-top: var(--sp-1); padding-top: var(--sp-1); border-top: 1px solid var(--color-border-light); }
 .account a, .account button { display: flex; align-items: center; min-height: calc(var(--sp-6) - var(--sp-1) / 2); padding: var(--space-8) var(--booking-choice-inset); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); text-decoration: none; font-size: var(--font-size-sm); font-weight: 500; cursor: pointer; }

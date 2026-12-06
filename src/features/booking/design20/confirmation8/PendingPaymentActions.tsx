@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import styles from "./AppointmentConfirmation8.module.css";
 
 export interface PendingPayment {
@@ -15,7 +16,7 @@ export interface PendingPayment {
 export function PaymentReservationStatus({ recovery }: { recovery: PendingPayment }) {
   if (recovery.expired) return null;
   return <div className={styles.hold}>
-    <p>Unpaid bookings are released after the 15 min ends.</p>
+    <p>Your slot will be released if payment isn’t completed before the timer ends.</p>
   </div>;
 }
 
@@ -25,5 +26,7 @@ export default function PendingPaymentActions({ recovery, covered }: { recovery:
     <button type="button" className={styles.home} disabled={recovery.busy} onClick={recovery.expired ? recovery.onBookAgain ?? recovery.onChooseSlot : recovery.onRetry}>
       {recovery.busy ? "Please wait…" : recovery.expired ? "Book again" : covered ? "Confirm appointment" : "Retry payment"}
     </button>
+    {!recovery.expired && <Link href="/" className={styles.secondary} aria-disabled={recovery.busy || undefined}
+      onClick={event => { if (recovery.busy) event.preventDefault(); }}>Back to home</Link>}
   </div>;
 }

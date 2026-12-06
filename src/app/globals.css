@@ -164,6 +164,8 @@
   /* Booking selections use a persistent indicator, not a tinted row. */
   --color-selection-indicator: var(--color-emergency);
   --color-selection-indicator-bg: var(--color-selection-indicator);
+  --selection-checkbox-size: calc(var(--space-16) + var(--space-2));
+  --selection-circle-size: var(--space-20);
   --red-400-rgb: 248, 113, 113;
   --red-400: rgb(var(--red-400-rgb));
   --red-500-rgb: 239, 68, 68;
@@ -242,8 +244,8 @@
   --color-border-light: var(--blue-tint-50);
 
   --color-success: var(--green-500);
-  --color-location-nearest-bg: var(--journey-paper-icon-bg);
-  --color-location-nearest-text: var(--slate-700);
+  --color-location-nearest-bg: #F0EAFA;
+  --color-location-nearest-text: #5D427C;
   /* Directions links share the same opaque fills on glass and white surfaces. */
   --color-distance-pill-bg: #EDF0F7;
   --color-distance-pill-interactive-bg: color-mix(in srgb, var(--color-distance-pill-text) 8%, var(--color-distance-pill-bg));
@@ -412,6 +414,8 @@
   --booking-modal-heading-size: var(--font-size-lg);
   --booking-popover-heading-size: var(--font-size-sm);
   --booking-heading-weight: 600;
+  --booking-applied-badge-fill: #dcfae6;
+  --booking-applied-badge-ink: #067647;
   --booking-mobile-card-action-share: calc(6 / 11);
   --booking-mobile-cta-height: calc(var(--space-40) + var(--space-4));
   --booking-text-highlight: #d2e3fc;
@@ -595,6 +599,9 @@
   --booking-page-background:
     radial-gradient(ellipse 100% clamp(calc(var(--sp-16) * 3), 65vw, calc(var(--sp-16) * 6)) at 15% 0, var(--booking-page-glow-stops)),
     var(--slate-100);
+  --doctor-card-enter-opacity: 0.1;
+  --doctor-card-enter-scale: 0.97;
+  --doctor-card-enter-duration-desktop: 0.7s;
   --doctor-listing-surface: var(--slate-200);
   --doctor-listing-background:
     radial-gradient(ellipse 85% calc(var(--space-128) * 4) at 0% 0%,
@@ -1194,3 +1201,22 @@ body.pulse-maximized nav { display: none !important; opacity: 0; pointer-events:
 @media (max-width: 640px) {
   :root { --library-gutter: var(--space-16); }
 }
+/* The previous booking screen stays in place under a forward push. On Back,
+   paint the departing screenshot above the destination and slide it away. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-booking-navigation]::view-transition-old(root),
+  html[data-booking-navigation]::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  html[data-booking-navigation="forward"]::view-transition-new(root) {
+    z-index: 1;
+    animation: booking-screen-push var(--duration-slow) var(--ease-standard) both;
+  }
+  html[data-booking-navigation="back"]::view-transition-old(root) {
+    z-index: 1;
+    animation: booking-screen-pop var(--duration-moderate) var(--ease-standard) both;
+  }
+}
+@keyframes booking-screen-push { from { transform: translateX(100%); } }
+@keyframes booking-screen-pop { to { transform: translateX(100%); } }

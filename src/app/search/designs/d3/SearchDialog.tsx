@@ -38,7 +38,7 @@ export default function SearchDialog({ title, children, footer, headerAction, he
     };
   }, [mobileOnly, doctorPreview]);
   return createPortal(<motion.dialog layoutRoot ref={ref} className={`${styles.dialog} ${doctorPreview ? `${ui.theme} ${styles.bookingModal}` : ""} ${className}`} aria-labelledby={titleId} data-lenis-prevent data-d3-ui data-doctor-preview={doctorPreview || undefined}
-    inert={!present} data-closing={!present || undefined} initial={animate ? { opacity: 0, y: 16 } : false} animate={{ opacity: 1, y: 0 }}
+    inert={!present} data-listing-filter-sheet={mobileOnly && doctorPreview || undefined} data-closing={!present || undefined} initial={animate ? { opacity: 0, y: 16 } : false} animate={{ opacity: 1, y: 0 }}
     exit={{ opacity: 0, y: animate ? 8 : 0, transition: { duration: animate ? duration.fast : 0 } }}
     transition={{ duration: animate ? duration.moderate : 0, ease: ease.out }}
     onCancel={(event) => { event.preventDefault(); onClose(); }}

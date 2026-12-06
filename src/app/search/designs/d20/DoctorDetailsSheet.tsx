@@ -1,6 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useRef, useSyncExternalStore, type ReactNode, type RefObject } from "react";
+import { motion, useIsPresent, useReducedMotion } from "framer-motion";
+import { duration, ease } from "@/lib/motion";
 import type Lenis from "lenis";
 import { X } from "lucide-react";
 import focusStyles from "@/features/booking/components/BookingFocus.module.css";
@@ -29,6 +31,8 @@ export default function DoctorDetailsSheet({ id, title, label, triggerRef, onClo
   children: ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const present = useIsPresent();
+  const reduced = useReducedMotion();
   const backdropPress = useRef(false);
 
   useLayoutEffect(() => {
@@ -57,7 +61,9 @@ export default function DoctorDetailsSheet({ id, title, label, triggerRef, onClo
     };
   }, [triggerRef]);
 
-  return <dialog ref={dialog} id={id} className={styles.sheet}
+  return <motion.dialog inert={!present || undefined} initial={reduced ? false : { y: "100%" }}
+    animate={{ y: "0%" }} exit={{ y: "100%", transition: { duration: reduced ? 0 : duration.moderate, ease: ease.standard } }}
+    transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }} ref={dialog} id={id} className={styles.sheet}
     aria-labelledby={`${id}-heading`} aria-describedby={label ? `${id}-description` : undefined}
     data-lenis-prevent
     onCancel={event => {
@@ -74,5 +80,5 @@ export default function DoctorDetailsSheet({ id, title, label, triggerRef, onClo
     </header>
     {label && <span id={`${id}-description`} className={styles.srOnly}>{label}</span>}
     <div className={styles.body}>{children}</div>
-  </dialog>;
+  </motion.dialog>;
 }

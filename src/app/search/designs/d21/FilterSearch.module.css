@@ -16,7 +16,7 @@
 .optionLabel { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .option[data-active] { outline: 2px solid var(--color-primary); outline-offset: -2px; background: var(--color-menu-hover); }
 .option:active { background: var(--color-menu-pressed); }
-.check { display: grid; place-items: center; flex: 0 0 var(--font-size-lg); height: var(--font-size-lg); border: 1px solid var(--color-text-muted); border-radius: calc(var(--sp-1) / 2); color: var(--color-text-inverse); }
+.check { display: grid; place-items: center; flex: 0 0 var(--selection-checkbox-size); height: var(--selection-checkbox-size); border: 1px solid var(--color-text-muted); border-radius: calc(var(--sp-1) / 2); color: var(--color-text-inverse); }
 .option[aria-selected="true"] .check { background: var(--color-selection-indicator); border-color: var(--color-selection-indicator); }
 .empty { margin: 0; padding: var(--space-8) var(--space-16); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: 1.5; }
 @media (max-width: 767px) {

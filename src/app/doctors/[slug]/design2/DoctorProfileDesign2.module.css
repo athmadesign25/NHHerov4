@@ -4,9 +4,10 @@
   --color-text-secondary: var(--journey-paper-muted);
   --profile-gutter: var(--space-0);
   --profile-page-gutter: var(--journey-page-gutter);
+  --profile-picker-bleed: var(--profile-page-gutter);
   --profile-section-gap: var(--space-32);
   --profile-nav-height: var(--nav-height);
-  --profile-picker-height: var(--space-80);
+  --profile-picker-height: var(--space-48);
   --profile-anchor-gap: var(--space-24);
   --target: calc(var(--space-40) + var(--space-4));
   --profile-surface: var(--color-bg);
@@ -29,16 +30,20 @@
 .share > button:hover::before, .share > button[aria-expanded="true"]::before { background: rgba(var(--blue-brand-rgb), .1); }
 .share > button:focus-visible { outline-color: var(--color-primary); }
 .eyebrow { display: block; margin: 0 0 var(--space-12); color: var(--color-primary); font-size: var(--font-size-xs); line-height: var(--leading-body); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
+.masterNotice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16) var(--space-24); padding: var(--space-16) var(--space-24); margin-bottom: var(--space-16); border-left: var(--space-2) solid var(--color-primary); background: rgba(var(--blue-brand-rgb), .05); }
+.masterNotice strong { color: var(--profile-ink); font-size: var(--font-size-sm); font-weight: 500; }
+.masterNotice p { margin: var(--space-4) 0 0; color: var(--profile-muted); font-size: var(--font-size-xs); line-height: var(--leading-body); max-width: 70ch; }
+.masterNotice > div { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-24); }
+.masterNotice a { display: inline-flex; align-items: center; gap: var(--space-6); min-height: var(--target); color: var(--color-primary); font-size: var(--font-size-sm); text-decoration: none; }
 .phoneBooking { display: inline-flex; align-items: center; justify-self: start; gap: var(--space-8); min-height: var(--target); color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); text-decoration: none; }
 .phoneBooking a { display: inline-flex; align-items: center; min-height: var(--target); margin-left: var(--space-8); color: var(--color-primary); text-decoration: none; }
 .body { min-width: 0; }
-.page [data-profile-section-picker] a[aria-current] { color: var(--color-emergency); }
 .sampleLabel { display: inline-block; flex-shrink: 0; margin-left: var(--space-8); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-body); font-weight: 400; letter-spacing: 0; text-transform: none; vertical-align: middle; }
 .chapterHeading > .sampleLabel { margin: var(--space-8) 0 0; }
 .sampleArticle { display: flex; flex-direction: column; gap: var(--space-8); padding-block: var(--space-16); border-bottom: var(--space-1) solid var(--profile-line); color: var(--profile-muted); font-size: var(--font-size-base); line-height: var(--leading-body); }
 .chapter { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); min-width: 0; padding-block: var(--profile-section-gap); border-bottom: var(--space-1) solid var(--profile-line); scroll-margin-top: var(--profile-scroll-offset); }
 .chapterHeading { min-width: 0; }
-.chapterHeading h2 { margin: 0; color: var(--profile-ink); font-size: clamp(var(--font-size-xl), 2.5vw, var(--font-size-2xl)); line-height: var(--leading-snug); letter-spacing: -.025em; font-weight: 600; }
+.chapterHeading h2 { margin: 0; color: var(--profile-ink); font-size: clamp(var(--font-size-lg), 2.2vw, var(--font-size-xl)); line-height: var(--leading-snug); letter-spacing: -.025em; font-weight: 600; }
 .chapterHeading .eyebrow { color: var(--color-text-secondary); font-size: var(--font-size-2xs); margin-bottom: var(--space-12); }
 .chapterContent { min-width: 0; }
 .prose { max-width: 70ch; color: var(--profile-muted); font-size: var(--font-size-base); line-height: var(--leading-relaxed); }
@@ -67,7 +72,7 @@
 .history { display: grid; gap: var(--space-16); padding: 0 0 var(--space-24); margin: 0; list-style: none; color: var(--profile-muted); font-size: var(--font-size-sm); line-height: var(--leading-relaxed); }
 .history li { padding-left: var(--space-16); border-left: var(--space-1) solid var(--profile-line); }
 .history small, .publications small { display: block; margin-top: var(--space-4); color: var(--color-text-secondary); font: inherit; }
-.more summary { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--target); margin-top: var(--space-12); color: var(--color-primary); list-style: none; font-size: var(--font-size-sm); line-height: var(--leading-body); cursor: pointer; }
+.moreAction { composes: action from "../DoctorProfileTextAction.module.css"; display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--target); margin-top: var(--space-12); list-style: none; }
 .more summary > svg { flex-shrink: 0; transition: transform var(--duration-base); }
 .more .clinicalList { padding-top: var(--space-12); }
 .whenOpen, .more[open] .whenClosed { display: none; }
@@ -79,10 +84,10 @@
 .count { font-size: var(--font-size-xs); color: var(--color-text-secondary); font-weight: 400; }
 .publications { display: grid; gap: var(--space-24); margin: 0; padding: 0 0 var(--space-24) var(--space-20); color: var(--profile-muted); font-size: var(--font-size-sm); line-height: var(--leading-relaxed); }
 .publications li { padding-left: var(--space-8); }
-.publications a { color: var(--profile-muted); text-decoration: none; }
+.referenceLink { composes: action from "../DoctorProfileTextAction.module.css"; }
 .publications a > svg { display: inline; margin-left: var(--space-8); vertical-align: middle; color: var(--color-primary); }
 .articles { margin: 0; padding: 0; list-style: none; }
-.articles a { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-24); padding-block: var(--space-16); border-bottom: var(--space-1) solid var(--profile-line); font-size: var(--font-size-base); font-weight: 400; line-height: var(--leading-body); color: var(--profile-muted); text-decoration: none; }
+.resourceLink { composes: action from "../DoctorProfileTextAction.module.css"; display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-24); padding-block: var(--space-16); border-bottom: var(--space-1) solid var(--profile-line); }
 .articles a > svg { margin-top: var(--space-4); flex-shrink: 0; color: var(--color-primary); transition: transform var(--duration-base) var(--ease-out); }
 .faqs { min-width: 0; }
 .faqChapter { border-bottom: 0; }
@@ -106,9 +111,8 @@
 
 }
 @media (hover: hover) {
-  .back:hover, .phoneBooking:hover, .disclosure summary:hover, .more summary:hover, .faq summary:hover, .publications a:hover, .articles a:hover { color: var(--color-primary); }
+  .back:hover, .phoneBooking:hover, .disclosure summary:hover, .faq summary:hover { color: var(--color-primary); }
   .distance:hover { color: var(--profile-ink); background: rgba(var(--blue-brand-rgb), .1); }
-  .articles a:hover > svg { transform: translate(var(--space-2), calc(var(--space-2) * -1)); }
 }
 @media (max-width: 374px) { .utilities { gap: 0; } .back { font-size: var(--font-size-xs); gap: var(--space-4); } }
 @media (max-width: 639px) { .distance { min-height: var(--target); } }
@@ -122,7 +126,7 @@
 .nestedSection { min-width: 0; scroll-margin-top: var(--profile-scroll-offset); }
 .help { border-bottom: 0; gap: var(--space-8); }
 .helpHeading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16) var(--space-24); }
-.helpHeading h2 { margin: 0; color: var(--profile-ink); font-size: clamp(var(--font-size-xl), 2.5vw, var(--font-size-2xl)); line-height: var(--leading-snug); font-weight: 600; letter-spacing: -.025em; }
+.helpHeading h2 { margin: 0; color: var(--profile-ink); font-size: clamp(var(--font-size-lg), 2.2vw, var(--font-size-xl)); line-height: var(--leading-snug); font-weight: 600; letter-spacing: -.025em; }
 .enquiryDisclosure { min-width: 0; }
 .enquiryDisclosure > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); min-height: var(--space-48); list-style: none; color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); cursor: pointer; }
 .enquiryDisclosure > summary::-webkit-details-marker { display: none; }
@@ -132,8 +136,6 @@
 @media (max-width: 639px) { .page { --profile-section-gap: var(--space-24); } }
 @media (prefers-reduced-motion: reduce) { .enquiryDisclosure > summary svg { transition: none; } }
 
-.heroBack { --disclosure-icon-hover: rgba(var(--white-rgb), 0.08); display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--target); color: var(--slate-100); font-size: var(--font-size-sm); line-height: var(--leading-body); text-decoration: none; transition: color var(--duration-fast) var(--ease-out); }
-.heroBack:hover { color: var(--white); }
 /* Only the trigger adapts to the portrait; the menu uses the shared surface. */
 .heroShare.heroShare > button { color: var(--white); }
 .heroShare > button::before { background: rgba(var(--navy-900-rgb), .4); border-color: rgba(var(--white-rgb), .25); box-shadow: none; }

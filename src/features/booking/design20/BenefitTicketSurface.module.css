@@ -9,14 +9,28 @@
   overflow: visible;
   pointer-events: none;
 }
-.start { stop-color: color-mix(in srgb, var(--ticket-tint, var(--benefit-accent)) 26%, var(--color-surface)); }
-.middle { stop-color: color-mix(in srgb, var(--ticket-tint, var(--benefit-accent)) 9%, var(--color-surface)); }
-.end { stop-color: var(--color-surface); }
 .outline {
+  fill: var(--ticket-paper, var(--color-surface));
   stroke: var(--ticket-stroke, var(--color-border));
   stroke-width: var(--ticket-line, var(--space-1));
   transition: stroke var(--duration-fast) var(--ease-out), stroke-width var(--duration-fast) var(--ease-out);
 }
-@media (forced-colors: active) { .outline { fill: Canvas; stroke: CanvasText; } }
+.gradientInk { stop-color: var(--benefit-accent); }
+.gradientInk:first-child {
+  stop-color: var(--ticket-gradient-start-color, var(--benefit-accent));
+  stop-opacity: var(--ticket-gradient-start-opacity, 0.08);
+}
+.gradientInk:nth-child(2) {
+  stop-color: var(--ticket-gradient-mid-color, var(--benefit-accent));
+  stop-opacity: var(--ticket-gradient-mid-opacity, 0.03);
+}
+.gradientInk:last-child {
+  stop-color: var(--ticket-gradient-end-color, var(--benefit-accent));
+  stop-opacity: var(--ticket-gradient-end-opacity, 0);
+}
+@media (forced-colors: active) {
+  .outline { fill: Canvas; stroke: CanvasText; }
+  .gradient { display: none; }
+}
 
 @media (prefers-reduced-motion: reduce) { .outline { transition: none; } }

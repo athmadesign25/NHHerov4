@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence } from "framer-motion";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { Check, Copy, Share2 } from "lucide-react";
@@ -217,13 +218,13 @@ export default function ProfileShare({ doctorName, title, profileUrl, className 
         aria-expanded={open} aria-controls={open ? panelId : undefined} aria-haspopup="dialog">
         <Share2 size={16} strokeWidth={1.8} aria-hidden />
       </button>
-      {open && (mobileSheet ? <DoctorDetailsSheet id={panelId} title="Share" triggerRef={trigger} onClose={() => close()}>
+      <AnimatePresence>{open && (mobileSheet ? <DoctorDetailsSheet id={panelId} title="Share" triggerRef={trigger} onClose={() => close()}>
         <div ref={panel} className={styles.sheetContent}>{shareOptions}</div>
       </DoctorDetailsSheet> : <div ref={panel} id={panelId} popover="manual" role="dialog" aria-label="Share"
         className={`${cardStyles.locationsPopover} ${styles.popover}`} style={position} data-opens-above={position.top === "auto" || undefined} data-lenis-prevent
         onPointerEnter={cancelClose} onPointerLeave={scheduleClose}>
         {shareOptions}
-      </div>)}
+      </div>)}</AnimatePresence>
       <span className={styles.srOnly} role="status">{status}</span>
     </div>
   );

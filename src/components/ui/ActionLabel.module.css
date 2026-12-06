@@ -9,12 +9,12 @@
   transition: background-size var(--duration-base) var(--ease-out);
 }
 
-:where(a[href], button):not(:disabled, [aria-disabled="true"]):focus-visible > .label {
+:where(a[href], button, summary):not(:disabled, [aria-disabled="true"]):focus-visible > .label {
   background-size: 100% var(--space-1);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :where(a[href], button):not(:disabled, [aria-disabled="true"]):hover > .label {
+  :where(a[href], button, summary):not(:disabled, [aria-disabled="true"]):hover > .label {
     background-size: 100% var(--space-1);
   }
 }
@@ -24,7 +24,7 @@
 }
 
 @media (forced-colors: active) {
-  :where(a[href], button):not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) > .label {
+  :where(a[href], button, summary):not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible) > .label {
     text-decoration: underline;
   }
 }

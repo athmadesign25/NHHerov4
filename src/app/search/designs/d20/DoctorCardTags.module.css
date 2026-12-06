@@ -22,13 +22,14 @@
 }
 .executive {
   height: var(--doctor-card-tag-height);
-  padding-inline: var(--space-12) var(--space-16);
-  border-end-start-radius: var(--radius-lg);
+  padding-inline: var(--space-32) var(--space-16);
+  -webkit-mask: url("/icons/doctor-card/executive-ribbon.svg") center / 100% 100% no-repeat;
+  mask: url("/icons/doctor-card/executive-ribbon.svg") center / 100% 100% no-repeat;
   font-weight: 600;
   color: var(--color-text-inverse);
-  background: linear-gradient(120deg,
+  background: linear-gradient(to right,
     color-mix(in srgb, var(--color-executive) 45%, var(--color-executive-text)),
-    var(--color-executive-text));
+    color-mix(in srgb, var(--color-executive-text) 68%, var(--navy-ink)));
 }
 /* Collapse the gap if the pill wraps to its own line. */
 .nameGap { font-size: 0; letter-spacing: var(--space-6); }
@@ -60,7 +61,7 @@
   .headingBadge {
     position: absolute;
     inset-inline-start: 0;
-    inset-block-end: calc(100% + var(--space-4));
+    inset-block-end: calc(100% + var(--consulted-name-gap));
   }
 }
 @media (max-width: 767px) {
@@ -81,5 +82,6 @@
   }
 }
 @media (forced-colors: active) {
+  .executive { -webkit-mask: none; mask: none; }
   .executive, .consulted { color: CanvasText; background: Canvas; outline: var(--space-1) solid CanvasText; outline-offset: calc(var(--space-1) * -1); }
 }

@@ -17,6 +17,7 @@ interface Props {
   labelledBy: string;
   onClose: () => void;
   suspended?: boolean;
+  changingMember?: boolean;
   showingMembers?: boolean;
   glowReplay?: number;
   sourceCardRef?: RefObject<HTMLDivElement | null>;
@@ -38,7 +39,7 @@ export default function AppointmentSlotDialog(props: Props) {
       });
     };
   }, [sourceCardRef]);
-  if (mobile) return <MobileAppointmentSheet cardFooter labelledBy={labelledBy} onClose={onClose} suspended={suspended} sourceCardRef={sourceCardRef}>
+  if (mobile) return <MobileAppointmentSheet cardFooter changingMember={props.changingMember} labelledBy={labelledBy} onClose={onClose} suspended={suspended} sourceCardRef={sourceCardRef}>
     {children}
   </MobileAppointmentSheet>;
   // A member form can change steps without rendering the surrounding card.

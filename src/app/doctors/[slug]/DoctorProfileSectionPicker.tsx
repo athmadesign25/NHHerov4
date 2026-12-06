@@ -1,24 +1,32 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type Lenis from "lenis";
 import useMouseDragScroll from "@/components/ui/useMouseDragScroll";
+import { duration, ease } from "@/lib/motion";
 import styles from "./DoctorProfileSectionPicker.module.css";
 
-export default function DoctorProfileSectionPicker({ sections, tone = "light" }: { sections: string[][]; tone?: "light" | "dark" }) {
+export interface DoctorProfileSectionNavigation {
+  navigate: (section: string, keyboard: boolean) => void;
+}
+
+export default function DoctorProfileSectionPicker({ sections, tone = "light", ref }: { sections: string[][]; tone?: "light" | "dark"; ref?: Ref<DoctorProfileSectionNavigation> }) {
   const [active, setActive] = useState(sections[0]?.[0] ?? "");
   const [edges, setEdges] = useState({ overflow: false, start: false, end: false });
   const [navHidden, setNavHidden] = useState(false);
+  const [pinned, setPinned] = useState(false);
   const navHiddenRef = useRef(false);
   const rail = useRef<HTMLDivElement>(null);
+  const anchor = useRef<HTMLDivElement>(null);
   const nav = useRef<HTMLElement>(null);
   const refreshActive = useRef<() => void>(() => {});
   const locked = useRef<string | null>(null);
   const unlockTimer = useRef<number | undefined>(undefined);
+  const settleFrame = useRef(0);
+  const cancelNativeScrollEnd = useRef<() => void>(() => {});
   const reduced = useReducedMotion();
-  const id = useId();
   const sectionKey = sections.map(section => section[0]).join("|");
   useMouseDragScroll(rail, sectionKey);
   const measureEdges = () => {
@@ -31,11 +39,18 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light" }:
       end: element.scrollLeft + element.clientWidth < element.scrollWidth - 1,
     });
   };
-  const offset = (hidden = navHiddenRef.current) => {
+  const offset = () => {
     if (!nav.current) return 0;
     const style = getComputedStyle(nav.current);
-    return (hidden ? 0 : parseFloat(style.getPropertyValue("--profile-nav-height"))) + nav.current.offsetHeight + parseFloat(style.getPropertyValue("--profile-anchor-gap"));
+    return parseFloat(style.top) + nav.current.offsetHeight + parseFloat(style.getPropertyValue("--profile-anchor-gap"));
   };
+  const cancelNavigation = useCallback(() => {
+    clearTimeout(unlockTimer.current);
+    cancelAnimationFrame(settleFrame.current);
+    cancelNativeScrollEnd.current();
+    locked.current = null;
+    nav.current?.removeAttribute("data-profile-navigating");
+  }, []);
   useEffect(() => {
     const navbar = document.querySelector("[data-site-nav]");
     if (!navbar) return;
@@ -71,6 +86,11 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light" }:
     let frame = 0;
     const update = () => {
       frame = 0;
+      if (nav.current) {
+        const navbarBottom = parseFloat(getComputedStyle(nav.current).top);
+        // Measure the stationary anchor, not the navbar-following transform.
+        setPinned((anchor.current?.getBoundingClientRect().top ?? Infinity) <= navbarBottom + 1);
+      }
       if (locked.current) return;
       let current = ids[0];
       for (const section of ids) {
@@ -80,19 +100,40 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light" }:
     };
     const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
     refreshActive.current = onScroll;
-    const interrupt = () => { locked.current = null; onScroll(); };
+    const interrupt = () => { cancelNavigation(); onScroll(); };
+    const wheel = (event: WheelEvent) => { if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) interrupt(); };
+    let touchStart: { x: number; y: number } | null = null;
+    const startTouch = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      touchStart = touch ? { x: touch.clientX, y: touch.clientY } : null;
+    };
+    const moveTouch = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      if (!touchStart || !touch) return;
+      const x = Math.abs(touch.clientX - touchStart.x);
+      const y = Math.abs(touch.clientY - touchStart.y);
+      if (y > x && y > 8) interrupt();
+    };
+    const key = (event: KeyboardEvent) => {
+      if (event.target instanceof Node && nav.current?.contains(event.target)) return;
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) interrupt();
+    };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    window.addEventListener("wheel", interrupt, { passive: true });
-    window.addEventListener("touchmove", interrupt, { passive: true });
+    window.addEventListener("wheel", wheel, { passive: true });
+    window.addEventListener("touchstart", startTouch, { passive: true });
+    window.addEventListener("touchmove", moveTouch, { passive: true });
+    window.addEventListener("keydown", key);
     return () => {
       refreshActive.current = () => {};
-      cancelAnimationFrame(frame); clearTimeout(unlockTimer.current);
+      cancelAnimationFrame(frame); cancelNavigation();
       window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll);
-      window.removeEventListener("wheel", interrupt); window.removeEventListener("touchmove", interrupt);
+      window.removeEventListener("wheel", wheel);
+      window.removeEventListener("touchstart", startTouch); window.removeEventListener("touchmove", moveTouch);
+      window.removeEventListener("keydown", key);
     };
-  }, [sectionKey]);
+  }, [sectionKey, cancelNavigation]);
   useEffect(() => {
     const element = rail.current;
     const link = element?.querySelector<HTMLElement>('[aria-current="location"]');
@@ -103,24 +144,47 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light" }:
   const choose = (section: string, keyboard: boolean) => {
     const target = document.getElementById(section);
     if (!target) return;
-    setActive(section); locked.current = section; clearTimeout(unlockTimer.current);
+    cancelNavigation();
+    setActive(section); locked.current = section;
+    nav.current?.setAttribute("data-profile-navigating", section);
     const pageTop = target.getBoundingClientRect().top + window.scrollY;
-    // The global navbar retreats on downward scrolling and returns on upward
-    // scrolling. Land below its final position, not its transient position.
-    const delta = pageTop - offset() - window.scrollY;
-    const hiddenAtDestination = pageTop - offset(true) >= 120 && (Math.abs(delta) < 12 ? navHiddenRef.current : delta > 0);
-    const top = Math.max(0, pageTop - offset(hiddenAtDestination));
+    // Both directions use the same clearance; the navbar holds its state.
+    const stickyTop = nav.current ? parseFloat(getComputedStyle(nav.current).top) : 0;
+    const pinnedStart = (anchor.current?.getBoundingClientRect().top ?? 0) + window.scrollY - stickyTop;
+    // The first section must not scroll far enough back to unpin the tab bar.
+    const top = Math.max(0, pinnedStart, pageTop - offset());
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${section}`);
+    let completed = false;
     const complete = () => {
-      locked.current = null;
+      if (completed || locked.current !== section) return;
+      completed = true;
+      clearTimeout(unlockTimer.current);
+      cancelNativeScrollEnd.current();
       if (keyboard) { const heading = target.querySelector<HTMLElement>("h2"); heading?.setAttribute("tabindex", "-1"); heading?.focus({ preventScroll: true }); }
+      // Keep focus-clearance and the final native scroll event from starting
+      // another scroll after the intended destination has been reached.
+      settleFrame.current = requestAnimationFrame(() => {
+        settleFrame.current = requestAnimationFrame(() => { cancelNavigation(); refreshActive.current(); });
+      });
     };
     const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
-    if (lenis) { lenis.resize(); lenis.scrollTo(top, { immediate: !!reduced, duration: .65, onComplete: complete }); }
-    else { window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" }); unlockTimer.current = window.setTimeout(complete, reduced ? 0 : 800); }
+    if (lenis) { lenis.resize(); lenis.scrollTo(top, { immediate: !!reduced, duration: duration.slowest, onComplete: complete }); }
+    else {
+      const settled = () => {
+        clearTimeout(unlockTimer.current);
+        unlockTimer.current = window.setTimeout(complete, duration.base * 1000);
+      };
+      window.addEventListener("scroll", settled, { passive: true });
+      window.addEventListener("scrollend", complete);
+      cancelNativeScrollEnd.current = () => { window.removeEventListener("scroll", settled); window.removeEventListener("scrollend", complete); };
+      window.scrollTo({ top, behavior: reduced ? "instant" : "smooth" });
+      if (reduced) complete(); else settled();
+    }
   };
   const scrollRail = (direction: number) => rail.current?.scrollBy({ left: direction * rail.current.clientWidth * .7, behavior: reduced ? "auto" : "smooth" });
-  return <motion.nav ref={nav} layout="position" transition={{ layout: { duration: reduced ? 0 : .6, ease: [.16, 1, .3, 1] } }} className={`${styles.picker} ${navHidden ? styles.navHidden : ""}`} aria-label="Doctor profile sections" data-profile-section-picker data-tone={tone}>
+  useImperativeHandle(ref, () => ({ navigate: choose }));
+  return <><div ref={anchor} className={styles.anchor} aria-hidden />
+  <motion.nav ref={nav} layout="position" transition={{ layout: { duration: reduced ? 0 : duration.slowest, ease: ease.spring } }} className={`${styles.picker} ${navHidden ? styles.navHidden : ""} ${pinned ? styles.pinned : ""}`} aria-label="Doctor profile sections" data-profile-section-picker data-tone={tone}>
     <div className={styles.track}>
       {edges.overflow && <button className={styles.arrow} type="button" disabled={!edges.start} aria-hidden={!edges.start} tabIndex={edges.start ? 0 : -1} onClick={() => scrollRail(-1)} aria-label="Earlier sections"><ChevronLeft size={16} aria-hidden /></button>}
       <div ref={rail} className={styles.rail} onScroll={measureEdges} data-lenis-prevent-horizontal data-fade-start={edges.start || undefined} data-fade-end={edges.end || undefined}>
@@ -137,11 +201,10 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light" }:
             if (next === null) return;
             event.preventDefault(); rail.current?.querySelectorAll<HTMLAnchorElement>("a")[(next + sections.length) % sections.length]?.focus({ preventScroll: true });
           }}>
-          {active === section && <motion.span className={styles.selected} layoutId={`${id}-selection`} transition={{ duration: reduced ? 0 : .24, ease: [.22, 1, .36, 1] }} />}
           <span className={styles.label}>{label}</span>
         </a>)}
       </div>
       {edges.overflow && <button className={styles.arrow} type="button" disabled={!edges.end} aria-hidden={!edges.end} tabIndex={edges.end ? 0 : -1} onClick={() => scrollRail(1)} aria-label="More sections"><ChevronRight size={16} aria-hidden /></button>}
     </div>
-  </motion.nav>;
+  </motion.nav></>;
 }

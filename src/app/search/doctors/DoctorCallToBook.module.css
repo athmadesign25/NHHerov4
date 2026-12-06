@@ -18,111 +18,270 @@
   white-space: nowrap;
 }
 
-.call::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border: var(--space-1) solid var(--color-border);
-  border-radius: inherit;
-  background: var(--journey-paper-icon-bg);
-  pointer-events: none;
-  transition: background-color var(--duration-fast) var(--ease-out);
-}
-
 .call svg { width: var(--space-16); height: var(--space-16); flex-shrink: 0; }
 .icon { display: grid; place-items: center; flex-shrink: 0; }
-.call[hidden] { display: none; }
-.mobile {
+
+/* ── Mobile web: call tab docked to a screen edge ────────────────────────
+   A tab, not a floating button: flush to the screen edge (square there,
+   round on the inner side) — a solid NH-blue call chip on frosted glass with
+   a light brand-red tint, so it reads as NH without copying Book appointment.
+   The label shows once on landing, then the tab rests slim. Dragged, it
+   morphs into a circle; released, it glides to the nearer edge and morphs
+   back. While the page scrolls it scales down a touch.
+
+   One geometry drives every shape. Each state sets --g-start / --g-end /
+   --g-radius (insets from the left and right, and corner radius); the clip,
+   the hairline and the shadow all read them, with the same duration and
+   curve, so they reshape as one — no ghost shadow, no lagging outline. */
+.dock {
+  /* Never taller than the card's Book appointment CTA (44px, Apple's minimum
+     hit target). */
+  --fab-size: var(--booking-mobile-cta-height);
+  --tab-chip: var(--space-32);
+  --tab-edge: max(var(--space-8), env(safe-area-inset-left));
+  /* Slim width: edge padding + icon + inner padding. */
+  --tab-collapsed: calc(var(--tab-edge) + var(--tab-chip) + var(--space-8));
+  /* Real half-height, not --radius-full: 9999px cannot interpolate, so the
+     shape changes would snap. Square on the screen-edge side. */
+  --tab-round: calc(var(--fab-size) / 2);
+  --tab-radius: 0 var(--tab-round) var(--tab-round) 0;
+  /* Dragged, the tab becomes a circle centred on the call chip. */
+  --circle-start: calc(var(--tab-edge) + var(--tab-chip) / 2 - var(--fab-size) / 2);
+  /* Geometry — default state: slim, on the left edge. */
+  --g-start: 0px;
+  --g-end: calc(100% - var(--tab-collapsed));
+  --g-radius: var(--tab-radius);
+  --g-border-left: 0px;
+  --g-border-right: var(--space-1);
+  /* Shape motion: one duration and curve for clip, hairline and shadow.
+     Folding back into the icon is a touch quicker and evenly paced, so it
+     tucks away calmly; opening (below) unfurls on the slower spring. */
+  --g-motion: var(--duration-emphasis) var(--ease-standard);
+  --shadow-rgb: var(--red-emergency-rgb);
   position: fixed;
   z-index: 30;
-  inset-inline-end: max(var(--space-16), env(safe-area-inset-right));
-  bottom: calc(var(--space-16) + env(safe-area-inset-bottom));
-  color: var(--color-primary);
-  width: max-content;
-  height: var(--space-48);
-  padding: 0 calc((var(--space-48) - var(--space-20)) / 2) 0 var(--space-16);
-  border-radius: var(--radius-full);
-  flex-direction: row-reverse;
-  gap: var(--space-8);
-  /* Reveal a true capsule without scaling its glass, corners, or icon. */
-  clip-path: inset(0 0 0 calc(100% - var(--space-48)) round var(--radius-full));
-  background-image: linear-gradient(to bottom right,
-    rgba(var(--blue-brand-rgb), 0.12),
-    rgba(var(--blue-brand-rgb), 0.08) 45%,
-    rgba(var(--white-rgb), 0.5));
-  background-color: rgba(var(--white-rgb), 0.6);
-  backdrop-filter: blur(var(--space-20)) saturate(150%);
-  -webkit-backdrop-filter: blur(var(--space-20)) saturate(150%);
-  transition: clip-path var(--duration-base) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-out);
+  left: 0;
+  /* Dragged height, clamped live into the band between sticky top content
+     (header, search, filter row: --guard-top) and any docked bottom CTA
+     (--guard-bottom), both measured by useEdgeSnapDrag, which also glides it
+     when a limit jumps. Survives resize and rotation. */
+  bottom: clamp(calc(max(var(--guard-bottom, 0px), env(safe-area-inset-bottom)) + var(--space-16)),
+    var(--fab-bottom, 0px),
+    calc(100dvh - max(var(--guard-top, 0px), var(--nav-height)) - var(--space-16) - var(--fab-size)));
+  display: inline-flex;
+  border-radius: var(--tab-radius);
+  /* Scroll scale: shrinks towards its edge. The independent scale property
+     composes with the drag/glide transform instead of fighting it. */
+  scale: 1;
+  transform-origin: left center;
+  transition: scale var(--duration-moderate) var(--ease-spring);
 }
-.mobile::before,
-.mobile::after {
+.dock[hidden] { display: none; }
+/* First frames, until the remembered position has painted. */
+.dock[data-restoring] { visibility: hidden; }
+
+/* ── States (geometry only) ── */
+.dock[data-side="right"] {
+  left: auto;
+  right: 0;
+  transform-origin: right center;
+  --tab-edge: max(var(--space-8), env(safe-area-inset-right));
+  --tab-radius: var(--tab-round) 0 0 var(--tab-round);
+  --g-start: calc(100% - var(--tab-collapsed));
+  --g-end: 0px;
+  --g-border-left: var(--space-1);
+  --g-border-right: 0px;
+}
+/* Open: the whole tab (on landing, or keyboard focus). */
+.dock[data-expanded="true"],
+.dock:has(.mobile:focus-visible) {
+  --g-start: 0px;
+  --g-end: 0px;
+  --g-motion: var(--duration-slow) var(--ease-spring);
+}
+/* Held (and a frame after release): a circle, hairline all round. */
+.dock[data-circle] {
+  --g-start: var(--circle-start);
+  --g-end: calc(100% - var(--circle-start) - var(--fab-size));
+  --g-radius: var(--tab-round);
+  --g-border-left: var(--space-1);
+  --g-border-right: var(--space-1);
+}
+.dock[data-circle][data-side="right"] {
+  --g-start: calc(100% - var(--circle-start) - var(--fab-size));
+  --g-end: var(--circle-start);
+}
+.dock[data-scrolling] { scale: 0.88; }
+.dock[data-dragging] { z-index: 31; will-change: transform; }
+
+/* Shadow: one silhouette that follows the geometry, so it never shows
+   outside the visible shape mid-transition. */
+.dock::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset-block: 0;
+  left: var(--g-start);
+  right: var(--g-end);
+  border-radius: var(--g-radius);
+  box-shadow: var(--elevation-2);
+  pointer-events: none;
+  transition: left var(--g-motion), right var(--g-motion), border-radius var(--g-motion),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+.dock[data-dragging]::before { box-shadow: var(--elevation-4); }
+
+.mobile {
+  overflow: hidden;
+  width: max-content;
+  height: var(--fab-size);
+  min-height: 0;
+  padding: 0 var(--space-16) 0 var(--tab-edge);
+  gap: var(--space-8);
+  border-radius: var(--tab-radius);
+  color: var(--color-text);
+  /* Frosted glass: translucent enough for the blur to read. */
+  background-color: rgba(var(--white-rgb), 0.72);
+  /* Faint brand-red tint, deepest at the icon, so the eye lands on the call. */
+  background-image: linear-gradient(to left,
+    rgba(var(--red-emergency-rgb), 0.04),
+    rgba(var(--red-emergency-rgb), 0.08));
+  backdrop-filter: blur(var(--space-20)) saturate(160%);
+  -webkit-backdrop-filter: blur(var(--space-20)) saturate(160%);
+  /* Revealing rather than resizing keeps text and icon crisp. */
+  clip-path: inset(0 var(--g-end) 0 var(--g-start) round var(--g-radius));
+  transition: clip-path var(--g-motion),
+    background-color var(--duration-fast) var(--ease-out);
+  /* The press is ours: no page scroll, zoom, iOS link preview or text pick. */
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.dock[data-side="right"] .mobile {
+  flex-direction: row-reverse;
+  padding: 0 var(--tab-edge) 0 var(--space-16);
+  background-image: linear-gradient(to right,
+    rgba(var(--red-emergency-rgb), 0.04),
+    rgba(var(--red-emergency-rgb), 0.08));
+}
+/* Hairline: one ring that follows the geometry; open on the screen-edge
+   side except as a circle. */
+.mobile::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: var(--g-start);
+  right: var(--g-end);
   pointer-events: none;
   box-sizing: border-box;
-  border: var(--space-1) solid rgba(var(--blue-brand-rgb), 0.16);
+  border: var(--space-1) solid rgba(var(--red-emergency-rgb), 0.2);
+  border-left-width: var(--g-border-left);
+  border-right-width: var(--g-border-right);
+  border-radius: var(--g-radius);
+  transition: left var(--g-motion), right var(--g-motion), border-radius var(--g-motion),
+    border-left-width var(--g-motion), border-right-width var(--g-motion);
+}
+/* Released onto the other side, the layout mirrors this one frame: change
+   shape without animating, or the clip would sweep across the tab. The morph
+   into the new tab starts a frame later, exactly under the finger. */
+.dock[data-snap]::before,
+.dock[data-snap] .mobile,
+.dock[data-snap] .mobile::before { transition: none; }
+
+/* Call chip in solid NH blue; the brand red lives only in the tab's tint. */
+.mobile .icon {
+  position: relative;
+  width: var(--tab-chip);
+  height: var(--tab-chip);
   border-radius: var(--radius-full);
-  background: transparent;
-  box-shadow: inset 0 var(--space-1) 0 rgba(var(--white-rgb), 0.7);
-  transition: opacity var(--duration-fast) var(--ease-standard);
+  background-color: var(--color-primary);
+  background-image: linear-gradient(to bottom,
+    rgba(var(--white-rgb), 0.16),
+    rgba(var(--white-rgb), 0));
+  box-shadow: var(--shadow-inset-highlight);
+  color: var(--color-text-inverse);
+  transition: background-color var(--duration-fast) var(--ease-out);
 }
-.mobile::before { opacity: 0; }
-.mobile::after { inset-inline-start: auto; width: var(--space-48); }
-.mobile[data-expanded="true"], .mobile:focus-visible {
-  clip-path: inset(0 round var(--radius-full));
-  transition-duration: var(--duration-moderate), var(--duration-fast);
+.mobile svg {
+  width: var(--space-16);
+  height: var(--space-16);
+  fill: currentColor;
+  stroke-width: 0;
+  /* Phone-ring micro-animation: rings twice, then once a minute. */
+  animation: phoneRing calc(var(--duration-slowest) * 100) linear infinite;
 }
-.mobile:is([data-expanded="true"], :focus-visible)::before { opacity: 1; }
-.mobile:is([data-expanded="true"], :focus-visible)::after { opacity: 0; }
-.mobile .icon { width: var(--space-20); height: var(--space-48); }
+@keyframes phoneRing {
+  /* Two quick rings (~1.4s), then rest out the rest of the minute. */
+  0%, 2.4%, 100% { transform: rotate(0deg); }
+  0.17% { transform: rotate(-16deg); }
+  0.33% { transform: rotate(14deg); }
+  0.5% { transform: rotate(-14deg); }
+  0.67% { transform: rotate(12deg); }
+  0.83% { transform: rotate(-6deg); }
+  1%, 1.33% { transform: rotate(0deg); }
+  1.5% { transform: rotate(-16deg); }
+  1.67% { transform: rotate(14deg); }
+  1.83% { transform: rotate(-14deg); }
+  2% { transform: rotate(12deg); }
+  2.17% { transform: rotate(-6deg); }
+}
 .mobile .label {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: var(--leading-normal);
+  display: grid;
+  gap: var(--space-2);
+  text-align: start;
   opacity: 0;
   transition: opacity var(--duration-instant) var(--ease-standard);
 }
-.mobile[data-expanded="true"] .label, .mobile:focus-visible .label {
+.dock[data-side="right"] .mobile .label { text-align: end; }
+.dock:is([data-expanded="true"], :has(.mobile:focus-visible)):not([data-circle]) .mobile .label {
   opacity: 1;
   transition-duration: var(--duration-fast);
-  transition-delay: var(--duration-instant);
 }
-.mobile svg { width: var(--space-20); height: var(--space-20); fill: currentColor; stroke-width: 0; }
+.hint {
+  color: var(--slate-700);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-tight);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.number {
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-tight);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
 
 @media (min-width: 1024px) {
-  .mobile { display: none; }
+  .dock { display: none; }
 }
-
 
 @media (hover: hover) {
-  .call:not(.mobile):hover::before { background: var(--color-disclosure-hover); }
-  .mobile:hover { background-color: rgba(var(--white-rgb), 0.7); }
+  .mobile:hover { background-color: var(--white); }
+  .mobile:hover .icon { background-color: var(--color-primary-dark); }
 }
-
-.call:not(.mobile):active::before { background: rgba(var(--black-rgb), 0.12); }
-.mobile:active { background-color: rgba(var(--white-rgb), 0.8); }
+.mobile:active .icon { background-color: var(--color-primary-dark); }
 .call:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 .mobile:focus-visible { outline-offset: calc(var(--space-4) * -1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .call::before, .mobile::after, .mobile, .mobile .label { transition: none; }
+  .dock, .dock::before, .mobile, .mobile::before, .mobile .icon, .mobile .label { transition: none; }
+  .dock[data-scrolling] { scale: 1; }
+  .mobile svg { animation: none; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .mobile { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  .mobile, .mobile:is(:hover, :active) { background: var(--white); }
+  .mobile, .mobile:hover { background-color: var(--white); background-image: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
 @media (forced-colors: active) {
   .call { color: LinkText; }
-  .call::before { border-color: ButtonText; background: Canvas; }
-  .call:is(:hover, :active)::before { background: Canvas; border-color: Highlight; }
   .call:focus-visible { outline-color: Highlight; }
-  .mobile, .mobile:is(:hover, :active) { background: Canvas; }
-  .mobile::before, .mobile::after { background: transparent; border-color: ButtonText; box-shadow: none; }
-  .mobile .label { color: LinkText; }
+  .mobile, .mobile:is(:hover, :active) { background: ButtonFace; }
+  .mobile::before { border-color: ButtonText; }
+  .mobile .icon { background: ButtonText; color: ButtonFace; box-shadow: none; }
+  .hint { color: ButtonText; }
+  .dock::before { display: none; }
 }

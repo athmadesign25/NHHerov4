@@ -155,3 +155,30 @@ module boundary check passed on the combined tree. Repository-wide lint
 reported 15 errors and 7 warnings in files outside the booking update. The
 source-file checksum manifest for the next incremental handoff is stored
 locally at `/private/tmp/nh-aditya-final2-source-20261206-manifest.json`.
+
+## Profile and booking polish handoff — 6 December 2026
+
+Source checkpoint: `dd9fa74ba3fcb5c566fe1d6e59039b5094883040` on
+`aditya4_work`. Integrated into the existing final branch at `76d75292`,
+preserving the final-only route controllers and other designers' shared pages.
+The existing final checkout had unfinished edits and was left untouched; this
+handoff was prepared in an isolated integration worktree.
+
+- Profile Share sits immediately after the doctor's name. On hover-capable
+  desktop devices it appears on hero hover or keyboard focus; on mobile and
+  touch devices it stays visible. Revealing it does not move the name.
+- Profile section tabs, mobile detail sheets, breadcrumbs, hero spacing and
+  text actions include the latest approved refinements.
+- Listing header fades, filters, booking summary benefits, payment outcomes
+  and responsive action docks include the current source updates.
+- Preview selectors remain removed. Summary 5 and Confirmation 8 remain the
+  published booking screens.
+- The shared action-label treatment lives in `components/ui/ActionLabel`;
+  booking keeps its existing re-export so shared search stays independent.
+
+Validation: all 501 automated tests passed, TypeScript and the production
+build passed, and the module boundary check passed across 251 source files.
+Changed JavaScript/TypeScript files passed ESLint. Screenshot-free browser
+checks covered Share visibility, hover, keyboard focus, opening, overflow and
+layout stability at 320, 375, 768, 1024 and 1440 pixels. Full-repository lint
+still reports the same 15 errors and 7 warnings in unrelated baseline files.

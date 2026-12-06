@@ -1,5 +1,6 @@
 "use client";
 
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { useState } from "react";
 import Image from "next/image";
 import { isOneClinicLocation } from "@/features/booking/shared/ClinicLocationName";
@@ -26,7 +27,6 @@ export default function DoctorProfileConsultationCard({ title, doctor, mode, ima
       <Image src={image.src} alt={image.alt} fill sizes="(max-width: 1023px) 32vw, 200px" className={styles.image} onError={() => setImageFailed(true)} />
     </div>}
     {mode === "hospital" && <span className={styles.kindTag} data-kind={isClinic ? "clinic" : "hospital"}>
-      {isClinic && <span className={styles.oneLogo}><Image src="/icons/doctor-card/one-logo.svg" width={37} height={13} sizes="35px" alt="ONE" unoptimized /></span>}
       {isClinic ? "Clinic" : "Hospital"}
     </span>}
     <div className={styles.content}>
@@ -39,7 +39,7 @@ export default function DoctorProfileConsultationCard({ title, doctor, mode, ima
         <DoctorProfileAvailability doctor={doctor} mode={mode} tone="light" compact />
         {onBook && <button type="button" className={styles.action} onClick={onBook}
           aria-label={mode === "video" ? "Choose a video consultation slot" : `Choose a slot at ${title}`}>
-          <span>Choose a slot</span>
+          <BookingActionLabel>Choose a slot</BookingActionLabel>
         </button>}
       </div>
     </div>

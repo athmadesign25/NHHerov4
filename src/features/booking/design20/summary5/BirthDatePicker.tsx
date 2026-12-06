@@ -1,3 +1,4 @@
+import { dismissBookingSheet } from "../../shared/dismissBookingSheet";
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { ageFromDateOfBirth, earliestMemberBirthDate, localDateValue } from "../../memberRegistration";
@@ -24,6 +25,7 @@ type Props = {
 export default function BirthDatePicker({ value, mobile, trigger, onChoose, onDismiss }: Props) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  const close = () => dismissBookingSheet(dialog.current, onDismiss);
   const focusDay = useRef(false);
   const backdropPress = useRef(false);
   const [today] = useState(() => {
@@ -87,17 +89,17 @@ export default function BirthDatePicker({ value, mobile, trigger, onChoose, onDi
   return <dialog ref={dialog} className={styles.dialog} data-mobile={mobile || undefined}
     aria-labelledby={id} data-lenis-prevent
     onKeyDown={event => { if (event.key === "Escape" || event.key === "Tab") event.stopPropagation(); }}
-    onCancel={event => { event.stopPropagation(); event.preventDefault(); onDismiss(); }}
+    onCancel={event => { event.stopPropagation(); event.preventDefault(); close(); }}
     onPointerDown={event => { backdropPress.current = event.target === event.currentTarget; }}
     onPointerCancel={() => { backdropPress.current = false; }}
     onClick={event => {
-      if (backdropPress.current && event.target === event.currentTarget) onDismiss();
+      if (backdropPress.current && event.target === event.currentTarget) close();
       backdropPress.current = false;
     }}>
     <div className={styles.panel}>
       <header className={styles.header} data-booking-header="modal">
         <h2 id={id}>Date of birth</h2>
-        <button type="button" className={member.close} onClick={onDismiss} aria-label="Close date of birth picker"><X aria-hidden /></button>
+        <button type="button" className={member.close} onClick={close} aria-label="Close date of birth picker"><X aria-hidden /></button>
       </header>
       {mobile ? <>
         <div className={styles.wheels}>
@@ -107,7 +109,7 @@ export default function BirthDatePicker({ value, mobile, trigger, onChoose, onDi
             onChange={next => selectMonth(next - 1)} />
           <BirthDateWheel label="Year" min={first.getFullYear()} max={today.getFullYear()} value={year} onChange={selectYear} />
         </div>
-        <button type="button" className={member.primary} onClick={() => onChoose(localDateValue(date))}>Done</button>
+        <button type="button" className={member.primary} onClick={() => dismissBookingSheet(dialog.current, () => onChoose(localDateValue(date)))}>Done</button>
       </> : <>
         <div className={styles.navigation}>
           <span className={styles.selectControl}>

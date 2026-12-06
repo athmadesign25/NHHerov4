@@ -1,11 +1,11 @@
 "use client";
 import Image from "next/image";
-import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import DoctorShortcutButton, { DoctorShortcutClear } from "../../doctors/DoctorShortcutButton";
-import { useId, useState, useSyncExternalStore, type ComponentProps } from "react";
+import { useState, useSyncExternalStore, type ComponentProps } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpDown, ChevronDown, SlidersHorizontal, History, Video, X } from "lucide-react";
+import { ArrowUpDown, ChevronDown, Funnel, History, Video, X } from "lucide-react";
 import { appliedMobileFilterCategories, type MobileFilterCategory } from "@/features/search/mobileDoctorFilters";
 import type Design16Refinements from "../d16/Design16Refinements";
 import DoctorRefinementRow from "../d3/DoctorRefinementRow";
@@ -24,9 +24,7 @@ function mobileSnapshot() { return window.matchMedia(mobileQuery).matches; }
 function serverSnapshot() { return false; }
 
 export default function Design21Refinements(props: ComponentProps<typeof Design16Refinements> & { reviewDiscovery?: boolean; onOpenFilterCategory: (category: MobileFilterCategory) => void }) {
-  const motionId = useId();
   const reduced = useReducedMotion();
-  const layoutTransition = { duration: reduced ? 0 : duration.emphasis, ease: ease.standard };
   const mobile = useSyncExternalStore(subscribeViewport, mobileSnapshot, serverSnapshot);
   const params = useSearchParams();
   const nearbySelected = params.get("nearby") === props.location;
@@ -48,8 +46,6 @@ export default function Design21Refinements(props: ComponentProps<typeof Design1
     </DoctorShortcutButton> },
   ];
   const activeCategories = appliedCategories.filter(category => category.key !== "consultation");
-  const activeCareControls = careControls.filter(item => item.selected);
-  const appliedScrollKey = mobile ? JSON.stringify([props.filters, props.date, props.mode, props.sort, props.historySelected, nearbySelected]) : undefined;
   const dateControls = (["today", "tomorrow"] as const).map(day => <DoctorShortcutButton key={day} type="button" className={chip.chip}
           aria-pressed={!props.date && props.filters.availability === day} disabled={unavailable && props.filters.availability !== day}
           onClick={() => props.onFiltersChange({ ...props.filters, availability: !props.date && props.filters.availability === day ? "any" : day })}>
@@ -73,45 +69,48 @@ export default function Design21Refinements(props: ComponentProps<typeof Design1
         onClick={() => props.onOpenFilterCategory(category.key)}>
         <span>{category.label}</span><span className={styles.appliedCount} aria-hidden>{category.count}</span><ChevronDown size={14} aria-hidden />
       </DoctorShortcutButton> })),
-    ...activeCareControls,
     ...(!represented("availability") ? dateControls.map((control, index) => ({ key: index === 0 ? "today" : "tomorrow", control })) : []),
-    ...careControls.filter(item => !item.selected),
+    ...careControls,
     ...(!represented("preferences") ? [{ key: "history", control: historyControl }] : []),
     ...(!represented("languages") && props.children ? [{ key: "language", control: props.children }] : []),
     ...(!represented("preferences") ? [{ key: "earliest", control: earliestControl }] : []),
   ];
+  const filtersButton = (
+    <DoctorShortcutButton type="button" className={`${chip.chip} ${styles.mobileFilters}`} data-mobile-applied={appliedCount > 0 || undefined} onClick={props.onOpenFilters} aria-haspopup="dialog" aria-label={`Filters${appliedCount ? `, ${appliedCount} applied` : ""}`}>
+      <Funnel size={18} aria-hidden />{appliedCount > 0 && <span className={styles.appliedCount} aria-hidden>{appliedCount}</span>}
+    </DoctorShortcutButton>
+  );
   return <div className={`${styles.refinements} ${props.reviewDiscovery ? styles.review : ""}`} data-d21-smart-filters>
-    <LayoutGroup id={motionId}><div className={styles.quickRow}>
-      <DoctorShortcutButton type="button" className={`${chip.chip} ${styles.mobileFilters}`} data-mobile-applied={appliedCount > 0 || undefined} onClick={props.onOpenFilters} aria-haspopup="dialog" aria-label={`Filters${appliedCount ? `, ${appliedCount} applied` : ""}`}>
-        <SlidersHorizontal size={18} aria-hidden />{appliedCount > 0 && <span className={styles.appliedCount} aria-hidden>{appliedCount}</span>}
-      </DoctorShortcutButton>
-      <DoctorRefinementRow wrap={props.reviewDiscovery && !mobile} resetScrollKey={appliedScrollKey}>
+    <div className={styles.quickRow}>
+      {!mobile && filtersButton}
+      <DoctorRefinementRow wrap={props.reviewDiscovery && !mobile}>
+        {mobile && filtersButton}
         {mobile ? <AnimatePresence initial={false} mode="popLayout">{mobileControls.map(item =>
-          <motion.div key={item.key} className={styles.motionItem} layout={reduced ? false : "position"}
+          <motion.div key={item.key} className={styles.motionItem}
             initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ layout: layoutTransition, opacity: { duration: reduced ? 0 : duration.fast } }}>
+            transition={{ duration: reduced ? 0 : duration.fast, ease: ease.out }}>
             {item.control}
           </motion.div>
         )}</AnimatePresence> : <>
 
-        <motion.div layout={reduced ? false : "position"} transition={{ layout: layoutTransition }} className={styles.chipGroup} data-mobile-represented={represented("availability")} role="group" aria-label="Appointment date">
+        <div className={styles.chipGroup} data-mobile-represented={represented("availability")} role="group" aria-label="Appointment date">
         {props.reviewDiscovery && <span className={styles.groupLabel}>Date</span>}
         {dateControls}
-        </motion.div>
-        <motion.div layout={reduced ? false : "position"} transition={{ layout: layoutTransition }} className={styles.chipGroup} data-mobile-represented={mobile && careControls.every(item => item.selected) || undefined} role="group" aria-label="Access to care">
+        </div>
+        <div className={styles.chipGroup} data-mobile-represented={mobile && careControls.every(item => item.selected) || undefined} role="group" aria-label="Access to care">
         {props.reviewDiscovery && <span className={styles.groupLabel}>Care options</span>}
         {careControls.filter(item => !mobile || !item.selected).map(item => item.control)}
-        </motion.div>
-        <motion.div layout={reduced ? false : "position"} transition={{ layout: layoutTransition }} className={styles.chipGroup} data-mobile-preferences={represented("preferences")} data-mobile-language={represented("languages")} role="group" aria-label="Personal preferences">
+        </div>
+        <div className={styles.chipGroup} data-mobile-preferences={represented("preferences")} data-mobile-language={represented("languages")} role="group" aria-label="Personal preferences">
         {props.reviewDiscovery && <span className={styles.groupLabel}>Preferences</span>}
         {historyControl}
         <div className={styles.languageShortcut} data-mobile-represented={represented("languages")}>{props.children}</div>
-        </motion.div>
+        </div>
         {earliestControl}
         </>}
       </DoctorRefinementRow>
       <DoctorCallToBook placement="filters" />
-    </div></LayoutGroup>
+    </div>
     <div className={feedback ? styles.locationNotice : styles.srOnly} role="status" aria-live="polite">
       {feedback && <><span>{feedback}</span><button type="button" aria-label="Dismiss location message" onClick={() => setFeedback("")}><X size={16} aria-hidden /></button></>}
     </div>

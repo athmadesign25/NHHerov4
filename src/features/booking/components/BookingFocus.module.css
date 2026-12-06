@@ -71,3 +71,11 @@
   .glow { display: none; animation: none; }
 }
 @media (prefers-reduced-transparency: reduce) { .halo { display: none; } }
+
+.accessBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  background: var(--scrim);
+}

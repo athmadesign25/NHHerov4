@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import useMobileBookingSheet from "../components/useMobileBookingSheet";
+import { useMobileSummarySheet } from "../components/useMobileBookingSheet";
 import styles from "./BookingActionDock.module.css";
 
 /** Summary and outcome actions share the same mobile dock and reserved scroll space. */
@@ -13,7 +13,7 @@ export default function BookingActionDock({ children, label, obscured = false, d
   dockRef?: RefObject<HTMLDivElement | null>;
   spaceRef?: RefObject<HTMLDivElement | null>;
 }) {
-  const mobile = useMobileBookingSheet();
+  const mobile = useMobileSummarySheet();
   const localRef = useRef<HTMLDivElement>(null);
   const footer = dockRef ?? localRef;
   const reserve = useRef<HTMLDivElement>(null);

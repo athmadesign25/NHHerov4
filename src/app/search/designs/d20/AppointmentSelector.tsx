@@ -1,16 +1,18 @@
 "use client";
 
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { Fragment, useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
-import { getDesign20ProfileDoctor } from "@/features/clinical-library/features/search/design20Directory";
+import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { appointmentDates, DESIGN16_BOOKING_DAYS, indiaDate } from "@/features/booking/appointmentTime";
 import { getDesign3BookingSlots } from "@/features/booking/design3Availability";
 import { formatBookingDate } from "@/features/booking/format";
 import type { BookingDoctorSummary, TimeSlot } from "@/features/booking/types";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { DoctorConsultationToggle } from "../../doctors/DoctorListingControls";
+import RailScrollButton from "@/components/ui/RailScrollButton";
 import HospitalPicker from "./HospitalPicker";
 import useMouseDragScroll from "@/components/ui/useMouseDragScroll";
 import chip from "../../doctors/DoctorControlChip.module.css";
@@ -68,6 +70,7 @@ export default function AppointmentSelector({ doctor, selection: incomingSelecti
   const [dateEdges, setDateEdges] = useState({ start: false, end: false });
   const [activeMonth, setActiveMonth] = useState(months[0]?.label ?? "");
   const dateStrip = useRef<HTMLDivElement>(null);
+  const dateBackButton = useRef<HTMLButtonElement>(null);
   const times = useRef<HTMLDivElement>(null);
   const availabilityKey = JSON.stringify([doctor.id, selection.mode, selection.hospital, selection.date, Boolean(slotGate)]);
   useMouseDragScroll(dateStrip);
@@ -115,7 +118,9 @@ export default function AppointmentSelector({ doctor, selection: incomingSelecti
       const bounds = strip.getBoundingClientRect();
       const item = selected.getBoundingClientRect();
       const monthWidth = (selected.parentElement?.firstElementChild?.getBoundingClientRect().width ?? 0) + parseFloat(getComputedStyle(strip).paddingLeft);
-      if (item.left < bounds.left + monthWidth || item.right > bounds.right) strip.scrollLeft += item.left - bounds.left - strip.clientWidth / 2 + item.width / 2;
+      const backButton = dateBackButton.current;
+      const visibleStart = strip.scrollLeft > 1 && backButton ? backButton.getBoundingClientRect().right : bounds.left + monthWidth;
+      if (item.left < visibleStart || item.right > bounds.right) strip.scrollLeft += item.left - bounds.left - strip.clientWidth / 2 + item.width / 2;
     }
     updateDateEdges();
     if (!strip) return;
@@ -128,8 +133,8 @@ export default function AppointmentSelector({ doctor, selection: incomingSelecti
     strip?.scrollBy({ left: direction * strip.clientWidth * .75, behavior: reduced ? "instant" : "smooth" });
   };
   const scrollControls = (kind: "dates" | "times", edges: { start: boolean; end: boolean }) => slotGate && kind === "times" ? null : <div className={styles.scrollControls}>
-    <button type="button" disabled={!edges.start} aria-label={`Earlier ${kind}`} aria-controls={`${id}-${kind}`} onClick={() => scrollStrip(kind, -1)}><ChevronLeft size={18} strokeWidth={2} aria-hidden /></button>
-    <button type="button" disabled={!edges.end} aria-label={`More ${kind}`} aria-controls={`${id}-${kind}`} onClick={() => scrollStrip(kind, 1)}><ChevronRight size={18} strokeWidth={2} aria-hidden /></button>
+    <RailScrollButton direction="previous" ref={kind === "dates" ? dateBackButton : undefined} disabled={!edges.start} aria-label={`Earlier ${kind}`} aria-controls={`${id}-${kind}`} onClick={() => scrollStrip(kind, -1)} />
+    <RailScrollButton direction="next" disabled={!edges.end} aria-label={`More ${kind}`} aria-controls={`${id}-${kind}`} onClick={() => scrollStrip(kind, 1)} />
   </div>;
   const changeAvailability = (next: AppointmentSelection) => {
     const first = autoSelectFirst && !slotGate && !needsReplacementTime
@@ -180,7 +185,7 @@ export default function AppointmentSelector({ doctor, selection: incomingSelecti
     {slots.length === 0 && <><div className={styles.unavailableNotice}>{emptyMessage}</div><WalkInContact /></>}
   </div>;
   const availability = <motion.div layout={reduced ? false : "position"} layoutDependency={`${selection.mode}:${selection.hospital}`} transition={{ layout: cardLayoutTransition }} className={styles.picker}>
-    <section className={styles.fieldset} aria-labelledby={`${id}-date-title`}><div className={styles.timeHeading} data-appointment-field-heading><h3 id={`${id}-date-title`}>Select date</h3></div><div className={styles.scrollRow} data-date-row data-fade-start={dateEdges.start} data-lenis-prevent-horizontal><div className={styles.dates} id={`${id}-dates`} ref={dateStrip} onScroll={updateDateEdges} data-fade-start={dateEdges.start} data-fade-end={dateEdges.end} data-lenis-prevent-horizontal>{months.map(month => <div key={month.key} className={styles.monthGroup}>
+    <section className={styles.fieldset} aria-labelledby={`${id}-date-title`}><div className={styles.timeHeading} data-appointment-field-heading><h3 id={`${id}-date-title`}>Select date</h3></div><div className={styles.scrollRow} data-date-row data-lenis-prevent-horizontal><div className={styles.dates} id={`${id}-dates`} ref={dateStrip} onScroll={updateDateEdges} data-fade-start={dateEdges.start} data-fade-end={dateEdges.end} data-lenis-prevent-horizontal>{months.map(month => <div key={month.key} className={styles.monthGroup}>
       <span className={styles.monthPill} data-month-pill data-month-label={month.label} aria-hidden><span>{month.label}</span></span>{month.dates.map(date => {
       const available = availableSlots(date).length > 0;
       const unavailableActive = !available && selection.date === date;
@@ -222,5 +227,5 @@ export default function AppointmentSelector({ doctor, selection: incomingSelecti
 }
 
 export function WalkInContact() {
-  return <p className={styles.walkInContact}>For walk-in appointments, call <a href="tel:18003090309">180 0309 0309</a></p>;
+  return <p className={styles.walkInContact}>For walk-in appointments, call <a href="tel:18003090309"><BookingActionLabel>180 0309 0309</BookingActionLabel></a></p>;
 }

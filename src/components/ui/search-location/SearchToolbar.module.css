@@ -38,14 +38,16 @@
   mask-image: linear-gradient(180deg, var(--color-text-inverse) calc(100% - var(--sp-1)), transparent);
   -webkit-mask-image: linear-gradient(180deg, var(--color-text-inverse) calc(100% - var(--sp-1)), transparent);
 }
+/* Cover the sticky listing toolbar evenly, including the space above search. */
+:global(:is([data-design="d20"], [data-design="d21"])) .searchBar:where([data-d3-search-bar])::before {
+  inset: 0;
+  background: var(--doctor-listing-surface);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  /* Blend into the listing canvas above search; keep the glass behind the controls. */
   :global(:is([data-design="d20"], [data-design="d21"])) .searchBar:where([data-d3-search-bar])::before {
-    top: calc(-1 * var(--space-8));
-    background: color-mix(in srgb, var(--doctor-listing-surface) 32%, transparent);
-    --toolbar-mask: linear-gradient(to bottom, transparent, var(--white) var(--space-16), var(--white) calc(100% - var(--space-8)), transparent);
-    -webkit-mask-image: var(--toolbar-mask);
-    mask-image: var(--toolbar-mask);
+    background: color-mix(in srgb, var(--doctor-listing-surface) var(--listing-toolbar-tint, 32%), transparent);
   }
 }
 .toolbarContent { position: relative; z-index: 1; display: flex; flex-direction: column; gap: var(--sp-1); }
@@ -142,7 +144,6 @@
   }
   .searchBar::before, :global(:is([data-design="d16"], [data-design="d17"], [data-design="d17-lite"], [data-design="d18"], :is([data-design="d19"], :is([data-design="d20"], [data-design="d21"])))) .searchBar::before { bottom: 0; background: var(--color-bg); backdrop-filter: none; -webkit-backdrop-filter: none; mask-image: none; -webkit-mask-image: none; }
   :global(:is([data-design="d20"], [data-design="d21"])) .searchBar:where([data-d3-search-bar])::before {
-    top: 0;
     background: var(--doctor-listing-surface);
   }
 }
@@ -219,6 +220,31 @@
     --search-hint-inset: 0;
     padding-inline-start: 0;
   }
+}
+
+/* Extend the controls over the pill's 1px stroke so the full visible height
+   is actionable, including the city and submit buttons at either end. */
+:global([data-design="d21"]) .combinedSearch {
+  --listing-search-height: var(--space-48);
+}
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) and (not (any-pointer: coarse)) {
+  :global([data-design="d21"]) .combinedSearch {
+    --listing-search-height: calc(var(--space-40) + var(--space-4));
+  }
+}
+:global([data-design="d21"]) .combinedSearch > :is(.form, .leadingLocation) {
+  min-height: var(--listing-search-height);
+  margin-block: calc(-1 * var(--space-1));
+  padding-block: 0;
+}
+:global([data-design="d21"]) .combinedSearch :is([data-doctor-location], .submit, .searchField input, .clear) {
+  min-height: var(--listing-search-height);
+}
+:global([data-design="d21"]) .combinedSearch :is(.submit, .clear) {
+  min-width: var(--listing-search-height);
+}
+:global([data-design="d21"]) .combinedSearch .searchField input:not(:placeholder-shown) {
+  padding-inline-end: var(--listing-search-height);
 }
 
 /* Share the smart-filter ink; only the rotating keyword uses the brand accent. */

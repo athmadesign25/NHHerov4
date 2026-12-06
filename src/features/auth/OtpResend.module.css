@@ -15,3 +15,9 @@
 @media (prefers-reduced-motion: reduce) { .channels button { transition: none; } }
 
 .resend[data-mrn-resend] { margin-top: 0; gap: var(--space-8); }
+
+@media (max-width: 767px) {
+  .resend:not([data-mrn-resend]) .channels button { min-height: var(--booking-mobile-cta-height); padding-block: var(--space-8); }
+  .resend:not([data-mrn-resend]) { margin-top: var(--space-16); gap: var(--space-8); }
+  .resend:not([data-mrn-resend]) .feedback:empty { min-height: 0; margin-top: calc(-1 * var(--space-8)); }
+}

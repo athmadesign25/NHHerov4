@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type FormEvent } from "react";
-import { ChevronDown, MapPin, Search, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, MapPin, Search, Funnel, X } from "lucide-react";
 import { NH_CITIES } from "@/lib/searchService";
 import styles from "./DoctorSearchHeader.module.css";
 
@@ -39,7 +39,7 @@ export default function DoctorSearchHeader({ query, location, onQueryChange, onL
           <ChevronDown size={16} className={styles.chevron} aria-hidden />
         </div>
         <button type="button" className={styles.filters} onClick={onOpenFilters} aria-haspopup="dialog" aria-label={`Filters${filterCount ? `, ${filterCount} active` : ""}`}>
-          <SlidersHorizontal size={18} aria-hidden /><span>Filters</span>{filterCount > 0 && <span className={styles.badge}>{filterCount}</span>}
+          <Funnel size={18} aria-hidden /><span>Filters</span>{filterCount > 0 && <span className={styles.badge}>{filterCount}</span>}
         </button>
       </form>
     </header>

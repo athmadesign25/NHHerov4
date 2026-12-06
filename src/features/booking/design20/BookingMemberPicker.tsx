@@ -1,7 +1,8 @@
 "use client";
 
+import SelectionTick from "@/components/ui/SelectionTick";
 import { useId, useState } from "react";
-import { Check, ChevronDown, Plus } from "lucide-react";
+import { ChevronDown, Plus } from "lucide-react";
 import type { SavedPatient } from "../design14/patients";
 import BookingAvatar from "../shared/BookingAvatar";
 import { design17PatientAvatar } from "../design17/patients";
@@ -44,7 +45,7 @@ export default function BookingMemberPicker({ patients, selectedId, busy, onSele
         />
         <BookingAvatar src={design17PatientAvatar(entry)} name={entry.patient.name} colorfulInitials />
         <span className={styles.copy}><strong>{entry.patient.name}</strong><small>{memberMeta(entry)}</small></span>
-        <span className={styles.check} aria-hidden>{entry.id === selectedId && <Check size={12} strokeWidth={3} />}</span>
+        <span className={styles.check} aria-hidden><SelectionTick selected={entry.id === selectedId} /></span>
       </label>)}
     </div>
     <div className={styles.actions}>

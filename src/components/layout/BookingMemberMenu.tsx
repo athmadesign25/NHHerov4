@@ -1,8 +1,11 @@
 "use client";
 
+import { AnimatePresence } from "framer-motion";
+import useSelectionDismiss from "@/components/ui/useSelectionDismiss";
+import SelectionTick from "@/components/ui/SelectionTick";
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
 import Link from "next/link";
-import { Check, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { bookingMemberAvatar, chooseBookingMember, getBookingMemberSelection, getServerBookingMemberSelection, subscribeBookingMembers } from "@/features/booking/design20/memberSelection";
 import MemberAvatar from "@/features/booking/design17/MemberAvatar";
 import MemberSwitchCoachmark from "./MemberSwitchCoachmark";
@@ -22,6 +25,7 @@ export default function BookingMemberMenu({ onLogout, confirmed: confirmationRou
   const member = selection.members.find(entry => entry.id === selection.selectedId) ?? selection.members[0];
   const memberName = member?.name ?? "My account";
   const [open, setOpen] = useState(false);
+  const afterSelection = useSelectionDismiss(open);
   const mobileSheet = useDoctorDetailsSheet();
   const [announcement, setAnnouncement] = useState("");
   const root = useRef<HTMLDivElement>(null);
@@ -70,10 +74,10 @@ export default function BookingMemberMenu({ onLogout, confirmed: confirmationRou
       <div className={styles.memberGroup} role="group" aria-labelledby={`${id}-members`}>
         <p id={`${id}-members`} className={styles.heading}>{!member ? "No members added yet" : confirmed ? "Booked for" : "Switch member"}</p>
         {selection.members.filter(entry => !confirmed || entry.id === member?.id).map(entry => <button key={entry.id} type="button" role={mobileSheet ? undefined : "menuitemradio"} tabIndex={mobileSheet ? 0 : -1} disabled={confirmed} aria-checked={mobileSheet ? undefined : entry.id === member?.id} aria-pressed={mobileSheet ? entry.id === member?.id : undefined} className={styles.member}
-          onClick={() => { chooseBookingMember(entry.id); setAnnouncement(`Booking for ${entry.name}`); close(true); }}>
+          onClick={() => { chooseBookingMember(entry.id); setAnnouncement(`Booking for ${entry.name}`); afterSelection(entry.id !== member?.id, () => close(true)); }}>
           <MemberAvatar colorfulInitials src={bookingMemberAvatar(entry)} name={entry.name} size={48} className={styles.avatar} />
           <span className={styles.memberCopy}><strong>{entry.name}</strong><small>{entry.relation === "self" ? "You" : entry.relation.charAt(0).toUpperCase() + entry.relation.slice(1)}{entry.age ? ` · ${entry.age} yrs` : ""}</small></span>
-          <span className={styles.check} aria-hidden>{entry.id === member?.id && <Check size={12} />}</span>
+          <span className={styles.check} aria-hidden><SelectionTick selected={entry.id === member?.id} /></span>
         </button>)}
       </div>
       <div className={styles.account} role="group" aria-label="Your account">
@@ -93,11 +97,11 @@ export default function BookingMemberMenu({ onLogout, confirmed: confirmationRou
       <span className={styles.triggerCopy}><strong>{memberName}</strong></span>
       <ChevronDown size={14} className={styles.chevron} aria-hidden />
     </button>
-    {open && (mobileSheet ? <DoctorDetailsSheet id={id} title="Your account" triggerRef={trigger} onClose={() => close()}>
+    <AnimatePresence>{open && (mobileSheet ? <DoctorDetailsSheet id={id} title="Your account" triggerRef={trigger} onClose={() => close()}>
       <div ref={popup} className={styles.sheetContent}>{menuContents}</div>
     </DoctorDetailsSheet> : <div ref={popup} id={id} popover="manual" role="menu" aria-label="Booking member and account" className={styles.popup} data-lenis-prevent>
       {menuContents}
-    </div>)}
+    </div>)}</AnimatePresence>
     <MemberSwitchCoachmark anchor={trigger} enabled={Boolean(member) && !open && !confirmed} />
     <span className={styles.srOnly} role="status" aria-live="polite">{announcement}</span>
   </div>;

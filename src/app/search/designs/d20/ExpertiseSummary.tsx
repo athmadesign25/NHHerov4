@@ -1,5 +1,6 @@
 "use client";
 
+import { AnimatePresence } from "framer-motion";
 import { useEffect, useId, useRef, useState } from "react";
 import { ChevronDown, X } from "lucide-react";
 import closeStyles from "@/components/ui/SheetCloseButton.module.css";
@@ -93,7 +94,7 @@ export default function ExpertiseSummary({ terms }: { terms: string[] }) {
       onClick={event => { keyboardOpen.current = event.detail === 0; setOpen(value => !value); }}>
       <span className={styles.expertiseText}>Expertise: {text}</span><ChevronDown size={14} aria-hidden />
     </button> : <p className={styles.expertiseText}>Expertise: {text}</p>}
-    {open && overflow && (mobile ? <DoctorDetailsSheet id={id} title="Expertise" triggerRef={trigger} onClose={() => setOpen(false)}>
+    <AnimatePresence>{open && overflow && (mobile ? <DoctorDetailsSheet id={id} title="Expertise" triggerRef={trigger} onClose={() => setOpen(false)}>
       <ul className={sheetStyles.expertiseList}>{terms.map(term => <li key={term}>{term}</li>)}</ul>
     </DoctorDetailsSheet> : <div ref={panel} id={id} popover="manual" role="dialog" aria-labelledby={`${id}-heading`}
       tabIndex={-1} className={`${styles.locationsPopover} ${styles.expertisePopover}`} data-lenis-prevent>
@@ -105,6 +106,6 @@ export default function ExpertiseSummary({ terms }: { terms: string[] }) {
         }}><X aria-hidden /></button>
       </header>
       <ul>{terms.map(term => <li key={term}>{term}</li>)}</ul>
-    </div>)}
+    </div>)}</AnimatePresence>
   </div>;
 }

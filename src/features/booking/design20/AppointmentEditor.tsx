@@ -8,8 +8,9 @@ import type { AppointmentSelection } from "../design7/model";
 import type { BookingDoctorSummary } from "../types";
 import AppointmentSlotDialog from "../components/AppointmentSlotDialog";
 import AppointmentBookingPanel from "../components/AppointmentBookingPanel";
-import useMobileBookingSheet from "../components/useMobileBookingSheet";
+import { useAppointmentSheetViewport } from "../components/useMobileBookingSheet";
 import type { SavedPatient } from "../design14/patients";
+import { formatConsultationFee } from "./pricing";
 import { getAppointmentFee } from "../executiveSlots";
 
 interface Props {
@@ -30,7 +31,7 @@ export default function AppointmentEditor({ doctor, member, returnFocusRef, sele
   const [lastChecked, setLastChecked] = useState(flowNow);
   const now = Math.max(lastChecked, flowNow);
   const id = useId();
-  const mobile = useMobileBookingSheet();
+  const mobile = useAppointmentSheetViewport();
   // Wait for the exit animation to unmount the dialog and release background focus.
   useEffect(() => () => {
     if (returnFocusRef) requestAnimationFrame(() => returnFocusRef.current?.focus({ preventScroll: true }));
@@ -56,7 +57,7 @@ export default function AppointmentEditor({ doctor, member, returnFocusRef, sele
   return <AppointmentSlotDialog mobile={mobile} doctorId={doctor.id} labelledBy={`${id}-edit-title`} onClose={onCancel}>
     <AppointmentBookingPanel id={id} editingSlot inMobileSheet={mobile} showDoctorImage doctor={doctor} member={member}
       selection={draft} now={now} loaded notice={null} autoSelectFirst={false} needsReplacementTime={showSlotWarning}
-      price={getAppointmentFee(profile?.fee ?? doctor.fee, draft)} busy={busy} disabled={busy || !validSelection}
+      price={formatConsultationFee(getAppointmentFee(profile?.fee ?? doctor.fee, draft))} busy={busy} disabled={busy || !validSelection}
       onContinue={save} onClose={onCancel} closeLabel="Close edit slot"
       onChange={next => {
         setDraft(next);

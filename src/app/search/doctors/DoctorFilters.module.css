@@ -9,12 +9,11 @@
 .optionLabel { flex: 1; }
 .resultCount { flex-shrink: 0; font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; color: var(--color-text-secondary); }
 .option:focus-visible, .option input:focus-visible, .clearGroup:focus-visible, .groupToggle:focus-visible { outline: 2px solid var(--d3-ui-focus, var(--color-text-secondary)); outline-offset: 2px; border-radius: var(--radius-sm); }
-.checkControl { display: grid; place-items: center; flex: 0 0 var(--font-size-lg); width: var(--font-size-lg); height: var(--font-size-lg); }
-.checkControl input[type="checkbox"] { grid-area: 1 / 1; margin: 0; appearance: none; -webkit-appearance: none; border: 1px solid var(--color-text-muted); border-radius: calc(var(--sp-1) / 2); background: transparent; cursor: inherit; transition: border-color var(--d3-ui-fast, var(--transition-fast)), background-color var(--d3-ui-fast, var(--transition-fast)); }
+.checkControl { display: grid; place-items: center; flex: 0 0 var(--selection-checkbox-size); width: var(--selection-checkbox-size); height: var(--selection-checkbox-size); }
+.checkControl input[type="checkbox"] { grid-area: 1 / 1; width: var(--selection-checkbox-size); height: var(--selection-checkbox-size); margin: 0; appearance: none; -webkit-appearance: none; border: 1px solid var(--color-text-muted); border-radius: calc(var(--sp-1) / 2); background: transparent; cursor: inherit; }
 .checkControl input[type="checkbox"]:checked { border-color: var(--color-selection-indicator); background: var(--color-selection-indicator); }
 .checkControl input[type="checkbox"]:focus-visible { border-radius: calc(var(--sp-1) / 2); }
-.checkIcon { grid-area: 1 / 1; pointer-events: none; color: var(--color-text-inverse); opacity: 0; transition: opacity var(--d3-ui-fast, var(--transition-fast)); }
-.checkControl input:checked + .checkIcon { opacity: 1; }
+.checkIcon { grid-area: 1 / 1; pointer-events: none; color: var(--color-text-inverse); }
 .checkControl input[type="checkbox"]:disabled { border-color: var(--color-border); background: var(--color-bg-alt); cursor: not-allowed; }
 .checkControl input:disabled + .checkIcon { color: var(--color-text-muted); }
 .group { position: relative; padding-block: var(--sp-1); }

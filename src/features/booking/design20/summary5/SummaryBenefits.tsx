@@ -2,7 +2,7 @@
 
 import { useId } from "react";
 import { ChevronRight } from "lucide-react";
-import BenefitIcon, { SponsorMark } from "../BenefitIcon";
+import SummaryBenefitIcon from "./SummaryBenefitIcon";
 import { COUPONS, HEALTH_CREDIT_BALANCE, SPONSORSHIP_PLANS, type design20Pricing } from "../pricing";
 import styles from "../previous/BookingSummary.module.css";
 import BenefitTicketSurface from "../BenefitTicketSurface";
@@ -19,9 +19,9 @@ export interface SummaryBenefitsProps {
 
 const applyCoupon = "Apply coupon";
 const applySponsor = "Apply sponsorship benefit";
-const couponTitles = [applyCoupon, ...COUPONS.map(offer => `${offer.code} applied`)];
-const sponsorTitles = [applySponsor, ...SPONSORSHIP_PLANS.map(plan => `${plan.label} applied`)];
-const creditLabel = { available: `Use ₹${HEALTH_CREDIT_BALANCE} in health credits`, applied: "Health credits applied", covered: "No health credits needed" };
+const couponTitles = [applyCoupon, ...COUPONS.map(offer => offer.code)];
+const sponsorTitles = [applySponsor, ...SPONSORSHIP_PLANS.map(plan => plan.label)];
+const creditLabel = { available: `Use ₹${HEALTH_CREDIT_BALANCE} in health credits`, applied: "Health credits", covered: "No health credits needed" };
 const creditTitles = Object.values(creditLabel);
 const couponHint = "Explore offers for your appointment";
 const sponsorHint = "View your available benefits";
@@ -50,7 +50,7 @@ export default function SummaryBenefits({ pricing, discountCode, useHealthCredit
     <section className={`${styles.section} ${styles.sharedBenefits}`} data-summary-benefits aria-labelledby={`${id}-benefits`}>
       <h2 id={`${id}-benefits`}>Benefits &amp; savings</h2>
       <div className={styles.benefits}>
-        <div className={cards.ticket} data-applied={pricing.hasCoupon || undefined}>
+        <div className={`${cards.ticket}`} data-applied={pricing.hasCoupon || undefined}>
           <BenefitTicketSurface />
           <button
             type="button"
@@ -61,10 +61,10 @@ export default function SummaryBenefits({ pricing, discountCode, useHealthCredit
             aria-haspopup="dialog"
           >
             <span className={cards.stub} data-benefit-artwork aria-hidden>
-              <BenefitIcon kind="coupon" />
+              <SummaryBenefitIcon kind="coupon" />
             </span>
-            <BenefitCopy titles={couponTitles} title={pricing.hasCoupon ? `${discountCode} applied` : applyCoupon}
-              reserveDescription={couponHint} description={pricing.hasCoupon ? `You save ${pricing.couponDiscount}` : couponHint} />
+            <BenefitCopy titles={couponTitles} title={pricing.hasCoupon && pricing.coupon ? pricing.coupon.code : applyCoupon}
+              reserveDescription={couponHint} description={pricing.hasCoupon ? `Saved ${pricing.couponDiscount} with this coupon` : couponHint} />
             <ChevronRight size={16} aria-hidden />
           </button>
         </div>
@@ -81,9 +81,9 @@ export default function SummaryBenefits({ pricing, discountCode, useHealthCredit
             aria-label={pricing.hasSponsorship ? `Change sponsorship, ${pricing.sponsorship?.label} applied` : undefined}
             aria-haspopup="dialog"
           >
-            <span className={cards.stub} data-benefit-artwork aria-hidden>{pricing.sponsorship ? <SponsorMark id={pricing.sponsorship.id} /> : <BenefitIcon kind="sponsorship" />}</span>
-            <BenefitCopy titles={sponsorTitles} title={pricing.sponsorship ? `${pricing.sponsorship.label} applied` : applySponsor}
-              reserveDescription={sponsorHint} description={pricing.hasSponsorship ? `You save ${pricing.sponsorshipDiscount}` : sponsorHint} />
+            <span className={cards.stub} data-benefit-artwork aria-hidden><SummaryBenefitIcon kind="sponsorship" /></span>
+            <BenefitCopy titles={sponsorTitles} title={pricing.hasSponsorship && pricing.sponsorship ? pricing.sponsorship.label : applySponsor}
+              reserveDescription={sponsorHint} description={pricing.hasSponsorship ? `Saved ${pricing.sponsorshipDiscount} with sponsorship` : sponsorHint} />
             <ChevronRight size={16} aria-hidden />
           </button>
         </div>
@@ -96,13 +96,13 @@ export default function SummaryBenefits({ pricing, discountCode, useHealthCredit
             aria-label={`Use ₹${HEALTH_CREDIT_BALANCE} in health credits`}
             aria-describedby={`${id}-credits-feedback`}
             className={cards.ticketButton}
-            disabled={disabled || (!useHealthCredits && pricing.amounts.total === 0)}
+            disabled={disabled || (!useHealthCredits && pricing.minorUnits.total <= pricing.minorUnits.registrationFee)}
             onClick={onToggleCredits}
           >
-            <span className={cards.stub} data-benefit-artwork aria-hidden><BenefitIcon kind="credits" /></span>
+            <span className={cards.stub} data-benefit-artwork aria-hidden><SummaryBenefitIcon kind="credits" /></span>
             <BenefitCopy titles={creditTitles} title={pricing.hasHealthCredits ? creditLabel.applied : useHealthCredits ? creditLabel.covered : creditLabel.available}
               reserveDescription={creditCovered} feedbackId={`${id}-credits-feedback`}
-              description={pricing.hasHealthCredits ? `You saved ${pricing.healthCreditsDiscount}` : useHealthCredits ? creditCovered : "1 credit = ₹1"} />
+              description={pricing.hasHealthCredits ? `Saved ${pricing.healthCreditsDiscount} with health credits` : useHealthCredits ? creditCovered : "1 credit = ₹1"} />
             <span className={cards.switch} aria-hidden><span /></span>
           </button>
         </div>

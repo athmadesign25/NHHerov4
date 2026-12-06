@@ -55,6 +55,9 @@
 }
 
 @media (max-width: 767px) {
+  [data-summary-design="5"] [data-summary-slot] .when {
+    line-height: var(--space-20);
+  }
   [data-confirmation-slot] .line {
     flex-direction: column;
     align-items: flex-start;
@@ -62,8 +65,8 @@
   }
   [data-confirmation-slot] .when {
     --slot-gap: var(--space-12);
-    font-size: var(--font-size-base);
-    line-height: var(--leading-normal);
+    font-size: var(--booking-detail-value-size, var(--font-size-base));
+    line-height: var(--space-20);
   }
   [data-confirmation-slot] .line > a {
     --calendar-target: var(--booking-mobile-cta-height);

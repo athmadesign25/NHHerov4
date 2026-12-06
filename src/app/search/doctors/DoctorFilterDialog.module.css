@@ -14,7 +14,10 @@
 .apply { flex: 1; padding-inline: var(--sp-2); background: var(--color-primary); color: var(--color-text-inverse); }
 .apply:hover { background: var(--color-primary-dark); }
 .dialog button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-@media (max-width: 639px) { .header { border-bottom: var(--booking-sheet-header-border); } }
+@media (max-width: 639px) {
+  .dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .header { border-bottom: var(--booking-sheet-header-border); }
+}
 @media (min-width: 640px) { .dialog { margin: auto; border-radius: var(--radius-xl); } }
 
 @media (max-width: 767px) {

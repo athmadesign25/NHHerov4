@@ -2,6 +2,7 @@
 
 import { useId, useRef, useState, type FormEvent } from "react";
 import { ChevronDown } from "lucide-react";
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import loginStyles from "@/features/auth/LoginModal.module.css";
 import CountryCodePicker from "@/components/ui/CountryCodePicker";
 import SuccessMark from "@/features/booking/design20/confirmation3/SuccessMark";
@@ -117,7 +118,7 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
         <div className={styles.consentGroup}>
           <div className={styles.consent}>
             <input id={fieldId("consent")} name="consent" type="checkbox" required aria-invalid={!!errors.consent} aria-describedby={describedBy("consent")} />
-            <label htmlFor={fieldId("consent")}>I agree to the <a href={policyUrls.terms} target="_blank" rel="noopener noreferrer">Terms of use<span className={styles.srOnly}> (opens in a new tab)</span></a> and <a href={policyUrls.privacy} target="_blank" rel="noopener noreferrer">Privacy policy<span className={styles.srOnly}> (opens in a new tab)</span></a>.</label>
+            <label htmlFor={fieldId("consent")}>I agree to the <a className={styles.textLink} href={policyUrls.terms} target="_blank" rel="noopener noreferrer"><BookingActionLabel>Terms of use</BookingActionLabel><span className={styles.srOnly}> (opens in a new tab)</span></a> and <a className={styles.textLink} href={policyUrls.privacy} target="_blank" rel="noopener noreferrer"><BookingActionLabel>Privacy policy</BookingActionLabel><span className={styles.srOnly}> (opens in a new tab)</span></a>.</label>
           </div>
           {error("consent")}
         </div>

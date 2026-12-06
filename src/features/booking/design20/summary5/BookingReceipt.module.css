@@ -85,11 +85,20 @@
   margin-top: calc(-1 * var(--space-8));
   padding: calc(var(--space-12) + var(--space-8)) var(--receipt-inset) var(--space-12);
   border-radius: 0 0 var(--radius-lg) var(--radius-lg);
-  background: linear-gradient(105deg, color-mix(in srgb, var(--journey-paper-success) 75%, var(--navy-900)), var(--journey-paper-success) 45%, color-mix(in srgb, var(--journey-paper-success) 65%, var(--color-success)));
+  background: linear-gradient(105deg, color-mix(in srgb, var(--journey-paper-success) 65%, var(--color-success)), var(--journey-paper-success) 55%, color-mix(in srgb, var(--journey-paper-success) 75%, var(--navy-900)));
   color: var(--color-text-inverse);
 }
 .savingsRow { margin: 0; text-align: center; font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 700; font-variant-numeric: tabular-nums; }
 .savingsRow > span { white-space: nowrap; }
+:is([data-summary-design="5"], [data-confirmation-ticket]) .savings {
+  position: relative;
+  isolation: isolate;
+}
+.savingsShimmer { composes: shimmer from "../../components/ExecutiveSlotTag.module.css"; }
+.savings .savingsShimmer { inset: 0; z-index: -1; opacity: 0.3; }
+.savings .savingsShimmer::after { animation-duration: calc(var(--duration-slowest) * 3); animation-iteration-count: 1; }
+@media (forced-colors: active) { .savingsShimmer { display: none; } }
+:is([data-summary-design="5"], [data-confirmation-ticket]) .savingsRow { font-weight: 600; }
 .coverage { margin: var(--space-8) 0 0; text-align: center; font-size: var(--font-size-xs); line-height: var(--leading-body); }
 @media (max-width: 767px) { .receipt { --receipt-inset: var(--space-16); } }
 .receipt:not([data-has-savings]) .paper { mask: none; padding-bottom: 0; }
@@ -117,3 +126,32 @@
   }
 }
 @keyframes strikeAmount { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Shared summary and outcome receipt styling. */
+:is([data-summary-design="5"], [data-confirmation-ticket]) .receipt { border: 0; }
+:is([data-summary-design="5"], [data-confirmation-ticket]) .paper { background: color-mix(in srgb, var(--color-text-secondary) 8%, var(--color-surface)); }
+:is([data-summary-design="5"], [data-confirmation-ticket]) .total { min-height: var(--space-48); padding: var(--space-12) var(--space-16) var(--space-16); }
+:is([data-summary-design="5"], [data-confirmation-ticket]) .disclosure[data-expanded] .total { padding-bottom: var(--space-8); }
+:is([data-summary-design="5"], [data-confirmation-ticket]) .totalContent { gap: var(--space-12); }
+/* The bill artwork occupies only 75% of its SVG canvas; compensate optically. */
+:is([data-summary-design="5"], [data-confirmation-ticket]) .billSlot { height: var(--space-40); }
+:is([data-summary-design="5"], [data-confirmation-ticket]) .billIcon { width: calc(var(--space-32) + var(--space-4)); height: calc(var(--space-32) + var(--space-4)); }
+:is([data-summary-design="5"], [data-confirmation-ticket]) .breakdown {
+  margin-inline: 0;
+  padding: var(--space-12) var(--space-16);
+  gap: var(--space-8);
+  border-top-color: var(--color-border);
+}
+:is([data-summary-design="5"], [data-confirmation-ticket]) .breakdownTotal {
+  padding-top: var(--space-8);
+  border-top-color: var(--color-border);
+  border-top-style: dashed;
+}
+:is([data-summary-design="5"], [data-confirmation-ticket]) :is(.totalLabel, .totalAmount) { line-height: var(--space-24); }
+:is([data-summary-design="5"], [data-confirmation-ticket]) .totalAmount { font-weight: 600; }
+:is([data-summary-design="5"], [data-confirmation-ticket]) :is(.originalAmount, .savingsRow, .breakdown > div, .breakdownTotal dt, .breakdownTotal dd) { line-height: var(--space-20); }
+:is([data-summary-design="5"], [data-confirmation-ticket]) .coverage { line-height: var(--space-16); }
+@media (max-width: 767px) {
+  :is([data-summary-design="5"], [data-confirmation-ticket]) :is(.totalLabel, .totalAmount) { font-size: var(--font-size-sm); line-height: var(--space-20); }
+  :is([data-summary-design="5"], [data-confirmation-ticket]) .billSlot { flex-basis: var(--space-32); }
+}

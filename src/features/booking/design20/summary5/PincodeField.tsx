@@ -1,5 +1,6 @@
 "use client";
 
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { useEffect, useRef, useState } from "react";
 import { Check, LoaderCircle, LocateFixed } from "lucide-react";
 import { isValidPincode } from "../../pincodeLookup";
@@ -49,7 +50,7 @@ export default function PincodeField({ id, value, error, disabled, onChange }: {
     <MemberTextField id={id} name="pincode" label="Pincode" required autoComplete="postal-code" inputMode="numeric" maxLength={6} value={value} disabled={disabled} error={error}
       trailing={isValidPincode(value)
         ? <span className={styles.validTick} role="img" aria-label="Valid pincode format"><Check aria-hidden /></span>
-        : <button ref={detectButton} type="button" className={styles.detectButton} disabled={disabled || detecting} onClick={detect} aria-label="Auto detect pincode using your location" aria-describedby={locationError ? `${id}-location-error` : undefined}><span className={detecting ? styles.detectSpinner : undefined}>{detecting ? <LoaderCircle aria-hidden /> : <LocateFixed aria-hidden />}</span><span>{detecting ? "Detecting…" : "Auto Detect"}</span></button>}
+        : <button ref={detectButton} type="button" className={styles.detectButton} disabled={disabled || detecting} onClick={detect} aria-label="Auto detect pincode using your location" aria-describedby={locationError ? `${id}-location-error` : undefined}><span className={detecting ? styles.detectSpinner : undefined}>{detecting ? <LoaderCircle aria-hidden /> : <LocateFixed aria-hidden />}</span><BookingActionLabel>{detecting ? "Detecting…" : "Auto Detect"}</BookingActionLabel></button>}
       onChange={event => { request.current?.abort(); setDetecting(false); setLocationError(""); onChange(event.target.value.replace(/\D/g, "")); }} />
     {locationError && <p id={`${id}-location-error`} className={styles.error} role="alert">{locationError}</p>}
   </div>;

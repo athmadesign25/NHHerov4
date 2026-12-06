@@ -49,12 +49,12 @@
 .videoOption[aria-pressed="true"]:hover { background: var(--d3-ui-selection-surface-hover, var(--color-primary-light)); }
 .videoOption:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .videoOption { transition: none; } }
-.drawerClear { flex-shrink: 0; min-height: calc(var(--sp-6) - var(--sp-1) / 2); padding-inline: var(--sp-1); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--red-600); font-size: var(--font-size-sm); font-weight: 500; cursor: pointer; transition: color var(--transition-fast); }
+.drawerClear { flex-shrink: 0; min-height: calc(var(--sp-6) - var(--sp-1) / 2); padding-inline: var(--sp-1); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-primary); font-size: var(--font-size-sm); font-weight: 500; cursor: pointer; transition: color var(--transition-fast); }
 .filterTools { position: relative; z-index: 3; flex-shrink: 0; margin: calc(var(--sp-3) * -1) calc(var(--sp-3) * -1) 0; padding: var(--sp-1) var(--sp-3) var(--sp-1); }
 .filterTools > :first-child { margin: 0; padding: 0; height: var(--sp-6); }
 :global([data-design="d21"]) aside:has(.filterTools) { --filter-header-height: var(--sp-5); }
-.drawerClear:hover:not(:disabled) { color: color-mix(in srgb, var(--red-600) 90%, var(--color-text)); }
-.drawerClear:active:not(:disabled) { color: color-mix(in srgb, var(--red-600) 80%, var(--color-text)); }
+.drawerClear:hover:not(:disabled) { color: var(--color-primary-dark); }
+.drawerClear:active:not(:disabled) { color: var(--color-primary-dark); }
 .drawerClear:disabled { color: var(--color-text-muted); cursor: default; }
 .drawerClear:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .drawerClear { transition: none; } }
@@ -69,7 +69,11 @@
 .refinements {
   --d3-ui-selection: color-mix(in srgb, var(--d3-ui-brand-accent) 25%, var(--color-bg-card));
 }
-.chipGroup { display: flex; align-items: center; gap: var(--space-8); flex-shrink: 0; }
+.chipGroup { display: flex; align-items: center; flex-shrink: 0; }
+.chipGroup { gap: var(--space-8); }
+@media (width > 768px) {
+  .refinements :global([data-d3-refinement-viewport]) > div { gap: var(--space-8); }
+}
 @media (hover: hover) {
   .refinements button:is([aria-pressed="true"], [data-selected="true"]):not(:disabled):hover::before {
     background: var(--d3-ui-selection-surface-hover); border-color: var(--d3-ui-selection);
@@ -85,8 +89,7 @@
 .scrollSearch { margin-bottom: var(--sp-1); }
 
 .review .quickRow { align-items: flex-start; flex-wrap: wrap; }
-.review .quickRow > [data-d3-refinement-row] { gap: var(--space-16); }
-.review .chipGroup { flex-wrap: wrap; flex-shrink: 1; gap: var(--space-8); min-width: 0; }
+.review .chipGroup { flex-wrap: wrap; flex-shrink: 1; min-width: 0; }
 .groupLabel {
   flex-basis: 100%;
   color: var(--color-text-secondary);
@@ -98,18 +101,9 @@
   .review .quickRow > [data-d3-refinement-row] { flex-basis: 100%; }
 }
 @media (max-width: 640px) {
-  .review .quickRow > [data-d3-refinement-row] { gap: var(--space-16); }
   .review .chipGroup { width: 100%; }
 }
 
 .clinicLogo { display: block; flex-shrink: 0; align-self: center; width: auto; height: var(--space-10); object-fit: contain; }
-
-/* Related shortcuts sit closer together than the groups around them. */
-.refinements :global([data-d3-refinement-viewport]) > div { gap: var(--space-16); }
-
-@media (max-width: 768px) {
-  .refinements :global([data-d3-refinement-viewport]) > div,
-  .review .quickRow > [data-d3-refinement-row] { gap: var(--space-8); }
-}
 
 .motionItem { position: relative; display: inline-flex; flex-shrink: 0; min-width: 0; }
