@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { CardTitleText } from "./CardTitleText";
@@ -17,6 +17,7 @@ interface LibraryPhotoCardProps {
   description?: string;
   metadata: ReactNode;
   badge?: ReactNode;
+  badgeColor?: string;
   primary: CardAction;
   secondary?: readonly CardAction[];
   heading?: "h2" | "h3";
@@ -59,7 +60,7 @@ export function CardAuthor({ name, avatar }: { name: string; avatar?: string }) 
 }
 
 export default function LibraryPhotoCard({
-  title, category, image, imageAlt = "", description, metadata, badge, primary, secondary,
+  title, category, image, imageAlt = "", description, metadata, badge, badgeColor, primary, secondary,
   heading: Heading = "h3", placement = "grid", sizes,
 }: LibraryPhotoCardProps) {
   const imageSizes = sizes ?? (placement === "rail"
@@ -70,7 +71,10 @@ export default function LibraryPhotoCard({
     <article className={styles.card}>
       <Image className={styles.photo} src={image} alt={imageAlt} fill sizes={imageSizes} />
       <div className={styles.scrim} aria-hidden="true" />
-      {badge && <span className={styles.badge}>{badge}</span>}
+      {badge && <span
+        className={badgeColor ? `${styles.badge} ${styles.tintedBadge}` : styles.badge}
+        style={badgeColor ? { "--badge-color": badgeColor } as CSSProperties : undefined}
+      >{badge}</span>}
       <div className={styles.content}>
         <div className={styles.category}>{category}</div>
         <Heading className={styles.heading}>

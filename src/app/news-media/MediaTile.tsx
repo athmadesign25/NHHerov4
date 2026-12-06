@@ -7,6 +7,22 @@ import { storyFormat } from "./storyFormat";
 import styles from "./NewsMedia.module.css";
 
 const icons = { Photo: Camera, Award, Podcast: Headphones, "CSR · Community radio": Radio, Blog: BookOpen, "Health observance": CalendarDays, "Community event": HeartHandshake };
+const tagColors: Record<string, string> = {
+  Award: "var(--amber-500)",
+  Blog: "var(--teal-600)",
+  "Community event": "var(--green-500)",
+  "Community health": "var(--emerald-500)",
+  "Community radio": "var(--violet-400)",
+  "CSR · Community radio": "var(--violet-600)",
+  "Health observance": "var(--red-400)",
+  News: "var(--blue-brand)",
+  "Patient story": "var(--pink-500)",
+  Photo: "var(--sky-400)",
+  Podcast: "var(--red-600)",
+  "Press coverage": "var(--cyan-bright)",
+  "Press release": "var(--sky-600)",
+  Video: "var(--blue-vivid)",
+};
 export function formatDate(value: string) {
   return new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(value + "T00:00:00Z"));
 }
@@ -16,7 +32,6 @@ type Props = { story: MediaStory; small?: boolean; sizes?: string; attribution?:
 );
 
 export default function MediaTile({ story, href, onOpen, small = false, sizes, attribution }: Props) {
-  const Icon = story.videoId ? Play : story.photos?.length ? Camera : icons[story.kind as keyof typeof icons] || Newspaper;
   const storyHref = !story.videoId && !story.photos?.length ? story.href : undefined;
   const destination = href ?? storyHref;
   const { action } = storyFormat(story);
@@ -32,13 +47,15 @@ export default function MediaTile({ story, href, onOpen, small = false, sizes, a
         image={story.image}
         sizes={sizes}
         description={story.summary}
-        badge={<Icon size={16} aria-hidden />}
+        badge={story.kind}
+        badgeColor={tagColors[story.kind] ?? "var(--slate-500)"}
         metadata={attribution || story.source}
         primary={primary}
       />
     );
   }
 
+  const Icon = story.videoId ? Play : story.photos?.length ? Camera : icons[story.kind as keyof typeof icons] || Newspaper;
   const contents = <>
     <Image src={story.image} alt="" fill sizes={sizes || "(max-width: 768px) 64vw, 25vw"} />
     <span className={styles.tileShade} />
