@@ -21,12 +21,13 @@ interface Props {
   showingMembers?: boolean;
   glowReplay?: number;
   sourceCardRef?: RefObject<HTMLDivElement | null>;
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }
 
 export default function AppointmentSlotDialog(props: Props) {
-  const { mobile, children, labelledBy, onClose, suspended, sourceCardRef } = props;
+  const { mobile, children, labelledBy, onClose, suspended, sourceCardRef, returnFocusRef } = props;
   useEffect(() => {
-    const trigger = sourceCardRef?.current?.querySelector<HTMLElement>("[data-book-doctor]");
+    const trigger = returnFocusRef?.current ?? sourceCardRef?.current?.querySelector<HTMLElement>("[data-book-doctor]");
     if (!trigger) return;
     // Presence retains the dialog after close. Restore focus after its actual
     // unmount, when native dialogs and the background inert lease have released.
@@ -38,7 +39,7 @@ export default function AppointmentSlotDialog(props: Props) {
         }
       });
     };
-  }, [sourceCardRef]);
+  }, [sourceCardRef, returnFocusRef]);
   if (mobile) return <MobileAppointmentSheet cardFooter changingMember={props.changingMember} labelledBy={labelledBy} onClose={onClose} suspended={suspended} sourceCardRef={sourceCardRef}>
     {children}
   </MobileAppointmentSheet>;

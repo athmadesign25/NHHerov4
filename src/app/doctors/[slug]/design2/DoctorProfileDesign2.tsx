@@ -16,6 +16,7 @@ import DoctorProfileSectionPicker, { type DoctorProfileSectionNavigation } from 
 import DoctorProfileBooking from "../DoctorProfileBooking";
 import DoctorProfileVideos from "../DoctorProfileVideos";
 import DoctorProfileHero2 from "./DoctorProfileHero2";
+import MasterProfileBooking from "./MasterProfileBooking";
 import DoctorProfileClinical2 from "./DoctorProfileClinical2";
 import DoctorProfileLocations2 from "./DoctorProfileLocations2";
 import DoctorProfileResearch2 from "./DoctorProfileResearch2";
@@ -57,17 +58,13 @@ export default function DoctorProfileDesign2({ doctor: originalDoctor, returnTo,
     ...(hasResources ? [["profile-resources", "Videos & articles"]] : []),
     ...(content.faqs.length ? [["profile-faq", "FAQs"]] : []),
   ];
-  return <main ref={profile} className={styles.page} data-doctor-profile data-profile-design="2" data-nav-theme="light">
+  return <main ref={profile} className={styles.page} data-doctor-profile data-profile-design="2" data-profile-sample={master || undefined} data-nav-theme="light">
     <DoctorProfileHero2 doctor={doctor} cardContent={cardContent} qualifications={content.qualifications} returnTo={returnTo}
       expertiseSection={hasExpertise ? "profile-expertise" : undefined} qualificationsSection={hasBackground ? "profile-background" : undefined}
       onSectionNavigate={(section, keyboard) => sectionNavigation.current?.navigate(section, keyboard)}
-      onBook={master ? undefined : () => setOpenRequest(value => value + 1)} bookable={bookable}
+      onBook={() => setOpenRequest(value => value + 1)} bookable={master || bookable}
       share={<ProfileShare className={styles.heroShare} doctorName={doctor.name} profileUrl={doctorProfilePath(doctor)} />} />
     <div className={styles.canvas}>
-      {master && <aside className={styles.masterNotice} aria-label="Master profile preview">
-        <strong>Master profile · fictional sample</strong>
-        <div><Link href="/doctors/dr-nidhi-tandon?profileDesign=2">Detailed profile<ArrowUpRight size={14} aria-hidden /></Link><Link href="/doctors/dr-arun-b-s?profileDesign=2">Minimal profile<ArrowUpRight size={14} aria-hidden /></Link></div>
-      </aside>}
       {!!sections.length && <DoctorProfileSectionPicker ref={sectionNavigation} sections={sections} tone="light" />}
       <article className={styles.body} aria-label={`${doctor.name} profile details`}>
         {source ? <DoctorProfileSourceSections2 source={source} section="overview" /> : <DoctorProfileClinical2 doctor={doctor} content={content} section="overview" />}
@@ -86,7 +83,12 @@ export default function DoctorProfileDesign2({ doctor: originalDoctor, returnTo,
         <DoctorProfileFaq2 doctor={doctor} faqs={content.faqs} />
         <DoctorProfileHelp2 doctorName={doctor.name} hasEnquiry={source?.hasEnquiry} contact={source?.overview.contact} />
       </article>
+      {master && <aside className={styles.masterNotice} aria-label="Master profile preview">
+        <strong>Master profile · fictional sample</strong>
+        <Link className={styles.masterLink} href="/doctors/dr-nidhi-tandon?profileDesign=2"><BookingActionLabel>Detailed profile</BookingActionLabel><ArrowUpRight size={14} aria-hidden /></Link>
+      </aside>}
     </div>
+    {master && openRequest > 0 && <MasterProfileBooking key={openRequest} doctor={doctor} />}
     <DoctorProfileDesignSwitch active={2} />
     {!master && <DoctorProfileBooking doctor={doctor} initialMode={initialMode} date={date} returnTo={returnTo} tone="light" bookingRequest={bookingRequest} openRequest={openRequest} />}
   </main>;

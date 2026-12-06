@@ -15,7 +15,7 @@ import AppointmentSelector, { WalkInContact } from "@/app/search/designs/d20/App
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { formatBookingDate } from "@/features/booking/format";
 import { EXECUTIVE_SLOT_PREVIEW, getExecutiveSlot } from "@/features/booking/executiveSlots";
-import type { BookingDoctorSummary } from "@/features/booking/types";
+import type { AppointmentAvailability, BookingDoctorSummary } from "@/features/booking/types";
 import BookingAvatar from "@/features/booking/shared/BookingAvatar";
 import { duration, ease } from "@/lib/motion";
 // Both entry points intentionally share the profile's existing visual styles.
@@ -28,6 +28,7 @@ export interface AppointmentBookingPanelProps {
   member?: SavedPatient;
   onMemberChange?: () => void;
   doctor: BookingDoctorSummary;
+  availability?: AppointmentAvailability;
   selection: AppointmentSelection;
   now: number;
   loaded: boolean;
@@ -58,7 +59,7 @@ export interface AppointmentBookingPanelProps {
 
 /** Shared presentation; availability, persistence, login and navigation stay in its owner. */
 export default function AppointmentBookingPanel({
-  doctor, selection, now, loaded, notice, autoSelectFirst, needsReplacementTime, onChange,
+  doctor, availability, selection, now, loaded, notice, autoSelectFirst, needsReplacementTime, onChange,
   price, showOnwards = true, busy, disabled, onContinue, onClose,
   closeLabel = "Close appointment options",
   showDoctorImage = false,
@@ -156,7 +157,7 @@ export default function AppointmentBookingPanel({
             <div key={selectingMember ? "member" : "slots"} inert={!loaded || (editingSlot && busy) || undefined}>
               {memberStep?.content ?? <>
                 <AppointmentSelector preserveModeHeight showHospitalDirections walkInFooter={!inMobileSheet} doctor={doctor} selection={selection}
-                  now={now} onChange={changeSelection} slotGate={slotGate} autoSelectFirst={loaded && autoSelectFirst} needsReplacementTime={needsReplacementTime}
+                  now={now} onChange={changeSelection} availability={availability} slotGate={slotGate} autoSelectFirst={loaded && autoSelectFirst} needsReplacementTime={needsReplacementTime}
                   patientDetails={!slotGate && member ? <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} /> : undefined} />
               </>}
             </div>

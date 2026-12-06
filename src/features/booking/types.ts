@@ -30,6 +30,12 @@ export interface TimeSlot {
   isExecutive?: boolean;
 }
 
+/** Optional availability provider for isolated previews or service-backed selectors. */
+export interface AppointmentAvailability {
+  modes: readonly ConsultationType[];
+  getSlots: (date: string, mode: ConsultationType, hospital: string, now: number) => TimeSlot[];
+}
+
 export interface DateSlot {
   date: string;         // "DD"   e.g. "01"
   day: string;          // "Mon"
