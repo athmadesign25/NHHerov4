@@ -89,25 +89,24 @@
   align-items: center;
 }
 
-/* Viewport for Card Track: explicit height = card height (676px) + 60px top + 60px bottom padding */
-.trackViewport {
-  position: relative;
+/* Keep both arrows outside the four equal card slots. */
+.desktopCarousel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-12);
   width: 100%;
-  height: 796px;
+  max-width: var(--max-width);
+}
+
+.trackViewport {
   overflow: hidden;
+  padding-block: var(--space-12) var(--space-20);
 }
 
-/* Fixed Track: cards sit at absolute slot positions (slot * 572px) */
-.track {
-  position: absolute;
-  width: 2860px; /* 5 slots * 572px */
-  height: 676px;
-  left: 50%;
-  transform: translateX(-1408px);
-  top: 60px;
-}
+.track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-16); }
+.storySlot { position: relative; min-width: 0; }
 
-/* Card Specs: 528px width, 676px height */
 .card {
   display: flex;
   width: 528px;
@@ -410,85 +409,32 @@
   text-shadow: 0 2px 4px rgba(var(--black-rgb), 0.5);
 }
 
-/* Dark edge fades: same solid color as the section's own background
-   (var(--navy-900)), fading to transparent toward the carousel's center, so the
-   track's outer edges blend seamlessly into the surrounding section on
-   both sides instead of cutting off hard. Sit above the card content but
-   below the nav arrows (z-index 25 vs. the arrows' 30), which are placed
-   on top of them. carouselOuter (their positioning parent) stays
-   overflow:visible, so these reach the section's own edges rather than
-   being clipped by trackViewport's own overflow:hidden. */
-.edgeFade {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 260px;
-  z-index: 25;
-  pointer-events: none;
-}
-
-.edgeFadeLeft {
-  left: 0;
-  background: linear-gradient(90deg, var(--navy-900) 0%, rgba(var(--navy-900-rgb), 0.7) 45%, rgba(var(--navy-900-rgb), 0) 100%);
-}
-
-.edgeFadeRight {
-  right: 0;
-  background: linear-gradient(270deg, var(--navy-900) 0%, rgba(var(--navy-900-rgb), 0.7) 45%, rgba(var(--navy-900-rgb), 0) 100%);
-}
-
-/* Glass navigation arrows — overlaid directly on the carousel track
-   (carouselOuter is their positioning parent) on top of the dark edge
-   fades above, vertically centered on it so they read as part of the
-   carousel itself rather than a separate control row. Solid dark-navy
-   glass (not just a white tint) so the icon stays legible over any video
-   frame behind it, bright or dark, instead of nearly disappearing over
-   lighter footage. Both sides sit at the same inset from their own edge —
-   FloatingQuickActions now sits low near the page's Pulse button (see
-   FloatingQuickActions.module.css) rather than vertically centered, so it
-   no longer competes with this arrow for the same screen band. */
 .arrowBtn {
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 30;
-  border-radius: 50%;
-  border: 1px solid rgba(var(--white-rgb), 0.35);
+  display: grid;
+  place-items: center;
+  width: calc(var(--space-40) + var(--space-4));
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: var(--radius-full);
+  border: var(--space-1) solid rgba(var(--white-rgb), 0.35);
   background: rgba(var(--navy-900-rgb), 0.6);
-  backdrop-filter: blur(16px);
   color: var(--color-text-inverse);
-  width: 44px;
-  height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
-  transition: background var(--duration-moderate) ease, border-color var(--duration-moderate) ease, box-shadow var(--duration-moderate) ease, transform var(--duration-moderate) ease;
   box-shadow: var(--elevation-3);
-  flex-shrink: 0;
-}
-
-.arrowBtnLeft {
-  left: 28px;
-}
-
-.arrowBtnRight {
-  right: 28px;
+  transition: background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
 }
 
 .arrowBtn:hover {
   background: rgba(var(--navy-900-rgb), 0.7);
   border-color: rgba(var(--white-rgb), 0.6);
-  transform: translateY(-50%) scale(1.08);
-  box-shadow: var(--elevation-3);
 }
 
-/* Secondary CTA Button — dark/navy for light-background accessibility */
-/* .trackViewport already leaves 60px of empty space below the cards
-   themselves (see its own comment above) before this wrapper begins, so
-   the negative margin here pulls back up into that empty space to land
-   the button exactly 44px below the cards, not 44px below the viewport's
-   own (taller) box. */
+.arrowBtn:focus-visible {
+  outline: var(--space-2) solid var(--color-text-inverse);
+  outline-offset: var(--space-4);
+}
+
 .ctaWrapper {
   margin-top: -16px;
   display: flex;
@@ -518,8 +464,34 @@
   }
 }
 @media (min-width: 1024px) {
-  .mobileOnly {
-    display: none !important;
+  .mobileOnly { display: none !important; }
+  .section { min-height: 0; }
+  .headerContainer { margin-bottom: var(--space-32); }
+  .ctaWrapper { margin-top: var(--space-20); }
+
+  .track .card { width: 100%; height: auto; aspect-ratio: 3 / 4; }
+  .track .topOverlay { height: 42%; }
+  .track .bottomOverlay { height: 56%; }
+  .track .muteBtn { top: var(--space-16); right: var(--space-16); }
+  .track .textUnit {
+    inset: var(--space-16) calc(var(--space-64) + var(--space-4)) auto var(--space-16);
+    width: auto;
+  }
+  .track .patientName { font-size: var(--font-size-base); line-height: var(--leading-snug); }
+  .track .patientSubtext { font-size: var(--font-size-xs); line-height: var(--leading-normal); }
+  .track .overviewBoxTop { inset: auto var(--space-16) var(--space-16); width: auto; max-width: none; }
+  .track .overviewQuoteIcon { width: var(--space-20); height: var(--space-20); }
+  .track .overviewText {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-body);
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+  .track .captionContainer { inset: auto var(--space-16) var(--space-16); }
+  .track .captionBox {
+    padding: var(--space-8) var(--space-12);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
   }
 }
 

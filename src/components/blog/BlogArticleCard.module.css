@@ -298,3 +298,14 @@
 @media (hover: hover) and (pointer: fine) {
   .readingPreview:has([data-section-action]):is(:hover, :focus-visible) .content { transform: translateY(calc((var(--space-48) + var(--space-4) + var(--space-16)) * -1)); }
 }
+
+@media (hover: hover) and (pointer: fine) {
+  .readingPreview.textShadeOnHover .overlay::after { display: none; }
+  .readingPreview.textShadeOnHover:is(:hover, :focus-visible) .overlay { opacity: 0; }
+}
+.readingPreview.textShadeOnHover:is(:hover, :focus-visible) .title > span {
+  background: rgba(var(--navy-900-rgb), 0.9);
+  border-radius: var(--radius-sm);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

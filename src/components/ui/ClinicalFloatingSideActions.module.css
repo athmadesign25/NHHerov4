@@ -169,18 +169,19 @@
 }
 
 @media (max-width: 1100px) {
-  .floatingSideBoxes {
-    right: 8px;
-    padding: 6px 4px;
-  }
-  .floatingBoxItem {
-    width: 68px;
-    padding: 6px 4px;
+  .dock {
+    display: block;
+    position: fixed;
+    inset: auto 0 calc(var(--booking-dock-gutter) + env(safe-area-inset-bottom, 0px));
+    z-index: 1000;
+    width: var(--booking-dock-width);
+    margin-inline: auto;
+    pointer-events: none;
   }
 
   .animatedSurface {
     position: relative;
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     will-change: transform, opacity;
   }
 
@@ -230,93 +231,54 @@
     pointer-events: auto;
     position: relative;
     overflow: clip;
-    border: 1px solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border, #e2e8f0));
-    border-radius: var(--radius-xl);
-    background: var(--color-surface, #ffffff);
-    box-shadow: 0 12px 32px -4px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+    border: var(--space-1) solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border));
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--elevation-3);
   }
 
   .summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--space-12);
-    padding: var(--space-16);
+    gap: var(--space-8);
+    padding: var(--space-12);
     box-sizing: border-box;
-  }
-
-  .infoCol {
-    min-width: 0;
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .infoCol strong {
-    display: block;
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    line-height: var(--leading-body);
-    color: var(--color-text);
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .infoCol span {
-    display: block;
-    font-size: var(--font-size-xs);
-    line-height: var(--leading-body);
-    color: var(--color-text-secondary);
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .actionGroup {
-    display: flex;
-    align-items: center;
-    gap: var(--space-8, 8px);
-    min-width: 0;
-    flex-shrink: 0;
   }
 
   .callAction {
     display: grid;
     place-items: center;
-    min-height: 44px;
-    height: 44px;
-    width: 44px;
-    border: 1px solid rgba(var(--slate-800-rgb), 0.12);
-    border-radius: var(--radius-md);
+    min-height: var(--booking-mobile-cta-height);
+    width: var(--booking-mobile-cta-height);
+    border: var(--space-1) solid var(--color-border);
+    border-radius: var(--radius-sm);
     color: var(--color-primary);
-    background: #ffffff;
+    background: var(--color-surface);
     text-decoration: none;
     transition: background-color var(--duration-fast) var(--ease-out);
     flex-shrink: 0;
   }
 
   .callAction svg {
-    width: 18px;
-    height: 18px;
+    width: calc(var(--space-16) + var(--space-2));
+    height: calc(var(--space-16) + var(--space-2));
     fill: currentColor;
     stroke-width: 0;
   }
 
   .callAction:active {
-    background: var(--color-bg-alt, #f8fafc);
+    background: var(--color-bg-alt);
   }
 
   .pulseAction {
     display: grid;
     place-items: center;
-    min-height: 44px;
-    height: 44px;
-    width: 44px;
-    border: 1px solid rgba(var(--slate-800-rgb), 0.12);
-    border-radius: var(--radius-md);
-    background: #ffffff;
+    min-height: var(--booking-mobile-cta-height);
+    width: var(--booking-mobile-cta-height);
+    border: var(--space-1) solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
     cursor: pointer;
     padding: 0;
     transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
@@ -325,33 +287,32 @@
 
   .pulseAction:active {
     transform: scale(0.96);
-    background: var(--color-bg-alt, #f8fafc);
+    background: var(--color-bg-alt);
   }
 
   .mobilePulseLottieBox {
-    width: 24px;
-    height: 24px;
+    width: var(--space-24);
+    height: var(--space-24);
     display: flex;
     align-items: center;
     justify-content: center;
     pointer-events: none;
   }
 
-  .primary {
+  .primary, .emergencyCall {
     display: flex;
     align-items: center;
     justify-content: center;
     min-width: 0;
-    min-height: 44px;
-    height: 44px;
+    min-height: var(--booking-mobile-cta-height);
     border: 0;
-    border-radius: var(--radius-md);
-    padding: 0 14px;
+    border-radius: var(--radius-sm);
+    padding: var(--space-8) var(--space-12);
     background: var(--color-primary);
     color: var(--color-text-inverse);
     font-size: var(--font-size-sm);
     font-weight: 600;
-    line-height: 1.5;
+    line-height: var(--leading-body);
     text-align: center;
     text-decoration: none;
     cursor: pointer;
@@ -361,143 +322,22 @@
     flex: 1 1 auto;
   }
 
-  .primary:active {
-    background: var(--color-primary-dark);
-  }
-}
+  .primary:is(:hover, :active) { background: var(--color-primary-dark); }
 
-@media (max-width: 639px) {
-  .summary {
-    padding: var(--space-12);
-  }
-}
-
-@media (max-width: 374px) {
-  .summary {
-    padding: 10px 10px;
-    gap: 6px;
-  }
-
-  .callAction,
-  .pulseAction {
-    width: 38px;
-    height: 38px;
-  }
-  .pulseLottieBox {
-    width: 28px;
-    height: 28px;
-  }
-  .boxLabel {
-    font-size: var(--font-size-2xs);
-  }
-}
-
-@media (max-width: 1024px) {
-  .hideOnMobile {
-    display: none !important;
-  }
-}
-
-@media (max-width: 640px) {
-  .floatingSideBoxes {
-    top: auto;
-    bottom: 12px;
-    left: 12px;
-    right: 12px;
-    transform: none !important;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-around;
-    align-items: center;
-    padding: 6px 4px;
-    border-radius: 18px;
-    background: rgba(var(--white-rgb), 0.96);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid rgba(var(--blue-brand-rgb), 0.16);
-    box-shadow:
-      0 12px 32px rgba(var(--black-rgb), 0.18),
-      0 2px 10px rgba(var(--blue-brand-rgb), 0.10);
-    max-width: 360px;
-    margin: 0 auto;
-    z-index: 900;
-  }
-
-  .floatingBoxItem {
-    flex: 1;
-    min-width: 0;
-    width: auto;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3px;
-    padding: 4px 2px;
-    border-radius: 12px;
-  }
-
-  .floatingBoxItem:hover {
-    transform: none;
-    background: transparent;
-  }
-
-  .boxIconWrap {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(var(--blue-brand-rgb), 0.22);
-  }
-
-  .boxIconWrap svg {
-    width: 15px;
-    height: 15px;
-  }
-
-  .pulseLottieBox {
-    width: 24px;
-    height: 24px;
-  }
-
-  .boxDivider {
-    width: 1px;
-    height: 26px;
-    background: rgba(var(--blue-brand-rgb), 0.12);
-    margin: 0 2px;
-    flex-shrink: 0;
-  }
-
-  .boxLabel {
-    font-size: var(--font-size-xs);
+  .emergencyTitle {
+    margin-inline-start: var(--space-4);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-body);
     font-weight: 600;
-    text-align: center;
-    white-space: nowrap;
-    line-height: 1.15;
-    color: var(--slate-800);
-    letter-spacing: -0.01em;
   }
 
-  /* Primary consultation pill highlighted on mobile */
-  .floatingBoxPrimary {
-    background: transparent;
-    box-shadow: none;
-    padding: 4px 2px;
-    border-radius: 12px;
+  .emergencyCall {
+    flex: 0 0 auto;
+    background: var(--red-emergency-dark);
   }
 
-  .floatingBoxPrimary .boxIconWrap {
-    background: linear-gradient(135deg, var(--blue-brand) 0%, #022B66 100%);
-    box-shadow: 0 3px 10px rgba(var(--blue-brand-rgb), 0.35);
-    width: 32px;
-    height: 32px;
-    color: var(--white);
-  }
-
-  .floatingBoxPrimary .boxLabel {
-    color: var(--blue-brand);
-    font-weight: 700;
-    font-size: var(--font-size-xs);
-  }
+  .emergencyCall:is(:hover, :active) { background: var(--red-emergency); }
 }
-
 .floatingBoxItem .emergencyIcon { --shadow-rgb: var(--red-emergency-rgb); background: var(--red-emergency-dark); color: var(--color-text-inverse); box-shadow: var(--elevation-2); }
 .floatingBoxItem:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }

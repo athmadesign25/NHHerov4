@@ -117,13 +117,13 @@
 }
 
 .menu .aarogyamLogo {
-  width: calc(var(--space-96) - var(--space-4));
-  height: var(--space-40);
+  width: calc((var(--space-96) - var(--space-4)) * 1.1);
+  height: calc(var(--space-40) * 1.1);
 }
 
 .menu .oneLogo {
-  width: calc(var(--space-64) + var(--space-4));
-  height: calc(var(--space-56) + var(--space-2));
+  width: calc((var(--space-64) + var(--space-4)) * 1.2);
+  height: calc((var(--space-56) + var(--space-2)) * 1.2);
 }
 
 .menu .tag {

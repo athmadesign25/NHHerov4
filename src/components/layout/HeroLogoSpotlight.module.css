@@ -35,7 +35,7 @@
   transition-timing-function: var(--ease-standard);
 }
 
-/* Keep one progressive blur behind the nav's white light fields. */
+/* Keep the corner blur behind the nav's white spotlight. */
 .topBlur {
   position: absolute;
   inset: 0;
@@ -61,19 +61,6 @@
     ellipse calc(var(--spotlight-radius-x) + var(--space-64)) var(--spotlight-radius-y)
     at calc(var(--spotlight-origin-x) + var(--space-64)) calc(var(--space-64) + var(--nav-height) / 2),
     var(--black) 20%, rgba(var(--black-rgb), 0.6) 50%, transparent);
-}
-
-/* Half of the source sits above the page; only a soft upper-edge wash remains. */
-.edge {
-  position: absolute;
-  right: 0;
-  top: calc(-1 * var(--space-40));
-  width: 100%;
-  height: var(--space-80);
-  border-radius: var(--radius-full);
-  background: rgba(var(--white-rgb), 0.4);
-  filter: blur(var(--space-32));
-  opacity: 0.9;
 }
 
 .light {

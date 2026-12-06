@@ -13,7 +13,7 @@ export const SERVICE_CENTRES = [
   { label: "Orthopaedics", icon: Bone, href: "/centre-of-excellence/orthopaedics" },
   { label: "Image Guided Therapy", icon: ScanLine, href: "/centre-of-excellence/image-guided-therapy" },
   { label: "Robotic Surgery", icon: Bot, href: "/centre-of-excellence/robotic-surgery" },
-  { label: "Solid-Organ & Bone Marrow Transplant", icon: Dna, href: "/centre-of-excellence/haematology-bmt" },
+  { label: "Solid-Organ & Bone Marrow Transplant", lines: ["Solid-Organ &", "Bone Marrow Transplant"], icon: Dna, href: "/centre-of-excellence/haematology-bmt" },
   { label: "Renal Sciences", icon: Bean, href: "/centre-of-excellence/nephrology" },
 ];
 export const SERVICE_TILES = [
@@ -32,7 +32,7 @@ interface ServiceMenuSection {
   imageSizes?: string;
   alt: string;
   groups: { title: string; links: { label: string; href: string; icon?: LucideIcon; lines?: string[]; image?: string; imageTreatment?: "cutout" | "portrait" | "ambulance" | "diagnostics" | "clinical"; tag?: string }[] }[];
-  brands?: { label: string; href: string; logo: string; background: string; logoShape?: "wide" | "portrait"; descriptor?: string; tag?: string }[];
+  brands?: { label: string; href: string; logo: string; logoShape?: "wide" | "portrait"; descriptor?: string; tag?: string }[];
   notice?: string;
   footer?: { label: string; href: string };
 }
@@ -45,8 +45,8 @@ export const SERVICE_MENU_SECTIONS: ServiceMenuSection[] = [
       { title: "Health checkups", links: [{ label: "Book Health Checkup", href: SERVICE_TILES[1].href, lines: SERVICE_TILES[1].lines, image: "/health-packages/diabetes.png", imageTreatment: "cutout" }] },
     ],
     brands: [
-      { label: "Aarogyam", href: SERVICE_TILES[3].href, logo: "/navigation/services/aarogyam-logo.svg", background: "/navigation/services/aarogyam-clinic.webp", logoShape: "wide", tag: "Clinic" },
-      { label: "Narayana One Health", href: "/search?q=One%20Health", logo: "/navigation/services/one-health-logo.svg", background: "/navigation/services/one-health-clinic.webp", logoShape: "portrait", tag: "Clinic" },
+      { label: "Aarogyam", href: SERVICE_TILES[3].href, logo: "/navigation/services/aarogyam-logo.svg", logoShape: "wide", tag: "Clinic" },
+      { label: "Narayana One Health", href: "/search?q=One%20Health", logo: "/navigation/services/one-health-logo.svg", logoShape: "portrait", tag: "Membership" },
     ],
   },
   {

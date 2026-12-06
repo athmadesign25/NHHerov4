@@ -5,7 +5,7 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Activity, Baby, Droplets, HeartPulse, ScanLine, Stethoscope } from "lucide-react";
+import { Activity, ArrowRight, Baby, Droplets, HeartPulse, ScanLine, Stethoscope } from "lucide-react";
 import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import HospitalCarousel from "@/components/ui/HospitalCarousel";
 import { NearbySpecialistsCarousel } from "@/components/ui/NearbyClinicalCarousels";
@@ -94,7 +94,7 @@ export default function EmergencyLocationContent({ location, cities }: { locatio
     <section id="emergency-location-hospitals" className={`${shared.section} ${shared.container} ${styles.followingSection}`} aria-labelledby="emergency-city-hospitals-title">
       <div className={shared.sectionHeader}><h2 id="emergency-city-hospitals-title" className={shared.sectionTitle}>{sectionCopy(location.hospitalTitle)}</h2></div>
       <HospitalCarousel hospitals={hospitals} theme="light" compact />
-      <div className={shared.centerAction}><Link href="/hospitals-clinics" className={sectionButton.button} data-section-action>Explore all care centres</Link></div>
+      <div className={shared.centerAction}><Link href="/hospitals-clinics" className={shared.exploreLink}><span className={shared.exploreLabel}>Explore our care centres</span><ArrowRight aria-hidden="true" /></Link></div>
     </section>
 
     <div className={`${shared.section} ${shared.container} ${styles.followingSection} ${styles.doctorsSection}`}>

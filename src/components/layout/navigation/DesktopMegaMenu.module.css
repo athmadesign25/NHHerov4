@@ -6,12 +6,25 @@
   left: var(--menu-panel-inset);
   right: var(--menu-panel-inset);
   height: min(calc(var(--space-128) * 4 + var(--space-32)), calc(100dvh - var(--nav-height) - var(--band-height, 0px) - var(--space-32)));
+  z-index: 5;
+}
+
+/* Keep hit testing stable while the panel's visual surface reveals. */
+.shell::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: var(--space-12);
+}
+
+.surface {
+  position: relative;
+  height: 100%;
   overflow: hidden;
   isolation: isolate;
   border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--elevation-5);
-  z-index: 5;
   animation: menuReveal var(--duration-slower) var(--ease-out) backwards;
 }
 .slide { position: relative; height: 100%; min-height: 100%; }
@@ -64,5 +77,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shell { animation: none; }
+  .surface { animation: none; }
 }

@@ -21,6 +21,7 @@ export interface BlogArticleCardProps {
   mediaType?: "article" | "video";
   landscape?: boolean;
   readingPreview?: boolean;
+  textShadeOnHover?: boolean;
   showArrow?: boolean;
   spotlight?: boolean;
   sectionActions?: boolean;
@@ -51,6 +52,7 @@ export default function BlogArticleCard({
   mediaType = "article",
   landscape = false,
   readingPreview = false,
+  textShadeOnHover = false,
   showArrow = true,
   spotlight = false,
   sectionActions = false,
@@ -92,7 +94,7 @@ export default function BlogArticleCard({
   const isVideo = mediaType === "video";
   const play = isVideo ? onPlay : undefined;
   const interactive = Boolean(href || play);
-  const surfaceClass = `${styles.surface}${landscape ? ` ${styles.landscape}` : ""}${isVideo ? ` ${styles.video}` : ""}${readingPreview ? ` ${styles.readingPreview}` : ""}${interactive ? ` ${styles.interactive}` : ""}${hasImage ? "" : ` ${styles.withoutImage}`}`;
+  const surfaceClass = `${styles.surface}${landscape ? ` ${styles.landscape}` : ""}${isVideo ? ` ${styles.video}` : ""}${readingPreview ? ` ${styles.readingPreview}` : ""}${textShadeOnHover ? ` ${styles.textShadeOnHover}` : ""}${interactive ? ` ${styles.interactive}` : ""}${hasImage ? "" : ` ${styles.withoutImage}`}`;
   const actionLabel = isVideo ? `Play ${title}` : title;
 
   const content = (
@@ -132,7 +134,7 @@ export default function BlogArticleCard({
           </div>
         )}
         <div className={styles.titleRow}>
-          <Heading className={styles.title} title={title}>{title}</Heading>
+          <Heading className={styles.title} title={title}>{textShadeOnHover ? <span>{title}</span> : title}</Heading>
           {showArrow && href && !isVideo && !readingPreview && <ArrowRight className={styles.arrow} strokeWidth={2.5} aria-hidden="true" />}
         </div>
         {readingPreview && href && <span className={`${styles.readMore} ${sectionActions ? sectionButton.dark : ""}`} data-section-action={sectionActions || undefined}>Read more</span>}

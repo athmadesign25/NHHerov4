@@ -230,16 +230,19 @@
   filter: brightness(1.12) saturate(100%);
 }
 
-.cardOverlay {
+/* The shade tracks the actual copy height, including wrapped metrics. */
+.cardTextWrap::before {
+  content: "";
   position: absolute;
   inset: 0;
-  background: var(--card-doctor-scrim);
-  backdrop-filter: blur(var(--space-6));
-  -webkit-backdrop-filter: blur(var(--space-6));
-  -webkit-mask-image: var(--card-doctor-mask);
-  mask-image: var(--card-doctor-mask);
-  z-index: 3;
-  transition: background var(--duration-emphasis) ease, opacity var(--duration-emphasis) ease;
+  z-index: -1;
+  background: linear-gradient(to top,
+    rgba(var(--black-rgb), 0.76),
+    rgba(var(--black-rgb), 0.5) 58%,
+    transparent);
+  backdrop-filter: blur(var(--space-4));
+  -webkit-backdrop-filter: blur(var(--space-4));
+  mask-image: linear-gradient(to bottom, transparent, var(--black) var(--space-40));
   pointer-events: none;
 }
 
@@ -488,14 +491,6 @@
     display: block !important;
     opacity: 1 !important;
     transform: translateX(0) !important;
-  }
-
-  /* Reduce overlay darkness since there is less text */
-  .specialityCard .cardOverlay {
-    background: linear-gradient(to top,
-        rgba(var(--black-rgb), 0.7) 0%,
-        rgba(var(--black-rgb), 0.1) 50%,
-        rgba(var(--black-rgb), 0) 100%) !important;
   }
 
   /* Disable hover transform on card image for mobile */

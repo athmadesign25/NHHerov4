@@ -5,7 +5,7 @@ import Image, { getImageProps } from "next/image";
 import HeroBottomBlur from "@/components/ui/HeroBottomBlur";
 import type Lenis from "lenis";
 import { motion, useReducedMotion } from "framer-motion";
-import { Activity, Award, Brain, Clock3, HeartPulse, LayoutList, MapPin, Play, ShieldCheck, Stethoscope, Users, X } from "lucide-react";
+import { Activity, ArrowRight, Award, Brain, Clock3, HeartPulse, LayoutList, MapPin, Play, ShieldCheck, Stethoscope, Users, X } from "lucide-react";
 import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import EmergencyCareExplorer from "./EmergencyCareExplorer";
 import EmergencyLocationContent from "./EmergencyLocationContent";
@@ -20,7 +20,6 @@ import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import BlogArticleCard from "@/components/blog/BlogArticleCard";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import WholeCardCarousel from "@/components/ui/WholeCardCarousel";
-import sectionButton from "@/components/ui/SectionButton.module.css";
 import EmergencyCardStats from "./EmergencyCardStats";
 import EmergencyFeatureCard from "./EmergencyFeatureCard";
 import navStyles from "@/components/layout/Navbar.module.css";
@@ -248,7 +247,7 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
     {(active === "overview" || active === "expertise") && <section id="expertise" className={`${styles.section} ${styles.container}`} aria-labelledby="expertise-title">
       <motion.div {...reveal} className={styles.sectionHeader}><h2 id="expertise-title" className={styles.sectionTitle}>{content.team.title}</h2><p className={styles.subtitle}>{content.team.subtitle}</p></motion.div>
       <div className={styles.teamGrid}>{content.team.items.slice(0, active === "expertise" ? content.team.items.length : 6).map((item, index) => { const Icon = teamIcons[index]; return <motion.article {...reveal} key={item.title} className={styles.teamCard}><span key="icon" className={styles.iconBox}><Icon aria-hidden="true" /></span><div key="copy"><h3>{item.title}</h3><p>{item.subtitle}</p></div></motion.article>; })}</div>
-      {active === "overview" && <div className={styles.centerAction}><button type="button" className={sectionButton.button} data-section-action onClick={() => changeTab("expertise")}>Explore our expertise</button></div>}
+      {active === "overview" && <div className={styles.centerAction}><button type="button" className={styles.exploreLink} onClick={() => changeTab("expertise")}><span className={styles.exploreLabel}>Explore our expertise</span><ArrowRight aria-hidden="true" /></button></div>}
     </section>}
 
     {active === "expertise" && <>
@@ -279,7 +278,7 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
           <EmergencyLocationPicker value={city} options={hospitalCities.map(item => ({ value: item.label, label: item.label }))} onChange={setCity} />
         </motion.div>
         <HospitalCarousel key={city} hospitals={hospitals} theme="light" compact />
-        <div className={styles.centerAction}><Link href="/hospitals-clinics" className={sectionButton.button} data-section-action>Explore all care centres</Link></div>
+        <div className={styles.centerAction}><Link href="/hospitals-clinics" className={styles.exploreLink}><span className={styles.exploreLabel}>Explore our care centres</span><ArrowRight aria-hidden="true" /></Link></div>
         {hospitals.length === 0 && <p className={styles.empty}>No locations are listed for this city on the current directory. <a href={CALL}>Call {PHONE}</a> for assistance.</p>}
       </div>
     </section>}

@@ -1311,16 +1311,8 @@
   -webkit-backdrop-filter: blur(var(--blur-md));
   z-index: 0;
 }
-.menuBridge {
-  position: absolute;
-  top: 100%;
-  left: var(--desktop-menu-inset);
-  right: var(--desktop-menu-inset);
-  height: var(--space-12);
-  z-index: 3;
-}
 @media (max-width: 1099px) {
-  .navMenuOverlay, .menuBridge { display: none; }
+  .navMenuOverlay { display: none; }
 }
 .desktopNav .navLink[aria-expanded="false"] svg { transform: rotate(0); }
 .desktopNav .navLink[aria-expanded="true"] svg { transform: rotate(180deg); }

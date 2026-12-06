@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { motion, AnimatePresence, useInView } from "framer-motion";
-import { ChevronLeft, ChevronRight, Play, Pause, Volume2, VolumeX, Quote } from "lucide-react";
+import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
+import { ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react";
 import styles from "./PatientStories.module.css";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import { duration, ease } from "@/lib/motion";
 
 const initialCards = [
   {
@@ -94,7 +95,7 @@ const initialCards = [
 ];
 
 const CARDS_COUNT = initialCards.length;
-const CARD_STEP = 572; // 528px card width + 44px gap
+const DESKTOP_STORIES_PER_VIEW = 4;
 
 /**
  * Word-by-word Karaoke / Ascending Highlight Caption Component
@@ -387,11 +388,12 @@ function MobileStoryCard({ card, index, isMuted, onToggleMute, onVisible }: any)
 }
 
 export default function PatientStories() {
-  const sectionRef = useRef<HTMLElement>(null);
+  const desktopViewportRef = useRef<HTMLDivElement>(null);
+  const isDesktopRowInView = useInView(desktopViewportRef, { amount: 0.5 });
+  const reduceMotion = useReducedMotion();
   const [mobileActiveIndex, setMobileActiveIndex] = useState(0);
-  const [activeRealIndex, setActiveRealIndex] = useState(0);
 
-  const [centerIndex, setCenterIndex] = useState(0);
+  const [firstStoryIndex, setFirstStoryIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [hoveredRealIndex, setHoveredRealIndex] = useState<number | null>(null);
 
@@ -425,22 +427,20 @@ export default function PatientStories() {
 
   const goNext = () => {
     setDirection(1);
-    setCenterIndex((prev) => (prev + 1) % CARDS_COUNT);
+    setFirstStoryIndex((prev) => (prev + 1) % CARDS_COUNT);
   };
   const goPrev = () => {
     setDirection(-1);
-    setCenterIndex((prev) => (prev - 1 + CARDS_COUNT) % CARDS_COUNT);
+    setFirstStoryIndex((prev) => (prev - 1 + CARDS_COUNT) % CARDS_COUNT);
   };
 
-  const NUM_SLOTS = 5;
-  const slots = Array.from({ length: NUM_SLOTS }, (_, slotPos) => {
-    const offset = slotPos - 2;
-    const realIndex = ((centerIndex + offset) % CARDS_COUNT + CARDS_COUNT) % CARDS_COUNT;
-    return { slotPos, realIndex };
-  });
+  const desktopStories = Array.from(
+    { length: DESKTOP_STORIES_PER_VIEW },
+    (_, slot) => (firstStoryIndex + slot) % CARDS_COUNT,
+  );
 
   return (
-    <section ref={sectionRef} className={styles.sectionWrap} data-nav-theme="dark">
+    <section className={styles.sectionWrap} data-nav-theme="dark">
       <div className={styles.section} id="patient-stories">
         {/* Header Container */}
         <div className={`container ${styles.headerContainer}`}>
@@ -485,94 +485,53 @@ export default function PatientStories() {
           viewport={{ once: true, margin: "-30px" }}
           transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1], delay: 0.68 }}
         >
-          {/* DESKTOP LAYOUT */}
-          <div className={`${styles.trackViewport} ${styles.desktopOnly}`}>
-            <div className={styles.track}>
-              {slots.map(({ slotPos, realIndex }) => {
-                const card = initialCards[realIndex];
-                const isCenterSlot = slotPos === 2;
-                const isActive =
-                  hoveredRealIndex !== null
-                    ? realIndex === hoveredRealIndex
-                    : isCenterSlot;
-                const isHovered = realIndex === hoveredRealIndex;
-                const isMuted = mutedStates[realIndex];
-                const slideOffsetEnter = direction * 48;
-                const slideOffsetExit = direction * -48;
+          <div className={`${styles.desktopCarousel} ${styles.desktopOnly}`}>
+            <button type="button" className={styles.arrowBtn} onClick={goPrev} aria-label="Previous story">
+              <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
+            </button>
 
-                return (
-                  <div
-                    key={`slot-${slotPos}`}
-                    style={{
-                      position: "absolute",
-                      left: `${slotPos * CARD_STEP}px`,
-                      top: 0,
-                    }}
-                  >
-                    <AnimatePresence mode="popLayout" initial={false}>
-                      <motion.div
-                        key={`card-${realIndex}`}
-                        initial={{
-                          opacity: 0,
-                          filter: "blur(8px)",
-                          x: slideOffsetEnter,
-                          scale: 0.97,
-                        }}
-                        animate={{
-                          opacity: 1,
-                          filter: "blur(0px)",
-                          x: 0,
-                          scale: 1,
-                        }}
-                        exit={{
-                          opacity: 0,
-                          filter: "blur(8px)",
-                          x: slideOffsetExit,
-                          scale: 0.97,
-                        }}
-                        transition={{
-                          duration: 0.55,
-                          ease: [0.22, 1, 0.36, 1],
-                        }}
-                      >
-                        <StoryCard
-                          card={card}
-                          cardRealIndex={realIndex}
-                          isActive={isActive}
-                          isHovered={isHovered}
-                          isMuted={isMuted}
-                          onToggleMute={() => toggleMute(realIndex)}
-                          onMouseEnter={() => handleMouseEnter(realIndex)}
-                          onMouseLeave={handleMouseLeave}
-                        />
-                      </motion.div>
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
+            <div ref={desktopViewportRef} className={styles.trackViewport}>
+              <div className={styles.track}>
+                {desktopStories.map((realIndex, slot) => {
+                  const card = initialCards[realIndex];
+                  const isHovered = realIndex === hoveredRealIndex;
+                  const isActive = hoveredRealIndex === null
+                    ? isDesktopRowInView && slot === 0
+                    : isHovered;
+                  const slideOffset = reduceMotion ? 0 : direction * 24;
+
+                  return (
+                    <div key={slot} className={styles.storySlot}>
+                      <AnimatePresence mode="popLayout" initial={false}>
+                        <motion.div
+                          key={card.id}
+                          initial={{ opacity: 0, x: slideOffset }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -slideOffset }}
+                          transition={{ duration: reduceMotion ? 0 : duration.slower, ease: ease.out }}
+                        >
+                          <StoryCard
+                            card={card}
+                            cardRealIndex={realIndex}
+                            isActive={isActive}
+                            isHovered={isHovered}
+                            isMuted={mutedStates[realIndex]}
+                            onToggleMute={() => toggleMute(realIndex)}
+                            onMouseEnter={() => handleMouseEnter(realIndex)}
+                            onMouseLeave={handleMouseLeave}
+                          />
+                        </motion.div>
+                      </AnimatePresence>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
+
+            <button type="button" className={styles.arrowBtn} onClick={goNext} aria-label="Next story">
+              <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />
+            </button>
           </div>
-
-          <div className={`${styles.edgeFade} ${styles.edgeFadeLeft} ${styles.desktopOnly}`} aria-hidden />
-          <div className={`${styles.edgeFade} ${styles.edgeFadeRight} ${styles.desktopOnly}`} aria-hidden />
-
-          <button
-            type="button"
-            className={`${styles.arrowBtn} ${styles.arrowBtnLeft} ${styles.desktopOnly}`}
-            onClick={goPrev}
-            aria-label="Previous story"
-          >
-            <ChevronLeft size={22} strokeWidth={2} />
-          </button>
-
-          <button
-            type="button"
-            className={`${styles.arrowBtn} ${styles.arrowBtnRight} ${styles.desktopOnly}`}
-            onClick={goNext}
-            aria-label="Next story"
-          >
-            <ChevronRight size={22} strokeWidth={2} />
-          </button>
 
           {/* MOBILE/TABLET NATIVE SCROLL LAYOUT */}
           <div className={`${styles.mobileCarouselContainer} ${styles.mobileOnly}`}>

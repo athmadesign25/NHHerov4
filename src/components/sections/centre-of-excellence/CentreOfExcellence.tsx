@@ -120,8 +120,6 @@ function SpecialityCardItem({ spec, screenMode = "desktop" }: { spec: typeof SPE
           playsInline
         />
       )}
-      <div className={styles.cardOverlay} />
-
       <div className={styles.cardTextWrap}>
         {spec.stats && (
           <div className={styles.cardStats}>

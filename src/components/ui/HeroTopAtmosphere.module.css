@@ -1,19 +1,35 @@
-/* Three feathered blur strengths dissolve into the hero media below. */
+/* The full-width layer stays at the viewport edge as the navbar slides. */
 .atmosphere {
-  position: absolute;
-  inset: 0 0 auto;
+  position: fixed;
+  inset: var(--band-height, 0px) 0 auto;
   height: calc(var(--nav-height) + var(--space-96));
+  display: none;
+  z-index: 999;
+  pointer-events: none;
+}
+
+:global(body:has(section[data-nav-theme] h1, header[data-nav-theme] h1)) .atmosphere {
+  display: block;
+}
+
+.atmosphere[data-suppressed] { visibility: hidden; }
+
+/* Fade each layer directly so the blur can always sample the hero behind it. */
+.atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   background: linear-gradient(to bottom,
     rgba(var(--navy-900-rgb), 0.16),
     rgba(var(--navy-900-rgb), 0.08) 40%,
     transparent);
-  z-index: 1;
-  pointer-events: none;
+  opacity: var(--hero-top-strength, 1);
 }
 
 .blur {
   position: absolute;
   inset: 0;
+  opacity: var(--hero-top-strength, 1);
   backdrop-filter: blur(var(--space-4));
   -webkit-backdrop-filter: blur(var(--space-4));
   mask-image: linear-gradient(to bottom, var(--black) 20%, transparent);
@@ -34,3 +50,12 @@
   -webkit-mask-image: linear-gradient(to bottom, var(--black), transparent 44%);
 }
 
+.edge {
+  position: absolute;
+  inset: calc(-1 * var(--space-40)) 0 auto;
+  height: var(--space-80);
+  border-radius: var(--radius-full);
+  background: rgba(var(--white-rgb), 0.4);
+  filter: blur(var(--space-32));
+  opacity: calc(0.9 * var(--hero-top-strength, 1));
+}

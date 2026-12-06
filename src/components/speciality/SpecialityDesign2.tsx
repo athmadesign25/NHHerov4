@@ -23,7 +23,6 @@ import DoctorOverviewCarousel from "@/components/ui/DoctorOverviewCarousel";
 import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import AboutSpecialitySection from "./AboutSpecialitySection";
-import SpecialityMobileBookingFAB from "./SpecialityMobileBookingFAB";
 import SpecialityFeaturedDoctors from "./SpecialityFeaturedDoctors";
 import { duration, ease } from "@/lib/motion";
 import { useHeroShrink } from "@/lib/useHeroShrink";
@@ -2458,20 +2457,12 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
       <div ref={footerSentinelRef} style={{ height: "0px", width: "100%", pointerEvents: "none", opacity: 0 }} />
       </motion.div>
 
-      {/* Desktop quick clinical actions shared by speciality and COE detail pages */}
       <ClinicalFloatingSideActions
         consultHref="/book-an-appointment"
         conditionTitle={title}
-        hideOnMobile
-      />
-
-      {/* Mobile / MWeb Floating Action Dock */}
-      <SpecialityMobileBookingFAB
-        title={title}
-        subtitle="Expert clinical care"
-        phone="08067506836"
-        findSpecialistHref="/doctors"
-        isVisible={isFabVisible}
+        supportPhone="08067506836"
+        mobileConsultHref="/doctors"
+        mobileVisible={isFabVisible}
       />
     </div>
   );

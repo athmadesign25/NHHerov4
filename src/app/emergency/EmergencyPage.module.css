@@ -646,3 +646,23 @@
   mask-image: linear-gradient(to top, var(--black) 40%, rgba(var(--black-rgb), 0.8) 60%, rgba(var(--black-rgb), 0.3) 85%, transparent);
   -webkit-mask-image: linear-gradient(to top, var(--black) 40%, rgba(var(--black-rgb), 0.8) 60%, rgba(var(--black-rgb), 0.3) 85%, transparent);
 }
+
+.exploreLink {
+  composes: action from "../../components/layout/navigation/MenuAction.module.css";
+  min-height: var(--space-48);
+  padding-block: var(--space-8);
+  font-size: var(--font-size-base);
+}
+.exploreLabel {
+  composes: label from "../../components/layout/navigation/MenuAction.module.css";
+}
+.exploreLink svg {
+  width: var(--space-16);
+  height: var(--space-16);
+  flex-shrink: 0;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+.exploreLink:is(:hover, :focus-visible) svg { transform: translateX(var(--space-4)); }
+@media (prefers-reduced-motion: reduce) {
+  .exploreLink svg { transition: none; transform: none; }
+}
