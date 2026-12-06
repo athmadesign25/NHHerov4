@@ -133,17 +133,14 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     const refresh = () => {
       const time = Date.now();
       setNow(time);
-      const current = latest.current;
-      if (current.stage === "confirmation" && current.confirmedRetryUntil !== undefined && time >= current.confirmedRetryUntil) {
-        update(keepConfirmedHospitalPayment(current));
-      }
+
     };
-    if (!draft.failureHold && !draft.confirmedRetryUntil) return;
+    if (!draft.failureHold) return;
     refresh();
     const timer = window.setInterval(refresh, 1000);
     window.addEventListener("focus", refresh);
     return () => { window.clearInterval(timer); window.removeEventListener("focus", refresh); };
-  }, [draft.failureHold, draft.confirmedRetryUntil, draft.stage]);
+  }, [draft.failureHold, draft.stage]);
   useEffect(() => {
     if (options.inline) return;
     const pop = () => {

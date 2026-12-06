@@ -168,7 +168,9 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light", r
       });
     };
     const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
-    if (lenis) { lenis.resize(); lenis.scrollTo(top, { immediate: !!reduced, duration: duration.slowest, onComplete: complete }); }
+    // A paused controller ignores scrollTo; keep visible section links usable
+    // through the native path instead of changing only the URL hash.
+    if (lenis && !lenis.isStopped) { lenis.resize(); lenis.scrollTo(top, { immediate: !!reduced, duration: duration.slowest, onComplete: complete }); }
     else {
       const settled = () => {
         clearTimeout(unlockTimer.current);

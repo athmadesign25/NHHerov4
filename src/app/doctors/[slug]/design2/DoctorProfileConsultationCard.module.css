@@ -1,5 +1,6 @@
 .card {
   --location-surface: var(--color-bg-card);
+  --location-interactive-surface: var(--slate-50);
   position: relative;
   isolation: isolate;
   display: grid;
@@ -33,13 +34,14 @@
   align-items: center;
   justify-content: center;
   width: var(--space-80);
-  min-height: var(--space-32);
-  padding: var(--space-6) var(--space-10);
+  box-sizing: border-box;
+  height: var(--space-32);
+  padding: 0 var(--space-10);
   border-start-start-radius: var(--radius-lg);
   border-end-end-radius: var(--radius-lg);
   background: linear-gradient(110deg, var(--blue-900), var(--blue-700));
   color: var(--white);
-  font-size: var(--font-size-2xs);
+  font-size: var(--font-size-xs);
   font-weight: 700;
   line-height: var(--leading-normal);
   text-transform: none;
@@ -59,7 +61,7 @@
 .content { display: flex; flex-direction: column; gap: var(--space-20); min-width: 0; padding: var(--space-20); }
 .card[data-has-image="true"] .content { grid-column: 2; padding-inline-start: var(--space-24); }
 .identity { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
-.identity h3 { margin: 0; color: var(--color-text); font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-normal); overflow-wrap: anywhere; }
+.identity h3 { margin: 0; color: var(--color-text); font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-body); overflow-wrap: anywhere; }
 .distance.distance { position: relative; z-index: 2; margin: 0; }
 .directionIcon { width: var(--space-16); height: var(--space-16); flex-shrink: 0; }
 .booking { display: flex; align-items: last baseline; flex-wrap: wrap; gap: var(--space-4) var(--space-16); margin-top: auto; }
@@ -81,21 +83,21 @@
 .action::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: var(--radius-lg); }
 .card .action:focus-visible { outline: none; }
 .action:focus-visible::after { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
-.card:has(.action:focus-visible), .card:has(.action:active) { --location-surface: var(--color-primary-light); border-color: var(--color-primary); }
+.card:has(.action:focus-visible), .card:has(.action:active) { --location-surface: var(--location-interactive-surface); border-color: var(--color-primary); }
 .action:focus-visible, .action:active { color: var(--color-primary-dark); }
 @media (hover: hover) {
-  .card[data-bookable="true"]:hover:not(:has(.distance:hover)) { --location-surface: var(--color-primary-light); border-color: rgba(var(--blue-brand-rgb), .3); }
+  .card[data-bookable="true"]:hover:not(:has(.distance:hover)) { --location-surface: var(--location-interactive-surface); border-color: var(--slate-400); }
   .card[data-bookable="true"]:hover:not(:has(.distance:hover)) .action { color: var(--color-primary-dark); }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .card[data-bookable="true"]:hover:not(:has(.distance:hover)) .image { transform: scale(1.04); }
 }
 @media (min-width: 768px) {
-  .kindTag { font-size: var(--font-size-sm); line-height: var(--leading-body); }
+  .kindTag { font-size: var(--font-size-sm); }
 }
 @media (max-width: 639px) {
   .content { padding: var(--space-16); gap: var(--space-16); }
-  .kindTag { min-height: var(--space-24); padding: var(--space-4) var(--space-8); }
+  .kindTag { height: var(--space-24); padding-inline: var(--space-8); }
   .card[data-mode="hospital"][data-has-image="false"] .content { padding-block-start: calc(var(--space-24) + var(--space-16)); }
 }
 @media (prefers-reduced-motion: reduce) { .card, .image, .action { transition: none; } }

@@ -191,6 +191,11 @@
   }
 }
 @keyframes enterLoginStep { from { transform: translateX(var(--login-step-offset)); } }
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .stepContent:is([data-login-step="otp"], [data-login-step="edit"]) { animation-name: enterMobileLoginStep; }
+}
+@keyframes enterMobileLoginStep { from { opacity: 0; transform: translateY(var(--space-16)); } to { opacity: 1; transform: translateY(0); } }
+
 
 
 .intro p, .verification p { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }

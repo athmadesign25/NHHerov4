@@ -66,8 +66,8 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
     </header>}
     {complete ? <div ref={confirmation} className={styles.confirmation} tabIndex={-1} role="status">
       <SuccessMark />
-      <h3>Callback requested</h3>
-      <p>Our team will contact you on the number provided.</p>
+      <h3>Demo request complete</h3>
+      <p>No callback has been submitted. Call our booking team for assistance.</p>
       <button type="button" className={styles.secondaryButton} onClick={() => {
         setComplete(false);
         requestAnimationFrame(() => {

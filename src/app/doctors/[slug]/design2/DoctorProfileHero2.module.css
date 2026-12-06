@@ -19,23 +19,28 @@
 .breadcrumbs li { font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; }
 .breadcrumbs a { background-image: linear-gradient(currentColor, currentColor); background-repeat: no-repeat; background-position: left bottom; background-size: 0% var(--space-1); transition: background-size var(--duration-base) var(--ease-out) !important; }
 .breadcrumbs a:focus-visible, .breadcrumbs a:active { background-size: 100% var(--space-1); }
-.headingRow { display: flex; align-items: flex-start; gap: var(--space-8); min-width: 0; color: var(--color-text-inverse); font-size: clamp(var(--font-size-3xl), 3.5vw, var(--font-size-5xl)); line-height: var(--leading-tight); font-weight: 600; letter-spacing: -.025em; }
-.name { position: relative; flex: 0 1 auto; min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
-.share { display: flex; align-items: center; flex: 0 0 auto; min-height: 1lh; transition: opacity var(--duration-base) var(--ease-out); }
-.identity h1 { margin: 0; color: inherit; font: inherit; letter-spacing: inherit; }
-/* Reuse the listing's decorative wipe without hiding the readable heading. */
-.nameSweep { position: absolute; inset: 0; display: flex; align-items: flex-start; pointer-events: none; }
-.clinicalDetails { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; margin-top: var(--space-16); color: var(--slate-100); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 400; }
+.headingRow { display: flex; align-items: flex-start; column-gap: var(--space-4); min-width: 0; overflow-wrap: anywhere; text-wrap: balance; color: var(--color-text-inverse); font-size: clamp(var(--font-size-3xl), 3.5vw, var(--font-size-5xl)); line-height: var(--leading-tight); font-weight: 600; letter-spacing: -.025em; }
+.headingRow .name { min-width: 0; margin: 0; color: inherit; font: inherit; letter-spacing: inherit; }
+/* The trigger reserves its width and supplies the 8px inset to the visible disc. */
+.share { position: relative; display: flex; flex: none; align-items: center; height: 1lh; transition: opacity var(--duration-base) var(--ease-out); }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .name { background-image: linear-gradient(90deg, var(--color-text-inverse) 40%, var(--color-heading-wipe) 48%, var(--red-500) 56%, var(--color-text-inverse) 64%); background-size: 400% 100%; background-clip: text; -webkit-text-fill-color: transparent; animation: nameSweep calc(var(--duration-slowest) * 2) var(--ease-standard) backwards; }
+  @keyframes nameSweep { from { background-position-x: 100%; } to { background-position-x: 0%; } }
+}
+.clinicalDetails { --clinical-row-height: var(--space-24); display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--space-12); min-width: 0; margin-top: var(--space-4); color: var(--slate-100); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 400; }
+.clinicalDetails:empty { display: none; }
+.mobileSpeciality { display: none; }
 .identityMeta { display: flex; flex-wrap: nowrap; align-items: center; min-width: 0; gap: var(--space-8); }
 .speciality { flex: 0 1 auto; min-width: 0; margin: 0; font: inherit; font-weight: 500; overflow-wrap: anywhere; }
 .experience { display: inline-flex; flex: 0 0 auto; align-items: baseline; gap: var(--space-8); font: inherit; font-weight: 500; white-space: nowrap; }
-.credentials { display: grid; min-width: 0; }
-.language { display: flex; align-items: center; min-height: var(--space-32); margin: 0; font: inherit; overflow-wrap: anywhere; }
+.credentials { display: grid; row-gap: var(--space-4); min-width: 0; }
+.language { display: flex; align-items: center; min-height: var(--clinical-row-height); margin: 0; font: inherit; overflow-wrap: anywhere; }
 .hero :is(a, button):not(dialog *, [popover] *):focus-visible { outline-color: var(--white); }
 .srOnly { position: absolute; width: var(--space-1); height: var(--space-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hero[data-portrait="false"] .content { padding-top: var(--space-48); }
 @media (min-width: 768px) {
-  .clinicalDetails { font-size: var(--font-size-base); line-height: var(--leading-body); }
+  .headingRow { column-gap: var(--space-8); }
+  .clinicalDetails { --clinical-row-height: calc(var(--space-24) + var(--space-4)); row-gap: var(--space-16); margin-top: var(--space-8); font-size: var(--font-size-base); line-height: var(--leading-body); }
   .hero { min-height: calc(var(--space-128) * 4); }
   .portrait { left: 40%; }
   .photo { object-position: center 25%; }
@@ -48,10 +53,9 @@
 @media (max-width: 767px) {
   .breadcrumbs.breadcrumbs { margin-bottom: var(--space-16); }
   .breadcrumbs a { display: inline-flex; align-items: center; min-height: var(--target); }
-  .identityMeta { align-items: center; }
-  .clinicalDetails, .credentials { gap: 0; }
-  .clinicalDetails { margin-top: var(--space-12); }
-  .language { min-height: var(--space-32); }
+  .identityMeta { display: none; }
+  .mobileSpeciality { display: block; align-content: center; margin: 0; min-height: var(--clinical-row-height); font: inherit; font-weight: 500; overflow-wrap: anywhere; }
+  .mobileExperience { white-space: nowrap; }
   .content { padding-block: var(--space-128) var(--space-24); }
   .portrait { bottom: 30%; }
   .hero[data-portrait="false"] .photoFallback { display: none; }
@@ -61,9 +65,8 @@
   .share { opacity: 0; pointer-events: none; }
   .hero:hover .share, .hero:focus-within .share, .share:has([data-share-open]) { opacity: 1; pointer-events: auto; }
 }
-@media (prefers-reduced-motion: reduce) { .nameSweep { display: none; } .share, .breadcrumbs a { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .share, .breadcrumbs a { transition: none !important; } }
 @media (forced-colors: active) {
-  .nameSweep { display: none; }
   .scrim, .portrait { display: none; }
   .hero { background: Canvas; color: CanvasText; }
   .hero :is(h1,p,dd,strong,a) { color: CanvasText; }

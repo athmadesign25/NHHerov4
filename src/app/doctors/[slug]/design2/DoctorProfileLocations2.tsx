@@ -5,7 +5,6 @@ import { selectDesign17ProfileHospital } from "@/features/search/design17Profile
 import { getDesign20BookingDoctor } from "@/features/search/design20Directory";
 import { getDoctorProfileHospitalImage } from "@/features/search/doctorProfileHospitalImages";
 import DoctorProfileConsultationCard from "./DoctorProfileConsultationCard";
-import DoctorProfileCallBanner from "./DoctorProfileCallBanner";
 import styles from "./DoctorProfileDesign2.module.css";
 
 interface Props {
@@ -19,7 +18,7 @@ export default function DoctorProfileLocations2({ doctor, hospitals, onBook }: P
   const bookingDoctor = getDesign20BookingDoctor(doctor.id);
   const bookableHospitals = bookingDoctor?.locations?.map(location => location.name) ?? (bookingDoctor ? [bookingDoctor.hospital] : []);
   return <section id="profile-locations" className={styles.chapter} aria-labelledby="profile-locations-heading">
-    <header className={styles.chapterHeading}><h2 id="profile-locations-heading">Hospitals &amp; Clinics availability</h2></header>
+    <header className={styles.chapterHeading}><h2 id="profile-locations-heading">Hospitals &amp; clinics availability</h2></header>
     <ul className={styles.locations}>
       {hospitals.map(hospital => {
         const canBook = !!onBook && doctor.modes.hospital && bookableHospitals.includes(hospital);
@@ -32,6 +31,5 @@ export default function DoctorProfileLocations2({ doctor, hospitals, onBook }: P
         image={{ src: "/images/profile-locations/video-consultation-angled.webp", alt: "Doctor on a smartphone video consultation" }}
         onBook={onBook && bookingDoctor ? () => onBook("video", bookingDoctor.hospital) : undefined} />}
     </ul>
-    <DoctorProfileCallBanner />
   </section>;
 }

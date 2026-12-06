@@ -1,0 +1,58 @@
+.footer { container: slot-footer / inline-size; flex-shrink: 0; }
+
+.row {
+  --action-width: min(calc(100% * var(--booking-mobile-sheet-action-share)), calc(var(--space-80) * 3));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--action-width);
+  align-items: center;
+  gap: var(--space-12);
+  color: var(--d17-lite-ink);
+}
+
+.details { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); min-width: 0; }
+.price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-4); }
+.price strong { font-size: var(--font-size-base); line-height: var(--leading-none); font-weight: 600; }
+.price > span, .slotLine { color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
+.slotLine { flex-basis: 100%; font-variant-numeric: tabular-nums; }
+.slotLine strong { font-weight: 500; }
+.slotLine span { white-space: nowrap; }
+.tier { display: flex; }
+.tier:empty { display: none; }
+.tier > span { min-height: var(--space-20); padding-inline: var(--space-4); font-size: var(--font-size-2xs); }
+.tier svg { width: var(--space-12); height: var(--space-12); }
+
+.primary {
+  width: 100%;
+  min-height: var(--booking-mobile-cta-height);
+  padding: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  line-height: var(--leading-body);
+  cursor: pointer;
+}
+.primary:disabled { opacity: .5; cursor: not-allowed; }
+.primary:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
+@media (hover: hover) { .primary:hover:not(:disabled) { background: var(--color-primary-dark); } }
+@media (forced-colors: active) { .primary { border: var(--space-1) solid ButtonText; } }
+
+@media (min-width: 768px) {
+  .row:not([data-sheet]) .primary { min-height: var(--space-48); }
+}
+
+/* A phone sheet keeps its two-line summary when rotated. Inline cards adapt
+   to their actual width even when several share a desktop viewport. */
+@container slot-footer (min-width: 32rem) {
+  .row:not([data-sheet]) { gap: var(--space-16); }
+  .row:not([data-sheet]) .details { gap: var(--space-4) var(--space-8); }
+  .row:not([data-sheet]) .slotLine { order: -2; flex-basis: auto; color: inherit; font-size: var(--font-size-sm); }
+  .row:not([data-sheet]) .slotLine strong { font-weight: 600; }
+  .row:not([data-sheet]) .tier { order: -1; }
+  .row:not([data-sheet]) .tier > span { min-height: var(--space-24); padding-inline: var(--space-8); font-size: var(--font-size-xs); }
+  .row:not([data-sheet]) .tier svg { width: var(--space-16); height: var(--space-16); }
+  .row:not([data-sheet]) .price { margin-inline-start: auto; }
+}

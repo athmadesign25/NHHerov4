@@ -141,22 +141,23 @@ for (const status of ["failed", "cancelled"]) test(`dual-method online payment (
   assert.equal(confirmDesign20AfterPaymentInterruption({ ...payment, selection: { ...selection, mode: "video" } }, true, true, status, now), null);
 });
 
-test("confirmed payment retries keep one deadline across reloads and never release the appointment", () => {
+test("confirmed payment retries have no reservation deadline and never release the appointment", () => {
   const confirmed = confirmDesign20AfterPaymentInterruption(payment, true, true, "failed", now);
   const deadline = now + 15 * 60_000;
-  assert.equal(confirmed.confirmedRetryUntil, deadline);
+  assert.equal(confirmed.confirmedRetryUntil, undefined);
   const legacy = { ...confirmed };
   delete legacy.confirmedRetryUntil;
-  assert.equal(parseDesign20Draft(legacy).confirmedRetryUntil, deadline);
+  legacy.confirmedRetryUntil = deadline;
+  assert.equal(parseDesign20Draft(legacy).confirmedRetryUntil, undefined);
   const retry = startDesign20ConfirmedPayment(confirmed, true, true, now + 30_000);
   const interrupted = settleDesign20ConfirmedPayment(retry, "cancelled", now + 35_000);
-  assert.equal(parseDesign20Draft(interrupted).confirmedRetryUntil, deadline);
-  assert.equal(startDesign20ConfirmedPayment(interrupted, true, true, deadline), null);
+  assert.equal(parseDesign20Draft(interrupted).confirmedRetryUntil, undefined);
+  assert.equal(startDesign20ConfirmedPayment(interrupted, true, true, deadline).stage, "payment");
   const atHospital = keepConfirmedHospitalPayment(interrupted);
   assert.equal(atHospital.receipt, confirmed.receipt);
   assert.equal(atHospital.confirmedPaymentPending, undefined);
   assert.equal(atHospital.confirmedRetryUntil, undefined);
-  assert.deepEqual(settleDesign20ConfirmedPayment(retry, "failed", deadline), atHospital);
+  assert.equal(settleDesign20ConfirmedPayment(retry, "failed", deadline).confirmedPaymentPending, "failed");
   const paid = settleDesign20ConfirmedPayment(retry, "success", deadline);
   assert.equal(paid.receipt.ref, confirmed.receipt.ref);
   assert.equal(paid.confirmedRetryUntil, undefined);

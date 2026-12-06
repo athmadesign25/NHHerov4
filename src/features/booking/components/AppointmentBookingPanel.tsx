@@ -2,6 +2,7 @@
 
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import type { SavedPatient } from "../design14/patients";
+import SlotBookingFooter from "./SlotBookingFooter";
 import AppointmentPatientRow from "./AppointmentPatientRow";
 import type { SlotAccessGate } from "./SlotAccessPreview";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
@@ -14,7 +15,7 @@ import { X } from "lucide-react";
 import AppointmentSelector, { WalkInContact } from "@/app/search/designs/d20/AppointmentSelector";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { formatBookingDate } from "@/features/booking/format";
-import { EXECUTIVE_SLOT_PREVIEW, getExecutiveSlot } from "@/features/booking/executiveSlots";
+import { getExecutiveSlot } from "@/features/booking/executiveSlots";
 import type { AppointmentAvailability, BookingDoctorSummary } from "@/features/booking/types";
 import BookingAvatar from "@/features/booking/shared/BookingAvatar";
 import { duration, ease } from "@/lib/motion";
@@ -51,6 +52,7 @@ export interface AppointmentBookingPanelProps {
   actionRef?: RefObject<HTMLButtonElement | null>;
   editActionRef?: RefObject<HTMLButtonElement | null>;
   expanded?: boolean;
+  compactWhenEmpty?: boolean;
   onOpen?: () => void;
   secondaryAction?: ReactNode;
   memberStep?: { content: ReactNode };
@@ -64,7 +66,7 @@ export default function AppointmentBookingPanel({
   closeLabel = "Close appointment options",
   showDoctorImage = false,
   inMobileSheet = false,
-  id, headingRef, actionRef, editActionRef, expanded = true, onOpen,
+  id, headingRef, actionRef, editActionRef, expanded = true, compactWhenEmpty = false, onOpen,
   secondaryAction, editingSlot = false, slotGate, member, memberFeedback, onMemberChange, memberStep,
 }: AppointmentBookingPanelProps) {
   const generatedId = useId();
@@ -106,31 +108,30 @@ export default function AppointmentBookingPanel({
     }
     onChange(next, action);
   };
-  const showContinue = !slotGate && (expanded || Boolean(selection.time));
-  const appointmentDetails = expanded || selection.time ? <div className={presentation.selected}>
+  const showContinue = !slotGate && Boolean(selection.time);
+  const appointmentDetails = selection.time ? <div className={presentation.selected}>
     <div className={presentation.selectionDetails}>
       <div className={`${presentation.slotLine} ${styles.slotLine}`}>
-        <SlotSelectionValue selection={selection} reserveExecutiveSpace={expanded && selection.mode === "hospital" && Boolean(EXECUTIVE_SLOT_PREVIEW[selection.doctorId])}><strong aria-live="polite" aria-atomic="true">{selection.time
+        <SlotSelectionValue selection={selection}><strong aria-live="polite" aria-atomic="true">{selection.time
           ? <>{formatBookingDate(selection.date, "compact")}<span aria-hidden>·</span>{selection.time}</>
           : "Choose an available time"}</strong></SlotSelectionValue>
-        {!expanded && <button ref={editActionRef} type="button" className={presentation.editSelection} onClick={onOpen}
-          disabled={busy} aria-label="Change appointment date, time and consultation details" aria-expanded={false} aria-controls={panelId}><BookingActionLabel>Change</BookingActionLabel></button>}
+        <button ref={editActionRef} type="button" className={presentation.editSelection} onClick={onOpen}
+          disabled={busy} aria-label="Change appointment date, time and consultation details" aria-expanded={false} aria-controls={panelId}><BookingActionLabel>Change</BookingActionLabel></button>
       </div>
-      {!expanded && <span className={presentation.consultationSummary}>
+      <span className={presentation.consultationSummary}>
         {selection.mode === "hospital" ? <><ClinicLocationName location={selection.hospital} /><HospitalDirections location={selection.hospital} /></> : "Video consultation"}
-      </span>}
+      </span>
     </div>
-  </div> : <button type="button" className={presentation.summaryPrompt} onClick={onOpen}
+  </div> : compactWhenEmpty ? null : <button type="button" className={presentation.summaryPrompt} onClick={onOpen}
     disabled={busy} aria-expanded={false} aria-controls={panelId}><BookingActionLabel>Choose date &amp; time</BookingActionLabel></button>;
   const appointmentPrice = <div className={presentation.price}>
-    {editingSlot && <span>Consultation fee</span>}
     <strong>{price}</strong>{showOnwards && !selection.time && <span>onwards</span>}
     {getExecutiveSlot(selection) && <span className={styles.mobileExecutive}><ExecutiveSlotTag selection={selection} /></span>}
   </div>;
 
   return <div ref={root} className={styles.root}
     onAnimationEnd={event => { if (event.target === event.currentTarget) delete event.currentTarget.dataset.slotReveal; }}
-    data-appointment-booking-panel data-expanded={expanded} data-slot-access={expanded && !selectingMember && Boolean(slotGate) || undefined}>
+    data-appointment-booking-panel data-compact-empty={compactWhenEmpty && !expanded && !selection.time || undefined} data-expanded={expanded} data-slot-access={expanded && !selectingMember && Boolean(slotGate) || undefined}>
     {editingSlot && <span id={`${panelId}-edit-title`} className={styles.srOnly}>Edit slot</span>}
     <AnimatePresence initial={false} mode="popLayout">
       {expanded && <motion.div key="options" id={panelId}
@@ -166,7 +167,11 @@ export default function AppointmentBookingPanel({
       </motion.div>}
     </AnimatePresence>
     {expanded && !inMobileSheet && !selectingMember && !slotGate && <footer className={styles.walkInFooter}><WalkInContact /></footer>}
-    {!selectingMember && !(expanded && slotGate) && <motion.div layoutDependency={expanded} layout={projectControls ? "position" : false} layoutId={projectControls ? `${panelId}-summary` : undefined}
+    {expanded && !selectingMember && !slotGate && <SlotBookingFooter className={styles.summary} sheet={inMobileSheet}
+      selection={selection} price={price} showOnwards={showOnwards} disabled={disabled} onContinue={onContinue}
+      buttonRef={actionRef} layoutId={projectControls ? `${panelId}-summary` : undefined}
+      label={editingSlot ? (busy ? "Confirming…" : "Confirm") : (busy ? "Continuing…" : "Book appointment")} />}
+    {!expanded && !selectingMember && <motion.div layoutDependency={expanded} layout={projectControls ? "position" : false} layoutId={projectControls ? `${panelId}-summary` : undefined}
       className={`${presentation.summary} ${styles.summary}`}
       data-appointment-summary
       transition={{ layout: { duration: reduced ? 0 : duration.emphasis, ease: ease.out } }}>
@@ -175,12 +180,12 @@ export default function AppointmentBookingPanel({
         {appointmentDetails}
       </div>
       <div className={presentation.actionGroup}>
-        {secondaryAction}
         <button ref={actionRef} type="button" className={presentation.primary}
           aria-expanded={showContinue ? undefined : false} aria-controls={showContinue ? undefined : panelId}
           disabled={showContinue && disabled} onClick={showContinue ? onContinue : onOpen}>
           <span>{editingSlot ? (busy ? "Confirming…" : "Confirm") : (showContinue && busy ? "Continuing…" : "Book appointment")}</span>
         </button>
+        {secondaryAction}
       </div>
     </motion.div>}
   </div>;

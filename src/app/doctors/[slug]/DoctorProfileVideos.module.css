@@ -106,7 +106,7 @@
 .editorial .cardCopy strong { color: var(--color-text); line-height: var(--leading-body); }
 .editorial .cardCopy > span { color: var(--color-text-secondary); }
 .section.embedded { padding: 0; border: 0; gap: var(--space-16); }
-.embedded .heading h3 { margin: 0; color: var(--color-text); font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 500; }
+.embedded .heading h3 { margin: 0; color: var(--color-text); font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 600; }
 
 /* A single video is an editorial media row rather than an incomplete rail. */
 .editorial .videoRail.singleRail { grid-auto-columns: 100%; }

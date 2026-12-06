@@ -1,5 +1,5 @@
 import type { AppointmentSelection, PaymentChoice, PreviewReceipt } from "../design7/model";
-import { HOLD_DURATION_MS, sameSelection } from "../design7/model";
+import { sameSelection } from "../design7/model";
 import type { BookingDoctorSummary } from "../types";
 import { appointmentDates, DESIGN16_BOOKING_DAYS } from "../appointmentTime";
 import { getDesign3BookingSlots, isDesign3BookingSlotAvailable } from "../design3Availability";
@@ -230,7 +230,7 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
       ...(paymentRecovery ? { paymentRecovery } : {}),
       ...(confirmedPaymentPending && safe.receipt ? {
         confirmedPaymentPending,
-        confirmedRetryUntil: typeof confirmedRetryUntil === "number" ? confirmedRetryUntil : safe.receipt.createdAt + HOLD_DURATION_MS,
+        confirmedRetryUntil: undefined,
       } : {}),
       ...(reservationSkipped ? { reservationSkipped } : {}),
     };

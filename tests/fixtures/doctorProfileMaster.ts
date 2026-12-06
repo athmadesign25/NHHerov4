@@ -1,5 +1,5 @@
-import type { DoctorListingItem } from "./doctorListing";
-import { getCapturedDoctorProfileBySlug, type CapturedDoctorProfile } from "./doctorProfileSource";
+import type { DoctorListingItem } from "../../src/features/search/doctorListing";
+import { getCapturedDoctorProfileBySlug, type CapturedDoctorProfile } from "../../src/features/search/doctorProfileSource";
 
 const sampleItems = (label: string, count: number) => Array.from({ length: count }, (_, index) => ({
   text: `Sample ${label} ${index + 1} — illustrative content for checking long lists and complete profile layouts.`,

@@ -209,6 +209,7 @@
   padding: var(--space-8) var(--space-16) var(--space-8);
   border-bottom: var(--booking-sheet-header-border);
 }
+:global([data-mobile-appointment-sheet]) .root[data-expanded="true"] { --appointment-panel-inset: var(--space-16); }
 :global([data-mobile-appointment-sheet]) .identity { gap: var(--space-8); }
 
 .headerIdentities { flex: 1; min-width: 0; }

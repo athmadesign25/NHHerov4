@@ -5,6 +5,7 @@ import { AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import DoctorDetailsSheet, { useDoctorDetailsSheet } from "@/app/search/designs/d20/DoctorDetailsSheet";
 import sheetStyles from "@/app/search/designs/d20/DoctorDetailsSheet.module.css";
+import profileStyles from "./DoctorProfileDesign2.module.css";
 import styles from "./DoctorProfileHeroDetail.module.css";
 
 export default function DoctorProfileHeroDetail({ text, items, label, section, onNavigate, className = "" }: {
@@ -65,7 +66,7 @@ export default function DoctorProfileHeroDetail({ text, items, label, section, o
       {content}
     </a>)}
     <AnimatePresence>{mobile && open && <DoctorDetailsSheet id={id} title={title} triggerRef={trigger} onClose={() => setOpen(false)}>
-      <ul className={sheetStyles.expertiseList}>{items.map((item, index) => <li key={`${index}-${item}`}>{item}</li>)}</ul>
+      <ul className={sheetStyles.expertiseList}>{items.map((item, index) => <li key={`${index}-${item}`}><span className={profileStyles.readingText}>{item}</span></li>)}</ul>
     </DoctorDetailsSheet>}</AnimatePresence>
   </div>;
 }

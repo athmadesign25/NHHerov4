@@ -30,7 +30,7 @@ registerHooks({
 
 const { capturedDoctorProfiles, capturedProfileToDoctor, getCapturedDoctorProfileBySlug } = await import("../src/features/search/doctorProfileSource.ts");
 const { getDoctorProfilePresentation, youtubeId } = await import("../src/features/search/doctorProfilePresentation.ts");
-const { masterDoctor, masterProfile } = await import("../src/features/search/doctorProfileMaster.ts");
+const { masterDoctor, masterProfile } = await import("./fixtures/doctorProfileMaster.ts");
 const { getDesign20DirectoryDoctor, getDesign20BookingDoctor, getDesign20ProfileDoctor } = await import("../src/features/search/design20Directory.ts");
 const { design20RequestedSelection } = await import("../src/features/booking/design20/model.ts");
 

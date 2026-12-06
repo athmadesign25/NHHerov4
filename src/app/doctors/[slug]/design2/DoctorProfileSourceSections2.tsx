@@ -136,7 +136,7 @@ export default function DoctorProfileSourceSections2({ source, section }: { sour
   const qualifications = populated(source.overview.qualifications);
   const treatments = populated(source.treatments?.items ?? []);
   return <>
-    {show("overview") && <section id="profile-overview" className={styles.chapter} aria-labelledby="profile-about-heading">
+    {show("overview") && <section id="profile-overview" className={`${styles.chapter} ${styles.readingChapter}`} aria-labelledby="profile-about-heading">
       <header className={styles.chapterHeading}><h2 id="profile-about-heading">{sourceText(source.about?.title ?? "") || "About"}</h2></header>
       <div className={styles.chapterContent}>
         {source.about && sourceText(source.about.text).trim() && <SourceBiography text={source.about.text} />}
@@ -144,9 +144,9 @@ export default function DoctorProfileSourceSections2({ source, section }: { sour
       </div>
     </section>}
 
-    {show("expertise") && <section id="profile-expertise" className={styles.chapter} aria-labelledby="profile-expertise-heading">
+    {show("expertise") && <section id="profile-expertise" className={`${styles.chapter} ${styles.readingChapter}`} aria-labelledby="profile-expertise-heading">
       <header className={styles.chapterHeading}><h2 id="profile-expertise-heading">Clinical expertise</h2></header>
-      <div className={styles.chapterContent}>
+      <div className={`${styles.chapterContent} ${styles.expertiseGroups}`}>
         {!!mainSpecialties.length && <div className={styles.subsection}><h3>Specialties</h3><ul className={styles.expertise}>{mainSpecialties.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
         {!!subSpecialties.length && <div className={styles.subsection}><h3>Areas of expertise</h3><ul className={styles.clinicalList}>{subSpecialties.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
         {!!treatments.length && <div className={styles.subsection}><h3>{sourceText(source.treatments?.title ?? "") || "Treatments & procedures"}</h3>
@@ -157,7 +157,7 @@ export default function DoctorProfileSourceSections2({ source, section }: { sour
       </div>
     </section>}
 
-    {show("background") && <section id="profile-background" className={styles.chapter} aria-labelledby="profile-background-heading">
+    {show("background") && <section id="profile-background" className={`${styles.chapter} ${styles.readingChapter}`} aria-labelledby="profile-background-heading">
       <header className={styles.chapterHeading}><h2 id="profile-background-heading">Professional background</h2></header>
       <div className={styles.chapterContent}>
         {!!sourceText(source.overview.designation).trim() && <div className={styles.professionalRole}><h3>Current role</h3><p>{sourceText(source.overview.designation)}</p></div>}

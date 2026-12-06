@@ -43,7 +43,7 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
   const showConfirmation = confirmed && flow.isUserLoggedIn;
   const reserved = Boolean(draft.reservationSkipped && !draft.receipt && flow.isUserLoggedIn);
   const pendingOutcome = Boolean(!draft.receipt && flow.isUserLoggedIn && draft.failureHold && (draft.paymentRecovery || reserved));
-  const outcome = showConfirmation ? draft.confirmedPaymentPending ? "payment-pending" : "confirmed" : pendingOutcome ? flow.expired ? "expired" : draft.paymentRecovery ?? "cancelled" : undefined;
+  const outcome = showConfirmation ? "confirmed" : pendingOutcome ? flow.expired ? "expired" : draft.paymentRecovery ?? "cancelled" : undefined;
   useEffect(() => {
     if (flow.isUserLoggedIn) return protectConfirmedBookingMember();
   }, [flow.isUserLoggedIn]);

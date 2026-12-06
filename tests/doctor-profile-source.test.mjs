@@ -29,7 +29,7 @@ registerHooks({
 });
 
 const { capturedDoctorProfiles, getCapturedDoctorProfile, getCapturedDoctorProfileBySlug, capturedProfileToDoctor, safeDoctorProfileLink, extractAdditionalProfileSections } = await import("../src/features/search/doctorProfileSource.ts");
-const { masterDoctor, masterProfile } = await import("../src/features/search/doctorProfileMaster.ts");
+const { masterDoctor, masterProfile } = await import("./fixtures/doctorProfileMaster.ts");
 const { design20Directory } = await import("../src/features/search/design20Directory.ts");
 const archive = path.join(root, "docs/doctor-profile-census");
 const manifest = JSON.parse(readFileSync(path.join(archive, "manifest.json"), "utf8"));

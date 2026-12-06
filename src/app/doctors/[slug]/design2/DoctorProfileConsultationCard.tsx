@@ -38,8 +38,8 @@ export default function DoctorProfileConsultationCard({ title, doctor, mode, ima
       <div className={styles.booking}>
         <DoctorProfileAvailability doctor={doctor} mode={mode} tone="light" compact />
         {onBook && <button type="button" className={styles.action} onClick={onBook}
-          aria-label={mode === "video" ? "Choose a video consultation slot" : `Choose a slot at ${title}`}>
-          <BookingActionLabel>Choose a slot</BookingActionLabel>
+          aria-label={mode === "video" ? "Select slot for a video consultation" : `Select slot at ${title}`}>
+          <BookingActionLabel>Select slot</BookingActionLabel>
         </button>}
       </div>
     </div>

@@ -16,12 +16,15 @@ import { acquireBookingHistoryLease } from "./bookingHistoryLease";
 
 interface Props {
   sourceCardRef: RefObject<HTMLDivElement | null>;
+  returnFocusRef?: RefObject<HTMLElement | null>;
   doctor: BookingDoctorSummary;
   initialSelection: AppointmentSelection;
   returnTo: string;
   resume?: boolean;
+  /** Keep the originating profile as the Back destination without changing the flow. */
+  preserveEntry?: boolean;
   onClose: () => void;
-  onSelectionChange: (selection: AppointmentSelection) => void;
+  onSelectionChange?: (selection: AppointmentSelection) => void;
 }
 
 const subscribe = () => () => undefined;
@@ -34,8 +37,8 @@ export default function ExpandingDoctorBooking(props: Props) {
   return mounted ? <ExpandedBooking {...props} /> : null;
 }
 
-function ExpandedBooking({ doctor, initialSelection, returnTo, resume, onClose, onSelectionChange, sourceCardRef }: Props) {
-  const flow = useDesign20Booking(doctor, { initialSelection, returnTo, inline: true, resume, onCancelBooking: onClose });
+function ExpandedBooking({ doctor, initialSelection, returnTo, resume, preserveEntry, onClose, onSelectionChange, sourceCardRef, returnFocusRef }: Props) {
+  const flow = useDesign20Booking(doctor, { initialSelection, returnTo, inline: true, resume, preserveEntry, onCancelBooking: onClose });
   const { draft } = flow;
   const mobile = useAppointmentSheetViewport();
   const id = useId();
@@ -46,7 +49,7 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, onClose, 
   const pricing = appointmentPricing(getAppointmentFee(selectedDoctor?.fee ?? doctor.fee, draft.selection), draft.discountCode);
 
   useLayoutEffect(() => acquireBookingHistoryLease(), []);
-  useEffect(() => { if (flow.loaded) onSelectionChange(draft.selection); }, [flow.loaded, draft.selection, onSelectionChange]);
+  useEffect(() => { if (flow.loaded) onSelectionChange?.(draft.selection); }, [flow.loaded, draft.selection, onSelectionChange]);
 
   const memberStep = choosingMember ? <MemberSelection inline flow={flow} headingId={`${id}-heading`} onClose={dismiss}
     selectedId={draft.memberSelectionComplete ? draft.selectedPatientId : null}
@@ -74,7 +77,7 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, onClose, 
   return <BookingAccessDialogs flow={flow} inlineMembers={!mobile}>{covered =>
     <AppointmentSlotDialog changingMember={flow.phase === "change-member"} mobile={mobile} doctorId={doctor.id} labelledBy={`${id}-heading`}
       onClose={dismiss} suspended={covered} showingMembers={choosingMember}
-      glowReplay={glowReplay} sourceCardRef={sourceCardRef}>
+      glowReplay={glowReplay} sourceCardRef={sourceCardRef} returnFocusRef={returnFocusRef}>
       {panel}
     </AppointmentSlotDialog>
   }</BookingAccessDialogs>;
