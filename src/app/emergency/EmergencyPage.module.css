@@ -489,6 +489,24 @@
   --section-button-height: var(--space-40);
   padding-block: var(--space-8);
 }
+.guideCard {
+  --reading-overlay-mask: linear-gradient(to bottom, transparent 42%, var(--black) 58%);
+}
+@media (hover: hover) and (pointer: fine) {
+  .guideCard:has(img):hover {
+    --reading-overlay-opacity: 0;
+  }
+  .guideCard:has(img):hover h3 > span {
+    background: rgba(var(--navy-900-rgb), 0.75);
+    border-radius: var(--radius-sm);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .guideCard:has(img):hover [data-section-action] {
+    --section-action-bg: rgba(var(--navy-900-rgb), 0.75);
+    --section-action-hover-bg: rgba(var(--navy-900-rgb), 0.85);
+  }
+}
 @media (max-width: 768px) {
   .mainTabs:not(.tabsPinned)::before { display: none; }
 }

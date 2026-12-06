@@ -281,7 +281,12 @@
 .dateBadge { position: absolute; top: var(--space-16); right: var(--space-16); z-index: 3; max-width: calc(100% - var(--space-32)); padding: var(--space-4) var(--space-8); border: var(--space-1) solid rgba(var(--white-rgb), 0.16); border-radius: var(--radius-md); background: rgba(var(--slate-900-rgb), 0.5); backdrop-filter: blur(var(--blur-sm)); color: rgba(var(--white-rgb), 0.9); font-size: var(--font-size-xs); line-height: var(--leading-body); }
 .readMore { margin-top: var(--space-16); --section-button-padding: var(--space-12); }
 .readMore:not([data-section-action]) { display: flex; align-items: center; justify-content: center; min-height: var(--space-48); margin-top: var(--space-16); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; }
-.readingPreview .overlay { background: linear-gradient(0deg, rgba(var(--navy-900-rgb), 0.95), rgba(var(--navy-900-rgb), 0.6) 30%, transparent 75%); transition: opacity var(--duration-moderate) var(--ease-out); }
+.readingPreview .overlay {
+  background: linear-gradient(0deg, rgba(var(--navy-900-rgb), 0.95), rgba(var(--navy-900-rgb), 0.6) 30%, transparent 75%);
+  mask-image: var(--reading-overlay-mask, none);
+  opacity: var(--reading-overlay-opacity, 1);
+  transition: opacity var(--duration-moderate) var(--ease-out);
+}
 .readingPreview .overlay::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(var(--navy-900-rgb), 0.95), rgba(var(--navy-900-rgb), 0.6) 65%, rgba(var(--navy-900-rgb), 0.1)); transition: opacity var(--duration-moderate) var(--ease-out); }
 @media (hover: hover) and (pointer: fine) {
   .readingPreview .overlay::after { opacity: 0; }

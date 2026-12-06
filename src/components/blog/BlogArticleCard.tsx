@@ -132,7 +132,7 @@ export default function BlogArticleCard({
           </div>
         )}
         <div className={styles.titleRow}>
-          <Heading className={styles.title} title={title}>{title}</Heading>
+          <Heading className={styles.title} title={title}><span>{title}</span></Heading>
           {showArrow && href && !isVideo && !readingPreview && <ArrowRight className={styles.arrow} strokeWidth={2.5} aria-hidden="true" />}
         </div>
         {readingPreview && href && <span className={`${styles.readMore} ${sectionActions ? sectionButton.dark : ""}`} data-section-action={sectionActions || undefined}>Read more</span>}
