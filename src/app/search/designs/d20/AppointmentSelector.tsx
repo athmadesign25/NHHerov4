@@ -253,7 +253,9 @@ export default function AppointmentSelector({ doctor, entryHospital, selection: 
       </p>}
       {waitingForPractice ? <div className={styles.pendingPractice}>
         <div inert aria-hidden>{slotTimes}</div>
-        <p role="status">Choose {practices && !selection.specialty ? "a speciality" : "a hospital"} to see available times.</p>
+        <p role="status">{practices && !selection.specialty
+          ? "Choose a specialty to view available time slots."
+          : "Choose a hospital to view available time slots."}</p>
       </div> : slots.length === 0 ? inlineEmptyDate : slotTimes}
     </section>}
   </motion.div>;
