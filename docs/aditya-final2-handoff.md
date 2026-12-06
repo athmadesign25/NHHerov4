@@ -200,3 +200,33 @@ Validation: 37 profile tests, TypeScript, targeted ESLint, module boundaries
 and the production build passed. Screenshot-free browser checks covered
 320, 375, 768, 1024 and 1440 pixels, including the two-line overflow threshold,
 mobile disclosure, Share typography and all sample-profile sections.
+
+## Master-profile testing and audit — 6 December 2026
+
+Source checkpoint: `422385d2`. The fictional-sample notice and Detailed profile
+link now follow all profile content. The hero's Book appointment button opens
+the shared slot dialog or mobile sheet with local sample dates, locations and
+slots. Completing the demo shows a confirmation message; it does not persist
+a booking or submit an appointment. The master route remains noindex and is
+not added to the doctor directory. Preview switchers remain removed.
+
+Validation: production build, TypeScript, all 501 tests, changed-file ESLint
+and module boundaries passed. Screenshot-free checks at 320, 375, 768, 1024
+and 1440px covered footer placement, slot selection, demo completion, overflow,
+focus return and absence of API writes.
+
+The profile code audit also identified these existing issues for follow-up:
+
+- Hero experience comes from listing-card data instead of the profile's
+  captured experience. Dr. Arunkumar Ullegaddi shows 32+ years in the hero
+  while the captured profile and generated FAQ say 10 years.
+- Languages depend on the incoming listing filter. A direct visit can hide
+  supplied languages, including Dr. Aditya H Kumar's four languages.
+- Desktop FAQ headings use 24px/700 while adjacent chapter headings use
+  20px/600; the heavier FAQ weight also remains on mobile.
+- The enquiry phone field suppresses its focus outline while the name field
+  receives a white outline. Its wrapper sets outline colour without a style,
+  leaving only a weaker border change.
+
+These audit findings are separate from the requested fixture changes and have
+not been silently redesigned in this handoff.

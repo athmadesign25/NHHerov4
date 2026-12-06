@@ -22,6 +22,7 @@
   color-scheme: light;
 }
 .canvas { --profile-scroll-offset: calc(var(--profile-nav-offset, var(--profile-nav-height)) + var(--profile-picker-height) + var(--profile-anchor-gap)); width: calc(100% - var(--profile-page-gutter) * 2); max-width: none; margin-inline: auto; }
+.page[data-profile-sample] { padding-bottom: var(--space-32); }
 .tools { position: relative; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: var(--space-8); padding-block: var(--space-8); }
 .back { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--target); color: var(--profile-muted); font-size: var(--font-size-sm); line-height: var(--leading-normal); text-decoration: none; transition: color var(--duration-base); }
 .utilities { display: flex; gap: var(--space-8); align-items: center; }
@@ -30,11 +31,10 @@
 .share > button:hover::before, .share > button[aria-expanded="true"]::before { background: rgba(var(--blue-brand-rgb), .1); }
 .share > button:focus-visible { outline-color: var(--color-primary); }
 .eyebrow { display: block; margin: 0 0 var(--space-12); color: var(--color-primary); font-size: var(--font-size-xs); line-height: var(--leading-body); font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-.masterNotice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16) var(--space-24); padding: var(--space-16) var(--space-24); margin-bottom: var(--space-16); border-left: var(--space-2) solid var(--color-primary); background: rgba(var(--blue-brand-rgb), .05); }
-.masterNotice strong { color: var(--profile-ink); font-size: var(--font-size-sm); font-weight: 500; }
+.masterNotice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16) var(--space-24); padding: var(--space-16) var(--space-24); margin-top: var(--space-24); border-left: var(--space-2) solid var(--color-primary); background: rgba(var(--blue-brand-rgb), .05); }
+.masterNotice strong { color: var(--profile-ink); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; }
 .masterNotice p { margin: var(--space-4) 0 0; color: var(--profile-muted); font-size: var(--font-size-xs); line-height: var(--leading-body); max-width: 70ch; }
-.masterNotice > div { display: flex; flex-wrap: wrap; gap: var(--space-8) var(--space-24); }
-.masterNotice a { display: inline-flex; align-items: center; gap: var(--space-6); min-height: var(--target); color: var(--color-primary); font-size: var(--font-size-sm); text-decoration: none; }
+.masterLink { composes: action from "../DoctorProfileTextAction.module.css"; display: inline-flex; align-items: center; gap: var(--space-6); min-height: var(--target); }
 .phoneBooking { display: inline-flex; align-items: center; justify-self: start; gap: var(--space-8); min-height: var(--target); color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); text-decoration: none; }
 .phoneBooking a { display: inline-flex; align-items: center; min-height: var(--target); margin-left: var(--space-8); color: var(--color-primary); text-decoration: none; }
 .body { min-width: 0; }

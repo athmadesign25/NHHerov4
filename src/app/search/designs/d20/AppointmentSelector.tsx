@@ -9,7 +9,7 @@ import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { appointmentDates, DESIGN16_BOOKING_DAYS, indiaDate } from "@/features/booking/appointmentTime";
 import { getDesign3BookingSlots } from "@/features/booking/design3Availability";
 import { formatBookingDate } from "@/features/booking/format";
-import type { BookingDoctorSummary, TimeSlot } from "@/features/booking/types";
+import type { AppointmentAvailability, BookingDoctorSummary, TimeSlot } from "@/features/booking/types";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { DoctorConsultationToggle } from "../../doctors/DoctorListingControls";
 import RailScrollButton from "@/components/ui/RailScrollButton";
@@ -28,10 +28,11 @@ const PREVIEW_SLOTS: TimeSlot[] = [
   ...["12:00 PM", "12:15 PM", "12:30 PM", "12:45 PM", "01:00 PM", "01:15 PM", "01:30 PM", "01:45 PM", "02:00 PM", "02:15 PM", "02:30 PM", "02:45 PM"].map(time => ({ time, available: true, period: "afternoon" as const })),
 ];
 
-export default function AppointmentSelector({ doctor, selection: incomingSelection, now, onChange, autoSelectFirst = false, needsReplacementTime = false, showHospitalDirections = false, preserveModeHeight = false, walkInFooter = false, slotGate, patientDetails }: {
+export default function AppointmentSelector({ doctor, selection: incomingSelection, now, onChange, availability: schedule, autoSelectFirst = false, needsReplacementTime = false, showHospitalDirections = false, preserveModeHeight = false, walkInFooter = false, slotGate, patientDetails }: {
   doctor: BookingDoctorSummary;
   selection: AppointmentSelection;
   now: number;
+  availability?: AppointmentAvailability;
   autoSelectFirst?: boolean;
   needsReplacementTime?: boolean;
   slotGate?: SlotAccessGate;
@@ -45,8 +46,9 @@ export default function AppointmentSelector({ doctor, selection: incomingSelecti
   const dates = appointmentDates(now, DESIGN16_BOOKING_DAYS);
   const locations = doctor.locations?.length ? doctor.locations : [{ name: doctor.hospital, city: doctor.city }];
   const profile = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: selection.hospital }));
-  const availableModes = (["hospital", "video"] as const).filter(mode => profile?.modes[mode] === true);
-  const availableSlots = (date: string, mode = selection.mode, hospital = selection.hospital) => slotGate ? PREVIEW_SLOTS : getDesign3BookingSlots(doctor.id, date, mode, hospital, new Date(now), DESIGN16_BOOKING_DAYS, "d20").filter(slot => slot.available);
+  const availableModes = schedule?.modes ?? (["hospital", "video"] as const).filter(mode => profile?.modes[mode] === true);
+  const availableSlots = (date: string, mode = selection.mode, hospital = selection.hospital) => slotGate ? PREVIEW_SLOTS
+    : (schedule ? schedule.getSlots(date, mode, hospital, now) : getDesign3BookingSlots(doctor.id, date, mode, hospital, new Date(now), DESIGN16_BOOKING_DAYS, "d20")).filter(slot => slot.available);
   const slots = availableSlots(selection.date);
   const nextAvailableDate = !slotGate && slots.length === 0
     ? dates.find(date => date > selection.date && availableSlots(date).length > 0)
