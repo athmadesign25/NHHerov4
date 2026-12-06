@@ -68,7 +68,7 @@
     );
   }
   .track { display: flex; inline-size: max-content; min-inline-size: 100%; }
-  .track:has(.group[aria-hidden]) { animation: roll var(--duration-hero-ticker) linear infinite; }
+  .track:has(.group[aria-hidden]) { animation: roll var(--roll-duration, var(--duration-hero-ticker)) linear infinite; }
   .parameters:is(:active, :focus-within) .track { animation-play-state: paused; }
   .group, .group[aria-hidden] { display: flex; flex: 1 0 auto; min-inline-size: 100cqi; }
   .item { flex: 1 0 auto; gap: var(--space-4); }
@@ -119,10 +119,21 @@
   .parameters { animation: parametersIn .45s var(--ease-out, ease-out) .15s backwards; }
 }
 
-/* A text item (e.g. a milestone) that rides along in the row. On wide screens the parent shows it separately. */
+/* A text item (e.g. a milestone) that rides along in the row. Full copy is shown in the desktop grid. */
 .trailing { gap: var(--space-2); white-space: nowrap; }
-.trailing strong { color: var(--hero-parameter-value, var(--white)); font-size: var(--font-size-sm); font-weight: 700; line-height: var(--leading-snug); }
-.trailing span { color: var(--hero-parameter-label, rgba(var(--white-rgb), .75)); font-size: var(--font-size-xs); line-height: var(--leading-snug); }
+.trailing dt { color: var(--hero-parameter-value, var(--white)); font-size: var(--font-size-sm); font-weight: 700; line-height: var(--leading-snug); }
+.trailing dd { margin: 0; color: var(--hero-parameter-label, rgba(var(--white-rgb), .75)); font-size: var(--font-size-xs); line-height: var(--leading-snug); }
+.fullMilestone { display: none; }
 @media (min-width: 1101px) {
-  .trailing { display: none; }
+  .parameters:has(.trailing) { max-inline-size: calc(var(--space-128) * 7); }
+  .trailing { white-space: normal; }
+  .fullMilestone { display: inline; }
+  .compactMilestone { display: none; }
+}
+
+/* Optional shorter label for mobile. */
+.labelShort { display: none; }
+@media (max-width: 768px) {
+  .labelFull { display: none; }
+  .labelShort { display: inline; }
 }

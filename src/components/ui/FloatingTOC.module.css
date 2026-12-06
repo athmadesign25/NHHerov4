@@ -2,7 +2,7 @@
 .floatingTagWrapper {
   position: absolute;
   top: calc(100% + 8px);
-  left: max(4vw, 40px);
+  left: var(--programme-bar-inset, max(4vw, var(--space-40)));
   z-index: 1000;
   display: flex;
   flex-direction: column;

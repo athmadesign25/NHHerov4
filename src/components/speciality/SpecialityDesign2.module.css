@@ -3,6 +3,12 @@
   background-color: var(--color-bg);
 }
 
+@media (max-width: 768px) {
+  .pageContainer {
+    overflow-x: clip;
+  }
+}
+
 .hero {
   position: relative;
   width: 100%;
@@ -1569,6 +1575,20 @@
   .programmeTabsWrapperPinned[data-nav-visible="false"] {
     top: 0 !important;
   }
+}
+
+/* The dock follows the navbar while the panel animates its own entrance. */
+.specialityBreadcrumbDock {
+  composes: fixedStickyShell fixedStickyShellElevated from "../ui/PinnedStickyShell.module.css";
+}
+
+.pageContainer .specialityBreadcrumbDock .programmeTabsWrapperPinned {
+  position: relative;
+  top: 0 !important;
+  will-change: auto;
+  transition: background-color var(--duration-slow) var(--ease-out),
+              border-color var(--duration-slow) var(--ease-out),
+              box-shadow var(--duration-slow) var(--ease-out);
 }
 
 /* Hide or push away gracefully when footer is reached */
@@ -4301,4 +4321,12 @@
 .programmeTabsWrapperPinned.programmeTabsWrapperLight .specialityActiveBreadcrumbBtn span,
 .programmeTabsWrapperPinned[data-theme="light"] .specialityActiveBreadcrumbBtn span {
   color: var(--black) !important;
+}
+
+@media (max-width: 768px) {
+  .pageContainer[data-specialty-detail] [data-detail-hero] { min-block-size: 100svh; }
+}
+@media (min-width: 1100px) {
+  .programmeTabsWrapperPinned { --programme-bar-inset: var(--pinned-breadcrumb-inset, max(4vw, var(--space-40))); }
+  .programmeTabsContainerPinned { padding-left: var(--programme-bar-inset); }
 }

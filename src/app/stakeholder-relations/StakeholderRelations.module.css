@@ -220,6 +220,12 @@
   background: var(--dyn-filter-bg, var(--white));
 }
 
+@media (min-width: 769px) {
+  .infoCard {
+    background-color: light-dark(var(--dyn-filter-bg, var(--white)), rgba(var(--black-rgb), 0.50));
+  }
+}
+
 .callout {
   border: 1px solid var(--dyn-bubble-border, transparent);
   background: var(--dyn-bubble-bg, rgba(var(--blue-brand-rgb), 0.06));
@@ -274,16 +280,15 @@
   font-size: var(--font-size-base);
   font-weight: 500;
   color: var(--blue-brand);
+  color: light-dark(var(--blue-brand), var(--color-text-inverse));
   text-decoration: underline;
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
 }
 
-.contactLink:hover { color: var(--blue-700); }
-
-@media (max-width: 768px) {
-  .contactLink { color: light-dark(var(--blue-brand), var(--color-text-inverse)); }
-  .contactLink:hover { color: light-dark(var(--blue-700), var(--color-text-inverse)); }
+.contactLink:hover {
+  color: var(--blue-700);
+  color: light-dark(var(--blue-700), var(--color-text-inverse));
 }
 
 @media (max-width: 640px) {
