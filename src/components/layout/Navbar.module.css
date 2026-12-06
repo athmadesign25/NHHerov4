@@ -1508,3 +1508,8 @@
   .siteNav .desktopCallUs { --section-button-padding: var(--space-8); }
   .siteNav .desktopLogin { padding-inline: var(--space-12); }
 }
+
+/* The supplied Figma shadow supports the five white labels over hero media. */
+.siteNav:not([data-nav-active])[data-nav-tone="dark"] .navLink [data-nav-label] {
+  text-shadow: 0 var(--space-2) var(--space-14) rgba(var(--black-rgb), 0.44);
+}

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image, { getImageProps } from "next/image";
+import HeroBottomBlur from "@/components/ui/HeroBottomBlur";
 import type Lenis from "lenis";
 import { motion, useReducedMotion } from "framer-motion";
 import { Activity, Award, Brain, Clock3, HeartPulse, LayoutList, MapPin, Play, ShieldCheck, Stethoscope, Users, X } from "lucide-react";
@@ -40,7 +41,8 @@ const sections = [
   { id: "procedures", label: "Emergency Procedures" },
   { id: "hospitals", label: "Hospitals with 24x7 Emergency" },
 ];
-const mobileHero = getImageProps({ src: "/emergency/nh-ambulance-night-mobile-v2.webp", alt: "", fill: true, sizes: "100vw" }).props;
+// Match the image's cover crop, including tall screens where height sets its width.
+const mobileHero = getImageProps({ src: "/emergency/nh-ambulance-cinematic-mobile-v3.webp", alt: "", fill: true, quality: 85, sizes: "(max-aspect-ratio: 9/16) 56.25svh, 100vw" }).props;
 // Reuses the image-circle vocabulary of the demo Diseases & Conditions directory.
 const conditionCategories = [
   { label: "Trauma & accidents", image: "/Specialities icons/Orthopedics.jpeg" },
@@ -217,8 +219,9 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
   return <div ref={root} className={styles.page} data-emergency-page data-emergency-appearance="light">
     <motion.div ref={heroFrame} className={styles.heroStage}>
     <motion.section className={styles.hero} style={heroMotionStyle} data-nav-theme="dark" aria-labelledby="emergency-title">
-      <picture><source media="(max-width: 768px)" srcSet={mobileHero.srcSet} sizes="100vw" /><Image src="/emergency/nh-ambulance-night-v2.webp" alt="A Narayana Health ambulance on a night road with emergency lights and traffic light trails" fill sizes="100vw" loading="eager" fetchPriority="high" className={styles.heroPhoto} /></picture>
+      <picture><source media="(max-width: 768px)" srcSet={mobileHero.srcSet} sizes={mobileHero.sizes} /><Image src="/emergency/nh-ambulance-cinematic-v3.webp" alt="A Narayana Health ambulance on a night road with emergency lights and traffic light trails" fill sizes="(max-aspect-ratio: 16/9) 177.78svh, 100vw" quality={85} loading="eager" fetchPriority="high" className={styles.heroPhoto} /></picture>
       <div className={styles.heroShade} aria-hidden="true" />
+      <HeroBottomBlur />
       <div className={`${styles.container} ${styles.heroInner}`}><div className={styles.nearLockup}>
         <h1 id="emergency-title" className={styles.nearTitle}><Image src="/emergency/near-campaign-v2.webp" alt="With you. NEAR you. Narayana Emergency Ambulance Response." fill sizes="(max-width: 768px) 384px, 576px" preload className={styles.nearArtwork} /></h1>
         <div className={styles.heroPhone}><p>One number for every medical need</p><a className={styles.phoneNumber} href={CALL} aria-label={`Call ${PHONE}`}>{PHONE}</a><motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${styles.callButton}`} initial="initial" whileHover="animate" whileFocus="animate"><PhoneCall animateOnHover aria-hidden="true" /><span>Call Now</span></motion.a></div>

@@ -1,0 +1,143 @@
+/* Offset, overlapping fields follow the top edge instead of forming a round pool. */
+.spotlight {
+  --spotlight-inset: max(4vw, var(--space-40));
+  --spotlight-origin-x: calc(var(--spotlight-inset) + var(--space-40));
+  --spotlight-radius-x: calc(var(--space-128) + var(--space-40));
+  --spotlight-radius-y: calc(var(--space-96) + var(--space-8));
+  --spotlight-origin-y: var(--space-80);
+  --spotlight-halo-x: calc(var(--spotlight-inset) + var(--space-128) + var(--space-32));
+  --spotlight-halo-radius-x: calc(var(--space-128) * 2 + var(--space-64));
+  --spotlight-halo-radius-y: var(--space-96);
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  bottom: auto;
+  display: none;
+  padding: 0;
+  width: 100%;
+  height: calc(var(--space-128) + var(--space-128) + var(--space-64));
+  z-index: -1;
+  pointer-events: none;
+  mask-image: none;
+  opacity: 0;
+  transition: opacity var(--duration-slowest) var(--ease-out);
+}
+
+/* A CSS hero check makes the layer part of the first paint, without waiting
+   for hydration, media events or a second entrance animation. */
+:global(body:has(section[data-nav-theme] h1, header[data-nav-theme] h1)) .spotlight {
+  display: block;
+}
+
+/* A gentle start keeps the glow from flashing back on during scroll-up. */
+.spotlight[data-visible] {
+  opacity: 1;
+  transition-timing-function: var(--ease-standard);
+}
+
+/* Keep one progressive blur behind the nav's white light fields. */
+.topBlur {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+/* Feather the image behind the logo independently of the white light. */
+.topBlur::after {
+  content: "";
+  position: absolute;
+  top: calc(-1 * var(--space-64));
+  left: calc(-1 * var(--space-64));
+  width: min(calc(100% + var(--space-128)), calc(var(--spotlight-inset) + var(--space-128) * 3));
+  height: calc(var(--nav-height) + var(--space-128) + var(--space-64));
+  z-index: 2;
+  backdrop-filter: blur(var(--blur-lg));
+  -webkit-backdrop-filter: blur(var(--blur-lg));
+  mask-image: radial-gradient(
+    ellipse calc(var(--spotlight-radius-x) + var(--space-64)) var(--spotlight-radius-y)
+    at calc(var(--spotlight-origin-x) + var(--space-64)) calc(var(--space-64) + var(--nav-height) / 2),
+    var(--black) 20%, rgba(var(--black-rgb), 0.6) 50%, transparent);
+  -webkit-mask-image: radial-gradient(
+    ellipse calc(var(--spotlight-radius-x) + var(--space-64)) var(--spotlight-radius-y)
+    at calc(var(--spotlight-origin-x) + var(--space-64)) calc(var(--space-64) + var(--nav-height) / 2),
+    var(--black) 20%, rgba(var(--black-rgb), 0.6) 50%, transparent);
+}
+
+/* Half of the source sits above the page; only a soft upper-edge wash remains. */
+.edge {
+  position: absolute;
+  right: 0;
+  top: calc(-1 * var(--space-40));
+  width: 100%;
+  height: var(--space-80);
+  border-radius: var(--radius-full);
+  background: rgba(var(--white-rgb), 0.4);
+  filter: blur(var(--space-32));
+  opacity: 0.9;
+}
+
+.light {
+  position: absolute;
+  width: min(calc(100% + var(--space-64)), calc(var(--spotlight-inset) + var(--space-128) * 4 + var(--space-64)));
+  height: auto;
+  inset: calc(-1 * var(--space-64)) auto 0 calc(-1 * var(--space-64));
+  z-index: 1;
+  background:
+    radial-gradient(ellipse var(--spotlight-radius-x) var(--spotlight-radius-y) at calc(var(--spotlight-origin-x) + var(--space-64)) var(--spotlight-origin-y),
+      rgba(var(--white-rgb), 0.85) 0%,
+      rgba(var(--white-rgb), 0.85) 28%,
+      rgba(var(--white-rgb), 0.8) 48%,
+      rgba(var(--white-rgb), 0.6) 68%,
+      rgba(var(--white-rgb), 0.25) 86%,
+      rgba(var(--white-rgb), 0.05) 104%,
+      transparent 120%),
+    radial-gradient(ellipse var(--spotlight-halo-radius-x) var(--spotlight-halo-radius-y) at calc(var(--spotlight-halo-x) + var(--space-64)) var(--space-24),
+      rgba(var(--white-rgb), 0.25) 0%,
+      rgba(var(--white-rgb), 0.2) 28%,
+      rgba(var(--white-rgb), 0.1) 56%,
+      rgba(var(--white-rgb), 0.03) 80%,
+      transparent),
+    radial-gradient(ellipse var(--space-128) calc(var(--space-128) + var(--space-32)) at var(--space-16) var(--space-32),
+      rgba(var(--white-rgb), 0.2) 0%,
+      rgba(var(--white-rgb), 0.12) 30%,
+      rgba(var(--white-rgb), 0.03) 65%,
+      transparent);
+  filter: blur(var(--blur-lg));
+  opacity: calc(0.85 * 0.9);
+}
+
+@media (min-width: 1200px) and (max-width: 1399px) {
+  .spotlight { --spotlight-inset: var(--space-24); }
+}
+
+@media (min-width: 1100px) and (max-width: 1199px) {
+  .spotlight { --spotlight-inset: var(--space-16); }
+}
+
+@media (min-width: 1100px) and (max-width: 1399px) {
+  .spotlight {
+    --spotlight-origin-x: calc(var(--spotlight-inset) + var(--space-32));
+    --spotlight-radius-x: calc(var(--space-128) + var(--space-24));
+  }
+}
+
+@media (max-width: 1099px) {
+  .spotlight {
+    --spotlight-inset: clamp(var(--space-12), 3.5vw, calc(var(--space-16) + var(--space-2)));
+    --spotlight-origin-x: calc(var(--spotlight-inset) + var(--space-32));
+    --spotlight-radius-x: calc(var(--space-128) + var(--space-8));
+    --spotlight-radius-y: calc(var(--space-96) + var(--space-8));
+    --spotlight-origin-y: var(--space-80);
+    --spotlight-halo-x: calc(var(--spotlight-inset) + var(--space-64));
+    --spotlight-halo-radius-x: calc(var(--space-128) + var(--space-96));
+    --spotlight-halo-radius-y: var(--space-80);
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1099px) {
+  .spotlight { --spotlight-inset: var(--space-16); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spotlight { transition: none; }
+}

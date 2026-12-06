@@ -56,6 +56,7 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
   return <FacilityCanvas hero={{
     name: unit.name, city: unit.city,
     gallery: heroPhotos, booking, stats: profile.stats,
+    softTop: unit.id === 1974,
     subtitle: unit.id === 23 ? "Specialist consultations, diagnostics and critical care in Lalpur, Raipur." : unit.place,
   }}>
     {unit.specialities.length > 0 ? <div id="facility-breadcrumb-start" aria-hidden="true" /> : <DetailStickyBreadcrumb

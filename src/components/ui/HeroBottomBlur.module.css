@@ -1,0 +1,23 @@
+/* The same lower gradient, blur and feathering as the Banashankari v5 hero. */
+.blur {
+  position: absolute;
+  inset: auto 0 0;
+  height: 36%;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(to bottom,
+    transparent 0%,
+    rgba(var(--color-library-v3-surface-rgb), .24) 48%,
+    color-mix(in srgb, var(--color-library-v3-surface) 74%, rgb(var(--color-speciality-scrim-rgb))) 100%);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), .65) 45%, var(--black) 82%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), .65) 45%, var(--black) 82%);
+}
+
+@media (max-width: 768px) {
+  .blur {
+    backdrop-filter: blur(var(--space-4));
+    -webkit-backdrop-filter: blur(var(--space-4));
+  }
+}

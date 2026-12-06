@@ -10,6 +10,7 @@ import HeroParameters from "@/components/ui/HeroParameters";
 import PhotoControls from "./PhotoControls";
 import type { FacilityProfile } from "./profileTypes";
 import styles from "./FacilityProfile.module.css";
+import photography from "./FacilityPhotography.module.css";
 
 // A portrait viewport crops a landscape photo cleanly without clipping edges.
 export const facilityImageSizes = "(max-width: 768px) 100vw, 100vw";
@@ -21,6 +22,7 @@ export interface FacilityHeroProps {
   gallery: string[];
   stats: FacilityProfile["stats"];
   booking: string;
+  softTop?: boolean;
 }
 
 interface InternalHeroProps extends FacilityHeroProps {
@@ -36,6 +38,7 @@ export default function FacilityHero({
   gallery,
   stats,
   booking,
+  softTop,
   index,
   onSelect,
   motionStyle,
@@ -49,7 +52,7 @@ export default function FacilityHero({
     <motion.section
       id="facility-hero"
       style={motionStyle}
-      className={styles.hero}
+      className={`${styles.hero} ${softTop ? photography.softTop : ""}`}
       data-nav-theme={heroTheme}
       data-scrim-mode={version}
       aria-labelledby="facility-title"

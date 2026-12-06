@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import LoginModal from "@/features/auth/NavbarLoginModal";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import AccountMenu from "./AccountMenu";
+import HeroLogoSpotlight, { hasHeroLogoSpotlight } from "./HeroLogoSpotlight";
 import { chooseBookingMember, getBookingMemberSelection, getServerBookingMemberSelection, resetBookingMemberSelection, subscribeBookingMembers } from "@/features/booking/shared/memberSelection";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
@@ -240,6 +241,7 @@ export default function Navbar() {
   // The closed header follows the section beneath it on every screen size.
   const isNavbarActive = scrolled || isMobileMenuOpen || activeDropdown !== null;
   const isNavbarLight = isOverLightBackground || isMobileMenuOpen || activeDropdown !== null;
+  const showPrimaryLogo = isNavbarLight || (!isNavbarActive && hasHeroLogoSpotlight(pathname));
   useEffect(() => {
     document.documentElement.setAttribute("data-nav-theme-active", isNavbarLight ? "light" : "dark");
   }, [isNavbarLight]);
@@ -290,6 +292,7 @@ export default function Navbar() {
       } as React.CSSProperties}
     >
       <div className={styles.navAtmosphere} aria-hidden="true" />
+      {hasHeroLogoSpotlight(pathname) && <HeroLogoSpotlight key={pathname} visible={!isNavbarActive && isVisible} />}
       <div className={styles.navBackdrop} aria-hidden="true" />
       {activeDropdown && <>
         <button type="button" className={styles.navMenuOverlay} aria-label="Close navigation menu"
@@ -298,7 +301,7 @@ export default function Navbar() {
       </>}
       <div className={`container ${styles.navContainer}`}>
         <div className={`${styles.desktopOnly} ${styles.desktopBrandNav}`}>
-          <Link aria-label="Narayana Health Home" href="/" className={styles.desktopLogoLink} data-logo-tone={!isNavbarActive || isNavbarLight ? "colour" : "white"}>
+          <Link aria-label="Narayana Health Home" href="/" className={styles.desktopLogoLink} data-logo-tone={showPrimaryLogo ? "colour" : "white"}>
             <Image alt="Narayana Health" width={140} height={44} className={`${styles.desktopLogoImg} ${styles.desktopLogoColour}`} src="/NH-logo.svg" priority />
             <Image alt="" aria-hidden="true" width={140} height={44} className={`${styles.desktopLogoImg} ${styles.desktopLogoWhite}`} src="/NH-logo-white.svg" priority />
           </Link>
@@ -350,7 +353,7 @@ export default function Navbar() {
         {/* Mobile navbar: logo, contact shortcuts and menu toggle. */}
         <div className={styles.mobileNav}>
           <Link aria-label="Narayana Health Home" href="/" className={styles.mobileLogoLink}>
-            <div className={styles.mobileLogoContainer} data-theme={!isNavbarActive || isNavbarLight ? "light" : "dark"}>
+            <div className={styles.mobileLogoContainer} data-theme={showPrimaryLogo ? "light" : "dark"}>
               <Image alt="Narayana Health" src="/NH-logo.svg" width={84} height={40}
                 sizes="116px" className={`${styles.mobileLogoImg} ${styles.mobileLogoDefault}`} priority />
               <Image alt="" aria-hidden="true" src="/NH-logo-white.svg" width={84} height={40}

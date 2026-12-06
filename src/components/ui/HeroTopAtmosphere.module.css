@@ -1,0 +1,36 @@
+/* Three feathered blur strengths dissolve into the hero media below. */
+.atmosphere {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(var(--nav-height) + var(--space-96));
+  background: linear-gradient(to bottom,
+    rgba(var(--navy-900-rgb), 0.16),
+    rgba(var(--navy-900-rgb), 0.08) 40%,
+    transparent);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.blur {
+  position: absolute;
+  inset: 0;
+  backdrop-filter: blur(var(--space-4));
+  -webkit-backdrop-filter: blur(var(--space-4));
+  mask-image: linear-gradient(to bottom, var(--black) 20%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, var(--black) 20%, transparent);
+}
+
+.blur:nth-child(2) {
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
+  mask-image: linear-gradient(to bottom, var(--black), transparent 72%);
+  -webkit-mask-image: linear-gradient(to bottom, var(--black), transparent 72%);
+}
+
+.blur:nth-child(3) {
+  backdrop-filter: blur(var(--blur-md));
+  -webkit-backdrop-filter: blur(var(--blur-md));
+  mask-image: linear-gradient(to bottom, var(--black), transparent 44%);
+  -webkit-mask-image: linear-gradient(to bottom, var(--black), transparent 44%);
+}
+

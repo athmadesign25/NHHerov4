@@ -51,8 +51,8 @@
   height: 100%;
   background: linear-gradient(
     to bottom,
-    rgba(var(--navy-900-rgb), 0.32) 0%,
-    rgba(var(--navy-900-rgb), 0.12) 35%,
+    rgba(var(--navy-900-rgb), 0.08) 0%,
+    rgba(var(--navy-900-rgb), 0.05) 35%,
     transparent 65%
   );
   z-index: 1;
@@ -123,27 +123,8 @@
   display: none !important;
 }
 
-.heroBg::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 25vh;
-  background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), 0.75), transparent);
-  z-index: 1;
-  pointer-events: none;
-}
-
 @media (max-width: 768px) {
-  .heroBg::before {
-    opacity: 0.2;
-  }
-
-  .heroBg::after {
-    height: 10vh;
-    background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), 0.25), transparent);
-  }
+  .heroBg::before { opacity: 0.2; }
 }
 
 .heroRightBlur {

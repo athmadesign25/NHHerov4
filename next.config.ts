@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   // Keep the framework badge clear of the bottom-left design preview controls.
   devIndicators: false,
   images: {
+    qualities: [75, 85],
     remotePatterns: [
       {
         protocol: "https",
