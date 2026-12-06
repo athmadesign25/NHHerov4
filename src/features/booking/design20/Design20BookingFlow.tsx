@@ -62,7 +62,7 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
     bookingScreenReady(screen, page.current);
   }, [flow.loaded, needsSlotSelection, showConfirmation, confirmationRef, flow.recoveryUnavailable, outcome]);
   const slotEntry = draft.needsReplacementTime ? design20BackUrl(draft, flow.returnTo, params.get("bookingEntry"))
-    : design20BookingEntryUrl({ ...doctor, hospital: draft.selection.hospital }, draft.selection.mode, draft.selection.date, flow.returnTo);
+    : design20BookingEntryUrl({ ...doctor, hospital: draft.selection.hospital }, draft.selection.mode, draft.selection.date, flow.returnTo, draft.selection.specialty);
   useEffect(() => {
     if (needsSlotSelection) router.replace(slotEntry);
   }, [needsSlotSelection, router, slotEntry]);

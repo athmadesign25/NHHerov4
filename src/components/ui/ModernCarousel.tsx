@@ -261,7 +261,7 @@ export default function ModernCarousel({ items, activeId: externalActiveId, onAc
                         className={styles.actionWrapper}
                       >
                         <Link href={item.link} className={styles.heroButton}>
-                          {item.buttonText || "View All Specialties"}
+                          {item.buttonText || "View All Specialities"}
                         </Link>
                       </motion.div>
                     )}

@@ -62,6 +62,7 @@
 .card[data-has-image="true"] .content { grid-column: 2; padding-inline-start: var(--space-24); }
 .identity { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
 .identity h3 { margin: 0; color: var(--color-text); font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.specialities { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
 .distance.distance { position: relative; z-index: 2; margin: 0; }
 .directionIcon { width: var(--space-16); height: var(--space-16); flex-shrink: 0; }
 .booking { display: flex; align-items: last baseline; flex-wrap: wrap; gap: var(--space-4) var(--space-16); margin-top: auto; }

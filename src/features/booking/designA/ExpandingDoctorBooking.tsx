@@ -19,6 +19,7 @@ interface Props {
   returnFocusRef?: RefObject<HTMLElement | null>;
   doctor: BookingDoctorSummary;
   initialSelection: AppointmentSelection;
+  entryHospital?: string;
   returnTo: string;
   resume?: boolean;
   /** Keep the originating profile as the Back destination without changing the flow. */
@@ -37,7 +38,7 @@ export default function ExpandingDoctorBooking(props: Props) {
   return mounted ? <ExpandedBooking {...props} /> : null;
 }
 
-function ExpandedBooking({ doctor, initialSelection, returnTo, resume, preserveEntry, onClose, onSelectionChange, sourceCardRef, returnFocusRef }: Props) {
+function ExpandedBooking({ doctor, entryHospital, initialSelection, returnTo, resume, preserveEntry, onClose, onSelectionChange, sourceCardRef, returnFocusRef }: Props) {
   const flow = useDesign20Booking(doctor, { initialSelection, returnTo, inline: true, resume, preserveEntry, onCancelBooking: onClose });
   const { draft } = flow;
   const mobile = useAppointmentSheetViewport();
@@ -58,7 +59,7 @@ function ExpandedBooking({ doctor, initialSelection, returnTo, resume, preserveE
       flow.finishMemberSelection(message);
     }} /> : null;
 
-  const panel = <AppointmentBookingPanel id={id}
+  const panel = <AppointmentBookingPanel id={id} entryHospital={entryHospital}
     memberStep={mobile ? undefined : { content: memberStep }}
     member={draft.patients.find(entry => entry.id === draft.selectedPatientId)}
     memberFeedback={flow.memberFeedback} onMemberChange={() => flow.openMemberSelection("change-member")}

@@ -25,6 +25,7 @@ import styles from "./AppointmentBookingPanel.module.css";
 
 export interface AppointmentBookingPanelProps {
   editingSlot?: boolean;
+  entryHospital?: string;
   slotGate?: SlotAccessGate;
   member?: SavedPatient;
   onMemberChange?: () => void;
@@ -61,7 +62,7 @@ export interface AppointmentBookingPanelProps {
 
 /** Shared presentation; availability, persistence, login and navigation stay in its owner. */
 export default function AppointmentBookingPanel({
-  doctor, availability, selection, now, loaded, notice, autoSelectFirst, needsReplacementTime, onChange,
+  doctor, entryHospital, availability, selection, now, loaded, notice, autoSelectFirst, needsReplacementTime, onChange,
   price, showOnwards = true, busy, disabled, onContinue, onClose,
   closeLabel = "Close appointment options",
   showDoctorImage = false,
@@ -69,6 +70,7 @@ export default function AppointmentBookingPanel({
   id, headingRef, actionRef, editActionRef, expanded = true, compactWhenEmpty = false, onOpen,
   secondaryAction, editingSlot = false, slotGate, member, memberFeedback, onMemberChange, memberStep,
 }: AppointmentBookingPanelProps) {
+  const identitySpecialty = selection.specialty ?? doctor.speciality;
   const generatedId = useId();
   const panelId = id ?? generatedId;
   const reduced = useReducedMotion();
@@ -101,7 +103,7 @@ export default function AppointmentBookingPanel({
 
   const changeSelection: AppointmentBookingPanelProps["onChange"] = (next, action) => {
     const panel = root.current;
-    const changesAvailability = next.mode !== selection.mode || next.hospital !== selection.hospital || next.date !== selection.date;
+    const changesAvailability = next.specialty !== selection.specialty || next.mode !== selection.mode || next.hospital !== selection.hospital || next.date !== selection.date;
     if (changesAvailability && panel?.closest("[data-centered-booking]") && !panel.style.getPropertyValue("--slot-dialog-height")) {
       // Keep the frame steady when the new availability replaces the time rail or its footer.
       panel.style.setProperty("--slot-dialog-height", getComputedStyle(panel).height);
@@ -144,7 +146,7 @@ export default function AppointmentBookingPanel({
             <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
             <div className={styles.identityText}>
               <h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>{doctor.name}</h2>
-              {doctor.speciality && <p title={doctor.speciality}>{doctor.speciality}</p>}
+              {identitySpecialty && <p title={identitySpecialty}>{identitySpecialty}</p>}
             </div>
           </div> : <div><h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>Choose your appointment</h2><p>{doctor.name}</p></div>}
           </div>
@@ -157,7 +159,7 @@ export default function AppointmentBookingPanel({
             {notice && !selectingMember && <p className={presentation.notice} role="status">{notice}</p>}
             <div key={selectingMember ? "member" : "slots"} inert={!loaded || (editingSlot && busy) || undefined}>
               {memberStep?.content ?? <>
-                <AppointmentSelector preserveModeHeight showHospitalDirections walkInFooter={!inMobileSheet} doctor={doctor} selection={selection}
+                <AppointmentSelector key={member?.id} entryHospital={entryHospital} preserveModeHeight showHospitalDirections walkInFooter={!inMobileSheet} doctor={doctor} selection={selection}
                   now={now} onChange={changeSelection} availability={availability} slotGate={slotGate} autoSelectFirst={loaded && autoSelectFirst} needsReplacementTime={needsReplacementTime}
                   patientDetails={!slotGate && member ? <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} /> : undefined} />
               </>}

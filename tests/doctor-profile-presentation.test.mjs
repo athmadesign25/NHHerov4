@@ -67,7 +67,7 @@ test("every published hospital remains selected through slot entry and booking s
     if (!doctor) continue;
     const booking = getDesign20BookingDoctor(doctor.id);
     for (const location of source.overview.locations) {
-      const query = new URLSearchParams({ hospital: location.name, mode: "hospital" });
+      const query = new URLSearchParams({ hospital: location.name, mode: "hospital", bookingPractice: "1" });
       assert.ok(booking.locations.some(item => item.name === location.name));
       assert.equal(design20RequestedSelection(booking, query).hospital, location.name);
       assert.equal(getDesign20ProfileDoctor(doctor.id, query).hospital, location.name);

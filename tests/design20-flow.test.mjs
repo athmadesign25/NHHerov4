@@ -490,3 +490,63 @@ test("requested demo doctors expose only their assigned payment option", () => {
   assert.deepEqual(getDesign20BookingDoctor("dr-abhinandan-s-punit").paymentMethods, ["hospital"]);
   assert.deepEqual(getDesign20BookingDoctor("dr-abhishek-s").paymentMethods, ["online"]);
 });
+
+test("specialty and hospital entry resolve only compatible practices and persist through booking", () => {
+  const clinician = getDesign20BookingDoctor("d20-dr-anirudh-j-shetty");
+  const [hsr, cardiac] = clinician.locations.map(location => location.name);
+  const diabetes = "Diabetes & Metabolic Medicine";
+  const open = query => design20RequestedSelection(clinician, new URLSearchParams(query), now);
+  assert.equal(open({}).specialty, undefined);
+  assert.equal(open({}).hospital, "");
+  assert.equal(open({specialties: "Endocrinologist"}).specialty, "Endocrinology");
+  assert.equal(open({specialties: "Endocrinology"}).hospital, "");
+  assert.equal(open({specialties: diabetes}).hospital, cardiac);
+  const fromHospitalCard = open({specialties: diabetes, bookingPractice: "1", hospital: hsr});
+  assert.equal(fromHospitalCard.specialty, "Endocrinology");
+  assert.equal(fromHospitalCard.hospitalConfirmed, true);
+  assert.equal(open({specialties: diabetes}).hospitalConfirmed, undefined);
+  assert.deepEqual(parseDesign20Draft({ ...member, doctorId: clinician.id, selection: fromHospitalCard }).selection, fromHospitalCard);
+  assert.equal(open({hospitals: cardiac}).specialty, diabetes);
+  assert.equal(open([["specialties", diabetes], ["specialties", "Endocrinology"]]).specialty, undefined);
+  const selected = open({specialties: diabetes});
+  selected.time = getDesign3BookingSlots(clinician.id, selected.date, selected.mode, cardiac, new Date(now), 21, "d20").find(slot => slot.available).time;
+  const draft = { ...member, doctorId: clinician.id, selection: selected };
+  assert.deepEqual(parseDesign20Draft(draft).selection, selected);
+  assert.equal(design20PaymentDraft(draft, "online", true, now).selection.specialty, diabetes);
+  assert.equal(design20PaymentDraft({...draft, selection:{...selected, hospital:hsr}}, "online", true, now), null);
+  assert.equal(parseDesign20Draft({...draft, selection:{...selected, hospital:hsr}}), null);
+  const receipt = confirmDesign20({...draft, stage:"review", payment:"hospital"}, true, false, now);
+  assert.equal(receipt.selection.specialty, diabetes);
+  const returnParams = new URL(design20FlowUrl(draft, "/search/doctors"), "https://nh.local").searchParams;
+  assert.equal(open(returnParams).specialty, diabetes);
+  assert.equal(open(returnParams).hospital, cardiac);
+});
+
+test("specialities resolve from generic, filtered and hospital-specific booking entries for all three profiles", () => {
+  const main = "Mazumdar Shaw Medical Centre, Bangalore";
+  const cases = [
+    ["dr-akash-j", "Interventional Neurology", main, "Neurology", "Narayana Clinic, Chandapura"],
+    ["dr-akhila-vasanth-hassan", "Paediatric Nephrology", main, "Transplant Nephrology", main],
+    ["dr-akshay-nayak", "Orthopaedic Surgery", "", "Joint Replacement", "Narayana Clinic, HSR Layout"],
+  ];
+  for (const [slug, first, automatic, second, location] of cases) {
+    const clinician = getDesign20BookingDoctor(slug);
+    const open = values => design20RequestedSelection(clinician, new URLSearchParams(values), now);
+    assert.equal(open({}).specialty, undefined);
+    assert.equal(clinician.speciality, [first, second].join(", "));
+    assert.equal(open({specialties: first}).hospital, automatic);
+    assert.equal(open({specialties: second, bookingPractice: "1", hospital: location}).specialty, second);
+    assert.equal(open({bookingPractice: "1", hospital: main}).specialty, slug === "dr-akash-j" ? first : undefined);
+  }
+});
+
+test("directory speciality filters offer only the corresponding locations", async () => {
+  const { getDesign20DirectoryDoctor } = await import("../src/features/search/design20Directory.ts");
+  const { refineDesign21Doctors } = await import("../src/features/search/design21Filters.ts");
+  const { emptyDoctorFilters } = await import("../src/features/search/doctorListing.ts");
+  const clinician = getDesign20DirectoryDoctor("dr-akash-j");
+  const filters = { ...emptyDoctorFilters(), specialties: ["Neurology"] };
+  const refine = value => refineDesign21Doctors([clinician], value, "hospital", "relevance", "", false, new Set(), new Date(now));
+  assert.deepEqual(refine(filters)[0].hospitals, ["Narayana Clinic, Chandapura", "Narayana Clinic, Electronic City"]);
+  assert.equal(refine({ ...filters, hospitals: ["Mazumdar Shaw Medical Centre, Bangalore"] }).length, 0);
+});

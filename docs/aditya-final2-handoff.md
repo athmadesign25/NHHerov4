@@ -242,3 +242,9 @@ not been silently redesigned in this handoff.
 The published journey uses the screen selections listed above. This update includes the revised doctor-card action, profile typography and desktop booking bar, shared slot and edit-slot footer, and the latest Summary 5 and Confirmation 8 payment behavior. The fictional review page and its booking demo have been removed. The component tests exercise optional profile fields using data under `tests/fixtures`.
 
 The production build and all 501 tests passed. In local production-mode Chrome checks, a 375px doctor-card booking and a 1440px doctor-profile booking each reached member selection, slot selection, Edit slot, and a confirmed pay-at-hospital outcome. The normal and edit-slot buttons matched at both widths.
+
+## Merging booking motion into a designer branch
+
+Merge the complete `origin/aditya_final2` commit into the receiving branch. Both doctor-card and profile booking actions enter `ExpandingDoctorBooking`. Desktop uses `AppointmentSlotDialog` and `useCardDialogMotion` for the source-to-dialog transition. Mobile uses `MobileAppointmentSheet` for vertical entrance and exit. Keep the shared components, their CSS modules, the motion tokens in `src/lib/motion.ts`, and their reduced-motion handling together when resolving conflicts.
+
+After merging, open booking from a scrolled listing and a profile. Check member selection, speciality and hospital selection, slot selection, Edit slot, payment and the booking outcome. On desktop, check that the dialog opens from the trigger and returns focus on dismissal. On mobile, check that sheets enter vertically and the page underneath stays still. Repeat with reduced motion enabled.

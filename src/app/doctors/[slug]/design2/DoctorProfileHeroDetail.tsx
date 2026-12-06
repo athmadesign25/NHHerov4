@@ -22,7 +22,7 @@ export default function DoctorProfileHeroDetail({ text, items, label, section, o
   const mobile = useDoctorDetailsSheet();
   const [overflow, setOverflow] = useState(false);
   const [open, setOpen] = useState(false);
-  const title = label === "specialties" ? "Specialties" : label === "qualifications" ? "Qualifications" : "Expertise";
+  const title = label === "specialties" ? "Specialities" : label === "qualifications" ? "Qualifications" : "Expertise";
   const actionLabel = label === "expertise" ? "View full expertise below" : `View all ${label} below`;
   if (open && !mobile) setOpen(false);
 

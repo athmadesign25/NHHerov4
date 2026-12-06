@@ -4,9 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import ExpandingDoctorBooking from "@/features/booking/designA/ExpandingDoctorBooking";
+import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { design20RequestedSelection } from "@/features/booking/design20/model";
 import { appointmentPricing } from "@/features/booking/design17/pricing";
 import { getDesign20BookingDoctor } from "@/features/search/design20Directory";
+import { doctorListingParams } from "@/features/search/doctorListingNavigation";
 import type { ConsultationMode, DoctorListingItem } from "@/features/search/doctorListing";
 import { duration, ease } from "@/lib/motion";
 import useProfileDockReveal from "./useProfileDockReveal";
@@ -21,6 +23,12 @@ interface Props { bookingRequest?: ProfileBookingRequest; openRequest?: number; 
 export default function DoctorProfileBooking({ doctor, initialMode, date, returnTo, tone = "light", bookingRequest, openRequest = 0 }: Props) {
   const params = useSearchParams();
   const resume = params.get("booking") === doctor.id && params.get("bookingResume") === "1";
+  const [locationEntry, setLocationEntry] = useState<ProfileBookingRequest>();
+  const [practice, setPractice] = useState<{ context: string; selection: AppointmentSelection }>();
+  const context = JSON.stringify([doctor.id, returnTo]);
+  const rememberPractice = useCallback((selection: AppointmentSelection) => {
+    setPractice(selection.hospitalConfirmed ? { context, selection } : undefined);
+  }, [context]);
   const [expanded, setExpanded] = useState(resume);
   const dock = useRef<HTMLElement>(null);
   const reveal = useProfileDockReveal(dock);
@@ -32,7 +40,8 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
   const externalTrigger = useRef<HTMLElement | null>(null);
   const bookingDoctor = getDesign20BookingDoctor(doctor.id);
   const available = !!bookingDoctor && Object.values(doctor.modes).some(Boolean);
-  const open = useCallback(() => {
+  const open = useCallback((location?: ProfileBookingRequest) => {
+    setLocationEntry(location);
     const focused = document.activeElement;
     externalTrigger.current = focused instanceof HTMLElement ? focused : null;
     bookingSource.current = dock.current?.dataset.reveal === "hidden"
@@ -41,7 +50,7 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
     setExpanded(true);
   }, []);
   useEffect(() => {
-    if (bookingRequest && available) open();
+    if (bookingRequest && available) open(bookingRequest);
   }, [bookingRequest, available, open]);
   useEffect(() => {
     if (openRequest && available) open();
@@ -57,6 +66,17 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
       externalTrigger.current = null;
     });
   }, []);
+  const [listingPath, listingQuery = ""] = returnTo.split("?");
+  const bookingParams = doctorListingParams(listingPath, listingQuery);
+  bookingParams.set("mode", locationEntry?.mode ?? initialMode);
+  bookingParams.set("hospital", locationEntry?.hospital ?? doctor.hospital);
+  if (!locationEntry && practice?.context === context) {
+    bookingParams.set("hospital", practice.selection.hospital);
+    bookingParams.set("bookingPractice", "1");
+    if (practice.selection.specialty) bookingParams.set("bookingSpecialty", practice.selection.specialty);
+  }
+  if (date) bookingParams.set("date", date);
+  if (locationEntry?.mode === "hospital") bookingParams.set("bookingPractice", "1");
   return <>
     <aside ref={dock} className={styles.dock} data-reveal={reveal ? (hidden ? "hidden" : "visible") : "pending"} data-profile-booking data-expanded={false} data-started={false} data-bookable={available} data-tone={tone}
       aria-label={`Book an appointment with ${doctor.name}`} inert={expanded || hidden || undefined} aria-hidden={expanded || hidden || undefined}>
@@ -71,7 +91,7 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
           <div className={styles.summary} data-appointment-summary>
             <div className={styles.summaryDetails}><Price fee={doctor.fee} /></div>
             <div className={styles.actionGroup}>
-              {available ? <button ref={action} data-book-doctor type="button" className={styles.primary} onClick={open} aria-haspopup="dialog">Book appointment</button>
+              {available ? <button ref={action} data-book-doctor type="button" className={styles.primary} onClick={() => open()} aria-haspopup="dialog">Book appointment</button>
                 : <a href="tel:08067506836" className={styles.primary}>Contact hospital</a>}
               {available && <CallAction />}
             </div>
@@ -80,9 +100,10 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
       </motion.div>
     </aside>
     <AnimatePresence onExitComplete={restoreFocus}>
-      {expanded && bookingDoctor && <ExpandingDoctorBooking key={`${doctor.id}-${bookingRequest?.id ?? "profile"}`} sourceCardRef={bookingSource} returnFocusRef={externalTrigger}
-        doctor={bookingDoctor} preserveEntry resume={resume} returnTo={returnTo} onClose={() => setExpanded(false)}
-        initialSelection={design20RequestedSelection(bookingDoctor, new URLSearchParams({ mode: bookingRequest?.mode ?? initialMode, hospital: bookingRequest?.hospital ?? doctor.hospital, ...(date ? { date } : {}) }))} />}
+      {expanded && bookingDoctor && <ExpandingDoctorBooking key={`${doctor.id}-${locationEntry?.id ?? "profile"}`} sourceCardRef={bookingSource} returnFocusRef={externalTrigger}
+        entryHospital={locationEntry?.mode === "hospital" ? locationEntry.hospital : undefined}
+        doctor={bookingDoctor} onSelectionChange={rememberPractice} preserveEntry resume={resume} returnTo={returnTo} onClose={() => setExpanded(false)}
+        initialSelection={design20RequestedSelection(bookingDoctor, bookingParams)} />}
     </AnimatePresence>
   </>;
 }

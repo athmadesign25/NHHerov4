@@ -328,10 +328,10 @@ function SpecialitiesContent() {
             followsHero
             id="specialities-directory"
             defaultAlphaOpen
-            currentTitle="Medical Specialties"
-            parentLabel="Medical Specialties"
-            searchPlaceholder="Search medical specialties..."
-            searchAriaLabel="Search medical specialties"
+            currentTitle="Medical Specialities"
+            parentLabel="Medical Specialities"
+            searchPlaceholder="Search medical specialities..."
+            searchAriaLabel="Search medical specialities"
             searchQuery={search}
             onSearchChange={setSearch}
             gradId="nhSearchPillGradSpecialities"

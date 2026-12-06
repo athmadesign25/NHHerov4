@@ -286,7 +286,7 @@ export default function NHSearchExperience({
       } else if (isElementInView(healthEl)) {
         setDockedPlaceholder(isMobile ? "Checkups & tests..." : "Search health checkups & tests...");
       } else if (isElementInView(coeEl)) {
-        setDockedPlaceholder(isMobile ? "Specialties..." : "Search by specialty...");
+        setDockedPlaceholder(isMobile ? "Specialities..." : "Search by speciality...");
       } else {
         setDockedPlaceholder(isMobile ? "Search doctors, tests..." : "Search doctors, symptoms, packages...");
       }

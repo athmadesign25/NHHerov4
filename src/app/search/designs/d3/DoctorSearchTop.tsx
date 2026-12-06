@@ -177,7 +177,7 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
       <div className={`${styles.container} ${styles.toolbarContent} ${listing.filterToolbar}`}>
         <div className={`${styles.searchRow} ${locationFirst ? styles.locationFirst : ""} ${compactMobile ? styles.compactMobile : ""}`}>
           <SearchLocationUnit id="d3-search" query={query} onQuery={onQuery} onSubmit={submit}
-            searchLabel="Find a doctor" inputLabel="Search doctors by name, specialty or hospital"
+            searchLabel="Find a doctor" inputLabel="Search doctors by name, speciality or hospital"
             locationControl={locationFirst ? locationSelect(styles.leadingLocation) : undefined}
             hint={paused => <DoctorSearchHint active={!query} paused={paused} />}>
           </SearchLocationUnit>

@@ -1,6 +1,6 @@
 .option {
   composes: choice from "../../../../features/booking/shared/BookingRow.module.css";
-  grid-template-columns: var(--booking-row-visual) minmax(0, 1fr) auto var(--selection-circle-size);
+  grid-template-columns: var(--booking-row-visual) minmax(0, 1fr) var(--selection-circle-size);
   row-gap: var(--space-8);
   align-content: center;
 }
@@ -8,10 +8,15 @@ li + li > .option { --row-divider-content: ""; }
 /* The icon spans the content group instead of stretching the name row. */
 .option > .marker { grid-column: 1; grid-row: 1; align-self: start; }
 .option[data-has-slots] > .marker { grid-row: 1 / span 2; }
-.copy { grid-column: 2; grid-row: 1; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); min-height: var(--space-24); }
+.copy { grid-column: 2; grid-row: 1; display: block; min-height: var(--space-24); }
 .name { min-width: 0; max-width: 100%; font-size: var(--booking-hospital-name-size); font-weight: 500; line-height: var(--leading-body); }
-.option > .travel { grid-column: 3; grid-row: 1; }
-.option > .check { grid-column: 4; grid-row: 1; width: var(--selection-circle-size); height: var(--selection-circle-size); margin-top: var(--space-2); }
+.option > .check { grid-column: 3; grid-row: 1; width: var(--selection-circle-size); height: var(--selection-circle-size); margin-top: var(--space-2); }
+.option[data-kind="speciality"] {
+  align-items: center;
+}
+.option[data-kind="speciality"] > .marker { align-self: center; }
+.option[data-kind="speciality"] > .copy { display: flex; min-height: 0; }
+.option[data-kind="speciality"] > .check { grid-column: 3; margin-top: 0; }
 .option > .slots { grid-column: 2 / -1; grid-row: 2; }
 .option > :not(.select) { position: relative; pointer-events: none; }
 .select { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
@@ -22,30 +27,15 @@ li + li > .option { --row-divider-content: ""; }
 .option:has(.select:active) { background: var(--color-menu-pressed); }
 .option[data-selected="true"] .check { background: var(--color-selection-indicator-bg); border-color: transparent; color: var(--color-text-inverse); }
 .travel {
-  display: flex;
+  display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
   align-items: center;
+  column-gap: var(--space-4);
+  vertical-align: middle;
 }
 .travel:empty { display: none; }
 .travel .directions { pointer-events: auto; margin-inline-start: 0; }
-
-@container (max-width: 25rem) {
-  .option:has(> .travel:not(:empty)) > .copy { grid-column: 2 / 4; }
-  .option > .travel:not(:empty) {
-    grid-column: 2 / -1;
-    grid-row: 2;
-    justify-self: start;
-  }
-  .option:has(> .travel:not(:empty)) > .slots { grid-row: 3; }
-}
 .nearest { display: inline-flex; align-items: center; min-height: var(--space-24); padding-inline: var(--space-8); border: 0; border-radius: var(--radius-full); background: var(--color-location-nearest-bg); color: var(--color-location-nearest-text); font-size: var(--font-size-xs); font-weight: 500; line-height: var(--leading-body); white-space: nowrap; }
 
 @media (forced-colors: active) { .option[data-selected="true"] .check { forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight; } }
-
-@media (max-width: 767px) {
-  .option { grid-template-columns: var(--booking-row-visual) minmax(0, 1fr) var(--selection-circle-size); }
-  .option > .copy { display: block; grid-column: 2; }
-  .copy .travel { display: inline; }
-  .copy .travel:empty { display: none; }
-  .copy .directions, .copy .nearest { margin-inline-start: var(--space-8); vertical-align: middle; }
-  .option > .check { grid-column: 3; }
-}

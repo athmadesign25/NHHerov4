@@ -14,6 +14,7 @@ export class Design15DraftStore {
   constructor(private clock: () => number = Date.now, private capacity = CAPACITY) {}
   protected resolveDoctor(doctorId: string) { return getDesign3BookingDoctor(doctorId); }
   protected parseDraft(value: unknown, doctorId: string): Design15Draft | null { return parseDesign15Draft(value, doctorId); }
+  protected allowsPendingHospital(_draft: Design15Draft) { return false; }
   private key(token: string, doctorId: string) { return `${token.toLowerCase()}:${doctorId}`; }
   private prune() {
     for (const [key, entry] of this.entries) if (this.clock() >= entry.expiresAt) this.entries.delete(key);
@@ -48,7 +49,7 @@ export class Design15DraftStore {
     const doctor = this.resolveDoctor(doctorId);
     if (!draft || !doctor) return "invalid";
     const locations = doctor.locations?.map(location => location.name) ?? [doctor.hospital];
-    if (!locations.includes(draft.selection.hospital) && !(draft.selection.mode === "video" && draft.selection.hospital === "")) return "invalid";
+    if (!locations.includes(draft.selection.hospital) && !(draft.selection.hospital === "" && (draft.selection.mode === "video" || this.allowsPendingHospital(draft)))) return "invalid";
     const now = this.clock();
     if (draft.failureHold && (draft.failureHold.createdAt <= 0 || draft.failureHold.createdAt > now + 5000)) return "invalid";
     if (draft.receipt && (draft.receipt.createdAt <= 0 || draft.receipt.createdAt > now + 5000)) return "invalid";

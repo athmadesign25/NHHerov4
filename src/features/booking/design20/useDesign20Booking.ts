@@ -15,7 +15,7 @@ import { defaultSponsorshipForPatient, isDesign20CouponEligible, isSponsorshipId
 import { design17Patients } from "../design17/patients";
 import { getBookingMemberSelection, getServerBookingMemberSelection, rememberBookingMembers, resetBookingMemberSelection, subscribeBookingMembers } from "./memberSelection";
 import { loadDesign20Draft, rememberDesign20Draft, saveDesign20Draft } from "./draft";
-import { design20ConfirmedDraft, design20CanChooseSlot, design20WithBookingMember, design20BackUrl, design20ProfileEntryUrl, confirmDesign20, design20Available, design20RequestedSelection, design20CanRestoreSelection, design20ChangedSelection, design20ContinuePhase, design20DefaultMember, design20FlowUrl, design20HealthCreditDraft, design20InlineUrl, design20ListingReturnTo, design20PaymentIntent, design20SavedAppointment, design20SignedInDraft, design20SummaryDraft, design20SafeStep, type Design20Draft, type Design20Phase } from "./model";
+import { design20ConfirmedDraft, design20CanChooseSlot, design20SelectionForMember, design20WithBookingMember, design20BackUrl, design20ProfileEntryUrl, confirmDesign20, design20Available, design20RequestedSelection, design20CanRestoreSelection, design20ChangedSelection, design20ContinuePhase, design20DefaultMember, design20FlowUrl, design20HealthCreditDraft, design20InlineUrl, design20ListingReturnTo, design20PaymentIntent, design20SavedAppointment, design20SignedInDraft, design20SummaryDraft, design20SafeStep, type Design20Draft, type Design20Phase } from "./model";
 
 import { confirmDesign20AfterPaymentInterruption, interruptDesign20Payment, keepConfirmedHospitalPayment, settleDesign20ConfirmedPayment, skipDesign20Payment, startDesign20ConfirmedPayment } from "./paymentRecovery";
 
@@ -47,13 +47,8 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
   const initial = useRef({ query: params.toString(), selection: options.initialSelection, resume: options.resume });
   const [draft, setDraft] = useState<Design20Draft>(() => {
     const query = new URLSearchParams(params.toString());
-    if (options.initialSelection) {
-      query.set("mode", options.initialSelection.mode);
-      query.set("hospital", options.initialSelection.hospital);
-      query.set("date", options.initialSelection.date);
-    }
     return { version: 1, doctorId: doctor.id, identity: null, patients: [], selectedPatientId: null,
-      selection: design20RequestedSelection(doctor, query), stage: "patient", payment: "online", failureHold: null, receipt: null };
+      selection: options.initialSelection ?? design20RequestedSelection(doctor, query), stage: "patient", payment: "online", failureHold: null, receipt: null };
   });
   const latest = useRef(draft);
   const [loaded, setLoaded] = useState(false);
@@ -103,7 +98,10 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
       } else if (saved && sameContext && !saved.receipt) {
         next = { ...saved, reservationSkipped: options.inline ? undefined : saved.reservationSkipped, stage: options.inline ? "patient" : design20SafeStep(query.get("step") ?? saved.stage, saved, authenticated.current) };
       } else if (saved && authenticated.current) {
-        next = { ...next, identity: saved.identity, patients: saved.patients, selectedPatientId: saved.selectedPatientId, memberSelectionComplete: saved.memberSelectionComplete, useHealthCredits: saved.useHealthCredits };
+        next = { ...next, identity: saved.identity, patients: saved.patients, selectedPatientId: saved.selectedPatientId, memberSelectionComplete: !options.inline && saved.memberSelectionComplete, useHealthCredits: saved.useHealthCredits };
+      }
+      if (requested.hospitalConfirmed && requested.hospital === next.selection.hospital && !next.receipt) {
+        next = { ...next, selection: { ...next.selection, hospitalConfirmed: true } };
       }
       if (!authenticated.current && !next.receipt) next = { ...next, identity: null, patients: [], selectedPatientId: null, memberSelectionComplete: false, needsReplacementTime: undefined, selection: { ...next.selection, time: "" }, stage: "patient", failureHold: null, paymentRecovery: undefined, reservationSkipped: undefined, sponsorshipId: undefined, discountCode: undefined, useHealthCredits: undefined };
       if (authenticated.current && !next.identity) next = design20SignedInDraft(next, sessionAccount());
@@ -198,12 +196,18 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     window.history.replaceState(null, "", design20FlowUrl(next, returnTo, bookingEntry.current));
   };
 
+  const memberAppointment = (current: Design20Draft, id: string) => {
+    const selection = options.inline ? design20SelectionForMember(current, id, doctor) : current.selection;
+    return selection === current.selection ? {} : {
+      selection, failureHold: null, paymentRecovery: undefined, needsReplacementTime: undefined,
+    };
+  };
   const selectPatient = (id: string) => {
     if (!busy && !committing.current && !reviewing.current && !latest.current.receipt && authenticated.current && latest.current.patients.some(patient => patient.id === id)) {
       const current = latest.current;
       const sponsorshipId = current.selectedPatientId === id && current.sponsorshipId !== undefined ? current.sponsorshipId
         : defaultSponsorshipForPatient(current.patients.find(entry => entry.id === id));
-      const next = reconcileCoupon({ ...current, selectedPatientId: id, memberSelectionComplete: true, stage: "appointment", sponsorshipId });
+      const next = reconcileCoupon({ ...current, ...memberAppointment(current, id), selectedPatientId: id, memberSelectionComplete: true, stage: "appointment", sponsorshipId });
       update(next);
       rememberBookingMembers(next.patients, id);
       setNotice(current.discountCode && !next.discountCode ? "The coupon no longer meets its minimum amount after this benefit. Choose another coupon." : "");
@@ -216,7 +220,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     const patients = current.patients.some(entry => entry.id === id)
       ? current.patients.map(entry => entry.id === id ? saved : entry)
       : [...current.patients, saved];
-    const next = reconcileCoupon({ ...current, patients, selectedPatientId: id, memberSelectionComplete: true, stage: "appointment" as const, sponsorshipId: null });
+    const next = reconcileCoupon({ ...current, ...memberAppointment(current, id), patients, selectedPatientId: id, memberSelectionComplete: true, stage: "appointment" as const, sponsorshipId: null });
     update(next);
     rememberBookingMembers(next.patients, id);
     setNotice("");
@@ -314,7 +318,9 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
     if (!loaded || !isUserLoggedIn || busy || committing.current || reviewing.current) return;
     const current = latest.current;
     const next = design20WithBookingMember(current, memberPreference);
-    if (next !== current) update(reconcileCoupon(next));
+    if (next !== current) update(reconcileCoupon({ ...next,
+      ...(next.selectedPatientId ? memberAppointment(current, next.selectedPatientId) : {}),
+    }));
   }, [loaded, isUserLoggedIn, busy, memberPreference]);
   // Retained for existing entry points; the destination combines member selection and review.
   const reviewAppointment = () => openBookingSummary();

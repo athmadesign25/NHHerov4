@@ -4,6 +4,9 @@ export const HOLD_DURATION_MS = 15 * 60 * 1000;
 export const DEMO_VERIFICATION_CODE = "123456";
 
 export interface AppointmentSelection {
+  specialty?: string;
+  /** The visitor chose this hospital for the current speciality. */
+  hospitalConfirmed?: true;
   doctorId: string;
   mode: ConsultationType;
   hospital: string;
@@ -53,7 +56,7 @@ export interface StoredCheckout {
 
 export const sameSelection = (a: AppointmentSelection, b: AppointmentSelection): boolean =>
   a.doctorId === b.doctorId && a.mode === b.mode && a.hospital === b.hospital &&
-  a.date === b.date && a.time === b.time;
+  a.date === b.date && a.time === b.time && a.specialty === b.specialty;
 
 export const holdIsActive = (hold: SlotHold | null, selection: AppointmentSelection, now = Date.now()): boolean =>
   Boolean(hold && sameSelection(hold.selection, selection) && now >= hold.createdAt && now < hold.expiresAt);
@@ -105,7 +108,10 @@ function parseSelection(value: unknown): AppointmentSelection | null {
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
   const [hours, minutes] = value.time.slice(0, 5).split(":").map(Number);
   if (hours < 1 || hours > 12 || minutes > 59) return null;
-  return { doctorId: value.doctorId, mode: value.mode, hospital: value.hospital, date: value.date, time: value.time };
+  if (value.specialty !== undefined && (!string(value.specialty) || !value.specialty.trim())) return null;
+  return { doctorId: value.doctorId, mode: value.mode, hospital: value.hospital, date: value.date, time: value.time,
+    ...(value.hospitalConfirmed === true && value.hospital ? { hospitalConfirmed: true } : {}),
+    ...(value.specialty ? { specialty: value.specialty } : {}) };
 }
 
 /** Rebuild the allowlisted shape; extra fields can never be copied into storage. */

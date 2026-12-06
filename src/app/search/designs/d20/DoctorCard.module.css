@@ -349,3 +349,25 @@
 @media (max-width: 767px) {
   .nextAvailableCta { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
 }
+
+.practiceFields { display: grid; gap: var(--space-12); min-width: 0; }
+.pendingPractice { position: relative; }
+.pendingPractice > [inert] { visibility: hidden; }
+.picker[data-waiting-for-practice] > section[inert] { opacity: .5; }
+.pendingPractice > p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+@media (min-width: 640px) {
+  .practiceFields { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-16); }
+  :global([data-centered-booking]) :global([data-appointment-booking-panel]):has(.practiceFields) {
+    height: var(--slot-dialog-height, auto);
+  }
+}
