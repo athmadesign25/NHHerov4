@@ -154,7 +154,7 @@ test("future doctor content keeps titled sections while executable links and con
 });
 
 test("master is explicitly fictional, comprehensive and does not claim real media authorship", () => {
-  assert.equal(masterDoctor.name, "Dr. Aarav Mehta"); assert.equal(masterProfile.isSample, true);
+  assert.equal(masterDoctor.name, "Dr. Aditya Verma"); assert.equal(masterProfile.isSample, true);
   assert.equal(masterDoctor.img, ""); assert.equal(masterProfile.sourceUrl, "");
   assert.equal(masterDoctor.fee, ""); assert.deepEqual(masterDoctor.modes, { hospital: null, video: null });
   assert.ok(masterProfile.overview.qualifications.every(item => item.startsWith("Sample ")));

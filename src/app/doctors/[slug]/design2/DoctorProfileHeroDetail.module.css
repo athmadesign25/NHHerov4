@@ -11,7 +11,18 @@
 .detail[data-overflow="true"] .copy { display: none; }
 .jump .text { flex: 1 1 auto; }
 @media (max-width: 767px) {
-  .detail, .jump { min-height: var(--target); }
+  .jump { min-height: var(--target); }
+  .detail[data-profile-hero-detail="specialties"] :is(.text, .measure) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    overflow: hidden;
+  }
+  .detail[data-profile-hero-detail="specialties"] .measure {
+    inset-block-end: auto;
+    max-height: 2lh;
+  }
 }
 .jump:active, .jump:focus-visible { color: var(--white); }
 .jump:active .chevron::before, .jump:focus-visible .chevron::before { opacity: 1; }

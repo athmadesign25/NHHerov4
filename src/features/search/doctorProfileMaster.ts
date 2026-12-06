@@ -12,7 +12,7 @@ const relatedBlogs = getCapturedDoctorProfileBySlug("dr-aditi-singhvi")?.blogs?.
 
 /** Deliberately fictional fixture. Never include this person in public doctor/booking directories or SEO. */
 export const masterDoctor: DoctorListingItem = {
-  id: "profile-master", profileSlug: "master-doctor-profile", name: "Dr. Aarav Mehta",
+  id: "profile-master", profileSlug: "master-profile", name: "Dr. Aditya Verma",
   designation: "Sample clinician — fictional profile", speciality: "Sample speciality",
   degrees: "Sample qualification; Sample advanced qualification; Sample clinical fellowship",
   hospital: "Sample hospital — Central campus", hospitals: ["Sample hospital — Central campus", "Sample clinic — North campus", "Sample clinic — South campus", "Sample hospital — West campus"],
@@ -24,7 +24,7 @@ export const masterDoctor: DoctorListingItem = {
 
 /** All-section layout fixture, with explicit sample text and real related media attributed to its actual authors. */
 export const masterProfile: CapturedDoctorProfile = {
-  sourceUrl: "", fetchedAt: "", slug: "master-doctor-profile", name: masterDoctor.name, isSample: true,
+  sourceUrl: "", fetchedAt: "", slug: "master-profile", name: masterDoctor.name, isSample: true,
   overview: {
     image: "", designation: masterDoctor.designation!,
     qualifications: ["Sample undergraduate qualification", "Sample postgraduate qualification", "Sample advanced qualification", "Sample clinical fellowship", "Sample specialist certification", "Sample additional fellowship", "Sample professional diploma", "Sample advanced clinical training"],
@@ -32,7 +32,7 @@ export const masterProfile: CapturedDoctorProfile = {
     locations: masterDoctor.hospitals!.map((name, index) => ({ name, code: `sample-${index + 1}` })),
     experience: "20 (sample)", languages: [...masterDoctor.languages!],
   },
-  about: { title: "About", text: "Dr. Aarav Mehta is a fictional clinician created to demonstrate a complete doctor profile. Every career detail, qualification and clinical claim on this master page is illustrative. This profile is not a real healthcare professional and cannot be booked.\n\nThis sample biography shows how a longer introduction can explain a clinician’s approach, interests and current role without overwhelming the initial view. It includes enough text to exercise progressive disclosure, comfortable line lengths and consistent spacing.\n\nThe sections below cover all content types found in the reviewed NH profiles, alongside the marketing additions and a future optional section. Real NH videos and blogs are included only as related media examples and retain their actual speaker or author attribution." },
+  about: { title: "About", text: "Dr. Aditya Verma is a fictional clinician created to demonstrate a complete doctor profile. Every career detail, qualification and clinical claim on this master page is illustrative. This profile is not a real healthcare professional and cannot be booked.\n\nThis sample biography shows how a longer introduction can explain a clinician’s approach, interests and current role without overwhelming the initial view. It includes enough text to exercise progressive disclosure, comfortable line lengths and consistent spacing.\n\nThe sections below cover all content types found in the reviewed NH profiles, alongside the marketing additions and a future optional section. Real NH videos and blogs are included only as related media examples and retain their actual speaker or author attribution." },
   treatments: { title: "Treatments", items: Array.from({ length: 44 }, (_, index) => `Sample ${index % 2 ? "procedure" : "condition"} ${index + 1} — a longer clinical term for layout review`) },
   achievements: { title: "Achievements", groups: [
     { title: "Awards & Recognition", items: sampleItems("recognition", 12) },
@@ -45,7 +45,7 @@ export const masterProfile: CapturedDoctorProfile = {
   })) },
   blogs: { title: "Related NH blogs — sample collection", items: relatedBlogs.map(item => ({ ...item })) },
   faqs: [
-    { question: "Is Dr. Aarav Mehta a real doctor?", answer: "No. This is a fictional master profile for reviewing the page structure and its interactions. It is not listed in doctor search or available for booking." },
+    { question: "Is Dr. Aditya Verma a real doctor?", answer: "No. This is a fictional master profile for reviewing the page structure and its interactions. It is not listed in doctor search or available for booking." },
     { question: "What qualifications does this sample profile demonstrate?", answer: "The sample displays a long qualifications list to test wrapping and disclosure. These entries are illustrative, not credentials held by a real clinician." },
     { question: "Which conditions and procedures are shown?", answer: "The treatments section contains 44 clearly marked sample terms to test long lists. They are not medical service claims." },
     { question: "Where does this sample doctor consult?", answer: "Four fictional sample locations are shown to test multi-location layouts. They do not represent actual consultation availability." },

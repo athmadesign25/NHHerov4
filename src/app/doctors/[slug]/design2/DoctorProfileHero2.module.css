@@ -31,7 +31,7 @@
 .experience { display: inline-flex; flex: 0 0 auto; align-items: baseline; gap: var(--space-8); font: inherit; font-weight: 500; white-space: nowrap; }
 .credentials { display: grid; min-width: 0; }
 .language { display: flex; align-items: center; min-height: var(--space-32); margin: 0; font: inherit; overflow-wrap: anywhere; }
-.hero :is(a, button):not(dialog *):focus-visible { outline-color: var(--white); }
+.hero :is(a, button):not(dialog *, [popover] *):focus-visible { outline-color: var(--white); }
 .srOnly { position: absolute; width: var(--space-1); height: var(--space-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hero[data-portrait="false"] .content { padding-top: var(--space-48); }
 @media (min-width: 768px) {
@@ -50,7 +50,8 @@
   .breadcrumbs a { display: inline-flex; align-items: center; min-height: var(--target); }
   .identityMeta { align-items: center; }
   .clinicalDetails, .credentials { gap: 0; }
-  .language { display: flex; align-items: center; min-height: var(--target); }
+  .clinicalDetails { margin-top: var(--space-12); }
+  .language { min-height: var(--space-32); }
   .content { padding-block: var(--space-128) var(--space-24); }
   .portrait { bottom: 30%; }
   .hero[data-portrait="false"] .photoFallback { display: none; }

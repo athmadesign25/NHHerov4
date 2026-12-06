@@ -33,9 +33,10 @@ export default function DoctorProfileDesign2({ doctor: originalDoctor, returnTo,
   const [openRequest, setOpenRequest] = useState(0);
   const bookAt = (mode: ConsultationMode, hospital: string) => setBookingRequest(previous => ({ id: (previous?.id ?? 0) + 1, mode, hospital }));
   const { doctor, content, media, linkedVideos } = getDoctorProfilePresentation(originalDoctor, source);
+  const master = !!source?.isSample;
   const bookable = !!getDesign20BookingDoctor(doctor.id) && Object.values(doctor.modes).some(Boolean);
   const listingFilters = readListingParams(new URLSearchParams(returnTo.split("?")[1] ?? "")).filters;
-  const cardContent = getDesign20CardContent(originalDoctor, {
+  const cardContent = getDesign20CardContent(master ? doctor : originalDoctor, {
     specialties: listingFilters.specialties,
     focusTerms: listingFilters.expertise,
     languages: listingFilters.languages,
@@ -58,14 +59,15 @@ export default function DoctorProfileDesign2({ doctor: originalDoctor, returnTo,
     <DoctorProfileHero2 doctor={doctor} cardContent={cardContent} qualifications={content.qualifications} returnTo={returnTo}
       expertiseSection={hasExpertise ? "profile-expertise" : undefined} qualificationsSection={hasBackground ? "profile-background" : undefined}
       onSectionNavigate={(section, keyboard) => sectionNavigation.current?.navigate(section, keyboard)}
-      onBook={() => setOpenRequest(value => value + 1)} bookable={bookable}
+      onBook={master ? undefined : () => setOpenRequest(value => value + 1)} bookable={bookable}
       share={<ProfileShare className={styles.heroShare} doctorName={doctor.name} profileUrl={doctorProfilePath(doctor)} />} />
     <div className={styles.canvas}>
+      {master && <aside className={styles.masterNotice} aria-label="Master profile preview"><strong>Master profile · fictional sample</strong></aside>}
       {!!sections.length && <DoctorProfileSectionPicker ref={sectionNavigation} sections={sections} tone="light" />}
       <article className={styles.body} aria-label={`${doctor.name} profile details`}>
         {source ? <DoctorProfileSourceSections2 source={source} section="overview" /> : <DoctorProfileClinical2 doctor={doctor} content={content} section="overview" />}
         {source ? <DoctorProfileSourceSections2 source={source} section="expertise" /> : <DoctorProfileClinical2 doctor={doctor} content={content} section="expertise" />}
-        <DoctorProfileLocations2 doctor={doctor} hospitals={content.hospitals} onBook={bookAt} />
+        <DoctorProfileLocations2 doctor={doctor} hospitals={content.hospitals} onBook={master ? undefined : bookAt} />
         {source ? <DoctorProfileSourceSections2 source={source} section="background" /> : <DoctorProfileClinical2 doctor={doctor} content={content} section="background"><DoctorProfileResearch2 content={content} embedded /></DoctorProfileClinical2>}
         {hasResources && <section id="profile-resources" className={`${styles.chapter} ${styles.resources}`} aria-labelledby="profile-resources-heading">
           <header className={styles.chapterHeading}><h2 id="profile-resources-heading">Videos & articles</h2></header>
@@ -80,6 +82,6 @@ export default function DoctorProfileDesign2({ doctor: originalDoctor, returnTo,
         <DoctorProfileHelp2 doctorName={doctor.name} hasEnquiry={source?.hasEnquiry} contact={source?.overview.contact} />
       </article>
     </div>
-    <DoctorProfileBooking doctor={doctor} initialMode={initialMode} date={date} returnTo={returnTo} tone="light" bookingRequest={bookingRequest} openRequest={openRequest} />
+    {!master && <DoctorProfileBooking doctor={doctor} initialMode={initialMode} date={date} returnTo={returnTo} tone="light" bookingRequest={bookingRequest} openRequest={openRequest} />}
   </main>;
 }

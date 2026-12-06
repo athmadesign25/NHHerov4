@@ -182,3 +182,21 @@ Changed JavaScript/TypeScript files passed ESLint. Screenshot-free browser
 checks covered Share visibility, hover, keyboard focus, opening, overflow and
 layout stability at 320, 375, 768, 1024 and 1440 pixels. Full-repository lint
 still reports the same 15 errors and 7 warnings in unrelated baseline files.
+
+## Profile detail follow-up — 6 December 2026
+
+Source checkpoint: `acdcf0b1`. The shared listing/profile Share component now
+sets its menu typography explicitly, so the profile heading cannot alter it.
+Mobile specialties use two lines before disclosure, with compact read-only
+rows and the existing shared detail sheet. Desktop Hospital/Clinic labels
+use 14px text and retain equal widths.
+
+The comprehensive fictional fixture is now Dr. Aditya Verma at
+`/doctors/master-profile`. This explicitly requested design-review page remains
+noindex and non-bookable; it does not re-enable design switchers or add a
+fictional clinician to the directory.
+
+Validation: 37 profile tests, TypeScript, targeted ESLint, module boundaries
+and the production build passed. Screenshot-free browser checks covered
+320, 375, 768, 1024 and 1440 pixels, including the two-line overflow threshold,
+mobile disclosure, Share typography and all sample-profile sections.
