@@ -176,7 +176,7 @@ export function getFacilityFeaturedDoctors(unit: DirectoryFacility): FeaturedDoc
         name: doc.name,
         designation: doc.designation,
         speciality: doc.speciality || doc.designation,
-        experience: doc.experience,
+        experience: captured?.overview.experience || rawSource?.experienceLabel || undefined,
         hospital: unit.name,
         image: fullPortrait,
         bio,

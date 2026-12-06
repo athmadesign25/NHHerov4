@@ -40,7 +40,19 @@
   max-width: 45%;
   padding-right: var(--space-12);
   margin-right: var(--space-12);
-  border-right: thin solid var(--dyn-search-divider, var(--color-border));
+  position: relative;
+}
+/* Separator between Location and Search: a short inset line, not the full height of the bar. */
+.city::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block: 50% auto;
+  inline-size: var(--space-1);
+  block-size: var(--space-24);
+  transform: translateY(-50%);
+  background: var(--dyn-search-divider, var(--color-border));
+  pointer-events: none;
 }
 .city > button { color: var(--dyn-search-text, var(--color-text)); }
 .control {
@@ -73,8 +85,6 @@
   composes: procedureCard from "../hospitals/HospitalsLibrary.module.css";
   --card-tint: color-mix(in srgb, var(--blue-brand) 24%, var(--black));
   --card-hover-tint: color-mix(in srgb, var(--blue-brand) 32%, var(--color-library-v3-surface));
-  --tag-start: var(--blue-900);
-  --tag-end: var(--blue-700);
   isolation: isolate;
   background-color: var(--color-library-v3-surface, var(--slate-800));
   color: var(--white);
@@ -86,8 +96,6 @@
 .card[data-kind="clinic"] {
   --card-tint: color-mix(in srgb, var(--pink-500) 20%, var(--black));
   --card-hover-tint: color-mix(in srgb, var(--pink-500) 28%, var(--color-library-v3-surface));
-  --tag-start: color-mix(in srgb, var(--pink-500) 42%, var(--navy-900));
-  --tag-end: color-mix(in srgb, var(--pink-500) 72%, var(--black));
 }
 
 .scrim {
@@ -133,22 +141,19 @@
   position: absolute;
   inset: 0 0 auto;
   display: flex;
+  flex-direction: row-reverse;
   align-items: flex-start;
   justify-content: space-between;
   pointer-events: none;
 }
 .kindTag {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-6);
-  padding: var(--space-10) var(--space-16);
-  background: linear-gradient(110deg, var(--tag-start), var(--tag-end));
-  border-end-end-radius: var(--radius-lg);
-  font-size: var(--font-size-2xs);
-  line-height: var(--leading-normal);
-  font-weight: 700;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  composes: badgeSurface from "../../components/ui/LibraryPhotoCard.module.css";
+  margin: var(--space-16);
+  text-transform: capitalize;
+}
+.card[data-kind="clinic"] .kindTag {
+  background: color-mix(in srgb, var(--pink-500) 44%, var(--black) 36%);
+  color: var(--white);
 }
 .nearby { display: inline-flex; align-items: center; gap: var(--space-4); margin: var(--space-12); padding: var(--space-4) var(--space-8); color: var(--blue-brand); background: var(--white); border-radius: var(--radius-sm); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
 .content {
@@ -168,7 +173,12 @@
   position: relative; white-space: normal; text-align: center; height: auto;
   min-height: calc(var(--space-32) + var(--space-6)); padding: var(--space-6); line-height: var(--leading-snug);
 }
-.more { display: none; }
+.more {
+  position: relative; display: inline-flex; align-items: center; flex-shrink: 0;
+  padding-inline: var(--space-8); border: 0; background: transparent;
+  font: 600 var(--font-size-xs) / var(--leading-normal) var(--font-family); color: var(--white);
+  text-decoration: underline; text-underline-offset: var(--space-4); cursor: pointer;
+}
 @media (max-width: 768px) {
   .control { min-height: calc(var(--space-40) + var(--space-4)); }
   .city > button {
@@ -186,13 +196,16 @@
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (hover: hover) and (min-width: 769px) {
+  .card:not([data-booking-card]) .more { display: none; }
+  .card[data-booking-card] .reveal { display: block; visibility: visible; opacity: 1; }
+  .card[data-booking-card]:not([data-expanded]) .details { display: none; }
   .nearby, .reveal { opacity: 0; visibility: hidden; transition: opacity var(--duration-base) var(--ease-out); }
   .reveal {
     display: grid; grid-template-rows: 0fr;
     transition: grid-template-rows var(--duration-emphasis) var(--ease-out), opacity var(--duration-base) var(--ease-out);
   }
   .reveal > div { min-height: 0; overflow: hidden; }
-  .card:is(:hover,:focus-within) .scrim {
+  .card:is(:hover,:focus-within,[data-expanded]) .scrim {
     height: 100%;
     max-height: 100%;
     backdrop-filter: blur(var(--space-8));
@@ -200,9 +213,9 @@
     -webkit-mask-image: var(--card-scrim-hover-mask);
     mask-image: var(--card-scrim-hover-mask);
   }
-  .card:is(:hover,:focus-within) .scrim::after { opacity: 1; }
-  .card:is(:hover,:focus-within) :is(.nearby,.reveal) { opacity: 1; visibility: visible; }
-  .card:is(:hover,:focus-within) .reveal { grid-template-rows: 1fr; }
+  .card:is(:hover,:focus-within,[data-expanded]) .scrim::after { opacity: 1; }
+  .card:is(:hover,:focus-within,[data-expanded]) :is(.nearby,.reveal) { opacity: 1; visibility: visible; }
+  .card:is(:hover,:focus-within,[data-expanded]) .reveal { grid-template-rows: 1fr; }
 }
 @media (max-width: 768px), (hover: none) {
   .scrim {
@@ -215,19 +228,11 @@
     -webkit-backdrop-filter: blur(var(--space-8));
   }
   .card[data-expanded] .scrim::after { opacity: 1; }
-  .tags { position: static; align-items: center; margin-bottom: var(--space-6); }
-  .kindTag { padding: 0; background: none; }
-  .nearby { margin: 0; }
   .details { display: none; }
   .card[data-expanded] .details { display: block; }
   .card[data-expanded] { aspect-ratio: auto; padding-top: var(--space-64); }
   .cardFoot a, .more { min-height: calc(var(--space-40) + var(--space-4)); }
-  .more {
-    position: relative; display: inline-flex; align-items: center; flex-shrink: 0;
-    padding-inline: var(--space-8); border: 0; background: transparent;
-    font: 600 var(--font-size-xs) / var(--leading-normal) var(--font-family); color: var(--white);
-    text-decoration: underline; text-underline-offset: var(--space-4); cursor: pointer;
-  }
+
 }
 @media (max-width: 640px) {
   .content { padding-inline: var(--space-16); padding-bottom: var(--space-16); }

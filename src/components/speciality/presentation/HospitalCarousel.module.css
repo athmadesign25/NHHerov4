@@ -1,0 +1,11 @@
+.directoryCardSlot {
+  inline-size: calc(var(--space-128) * 4 + var(--space-16));
+  block-size: calc(var(--space-128) * 5 + var(--space-32) + var(--space-4));
+}
+
+.mobileCarouselItem {
+  composes: mobileCarouselItem from "../../ui/HospitalCarousel.module.css";
+  display: grid;
+  align-self: stretch;
+  grid-template-columns: minmax(0, 1fr);
+}

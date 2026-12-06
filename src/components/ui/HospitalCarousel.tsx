@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { Phone, ChevronLeft, ChevronRight } from "lucide-react";
 import { HospitalItem } from "@/data/hospitalsData";
@@ -27,6 +28,8 @@ export interface HospitalCardProps {
 }
 
 export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = false, className }: HospitalCardProps) {
+  const pathname = usePathname();
+  const autoRotate = pathname === "/" || pathname.startsWith("/emergency") || pathname.endsWith("/emergency-medicine");
   const images = hosp.images && hosp.images.length > 0 ? hosp.images : [hosp.image];
   const [currentImgIndex, setCurrentImgIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
@@ -38,14 +41,14 @@ export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = 
 
   // Automatic image rotation (changes every 3.5s, pauses on user hover)
   useEffect(() => {
-    if (images.length <= 1 || isHovered) return;
+    if (!autoRotate || images.length <= 1 || isHovered) return;
 
     const timer = setInterval(() => {
       setCurrentImgIndex((prev) => (prev + 1) % images.length);
     }, 3500);
 
     return () => clearInterval(timer);
-  }, [images.length, isHovered]);
+  }, [autoRotate, images.length, isHovered]);
 
   return (
     <div

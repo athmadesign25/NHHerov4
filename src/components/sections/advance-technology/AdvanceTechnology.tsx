@@ -75,7 +75,7 @@ interface AdvanceTechnologyProps {
 
 export default function AdvanceTechnology({
   technologies = ADVANCE_TECHNOLOGY_ITEMS,
-  mobileCarousel = false,
+  mobileCarousel = true,
   contained = false,
 }: AdvanceTechnologyProps) {
   const [isMobile, setIsMobile] = useState(false);
@@ -95,7 +95,7 @@ export default function AdvanceTechnology({
       <AdvanceTestsCarousel
         tests={technologies.map(item => ({
           ...item,
-          link: item.ctaLink || "#overview",
+          link: item.ctaLink ?? null,
         }))}
       />
     );

@@ -8,6 +8,7 @@ import actionStyles from "@/components/layout/navigation/MenuAction.module.css";
 import Link from "next/link";
 import { procedureDoctorBookingHref } from "@/app/procedures/bookingLinks";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { facilityCarouselSlides } from "@/components/facility/facilityCarouselSlides";
 import { HospitalCard } from "@/components/ui/HospitalCarousel";
 import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import { HospitalItem } from "@/data/hospitalsData";
@@ -215,6 +216,7 @@ export interface NearbyCareCentresCarouselProps {
   title?: string;
   subtitle?: string;
   hospitals: HospitalItem[];
+  cardVariant?: "carousel" | "directory";
   viewAllHref?: string;
   headerAction?: React.ReactNode;
   controlsPosition?: "header" | "footer";
@@ -225,13 +227,18 @@ export function NearbyCareCentresCarousel({
   title = "Nearby Care Centres & Hospitals",
   subtitle = "Explore our multiple tertiary hospitals and specialized clinics across Bangalore and the Narayana Health network.",
   hospitals,
+  cardVariant = "carousel",
   viewAllHref = "/hospitals/narayana-health-city-bangalore",
   headerAction,
   controlsPosition = "header",
 }: NearbyCareCentresCarouselProps) {
+  const cards = cardVariant === "directory"
+    ? facilityCarouselSlides(hospitals)
+    : hospitals.map((hospital, index) => ({ id: hospital.id,
+        card: <HospitalCard hosp={hospital} cardIndex={index} isLight className={carouselStyles.cardCompact} /> }));
   const trackRef = useRef<HTMLDivElement>(null);
-  const { syncVisibleCount, activeIndex, scrollToSlide } = useCarouselShowingCount(hospitals.length, trackRef);
-  useCarouselPeekHint(trackRef, hospitals.length);
+  const { syncVisibleCount, activeIndex, scrollToSlide } = useCarouselShowingCount(cards.length, trackRef);
+  if (!cards.length) return null;
 
   const handleScroll = (direction: -1 | 1) => {
     const track = trackRef.current;
@@ -276,20 +283,13 @@ export function NearbyCareCentresCarousel({
       </div>
 
       <div ref={trackRef} className={styles.carouselTrack} onScroll={syncVisibleCount}>
-        {hospitals.map((hosp, idx) => (
-          <div key={hosp.id || idx} className={styles.carouselSlide}>
-            <HospitalCard
-              hosp={hosp}
-              cardIndex={idx}
-              isLight
-              className={carouselStyles.cardCompact}
-            />
-          </div>
+        {cards.map(({ id, card }) => (
+          <div key={id} className={styles.carouselSlide}>{card}</div>
         ))}
       </div>
 
-      {hospitals.length > 1 && <div className={styles.mobileDotsRow} role="tablist" aria-label="Care centres pagination">
-        {hospitals.map((hospital, index) => <button key={hospital.id || index} type="button" role="tab" aria-selected={activeIndex === index} aria-label={`Care centre ${index + 1} of ${hospitals.length}`} className={`${styles.mobileDot} ${activeIndex === index ? styles.mobileDotActive : ""}`} onClick={() => scrollToSlide(index)} />)}
+      {cards.length > 1 && <div className={styles.mobileDotsRow} role="tablist" aria-label="Care centres pagination">
+        {cards.map((slide, index) => <button key={slide.id} type="button" role="tab" aria-selected={activeIndex === index} aria-label={`Care centre ${index + 1} of ${cards.length}`} className={`${styles.mobileDot} ${activeIndex === index ? styles.mobileDotActive : ""}`} onClick={() => scrollToSlide(index)} />)}
       </div>}
       <div className={`${styles.footerLinkRow} ${controlsPosition === "footer" ? styles.footerWithControls : ""}`}>
         <Link href={viewAllHref} className={styles.viewAllTextLink}>

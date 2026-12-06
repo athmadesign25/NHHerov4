@@ -223,7 +223,7 @@
   font-size: clamp(28px, 3.2vw, 44px);
   font-weight: 800;
   color: var(--color-text-inverse);
-  line-height: 1.18;
+  line-height: var(--leading-tight);
   letter-spacing: -0.025em;
   margin-bottom: 16px;
   max-width: 820px;
@@ -4323,10 +4323,184 @@
   color: var(--black) !important;
 }
 
+/* ─── Section rhythm (Specialty + COE detail): 80px of white space between sections on web, 60px on mobile ───
+   Each section keeps (gap − 24px) above its content; the trailing space inside a section is trimmed to 24px so the two add up. */
+.pageContainer { --section-gap: var(--space-80); --section-pt: calc(var(--section-gap) - var(--space-24)); }
 @media (max-width: 768px) {
-  .pageContainer[data-specialty-detail] [data-detail-hero] { min-block-size: 100svh; }
+  .pageContainer { --section-gap: calc(var(--space-56) + var(--space-4)); }
 }
+
+.doctorsSection { padding: var(--section-pt) 0 var(--space-24); }
+.treatmentsSection { padding-top: var(--section-gap); padding-bottom: var(--space-24); }
+.pinnedProceduresSticky { padding: var(--section-pt) 0 0; }
+.faqSection { padding-top: var(--section-pt); padding-bottom: var(--space-24); }
+
+/* Sections whose content already ends 24px+ above their bottom edge: no extra bottom padding */
+.doctorsSection[id="featured-doctors"],
+.doctorsSection[id="doctor-overview"],
+.doctorsSection[id="related-tests"],
+.doctorsSection[id="tests"],
+.doctorsSection[id="hospitals"],
+.doctorsSection[id="technology"],
+.doctorsSection[id="why-us"],
+.doctorsSection[id="about-speciality"] { padding-bottom: 0; }
+.doctorsSection[id="featured-doctors"] { padding-top: var(--section-gap); }
+.doctorsSection[id="why-us"] { margin-bottom: calc(-1 * (var(--space-8))); }
+.doctorsSection[id="about-speciality"] { margin-bottom: calc(-1 * (var(--space-80) + var(--space-1))); }
+.doctorsSection[id="technology"] { margin-bottom: calc(-1 * (var(--space-48) + var(--space-6))); }
+
+/* Patient stories carry their own large top/bottom space */
+.storiesRhythm { margin-top: calc(var(--section-gap) - calc(var(--space-64) + var(--space-2))); margin-bottom: calc(-1 * (var(--space-128) + var(--space-40) + var(--space-2))); }
+
+@media (max-width: 768px) {
+  .doctorsSection[id="why-us"] { margin-bottom: calc(-1 * (var(--space-6))); }
+  .doctorsSection[id="about-speciality"] { margin-bottom: calc(-1 * (var(--space-32) + var(--space-4) + var(--space-1))); }
+  .doctorsSection[id="technology"] { margin-bottom: 0; }
+  .doctorsSection[id="featured-doctors"] { padding-bottom: var(--space-4); }
+  .storiesRhythm { margin-top: calc(var(--section-gap) - calc(var(--space-56) + var(--space-6))); margin-bottom: calc(-1 * (var(--space-96) + var(--space-20) + var(--space-2))); }
+}
+
+/* ─── Specialty detail only: the same heading → content gap in every section (64px web, 24px mobile) ─── */
+.pageContainer[data-specialty-detail] {
+  --stories-header-trim: calc(-1 * (var(--space-40) + var(--space-4)));
+  --speciality-heading-size: clamp(var(--font-size-3xl), 4.2vw, calc(var(--font-size-display) + var(--space-2)));
+}
+
+.pageContainer[data-specialty-detail] :is(.sectionTitle, .storiesRhythm h2) {
+  font-size: var(--speciality-heading-size);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.025em;
+}
+
+@media (max-width: 768px) {
+  .pageContainer[data-specialty-detail] {
+    --speciality-heading-size: clamp(var(--font-size-2xl), 6.5vw, var(--font-size-3xl));
+  }
+
+  /* Keep Featured Doctors in place as mobile browser controls collapse. */
+  .pageContainer[data-specialty-detail] [data-detail-hero] {
+    min-block-size: 100svh;
+  }
+}
+.pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] .sectionHeader { margin-bottom: calc(var(--space-24) + var(--space-2)); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="doctors"] .sectionHeader { margin-bottom: calc(var(--space-80) + var(--space-8) + var(--space-2)); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="doctor-overview"] .sectionHeader { margin-bottom: var(--space-48); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="related-tests"] .sectionHeader { margin-bottom: var(--space-40); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] .sectionHeader { margin-bottom: var(--space-32); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="hospitals"] .sectionHeader { margin-bottom: var(--space-40); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="faqs"] .sectionHeader { margin-bottom: calc(var(--space-56) + var(--space-6) + var(--space-1)); }
+@media (max-width: 768px) {
+  .pageContainer[data-specialty-detail] { --stories-header-trim: 0; }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="featured-doctors"] .sectionHeader,
+  .pageContainer[data-specialty-detail] .doctorsSection[id="related-treatments"] .sectionHeader,
+  .pageContainer[data-specialty-detail] .doctorsSection[id="doctor-overview"] .sectionHeader,
+  .pageContainer[data-specialty-detail] .doctorsSection[id="related-tests"] .sectionHeader { margin-bottom: var(--space-24); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] .sectionHeader { margin-bottom: var(--space-12); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="doctors"] .sectionHeader { margin-bottom: calc(var(--space-16) + var(--space-2)); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] .sectionHeader { margin-bottom: calc(-1 * (var(--space-6))); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="hospitals"] .sectionHeader { margin-bottom: var(--space-12); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="faqs"] .sectionHeader { margin-bottom: calc(var(--space-20) + calc(var(--space-2) + var(--space-1))); }
+}
+
+/* ─── Specialty detail only: every section has 40px padding above and below its content ───
+   (the trailing space some sections carry inside is trimmed so content ends exactly at the padding) */
+.pageContainer[data-specialty-detail] .doctorsSection { padding: var(--space-40) 0; margin-bottom: 0; }
+.pageContainer[data-specialty-detail] .doctorsSection[id="featured-doctors"] { margin-bottom: calc(-1 * (var(--space-24) + var(--space-1))); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] { margin-bottom: calc(-1 * (var(--space-96) + var(--space-8) + var(--space-1))); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="doctor-overview"],
+.pageContainer[data-specialty-detail] .doctorsSection[id="related-tests"],
+.pageContainer[data-specialty-detail] .doctorsSection[id="hospitals"] { margin-bottom: calc(-1 * (var(--space-24))); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] { margin-bottom: calc(-1 * (var(--space-32))); }
+.pageContainer[data-specialty-detail] .storiesRhythm { margin-top: calc(-1 * (var(--space-2))); margin-bottom: calc(-1 * (var(--space-128) + var(--space-24) + var(--space-2))); }
+@media (max-width: 768px) {
+  .pageContainer[data-specialty-detail] .doctorsSection[id="featured-doctors"] { margin-bottom: calc(-1 * (var(--space-20))); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] { margin-bottom: calc(-1 * (var(--space-56) + var(--space-4) + var(--space-1))); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] { margin-bottom: calc(-1 * (var(--space-24) + var(--space-6))); }
+  .pageContainer[data-specialty-detail] .storiesRhythm { margin-top: var(--space-2); margin-bottom: calc(-1 * (var(--space-96) + var(--space-6))); }
+}
+
+/* ─── Specialty detail only: the same space between a section's subtitle and the component below it ───
+   (28px web, 18px mobile, measured to the component's own box) */
+.pageContainer[data-specialty-detail] { --stories-header-trim: calc(-1 * (var(--space-20))); }
+.pageContainer[data-specialty-detail] .doctorsSection[id] .sectionHeader { margin-bottom: calc(var(--space-24) + var(--space-4)); }
+@media (max-width: 768px) {
+  .pageContainer[data-specialty-detail] { --stories-header-trim: calc(-1 * (var(--space-6))); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id] .sectionHeader { margin-bottom: calc(var(--space-16) + var(--space-2)); }
+}
+
+/* Specialty detail, web only: 80px more space between Featured Doctors and About Speciality (80px → 160px) */
+@media (min-width: 769px) {
+  .pageContainer[data-specialty-detail] .doctorsSection[id="featured-doctors"] { margin-bottom: calc(var(--space-48) + var(--space-6) + var(--space-1)); }
+}
+
 @media (min-width: 1100px) {
-  .programmeTabsWrapperPinned { --programme-bar-inset: var(--pinned-breadcrumb-inset, max(4vw, var(--space-40))); }
-  .programmeTabsContainerPinned { padding-left: var(--programme-bar-inset); }
+  .programmeTabsWrapperPinned {
+    --programme-bar-inset: var(--pinned-breadcrumb-inset, max(4vw, var(--space-40)));
+  }
+  .programmeTabsContainerPinned {
+    padding-left: var(--programme-bar-inset);
+  }
+}
+
+/* Specialty detail, web only: 180px between About Speciality and Related Treatments (was 80px) */
+@media (min-width: 769px) {
+  .pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] { margin-bottom: calc(-1 * (var(--space-4) + var(--space-1))); }
+}
+
+/* Specialty detail, web only: 160px between Related Treatments and Our Doctors (was 80px) */
+@media (min-width: 769px) {
+  .pageContainer[data-specialty-detail] .doctorsSection[id="related-treatments"] { margin-bottom: var(--space-80); }
+}
+
+/* Specialty detail, web only: 160px between Our Doctors and Doctor Video Insights (was 80px) */
+@media (min-width: 769px) {
+  .pageContainer[data-specialty-detail] .doctorsSection[id="doctors"] { margin-bottom: var(--space-80); }
+}
+
+/* Specialty detail, web only: 160px between Doctor Video Insights and Related Tests (was 80px) */
+@media (min-width: 769px) {
+  .pageContainer[data-specialty-detail] .doctorsSection[id="doctor-overview"] { margin-bottom: var(--space-56); }
+}
+
+/* Specialty detail, web only: 160px between the remaining sections (was 80px) */
+@media (min-width: 769px) {
+  .pageContainer[data-specialty-detail] .doctorsSection[id="related-tests"] { margin-bottom: var(--space-56); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] { margin-bottom: var(--space-48); }
+  .pageContainer[data-specialty-detail] .storiesRhythm { margin-bottom: calc(-1 * (var(--space-64) + var(--space-8) + var(--space-2))); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="hospitals"] { margin-bottom: var(--space-56); }
+}
+
+/* Specialty detail, web only: 240px between Patient Stories and Hospitals (was 160px) */
+@media (min-width: 769px) {
+  .pageContainer[data-specialty-detail] .storiesRhythm { margin-bottom: var(--space-6); }
+}
+
+/* Specialty detail, mobile only: +18px between Why Choose Us → Patient Stories, and Patient Stories → Hospitals (80px → 98px) */
+@media (max-width: 768px) {
+  .pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] { margin-bottom: calc(-1 * (var(--space-12))); }
+  .pageContainer[data-specialty-detail] .storiesRhythm { margin-bottom: calc(-1 * (var(--space-80) + var(--space-4))); }
+}
+
+/* COE detail, web only: 160px between every section from Treatments downward (was 80px) */
+@media (min-width: 769px) {
+  .pageContainer[data-coe-detail] .treatmentsSection { padding-bottom: calc(var(--space-96) + var(--space-8)); }
+  .pageContainer[data-coe-detail] .pinnedProceduresSticky { padding-bottom: var(--space-80); }
+  .pageContainer[data-coe-detail] .doctorsSection[id="technology"] { margin-bottom: calc(var(--space-24) + var(--space-2)); }
+  .pageContainer[data-coe-detail] .doctorsSection[id="tests"] { margin-bottom: var(--space-80); }
+  .pageContainer[data-coe-detail] .storiesRhythm { margin-bottom: calc(-1 * (var(--space-8) + var(--space-2))); } /* Patient Stories → Hospitals: calc(var(--space-128) + var(--space-96) + var(--space-16)), same as Specialty */
+}
+
+/* COE detail, mobile only: 80px between every section from Treatments downward (was 60px) */
+@media (max-width: 768px) {
+  .pageContainer[data-coe-detail] .treatmentsSection { padding-bottom: calc(var(--space-40) + var(--space-4)); }
+  .pageContainer[data-coe-detail] .pinnedProceduresSticky { padding-bottom: var(--space-20); }
+  .pageContainer[data-coe-detail] .doctorsSection[id="technology"] { margin-bottom: var(--space-20); }
+  .pageContainer[data-coe-detail] .doctorsSection[id="tests"] { margin-bottom: var(--space-20); }
+  .pageContainer[data-coe-detail] .storiesRhythm { margin-bottom: calc(-1 * (var(--space-80))); } /* Patient Stories → Hospitals: calc(var(--space-96) + var(--space-2)), same as Specialty */
+}
+
+/* COE detail, web only: 60px from the subtitle to the first card in Diagnostics & Tests and Hospitals (was 88px) */
+@media (min-width: 769px) {
+  .pageContainer[data-coe-detail] .doctorsSection[id="tests"] .sectionHeader,
+  .pageContainer[data-coe-detail] .doctorsSection[id="hospitals"] .sectionHeader { margin-bottom: calc(var(--space-32) + var(--space-4)); }
 }

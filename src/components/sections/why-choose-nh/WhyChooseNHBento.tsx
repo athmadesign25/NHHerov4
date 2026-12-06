@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion";
+import { motion, AnimatePresence, useInView, useScroll, useTransform } from "framer-motion";
 import styles from "./WhyChooseNHBento.module.css";
 
 const STATS = [
@@ -15,6 +15,8 @@ export default function WhyChooseNHBento() {
   const comprehensiveVideoRef = useRef<HTMLVideoElement>(null);
   const bentoRef = useRef<HTMLDivElement>(null);
 
+  const inView = useInView(bentoRef);
+
   // Scroll-linked expansion to fill full screen width
   const { scrollYProgress: enterProgress } = useScroll({
     target: bentoRef,
@@ -27,16 +29,17 @@ export default function WhyChooseNHBento() {
 
   // Auto-looping stat unit
   useEffect(() => {
+    if (!inView) return;
     const interval = setInterval(() => {
       setStatIndex((prev) => (prev + 1) % STATS.length);
     }, 2000);
     return () => clearInterval(interval);
-  }, []);
+  }, [inView]);
 
   // Ping-pong video playback for comprehensive care
   useEffect(() => {
     const videoEl = comprehensiveVideoRef.current;
-    if (!videoEl) return;
+    if (!inView || !videoEl) return;
 
     let direction: 1 | -1 = 1;
     let rafId: number;
@@ -78,9 +81,10 @@ export default function WhyChooseNHBento() {
     return () => {
       cancelled = true;
       cancelAnimationFrame(rafId);
+      videoEl.pause();
       videoEl.removeEventListener("loadedmetadata", handleLoaded);
     };
-  }, []);
+  }, [inView]);
 
   return (
     <div ref={bentoRef} style={{ width: "100%", display: "flex", justifyContent: "center" }}>
@@ -228,7 +232,7 @@ export default function WhyChooseNHBento() {
               className={styles.cardBgImage}
               muted
               playsInline
-              preload="auto"
+              preload="metadata"
               aria-label="Comprehensive Care"
             />
             <div className={styles.accreditationsDarkOverlay} />

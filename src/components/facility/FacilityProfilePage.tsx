@@ -53,18 +53,6 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
   ];
   const title = unit.type === "clinic" ? "clinic" : "hospital";
   const featuredDoctors = getFacilityFeaturedDoctors(unit);
-  const siblingPages = [
-    { label: `About the ${title}`, href: "#overview", description: `${unit.city} campus overview` },
-    ...(featuredDoctors.length > 0 ? [{ label: "Featured Doctors", href: "#featured-doctors", description: "Senior consulting specialists" }] : []),
-    ...(unit.specialities.length > 0 ? [{ label: "Services we offer", href: "#services", description: "Clinical departments" }] : []),
-    ...(profile.technologies.length > 0 ? [{ label: "Advanced technology", href: "#technology", description: "Equipment & diagnostics" }] : []),
-    ...(profile.awards.length > 0 ? [{ label: "Accreditation", href: "#honours", description: "Quality standards" }] : []),
-    ...(packages.length > 0 ? [{ label: "Health packages", href: "#packages", description: "Preventive checkups" }] : []),
-    ...(stories.length > 0 ? [{ label: "Media gallery", href: "#media-gallery", description: "News & stories" }] : []),
-    { label: "Location & directions", href: "#location", description: unit.place },
-    { label: "FAQs", href: "#faq", description: "Common questions" },
-    { label: "All Hospitals & Clinics", href: "/hospitals-clinics", description: "Browse the NH network" },
-  ];
   return <FacilityCanvas hero={{
     name: unit.name, city: unit.city,
     gallery: heroPhotos, booking, stats: profile.stats,
@@ -74,8 +62,6 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
       currentTitle={unit.name}
       parentLabel="Hospitals & Clinics"
       parentHref="/hospitals-clinics"
-      siblingPages={siblingPages}
-      showCurrentTitleSwitcher
       motionKey={`facility-sticky-breadcrumb-${unit.id}`}
     />}
     <div className={styles.mainContentFlow} data-nav-theme="light">
@@ -83,6 +69,7 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
         contact={{ phone: profile.phone, email: profile.email, tour: profile.tour, address, directions }} />
       <FeaturedDoctorsSection
         doctors={featuredDoctors}
+        showExperience={unit.type === "hospital"}
         dependencyKey={`${unit.id}-${unit.name}`}
         titleColor="var(--facility-ink, var(--color-text))"
       />
@@ -90,7 +77,6 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
         <FacilityServices
           cards={facilityServices(unit.specialities, booking)}
           unitName={unit.name}
-          siblingPages={siblingPages}
         />
       )}
       {profile.technologies.length > 0 && <section id="technology" className={`${styles.container} ${styles.section}`}>

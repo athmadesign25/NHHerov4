@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { ease } from "@/lib/motion";
+import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import { useFeaturedDoctorsCarousel } from "@/lib/useFeaturedDoctorsCarousel";
 import specialityStyles from "@/components/speciality/SpecialityDesign2.module.css";
 import styles from "./FeaturedDoctorsSection.module.css";
@@ -28,12 +29,14 @@ interface FeaturedDoctorsSectionProps {
   id?: string;
   title?: string;
   titleColor?: string;
+  showExperience?: boolean;
 }
 
 /** Shared Featured Doctors showcase matching Procedure Detail page cards and Health Blog carousel rhythm. */
 export default function FeaturedDoctorsSection({
   doctors,
   subtitle,
+  showExperience = false,
   dependencyKey,
   id = "featured-doctors",
   title = "Featured Doctors",
@@ -50,6 +53,8 @@ export default function FeaturedDoctorsSection({
     scrollPrev,
     scrollNext,
   } = useFeaturedDoctorsCarousel(dependencyKey);
+
+  useCarouselPeekHint(trackRef, dependencyKey);
 
   if (!doctors.length) return null;
 
@@ -110,6 +115,10 @@ export default function FeaturedDoctorsSection({
           <div className={`${specialityStyles.topDoctorsGrid} ${isSingle ? specialityStyles.topDoctorsGridSingle : ""} ${isMulti ? specialityStyles.topDoctorsGridCarousel : ""}`}>
             {doctors.map((doc, idx) => {
               const slug = doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+              const experience = showExperience ? doc.experience?.trim() : undefined;
+              const experienceLabel = experience && /^\d+(?:\.\d+)?\+?$/.test(experience)
+                ? `${experience} ${experience === "1" ? "year" : "years"}`
+                : experience;
               const profileHref = `/doctors/${slug}`;
               return (
                 <motion.div
@@ -164,6 +173,12 @@ export default function FeaturedDoctorsSection({
                             {doc.speciality || doc.designation}
                           </span>
                         </div>
+                        {experienceLabel && (
+                          <span className={specialityStyles.experience}>
+                            <span className={specialityStyles.metaSeparator} aria-hidden="true">·</span>
+                            <strong>{experienceLabel}</strong>
+                          </span>
+                        )}
                       </div>
                       <Link
                         href={profileHref}

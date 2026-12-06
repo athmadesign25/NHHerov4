@@ -8,6 +8,7 @@ export interface HospitalItem {
   image: string;
   images?: string[];
   href: string;
+  directoryPath?: string;
   appointmentHref: string;
   phone: string;
   isOneHealth?: boolean;
@@ -195,6 +196,7 @@ export const HOSPITALS_DATA: HospitalItem[] = bangaloreHospitals.map((hospital) 
   const city = directoryHospital?.city ?? "Bangalore";
   return {
     ...hospital,
+    directoryPath: hospital.href,
     href: directoryHospital
       ? `/hospitals/${encodeURIComponent(directoryHospital.slug)}`
       : `/hospitals?${new URLSearchParams({ city })}`,

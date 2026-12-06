@@ -22,6 +22,7 @@ const MotionLink = motion.create(Link);
 
 export default function Navbar() {
   const pathname = usePathname();
+  const preservePageNavigation = pathname === "/" || pathname.startsWith("/emergency") || pathname.endsWith("/emergency-medicine");
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -42,7 +43,14 @@ export default function Navbar() {
     panel?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"], a, button')?.focus();
   }, [activeDropdown]);
   useLayoutEffect(() => {
+    const findDoctorLabel = navRef.current?.querySelector<HTMLElement>('[data-menu-trigger="find-a-doctor"] [data-nav-label]');
+    const syncBreadcrumbInset = () => {
+      if (!preservePageNavigation && findDoctorLabel?.getClientRects().length) {
+        document.documentElement.style.setProperty("--pinned-breadcrumb-inset", `${findDoctorLabel.getBoundingClientRect().left}px`);
+      }
+    };
     const measure = () => {
+      syncBreadcrumbInset();
       const nav = navRef.current;
       const firstLink = nav?.querySelector<HTMLElement>("[data-desktop-links] > li > [data-menu-trigger]");
       if (!nav || !firstLink) return;
@@ -53,8 +61,14 @@ export default function Navbar() {
     };
     measure();
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, []);
+    const observer = new ResizeObserver(syncBreadcrumbInset);
+    if (findDoctorLabel) observer.observe(findDoctorLabel.closest("ul")!);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      document.documentElement.style.removeProperty("--pinned-breadcrumb-inset");
+    };
+  }, [preservePageNavigation]);
   useEffect(() => {
     if (!activeDropdown) return;
     const dismiss = (event: globalThis.KeyboardEvent) => {
@@ -97,6 +111,7 @@ export default function Navbar() {
   const lastScrollY = useRef(0);
 
   useEffect(() => {
+    let lastLight: boolean | null = null;
     const probeTheme = () => {
       const rect = navRef.current?.getBoundingClientRect();
       const probeY = Math.max(0, rect ? rect.top + rect.height / 2 : 0);
@@ -111,9 +126,13 @@ export default function Navbar() {
           break;
         }
       }
-      setIsOverLightBackground(theme !== "dark");
+      const light = theme !== "dark";
+      if (preservePageNavigation || light !== lastLight) {
+        lastLight = light;
+        setIsOverLightBackground(light);
+      }
     };
-    const handleScroll = () => {
+    const runScroll = () => {
       const currentScrollY = window.scrollY;
       probeTheme();
 
@@ -179,15 +198,27 @@ export default function Navbar() {
       document.documentElement.setAttribute("data-nav-visible", "true");
     };
     window.addEventListener("nh:show-nav", showNav);
+    // Scroll events can fire several times per frame: do the (layout-reading) work once per frame.
+    let scrollFrame = 0;
+    const handleScroll = () => {
+      if (preservePageNavigation) { runScroll(); return; }
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0;
+        runScroll();
+      });
+    };
+
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", probeTheme);
     const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
     if (lenis && typeof lenis.on === "function") {
       lenis.on("scroll", handleScroll);
     }
-    handleScroll();
+    runScroll();
     return () => {
       window.removeEventListener("nh:show-nav", showNav);
+      window.cancelAnimationFrame(scrollFrame);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", probeTheme);
       if (lenis && typeof lenis.off === "function") {

@@ -7,7 +7,15 @@ import { Hospital, MapPin, Stethoscope } from "lucide-react";
 import type { DirectoryFacility } from "./facilities";
 import styles from "./Directory.module.css";
 
-export default function FacilityCard({ facility, nearby, selectedSpecialities }: { facility: DirectoryFacility; nearby: boolean; selectedSpecialities: readonly string[] }) {
+interface FacilityCardProps {
+  facility: DirectoryFacility;
+  nearby?: boolean;
+  selectedSpecialities?: readonly string[];
+  callNumber?: string;
+  showSpecialities?: boolean;
+}
+
+export default function FacilityCard({ facility, nearby, selectedSpecialities = [], callNumber, showSpecialities = false }: FacilityCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [useOriginalPhoto, setUseOriginalPhoto] = useState(false);
   const detailsId = useId();
@@ -17,7 +25,7 @@ export default function FacilityCard({ facility, nearby, selectedSpecialities }:
     ...facility.specialities.filter(name => !selectedSpecialities.includes(name)),
   ];
   return (
-    <article className={styles.card} data-kind={facility.type} data-expanded={expanded || undefined}>
+    <article className={styles.card} data-kind={facility.type} data-booking-card={callNumber ? true : undefined} data-expanded={showSpecialities || expanded || undefined}>
       <Image
         src={useOriginalPhoto ? facility.image : `/images/hospitals/directory-cards/${facility.id}.webp`}
         alt=""
@@ -37,7 +45,7 @@ export default function FacilityCard({ facility, nearby, selectedSpecialities }:
         <h3><Link href={facility.profilePath} prefetch={false}>{facility.name}</Link></h3>
         <div className={styles.placeRow}>
           <p>{facility.place}</p>
-          {services.length > 0 && <button type="button" className={styles.more} aria-controls={detailsId} aria-expanded={expanded}
+          {!showSpecialities && services.length > 0 && <button type="button" className={styles.more} aria-controls={detailsId} aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}>{expanded ? "Hide details" : "Details"}</button>}
         </div>
         <div className={styles.reveal}><div>
@@ -45,10 +53,19 @@ export default function FacilityCard({ facility, nearby, selectedSpecialities }:
             {services.length > 0 && <ul>{services.slice(0, 3).map(s => <li key={s}>{s}</li>)}</ul>}
           </div>
           <div className={styles.cardFoot}>
-            <Link className={styles.doctorLink} href={`/book-an-appointment?${params}`} prefetch={false}
-              aria-label={`Find a doctor at ${facility.name}`}>Find a doctor</Link>
-            <Link className={styles.profileLink} href={facility.profilePath} prefetch={false}
-              aria-label={`View about ${facility.type}: ${facility.name}`}>View about {facility.type}</Link>
+            {callNumber ? (
+              <a className={styles.doctorLink} href={`tel:${callNumber}`} aria-label={`Call ${facility.name}`}>Call</a>
+            ) : (
+              <Link className={styles.doctorLink} href={`/book-an-appointment?${params}`} prefetch={false}
+                aria-label={`Find a doctor at ${facility.name}`}>Find a doctor</Link>
+            )}
+            {callNumber ? (
+              <Link className={styles.profileLink} href={`/book-an-appointment?${params}`} prefetch={false}
+                aria-label={`Book an appointment at ${facility.name}`}>Book Appointment</Link>
+            ) : (
+              <Link className={styles.profileLink} href={facility.profilePath} prefetch={false}
+                aria-label={`View about ${facility.type}: ${facility.name}`}>View about {facility.type}</Link>
+            )}
           </div>
         </div></div>
       </div>
