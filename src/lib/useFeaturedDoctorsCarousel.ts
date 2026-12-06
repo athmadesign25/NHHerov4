@@ -1,117 +1,61 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 
-/**
- * Shared scroll, pagination dot, arrow availability, and margin-fade state
- * for horizontal Featured Doctors carousels across Speciality and Procedure views.
- */
 export function useFeaturedDoctorsCarousel(dependencyKey: string) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(false);
   const trackRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const geometry = useRef({ stops: [] as number[], max: 0 });
+  const [position, setPosition] = useState({ activeIndex: 0, canScrollLeft: false, canScrollRight: false });
 
-  useCarouselPeekHint(trackRef, dependencyKey);
-
-  const updateEdgeState = useCallback(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const { scrollLeft, scrollWidth, clientWidth } = track;
-    setCanScrollLeft(scrollLeft > 10);
-    setCanScrollRight(scrollLeft < scrollWidth - clientWidth - 10);
+  const handleScroll = useCallback(() => {
+    const left = trackRef.current?.scrollLeft ?? 0;
+    const { stops, max } = geometry.current;
+    const canScrollLeft = left > 1;
+    const canScrollRight = left < max - 1;
+    const activeIndex = canScrollLeft && !canScrollRight
+      ? stops.length - 1
+      : stops.reduce((nearest, stop, i) => Math.abs(stop - left) < Math.abs(stops[nearest] - left) ? i : nearest, 0);
+    setPosition(prev => prev.activeIndex === activeIndex && prev.canScrollLeft === canScrollLeft && prev.canScrollRight === canScrollRight
+      ? prev
+      : { activeIndex, canScrollLeft, canScrollRight });
   }, []);
 
   useEffect(() => {
-    const raf = window.requestAnimationFrame(updateEdgeState);
-    const settleTimer = window.setTimeout(updateEdgeState, 160);
-    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateEdgeState) : null;
-    if (ro && trackRef.current) ro.observe(trackRef.current);
-    window.addEventListener("resize", updateEdgeState, { passive: true });
-    return () => {
-      window.cancelAnimationFrame(raf);
-      window.clearTimeout(settleTimer);
-      ro?.disconnect();
-      window.removeEventListener("resize", updateEdgeState);
-    };
-  }, [dependencyKey, updateEdgeState]);
-
-  const handleScroll = useCallback(() => {
     const track = trackRef.current;
     if (!track) return;
-    updateEdgeState();
+    const measure = () => {
+      const cards = cardRefs.current.filter((card): card is HTMLDivElement => card !== null);
+      const first = cards[0]?.offsetLeft ?? 0;
+      const stops = cards.map(card => card.offsetLeft - first);
+      const lastStop = stops[stops.length - 1] ?? 0;
+      geometry.current = { stops, max: Math.min(lastStop, track.scrollWidth - track.clientWidth) };
+      handleScroll();
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    if (track.firstElementChild) observer.observe(track.firstElementChild);
+    return () => observer.disconnect();
+  }, [dependencyKey, handleScroll]);
 
-    const { scrollLeft, scrollWidth, clientWidth } = track;
-    const validCards = cardRefs.current
-      .map((card, idx) => (card ? { card, idx } : null))
-      .filter((entry): entry is { card: HTMLDivElement; idx: number } => entry !== null);
-
-    if (!validCards.length) return;
-
-    if (scrollWidth > clientWidth + 10 && scrollLeft >= scrollWidth - clientWidth - 10) {
-      setActiveIndex(validCards[validCards.length - 1].idx);
-      return;
-    }
-
-    const trackRect = track.getBoundingClientRect();
-    const trackPaddingLeft = parseFloat(window.getComputedStyle(track).paddingLeft) || 0;
-    const targetLeft = trackRect.left + trackPaddingLeft;
-    let closestIndex = validCards[0].idx;
-    let minDiff = Infinity;
-
-    for (const { card, idx } of validCards) {
-      const diff = Math.abs(card.getBoundingClientRect().left - targetLeft);
-      if (diff < minDiff) {
-        minDiff = diff;
-        closestIndex = idx;
-      }
-    }
-
-    setActiveIndex(closestIndex);
-  }, [updateEdgeState]);
-
-  const scrollTo = useCallback((index: number) => {
-    setActiveIndex(index);
-    const track = trackRef.current;
-    const card = cardRefs.current[index];
-    if (track && card) {
-      const trackPaddingLeft = parseFloat(window.getComputedStyle(track).paddingLeft) || 0;
-      const targetLeft = Math.max(0, card.offsetLeft - trackPaddingLeft);
-      track.scrollTo({
-        left: targetLeft,
-        behavior: "smooth",
-      });
-    } else if (card) {
-      card.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "start",
-      });
-    }
-  }, []);
-
-  const scrollPrev = useCallback(() => {
-    scrollTo(Math.max(0, activeIndex - 1));
-  }, [activeIndex, scrollTo]);
-
-  const scrollNext = useCallback(
-    (total: number) => {
-      scrollTo(Math.min(total - 1, activeIndex + 1));
-    },
-    [activeIndex, scrollTo]
-  );
-
-  return {
-    activeIndex,
-    canScrollLeft,
-    canScrollRight,
-    trackRef,
-    cardRefs,
-    handleScroll,
-    scrollTo,
-    scrollPrev,
-    scrollNext,
+  const scrollTo = (index: number) => {
+    const left = geometry.current.stops[index];
+    if (left === undefined) return;
+    trackRef.current?.scrollTo({
+      left,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
   };
+
+  const scrollPrev = () => {
+    // On wide screens several trailing cards can already fit at the end of the rail.
+    const left = trackRef.current?.scrollLeft ?? 0;
+    let index = position.activeIndex - 1;
+    while (index > 0 && geometry.current.stops[index] >= left - 1) index--;
+    scrollTo(Math.max(0, index));
+  };
+  const scrollNext = (total: number) => scrollTo(Math.min(total - 1, position.activeIndex + 1));
+
+  return { ...position, trackRef, cardRefs, handleScroll, scrollTo, scrollPrev, scrollNext };
 }

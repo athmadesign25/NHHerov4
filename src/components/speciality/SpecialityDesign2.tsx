@@ -3,8 +3,8 @@
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
-import { ChevronRight, ChevronLeft, ChevronDown, Check, Shield, Star, Clock, MapPin, ArrowUpRight, ArrowRight, Stethoscope, Home } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { ChevronRight, ChevronDown, Check, Shield, Star, Clock, MapPin, ArrowUpRight, ArrowRight, Stethoscope, Home } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
@@ -24,8 +24,9 @@ import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import AboutSpecialitySection from "./AboutSpecialitySection";
 import SpecialityMobileBookingFAB from "./SpecialityMobileBookingFAB";
-import { getSpecialityFeaturedDoctors } from "@/data/specialityFeaturedDoctors";
+import SpecialityFeaturedDoctors from "./SpecialityFeaturedDoctors";
 import { duration, ease } from "@/lib/motion";
+import { useHeroShrink } from "@/lib/useHeroShrink";
 import { HOSPITALS_DATA } from "@/data/hospitalsData";
 import { ALL_SPECIALITIES, normalizeSpecialitySlug } from "@/data/specialities";
 import {
@@ -1223,157 +1224,47 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
     setIsWiping(true);
   };
 
-  const [isTabsPinned, setIsTabsPinned] = useState(false);
+  const { containerRef: heroContainerRef, wrapperStyle, heroMotionStyle } = useHeroShrink("detail");
+  const [isPastHero, setIsPastHero] = useState(false);
+  const [areProgrammeTabsPinned, setProgrammeTabsPinned] = useState(false);
+  const isTabsPinned = isCoE ? areProgrammeTabsPinned : isPastHero;
   const [isBreadcrumbExpanded, setIsBreadcrumbExpanded] = useState(false);
   const [isNearFooter, setIsNearFooter] = useState(false);
   const tabsSentinelRef = useRef<HTMLDivElement>(null);
-  const heroEndSentinelRef = useRef<HTMLDivElement>(null);
   const footerSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const getSentinel = () => (isCoE ? tabsSentinelRef.current : heroEndSentinelRef.current);
+    const hero = heroContainerRef.current;
+    if (!hero) return;
+    const offset = isCoE ? 80 : 72;
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsPastHero(!entry.isIntersecting && entry.boundingClientRect.bottom <= offset);
+    }, { rootMargin: `-${offset}px 0px 0px 0px` });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [heroContainerRef, isCoE]);
 
-    const checkPinned = () => {
-      const sentinel = getSentinel();
-      if (!sentinel) return;
-      const rect = sentinel.getBoundingClientRect();
-      setIsTabsPinned(rect.top <= 72);
-    };
-
+  useEffect(() => {
+    const sentinel = tabsSentinelRef.current;
+    if (!isCoE || !sentinel) return;
+    const checkPinned = () => setProgrammeTabsPinned(sentinel.getBoundingClientRect().top <= 72);
     checkPinned();
-
-    const sentinel = getSentinel();
-    let observer: IntersectionObserver | null = null;
-    if (sentinel) {
-      observer = new IntersectionObserver(
-        ([entry]) => {
-          const isPastTop = !entry.isIntersecting && entry.boundingClientRect.top <= 72;
-          setIsTabsPinned(isPastTop);
-        },
-        { root: null, rootMargin: "-72px 0px 0px 0px", threshold: 0 }
-      );
-      observer.observe(sentinel);
-    }
-
     window.addEventListener("scroll", checkPinned, { passive: true });
-    window.addEventListener("resize", checkPinned, { passive: true });
-    const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
-    if (lenis && typeof lenis.on === "function") {
-      lenis.on("scroll", checkPinned);
-    }
-
+    window.addEventListener("resize", checkPinned);
     return () => {
-      if (observer) observer.disconnect();
       window.removeEventListener("scroll", checkPinned);
       window.removeEventListener("resize", checkPinned);
-      if (lenis && typeof lenis.off === "function") {
-        lenis.off("scroll", checkPinned);
-      }
     };
   }, [isCoE]);
 
-  // Track active navbar theme ("light" | "dark") from document.documentElement
   const [navTheme, setNavTheme] = useState<"light" | "dark">("dark");
-
-  // Track whether navbar is visible on screen so pinned bar can smoothly dock below it when scrolled up
-  const [navVisible, setNavVisible] = useState(true);
   useEffect(() => {
-    if (typeof document === "undefined") return;
-
-    let lastY = window.scrollY;
-
-    const updateNavVisible = () => {
-      const attr = document.documentElement.getAttribute("data-nav-visible");
-      if (attr !== null) {
-        setNavVisible(attr !== "false");
-        return;
-      }
-      // Fallback scroll detection if attribute is not yet populated
-      const currentY = window.scrollY;
-      if (currentY < 120) {
-        setNavVisible(true);
-      } else if (Math.abs(currentY - lastY) >= 12) {
-        setNavVisible(currentY < lastY);
-      }
-      lastY = currentY;
-    };
-
-    updateNavVisible();
-
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.type === "attributes" && m.attributeName === "data-nav-visible") {
-          updateNavVisible();
-        }
-      }
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-nav-visible"],
-    });
-
-    window.addEventListener("scroll", updateNavVisible, { passive: true });
-    const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
-    if (lenis && typeof lenis.on === "function") {
-      lenis.on("scroll", updateNavVisible);
-    }
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", updateNavVisible);
-      if (lenis && typeof lenis.off === "function") {
-        lenis.off("scroll", updateNavVisible);
-      }
-    };
-  }, []);
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-
-    const updateTheme = () => {
-      const active = document.documentElement.getAttribute("data-nav-theme-active");
-      if (active === "light" || active === "dark") {
-        setNavTheme(active);
-        return;
-      }
-
-      const probeX = window.innerWidth / 2;
-      const probeY = 100;
-      const elements = document.elementsFromPoint(probeX, probeY);
-      for (const el of elements) {
-        if (el.closest("nav") || el.closest('[class*="programmeTabsWrapper"]') || el.closest("footer")) continue;
-        const themeEl = el.closest("[data-nav-theme]");
-        if (themeEl) {
-          const t = themeEl.getAttribute("data-nav-theme");
-          if (t === "light" || t === "dark") {
-            setNavTheme(t);
-            return;
-          }
-        }
-      }
-    };
-
+    const root = document.documentElement;
+    const updateTheme = () => setNavTheme(root.dataset.navThemeActive === "light" ? "light" : "dark");
     updateTheme();
-
-    const observer = new MutationObserver((mutations) => {
-      for (const m of mutations) {
-        if (m.type === "attributes" && m.attributeName === "data-nav-theme-active") {
-          updateTheme();
-        }
-      }
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-nav-theme-active"]
-    });
-
-    window.addEventListener("scroll", updateTheme, { passive: true });
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("scroll", updateTheme);
-    };
+    const observer = new MutationObserver(updateTheme);
+    observer.observe(root, { attributes: true, attributeFilter: ["data-nav-theme-active"] });
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -1391,33 +1282,8 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
     return () => observer.disconnect();
   }, []);
 
-  const [isPastHero, setIsPastHero] = useState(false);
-
-  useEffect(() => {
-    const checkTrigger = () => {
-      const sentinel = heroEndSentinelRef.current;
-      if (!sentinel) return;
-      const rect = sentinel.getBoundingClientRect();
-      // Show FAB as soon as user scrolls past the hero section
-      setIsPastHero(rect.top <= 80);
-    };
-
-    checkTrigger();
-
-    window.addEventListener("scroll", checkTrigger, { passive: true });
-    const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
-    if (lenis && typeof lenis.on === "function") {
-      lenis.on("scroll", checkTrigger);
-    }
-
-    return () => {
-      window.removeEventListener("scroll", checkTrigger);
-      if (lenis && typeof lenis.off === "function") {
-        lenis.off("scroll", checkTrigger);
-      }
-    };
-  }, []);
-
+  const reduceMotion = useReducedMotion();
+  const breadcrumbOffset = isCoE ? -24 : reduceMotion ? 0 : -16;
   const isFabVisible = isPastHero && !isNearFooter;
 
   useEffect(() => {
@@ -1477,53 +1343,6 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
   const dragScrollLeftRef = useRef(0);
   const hasDraggedRef = useRef(false);
   const touchStartXRef = useRef<number | null>(null);
-
-  // Featured Doctors Carousel for responsive mweb (< 768px)
-  const [activeFeaturedDoctorIndex, setActiveFeaturedDoctorIndex] = useState(0);
-  const featuredDoctorTrackRef = useRef<HTMLDivElement>(null);
-  const featuredDoctorCardRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  const handleFeaturedDoctorScroll = () => {
-    const track = featuredDoctorTrackRef.current;
-    if (!track) return;
-    const trackRect = track.getBoundingClientRect();
-    const trackPaddingLeft = typeof window !== "undefined" ? (parseFloat(window.getComputedStyle(track).paddingLeft) || 0) : 0;
-    const targetLeft = trackRect.left + trackPaddingLeft;
-    let closestIndex = 0;
-    let minDiff = Infinity;
-    featuredDoctorCardRefs.current.forEach((card, idx) => {
-      if (!card) return;
-      const cardRect = card.getBoundingClientRect();
-      const diff = Math.abs(cardRect.left - targetLeft);
-      if (diff < minDiff) {
-        minDiff = diff;
-        closestIndex = idx;
-      }
-    });
-    setActiveFeaturedDoctorIndex(closestIndex);
-  };
-
-  const scrollToFeaturedDoctor = (index: number) => {
-    setActiveFeaturedDoctorIndex(index);
-    const card = featuredDoctorCardRefs.current[index];
-    if (card) {
-      card.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "start",
-      });
-    }
-  };
-
-  const scrollFeaturedDoctorPrev = () => {
-    const nextIdx = Math.max(0, activeFeaturedDoctorIndex - 1);
-    scrollToFeaturedDoctor(nextIdx);
-  };
-
-  const scrollFeaturedDoctorNext = (total: number) => {
-    const nextIdx = Math.min(total - 1, activeFeaturedDoctorIndex + 1);
-    scrollToFeaturedDoctor(nextIdx);
-  };
 
   const handleDoctorScroll = () => {
     const track = doctorsTrackRef.current;
@@ -1598,7 +1417,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
 
   const bgHandoffRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress: bgHandoffProgress } = useScroll({
-    target: bgHandoffRef,
+    target: isCoE ? bgHandoffRef : undefined,
     offset: ["start end", "start 65%"]
   });
   const pageBgColor = useTransform(bgHandoffProgress, [0, 1], ["#031224", "#ffffff"]);
@@ -1610,58 +1429,21 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
   const subDescColor = useTransform(bgHandoffProgress, [0, 1], ["rgba(255, 255, 255, 0.7)", "#4A5568"]);
   const subArrowColor = useTransform(bgHandoffProgress, [0, 1], ["#ffffff", "#034EA2"]);
 
-  // Smooth scroll-driven scale down for specialty detail page hero (!isCoE)
-  const heroContainerRef = useRef<HTMLDivElement>(null);
-  const { scrollY } = useScroll();
 
-  // Dynamically adapt target scale: on mweb (<= 768px), scales down so left/right margins are exactly 16px: (W - 32) / W
-  // On desktop, scales down to align with the 1240px centered content container
-  const targetScaleVal = useMotionValue(0.86);
-
-  useEffect(() => {
-    const updateScale = () => {
-      if (typeof window === "undefined") return;
-      if (window.innerWidth <= 768) {
-        targetScaleVal.set((window.innerWidth - 32) / window.innerWidth);
-      } else {
-        const desktopScale = Math.min(0.92, Math.max(0.84, 1240 / window.innerWidth));
-        targetScaleVal.set(desktopScale);
-      }
-    };
-    updateScale();
-    window.addEventListener("resize", updateScale, { passive: true });
-    return () => window.removeEventListener("resize", updateScale);
-  }, [targetScaleVal]);
-
-  const heroScale = useTransform([scrollY, targetScaleVal], ([latestY, target]: number[]) => {
-    const progress = Math.min(1, Math.max(0, latestY / 400));
-    return 1 - (1 - target) * progress;
-  });
-
-  const heroRadius = useTransform([scrollY, targetScaleVal], ([latestY, target]: number[]) => {
-    const progress = Math.min(1, Math.max(0, latestY / 400));
-    const maxRadius = target > 0.90 ? 16 : 24;
-    return `${progress * maxRadius}px`;
-  });
-
-  return (
-    <div className={styles.pageContainer} style={{ backgroundColor: isCoE ? "#031224" : undefined }}>
-
-      {/* Pinned breadcrumb & dropdown bar (when isTabsPinned is true) */}
+  const pinnedBreadcrumb = (
       <AnimatePresence>
-        {isTabsPinned && (
+        {isTabsPinned && (isCoE || !isNearFooter) && (
           <motion.div 
             key="pinned-programme-bar"
             data-theme={navTheme}
-            data-nav-visible={navVisible ? "true" : "false"}
-            className={`${styles.programmeTabsWrapper} ${styles.programmeTabsWrapperPinned} ${navTheme === "light" ? styles.programmeTabsWrapperLight : styles.programmeTabsWrapperDark} ${isNearFooter ? styles.programmeTabsWrapperHidden : ""}`}
-            initial={{ y: -24, opacity: 0 }}
+            className={`${styles.programmeTabsWrapper} ${styles.programmeTabsWrapperPinned} ${navTheme === "light" ? styles.programmeTabsWrapperLight : styles.programmeTabsWrapperDark} ${isCoE && isNearFooter ? styles.programmeTabsWrapperHidden : ""}`}
+            initial={{ y: breadcrumbOffset, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -24, opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-            style={{
+            exit={{ y: breadcrumbOffset, opacity: 0 }}
+            transition={{ duration: isCoE ? 0.28 : reduceMotion ? 0 : duration.slow, ease: isCoE ? ease.spring : ease.out }}
+            style={isCoE ? {
               transition: "top 0.6s cubic-bezier(0.16, 1, 0.3, 1), background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease",
-            }}
+            } : undefined}
           >
             <div className={styles.programmeTabsContainerPinned}>
               <div className={`${styles.pinnedBreadcrumbRow} ${isCoE ? styles.pinnedBreadcrumbRowHasDropdown : styles.pinnedBreadcrumbRowSpeciality}`}>
@@ -1909,29 +1691,21 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
           </motion.div>
         )}
       </AnimatePresence>
+  );
+
+  return (
+    <div className={styles.pageContainer} data-specialty-detail={!isCoE || undefined} data-coe-detail={isCoE || undefined} style={{ backgroundColor: isCoE ? "#031224" : undefined }}>
+      {isCoE ? pinnedBreadcrumb : <div className={styles.specialityBreadcrumbDock}>{pinnedBreadcrumb}</div>}
 
       {/* Hero Section Container */}
       <div
         ref={heroContainerRef}
         data-nav-theme="light"
-        style={{
-          position: "relative",
-          background: !isCoE ? "#ffffff" : "#031224",
-          width: "100%",
-        }}
+        style={isCoE ? { position: "relative", background: "#031224", width: "100%" } : wrapperStyle}
       >
         <DetailReadingHero
           id="overview"
-          style={{
-            position: "relative",
-            zIndex: 1,
-            scale: !isCoE ? heroScale : 1,
-            borderRadius: !isCoE ? heroRadius : "0px",
-            boxShadow: !isCoE ? "0 20px 48px -12px rgba(0, 0, 0, 0.3)" : undefined,
-            overflow: "hidden",
-            transformOrigin: "center top",
-            willChange: !isCoE ? "transform" : undefined,
-          }}
+          style={isCoE ? { position: "relative", zIndex: 1, overflow: "hidden" } : heroMotionStyle}
           image="/doctor_patient.png"
           videoSrc={videoSrc}
           rightFocal
@@ -1953,21 +1727,21 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 { value: 74000, suffix: "+", label: "Yearly chemotherapies, enabling\ncomplete patient treatment access." },
                 { value: 100000, suffix: "+", label: "Radiation fractions yearly, enabled by\nadvanced expertise." },
               ]
-          ).map((stat) => ({
+          ).map((stat, index) => ({
             value: formatStatNumber(stat.value, stat.suffix),
             label: stat.label.replace(/\n/g, " "),
+            shortLabel: (isCardiac
+              ? ["Aortic surgeries", "PTE surgeries", "TAVI procedures", "Robotic heart surgeries"]
+              : ["Bone marrow transplants", "Cancer surgeries yearly", "Chemotherapies yearly", "Radiation fractions yearly"])[index],
           }))}
-          extra={
-            <>
-              <strong>{isCardiac ? cardiacMilestoneData.title : "First CAR T-Cell Therapy in South India"}</strong>
-              <span>
-                {isCardiac ? cardiacMilestoneData.desc : "India\u2019s first CAR T-cell therapy for relapsed lymphoma."}
-              </span>
-            </>
-          }
+          milestone={{
+            title: isCardiac ? cardiacMilestoneData.title : "First CAR T-Cell Therapy in South India",
+            description: isCardiac ? cardiacMilestoneData.desc : "India’s first CAR T-cell therapy for relapsed lymphoma.",
+            compactTitle: isCardiac ? "Largest Paediatric Cardiac Programme" : "First CAR T-Cell Therapy in South India",
+            compactDescription: isCardiac ? "Advanced cardiac care for children." : "For relapsed lymphoma.",
+          }}
         />
       </div>
-      <div ref={heroEndSentinelRef} style={{ height: "0px", width: "100%", pointerEvents: "none", overflow: "hidden" }} />
       {/* Scroll-animated background wrapper for seamless blue-to-white transition */}
       <motion.div style={{ backgroundColor: isCoE ? pageBgColor : "#ffffff", color: isCoE ? pageTextColor : "#0f172a", marginTop: isCoE ? "-2px" : undefined }}>
         {/* Treatments Section - Only on Centre of Excellence */}
@@ -2353,12 +2127,12 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
           return (
             <div id={section.id} key={idx} data-nav-theme="light" style={{ width: "100%", maxWidth: "100%", overflow: "hidden", background: "var(--white)" }}>
               <div className={styles.edgeFadeWrap}>
-<SpecialityPatientStories
+<div className={styles.storiesRhythm}><SpecialityPatientStories
                 title={section.title}
                 subtitle={section.desc}
                 activeCategory={activeCategory}
                 theme="light"
-              />
+              /></div>
 </div>
             </div>
           );
@@ -2393,19 +2167,23 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
           <div className="container">
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle} style={{ color: titleColor }}>
-                <TextSweepEffect
-                  key={
-                    section.id === "technology" || section.id === "tests" || section.id === "related-tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals"
-                      ? `${section.id}-${activeCategory}`
-                      : section.title
-                  }
-                  words={[section.title]}
-                  sweepMs={1200}
-                  delayMs={80}
-                  finalColor={titleColor}
-                />
+                {section.id === "featured-doctors" ? section.title : (
+                  <TextSweepEffect
+                    key={
+                      section.id === "technology" || section.id === "tests" || section.id === "related-tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals"
+                        ? `${section.id}-${activeCategory}`
+                        : section.title
+                    }
+                    words={[section.title]}
+                    sweepMs={1200}
+                    delayMs={80}
+                    finalColor={titleColor}
+                  />
+                )}
               </h2>
-              {section.id === "technology" || section.id === "tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals" ? (
+              {section.id === "featured-doctors" ? (
+                <p className={styles.sectionDesc} style={{ color: descColor }}>{section.desc}</p>
+              ) : section.id === "technology" || section.id === "tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals" ? (
                 <AnimatePresence mode="wait">
                   <motion.p 
                     key={activeCategory}
@@ -2434,148 +2212,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             </div>
           </div>
           {section.id === "featured-doctors" ? (
-            (() => {
-              const featuredDoctors = getSpecialityFeaturedDoctors(slug, isCardiac);
-              const isSingle = featuredDoctors.length === 1;
-              const isMulti = featuredDoctors.length > 2;
-              return (
-                <>
-                  <div className={`${styles.featuredDoctorsCarouselWrapper} ${isMulti ? styles.edgeFadeWrap : ""}`}>
-                    {isMulti && (
-                      <button
-                        type="button"
-                        className={`${styles.arrowBtn} ${styles.arrowBtnLeft} ${styles.desktopOnly}`}
-                        onClick={() => scrollFeaturedDoctorPrev()}
-                        disabled={activeFeaturedDoctorIndex === 0}
-                        aria-label="Previous featured doctors"
-                      >
-                        <ChevronLeft size={22} strokeWidth={2} />
-                      </button>
-                    )}
-
-                    <div
-                      className={`${styles.featuredDoctorsContainer} ${isSingle ? styles.featuredDoctorsContainerSingle : ""} ${isMulti ? styles.featuredDoctorsContainerCarousel : ""}`}
-                      ref={featuredDoctorTrackRef}
-                      onScroll={handleFeaturedDoctorScroll}
-                    >
-                      <div className={`${styles.topDoctorsGrid} ${isSingle ? styles.topDoctorsGridSingle : ""} ${isMulti ? styles.topDoctorsGridCarousel : ""}`}>
-                        {featuredDoctors.map((doc, idx) => (
-                          <motion.div
-                            key={idx}
-                            ref={(el) => {
-                              featuredDoctorCardRefs.current[idx] = el;
-                            }}
-                            className={`${styles.doctorBlendCard} ${isSingle ? styles.doctorBlendCardSingle : ""}`}
-                            initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
-                            whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                            viewport={{ once: true, margin: "-60px" }}
-                            transition={{
-                              duration: duration.slower,
-                              delay: 0.72 + idx * 0.1,
-                              ease: ease.spring,
-                            }}
-                          >
-                            {/* Left: Image Container inside Card */}
-                            <Link
-                              href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                              className={styles.doctorImageBlendCol}
-                              aria-label={`View profile of ${doc.name}`}
-                            >
-                              <Image
-                                src={doc.image}
-                                alt={doc.name}
-                                fill
-                                sizes="(max-width: 640px) 260px, (max-width: 1024px) 340px, 420px"
-                                className={styles.doctorBlendImg}
-                              />
-                            </Link>
-
-                            {/* Right: Text Col */}
-                            <div className={styles.doctorTextCol}>
-                              <div className={styles.doctorTextTop}>
-                                {doc.bio && (
-                                  <div className={styles.doctorCardBioWrapper}>
-                                    {doc.bio.split("\n\n").map((para, pIdx) => (
-                                      <p key={pIdx} className={styles.doctorCardBio}>
-                                        {para}
-                                      </p>
-                                    ))}
-                                  </div>
-                                )}
-                              </div>
-
-                              <div className={styles.identityText}>
-                                <h2 className={styles.name} aria-label={doc.name}>
-                                  <span>{doc.name}</span>
-                                </h2>
-                                <div className={styles.identityMeta}>
-                                  <div className={styles.specialityGroup}>
-                                    <span className={styles.speciality}>{doc.speciality || doc.designation}</span>
-                                  </div>
-                                  {(() => {
-                                    const experience = doc.experience?.trim()
-                                      || (doc.profileSlug === "dr-devi-prasad-shetty" ? "40+ yrs" : "");
-                                    if (!experience) return null;
-
-                                    const years = experience.match(/\d+(?:\.\d+)?/)?.[0];
-                                    const label = years ? `${years}+ yrs` : experience;
-                                    const aria = years ? `${years}+ years experience` : `${experience} experience`;
-                                    return (
-                                      <span className={styles.experience} aria-label={aria}>
-                                        <span className={styles.metaSeparator} aria-hidden="true">·</span>
-                                        <strong>{label}</strong>
-                                      </span>
-                                    );
-                                  })()}
-                                </div>
-                                <Link
-                                  href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                                  className={styles.profileLink}
-                                  aria-label={`View profile of ${doc.name}`}
-                                >
-                                  View profile <ArrowRight size={14} aria-hidden="true" />
-                                </Link>
-                              </div>
-                            </div>
-                          </motion.div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {isMulti && (
-                      <button
-                        type="button"
-                        className={`${styles.arrowBtn} ${styles.arrowBtnRight} ${styles.desktopOnly}`}
-                        onClick={() => scrollFeaturedDoctorNext(featuredDoctors.length)}
-                        disabled={activeFeaturedDoctorIndex >= featuredDoctors.length - 2}
-                        aria-label="Next featured doctors"
-                      >
-                        <ChevronRight size={22} strokeWidth={2} />
-                      </button>
-                    )}
-                  </div>
-
-                  {/* Responsive & Web Carousel Controls */}
-                  {featuredDoctors.length > 1 && (
-                    <div className={`${styles.featuredDoctorCarouselControls} ${isMulti ? styles.featuredDoctorCarouselControlsWeb : ""}`}>
-                      <div className={styles.doctorCarouselDots} role="tablist" aria-label="Featured doctors carousel pagination">
-                        {featuredDoctors.map((_, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            role="tab"
-                            aria-selected={activeFeaturedDoctorIndex === idx}
-                            aria-label={`Featured Doctor ${idx + 1} of ${featuredDoctors.length}`}
-                            className={`${styles.doctorCarouselDot} ${activeFeaturedDoctorIndex === idx ? styles.doctorActiveDot : ""}`}
-                            onClick={() => scrollToFeaturedDoctor(idx)}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </>
-              );
-            })()
+            <SpecialityFeaturedDoctors key={slug} slug={slug} isCardiac={isCardiac} />
           ) : section.id === "related-treatments" ? (
             <div className={styles.subConditionsContainer} data-nav-theme="light">
               <div className={styles.subConditionsGrid}>

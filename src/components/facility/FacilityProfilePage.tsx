@@ -69,6 +69,7 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
         contact={{ phone: profile.phone, email: profile.email, tour: profile.tour, address, directions }} />
       <FeaturedDoctorsSection
         doctors={featuredDoctors}
+        showExperience={unit.type === "hospital"}
         dependencyKey={`${unit.id}-${unit.name}`}
         titleColor="var(--facility-ink, var(--color-text))"
       />

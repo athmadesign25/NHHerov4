@@ -230,7 +230,11 @@ export default function StakeholderRelationsPage() {
 
   // Mobile "hard scroll" gate: once the tab bar is pinned and the content is at its start, a gentle
   // upward scroll only reveals the nav. The hero comes back only after a hard scroll / fast flick.
+  // Switched off: holding the page with a scrollTo on every scroll event fights the browser's own momentum
+  // scrolling and makes the way back up to the hero feel jerky. Scrolling up is now free and smooth.
+  const HARD_SCROLL_GATE = false;
   useEffect(() => {
+    if (!HARD_SCROLL_GATE) return;
     const mq = window.matchMedia("(max-width: 960px)");
     const root = document.documentElement;
     let armed = false;

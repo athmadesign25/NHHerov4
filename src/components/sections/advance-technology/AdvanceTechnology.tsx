@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from "framer-motion";
 import Link from "next/link";
+import AdvanceTestsCarousel from "@/components/speciality/presentation/AdvanceTestsCarousel";
 import { ArrowRight } from "lucide-react";
 import styles from "./AdvanceTechnology.module.css";
 
@@ -74,6 +75,23 @@ interface AdvanceTechnologyProps {
 export default function AdvanceTechnology({
   technologies = ADVANCE_TECHNOLOGY_ITEMS, contained = false,
 }: AdvanceTechnologyProps) {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 768px)");
+    const sync = () => setMobile(query.matches);
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+
+  if (!technologies.length) return null;
+  if (mobile) {
+    return <AdvanceTestsCarousel tests={technologies.map(item => ({ ...item, link: item.ctaLink ?? null }))} />;
+  }
+  return <TechnologyShowcase technologies={technologies} contained={contained} />;
+}
+
+function TechnologyShowcase({ technologies, contained }: { technologies: TechnologyItem[]; contained: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);

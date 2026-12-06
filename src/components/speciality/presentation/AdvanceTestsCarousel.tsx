@@ -16,10 +16,9 @@ interface AdvanceTestsCarouselProps {
 const CARD_STEP = 572; // 528px card width + 44px gap
 
 function AdvanceTestCard({ test }: { test: AdvanceTestItem }) {
-  const targetLink = test.link || `/procedures/${test.id}`;
+  const targetLink = test.link === undefined ? `/procedures/${test.id}` : test.link;
 
-  return (
-    <Link href={targetLink} className={styles.cardLink}>
+  const card = (
       <div className={styles.card}>
         {/* Full Photographic Image with Zoom */}
         <div className={styles.imageWrap}>
@@ -41,10 +40,10 @@ function AdvanceTestCard({ test }: { test: AdvanceTestItem }) {
         <div className={styles.cardBody}>
           <div className={styles.bottomContent}>
             <div className={styles.cardContent}>
-              <span className={styles.cardAction}>
+              {targetLink && <span className={styles.cardAction}>
                 Explore
                 <span className={styles.actionUnderline} aria-hidden />
-              </span>
+              </span>}
               <h3 className={styles.testTitle} title={test.name}>
                 {test.name}
               </h3>
@@ -55,8 +54,8 @@ function AdvanceTestCard({ test }: { test: AdvanceTestItem }) {
           </div>
         </div>
       </div>
-    </Link>
   );
+  return targetLink ? <Link href={targetLink} className={styles.cardLink}>{card}</Link> : <div className={styles.cardLink}>{card}</div>;
 }
 
 /**

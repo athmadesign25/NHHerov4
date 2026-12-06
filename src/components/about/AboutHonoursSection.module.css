@@ -182,7 +182,7 @@
   max-width: 22ch;
   margin: 0;
   color: var(--navy-900);
-  font-size: clamp(var(--font-size-3xl), 3.4vw, var(--font-size-6xl));
+  font-size: var(--font-size-3xl);
   line-height: var(--leading-tight);
   font-weight: 600;
   letter-spacing: -0.045em;
@@ -245,8 +245,9 @@
 
 @media (max-width: 767px) {
   .stage { min-height: 0; padding-block: var(--space-24); }
-  .copy h3 { font-size: var(--font-size-2xl); }
-  .summary { margin-top: var(--space-16); }
+  .copy { text-align: center; }
+  .copy h3 { margin-inline: auto; font-size: var(--font-size-2xl); }
+  .summary { margin: var(--space-16) auto 0; }
   .credit { margin-top: var(--space-12); }
   .showcase { gap: var(--space-24); }
   .details { display: contents; }

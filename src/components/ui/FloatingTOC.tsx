@@ -28,7 +28,7 @@ export default function FloatingTOC({
   className,
 }: FloatingTOCProps) {
   const [activeId, setActiveId] = useState<string>(defaultActiveId || (items[0]?.id ?? ""));
-  const [scrollProgress, setScrollProgress] = useState<number>(0);
+  const [scrollPercent, setScrollPercent] = useState(0);
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [isDarkTheme, setIsDarkTheme] = useState<boolean>(theme ? theme === "dark" : true);
   const tagRef = useRef<HTMLDivElement>(null);
@@ -40,7 +40,7 @@ export default function FloatingTOC({
 
   // Keep numerical percentage in sync for dropdown without re-rendering the SVG ring
   useMotionValueEvent(scrollYProgress, "change", (latest) => {
-    setScrollProgress(latest);
+    setScrollPercent(Math.round(latest * 100));
   });
 
   // Sync directly with theme prop passed from parent pinned bar
@@ -201,7 +201,7 @@ export default function FloatingTOC({
         {/* Seamless Hardware-Accelerated Circular Progress Ring */}
         <div
           className={styles.progressRingWrapper}
-          title={`${Math.round(scrollProgress * 100)}% page scrolled`}
+          title={`${scrollPercent}% page scrolled`}
         >
           <svg className={styles.progressRing} width="18" height="18" viewBox="0 0 18 18">
             <circle
@@ -268,7 +268,7 @@ export default function FloatingTOC({
           >
             <div className={styles.menuHeader}>
               <span className={styles.menuHeaderTitle}>Jump to Section</span>
-              <span className={styles.menuHeaderProgress}>{Math.round(scrollProgress * 100)}%</span>
+              <span className={styles.menuHeaderProgress}>{scrollPercent}%</span>
             </div>
             <div className={styles.menuItemsList}>
               {items.map((item, idx) => {

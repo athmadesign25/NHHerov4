@@ -8,7 +8,7 @@ import ClinicalHeroBackdrop from "./ClinicalHeroBackdrop";
 import { useClinicalScrim } from "./ClinicalScrimPreview";
 import DetailHeroCopy from "./DetailHeroCopy";
 import DetailHeroLink from "./DetailHeroLink";
-import HeroParameters, { type HeroParameter } from "./HeroParameters";
+import HeroParameters, { type HeroParameter, type HeroMilestone } from "./HeroParameters";
 import styles from "./DetailReadingHero.module.css";
 
 interface Props {
@@ -32,15 +32,14 @@ interface Props {
   /** The language switcher sits beside the button on article-style pages. */
   languageSwitcher?: boolean;
   metrics?: readonly HeroParameter[];
-  /** Optional line under the metrics, e.g. a milestone. */
-  extra?: ReactNode;
-  /** Web only: fade the bottom edge into this colour so it blends with a dark section below. */
+  milestone?: HeroMilestone;
+  /** Fade the bottom edge into this colour so it blends with a dark section below. */
   bottomBlend?: string;
 }
 
 export default function DetailReadingHero({
   style, id, image, mobileImage, imageAlt, rightFocal, videoSrc, renderMedia, showMedia, parent, currentLabel, title, introduction,
-  primaryAction, byline, secondaryAction, languageSwitcher = true, metrics, extra, bottomBlend,
+  primaryAction, byline, secondaryAction, languageSwitcher = true, metrics, milestone, bottomBlend,
 }: Props) {
   const titleId = useId();
   const version = useClinicalScrim();
@@ -61,11 +60,9 @@ export default function DetailReadingHero({
             {languageSwitcher && <BlogLanguageChanger theme={theme} variant="hero" />}
           </div>
         )}
-        {((metrics && metrics.length > 0) || extra) && (
+        {(metrics && metrics.length > 0) && (
           <div className={styles.metricsRow}>
-            {metrics && metrics.length > 0 && <HeroParameters items={metrics} trailing={extra} />}
-            {/* Web: sits to the right as a 5th parameter. Mobile/tablet: rides along inside the stats row. */}
-            {extra && <div className={styles.extra}>{extra}</div>}
+            <HeroParameters items={metrics} trailing={milestone} />
           </div>
         )}
       </div>
