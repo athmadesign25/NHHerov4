@@ -31,8 +31,10 @@ export default function DoctorProfileHeroDetail({ text, items, label, section, o
     let disposed = false;
     const update = () => {
       if (disposed) return;
-      // Measure the entire available line before reserving any icon space.
-      const needsDisclosure = (mobile || !!section) && element.scrollWidth > element.clientWidth + 1;
+      // Measure all available copy space before reserving the chevron. Mobile
+      // specialties can fill two lines; other rows keep their single-line limit.
+      const clipped = element.scrollWidth > element.clientWidth + 1 || element.scrollHeight > element.clientHeight + 1;
+      const needsDisclosure = (mobile || !!section) && clipped;
       setOverflow(needsDisclosure);
       if (!needsDisclosure) setOpen(false);
     };

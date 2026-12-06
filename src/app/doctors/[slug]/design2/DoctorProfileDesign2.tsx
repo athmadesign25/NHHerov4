@@ -62,7 +62,7 @@ export default function DoctorProfileDesign2({ doctor: originalDoctor, returnTo,
       expertiseSection={hasExpertise ? "profile-expertise" : undefined} qualificationsSection={hasBackground ? "profile-background" : undefined}
       onSectionNavigate={(section, keyboard) => sectionNavigation.current?.navigate(section, keyboard)}
       onBook={master ? undefined : () => setOpenRequest(value => value + 1)} bookable={bookable}
-      share={master ? undefined : <ProfileShare className={styles.heroShare} doctorName={doctor.name} profileUrl={doctorProfilePath(doctor)} />} />
+      share={<ProfileShare className={styles.heroShare} doctorName={doctor.name} profileUrl={doctorProfilePath(doctor)} />} />
     <div className={styles.canvas}>
       {master && <aside className={styles.masterNotice} aria-label="Master profile preview">
         <strong>Master profile · fictional sample</strong>

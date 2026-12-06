@@ -4,7 +4,7 @@ import { masterDoctor, masterProfile } from "@/features/search/doctorProfileMast
 import DoctorProfileDesign2 from "../[slug]/design2/DoctorProfileDesign2";
 
 export const metadata: Metadata = {
-  title: "Master doctor profile preview | Narayana Health",
+  title: "Dr. Aditya Verma | Sample doctor profile | Narayana Health",
   description: "Complete doctor profile structure with clearly labelled sample content.",
   robots: { index: false, follow: false },
 };
