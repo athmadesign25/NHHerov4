@@ -60,7 +60,7 @@ export function MetricValueReveal({ value, suffix = "" }: { value: number; suffi
   return <motion.span ref={ref}>{rounded}</motion.span>;
 }
 
-export default function Hero() {
+export default function Hero({ islandActionsPreview }: { islandActionsPreview?: boolean }) {
   const reducedMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [isPulseActive, setIsPulseActive] = useState(false);
@@ -331,6 +331,7 @@ export default function Hero() {
 
       {/* Continuously morphing Search Experience: starts at hero, smoothly scales down to docked pill on scroll */}
       <NHSearchExperience
+        islandActionsPreview={islandActionsPreview}
         onOpenChange={setIsOpen}
         scrollProgress={smoothProgress}
         anchorRect={anchorRect}

@@ -193,7 +193,13 @@ function WhyNHToFooterBackground() {
  * `/` has no banner, `/L1banner` adds the modal/L3/L4 demo, and
  * `/L2banner` adds the top band. All three share the same homepage.
  */
-export default function HomeComposition({ children }: { children?: React.ReactNode }) {
+export default function HomeComposition({
+  children,
+  islandActionsPreview,
+}: {
+  children?: React.ReactNode;
+  islandActionsPreview?: boolean;
+}) {
   return (
     <LayoutGroup>
       <div className={styles.home} style={{ position: "relative", width: "100%", overflowX: "clip", background: "transparent" }}>
@@ -202,7 +208,7 @@ export default function HomeComposition({ children }: { children?: React.ReactNo
 
         {/* Hero section with floating scaled card */}
         <div data-nav-theme="dark">
-          <Hero />
+          <Hero islandActionsPreview={islandActionsPreview} />
         </div>
 
         {/* CentreOfExcellence section with pinned title sequence & animated grid reveal.
