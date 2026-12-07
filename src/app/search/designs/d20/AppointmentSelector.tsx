@@ -261,8 +261,9 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
       <div className={styles.timeHeading} data-appointment-field-heading>
         <div className={styles.timeHeadingText}>
           <h3 id={`${id}-time-title`}>Select time</h3>
-          {!waitingForPractice && slots.length > 0 && <span className={styles.availableSlotCount}>
-            {slots.length} {slots.length === 1 ? "slot" : "slots"} available
+          {!waitingForPractice && slots.length > 0 && <span className={styles.slotCountGroup}>
+            <span className={styles.slotCountDivider} aria-hidden="true" />
+            <span className={styles.availableSlotCount}>{slots.length} {slots.length === 1 ? "slot" : "slots"} available</span>
           </span>}
         </div>
         {firstExecutiveTime && <ExecutiveSlotTag discovery selection={{ ...selection, time: firstExecutiveTime }} />}

@@ -241,6 +241,8 @@
 .dates, .times { user-select: none; -webkit-user-select: none; }
 .timeHeading { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-1); min-height: 0; margin-bottom: calc(var(--sp-1) / 2); }
 .timeHeadingText { display: flex; align-items: baseline; gap: var(--space-8); min-width: 0; }
+.slotCountGroup { display: inline-flex; align-items: baseline; gap: var(--space-8); white-space: nowrap; }
+.slotCountDivider { align-self: center; flex: none; width: var(--space-1); height: var(--space-12); background: var(--slate-400); }
 .availableSlotCount { color: var(--color-text-secondary); font-size: var(--font-size-xs); font-weight: 500; line-height: var(--space-16); white-space: nowrap; }
 .scrollRow { --slot-arrow-clear: var(--space-32); --slot-arrow-fade: var(--space-56); position: relative; min-width: 0; }
 .scrollControls { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
@@ -350,7 +352,7 @@
 
 @media (max-width: 767px) {
   .nextAvailableCta { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
-  .availableSlotCount { display: none; }
+  .slotCountGroup { display: none; }
 }
 
 .practiceFields { display: grid; gap: var(--space-12); min-width: 0; }
