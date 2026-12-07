@@ -26,6 +26,7 @@ import SummaryBenefits from "./SummaryBenefits";
 import MemberTransfer, { type MemberTransferOrigin } from "./MemberTransfer";
 import { memberDescription } from "./presentation";
 import DrawnCheck from "@/features/booking/shared/DrawnCheck";
+import ExpiredSlotNotice from "../ExpiredSlotNotice";
 import styles from "./BookingSummary5.module.css";
 
 export default function BookingSummary5({ doctor, flow, memberReviewRequest, onEditingChange }: {
@@ -42,6 +43,7 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
   const memberIdentity = useRef<HTMLDivElement>(null);
   const [transfer, setTransfer] = useState<MemberTransferOrigin>();
   const editButton = useRef<HTMLButtonElement>(null);
+  const expiredSlotButton = useRef<HTMLButtonElement>(null);
   const [reviewed, setReviewed] = useState(() => draft.memberSelectionComplete || draft.stage === "payment" || draft.paymentRecovery ? memberReviewRequest : -1);
   const [editor, setEditor] = useState(false);
   const [updated, setUpdated] = useState(false);
@@ -93,10 +95,11 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
           <div className={styles.slotCopy}>
             <AppointmentSlotLine selection={selection}>
               <div className={styles.editAction}>
-                <button ref={editButton} type="button" className={styles.textAction} aria-label="Edit slot" aria-haspopup="dialog" aria-expanded={editor} disabled={locked || editor} onClick={() => { setEditor(true); setUpdated(false); }}><BookingActionLabel>Edit slot</BookingActionLabel></button>
+                {!expired && <button ref={editButton} type="button" className={styles.textAction} aria-label="Edit slot" aria-haspopup="dialog" aria-expanded={editor} disabled={locked || editor} onClick={() => { setEditor(true); setUpdated(false); }}><BookingActionLabel>Edit slot</BookingActionLabel></button>}
                 <span className={styles.srOnly} role="status" aria-atomic="true">{updated ? "Appointment updated" : ""}</span>
               </div>
             </AppointmentSlotLine>
+            {expired && <ExpiredSlotNotice buttonRef={expiredSlotButton} onSelectSlot={() => { setUpdated(false); setEditor(true); }} />}
           </div>
           <div className={styles.updateStatus} aria-hidden="true">
               <AnimatePresence>
@@ -126,7 +129,7 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
     </LayoutGroup>
     </MotionConfig>
     <AnimatePresence>
-      {editor && !choosingMember && <AppointmentEditor key="slot-editor" returnFocusRef={editButton} member={member} doctor={doctor} selection={selection} now={flow.now} busy={busy} onCancel={closeEditor} onSave={next => {
+      {editor && !choosingMember && <AppointmentEditor key="slot-editor" returnFocusRef={expired ? expiredSlotButton : editButton} member={member} doctor={doctor} selection={selection} now={flow.now} busy={busy} onCancel={closeEditor} onSave={next => {
         if (!flow.saveAppointment(next)) return false;
         setUpdated(!sameSelection(selection, next));
         closeEditor();
