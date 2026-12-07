@@ -29,7 +29,6 @@
 .intro h1:focus { outline: none; }
 .intro p { margin: var(--space-8) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--space-20); }
 .success { display: grid; place-items: center; flex-shrink: 0; width: var(--space-48); height: var(--space-48); border-radius: var(--radius-full); color: var(--color-text-inverse); background: var(--outcome-color); }
-.confirmation[data-outcome="expired"] .success { color: var(--red-600); background: var(--red-50); }
 .success svg { width: var(--space-24); height: var(--space-24); }
 /* The confirmed tick and the pending clock share one drawing grid, and a box
    sized so each mark spans about 40% of the circle, as status marks usually do. */
