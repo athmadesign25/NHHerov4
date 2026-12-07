@@ -364,16 +364,18 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
   };
   const handleInterruptedPayment = async (status: "failed" | "cancelled") => {
     const current = latest.current;
-    const hospitalAllowed = design20VisitPaymentMethods(doctor, current.selection.mode)?.includes("hospital") ?? true;
-    const confirmed = confirmDesign20AfterPaymentInterruption(current, authenticated.current, hospitalAllowed, status);
-    if (confirmed) await saveConfirmation(confirmed);
-    else {
-      const showRecovery = () => go("review", interruptDesign20Payment(current, status));
-      if (current.failureHold && current.paymentRecovery) showRecovery();
-      else navigateBookingScreen("outcome", showRecovery);
-    }
+    const showRecovery = () => go("review", interruptDesign20Payment(current, status));
+    if (current.failureHold && current.paymentRecovery) showRecovery();
+    else navigateBookingScreen("outcome", showRecovery);
     setNow(Date.now());
     setPaymentOutcome("success");
+  };
+  const payAtHospitalAfterFailure = async () => {
+    const current = latest.current;
+    if (busy || committing.current || reviewing.current || !authenticated.current) return;
+    const hospitalAllowed = design20VisitPaymentMethods(doctor, current.selection.mode)?.includes("hospital") ?? false;
+    const confirmed = confirmDesign20AfterPaymentInterruption(current, authenticated.current, hospitalAllowed, current.paymentRecovery ?? "failed");
+    if (confirmed) await saveConfirmation(confirmed);
   };
   const closePayment = async () => {
     if (busy || committing.current || reviewing.current || latest.current.stage !== "payment") return;
@@ -500,7 +502,7 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
   };
   return { memberFeedback, openMemberSelection, memberPickerOpen, dismissMemberSelection, finishMemberSelection, draft, loaded, phase, isUserLoggedIn, loginOpen: phase === "auth", setLoginOpen, busy, now, notice, recoveryUnavailable, missingReceipt, returnTo,
     continueBooking, onSignedIn, go, backToSlots, selectPatient, addPatient, selectTime, saveAppointment, reviewAppointment, setPayment, submitReview, closePayment, skipPayment, applyDiscount, applySponsorship, setUseHealthCredits, pay,
-    startAgain, finishLater, expireFailureHold, paymentOutcome, setPaymentOutcome, payConfirmedOnline, keepHospitalPayment,
+    startAgain, finishLater, expireFailureHold, paymentOutcome, setPaymentOutcome, payConfirmedOnline, keepHospitalPayment, payAtHospitalAfterFailure,
     confirmedRetrySeconds: draft.confirmedRetryUntil ? Math.max(0, Math.ceil((draft.confirmedRetryUntil - now) / 1000)) : 0,
     expired: failureHoldExpired(draft.failureHold, draft.selection, now), seconds: remainingHoldSeconds(draft.failureHold, now) };
 }
