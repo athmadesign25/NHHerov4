@@ -10,7 +10,9 @@
   z-index: 0;
   width: 100%;
   height: 100vh;
+  height: 100dvh;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
   background: color-mix(in srgb, var(--color-text) 80%, black);
   transform-origin: center top;
@@ -1902,6 +1904,8 @@
   z-index: 10;
   display: flex;
   flex-direction: column;
+  /* Capped so the search anchor can reserve a known lane for it; see .searchAnchorDesktop. */
+  max-width: var(--space-128);
 }
 
 .metricsRow {
@@ -1941,6 +1945,15 @@
   font-size: var(--font-size-sm);
   color: rgba(var(--white-rgb), 0.85);
   line-height: var(--leading-snug);
+}
+
+/* Below ~1048px the search cannot both clear the rail and keep its action row
+   on one line (it needs ~704px), so in windows short enough for the two to
+   share a band the rail drops out, as it already does on phones. */
+@media (min-width: 769px) and (max-width: 1047px) and (max-height: 1000px) {
+  .metricsSideWrap {
+    display: none;
+  }
 }
 
 @media (max-width: 768px) {
@@ -2687,6 +2700,36 @@
 
 /* Keep mobile copy and its measured search anchor in one responsive stack. */
 .searchAnchor { flex-shrink: 0; pointer-events: none; opacity: 0; }
+.searchAnchorDesktop {
+  /* Lane kept clear on each side for the stats rail: its inset, its capped
+     width and a gap. Without it a 1094x673 window put the search over the
+     numbers; from ~1250px wide the 840px cap wins and nothing changes. The
+     704px floor keeps the action row on one line; below it the rail yields. */
+  --hero-rail-lane: calc(max(4vw, 40px) + var(--space-128) + var(--space-24));
+  width: min(840px, calc(100vw - 48px), max(704px, calc(100vw - 2 * var(--hero-rail-lane))));
+  height: 132px;
+  margin-bottom: 64px;
+}
+
+/* Short desktop/laptop windows (e.g. 1280x700, 1440x700): keep headline & search cleanly inside fold. */
+@media (min-width: 901px) and (max-height: 780px) {
+  .heroStack {
+    gap: clamp(22px, 4.2vh, 44px);
+    transform: translateY(clamp(2vh, 5.5vh, 10vh));
+  }
+  .titleUnit {
+    margin-top: clamp(20px, 6.5vh, 96px);
+    margin-bottom: 6px;
+  }
+  .headline {
+    font-size: clamp(28px, 3.6vw, 40px);
+  }
+  .searchAnchorDesktop {
+    height: 124px;
+    margin-bottom: 24px;
+  }
+}
+
 @media (max-width: 900px) {
   .hero { --mobile-hero-min-height: calc(var(--nav-height) + var(--space-128) * 2 + var(--space-96)); height: max(calc(100dvh + var(--space-32)), calc(var(--mobile-hero-min-height) + var(--space-32))); min-height: max(calc(100dvh + var(--space-32)), calc(var(--mobile-hero-min-height) + var(--space-32))); }
   .centerWrap { height: max(100dvh, var(--mobile-hero-min-height)); align-items: end; padding: var(--nav-height) var(--space-16) calc(var(--space-40) + env(safe-area-inset-bottom)); }
@@ -2694,4 +2737,41 @@
   .titleUnit { width: 100%; margin: 0; }
   .subHeadline { margin-bottom: 0; }
   .searchAnchor { width: 100%; height: var(--space-96); margin-bottom: calc(var(--space-40) + var(--space-16)); }
+}
+
+/* Landscape phones & ultra-short windows (e.g. 667x375, 844x390). */
+@media (max-height: 520px) {
+  .hero {
+    --mobile-hero-min-height: 100dvh;
+    height: calc(100dvh + var(--space-24));
+    min-height: calc(100dvh + var(--space-24));
+  }
+  .centerWrap {
+    height: 100dvh;
+    align-items: center;
+    padding: calc(var(--nav-height) + var(--space-8)) var(--space-16) calc(var(--space-16) + env(safe-area-inset-bottom));
+  }
+  .heroStack {
+    width: 100%;
+    max-width: 560px;
+    gap: var(--space-16);
+    transform: none;
+  }
+  .titleUnit {
+    width: 100%;
+    margin: 0;
+  }
+  .headline {
+    font-size: clamp(22px, 4.2vw, 30px);
+    margin-bottom: 4px;
+  }
+  .subHeadline {
+    font-size: var(--font-size-sm);
+    margin-bottom: 0;
+  }
+  .searchAnchor {
+    width: 100%;
+    height: 84px;
+    margin-bottom: 44px;
+  }
 }

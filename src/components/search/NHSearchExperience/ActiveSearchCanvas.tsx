@@ -622,7 +622,7 @@ export default function ActiveSearchCanvas({
               <input
                 ref={inputRef}
                 type="text"
-                className={styles.activeTextInput}
+                className={`${styles.activeTextInput} ${countWords(query) >= MAX_SEARCH_WORDS ? styles.activeTextInputWithLimit : query.length > 0 ? styles.activeTextInputWithClear : ""}`}
                 value={query}
                 onChange={(e) => {
                   const val = e.target.value;
@@ -635,7 +635,7 @@ export default function ActiveSearchCanvas({
                   setSelectedSugIndex(-1);
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder="Start typing symptom, speciality or doctor..."
+                placeholder="Search symptoms, speciality or doctor..."
                 aria-label="Search symptoms, conditions or doctors"
                 autoComplete="off"
                 spellCheck="false"

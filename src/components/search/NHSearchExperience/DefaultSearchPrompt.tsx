@@ -489,9 +489,17 @@ export default function DefaultSearchPrompt({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              style={{ width: "100%", display: "flex", alignItems: "center" }}
+              style={{
+                width: "100%",
+                minWidth: 0,
+                maxWidth: "100%",
+                overflow: "hidden",
+                display: "flex",
+                alignItems: "center",
+              }}
             >
               <TypewriterPrompt
+                compact={isMobile}
                 className={styles.landingPlaceholder}
                 style={isWhite ? { color: "rgba(15, 23, 42, 0.65)", fontWeight: 400, letterSpacing: "-0.01em", textShadow: "none" } : undefined}
               />
