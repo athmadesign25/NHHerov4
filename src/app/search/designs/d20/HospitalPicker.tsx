@@ -4,7 +4,7 @@ import useSelectionDismiss from "@/components/ui/useSelectionDismiss";
 import { useId, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { getDesign16HospitalPreview, closestPreviewHospital } from "@/features/search/design16HospitalPreview";
+import { getDesign16HospitalPreview, closestPreviewHospital, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
 import { getDesign20Availability } from "@/features/search/design20Availability";
 import { withSelectedDoctorHospital, type DoctorListingItem } from "@/features/search/doctorListing";
 import { useDoctorDetailsSheet } from "./DoctorDetailsSheet";
