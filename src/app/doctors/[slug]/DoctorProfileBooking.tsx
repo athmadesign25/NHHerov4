@@ -97,9 +97,9 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
               </div>
             </div>
             <div className={styles.actionGroup}>
+              {available && <CallAction />}
               {available ? <button ref={action} data-book-doctor type="button" className={styles.primary} onClick={() => open()} aria-haspopup="dialog">Book appointment</button>
                 : <a href="tel:08067506836" className={styles.primary}>Contact hospital</a>}
-              {available && <CallAction />}
             </div>
           </div>
         </div>
