@@ -31,12 +31,11 @@ interface Props {
   headingRef: RefObject<HTMLHeadingElement | null>;
   recovery?: PendingPayment;
   busy?: boolean;
-  confirmedRetrySeconds?: number;
   onPayOnline?: () => void;
   onPayAtHospital?: () => void;
 }
 
-export default function AppointmentConfirmation8({ doctor, draft, pricing, headingRef, recovery, busy, confirmedRetrySeconds, onPayOnline, onPayAtHospital }: Props) {
+export default function AppointmentConfirmation8({ doctor, draft, pricing, headingRef, recovery, busy, onPayOnline, onPayAtHospital }: Props) {
   const id = useId();
   const mobile = useMobileSummarySheet();
   const [calendarReady, setCalendarReady] = useState(false);
@@ -48,8 +47,7 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
   const hospitalPayable = Boolean(receipt && payment === "hospital" && pricing.minorUnits.total > 0);
   const canPayOnline = hospitalPayable && (doctor.paymentMethods ?? ["online", "hospital"]).includes("online");
   const paymentPending = canPayOnline && Boolean(draft.confirmedPaymentPending);
-  const hospitalPaymentAvailable = paymentPending || Boolean(recovery?.allowHospitalPayment);
-  const outcome = recovery ? recovery.expired ? "expired" : recovery.status : paymentPending ? "reserved" : "confirmed";
+  const outcome = recovery ? recovery.expired ? "expired" : recovery.status : "confirmed";
   const container = useBookingSurfaceEntrance(outcome);
   const savingsCopy = recovery ? `You’re saving ${pricing.discount} on this booking!`
     : hospitalPayable ? `You’ll save ${pricing.discount} on this booking!`
@@ -66,17 +64,21 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
     <button type="button" className={styles.secondary} disabled={busy} onClick={onPayAtHospital}>Pay at hospital</button>
     <button type="button" className={styles.home} disabled={busy} onClick={onPayOnline}>Retry payment</button>
   </div>;
-  const mobileActions = recovery ? recoveryActions : paymentPending ? retryActions : canPayOnline
+  const confirmedRetryActions = <div className={styles.actionChoices}>
+    {homeAction}
+    <button type="button" className={styles.home} disabled={busy} onClick={onPayOnline}>Retry payment</button>
+  </div>;
+  const mobileActions = recovery ? recoveryActions : paymentPending ? confirmedRetryActions : canPayOnline
     ? onlineActions
     : <div className={styles.completedActions}>{homeAction}</div>;
   let paymentActions = mobile ? null : recoveryActions;
   if (paymentPending) {
     paymentActions = <div className={styles.pendingPayment}>
       <div className={styles.paymentPrompt}>
-        <h3>Payment pending</h3>
-        <p>Your payment wasn’t completed. Retry online or pay at reception when you arrive.</p>
+        <h3>Online payment not completed</h3>
+        <p>Your appointment is confirmed. Retry online or return home.</p>
       </div>
-      {!mobile && retryActions}
+      {!mobile && confirmedRetryActions}
     </div>;
   } else if (canPayOnline) {
     paymentActions = <div className={styles.onlineNudge}>
@@ -88,8 +90,10 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
 
   return <article className={styles.confirmation} aria-labelledby={`${id}-title`} data-confirmation-ticket data-outcome={outcome}>
     <BookingOutcomeIntro outcome={outcome} titleId={`${id}-title`} headingRef={headingRef}
-      seconds={paymentPending ? confirmedRetrySeconds : recovery?.seconds}
-      description={hospitalPaymentAvailable ? "Retry online, or choose Pay at hospital to complete your booking." : hospitalPayable ? helper : undefined} />
+      seconds={recovery?.seconds}
+      description={recovery && !recovery.expired && recovery.allowHospitalPayment ? "Retry online, or choose Pay at hospital to complete your booking."
+        : paymentPending ? "Your online payment didn’t go through, but your appointment is confirmed."
+        : hospitalPayable ? helper : undefined} />
 
     <div ref={container} className={styles.ticket} data-outcome-paper>
       <ConfirmationTicketSurface />
