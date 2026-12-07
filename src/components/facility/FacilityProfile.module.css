@@ -257,7 +257,13 @@
     margin-top: var(--space-16);
   }
   .heroParamsSlot { width: 100%; max-width: 100%; }
-  .heroPhotoControls { margin-inline-start: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .heroPhotoControls {
+    margin-inline-start: 0;
+    max-width: 100%;
+    padding-block: var(--space-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
   .heroPhotoControls::-webkit-scrollbar { display: none; }
   .filmThumb { width: var(--space-48); height: calc(var(--space-32) + var(--space-4)); }
   .primaryButton, .secondaryButton, .loadMore, .packageActions > * {
