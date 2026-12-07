@@ -239,6 +239,25 @@
   .chairmanCopy { padding: var(--space-24); }
   .grid { gap: var(--space-16); }
   .cardCopy { padding: var(--space-20); }
+  .dialog,
+  .filmDialog {
+    inset: auto 0 0;
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .dialog[open],
+  .filmDialog[open] {
+    animation: leadershipSheetRise var(--duration-moderate) var(--ease-spring);
+  }
+  .filmPlaceholder { width: 100%; }
+}
+@keyframes leadershipSheetRise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 @media (max-width: 640px) {
   .grid { grid-template-columns: 1fr; }
@@ -250,6 +269,7 @@
 @media (prefers-reduced-motion: reduce) {
   .grid { animation: none; }
   .card *, .card::after { transition: none; }
+  .dialog[open], .filmDialog[open] { animation: none; }
 }
 
 .filmTrigger, .filmClose {

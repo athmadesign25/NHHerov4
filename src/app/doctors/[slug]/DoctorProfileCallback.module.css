@@ -66,8 +66,22 @@
   .requestButton { width: 100%; }
 }
 
-@media (max-width: 767px) {
-  .dialog { border-radius: var(--radius-xl); background: rgba(var(--white-rgb), 0.95); backdrop-filter: blur(var(--blur-md)); }
+@media (max-width: 768px) {
+  .dialog {
+    --booking-sheet-travel: 100%;
+    --overlay-enter-y: var(--booking-sheet-travel);
+    --overlay-enter-opacity: 1;
+    inset: auto 0 0;
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-bottom: 0;
+    padding-bottom: max(var(--callback-inset), env(safe-area-inset-bottom));
+    background: rgba(var(--white-rgb), 0.95);
+    backdrop-filter: blur(var(--blur-md));
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -156,3 +156,38 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+@media (max-width: 768px) {
+  .modalOverlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modalContent {
+    max-width: none;
+    width: 100%;
+    aspect-ratio: auto;
+    min-height: 54dvh;
+    max-height: 90dvh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-bottom: 0;
+    padding: var(--space-48) var(--space-16) max(var(--space-24), env(safe-area-inset-bottom));
+    animation: videoGallerySheetRise var(--duration-moderate) var(--ease-spring);
+  }
+
+  .closeBtn {
+    top: var(--space-12);
+    right: var(--space-16);
+    min-height: calc(var(--space-40) + var(--space-4));
+    padding-inline: var(--space-12);
+  }
+}
+
+@keyframes videoGallerySheetRise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalContent { animation: none; }
+}

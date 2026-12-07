@@ -1001,6 +1001,20 @@
 }
 
 @media (max-width: 768px) {
+  .modalBackdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modalCard {
+    max-width: none;
+    max-height: 90dvh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding: var(--space-24) var(--space-20) max(var(--space-24), env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+    animation: careersSheetRise var(--duration-moderate) var(--ease-spring);
+  }
+
   .jobsGrid {
     grid-template-columns: 1fr;
     gap: var(--space-16);
@@ -1149,4 +1163,13 @@
   .rolesControlBar .mobileFilters::before {
     inset-block: 0;
   }
+}
+
+@keyframes careersSheetRise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalCard { animation: none; }
 }

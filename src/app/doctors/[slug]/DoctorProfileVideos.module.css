@@ -47,9 +47,25 @@
 }
 @media (hover: hover) { .videoCard:hover { transform: translateY(calc(var(--sp-1) / -4)); } }
 
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .dialogHeader h2 { font-size: var(--booking-sheet-heading-size); }
-  .dialog { border-radius: var(--radius-xl); background: var(--journey-paper-surface); }
+  .dialog,
+  .galleryDialog {
+    --booking-sheet-travel: 100%;
+    --overlay-enter-y: var(--booking-sheet-travel);
+    --overlay-enter-opacity: 1;
+    position: fixed;
+    inset: auto 0 0;
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    border-bottom: 0;
+    background: var(--journey-paper-surface);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .dialogFooter { padding-bottom: max(var(--sp-3), env(safe-area-inset-bottom)); }
 }
 
 @media (prefers-reduced-motion: reduce) { .section * { transition: none; } .videoCard:hover { transform: none; } }
