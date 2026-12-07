@@ -274,7 +274,7 @@ export default function TertiaryResults({
       {effectiveSpecialties.length > 0 && (
         <div className={styles.editorialSection}>
           <div className={styles.editorialHeadingRow}>
-            <span className={styles.sectionEyebrowTitle}>RELATED SPECIALTIES &amp; CARE</span>
+            <span className={styles.sectionEyebrowTitle}>RELATED SPECIALITIES &amp; CARE</span>
             <Link
               href="/specialities"
               className={`${styles.editorialHeaderViewAll} ${expandingId === "specialties-all" ? styles.viewAllExpanding : ""}`}

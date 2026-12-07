@@ -7,3 +7,7 @@
 .expanded { composes: expanded from "../../../features/design-preview/DesignPreview.module.css"; }
 .options { composes: options from "../../../features/design-preview/DesignPreview.module.css"; }
 .switcher[data-open-direction="down"] .options { top: calc(100% + var(--space-8)); bottom: auto; }
+
+@media (min-width: 1024px) {
+  :global(body:has(nextjs-portal)) .switcher { left: var(--space-80); }
+}

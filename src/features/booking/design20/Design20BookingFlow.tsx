@@ -64,7 +64,7 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
   const showConfirmation = confirmed && flow.isUserLoggedIn;
   const reserved = Boolean(draft.reservationSkipped && !draft.receipt && flow.isUserLoggedIn);
   const pendingOutcome = Boolean(!draft.receipt && flow.isUserLoggedIn && draft.failureHold && (draft.paymentRecovery || reserved));
-  const outcome = showConfirmation ? draft.confirmedPaymentPending ? "payment-pending" : "confirmed" : pendingOutcome ? flow.expired ? "expired" : draft.paymentRecovery ?? "cancelled" : undefined;
+  const outcome = showConfirmation ? "confirmed" : pendingOutcome ? flow.expired ? "expired" : draft.paymentRecovery ?? "cancelled" : undefined;
   useEffect(() => {
     if ((confirmed || reserved || summaryDesign === 5) && flow.isUserLoggedIn) return protectConfirmedBookingMember();
   }, [confirmed, reserved, summaryDesign, flow.isUserLoggedIn]);
@@ -85,7 +85,7 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
     bookingScreenReady(screen, page.current);
   }, [flow.loaded, needsSlotSelection, showConfirmation, confirmationRef, flow.recoveryUnavailable, outcome]);
   const slotEntry = draft.needsReplacementTime ? design20BackUrl(draft, flow.returnTo, params.get("bookingEntry"))
-    : design20BookingEntryUrl({ ...doctor, hospital: draft.selection.hospital }, draft.selection.mode, draft.selection.date, flow.returnTo);
+    : design20BookingEntryUrl({ ...doctor, hospital: draft.selection.hospital }, draft.selection.mode, draft.selection.date, flow.returnTo, draft.selection.specialty);
   useEffect(() => {
     if (needsSlotSelection) router.replace(slotEntry);
   }, [needsSlotSelection, router, slotEntry]);
@@ -104,7 +104,7 @@ export default function Design20BookingFlow({ doctor, confirmationRef }: { docto
   };
   return <div ref={page} className={`${styles.page} ${pageStyles.page} ${summaryStyles.page} ${showConfirmation || pendingOutcome ? confirmationStyles.page : summaryDesign === 5 ? summary5Styles.page : ""}`} data-design17-booking="d20" data-booking-confirmed={showConfirmation || undefined} data-booking-outcome={outcome} data-confirmation-design={showConfirmation ? confirmationDesign : pendingOutcome ? 8 : undefined}>
     <div className={`${styles.container} ${pageStyles.container} ${pageSummaryStyles.container} ${summaryDesign === 5 ? summary5Styles.container : ""}`}>
-      {!showConfirmation && !pendingOutcome && <>{summaryDesign === 1 ? <Breadcrumbs theme="light" items={[{ label: "Home", href: "/" }, { label: "Doctors", href: flow.returnTo }, { label: doctor.name, href: profile }, { label: "Book appointment" }]} /> : summaryDesign === 2 && <nav className={summaryStyles.backNav} aria-label="Booking navigation">
+      {flow.loaded && !needsSlotSelection && !showConfirmation && !pendingOutcome && <>{summaryDesign === 1 ? <Breadcrumbs theme="light" items={[{ label: "Home", href: "/" }, { label: "Doctors", href: flow.returnTo }, { label: doctor.name, href: profile }, { label: "Book appointment" }]} /> : summaryDesign === 2 && <nav className={summaryStyles.backNav} aria-label="Booking navigation">
         {confirmed || flow.missingReceipt ? <Link className={summaryStyles.back} href={flow.returnTo}><ArrowLeft size={16} aria-hidden />Back to doctors</Link>
           : <button type="button" className={summaryStyles.back} disabled={!flow.loaded || flow.busy} onClick={() => { void flow.backToSlots(); }}><ArrowLeft size={16} aria-hidden />Back</button>}
       </nav>}

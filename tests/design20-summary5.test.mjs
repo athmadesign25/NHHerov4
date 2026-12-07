@@ -142,11 +142,12 @@ for (const scenario of [
     for (const label of scenario.absent) assert.ok(!markup.includes(`>${label}</button>`) && !markup.includes(`>${label}</a>`), `Unexpected ${label}`);
     assert.equal(markup.includes('download="nh-appointment.ics"'), scenario.confirmed);
     if (scenario.pending) {
-      assert.match(markup, /data-outcome="payment-pending"/);
-      assert.match(markup, /to pay online/);
-      assert.match(markup, /Your slot is reserved/);
-      assert.match(markup, /Complete your payment/);
-      assert.equal((markup.match(/role="timer"/g) ?? []).length, 1);
+      assert.match(markup, /data-outcome="confirmed"/);
+      assert.doesNotMatch(markup, /countdownPill|to pay online/);
+      assert.doesNotMatch(markup, /Your slot is reserved/);
+      assert.match(markup, /Payment is pending/);
+      assert.match(markup, /Payment pending/);
+      assert.equal((markup.match(/role="timer"/g) ?? []).length, 0);
     }
     if (scenario.expired) {
       assert.doesNotMatch(markup, /role="timer"|data-booking-receipt|Appointment confirmed/);

@@ -6,13 +6,15 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import type Lenis from "lenis";
 import useMouseDragScroll from "@/components/ui/useMouseDragScroll";
 import { duration, ease } from "@/lib/motion";
+import { DETAIL_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
+import procedure from "@/app/procedures/[slug]/ProcedureDetail.module.css";
 import styles from "./DoctorProfileSectionPicker.module.css";
 
 export interface DoctorProfileSectionNavigation {
   navigate: (section: string, keyboard: boolean) => void;
 }
 
-export default function DoctorProfileSectionPicker({ sections, tone = "light", ref }: { sections: string[][]; tone?: "light" | "dark"; ref?: Ref<DoctorProfileSectionNavigation> }) {
+export default function DoctorProfileSectionPicker({ sections, tone = "light", indexView = false, ref }: { sections: string[][]; indexView?: boolean; tone?: "light" | "dark"; ref?: Ref<DoctorProfileSectionNavigation> }) {
   const [active, setActive] = useState(sections[0]?.[0] ?? "");
   const [edges, setEdges] = useState({ overflow: false, start: false, end: false });
   const [navHidden, setNavHidden] = useState(false);
@@ -42,7 +44,10 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light", r
   const offset = () => {
     if (!nav.current) return 0;
     const style = getComputedStyle(nav.current);
-    return parseFloat(style.top) + nav.current.offsetHeight + parseFloat(style.getPropertyValue("--profile-anchor-gap"));
+    const inset = indexView && !nav.current.offsetHeight
+      ? document.querySelector<HTMLElement>("[data-site-nav]")?.offsetHeight ?? 0
+      : parseFloat(style.top);
+    return inset + (indexView ? 0 : nav.current.offsetHeight) + parseFloat(style.getPropertyValue("--profile-anchor-gap"));
   };
   const cancelNavigation = useCallback(() => {
     clearTimeout(unlockTimer.current);
@@ -74,13 +79,13 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light", r
     if (!element) return;
     const observer = new ResizeObserver(() => {
       measureEdges();
-      nav.current?.parentElement?.style.setProperty("--profile-picker-height", `${nav.current.offsetHeight}px`);
+      nav.current?.parentElement?.style.setProperty("--profile-picker-height", `${indexView ? 0 : nav.current.offsetHeight}px`);
     });
     observer.observe(element);
     if (nav.current) observer.observe(nav.current);
     measureEdges();
     return () => observer.disconnect();
-  }, [sectionKey]);
+  }, [sectionKey, indexView]);
   useEffect(() => {
     const ids = sectionKey.split("|");
     let frame = 0;
@@ -133,7 +138,7 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light", r
       window.removeEventListener("touchstart", startTouch); window.removeEventListener("touchmove", moveTouch);
       window.removeEventListener("keydown", key);
     };
-  }, [sectionKey, cancelNavigation]);
+  }, [sectionKey, cancelNavigation, indexView]);
   useEffect(() => {
     const element = rail.current;
     const link = element?.querySelector<HTMLElement>('[aria-current="location"]');
@@ -150,7 +155,7 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light", r
     const pageTop = target.getBoundingClientRect().top + window.scrollY;
     // Both directions use the same clearance; the navbar holds its state.
     const stickyTop = nav.current ? parseFloat(getComputedStyle(nav.current).top) : 0;
-    const pinnedStart = (anchor.current?.getBoundingClientRect().top ?? 0) + window.scrollY - stickyTop;
+    const pinnedStart = indexView ? 0 : (anchor.current?.getBoundingClientRect().top ?? 0) + window.scrollY - stickyTop;
     // The first section must not scroll far enough back to unpin the tab bar.
     const top = Math.max(0, pinnedStart, pageTop - offset());
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}#${section}`);
@@ -168,7 +173,9 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light", r
       });
     };
     const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
-    if (lenis) { lenis.resize(); lenis.scrollTo(top, { immediate: !!reduced, duration: duration.slowest, onComplete: complete }); }
+    // A paused controller ignores scrollTo; keep visible section links usable
+    // through the native path instead of changing only the URL hash.
+    if (lenis && !lenis.isStopped) { lenis.resize(); lenis.scrollTo(top, { immediate: !!reduced, duration: duration.slowest, onComplete: complete }); }
     else {
       const settled = () => {
         clearTimeout(unlockTimer.current);
@@ -183,6 +190,24 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light", r
   };
   const scrollRail = (direction: number) => rail.current?.scrollBy({ left: direction * rail.current.clientWidth * .7, behavior: reduced ? "auto" : "smooth" });
   useImperativeHandle(ref, () => ({ navigate: choose }));
+  if (indexView) return <nav ref={nav} className={`${procedure.stickySidebar} ${styles.index}`} aria-label="On this page"
+    data-profile-section-picker style={DETAIL_WHITE_PAGE_VARS}>
+    <div className={procedure.tocSectionSelector}>
+      <div className={`${procedure.tocEyebrow} ${styles.indexHeading}`}>On this page</div>
+      <div ref={rail} className={procedure.tocNavRail} data-lenis-prevent>
+        <ul className={procedure.tocList}>{sections.map(([section, label]) => <li key={section} className={procedure.tocListItem}>
+          <a href={`#${section}`} className={`${procedure.tocLink} ${active === section ? procedure.tocLinkActive : ""}`}
+            aria-current={active === section ? "location" : undefined} onClick={event => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              choose(section, event.detail === 0);
+            }}>
+            <span className={procedure.tocIndicatorMarker} aria-hidden /><span className={procedure.tocLinkLabel}>{label}</span>
+          </a>
+        </li>)}</ul>
+      </div>
+    </div>
+  </nav>;
   return <><div ref={anchor} className={styles.anchor} aria-hidden />
   <motion.nav ref={nav} layout="position" transition={{ layout: { duration: reduced ? 0 : duration.slowest, ease: ease.spring } }} className={`${styles.picker} ${navHidden ? styles.navHidden : ""} ${pinned ? styles.pinned : ""}`} aria-label="Doctor profile sections" data-profile-section-picker data-tone={tone}>
     <div className={styles.track}>

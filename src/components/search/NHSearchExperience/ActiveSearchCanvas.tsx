@@ -635,7 +635,7 @@ export default function ActiveSearchCanvas({
                   setSelectedSugIndex(-1);
                 }}
                 onKeyDown={handleKeyDown}
-                placeholder="Start typing symptom, specialty or doctor..."
+                placeholder="Start typing symptom, speciality or doctor..."
                 aria-label="Search symptoms, conditions or doctors"
                 autoComplete="off"
                 spellCheck="false"

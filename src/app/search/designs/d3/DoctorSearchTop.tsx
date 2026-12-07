@@ -186,7 +186,7 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
           <SearchLocationUnit id="d3-search" query={query} onQuery={onQuery} onSubmit={submit}
             className={reviewDiscovery && locationFirst ? listing.searchOutlineSurface : undefined}
             leadingSearchIcon={reviewDiscovery ? <DiscoverySearchIcon /> : undefined}
-            searchLabel="Find a doctor" inputLabel="Search doctors by name, specialty or hospital"
+            searchLabel="Find a doctor" inputLabel="Search doctors by name, speciality or hospital"
             locationControl={locationFirst ? locationSelect(styles.leadingLocation) : undefined}
             hint={paused => <DoctorSearchHint active={!query} paused={paused} />}>
             {reviewDiscovery && locationFirst && <span aria-hidden="true" className={`${discoveryDock.animatedBorderOutline} ${listing.searchOutline}`} />}

@@ -1,5 +1,8 @@
 "use client";
 
+import ProfileReadingList from "./ProfileReadingList";
+import DoctorProfileBackground from "./DoctorProfileBackground";
+import summaryStyles from "@/components/ui/ClinicalReviewedBySection.module.css";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
@@ -90,7 +93,7 @@ function SourceBiography({ text }: { text: string }) {
   const hasMore = cutoff < first.length || paragraphs.length > 1;
   return <div className={sourceStyles.biography} data-expanded={expanded}>
     <div id="profile-biography-text" className={`${styles.prose} ${sourceStyles.sourceText}`}>
-      <p>{first.slice(0, cutoff)}<span hidden={!expanded}>{first.slice(cutoff)}</span></p>
+      <p className={summaryStyles.summaryLeadText}>{first.slice(0, cutoff)}<span hidden={!expanded}>{first.slice(cutoff)}</span></p>
       {paragraphs.slice(1).map((paragraph, index) => <p key={index} hidden={!expanded}>{paragraph}</p>)}
     </div>
     {hasMore && <button type="button" className={sourceStyles.readMore} aria-expanded={expanded} aria-controls="profile-biography-text" onClick={() => setExpanded(value => !value)}>
@@ -116,7 +119,7 @@ function AdditionalContent({ section, sourceUrl }: { section: ReturnType<typeof 
 }
 
 function AdditionalSections({ source, group }: { source: Source; group: ContentSection }) {
-  return extraSections(source).filter(section => section.group === group).map(section => group === "expertise"
+  return extraSections(source).filter(section => section.group === group).map(section => (group !== "background" || /education|training|experience|qualification/i.test(section.title))
     ? <div key={section.anchor} id={section.anchor} className={`${styles.subsection} ${sourceStyles.anchored}`}>
       <h3 id={`${section.anchor}-heading`}>{sourceText(section.title) || "Clinical details"}</h3>
       <AdditionalContent section={section} sourceUrl={source.sourceUrl} />
@@ -136,7 +139,7 @@ export default function DoctorProfileSourceSections2({ source, section }: { sour
   const qualifications = populated(source.overview.qualifications);
   const treatments = populated(source.treatments?.items ?? []);
   return <>
-    {show("overview") && <section id="profile-overview" className={styles.chapter} aria-labelledby="profile-about-heading">
+    {show("overview") && <section id="profile-overview" className={`${styles.chapter} ${styles.readingChapter}`} aria-labelledby="profile-about-heading">
       <header className={styles.chapterHeading}><h2 id="profile-about-heading">{sourceText(source.about?.title ?? "") || "About"}</h2></header>
       <div className={styles.chapterContent}>
         {source.about && sourceText(source.about.text).trim() && <SourceBiography text={source.about.text} />}
@@ -144,33 +147,27 @@ export default function DoctorProfileSourceSections2({ source, section }: { sour
       </div>
     </section>}
 
-    {show("expertise") && <section id="profile-expertise" className={styles.chapter} aria-labelledby="profile-expertise-heading">
+    {show("expertise") && <section id="profile-expertise" className={`${styles.chapter} ${styles.readingChapter}`} aria-labelledby="profile-expertise-heading">
       <header className={styles.chapterHeading}><h2 id="profile-expertise-heading">Clinical expertise</h2></header>
-      <div className={styles.chapterContent}>
-        {!!mainSpecialties.length && <div className={styles.subsection}><h3>Specialties</h3><ul className={styles.expertise}>{mainSpecialties.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
+      <div className={`${styles.chapterContent} ${styles.expertiseGroups}`}>
+        {!!mainSpecialties.length && <div className={styles.subsection}><h3>Specialities</h3><ul className={styles.expertise}>{mainSpecialties.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
         {!!subSpecialties.length && <div className={styles.subsection}><h3>Areas of expertise</h3><ul className={styles.clinicalList}>{subSpecialties.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
         {!!treatments.length && <div className={styles.subsection}><h3>{sourceText(source.treatments?.title ?? "") || "Treatments & procedures"}</h3>
-          <ul className={styles.clinicalList}>{treatments.slice(0, 6).map((item, index) => <li key={index}>{item}</li>)}</ul>
-          {treatments.length > 6 && <details className={styles.more}><summary className={styles.moreAction}><BookingActionLabel className={styles.whenClosed}>View all {treatments.length} items</BookingActionLabel><BookingActionLabel className={styles.whenOpen}>Show fewer</BookingActionLabel><ChevronDown size={16} aria-hidden /></summary><ul className={styles.clinicalList}>{treatments.slice(6).map((item, index) => <li key={index}>{item}</li>)}</ul></details>}
+          <ProfileReadingList kind="treatments" items={treatments} />
         </div>}
         <AdditionalSections source={source} group="expertise" />
       </div>
     </section>}
 
-    {show("background") && <section id="profile-background" className={styles.chapter} aria-labelledby="profile-background-heading">
-      <header className={styles.chapterHeading}><h2 id="profile-background-heading">Professional background</h2></header>
-      <div className={styles.chapterContent}>
-        {!!sourceText(source.overview.designation).trim() && <div className={styles.professionalRole}><h3>Current role</h3><p>{sourceText(source.overview.designation)}</p></div>}
-        {!!qualifications.length && <div className={sourceStyles.qualifications}><h3>Qualifications</h3><ul className={styles.credentials}>{qualifications.map((item, index) => <li key={index}>{item}</li>)}</ul></div>}
+    {show("background") && <DoctorProfileBackground role={sourceText(source.overview.designation)} qualifications={qualifications}>
         {source.achievements?.groups.some(group => group.items.some(item => sourceText(item.text).trim())) && <div id="profile-achievements" className={sourceStyles.anchored} aria-label={sourceText(source.achievements.title) || "Achievements"}>
-          <h3 className={sourceStyles.achievementTitle}>{sourceText(source.achievements.title) || "Achievements"}</h3>
-          {source.achievements.groups.filter(group => group.items.some(item => sourceText(item.text).trim())).map((group, index) => <details key={index} className={styles.disclosure}>
-            <summary><span>{sourceText(group.title) || "Professional contributions"}</span><ChevronDown size={18} aria-hidden /></summary>
+          <h3 className={styles.achievementTitle}>{sourceText(source.achievements.title) || "Achievements"}</h3>
+          {source.achievements.groups.filter(group => group.items.some(item => sourceText(item.text).trim())).map((group, index) => <details key={index} className={`${styles.disclosure} ${styles.recognition}`}>
+            <summary><span>{sourceText(group.title) || "Professional contributions"}</span><small className={styles.entryCount}>{group.items.filter(item => sourceText(item.text).trim()).length}</small><ChevronDown size={18} aria-hidden /></summary>
             <SourceItems items={group.items} sourceUrl={source.sourceUrl} />
           </details>)}
         </div>}
         <AdditionalSections source={source} group="background" />
-      </div>
-    </section>}
+    </DoctorProfileBackground>}
   </>;
 }

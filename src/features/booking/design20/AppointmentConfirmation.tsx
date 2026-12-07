@@ -10,6 +10,7 @@ import type { BookingDoctorSummary } from "../types";
 import { formatBookingDate } from "../format";
 import type { Design20Draft } from "./model";
 import type { design20Pricing } from "./pricing";
+import DrawnCheck from "@/features/booking/shared/DrawnCheck";
 import styles from "./AppointmentConfirmation.module.css";
 
 interface AppointmentConfirmationProps {
@@ -30,7 +31,7 @@ export default function AppointmentConfirmation({ doctor, draft, pricing, headin
 
   return <article className={styles.confirmation} aria-labelledby="appointment-confirmed-title">
     <header className={styles.heading}>
-      <span className={styles.successMark} aria-hidden="true"><Check size={28} strokeWidth={2} /></span>
+      <span className={styles.successMark} aria-hidden="true"><DrawnCheck size={28} strokeWidth={2} /></span>
       <h1 id="appointment-confirmed-title" ref={headingRef} tabIndex={-1}>Appointment confirmed</h1>
     </header>
 

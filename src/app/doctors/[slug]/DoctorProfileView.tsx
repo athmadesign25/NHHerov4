@@ -43,7 +43,7 @@ export default function DoctorProfileView({ doctor, returnTo, initialMode, date 
       <Breadcrumbs theme="light" items={[{ label: "Home", href: "/" }, { label: "Doctors", href: returnTo }, { label: doctor.name }]} />
       <div className={styles.pageTools}><Link className={styles.back} href={returnTo}><ArrowLeft size={16} aria-hidden />Back to doctors</Link><ProfileShare doctorName={doctor.name} profileUrl={profileHref} /></div>
       <article className={styles.profileSurface}>
-      <motion.header className={styles.hero} aria-labelledby="doctor-profile-name" initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3, ease: [.22, 1, .36, 1] }}>
+      <motion.header data-profile-hero-boundary className={styles.hero} aria-labelledby="doctor-profile-name" initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3, ease: [.22, 1, .36, 1] }}>
         <div className={styles.portrait}>
           {doctor.img && !imageFailed ? <><Image src={doctor.img} alt="" fill sizes="(max-width: 767px) 100vw, 720px" className={styles.photoAmbient} aria-hidden /><div className={styles.photoFrame}><Image src={doctor.img} alt={doctor.name} fill sizes="(max-width: 767px) 100vw, 720px" priority className={styles.photo} onError={() => setImageFailed(true)} /></div></>
             : <div className={styles.photoFallback}><UserRound size={64} strokeWidth={1} aria-hidden /><span>Photo unavailable</span></div>}

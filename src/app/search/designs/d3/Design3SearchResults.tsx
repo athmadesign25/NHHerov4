@@ -59,7 +59,7 @@ import SearchHeader from "./SearchHeader";
 import SearchState,{ ResultSkeletons } from "./SearchState";
 import SidebarDoctorFilters from "./SidebarDoctorFilters";
 const titles: Record<SearchTabId, string> = {
-    doctors: "Find the right doctor", hospitals: "Find a hospital or clinic", specialties: "Explore our specialties",
+    doctors: "Find the right doctor", hospitals: "Find a hospital or clinic", specialties: "Explore our specialities",
     treatments: "Explore treatments & procedures", packages_tests: "Health packages & tests", articles: "Health articles & insights",
 };
 interface Props {
@@ -104,8 +104,9 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const [availabilityNow, refreshAvailability] = useState(() => new Date());
     const listingReturnToForCard = design20ListingReturnTo;
     const listingReturnTo = listingReturnToForCard(`${pathname}?${searchParams}`);
-    const bookingId = searchParams.get("booking");
-    const bookingSource = bookingId ? (getDesign20BookingDoctor(bookingId)) : null;
+    const requestedBookingId = searchParams.get("booking");
+    const bookingSource = requestedBookingId ? getDesign20BookingDoctor(requestedBookingId) : null;
+    const bookingId = bookingSource?.id ?? requestedBookingId;
     const activeBooking = bookingSource ? { ...bookingSource, name: presentationDoctorName(bookingSource.name) } : null;
     const previousBooking = useRef<string | null>(null);
     const openedHere = useRef(false);
@@ -168,7 +169,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
             return () => cancelAnimationFrame(frame);
         }
     }, [bookingId, listingPreview]);
-    const cardSelectionParams = new URLSearchParams(searchParams.toString());
+    const cardSelectionParams = new URLSearchParams(params);
     if (searchParams.get("bookingMode"))
         cardSelectionParams.set("mode", searchParams.get("bookingMode")!);
     const activeCardSelection = activeBooking
@@ -198,7 +199,6 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         variant: "d21", live, authenticated: doctorTab && isUserLoggedIn, memberId: historyMember.selectedId, firstMemberDemo,
     }), [sessionBookedDoctors, live, doctorTab, isUserLoggedIn, historyMember.selectedId, firstMemberDemo]);
     const historyLabel = "Previously consulted";
-    const [pendingUrl, setPendingUrl] = useState<string | null>(null);
     const detailsBookingUrl = useRef<string | null>(null);
     const [historyLogin, setHistoryLogin] = useState(false);
     const historyFromFilters = useRef(false);
@@ -444,12 +444,6 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     ];
     const openFilters = () => { setMobileFilterCategory("specialties"); setDraftSort(sort); setDraftFilterQuery(""); setDraftVideo(mode === "video"); setDraftDoctors(filters); setDraftDate(customDate); setDraftHistory(previouslyBooked); setDraftCatalog(catalogFilters); setFilterDrawer(true); };
     const openFilterCategory = (category: MobileFilterCategory) => { openFilters(); setMobileFilterCategory(category); };
-    const continueBooking = (url: string) => {
-        if (isUserLoggedIn)
-            router.push(url);
-        else
-            setPendingUrl(url);
-    };
     const book = (event: MouseEvent, doctor: DoctorListingItem, selectedMode: ConsultationMode, includeSlot: boolean) => {
         event.preventDefault();
         // The search endpoint has no verified appointment/profile detail contract.
@@ -463,12 +457,15 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
             visitedCards.current.add(doctor.id);
             const next = new URLSearchParams(searchParams.toString());
             next.delete("bookingResume");
+            next.delete("bookingSpecialty");
+            next.delete("bookingPractice");
             next.set("design", "d21");
             next.set("booking", doctor.id);
             next.set("bookingMode", selectedMode);
             next.set("hospital", doctor.hospital);
-            const cardDate = event.currentTarget instanceof HTMLAnchorElement
-                ? new URL(event.currentTarget.href).searchParams.get("date") : null;
+            const cardParams = event.currentTarget instanceof HTMLAnchorElement ? new URL(event.currentTarget.href).searchParams : null;
+            if (cardParams?.has("bookingPractice")) next.set("bookingPractice", "1");
+            const cardDate = cardParams?.get("date");
             if (customDate || cardDate)
                 next.set("date", customDate || cardDate!);
             else
@@ -484,12 +481,12 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         // A chosen day carries forward without selecting an appointment time.
         const url = design17BookingUrl(doctor, selectedMode, customDate, availabilityNow, "d17", listingReturnTo);
         if (doctorDetails) {
-            // Finish closing the native details dialog before opening the login modal.
+            // Finish closing the native details dialog before opening booking.
             detailsBookingUrl.current = url;
             setDoctorDetails(null);
         }
         else
-            continueBooking(url);
+            router.push(url);
     };
     const stateKey = listingReturnTo;
     useEffect(() => {
@@ -666,7 +663,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
                 const url = detailsBookingUrl.current;
                 if (url) {
                     detailsBookingUrl.current = null;
-                    continueBooking(url);
+                    router.push(url);
                 }
             });
         }}>
@@ -726,7 +723,6 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
       <p>{tab.id === "packages_tests" ? "Online booking for this package or test is currently unavailable here." : "Contact Narayana Health for further information."}</p>
     </SearchDialog>}
     </AnimatePresence>
-    {pendingUrl && <LoginModal previewOtp={true} isOpen manageFocus onClose={() => setPendingUrl(null)} onLoginSuccess={() => { const url = pendingUrl; setPendingUrl(null); router.push(url); }}/>}
     {historyLogin && <LoginModal previewOtp={true} isOpen manageFocus purpose="history" onClose={() => { setHistoryLogin(false); if (historyFromFilters.current) { historyFromFilters.current = false; setFilterDrawer(true); } }} onLoginSuccess={() => { setHistoryLogin(false); if (historyFromFilters.current) { historyFromFilters.current = false; setDraftHistory(true); setFilterDrawer(true); } else setHistory(true); }}/>}
     {doctorTab && <DoctorCallToBook placement="mobile" hidden={Boolean(activeBooking)} />}
     {doctorTab && <ListingBackdropPreview active={listingPreview} pagePreview={pagePreview} />}

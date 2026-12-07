@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Phone } from "lucide-react";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import loginStyles from "@/features/auth/LoginModal.module.css";
 import CountryCodePicker from "@/components/ui/CountryCodePicker";
@@ -66,8 +66,8 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
     </header>}
     {complete ? <div ref={confirmation} className={styles.confirmation} tabIndex={-1} role="status">
       <SuccessMark />
-      <h3>Callback requested</h3>
-      <p>Our team will contact you on the number provided.</p>
+      <h3>Demo request complete</h3>
+      <p>No callback has been submitted. Call our booking team for assistance.</p>
       <button type="button" className={styles.secondaryButton} onClick={() => {
         setComplete(false);
         requestAnimationFrame(() => {
@@ -123,6 +123,7 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
           {error("consent")}
         </div>
         <div className={styles.actions}>
+          {isBanner && <a className={styles.secondaryButton} href="tel:08067506836"><Phone size={16} aria-hidden />Call 08067506836</a>}
           <button type="submit" className={styles.primaryButton}>Request a callback</button>
         </div>
       </div>

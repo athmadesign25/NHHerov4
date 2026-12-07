@@ -23,12 +23,12 @@ type Page = "main" | "find-a-doctor" | "hospitals" | "specialities" | "health-li
 const titles: Record<Page, string> = {
   main: "How can we help?", "find-a-doctor": "Find a doctor", hospitals: "Hospitals & clinics", specialities: "Services",
   "health-library": "Health library", "about-us": "About us",
-  specialty: "Find a doctor by specialty", city: "Find a doctor by location", condition: "Find a doctor by disease / condition",
+  specialty: "Find a doctor by speciality", city: "Find a doctor by location", condition: "Find a doctor by disease / condition",
   sunday: "Find a doctor available on Sunday", today: "Find a doctor available today",
 };
-const descriptions = ["By specialty, city or condition", "Explore hospitals and clinics by city", "Specialist care, tests and more", "Articles, stories and videos", "Our people and our purpose"];
+const descriptions = ["By speciality, city or condition", "Explore hospitals and clinics by city", "Specialist care, tests and more", "Articles, stories and videos", "Our people and our purpose"];
 const doctorChoices: { page: Page; label: string }[] = [
-  { page: "specialty", label: "By specialty" }, { page: "city", label: "By location" },
+  { page: "specialty", label: "By speciality" }, { page: "city", label: "By location" },
   { page: "condition", label: "By disease / condition" }, { page: "sunday", label: "Doctors available on Sunday" },
   { page: "today", label: "Doctors available today" },
 ];
@@ -84,7 +84,7 @@ export default function MobileMegaMenu({ onClose, onLogin, isLoggedIn, onLogout 
     if (cityName) target.searchParams.set("location", cityName);
     return `${target.pathname}?${target.searchParams}`;
   };
-  const searchPlaceholder = directory ? "Search city or locality" : `Search ${page === "specialty" ? "specialties" : page === "condition" ? "conditions" : "cities"}`;
+  const searchPlaceholder = directory ? "Search city or locality" : `Search ${page === "specialty" ? "specialities" : page === "condition" ? "conditions" : "cities"}`;
 
   return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }} className={styles.menu} inert={!present} id="mobile-navigation-menu" data-lenis-prevent>
     <div className={styles.location}><MapPin aria-hidden="true" /><span>Bangalore</span></div>
@@ -112,7 +112,7 @@ export default function MobileMegaMenu({ onClose, onLogin, isLoggedIn, onLogout 
             {labels.some(matches) ? <ul className={patterns.surface}>
               {labels.filter(matches).map(label => <li key={label}><Link className={patterns.link} href={doctorNavUrl(page === "specialty" ? "specialty" : page === "city" ? "location" : "condition", label)} onClick={onClose}>{page === "city" ? label : mobileMenuLabel(label)}</Link></li>)}
             </ul> : <p className={styles.empty}>No matches. Try another name.</p>}
-            <Link href={doctorNavUrl()} onClick={onClose} className={styles.viewAll}>View all {page === "specialty" ? "specialties" : "doctors"}</Link>
+            <Link href={doctorNavUrl()} onClick={onClose} className={styles.viewAll}>View all {page === "specialty" ? "specialities" : "doctors"}</Link>
           </>}
           {directory && <>
             <ul className={styles.list} aria-label={availability ? `${availabilityQuery} by city and locality` : "Hospitals by city and locality"}>

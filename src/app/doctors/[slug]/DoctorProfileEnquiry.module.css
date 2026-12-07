@@ -86,6 +86,11 @@
 .bannerForm .field :is(input, textarea):focus-visible, .bannerForm .phoneField:focus-within,
 .bannerForm :is(button, a, input[type="checkbox"]):focus-visible, .bannerForm .confirmation:focus { outline-color: var(--color-text-inverse); }
 .bannerForm .formFooter { gap: var(--space-16); }
+.bannerForm .actions { display: grid; grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: var(--space-8); }
+.bannerForm .actions a { text-decoration: none; white-space: nowrap; }
+@container (min-width: 440px) {
+  .bannerForm .actions { grid-template-columns: auto auto; }
+}
 .bannerForm .consent { min-height: 0; }
 .bannerForm .consent label { padding-block: 0; }
 .bannerForm .primaryButton { white-space: nowrap; background: var(--color-surface); color: var(--color-primary); border-color: var(--color-surface); }
@@ -96,16 +101,11 @@
 @media (min-width: 768px) {
   .bannerForm .formFooter { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-16) var(--space-24); }
   .bannerForm .consentGroup { flex: 1 1 55%; }
-  .bannerForm .actions { flex: 0 0 auto; }
+  .bannerForm .actions { margin-inline-start: auto; }
 }
-/* Size the rows from available form width, reserving the largest share for email. */
-@container (min-width: 640px) {
-  .bannerForm .form { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); }
-  .bannerForm .field:has(input[type="email"]) { grid-column: 1 / -1; }
-}
-@container (min-width: 768px) {
-  .bannerForm .form { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr) minmax(0, 1.35fr); }
-  .bannerForm .field:has(input[type="email"]) { grid-column: auto; }
+/* Keep the country picker and phone number together as the form narrows. */
+@container (min-width: 560px) {
+  .bannerForm .form { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1.15fr); }
 }
 @media (forced-colors: active) {
   .bannerForm .consent input { appearance: auto; background: Canvas; border-color: ButtonText; accent-color: auto; }
@@ -141,3 +141,5 @@
     box-shadow: inset 0 0 0 var(--space-128) var(--enquiry-autofill-fill);
   }
 }
+
+.phoneField:focus-within { outline: var(--field-focus-width) solid var(--field-focus-color); outline-offset: calc(-1 * var(--field-focus-width)); }

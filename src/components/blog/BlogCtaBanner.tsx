@@ -6,6 +6,9 @@ import { usePathname } from "next/navigation";
 import styles from "./BlogCtaBanner.module.css";
 
 export interface BlogCtaBannerProps {
+  children?: React.ReactNode;
+  compact?: boolean;
+  id?: string;
   bg?: "white" | "dark" | "transparent";
   noPaddingTop?: boolean;
   eyebrow?: string | null;
@@ -29,6 +32,7 @@ export interface BlogCtaBannerProps {
 }
 
 export default function BlogCtaBanner({
+  children, compact = false, id = "consultation",
   bg = "white",
   noPaddingTop = false,
   eyebrow,
@@ -174,8 +178,8 @@ export default function BlogCtaBanner({
 
   return (
     <section
-      id="consultation"
-      className={`${styles.ctaSection} ${bgClass} ${noPaddingTop ? styles.noPaddingTop : ""} ${className || ""}`}
+      id={id}
+      className={`${styles.ctaSection} ${bgClass} ${noPaddingTop ? styles.noPaddingTop : ""} ${compact ? styles.compact : ""} ${className || ""}`}
       data-nav-theme={navTheme}
     >
       <div className={styles.container}>
@@ -183,7 +187,7 @@ export default function BlogCtaBanner({
           {/* Subtle Ambient Radial Glow */}
           <div className={styles.glowRadial} />
 
-          <div className={styles.cardContent}>
+          {children ?? <div className={styles.cardContent}>
             {resolvedEyebrow && (
               <div className={styles.eyebrowBadge}>
                 <span>{resolvedEyebrow}</span>
@@ -207,7 +211,7 @@ export default function BlogCtaBanner({
                 </Link>
               )}
             </div>
-          </div>
+          </div>}
         </div>
       </div>
     </section>

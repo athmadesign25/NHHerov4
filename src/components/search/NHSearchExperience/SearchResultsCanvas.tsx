@@ -1034,7 +1034,7 @@ export default function SearchResultsCanvas({
                       handleTopSearchSubmit();
                     }
                   }}
-                  placeholder="Search doctors, specialties, symptoms..."
+                  placeholder="Search doctors, specialities, symptoms..."
                   aria-label="Search prompt"
                 />
               </div>

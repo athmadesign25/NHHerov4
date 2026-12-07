@@ -10,3 +10,6 @@
   line-height: var(--leading-body);
   font-weight: 500;
 }
+
+.section.embedded { gap: var(--space-32); }
+.embedded .header h3 { font-weight: 600; }

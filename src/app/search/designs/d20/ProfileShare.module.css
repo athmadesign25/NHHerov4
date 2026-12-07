@@ -39,6 +39,11 @@
 }
 
 .popover.popover {
+  /* One look on every page: the floating menu keeps the site's secondary
+     grey for its icons instead of inheriting a page theme's (the profile
+     restyles it), so it matches on the doctor card and the profile alike.
+     The profile call menu composes this popover and inherits the same. */
+  --color-text-secondary: var(--slate-600);
   position: fixed;
   inset: auto;
   margin: 0;

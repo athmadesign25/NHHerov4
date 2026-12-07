@@ -6,7 +6,7 @@ import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue
 import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import type Lenis from "lenis";
-import { Check, CalendarDays, ChevronRight, MapPin, Sparkles, UserRound, Video } from "lucide-react";
+import { CalendarDays, ChevronRight, MapPin, Sparkles, UserRound, Video } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
@@ -25,6 +25,7 @@ import BookingMemberPicker from "./BookingMemberPicker";
 import BookingPaymentBar from "./BookingPaymentBar";
 import BookingAmount from "./BookingAmount";
 import type useDesign20Booking from "../useDesign20Booking";
+import DrawnCheck from "@/features/booking/shared/DrawnCheck";
 import styles from "./BookingSummary.module.css";
 
 export default function BookingSummary({ doctor, flow, onEditingChange, doctorPlacement = "header", consistentDetails = false, className = "" }: { doctor: BookingDoctorSummary; flow: ReturnType<typeof useDesign20Booking>; onEditingChange?: (editing: boolean) => void; doctorPlacement?: "header" | "appointment"; consistentDetails?: boolean; className?: string }) {
@@ -135,7 +136,7 @@ export default function BookingSummary({ doctor, flow, onEditingChange, doctorPl
                   <div className={styles.updateFeedback} aria-hidden="true">
                     <AnimatePresence>
                       {appointmentUpdated > 0 && <motion.span key={appointmentUpdated} initial={{ opacity: 0, y: reduced ? 0 : 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }}>
-                        <motion.span className={styles.feedbackCheck} initial={reduced ? false : { opacity: 0, scale: .85 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduced ? 0 : duration.base, delay: reduced ? 0 : duration.instant, ease: ease.out }}><Check size={14} aria-hidden /></motion.span>
+                        <motion.span className={styles.feedbackCheck} initial={reduced ? false : { opacity: 0, scale: .85 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: reduced ? 0 : duration.base, delay: reduced ? 0 : duration.instant, ease: ease.out }}><DrawnCheck size={14} /></motion.span>
                         Appointment updated
                       </motion.span>}
                     </AnimatePresence>

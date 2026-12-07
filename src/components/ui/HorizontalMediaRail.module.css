@@ -125,3 +125,62 @@
   .circles .controls { top: var(--space-32); }
   .circles .rail { grid-auto-columns: var(--space-80); gap: var(--space-12); }
 }
+
+.featured {
+  --rail-gutter: var(--profile-page-gutter, var(--space-16));
+  position: relative;
+}
+.featured .rail {
+  margin-inline: calc(-1 * var(--rail-gutter));
+  padding-inline: var(--rail-gutter);
+  scroll-padding-inline: var(--rail-gutter);
+  scroll-snap-type: x mandatory;
+  gap: var(--space-12);
+}
+.featured .item { scroll-snap-align: start; }
+.featured .rail[data-dragging] { scroll-snap-type: none; }
+.featured .controls { display: none; }
+.dots { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+.dots button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-width: var(--space-24);
+  height: var(--space-48);
+  cursor: pointer;
+}
+.dots button::before {
+  content: "";
+  width: var(--space-8);
+  height: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-text-secondary);
+  opacity: .4;
+}
+.dots button[aria-current]::before { width: var(--space-20); background: var(--color-primary); opacity: 1; }
+@media (min-width: 1025px) {
+  .featured { --featured-edge: clamp(var(--space-64), 8vw, var(--space-128)); }
+  .featured .rail { grid-area: 2 / 1; gap: var(--space-24); padding-block: var(--space-12); }
+  .featured .rail[data-overflow] { --rail-fade-width: var(--featured-edge); }
+  .featured .controls {
+    display: flex;
+    grid-area: 2 / 1;
+    align-self: center;
+    position: relative;
+    margin-inline: calc(var(--featured-edge) / 2 - var(--space-24) - var(--rail-gutter));
+    justify-content: space-between;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .featured .controls button {
+    pointer-events: auto;
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border: var(--space-1) solid var(--color-border);
+    box-shadow: var(--elevation-2);
+  }
+  .featured .controls button:disabled { visibility: hidden; }
+  .featured .controls button:hover:not(:disabled) { box-shadow: var(--elevation-3); }
+}

@@ -27,9 +27,9 @@ import DoctorProfileSourceSections2, { getSourceContentSections } from "./Doctor
 import useProfileFocusClearance from "./useProfileFocusClearance";
 import styles from "./DoctorProfileDesign2.module.css";
 
-interface Props { doctor: DoctorListingItem; returnTo: string; initialMode: ConsultationMode; date: string; source?: CapturedDoctorProfile | null }
+interface Props { design?: 2 | 3; doctor: DoctorListingItem; returnTo: string; initialMode: ConsultationMode; date: string; source?: CapturedDoctorProfile | null }
 
-export default function DoctorProfileDesign2({ doctor: originalDoctor, returnTo, initialMode, date, source }: Props) {
+export default function DoctorProfileDesign2({ design = 2, doctor: originalDoctor, returnTo, initialMode, date, source }: Props) {
   const profile = useProfileFocusClearance();
   const sectionNavigation = useRef<DoctorProfileSectionNavigation>(null);
   const [bookingRequest, setBookingRequest] = useState<{ id: number; mode: ConsultationMode; hospital: string }>();
@@ -53,19 +53,19 @@ export default function DoctorProfileDesign2({ doctor: originalDoctor, returnTo,
   const sections = [
     ...(hasAbout ? [["profile-overview", "About"]] : []),
     ...(hasExpertise ? [["profile-expertise", "Expertise"]] : []),
-    ...(hasHospitals ? [["profile-locations", "Hospitals"]] : []),
+    ...(hasHospitals ? [["profile-locations", "Availability"]] : []),
     ...(hasBackground ? [["profile-background", "Background"]] : []),
     ...(hasResources ? [["profile-resources", "Videos & articles"]] : []),
     ...(content.faqs.length ? [["profile-faq", "FAQs"]] : []),
   ];
-  return <main ref={profile} className={styles.page} data-doctor-profile data-profile-design="2" data-profile-sample={master || undefined} data-nav-theme="light">
+  return <main ref={profile} className={styles.page} data-doctor-profile data-profile-design={design} data-profile-sample={master || undefined} data-nav-theme="light">
     <DoctorProfileHero2 doctor={doctor} cardContent={cardContent} qualifications={content.qualifications} returnTo={returnTo}
       expertiseSection={hasExpertise ? "profile-expertise" : undefined} qualificationsSection={hasBackground ? "profile-background" : undefined}
       onSectionNavigate={(section, keyboard) => sectionNavigation.current?.navigate(section, keyboard)}
       onBook={() => setOpenRequest(value => value + 1)} bookable={master || bookable}
       share={<ProfileShare className={styles.heroShare} doctorName={doctor.name} profileUrl={doctorProfilePath(doctor)} />} />
-    <div className={styles.canvas}>
-      {!!sections.length && <DoctorProfileSectionPicker ref={sectionNavigation} sections={sections} tone="light" />}
+    <div className={`${styles.canvas} ${design === 3 && sections.length ? styles.indexLayout : ""}`}>
+      {!!sections.length && <DoctorProfileSectionPicker key={design} indexView={design === 3} ref={sectionNavigation} sections={sections} tone="light" />}
       <article className={styles.body} aria-label={`${doctor.name} profile details`}>
         {source ? <DoctorProfileSourceSections2 source={source} section="overview" /> : <DoctorProfileClinical2 doctor={doctor} content={content} section="overview" />}
         {source ? <DoctorProfileSourceSections2 source={source} section="expertise" /> : <DoctorProfileClinical2 doctor={doctor} content={content} section="expertise" />}
@@ -78,18 +78,20 @@ export default function DoctorProfileDesign2({ doctor: originalDoctor, returnTo,
             <h3 id="profile-video-links-heading" className={styles.subheading}>{media.videos.length ? "More videos" : "Videos"}</h3>
             <ul className={styles.articles}>{linkedVideos.map(video => <li key={video.url || video.title}>{video.url ? <a className={styles.resourceLink} href={video.url} target="_blank" rel="noopener noreferrer"><BookingActionLabel>{video.title}</BookingActionLabel><ArrowUpRight size={16} aria-hidden /></a> : <span>{video.title}</span>}</li>)}</ul>
           </section>}
-          <DoctorProfileBlogs2 content={content} embedded />
+          <DoctorProfileBlogs2 content={content} doctorName={doctor.name} embedded />
         </section>}
         <DoctorProfileFaq2 doctor={doctor} faqs={content.faqs} />
-        <DoctorProfileHelp2 doctorName={doctor.name} hasEnquiry={source?.hasEnquiry} contact={source?.overview.contact} />
       </article>
+    </div>
+    <div className={styles.canvas}>
+      <DoctorProfileHelp2 doctorName={doctor.name} hasEnquiry={source?.hasEnquiry} contact={source?.overview.contact} />
       {master && <aside className={styles.masterNotice} aria-label="Master profile preview">
         <strong>Master profile · fictional sample</strong>
-        <Link className={styles.masterLink} href="/doctors/dr-nidhi-tandon?profileDesign=2"><BookingActionLabel>Detailed profile</BookingActionLabel><ArrowUpRight size={14} aria-hidden /></Link>
+        <Link className={styles.masterLink} href={`/doctors/dr-nidhi-tandon?profileDesign=${design}`}><BookingActionLabel>Detailed profile</BookingActionLabel><ArrowUpRight size={14} aria-hidden /></Link>
       </aside>}
     </div>
     {master && openRequest > 0 && <MasterProfileBooking key={openRequest} doctor={doctor} />}
-    <DoctorProfileDesignSwitch active={2} />
+    <DoctorProfileDesignSwitch active={design} />
     {!master && <DoctorProfileBooking doctor={doctor} initialMode={initialMode} date={date} returnTo={returnTo} tone="light" bookingRequest={bookingRequest} openRequest={openRequest} />}
   </main>;
 }

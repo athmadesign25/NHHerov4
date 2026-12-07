@@ -236,3 +236,9 @@
     display: inline;
   }
 }
+
+.compact.compact { padding-block: var(--space-32) 0; scroll-margin-top: var(--profile-scroll-offset); }
+.compact .container { padding-inline: 0; }
+.compact .ctaCard { padding: var(--space-24); border-radius: var(--radius-xl); }
+.compact .ctaCard > :not(.glowRadial) { position: relative; }
+@media (min-width: 768px) { .compact .ctaCard { padding: var(--space-32); } }

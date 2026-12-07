@@ -25,7 +25,7 @@ registerHooks({
   },
 });
 
-const { design20CanChooseSlot, confirmDesign20, design20RequestedSelection, design20CanRestoreSelection, design20ContinuePhase, design20DefaultMember, design20SignedInDraft, design20SafeStep, design20ChangedSelection, design20FlowUrl, design20BackUrl, design20ProfileEntryUrl, design20InlineUrl, design20ListingReturnTo, design20PaymentDraft, design20PaymentIntent, design20SavedAppointment, design20SummaryDraft, parseDesign20Draft } = await import("../src/features/booking/design20/model.ts");
+const { design20HasBookingMember, confirmDesign20, design20RequestedSelection, design20CanRestoreSelection, design20ContinuePhase, design20DefaultMember, design20SignedInDraft, design20SafeStep, design20ChangedSelection, design20FlowUrl, design20BackUrl, design20ProfileEntryUrl, design20InlineUrl, design20ListingReturnTo, design20PaymentDraft, design20PaymentIntent, design20SavedAppointment, design20SummaryDraft, parseDesign20Draft } = await import("../src/features/booking/design20/model.ts");
 const { patientsForIdentity, holdAfterPaymentFailure } = await import("../src/features/booking/design15/model.ts");
 const { design20VisitPaymentMethods, getDesign20BookingDoctor } = await import("../src/features/search/design20Directory.ts");
 const { getDesign3BookingSlots } = await import("../src/features/booking/design3Availability.ts");
@@ -407,19 +407,19 @@ test("an expired payment slot reopens editing without losing member, hospital, d
   assert.equal(design20SummaryDraft(confirmed, now + 31 * 86400000), confirmed);
 });
 
-// Login and the primary member default alone never reveal selectable slots.
-test("slots unlock only after an explicit valid member choice and survive draft restore", () => {
-  assert.equal(design20CanChooseSlot(guest, false), false);
-  const signedIn = design20SignedInDraft({ ...guest, selection: {...selection, time: ""} }, identity);
-  assert.equal(design20CanChooseSlot(signedIn, true), false);
+test("a guest slot survives sign-in while review requires an explicit member choice", () => {
+  assert.equal(design20HasBookingMember(guest, false), false);
+  const signedIn = design20SignedInDraft(guest, identity);
+  assert.deepEqual(signedIn.selection, selection);
+  assert.equal(design20HasBookingMember(signedIn, true), false);
   const selected = {...signedIn, memberSelectionComplete: true};
-  assert.equal(design20CanChooseSlot(selected, true), true);
-  assert.equal(design20CanChooseSlot(parseDesign20Draft(selected), true), true);
-  assert.equal(design20CanChooseSlot(selected, false), false);
-  assert.equal(design20CanChooseSlot({...selected, selectedPatientId: "missing"}, true), false);
+  assert.equal(design20HasBookingMember(selected, true), true);
+  assert.equal(design20HasBookingMember(parseDesign20Draft(selected), true), true);
+  assert.equal(design20HasBookingMember(selected, false), false);
+  assert.equal(design20HasBookingMember({...selected, selectedPatientId: "missing"}, true), false);
   assert.equal(parseDesign20Draft({...guest, memberSelectionComplete: true}), null);
   assert.equal(parseDesign20Draft({...selected, memberSelectionComplete: "yes"}), null);
-  assert.equal(design20CanChooseSlot(design20SignedInDraft(selected, {method: "email", value: "other@example.com"}), true), false);
+  assert.equal(design20HasBookingMember(design20SignedInDraft(selected, {method: "email", value: "other@example.com"}), true), false);
 });
 
 test('1111111111 starts without patients and registration unlocks the normal booking flow', async () => {
@@ -433,14 +433,14 @@ test('1111111111 starts without patients and registration unlocks the normal boo
   const emptyAccount = design20SignedInDraft(member, firstTime);
   assert.deepEqual(emptyAccount.patients, []);
   assert.equal(emptyAccount.selectedPatientId, null);
-  assert.equal(design20CanChooseSlot(emptyAccount, true), false);
+  assert.equal(design20HasBookingMember(emptyAccount, true), false);
   assert.ok(parseDesign20Draft(emptyAccount));
   const oldPreference = { members: design17Patients(identity).map(({id, patient}) => ({id, ...patient})), selectedId: 'existing-self' };
   assert.deepEqual(design20WithBookingMember(emptyAccount, oldPreference).patients, []);
   const patient = { name: 'First Member', age: '30', gender: 'male', relation: 'other', phone: '1111111111', email: 'first@example.com', dateOfBirth: '1996-01-01', pincode: '560102' };
   assert.deepEqual(patientErrors(patient, firstTime), {});
   const registered = { ...emptyAccount, patients: [{id:'added-first-member', patient}], selectedPatientId:'added-first-member', memberSelectionComplete:true, stage:'appointment' };
-  assert.equal(design20CanChooseSlot(registered, true), true);
+  assert.equal(design20HasBookingMember(registered, true), true);
   assert.ok(parseDesign20Draft(registered));
   assert.equal(design17Patients(firstTime, registered.patients).length, 1);
   assert.ok(design20PaymentDraft(registered, 'online', true, now));
@@ -488,4 +488,64 @@ test("requested demo doctors expose only their assigned payment option", () => {
   assert.deepEqual(design20VisitPaymentMethods(getDesign20BookingDoctor("dr-arun-krishnan"), "video"), ["online"]);
   assert.deepEqual(getDesign20BookingDoctor("dr-abhinandan-s-punit").paymentMethods, ["hospital"]);
   assert.deepEqual(getDesign20BookingDoctor("dr-abhishek-s").paymentMethods, ["online"]);
+});
+
+test("specialty and hospital entry resolve only compatible practices and persist through booking", () => {
+  const clinician = getDesign20BookingDoctor("d20-dr-anirudh-j-shetty");
+  const [hsr, cardiac] = clinician.locations.map(location => location.name);
+  const diabetes = "Diabetes & Metabolic Medicine";
+  const open = query => design20RequestedSelection(clinician, new URLSearchParams(query), now);
+  assert.equal(open({}).specialty, undefined);
+  assert.equal(open({}).hospital, "");
+  assert.equal(open({specialties: "Endocrinologist"}).specialty, "Endocrinology");
+  assert.equal(open({specialties: "Endocrinology"}).hospital, "");
+  assert.equal(open({specialties: diabetes}).hospital, cardiac);
+  const fromHospitalCard = open({specialties: diabetes, bookingPractice: "1", hospital: hsr});
+  assert.equal(fromHospitalCard.specialty, "Endocrinology");
+  assert.equal(fromHospitalCard.hospitalConfirmed, true);
+  assert.equal(open({specialties: diabetes}).hospitalConfirmed, undefined);
+  assert.deepEqual(parseDesign20Draft({ ...member, doctorId: clinician.id, selection: fromHospitalCard }).selection, fromHospitalCard);
+  assert.equal(open({hospitals: cardiac}).specialty, diabetes);
+  assert.equal(open([["specialties", diabetes], ["specialties", "Endocrinology"]]).specialty, undefined);
+  const selected = open({specialties: diabetes});
+  selected.time = getDesign3BookingSlots(clinician.id, selected.date, selected.mode, cardiac, new Date(now), 21, "d20").find(slot => slot.available).time;
+  const draft = { ...member, doctorId: clinician.id, selection: selected };
+  assert.deepEqual(parseDesign20Draft(draft).selection, selected);
+  assert.equal(design20PaymentDraft(draft, "online", true, now).selection.specialty, diabetes);
+  assert.equal(design20PaymentDraft({...draft, selection:{...selected, hospital:hsr}}, "online", true, now), null);
+  assert.equal(parseDesign20Draft({...draft, selection:{...selected, hospital:hsr}}), null);
+  const receipt = confirmDesign20({...draft, stage:"review", payment:"hospital"}, true, false, now);
+  assert.equal(receipt.selection.specialty, diabetes);
+  const returnParams = new URL(design20FlowUrl(draft, "/search/doctors"), "https://nh.local").searchParams;
+  assert.equal(open(returnParams).specialty, diabetes);
+  assert.equal(open(returnParams).hospital, cardiac);
+});
+
+test("specialities resolve from generic, filtered and hospital-specific booking entries for all three profiles", () => {
+  const main = "Mazumdar Shaw Medical Centre, Bangalore";
+  const cases = [
+    ["dr-akash-j", "Interventional Neurology", main, "Neurology", "Narayana Clinic, Chandapura"],
+    ["dr-akhila-vasanth-hassan", "Paediatric Nephrology", main, "Transplant Nephrology", main],
+    ["dr-akshay-nayak", "Orthopaedic Surgery", "", "Joint Replacement", "Narayana Clinic, HSR Layout"],
+  ];
+  for (const [slug, first, automatic, second, location] of cases) {
+    const clinician = getDesign20BookingDoctor(slug);
+    const open = values => design20RequestedSelection(clinician, new URLSearchParams(values), now);
+    assert.equal(open({}).specialty, undefined);
+    assert.equal(clinician.speciality, [first, second].join(", "));
+    assert.equal(open({specialties: first}).hospital, automatic);
+    assert.equal(open({specialties: second, bookingPractice: "1", hospital: location}).specialty, second);
+    assert.equal(open({bookingPractice: "1", hospital: main}).specialty, slug === "dr-akash-j" ? first : undefined);
+  }
+});
+
+test("directory speciality filters offer only the corresponding locations", async () => {
+  const { getDesign20DirectoryDoctor } = await import("../src/features/search/design20Directory.ts");
+  const { refineDesign21Doctors } = await import("../src/features/search/design21Filters.ts");
+  const { emptyDoctorFilters } = await import("../src/features/search/doctorListing.ts");
+  const clinician = getDesign20DirectoryDoctor("dr-akash-j");
+  const filters = { ...emptyDoctorFilters(), specialties: ["Neurology"] };
+  const refine = value => refineDesign21Doctors([clinician], value, "hospital", "relevance", "", false, new Set(), new Date(now));
+  assert.deepEqual(refine(filters)[0].hospitals, ["Narayana Clinic, Chandapura", "Narayana Clinic, Electronic City"]);
+  assert.equal(refine({ ...filters, hospitals: ["Mazumdar Shaw Medical Centre, Bangalore"] }).length, 0);
 });

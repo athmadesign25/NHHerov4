@@ -1,5 +1,6 @@
 import { searchDoctorsData } from "@/app/search/mockDoctors";
 import { allSearchDataDoctors } from "@/components/search/NHSearchExperience/searchData";
+import { specialtyPractices } from "@/features/booking/design20/specialtyPractices";
 import { getBookingDoctor } from "@/features/booking/doctors";
 import type { BookingDoctorSummary } from "@/features/booking/types";
 import { getCityId } from "@/lib/searchService";
@@ -34,6 +35,10 @@ const specialtyNavigationTerms: Readonly<Record<string, readonly string[]>> = {
   "Dermatology": ["Dermatologist"], "Pulmonology": ["Pulmonologist"], "Urology": ["Urologist"],
   "Endocrinology": ["Endocrinologist"], "E.N.T": ["ENT Specialist"],
 };
+
+export function matchesDirectorySpecialty(specialty: string, terms: readonly string[]) {
+  return terms.includes(specialty) || specialtyNavigationTerms[specialty]?.some(term => terms.includes(term)) === true;
+}
 
 /** Public clinical details stay separate from the clearly documented booking simulation. */
 export const design20BangaloreDoctors: DoctorListingItem[] = design20DirectorySource.doctors.map((doctor, index) => ({
@@ -88,8 +93,10 @@ export const design20Directory = withDoctorProfileSlugs([
   ...design20BangaloreDoctors,
   ...legacyDirectory.filter(doctor => getCityId(doctor.city) !== getCityId("Bangalore")),
 ].map(withPreviewExperience).map(doctor => {
+  const practices = specialtyPractices(doctor.id);
+  if (practices) doctor = { ...doctor, speciality: Object.keys(practices).join(", ") };
   // Stakeholder demo: show both the Executive and booking-history states on this card.
-  if (doctor.id === "d20-dr-abhishek-s") doctor = { ...doctor, isExecutive: true };
+  if (doctor.id === "d20-dr-abhishek-s" || doctor.id === "d20-dr-aditi-rao") doctor = { ...doctor, isExecutive: true };
   // Requested preview-only location swap; keep source clinical data and all other fields intact.
   const locationSource = previewLocations.get(doctor.id);
   if (!locationSource) return doctor;

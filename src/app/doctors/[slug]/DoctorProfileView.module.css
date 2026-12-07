@@ -1,4 +1,6 @@
 .page {
+  --profile-page-gutter: var(--space-16);
+  --profile-page-max: var(--max-width);
   --d7-text: var(--d17-lite-ink);
   --d7-muted: var(--color-text-secondary);
   --profile-gutter: var(--sp-2);
@@ -38,7 +40,7 @@
 .facts dd { margin: 0; font-size: var(--font-size-sm); line-height: 1.5; color: inherit; overflow-wrap: anywhere; }
 .page :is(a, button):focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 @media (hover: hover) { .back:hover { color: var(--color-primary-dark); } }
-@media (min-width: 640px) { .page { --profile-gutter: var(--sp-4); padding-inline: var(--sp-3); } }
+@media (min-width: 640px) { .page { --profile-page-gutter: var(--space-24); --profile-gutter: var(--sp-4); padding-inline: var(--sp-3); } }
 @media (min-width: 768px) {
   .page { --profile-section-gap: var(--sp-8); --profile-gutter: var(--sp-5); }
   .portrait { min-height: calc(var(--sp-16) * 3.5); }
@@ -51,3 +53,7 @@
 @media (min-width: 1024px) { .page { --profile-gutter: var(--sp-6); } .portrait { min-height: calc(var(--sp-16) * 3.75); } .identity { padding-block: var(--sp-6); } }
 @media (prefers-reduced-transparency: reduce) { .portrait::after { background: linear-gradient(180deg, transparent var(--sp-16), var(--profile-hero-surface) calc(var(--sp-16) * 2.5)); } }
 @media (min-width: 768px) and (prefers-reduced-transparency: reduce) { .portrait::after { background: linear-gradient(90deg, var(--profile-hero-surface) 35%, transparent 80%); } }
+
+@media (max-width: 767px), (hover: none) and (pointer: coarse) and (orientation: landscape) and (max-height: 480px) {
+  .hero { border-radius: 0; transform: none !important; }
+}

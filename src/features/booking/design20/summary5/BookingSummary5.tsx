@@ -9,7 +9,7 @@ import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import useBookingSurfaceEntrance from "../../shared/useBookingSurfaceEntrance";
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useReducedMotion } from "framer-motion";
-import { CalendarDays, Check, MapPin, Video } from "lucide-react";
+import { CalendarDays, MapPin, Video } from "lucide-react";
 import { duration, ease } from "@/lib/motion";
 import type { BookingDoctorSummary } from "../../types";
 import BookingAvatar from "../../shared/BookingAvatar";
@@ -25,6 +25,7 @@ import PaymentDetails from "./PaymentDetails";
 import SummaryBenefits from "./SummaryBenefits";
 import MemberTransfer, { type MemberTransferOrigin } from "./MemberTransfer";
 import { memberDescription } from "./presentation";
+import DrawnCheck from "@/features/booking/shared/DrawnCheck";
 import styles from "./BookingSummary5.module.css";
 
 export default function BookingSummary5({ doctor, flow, memberReviewRequest, onEditingChange }: {
@@ -106,7 +107,7 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
                   <motion.span className={styles.updatedTick} aria-hidden
                     initial={reducedMotion ? false : { scale: 0.8 }} animate={{ scale: 1 }}
                     transition={{ duration: reducedMotion ? 0 : duration.emphasis, ease: ease.spring }}>
-                    <Check size={14} />
+                    <DrawnCheck size={14} />
                   </motion.span>
                   Appointment updated
                 </motion.small>}

@@ -335,10 +335,10 @@ function SpecialitiesContent() {
       <section aria-label="Medical specialities results">
         <LibraryDiscoveryDock
             id="specialities-directory"
-            currentTitle="Medical Specialties"
-            parentLabel="Medical Specialties"
-            searchPlaceholder="Search medical specialties..."
-            searchAriaLabel="Search medical specialties"
+            currentTitle="Medical Specialities"
+            parentLabel="Medical Specialities"
+            searchPlaceholder="Search medical specialities..."
+            searchAriaLabel="Search medical specialities"
             searchQuery={search}
             onSearchChange={setSearch}
             gradId="nhSearchPillGradSpecialities"

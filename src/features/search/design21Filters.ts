@@ -1,11 +1,20 @@
 import { appointmentDates, DESIGN16_BOOKING_DAYS, indiaDate } from "@/features/booking/appointmentTime";
-import { nextSlot, type ConsultationMode, type DoctorFilters, type DoctorListingItem } from "./doctorListing";
+import { doctorHospitals, nextSlot, type ConsultationMode, type DoctorFilters, type DoctorListingItem } from "./doctorListing";
+import { specialtyPractices } from "@/features/booking/design20/specialtyPractices";
+import { matchesDirectorySpecialty } from "./design20Directory";
 import { refineDesign16Doctors } from "./design16Refinements";
 
 /** An unchecked Video chip means all supported modes; never count one doctor twice. */
 export function refineDesign21Doctors(...args: Parameters<typeof refineDesign16Doctors>): DoctorListingItem[] {
   const [doctors, filters, mode, sort, date = "", history = false, booked = new Set<string>(), now = new Date(), units = {}] = args;
-  const refine = (type: ConsultationMode) => refineDesign16Doctors(doctors, filters, type, "relevance", date, history, booked, now, units, "d20");
+  const candidates = filters.specialties.length ? doctors.flatMap(doctor => {
+    const practices = specialtyPractices(doctor.id);
+    if (!practices) return [doctor];
+    const matching = Object.entries(practices).filter(([name]) => matchesDirectorySpecialty(name, filters.specialties));
+    const hospitals = doctorHospitals(doctor).filter(hospital => matching.some(([, locations]) => locations.includes(hospital)));
+    return hospitals.length ? [{ ...doctor, hospital: hospitals[0], hospitals }] : [];
+  }) : doctors;
+  const refine = (type: ConsultationMode) => refineDesign16Doctors(candidates, filters, type, "relevance", date, history, booked, now, units, "d20");
   const hospital = mode === "video" ? [] : refine("hospital").map(doctor => ({ ...doctor, availability: { ...doctor.availability, video: undefined as string | undefined } }));
   const video = refine("video").map(doctor => ({ ...doctor, availability: { ...doctor.availability, hospital: mode === "video" ? doctor.availability.hospital : undefined } }));
   const byId = new Map<string, DoctorListingItem>(hospital.map(doctor => [doctor.id, doctor]));

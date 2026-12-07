@@ -20,7 +20,7 @@
 .historyList li { display: grid; gap: calc(var(--sp-1) / 2); }
 .historyList small { font-size: var(--font-size-sm); color: var(--color-text-secondary); line-height: 1.5; }
 .panel:has(.locationList) { border-radius: var(--radius-xl); border-top: 0; background: linear-gradient(120deg, color-mix(in srgb, var(--color-primary-light) 45%, transparent), color-mix(in srgb, var(--color-bg-card) 60%, transparent)); }
-.locationList { display: grid; min-width: 0; gap: var(--sp-3); }
+.locationList { display: grid; grid-auto-rows: 1fr; min-width: 0; gap: var(--sp-3); }
 .locationList > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--sp-1) var(--sp-2); }
 .locationList > li + li { padding-top: var(--sp-3); border-top: 1px solid var(--color-border-light); }
 .locationList > li > :is(svg, img) { margin-top: calc(var(--sp-1) / 4); color: var(--color-text-secondary); }

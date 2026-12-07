@@ -57,7 +57,7 @@ export default function DoctorProfileDetails({ doctor, content }: Props) {
     </section>}
 
     {(hospitals.length > 0 || doctor.modes.video === true) && <section id="profile-locations" className={styles.panel} aria-labelledby="profile-locations-heading">
-      <header className={styles.sectionHeading}><h2 id="profile-locations-heading">Locations & availability</h2></header>
+      <header className={styles.sectionHeading}><h2 id="profile-locations-heading">Hospitals &amp; clinics availability</h2></header>
       <ul className={styles.locationList}>{hospitals.map(hospital => {
         const preview = getDesign16HospitalPreview(hospital);
         const distance = doctor.practiceLocations?.find(location => location.hospital === hospital)?.distanceKm ?? preview?.distanceKm;

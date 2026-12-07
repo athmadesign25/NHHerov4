@@ -25,13 +25,35 @@ registerHooks({
   },
 });
 
-const { design20WithBookingMember } = await import("../src/features/booking/design20/model.ts");
+const { design20WithBookingMember, design20SelectionForMember } = await import("../src/features/booking/design20/model.ts");
 const { getBookingMemberSelection, chooseBookingMember, rememberBookingMembers, resetBookingMemberSelection, protectConfirmedBookingMember } = await import("../src/features/booking/design20/memberSelection.ts");
 const { design17Patients } = await import("../src/features/booking/design17/patients.ts");
 const { defaultSponsorshipForPatient } = await import("../src/features/booking/design20/pricing.ts");
 const identity = { method: "email", value: "member@example.test" };
 const patients = design17Patients(identity);
 const draft = { version: 1, doctorId: "dr-1", identity, patients, selectedPatientId: "existing-self", sponsorshipId: "one-health-lite", selection: { doctorId: "dr-1", mode: "hospital", hospital: "Hospital A", date: "2026-11-04", time: "10:30 AM" }, stage: "appointment", payment: "online", failureHold: null, receipt: null };
+test("only a different confirmed member restarts speciality and hospital choices", () => {
+ const hospital = "Narayana Clinic, Sarjapur";
+ const doctor = { id: "d20-dr-akshay-nayak", hospital };
+ const selection = { ...draft.selection, doctorId: doctor.id, specialty: "Orthopaedic Surgery", hospital, hospitalConfirmed: true };
+ const previous = { ...draft, selection, memberSelectionComplete: true };
+ assert.equal(design20SelectionForMember(previous, draft.selectedPatientId, doctor), selection);
+ assert.equal(design20SelectionForMember({ ...previous, memberSelectionComplete: false }, "existing-child", doctor), selection);
+ const next = design20SelectionForMember(previous, "existing-child", doctor);
+ assert.deepEqual(next, { doctorId: doctor.id, mode: "hospital", date: selection.date, time: "", hospital: "" });
+});
+
+test("a new member only has to choose among eligible alternatives", () => {
+ const hospital = draft.selection.hospital;
+ const doctor = { id: draft.doctorId, hospital, locations: [{ name: hospital }, { name: "Hospital B" }] };
+ const previous = { ...draft, memberSelectionComplete: true };
+ assert.equal(design20SelectionForMember(previous, "existing-child", doctor).hospital, "");
+ const single = { ...doctor, locations: [{ name: hospital }] };
+ assert.equal(design20SelectionForMember(previous, "existing-child", single).hospital, hospital);
+ const video = { ...previous, selection: { ...draft.selection, mode: "video" } };
+ assert.equal(design20SelectionForMember(video, "existing-child", doctor).hospital, hospital);
+});
+
 test("navbar member preference reaches booking and updates only member-linked benefits", () => {
  resetBookingMemberSelection(); chooseBookingMember("existing-child");
  const next = design20WithBookingMember(draft, getBookingMemberSelection());

@@ -9,7 +9,7 @@ import styles from "./DiscoveryReviewHero.module.css";
 // https://www.narayanahealth.org/news-media/dr-devi-shetty-conferred-frances-national-order-of-merit
 // Specialties: https://jobs.narayanahealth.org/?locale=en_GB
 const bookingMetrics: ListingHeroStat[] = [
-  { value: 30, suffix: "+", label: "Medical specialties,\nfor every stage of life." },
+  { value: 30, suffix: "+", label: "Medical specialities,\nfor every stage of life." },
   { value: 56, label: "Healthcare facilities,\nacross the NH group worldwide." },
   { value: "6,100", suffix: "+", label: "Operational beds,\nacross our global network." },
   { value: 25, suffix: "+", label: "Years of care,\nsince our founding in 2000." },

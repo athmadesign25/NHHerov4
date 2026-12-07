@@ -1,6 +1,6 @@
 "use client";
 
-import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
+import SlotBookingFooter from "@/features/booking/components/SlotBookingFooter";
 import { getAppointmentFee } from "@/features/booking/executiveSlots";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
 import { ArrowLeft } from "lucide-react";
@@ -9,7 +9,6 @@ import { AnimatePresence, LayoutGroup, motion, useIsPresent, useReducedMotion } 
 import { BookingBackdrop, BookingFocusGlow } from "@/features/booking/components/BookingFocus";
 import useBookingFocus from "@/features/booking/components/useBookingFocus";
 import { getDesign20BookingDoctor, getDesign20ProfileDoctor } from "@/features/search/design20Directory";
-import { formatBookingDate } from "@/features/booking/format";
 import type { BookingDoctorSummary } from "@/features/booking/types";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { design20RequestedSelection } from "@/features/booking/design20/model";
@@ -215,23 +214,14 @@ function BookingCard({ doctor, initialSelection, returnTo, onClose, resume, onAu
       {/* Reserve the final selector geometry immediately while saved choices load.
           Swapping a one-line loader for these rows during projection caused a jump. */}
       <div aria-busy={!flow.loaded} inert={!flow.loaded}>
-        <AppointmentSelector needsReplacementTime={draft.needsReplacementTime} patientDetails={flow.isUserLoggedIn && draft.memberSelectionComplete && member ? <AppointmentPatientRow patient={member.patient} feedback={flow.memberFeedback} busy={flow.busy} onChange={() => flow.openMemberSelection("change-member")} /> : undefined} slotGate={!flow.isUserLoggedIn ? { onUnlock: flow.continueBooking } : undefined} showHospitalDirections doctor={doctor} selection={draft.selection} now={flow.now} onChange={flow.selectTime} autoSelectFirst={!flow.slotsLocked && flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired} />
+        <AppointmentSelector key={member?.id} needsReplacementTime={draft.needsReplacementTime} patientDetails={flow.isUserLoggedIn && draft.memberSelectionComplete && member ? <AppointmentPatientRow patient={member.patient} feedback={flow.memberFeedback} busy={flow.busy} onChange={() => flow.openMemberSelection("change-member")} /> : undefined} showHospitalDirections doctor={doctor} selection={draft.selection} now={flow.now} onChange={flow.selectTime} autoSelectFirst={flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired} />
       </div>
     </motion.div>
     </CardScrollArea>
-    <motion.footer ref={footer} hidden={!flow.isUserLoggedIn} className={styles.footer} layoutId={reduced ? undefined : `d20-summary-${doctor.id}`} transition={{ layout: cardLayoutTransition }}>
-      <motion.div layout={reduced ? false : "position"} transition={{ layout: cardLayoutTransition }} className={styles.reassurance}>
-        <div className={styles.slotSummary} aria-live="polite" aria-atomic="true"><div><span>Your appointment</span><div className={styles.slotSummaryValue}><SlotSelectionValue selection={draft.selection}><strong>{draft.selection.time ? <><span>{formatBookingDate(draft.selection.date, "short")}</span><span className={styles.slotSeparator} aria-hidden>·</span><span>{draft.selection.time}</span></> : "Choose a time to continue"}</strong></SlotSelectionValue></div></div></div>
-      </motion.div>
-      <div className={styles.paymentRow}>
-      <motion.div className={styles.price} layout={reduced ? false : "position"} layoutId={reduced ? undefined : `d20-fee-${doctor.id}`} transition={{ layout: cardLayoutTransition }} aria-label={`${pricing.total}${draft.selection.time ? "" : " onwards"}`}><strong>{pricing.total}</strong>{!draft.selection.time && <span>onwards</span>}</motion.div>
-      <motion.div className={styles.actionSlot} layout={reduced ? false : "position"} layoutId={reduced ? undefined : `d20-action-${doctor.id}`} transition={{ layout: cardLayoutTransition }}><button type="button" className={styles.continue}
-        disabled={!flow.loaded || !draft.selection.time || flow.busy || flow.expired}
-        onClick={flow.continueBooking}>
-        {flow.busy ? "Continuing…" : "Book appointment"}
-      </button></motion.div>
-      </div>
-    </motion.footer>
+    <SlotBookingFooter footerRef={footer} className={styles.footer}
+      cardId={doctor.id} layoutId={`d20-summary-${doctor.id}`} selection={draft.selection} price={pricing.total}
+      label={flow.busy ? "Continuing…" : "Book appointment"}
+      disabled={!flow.loaded || !draft.selection.time || flow.busy || flow.expired} onContinue={flow.continueBooking} />
   </motion.article>
     <BookingAccessDialogs flow={flow} />
   </>;

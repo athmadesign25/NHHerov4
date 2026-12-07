@@ -17,7 +17,7 @@ export default function useProfileFocusClearance() {
     const gap = () => parseFloat(getComputedStyle(page).getPropertyValue("--space-16")) || 16;
 
     const reserveSpace = () => {
-      const clearance = Math.max(0, window.innerHeight - dock.getBoundingClientRect().top) + gap();
+      const clearance = dock.dataset.reveal === "hidden" ? 0 : Math.max(0, window.innerHeight - dock.getBoundingClientRect().top) + gap();
       root.style.scrollPaddingBottom = `${clearance}px`;
       page.style.setProperty("--profile-focus-clearance", `${clearance}px`);
     };
@@ -32,11 +32,12 @@ export default function useProfileFocusClearance() {
       const picker = page.querySelector<HTMLElement>("[data-profile-section-picker]");
       const navHeight = navbar?.offsetHeight ?? 0;
       const pickerBounds = picker?.getBoundingClientRect();
-      const pickerIsSticky = !!pickerBounds && pickerBounds.top <= navHeight + 1;
+      const pickerCoversTarget = pickerBounds && bounds.left < pickerBounds.right && bounds.right > pickerBounds.left;
+      const pickerIsSticky = pickerCoversTarget && pickerBounds.top <= navHeight + 1;
       // Scrolling upwards reveals the global navbar again. Allow its full height.
       const top = navHeight + (pickerIsSticky ? picker?.offsetHeight ?? 0 : 0) + gap();
       const bottom = dockBounds.top - gap();
-      const overlapsDock = bounds.right > dockBounds.left && bounds.left < dockBounds.right;
+      const overlapsDock = dock.dataset.reveal !== "hidden" && bounds.right > dockBounds.left && bounds.left < dockBounds.right;
       const delta = bounds.top < top ? bounds.top - top
         : overlapsDock && bounds.bottom > bottom ? bounds.bottom - bottom : 0;
       if (Math.abs(delta) < 1) return;
@@ -58,11 +59,14 @@ export default function useProfileFocusClearance() {
     };
     const observer = new ResizeObserver(reserveSpace);
     observer.observe(dock);
+    const visibility = new MutationObserver(reserveSpace);
+    visibility.observe(dock, { attributes: true, attributeFilter: ["data-reveal"] });
     window.addEventListener("resize", reserveSpace);
     page.addEventListener("focusin", onFocus);
     reserveSpace();
     return () => {
       observer.disconnect();
+      visibility.disconnect();
       cancelAnimationFrame(frame);
       window.removeEventListener("resize", reserveSpace);
       page.removeEventListener("focusin", onFocus);

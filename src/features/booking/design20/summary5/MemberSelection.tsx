@@ -21,6 +21,7 @@ import type { MemberTransferOrigin } from "./MemberTransfer";
 import styles from "./MemberSelection.module.css";
 
 type MemberStep = "members" | "add" | "link" | "verify" | "linked";
+const memberFlow = (step: MemberStep) => step === "members" ? "members" : step === "add" ? "add" : "mrn";
 const layoutTransition = { duration: duration.emphasis, ease: ease.out };
 const revealTiming = {
   delay: duration.instant * 1000, duration: duration.base * 1000,
@@ -63,8 +64,9 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
   const previousDepth = useRef(steps.length);
   useLayoutEffect(() => {
     const changed = previousStep.current !== step;
+    const changedFlow = memberFlow(previousStep.current) !== memberFlow(step);
+    const goingBack = steps.length < previousDepth.current;
     previousStep.current = step;
-    const back = steps.length < previousDepth.current;
     previousDepth.current = steps.length;
     const content = inline ? inlineSurface.current : surface.current;
     if (!changed || !content) return;
@@ -76,9 +78,14 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
     focusAfterStep.current = undefined;
     if (reduced) return;
     if (mobile) {
-      const offset = back ? "calc(-1 * var(--space-16))" : "var(--space-16)";
-      const reveal = content.animate([{ transform: `translateX(${offset})` }, { transform: "translateX(0)" }], {
-        duration: duration.base * 1000, easing: revealTiming.easing,
+      // A new flow enters as a sheet. Steps within MRN linking stay in place.
+      const enteringFlow = changedFlow && !goingBack;
+      const target = enteringFlow && !inline ? dialog.current ?? content : content;
+      const reveal = target.animate(enteringFlow ? [
+        { transform: "translateY(100%)" }, { transform: "translateY(0)" },
+      ] : [{ opacity: 0 }, { opacity: 1 }], {
+        duration: (enteringFlow ? duration.emphasis : duration.base) * 1000,
+        easing: revealTiming.easing,
       });
       return () => reveal.cancel();
     }
@@ -98,6 +105,16 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
       setSteps(next);
     };
     const content = inline ? inlineSurface.current : surface.current;
+    const returningToFlow = next.length < steps.length && memberFlow(next[next.length - 1]) !== memberFlow(step);
+    if (mobile && !reduced && content && returningToFlow) {
+      content.inert = true;
+      const sheet = inline ? content : dialog.current ?? content;
+      leavingStep.current = sheet.animate([{ transform: "translateY(0)" }, { transform: "translateY(100%)" }], {
+        duration: duration.moderate * 1000, easing: `cubic-bezier(${ease.standard.join(",")})`, fill: "forwards",
+      });
+      leavingStep.current.onfinish = commit;
+      return;
+    }
     if (!morphSteps || !content) { commit(); return; }
     content.inert = true;
     leavingStep.current = content.animate([{ opacity: getComputedStyle(content).opacity }, { opacity: 0 }], {
@@ -218,7 +235,7 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
   return <motion.dialog ref={dialog} layout={morphSteps} layoutDependency={step}
     initial={reduced ? false : mobile ? { y: "100%" } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: mobile ? "0%" : 0 }}
     transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out, layout: layoutTransition }}
-    className={styles.dialog} data-shared-backdrop={sharedBackdrop || undefined} data-returns-to-slots={returnsToSlots || undefined} aria-labelledby={titleId} data-mrn-step={linking || !!linked || undefined} data-registration={adding && !linking || undefined} data-lenis-prevent
+    className={styles.dialog} data-member-flow={memberFlow(step)} data-shared-backdrop={sharedBackdrop || undefined} data-returns-to-slots={returnsToSlots || undefined} aria-labelledby={titleId} data-mrn-step={linking || !!linked || undefined} data-registration={adding && !linking || undefined} data-lenis-prevent
     onCancel={event => { event.preventDefault(); close(); }}
     onPointerDown={event => { startedOnBackdrop.current = event.target === event.currentTarget; }}
     onPointerCancel={() => { startedOnBackdrop.current = false; }}

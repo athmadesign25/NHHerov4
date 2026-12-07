@@ -7,7 +7,7 @@ import { Check, ChevronUp } from "lucide-react";
 import styles from "./DoctorProfileDesignSwitch.module.css";
 
 /** Keep the profile exploration independent of the booking design parameter. */
-export default function DoctorProfileDesignSwitch({ active, tone = "light" }: { active: 1 | 2; tone?: "light" | "dark" }) {
+export default function DoctorProfileDesignSwitch({ active, tone = "light" }: { active: 1 | 2 | 3; tone?: "light" | "dark" }) {
   const pathname = usePathname();
   const query = useSearchParams();
   const [open, setOpen] = useState(false);
@@ -84,7 +84,7 @@ export default function DoctorProfileDesignSwitch({ active, tone = "light" }: { 
       <span>Design {active}</span><ChevronUp aria-hidden className={open ? styles.expanded : undefined} />
     </button>
     {open && <div id={id} className={styles.options} role="group" aria-label="Choose profile design" data-preview-options data-lenis-prevent>
-      {([1, 2] as const).map(design => {
+      {([1, 2, 3] as const).filter(design => design !== 1 || pathname !== "/doctors/master-profile").map(design => {
         const params = new URLSearchParams(query.toString());
         params.set("profileDesign", String(design));
         return <Link key={design} href={`${pathname}?${params.toString()}`} aria-current={design === active ? "page" : undefined} onClick={() => {

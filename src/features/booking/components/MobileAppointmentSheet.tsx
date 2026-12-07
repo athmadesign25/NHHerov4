@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
@@ -9,14 +9,13 @@ import useBookingFocus from "./useBookingFocus";
 import styles from "./MobileAppointmentSheet.module.css";
 
 /** Phone-only shell. Its owner retains the booking state and return navigation. */
-export default function MobileAppointmentSheet({ children, labelledBy, onClose, suspended = false, changingMember = false, sourceCardRef, cardFooter = false }: {
+export default function MobileAppointmentSheet({ children, labelledBy, onClose, suspended = false, changingMember = false, cardFooter = false }: {
   children: ReactNode;
   labelledBy: string;
   onClose: () => void;
   suspended?: boolean;
   changingMember?: boolean;
   cardFooter?: boolean;
-  sourceCardRef?: RefObject<HTMLDivElement | null>;
 }) {
   const surface = useRef<HTMLElement>(null);
   const returnToPatient = useRef(false);
@@ -32,19 +31,6 @@ export default function MobileAppointmentSheet({ children, labelledBy, onClose, 
   }, [hasOpened]);
   // Retain the focus/scroll lease through the exit animation.
   useBookingFocus(!suspended, surface);
-  useLayoutEffect(() => {
-    const button = sourceCardRef?.current?.querySelector<HTMLElement>("[data-book-doctor]");
-    const sheet = surface.current;
-    if (!button || !sheet) return;
-    const syncWidth = () => {
-      const width = button.getBoundingClientRect().width;
-      if (width > 0) sheet.style.setProperty("--listing-book-action-width", `${width}px`);
-    };
-    syncWidth();
-    const observer = new ResizeObserver(syncWidth);
-    observer.observe(button, { box: "border-box" });
-    return () => observer.disconnect();
-  }, [sourceCardRef]);
   useEffect(() => {
     if (changingMember) returnToPatient.current = true;
     if (!present || suspended) return;
