@@ -2,19 +2,20 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
-import { Pause, Play } from "lucide-react";
-import EditorialListingHero from "@/components/blog/EditorialListingHero";
+import DetailReadingHero from "@/components/ui/DetailReadingHero";
+import controls from "@/components/ui/ListingControls.module.css";
+import carouselStyles from "@/components/blog/MoreFromOurBlogCarousel.module.css";
+import blogHeroStyles from "@/components/blog/BlogHeroV3.module.css";
 import PhotoControls from "@/components/facility/PhotoControls";
 import { HERO_DARK_SURFACE_VARS } from "@/lib/useHeroShrink";
 import type { MediaStory } from "./media";
 import styles from "./NewsMedia.module.css";
 
-type FeaturedStory = Pick<MediaStory, "image" | "title" | "kind" | "source"> & { href: string };
+type FeaturedStory = Pick<MediaStory, "image" | "mobileHeroImage" | "title" | "kind" | "source"> & { href: string };
 const slideIntervalMs = 5500;
 
 export default function MediaHero({ slides, children }: { slides: FeaturedStory[]; children: ReactNode }) {
   const [index, select] = useState(0);
-  const [paused, setPaused] = useState(false);
   const strip = useRef<HTMLDivElement>(null);
   const inView = useInView(strip);
   const reducedMotion = useReducedMotion();
@@ -31,7 +32,7 @@ export default function MediaHero({ slides, children }: { slides: FeaturedStory[
   };
 
   useEffect(() => {
-    if (paused || reducedMotion || !inView || slides.length < 2) return;
+    if (reducedMotion || !inView || slides.length < 2) return;
     const hero = strip.current?.closest("section");
     if (!hero) return;
     const timer = window.setInterval(() => {
@@ -40,7 +41,7 @@ export default function MediaHero({ slides, children }: { slides: FeaturedStory[
       }
     }, slideIntervalMs);
     return () => window.clearInterval(timer);
-  }, [slides.length, paused, inView, reducedMotion]);
+  }, [slides.length, inView, reducedMotion]);
 
   useEffect(() => {
     const scroller = strip.current;
@@ -55,43 +56,41 @@ export default function MediaHero({ slides, children }: { slides: FeaturedStory[
 
   return (
     <div className={styles.content} style={heroFlowStyle}>
-      <EditorialListingHero
-        heroId="news-hero"
-        featuredId="latest"
-        featuredNavTheme="dark"
-        shrinkOnScroll={false}
+      <DetailReadingHero
+        id="news-hero"
+        style={{ position: "relative", zIndex: 1, overflow: "hidden" }}
         image={images[0]}
+        mobileImage={story.mobileHeroImage}
+        slides={images}
+        activeIndex={activeIndex}
         imageAlt={story.title}
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Media and News" }]}
+        rightFocal
+        languageSwitcher={false}
         title={story.title}
-        subtitle={`${story.kind} · ${story.source}`}
-        storyCarousel={{
-          href: story.href, images, index: activeIndex,
-          controls: (
-            <div className={styles.previews}>
-              <div ref={strip} className={styles.previewStrip}>
-                <PhotoControls
-                  label="featured story"
-                  images={images}
-                  imageLabels={slides.map(slide => slide.title)}
-                  count={slides.length}
-                  index={activeIndex}
-                  select={select}
-                />
-              </div>
-              {slides.length > 1 && (
-                <button type="button" data-playback className={styles.playback} aria-label={paused ? "Play slideshow" : "Pause slideshow"}
-                  onClick={() => setPaused(value => !value)}>
-                  {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-                </button>
-              )}
+        titleHref={story.href}
+        currentLabel="Media and News"
+        introduction={`${story.kind} · ${story.source}`}
+        primaryAction={{ href: story.href, label: "Explore story" }}
+        secondaryAction={
+          <div className={styles.previews}>
+            <div ref={strip} className={styles.previewStrip}>
+              <PhotoControls
+                label="featured story"
+                images={images}
+                imageLabels={slides.map(slide => slide.title)}
+                count={slides.length}
+                index={activeIndex}
+                select={select}
+              />
             </div>
-          ),
-        }}
-        afterHero={<div id="news-breadcrumb-start" aria-hidden="true" />}
-      >
+          </div>
+        }
+        bottomBlend="var(--news-surface)"
+      />
+      <div id="news-breadcrumb-start" aria-hidden="true" />
+      <div id="latest" className={`${blogHeroStyles.featuredCarouselWrapper} ${carouselStyles.editorialFeatured} ${controls.sectionTarget}`} data-nav-theme="dark">
         {children}
-      </EditorialListingHero>
+      </div>
     </div>
   );
 }
