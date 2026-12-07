@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import styles from "./SeoLinksBand.module.css";
+import footerStyles from "./Footer.module.css";
 import { SEO_LINK_SECTIONS } from "@/data/seo-links";
 import { seoDoctorHref } from "./seoDoctorHref";
 
@@ -217,7 +218,7 @@ export default function SeoLinksBand({ alignToPage = false }: { alignToPage?: bo
                                 tabIndex={tab}
                                 rel="noopener noreferrer"
                               >
-                                {link.label}
+                                <span className={footerStyles.linkLabel}>{link.label}</span>
                               </a>
                             ) : (
                               <Link
@@ -225,7 +226,7 @@ export default function SeoLinksBand({ alignToPage = false }: { alignToPage?: bo
                                 className={styles.link}
                                 tabIndex={tab}
                               >
-                                {link.label}
+                                <span className={footerStyles.linkLabel}>{link.label}</span>
                               </Link>
                             )}
                           </li>

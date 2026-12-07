@@ -15,7 +15,7 @@
   position: relative;
   background: var(--navy-900);
   overflow: hidden;
-  padding-block: var(--space-48) var(--section-y-sm);
+  padding-block: var(--space-48) var(--section-y);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -117,6 +117,8 @@
 .storySlot { position: relative; min-width: 0; }
 
 .card {
+  --story-copy-inset: var(--space-24);
+  --story-copy-start: var(--story-copy-inset);
   display: flex;
   width: 528px;
   height: 676px;
@@ -202,57 +204,6 @@
   transform: scale(1.06);
 }
 
-/* Bottom Overlay Gradient for Text Readability — reach and blur both pulled
-   back from the old 420px/18px so it only darkens enough for the patient
-   name/condition + caption area, leaving the middle of the frame (where
-   faces usually sit) clear. */
-.bottomOverlay {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  width: 100%;
-  height: 260px;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 17, 36, 0) 0%,
-    rgba(0, 17, 36, 0.1) 30%,
-    rgba(0, 17, 36, 0.25) 55%,
-    rgba(0, 17, 36, 0.4) 75%,
-    rgba(0, 17, 36, 0.5) 100%
-  );
-  backdrop-filter: blur(6px);
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.4) 30%, var(--black) 60%, var(--black) 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.4) 30%, var(--black) 60%, var(--black) 100%);
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* Dark wash behind the overview unit — pulled up tighter to the top (just
-   enough reach for the overview icon/text block near the mute button)
-   and much less blurred, so it no longer washes out most of the frame —
-   faces sitting in the upper-middle of these portrait videos stay visible. */
-.topOverlay {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  width: 100%;
-  height: 190px;
-  background: linear-gradient(
-    180deg,
-    rgba(0, 17, 36, 0.85) 0%,
-    rgba(0, 17, 36, 0.6) 30%,
-    rgba(0, 17, 36, 0.3) 60%,
-    rgba(0, 17, 36, 0) 100%
-  );
-  backdrop-filter: blur(6px);
-  -webkit-mask-image: linear-gradient(180deg, var(--black) 0%, var(--black) 40%, rgba(var(--black-rgb), 0.4) 70%, transparent 100%);
-  mask-image: linear-gradient(180deg, var(--black) 0%, var(--black) 40%, rgba(var(--black-rgb), 0.4) 70%, transparent 100%);
-  pointer-events: none;
-  z-index: 2;
-}
-
 /* Shimmer sweep bridging the overview-card blur-out / caption blur-in handoff,
    same recipe as the speciality grid card shimmer. */
 .cardShimmerSweep {
@@ -327,51 +278,58 @@
   line-height: normal;
 }
 
-/* Text Info Unit Container */
-.textUnit {
-  display: flex;
-  width: calc(100% - 90px); /* Leave room for mute button on the right */
-  flex-direction: column;
-  justify-content: flex-start;
-  align-items: flex-start;
+/* Anchor each scrim to its copy and feather the edge into the image. */
+.textUnit, .quoteUnit {
   position: absolute;
-  left: 24px;
-  top: 24px;
-  bottom: auto;
+  inset-inline: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-inline: var(--story-copy-start) var(--story-copy-inset);
   z-index: 5;
 }
 
-/* Normal State 2-Liner Testimonial Glass Container Box — left-aligned with text unit, 70% width */
-.overviewBox {
-  width: 70%;
-  max-width: 70%;
-  background: rgba(var(--white-rgb), 0.16);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(var(--white-rgb), 0.16);
-  border-radius: 10px;
-  padding: var(--space-10) var(--space-14);
-  margin-bottom: 28px;
-  box-sizing: border-box;
-  box-shadow: var(--elevation-3);
+.textUnit {
+  --story-scrim-direction: to bottom;
+  inset-block-start: 0;
+  padding-block-start: var(--story-copy-inset);
+  padding-inline-end: calc(var(--story-copy-inset) + var(--booking-mobile-cta-height) + var(--space-8));
 }
 
-/* Overview unit: no glass panel — bare icon + text sitting directly on the
-   .topOverlay wash above. Top-aligned with the mute/unmute button, and
-   left-aligned with the bottom text unit (34px) rather than its own
-   separate inset. */
-.overviewBoxTop {
+.quoteUnit {
+  --story-scrim-direction: to top;
+  inset-block-end: 0;
+  padding-block: var(--space-8) var(--story-copy-inset);
+  text-shadow: 0 var(--space-2) var(--space-8) rgba(var(--black-rgb), 0.6);
+}
+
+.textUnit::before, .quoteUnit::before {
+  content: "";
+  --story-scrim-mask: linear-gradient(var(--story-scrim-direction),
+    var(--black) calc(100% - var(--space-48)),
+    rgba(var(--black-rgb), 0.8) calc(100% - var(--space-32)),
+    rgba(var(--black-rgb), 0.4) calc(100% - var(--space-16)),
+    rgba(var(--black-rgb), 0.05) calc(100% - var(--space-4)),
+    transparent);
   position: absolute;
-  bottom: 24px;
-  top: auto;
-  left: 24px;
-  z-index: 8;
-  width: calc(100% - 74px);
-  max-width: calc(100% - 74px);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  box-sizing: border-box;
-  text-shadow: 0 2px 8px rgba(var(--black-rgb), 0.6);
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(var(--story-scrim-direction),
+    rgba(var(--navy-900-rgb), 0.85),
+    rgba(var(--navy-900-rgb), 0.6));
+  -webkit-backdrop-filter: blur(var(--space-4));
+  backdrop-filter: blur(var(--space-4));
+  -webkit-mask-image: var(--story-scrim-mask);
+  mask-image: var(--story-scrim-mask);
+  pointer-events: none;
+}
+
+.textUnit::before {
+  inset-block-end: calc(-1 * var(--space-12));
+}
+
+.quoteUnit::before {
+  inset-block-start: calc(-1 * var(--space-12));
 }
 
 .overviewQuoteIcon {
@@ -384,12 +342,13 @@
 .overviewText {
   color: var(--color-text-inverse);
   font-family: var(--font-family);
-  font-size: var(--font-size-2xl);
+  font-size: var(--font-size-base);
   font-weight: 400;
   line-height: var(--leading-body);
   margin: 0;
   display: -webkit-box;
-  -webkit-line-clamp: 3; /* allow up to 3 lines */
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -411,11 +370,11 @@
   align-self: stretch;
   color: #E0E0E0;
   font-family: var(--font-family);
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
   font-style: normal;
   font-weight: 400;
-  line-height: normal;
-  margin: 2px 0 0 0;
+  line-height: var(--leading-normal);
+  margin: var(--space-2) 0 0;
   text-shadow: 0 2px 4px rgba(var(--black-rgb), 0.5);
 }
 
@@ -474,27 +433,18 @@
   .headerContainer { margin-bottom: var(--space-32); }
   .ctaWrapper { margin-top: var(--space-20); }
 
-  .track .card { width: 100%; height: auto; aspect-ratio: 3 / 4; }
-  .track .topOverlay { height: 42%; }
-  .track .bottomOverlay { height: 56%; }
-  .track .muteBtn { top: var(--space-16); right: var(--space-16); }
-  .track .textUnit {
-    inset: var(--space-16) calc(var(--space-64) + var(--space-4)) auto var(--space-16);
-    width: auto;
+  .track .card {
+    --story-copy-inset: var(--space-16);
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
   }
+  .track .storySlot:first-child .card { --story-copy-start: var(--carousel-edge-feather); }
+  .track .muteBtn { top: var(--story-copy-inset); right: var(--story-copy-inset); }
   .track .patientName { font-size: var(--font-size-base); line-height: var(--leading-snug); }
-  .track .patientSubtext { font-size: var(--font-size-xs); line-height: var(--leading-normal); }
-  .track .overviewBoxTop { inset: auto var(--space-16) var(--space-16); width: auto; max-width: none; }
   .track .overviewQuoteIcon { width: var(--space-20); height: var(--space-20); }
-  .track .overviewText {
-    font-size: var(--font-size-sm);
-    line-height: var(--leading-body);
-    -webkit-line-clamp: 4;
-    line-clamp: 4;
-  }
-  .track .captionContainer { inset: auto var(--space-16) var(--space-16); }
-  .storySlot:first-child :is(.textUnit, .overviewBoxTop, .captionContainer) {
-    inset-inline-start: var(--carousel-edge-feather);
+  .track .captionContainer {
+    inset: auto var(--story-copy-inset) var(--story-copy-inset) var(--story-copy-start);
   }
   .track .captionBox {
     padding: var(--space-8) var(--space-12);
@@ -526,6 +476,7 @@
     padding-right: var(--space-8);
   }
   .card {
+    --story-copy-inset: var(--space-20);
     width: 100%;
     height: 480px;
     border-width: 1px;
@@ -545,10 +496,6 @@
     width: 34px;
     height: 34px;
   }
-  .overviewText {
-    font-size: var(--font-size-sm);
-    line-height: var(--leading-normal);
-  }
   .ctaWrapper {
     margin-top: 8px;
   }
@@ -557,18 +504,9 @@
     line-height: var(--leading-normal);
     padding: var(--space-6) var(--space-12);
   }
-  .textUnit {
-    width: calc(100% - 40px);
-    left: 20px;
-    bottom: 20px;
-  }
   .patientName {
     font-size: var(--font-size-xl);
     line-height: var(--leading-snug);
-  }
-  .patientSubtext {
-    font-size: var(--font-size-sm);
-    line-height: var(--leading-normal);
   }
 }
 

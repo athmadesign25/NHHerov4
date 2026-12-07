@@ -282,12 +282,6 @@ function StoryCard({
         style={{ objectPosition: card.objectPosition }}
       />
 
-      {/* Bottom Rectangular Overlay Gradient */}
-      <div className={styles.bottomOverlay} />
-
-      {/* Dark wash behind the overview unit — removed when video plays so the video is fully visible */}
-      {!showVideo && <div className={styles.topOverlay} />}
-
       {/* Shimmer sweep: bridges the overview-card blur-out and caption blur-in */}
       {showShimmer && <div className={styles.cardShimmerSweep} />}
 
@@ -295,14 +289,11 @@ function StoryCard({
           actually started, matching the delayed handoff below) */}
       <KaraokeCaption captions={card.captions} isPlaying={showVideo} />
 
-      {/* Overview unit: bare text/icon (no glass panel), top-aligned with
-          the mute button, left-aligned with the bottom text unit. Shows
-          until the video actually starts (including through the delay on a
-          freshly-active card), not just while inactive. */}
+      {/* The quote and its scrim fade out together when playback starts. */}
       <AnimatePresence>
         {!showVideo && (
           <motion.div
-            className={styles.overviewBoxTop}
+            className={styles.quoteUnit}
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6, filter: "blur(14px)" }}

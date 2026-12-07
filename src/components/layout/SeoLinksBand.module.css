@@ -184,6 +184,10 @@
   }
 }
 
+@media (min-width: 1025px) {
+  .link:is(:hover, :focus-visible) { text-decoration: none; }
+}
+
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 1024px) {
   .linkGrid {
