@@ -36,7 +36,7 @@ interface Props {
   onPayAtHospital?: () => void;
 }
 
-export default function AppointmentConfirmation8({ doctor, draft, pricing, headingRef, recovery, busy, onPayOnline, onPayAtHospital }: Props) {
+export default function AppointmentConfirmation8({ doctor, draft, pricing, headingRef, recovery, busy, confirmedRetrySeconds, onPayOnline, onPayAtHospital }: Props) {
   const id = useId();
   const mobile = useMobileSummarySheet();
   const [calendarReady, setCalendarReady] = useState(false);
@@ -44,12 +44,13 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
   const receipt = draft.receipt;
   const selection = receipt?.selection ?? draft.selection;
   const payment = receipt?.payment ?? draft.payment;
-  const outcome = recovery ? recovery.expired ? "expired" : recovery.status : "confirmed";
-  const container = useBookingSurfaceEntrance(outcome);
   const hospitalVisit = selection.mode === "hospital";
   const hospitalPayable = Boolean(receipt && payment === "hospital" && pricing.minorUnits.total > 0);
   const canPayOnline = hospitalPayable && (doctor.paymentMethods ?? ["online", "hospital"]).includes("online");
   const paymentPending = canPayOnline && Boolean(draft.confirmedPaymentPending);
+  const hospitalPaymentAvailable = paymentPending || Boolean(recovery?.allowHospitalPayment);
+  const outcome = recovery ? recovery.expired ? "expired" : recovery.status : paymentPending ? "reserved" : "confirmed";
+  const container = useBookingSurfaceEntrance(outcome);
   const savingsCopy = recovery ? `You’re saving ${pricing.discount} on this booking!`
     : hospitalPayable ? `You’ll save ${pricing.discount} on this booking!`
     : undefined;
@@ -86,8 +87,9 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
   }
 
   return <article className={styles.confirmation} aria-labelledby={`${id}-title`} data-confirmation-ticket data-outcome={outcome}>
-    <BookingOutcomeIntro outcome={outcome} titleId={`${id}-title`} headingRef={headingRef} seconds={recovery?.seconds}
-      description={paymentPending ? "Payment is pending. Pay online or at the hospital." : hospitalPayable ? helper : undefined} />
+    <BookingOutcomeIntro outcome={outcome} titleId={`${id}-title`} headingRef={headingRef}
+      seconds={paymentPending ? confirmedRetrySeconds : recovery?.seconds}
+      description={hospitalPaymentAvailable ? "Retry online, or choose Pay at hospital to complete your booking." : hospitalPayable ? helper : undefined} />
 
     <div ref={container} className={styles.ticket} data-outcome-paper>
       <ConfirmationTicketSurface />
