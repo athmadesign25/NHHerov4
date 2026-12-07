@@ -10,6 +10,7 @@ import { isNewPatientDemoIdentity, type AuthIdentity } from "../design15/auth";
 import { design17Patients } from "../design17/patients";
 import { design17ListingReturnTo } from "@/features/search/design17Navigation";
 import { getAppointmentFee } from "../executiveSlots";
+import { closestPreviewHospital } from "@/features/search/design16HospitalPreview";
 import { matchesDirectorySpecialty, design20VisitPaymentMethods, getDesign20DirectoryDoctor, getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { doctorProfilePath } from "@/features/search/doctorProfileUrl";
 import { defaultSponsorshipForPatient, design20Pricing, isSponsorshipId, type SponsorshipId } from "./pricing";
@@ -127,7 +128,10 @@ export function design20SelectionForMember(draft: Design20Draft, memberId: strin
   const practices = specialtyPractices(doctor.id);
   const video = selection.mode === "video";
   const practice = practices ? resolvePractice(practices, [], "", video) : undefined;
-  const hospital = practice?.hospital ?? (video || (doctor.locations?.length ?? 0) <= 1 ? doctor.hospital : "");
+  const practiceLocations = practice?.specialty ? practices?.[practice.specialty] ?? [] : [];
+  const hospital = practice
+    ? practice.hospital || (practice.specialty && !video ? closestPreviewHospital(practiceLocations) ?? "" : video ? practiceLocations[0] ?? "" : "")
+    : video ? doctor.hospital : closestPreviewHospital((doctor.locations ?? []).map(location => location.name)) ?? doctor.hospital;
   return { doctorId: doctor.id, mode: selection.mode, date: selection.date, time: "", hospital,
     ...(practice?.specialty ? { specialty: practice.specialty } : {}) };
 }
@@ -144,7 +148,11 @@ export function design20RequestedSelection(doctor: BookingDoctorSummary, params:
   const practice = practices && resolvePractice(practices, savedSpecialty ? [savedSpecialty]
     : Object.keys(practices).filter(name => matchesDirectorySpecialty(name, params.getAll("specialties"))),
     explicitHospital ?? "", mode === "video");
-  const hospital = practice ? practice.hospital : requestedHospital ?? doctor.hospital;
+  const hospital = practices
+    ? practice?.hospital || (practice?.specialty && mode === "hospital"
+      ? closestPreviewHospital(practices[practice.specialty]) ?? ""
+      : practice?.specialty && mode === "video" ? practices[practice.specialty][0] ?? "" : "")
+    : explicitHospital ?? closestPreviewHospital(locations.map(location => location.name)) ?? requestedHospital ?? doctor.hospital;
   const dates = appointmentDates(now, DESIGN16_BOOKING_DAYS);
   const requested = params.get("date");
   const date = requested && dates.includes(requested) ? requested

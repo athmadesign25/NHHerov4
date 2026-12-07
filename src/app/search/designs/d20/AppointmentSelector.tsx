@@ -6,6 +6,7 @@ import Image from "next/image";
 import { TriangleAlert } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
+import { closestPreviewHospital } from "@/features/search/design16HospitalPreview";
 import { appointmentDates, DESIGN16_BOOKING_DAYS, indiaDate } from "@/features/booking/appointmentTime";
 import { getDesign3BookingSlots } from "@/features/booking/design3Availability";
 import { formatBookingDate } from "@/features/booking/format";
@@ -52,12 +53,18 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
   const modeSelections = useRef<Partial<Record<AppointmentSelection["mode"], AppointmentSelection>>>({});
   const hospitals = practices && selection.specialty && Object.hasOwn(practices, selection.specialty)
     ? practices[selection.specialty] : [];
-  const waitingForPractice = !hasBookablePractice(selection);
   const visitLocations = practices ? locations.filter(location => hospitals.includes(location.name)) : locations;
   const multipleHospitals = visitLocations.length > 1;
   const [specialtyClosing, setSpecialtyClosing] = useState(false);
   const showHospital = selection.mode === "hospital";
   const profile = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: selection.hospital }));
+  const onlySpecialty = specialties.length === 1 ? specialties[0] : undefined;
+  const nearestVisitHospital = closestPreviewHospital(visitLocations.map(location => location.name), profile?.practiceLocations);
+  const needsHospitalChoice = Boolean(practices && specialties.length > 1 && selection.specialty && multipleHospitals);
+  const hospitalSelection = visitLocations.find(location => location.name === selection.hospital)
+    ?? visitLocations.find(location => location.name === nearestVisitHospital)
+    ?? visitLocations[0];
+  const waitingForPractice = !hasBookablePractice(selection);
   const availableModes = schedule?.modes ?? (["hospital", "video"] as const).filter(mode => profile?.modes[mode] === true);
   const availableSlots = (date: string, mode = selection.mode, hospital = selection.hospital) => (schedule ? schedule.getSlots(date, mode, hospital, now) : getDesign3BookingSlots(doctor.id, date, mode, hospital, new Date(now), DESIGN16_BOOKING_DAYS, "d20")).filter(slot => slot.available);
   const slots = waitingForPractice ? PREVIEW_SLOTS : availableSlots(selection.date);
@@ -73,6 +80,16 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
       onChange({ ...selection, time: firstAvailableTime });
     }
   }, [waitingForPractice, needsReplacementTime, autoSelectFirst, firstAvailableTime, selection, onChange]);
+  useEffect(() => {
+    const specialty = selection.specialty ?? onlySpecialty;
+    const eligibleLocations = specialty && practices ? locations.filter(location => practices[specialty]?.includes(location.name)) : locations;
+    const nearest = closestPreviewHospital(eligibleLocations.map(location => location.name), profile?.practiceLocations);
+    const validHospital = eligibleLocations.some(location => location.name === selection.hospital);
+    const canDefault = showHospital && (!practices || Boolean(specialty));
+    if (canDefault && nearest && !validHospital) {
+      onChange({ ...selection, ...(specialty ? { specialty } : {}), hospital: nearest });
+    }
+  }, [locations, onChange, onlySpecialty, practices, profile?.practiceLocations, selection, showHospital]);
   const months = [...new Set(dates.map(date => date.slice(0, 7)))].map(month => ({
     key: month,
     label: new Date(`${month}-01T12:00:00Z`).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" }),
@@ -182,7 +199,8 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
     const matching = practices[specialty];
     // A location-first booking already identified the site for the initial speciality choice.
     const keepHospital = !selection.specialty && selection.hospitalConfirmed && matching.includes(selection.hospital);
-    const hospital = keepHospital ? selection.hospital : matching.length === 1 || selection.mode === "video" ? matching[0] : "";
+    const hospital = keepHospital ? selection.hospital : selection.mode === "video" ? matching[0]
+      : closestPreviewHospital(matching, profile?.practiceLocations) ?? matching[0] ?? "";
     modeSelections.current = {};
     changeAvailability({ ...selection, specialty, hospital, hospitalConfirmed: keepHospital ? true : undefined });
   };
@@ -258,8 +276,7 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
       aria-hidden={!showHospital || undefined} inert={!showHospital || undefined} aria-labelledby={`${id}-hospital-title`}>
       <h3 className={styles.fieldTitle} data-appointment-field-heading id={`${id}-hospital-title`}>Hospital</h3>
       <HospitalPicker key={selection.mode} doctor={profile} selectedDate={selection.date} now={now}
-        doctorName={doctor.name} value={selection.hospital} locations={visitLocations}
-        autoOpen={showHospital && multipleHospitals && !selection.hospitalConfirmed && !specialtyClosing} allowPlaceholder={multipleHospitals}
+        doctorName={doctor.name} value={selection.hospital} locations={needsHospitalChoice ? visitLocations : hospitalSelection ? [hospitalSelection] : []}
         showDirections={showHospitalDirections} distanceKm={profile?.practiceLocations?.find(location => location.hospital === selection.hospital)?.distanceKm}
         onChange={chooseHospital} />
     </section>;

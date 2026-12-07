@@ -10,7 +10,8 @@ import DoctorCardTags, { DoctorCardTagClearance, PreviouslyConsultedPill } from 
 import { indiaDate } from "@/features/booking/appointmentTime";
 import { doctorHospitals, readListingParams, withSelectedDoctorHospital, type ConsultationMode, type DoctorListingItem } from "@/features/search/doctorListing";
 import { presentationDoctorName } from "@/features/design-preview/presentationCopy";
-import { getDesign16HospitalPreview, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
+import { closestPreviewHospital, getDesign16HospitalPreview, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
+import { specialtyPractices } from "@/features/booking/design20/specialtyPractices";
 import { design17BookingUrl } from "@/features/search/design17Booking";
 import { design17ProfileUrl } from "@/features/search/design17Profile";
 import ProfileShare from "./ProfileShare";
@@ -54,6 +55,10 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   const officialPortrait = doc.img.startsWith("/images/doctors/d20-real/");
   const thumbnailPortrait = officialPortrait && !doc.img.includes("-profile.");
   const locations = doc.practiceLocations?.length ? doc.practiceLocations.map(location => location.hospital) : doctorHospitals(doc);
+  const listingFilters = readListingParams(new URLSearchParams(listingReturnTo?.split("?")[1] ?? "")).filters;
+  const requestedHospital = listingFilters.hospitals.length === 1
+    ? locations.find(location => location === listingFilters.hospitals[0]) : undefined;
+  const canChooseHospital = Object.keys(specialtyPractices(doc.id) ?? {}).length > 1;
   const [selectedHospital, setSelectedHospital] = useState("");
   const [locOpen, setLocOpen] = useState(false);
   const afterSelection = useSelectionDismiss(locOpen);
@@ -65,7 +70,9 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   const popId = useId();
   const nameId = useId();
   const slotId = useId();
-  const activeHospital = locations.includes(selectedHospital) ? selectedHospital : locations.includes(doc.hospital) ? doc.hospital : locations[0] ?? "";
+  const closestHospital = closestPreviewHospital(locations, doc.practiceLocations);
+  const activeHospital = locations.includes(selectedHospital) ? selectedHospital
+    : requestedHospital ?? closestHospital ?? (locations.includes(doc.hospital) ? doc.hospital : locations[0] ?? "");
   const hospitalNameSplit = activeHospital.lastIndexOf(" ");
   const activePractice = doc.practiceLocations?.find(location => location.hospital === activeHospital);
   const bookingDoctor = activePractice ? {
@@ -73,7 +80,6 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
     availability: activePractice.availability, fee: activePractice.fee,
   } : withSelectedDoctorHospital(doc, [activeHospital]);
   const nearestHospital = nearestPreviewHospital(locations, doc.practiceLocations);
-  const listingFilters = readListingParams(new URLSearchParams(listingReturnTo?.split("?")[1] ?? "")).filters;
   const availabilityFilter = listingFilters.availability;
   const consultationModes = ([mode, mode === "hospital" ? "video" : "hospital"] as ConsultationMode[])
     .filter(value => doc.modes[value] !== false);
@@ -113,7 +119,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   const mobileHospitalName = <span className={styles.mobileHospitalName}>
     <ClinicLocationName location={activeHospital || "Contact NH for hospital details"} truncate className={styles.mobileHospitalLabel} />
     <span className={styles.mobileHospitalMeta}>
-      {locations.length > 1 && <span className={styles.moreLocations} aria-hidden>+{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span>}
+      {locations.length > 1 && canChooseHospital && <span className={styles.moreLocations} aria-hidden>+{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span>}
     </span>
   </span>;
 
@@ -171,7 +177,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
       {expandFromSurface && <div className={styles.morphSurface} aria-hidden data-booking-source-surface />}
       <div className={styles.location} ref={locationRef} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setLocOpen(false); }}>
         <div className={styles.hospitalRow}>
-          {locations.length > 1 ? <button ref={locationButtonRef} type="button" className={`${styles.hospital} ${styles.hospitalSelector}`}
+          {locations.length > 1 && canChooseHospital ? <button ref={locationButtonRef} type="button" className={`${styles.hospital} ${styles.hospitalSelector}`}
             aria-expanded={locOpen} aria-controls={popId}
             aria-label={`${activeHospital}. Change hospital or clinic for ${doc.name}, ${locations.length} locations`} onClick={() => setLocOpen(previous => !previous)}>
             <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}>{activeHospital.slice(0, hospitalNameSplit + 1)}<span className={styles.hospitalNameEnd}>{activeHospital.slice(hospitalNameSplit + 1)}{" "}<span className={styles.moreLocations} aria-hidden>· +{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span></span></span>
