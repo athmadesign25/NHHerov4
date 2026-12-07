@@ -1,13 +1,12 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import type { DoctorListingItem } from "@/features/search/doctorListing";
 import type { Design20CardContent } from "@/features/search/design20CardContent";
 import { duration, ease } from "@/lib/motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DoctorProfileHeroAction from "../DoctorProfileHeroAction";
 import DoctorProfileHeroDetail from "./DoctorProfileHeroDetail";
@@ -34,7 +33,43 @@ export default function DoctorProfileHero2({ doctor, cardContent, qualifications
   const experienceYears = cardContent.experienceValue?.match(/\d+(?:\.\d+)?/)?.[0];
   const initials = doctor.name.replace(/^Dr\.?\s*/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("");
   const hasPortrait = !!doctor.img && failedImage !== doctor.img;
-  return <div className={styles.heroStage}>
+  const nameRef = useRef<HTMLHeadingElement>(null);
+  const shareRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const name = nameRef.current;
+    const control = shareRef.current;
+    if (!name || !control) return;
+    const range = document.createRange();
+    const alignShare = () => {
+      const text = name.firstChild;
+      const box = name.getBoundingClientRect();
+      if (!(text instanceof Text) || !box.width) return;
+      let firstWord: DOMRect | undefined;
+      let lineEnd = box.left;
+      // A whole-line range can include the space where a balanced name wraps.
+      for (const word of text.data.matchAll(/\S+/g)) {
+        range.setStart(text, word.index);
+        range.setEnd(text, word.index + word[0].length);
+        const fragment = range.getClientRects()[0];
+        if (!fragment) continue;
+        firstWord ??= fragment;
+        if (fragment.top > firstWord.top + 1) break;
+        lineEnd = fragment.right;
+      }
+      // Convert the unused width of line one back to layout pixels during hero scaling.
+      const offset = (lineEnd - box.right) * parseFloat(getComputedStyle(name).width) / box.width;
+      control.style.insetInlineStart = `${offset}px`;
+    };
+    alignShare();
+    const observer = new ResizeObserver(alignShare);
+    observer.observe(name);
+    document.fonts.addEventListener("loadingdone", alignShare);
+    return () => {
+      observer.disconnect();
+      document.fonts.removeEventListener("loadingdone", alignShare);
+    };
+  }, [doctor.name, share]);
+  return <div className={styles.heroStage} data-profile-hero-boundary>
   <motion.header className={styles.hero} style={reduced || isMobile ? undefined : heroMotionStyle} aria-labelledby="doctor-profile-name" data-portrait={hasPortrait} data-nav-theme="dark" data-profile-hero>
     <div className={styles.portrait}>
       {hasPortrait ? <Image src={doctor.img} alt={doctor.name} fill sizes="(max-width: 767px) 100vw, 60vw" preload className={styles.photo} onError={() => setFailedImage(doctor.img)} />
@@ -50,17 +85,13 @@ export default function DoctorProfileHero2({ doctor, cardContent, qualifications
         { label: doctor.name },
       ]} />
       <div className={styles.headingRow}>
-      <div className={styles.name}>
-        <h1 id="doctor-profile-name">{doctor.name}</h1>
-        <div className={styles.nameSweep} aria-hidden="true">
-          <TextSweepEffect key={doctor.name} words={[doctor.name]} sweepMs={duration.slowest * 2000}
-            active={!reduced} sweepColor="var(--color-heading-wipe)"
-            finalColor="var(--color-text-inverse)" />
-        </div>
-      </div>
-      {share && <div className={styles.share} data-profile-hero-share>{share}</div>}
+        <h1 ref={nameRef} className={styles.name} id="doctor-profile-name">{doctor.name}</h1>
+        {share && <div ref={shareRef} className={styles.share} data-profile-hero-share>{share}</div>}
       </div>
       <div className={styles.clinicalDetails}>
+        {(doctor.speciality || experienceYears) && <p className={styles.mobileSpeciality}>
+          {doctor.speciality}{experienceYears && <> {doctor.speciality && <span aria-hidden>· </span>}<span className={styles.mobileExperience} aria-label={`${experienceYears}+ years ${cardContent.experienceLabel}`}>{experienceYears}+ yrs</span></>}
+        </p>}
         {(doctor.speciality || experienceYears) && <div className={styles.identityMeta}>
           {doctor.speciality && <DoctorProfileHeroDetail className={styles.speciality} text={doctor.speciality} items={doctor.speciality.split(",").map(item => item.trim()).filter(Boolean)} label="specialties" section={expertiseSection} onNavigate={onSectionNavigate} />}
           {experienceYears && <span className={styles.experience} aria-label={`${experienceYears}+ years ${cardContent.experienceLabel}`}>

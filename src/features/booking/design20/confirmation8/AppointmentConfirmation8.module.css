@@ -7,7 +7,21 @@
 .headingWords { position: relative; display: inline-block; }
 .headingTimer { display: inline-block; min-width: 5ch; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .countdownPill { display: inline-flex; align-items: center; gap: var(--space-8); margin-top: var(--space-12); padding: var(--space-8) var(--space-16); border: var(--space-1) solid color-mix(in srgb, var(--amber-500) 35%, var(--color-surface)); border-radius: var(--radius-full); background: color-mix(in srgb, var(--amber-500) 12%, var(--color-surface)); color: var(--journey-paper-gold); font-size: var(--font-size-sm); line-height: var(--space-20); font-weight: 500; white-space: nowrap; }
-.countdownPill > svg { width: var(--space-20); height: var(--space-20); flex-shrink: 0; }
+/* Time-left stroke: a darker gold line traced over the pill's edge from the
+   centre of the top edge (path from the component), set to the share of the
+   hold still left and eased between the timer's one-second ticks. */
+.countdownPill { position: relative; isolation: isolate; }
+.countdownTrack { position: absolute; inset: calc(var(--space-1) * -1); z-index: -1; width: calc(100% + var(--space-2)); height: calc(100% + var(--space-2)); overflow: visible; pointer-events: none; }
+.countdownProgress {
+  fill: none;
+  stroke: var(--journey-paper-gold);
+  stroke-width: var(--space-2);
+  stroke-linecap: round;
+  stroke-dasharray: 1 1;
+  transition: stroke-dashoffset var(--duration-slowest) linear;
+}
+@media (prefers-reduced-motion: reduce) { .countdownProgress { transition: none; } }
+@media (forced-colors: active) { .countdownProgress { stroke: CanvasText; } }
 .countdownPill .headingTimer { font-size: var(--font-size-base); line-height: var(--space-24); font-weight: 600; }
 .receiptActions { padding-top: var(--space-16); }
 .titleSweep { position: absolute; inset: 0; display: flex; align-items: flex-start; pointer-events: none; }
@@ -15,6 +29,26 @@
 .intro p { margin: var(--space-8) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--space-20); }
 .success { display: grid; place-items: center; flex-shrink: 0; width: var(--space-48); height: var(--space-48); border-radius: var(--radius-full); color: var(--color-text-inverse); background: var(--outcome-color); }
 .success svg { width: var(--space-24); height: var(--space-24); }
+/* The confirmed tick and the pending clock share one drawing grid, and a box
+   sized so each mark spans about 40% of the circle, as status marks usually do. */
+.success .successGlyph { width: var(--space-40); height: var(--space-40); }
+
+/* Pending clock: the face draws in, then the hands sweep into place (minute
+   hand a full turn, hour hand a quarter turn), once, as it appears. Hands
+   pivot on the clock centre, which is the centre of the drawing grid. */
+.clock :is(.clockMinute, .clockHour) { transform-box: view-box; transform-origin: 50% 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .clockFace {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: clockFace var(--duration-slower) var(--ease-out) var(--duration-base) forwards;
+  }
+  .clockMinute { animation: clockMinute var(--duration-slowest) var(--ease-out) var(--duration-slow) both; }
+  .clockHour { animation: clockHour var(--duration-slowest) var(--ease-out) var(--duration-slow) both; }
+}
+@keyframes clockFace { to { stroke-dashoffset: 0; } }
+@keyframes clockMinute { from { opacity: 0; transform: rotate(-360deg); } 20% { opacity: 1; } to { opacity: 1; transform: rotate(0deg); } }
+@keyframes clockHour { from { opacity: 0; transform: rotate(-90deg); } 20% { opacity: 1; } to { opacity: 1; transform: rotate(0deg); } }
 .columns { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--space-24); padding: var(--space-24); }
 .ticket { container-type: inline-size; position: relative; isolation: isolate; min-width: 0; overflow-anchor: none; }
 .surface { --ticket-line: var(--space-1); --ticket-radius: var(--radius-lg); --ticket-notch: var(--space-8); --ticket-wave: var(--space-24); position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
@@ -73,6 +107,7 @@
   .intro { align-items: center; gap: var(--space-12); padding-bottom: var(--space-24); }
   .success { width: var(--space-40); height: var(--space-40); }
   .success svg { width: var(--space-20); height: var(--space-20); }
+  .success .successGlyph { width: var(--space-32); height: var(--space-32); }
   .columns { padding: var(--space-20) var(--space-16); }
   .sidebar { gap: var(--space-16); }
   .footer { padding: 0; }

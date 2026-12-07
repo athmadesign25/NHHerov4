@@ -16,7 +16,7 @@ export default function SecondaryResults({
   return (
     <div className={styles.relatedSpecialtiesSection}>
       <div className={styles.relatedSectionHeader}>
-        <span className={styles.relatedSectionTitle}>RELATED SPECIALTIES & CARE</span>
+        <span className={styles.relatedSectionTitle}>RELATED SPECIALITIES & CARE</span>
       </div>
 
       <div className={styles.relatedTagsGroup}>

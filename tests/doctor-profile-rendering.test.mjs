@@ -36,7 +36,7 @@ registerHooks({
 });
 
 const { capturedDoctorProfiles } = await import("../src/features/search/doctorProfileSource.ts");
-const { masterProfile } = await import("../src/features/search/doctorProfileMaster.ts");
+const { masterProfile } = await import("./fixtures/doctorProfileMaster.ts");
 const { default: SourceSections, getSourceContentSections } = await import("../src/app/doctors/[slug]/design2/DoctorProfileSourceSections2.tsx");
 
 const entities = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0", ndash: "–", mdash: "—", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", hellip: "…", bull: "•", middot: "·", copy: "©", reg: "®", trade: "™" };

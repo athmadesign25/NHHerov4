@@ -9,6 +9,9 @@ import sectionButton from "@/components/ui/SectionButton.module.css";
 
 export interface BlogCtaBannerProps {
   children?: React.ReactNode;
+  content?: React.ReactNode;
+  compact?: boolean;
+  id?: string;
   bg?: "white" | "dark" | "transparent";
   navTheme?: "light" | "dark";
   noPaddingTop?: boolean;
@@ -37,7 +40,7 @@ export interface BlogCtaBannerProps {
 }
 
 export default function BlogCtaBanner({
-  children,
+  children, content, compact = false, id = "consultation",
   bg = "white",
   navTheme = bg === "white" ? "light" : "dark",
   noPaddingTop = false,
@@ -177,8 +180,8 @@ export default function BlogCtaBanner({
 
   return (
     <section
-      id="consultation"
-      className={`${styles.ctaSection} ${bgClass} ${noPaddingTop ? styles.noPaddingTop : ""} ${className || ""}`}
+      id={id}
+      className={`${styles.ctaSection} ${bgClass} ${noPaddingTop ? styles.noPaddingTop : ""} ${compact ? styles.compact : ""} ${className || ""}`}
       data-nav-theme={navTheme}
     >
       <div className={styles.container}>
@@ -186,7 +189,7 @@ export default function BlogCtaBanner({
           {/* Subtle Ambient Radial Glow */}
           <div className={styles.glowRadial} />
 
-          <div className={styles.cardContent}>
+          {content ?? <div className={styles.cardContent}>
             <h2 className={styles.ctaTitle}>
               {sweepTitle ? <TextSweepEffect words={[resolvedTitle]} sweepMs={1200} finalColor="var(--white)" /> : resolvedTitle}
             </h2>
@@ -221,7 +224,7 @@ export default function BlogCtaBanner({
               )}
             </div>
             )}
-          </div>
+          </div>}
         </div>
       </div>
     </section>

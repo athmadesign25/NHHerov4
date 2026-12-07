@@ -35,6 +35,12 @@ development already enables it. This server-only setting does not expose design
 switchers; there is no need to enable `NEXT_PUBLIC_DESIGN_PREVIEW` for this flow.
 Mock draft storage is process-local and is not a production booking backend.
 
+The final profile ships for directory doctors. The fictional master profile and its dummy booking entry are excluded. Profile test fixtures still exercise optional content.
+
+## Page scrollbar
+
+Aditya designed and optimized the shared right-edge page scrollbar. New pages inherit it from the root layout. See [Page scrollbar in the design system](../DESIGN-SYSTEM.md#page-scrollbar) for reuse guidance. The GitHub Actions push check carries the same reminder on branches that contain the workflow.
+
 ## Working and publishing
 
 1. Continue design iteration in `NHHerov4_aditya4` on `aditya4_work`. Keep that
@@ -230,3 +236,15 @@ The profile code audit also identified these existing issues for follow-up:
 
 These audit findings are separate from the requested fixture changes and have
 not been silently redesigned in this handoff.
+
+## Approved handoff for 7 December 2026
+
+The published journey uses the screen selections listed above. This update includes the revised doctor-card action, profile typography and desktop booking bar, shared slot and edit-slot footer, and the latest Summary 5 and Confirmation 8 payment behavior. The fictional review page and its booking demo have been removed. The component tests exercise optional profile fields using data under `tests/fixtures`.
+
+The production build and all 501 tests passed. In local production-mode Chrome checks, a 375px doctor-card booking and a 1440px doctor-profile booking each reached member selection, slot selection, Edit slot, and a confirmed pay-at-hospital outcome. The normal and edit-slot buttons matched at both widths.
+
+## Merging booking motion into a designer branch
+
+Merge the complete `origin/aditya_final2` commit into the receiving branch. Both doctor-card and profile booking actions enter `ExpandingDoctorBooking`. Desktop uses `AppointmentSlotDialog` and `useCardDialogMotion` for the source-to-dialog transition. Mobile uses `MobileAppointmentSheet` for vertical entrance and exit. Keep the shared components, their CSS modules, the motion tokens in `src/lib/motion.ts`, and their reduced-motion handling together when resolving conflicts.
+
+After merging, open booking from a scrolled listing and a profile. Check member selection, speciality and hospital selection, slot selection, Edit slot, payment and the booking outcome. On desktop, check that the dialog opens from the trigger and returns focus on dismissal. On mobile, check that sheets enter vertically and the page underneath stays still. Repeat with reduced motion enabled.

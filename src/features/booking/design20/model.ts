@@ -1,15 +1,16 @@
 import type { AppointmentSelection, PaymentChoice, PreviewReceipt } from "../design7/model";
-import { HOLD_DURATION_MS, sameSelection } from "../design7/model";
+import { sameSelection } from "../design7/model";
 import type { BookingDoctorSummary } from "../types";
 import { appointmentDates, DESIGN16_BOOKING_DAYS } from "../appointmentTime";
 import { getDesign3BookingSlots, isDesign3BookingSlotAvailable } from "../design3Availability";
 import { confirmDesign15, failureHoldExpired, parseDesign15Draft, patientErrors, patientForIdentity, type Design15Draft, type Design15Step } from "../design15/model";
+import { hasBookablePractice, resolvePractice, specialtyPractices } from "./specialtyPractices";
 import type { BookingMemberSelection } from "./memberSelection";
 import { isNewPatientDemoIdentity, type AuthIdentity } from "../design15/auth";
 import { design17Patients } from "../design17/patients";
 import { design17ListingReturnTo } from "@/features/search/design17Navigation";
 import { getAppointmentFee } from "../executiveSlots";
-import { design20VisitPaymentMethods, getDesign20DirectoryDoctor, getDesign20ProfileDoctor } from "@/features/search/design20Directory";
+import { matchesDirectorySpecialty, design20VisitPaymentMethods, getDesign20DirectoryDoctor, getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { doctorProfilePath } from "@/features/search/doctorProfileUrl";
 import { defaultSponsorshipForPatient, design20Pricing, isSponsorshipId, type SponsorshipId } from "./pricing";
 
@@ -41,6 +42,7 @@ export function design20AppointmentDoctor(
   return {
     ...doctor,
     name: profile?.name ?? doctor.name,
+    speciality: selection.specialty ?? doctor.speciality,
     hospital: profile?.hospital ?? doctor.hospital,
     fee: getAppointmentFee(profile?.fee ?? doctor.fee, selection),
     paymentMethods: design20VisitPaymentMethods(doctor, selection.mode),
@@ -114,19 +116,42 @@ export function design20WithBookingMember(draft: Design20Draft, preference: Book
 
 /** The restored featured IDs keep their D20 affiliations throughout the booking journey. */
 export function design20Available(selection: AppointmentSelection, now = Date.now()): boolean {
-  return Boolean(selection.time) && isDesign3BookingSlotAvailable(selection.doctorId, selection.date, selection.time,
+  return Boolean(selection.time) && hasBookablePractice(selection) && isDesign3BookingSlotAvailable(selection.doctorId, selection.date, selection.time,
     selection.mode, selection.hospital, new Date(now), DESIGN16_BOOKING_DAYS, "d20");
+}
+
+/** A different member chooses a practice afresh, keeping the consultation mode and date. */
+export function design20SelectionForMember(draft: Design20Draft, memberId: string, doctor: BookingDoctorSummary): AppointmentSelection {
+  const { selection } = draft;
+  if (!draft.memberSelectionComplete || draft.selectedPatientId === memberId) return selection;
+  const practices = specialtyPractices(doctor.id);
+  const video = selection.mode === "video";
+  const practice = practices ? resolvePractice(practices, [], "", video) : undefined;
+  const hospital = practice?.hospital ?? (video || (doctor.locations?.length ?? 0) <= 1 ? doctor.hospital : "");
+  return { doctorId: doctor.id, mode: selection.mode, date: selection.date, time: "", hospital,
+    ...(practice?.specialty ? { specialty: practice.specialty } : {}) };
 }
 
 export function design20RequestedSelection(doctor: BookingDoctorSummary, params: URLSearchParams, now = Date.now()): AppointmentSelection {
   const locations = doctor.locations ?? [{ name: doctor.hospital, city: doctor.city }];
-  const hospital = locations.find(location => location.name === params.get("hospital"))?.name ?? doctor.hospital;
+  const requestedHospital = locations.find(location => location.name === params.get("hospital"))?.name;
   const mode = params.get("mode") === "video" ? "video" : "hospital";
+  const practices = specialtyPractices(doctor.id);
+  const savedSpecialty = params.get("bookingSpecialty");
+  const filteredHospitals = params.getAll("hospitals").filter(name => locations.some(location => location.name === name));
+  const explicitHospital = params.has("bookingPractice") || params.has("step") || savedSpecialty ? requestedHospital
+    : filteredHospitals.length === 1 ? filteredHospitals[0] : undefined;
+  const practice = practices && resolvePractice(practices, savedSpecialty ? [savedSpecialty]
+    : Object.keys(practices).filter(name => matchesDirectorySpecialty(name, params.getAll("specialties"))),
+    explicitHospital ?? "", mode === "video");
+  const hospital = practice ? practice.hospital : requestedHospital ?? doctor.hospital;
   const dates = appointmentDates(now, DESIGN16_BOOKING_DAYS);
   const requested = params.get("date");
   const date = requested && dates.includes(requested) ? requested
-    : dates.find(day => getDesign3BookingSlots(doctor.id, day, mode, hospital, new Date(now), DESIGN16_BOOKING_DAYS, "d20").some(slot => slot.available)) ?? dates[0];
-  return { doctorId: doctor.id, mode, hospital, date, time: "" };
+    : dates.find(day => getDesign3BookingSlots(doctor.id, day, mode, hospital || doctor.hospital, new Date(now), DESIGN16_BOOKING_DAYS, "d20").some(slot => slot.available)) ?? dates[0];
+  return { doctorId: doctor.id, mode, hospital, date, time: "",
+    ...(params.has("bookingPractice") && requestedHospital === hospital && mode === "hospital" ? { hospitalConfirmed: true } : {}),
+    ...(practice?.specialty ? { specialty: practice.specialty } : {}) };
 }
 
 export function confirmDesign20(draft: Design20Draft, authenticated: boolean, paid: boolean, now = Date.now()): PreviewReceipt | null {
@@ -180,7 +205,7 @@ export function design20SavedAppointment(draft: Design20Draft, selection: Appoin
 /** Browser Back from the summary restores its edited choices; explicit listing actions keep their own context. */
 export function design20CanRestoreSelection(saved: Design15Draft | null, requested: AppointmentSelection, dateExplicit: boolean, resume = false, returnFromSummary = false): boolean {
   return Boolean(saved && saved.doctorId === requested.doctorId && !saved.receipt && (returnFromSummary || (
-    saved.selection.mode === requested.mode && saved.selection.hospital === requested.hospital &&
+    saved.selection.mode === requested.mode && saved.selection.hospital === requested.hospital && saved.selection.specialty === requested.specialty &&
     (resume || !dateExplicit || saved.selection.date === requested.date)
   )));
 }
@@ -213,12 +238,25 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
   if (reservationSkipped !== undefined && typeof reservationSkipped !== "boolean") return null;
   if (paymentRecovery && (!raw.identity || !raw.selectedPatientId || !raw.failureHold || raw.receipt || raw.payment !== "online")) return null;
   if (reservationSkipped && (!paymentRecovery || raw.stage !== "review")) return null;
+  const selectionInput = raw.selection as Partial<AppointmentSelection> | null;
+  const practices = specialtyPractices(raw.doctorId);
+  if (selectionInput?.specialty !== undefined && (!practices || typeof selectionInput.specialty !== "string"
+    || !Object.hasOwn(practices, selectionInput.specialty)
+    || (selectionInput.hospital && !practices[selectionInput.specialty].includes(selectionInput.hospital))
+    || (selectionInput.time && !selectionInput.hospital))) return null;
   if (raw.identity) {
     // An optional online attempt never changes the existing hospital receipt
     // until it succeeds. Validate the receipt normally, then restore its overlay.
     const confirmedGateway = Boolean(raw.receipt && raw.stage === "payment" && raw.payment === "hospital");
     const safe = parseDesign15Draft(confirmedGateway ? { ...raw, stage: "confirmation" } : raw, raw.doctorId);
     if (!safe) return null;
+    if (practices && !safe.receipt && !safe.selection.specialty && safe.selection.hospital) {
+      const inferred = resolvePractice(practices, [], safe.selection.hospital).specialty;
+      if (inferred) {
+        safe.selection = { ...safe.selection, specialty: inferred };
+        if (safe.failureHold) safe.failureHold = { ...safe.failureHold, selection: { ...safe.selection } };
+      }
+    }
     return {
       ...safe,
       ...(raw.needsReplacementTime && !safe.selection.time && !safe.receipt ? { needsReplacementTime: true } : {}),
@@ -230,7 +268,7 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
       ...(paymentRecovery ? { paymentRecovery } : {}),
       ...(confirmedPaymentPending && safe.receipt ? {
         confirmedPaymentPending,
-        confirmedRetryUntil: typeof confirmedRetryUntil === "number" ? confirmedRetryUntil : safe.receipt.createdAt + HOLD_DURATION_MS,
+        confirmedRetryUntil: undefined,
       } : {}),
       ...(reservationSkipped ? { reservationSkipped } : {}),
     };
@@ -251,6 +289,8 @@ export function design20ListingReturnTo(returnTo: string): string {
   safe.searchParams.delete("bookingMode");
   safe.searchParams.delete("bookingResume");
   safe.searchParams.delete("bookingEntry");
+  safe.searchParams.delete("bookingSpecialty");
+  safe.searchParams.delete("bookingPractice");
   safe.searchParams.delete("hospital");
   safe.searchParams.delete("date");
   safe.searchParams.delete("step");
@@ -269,6 +309,7 @@ export function design20InlineUrl(draft: Design15Draft, returnTo: string): strin
   // independent. Returning from review must not refilter neighbouring cards.
   url.searchParams.set("bookingMode", draft.selection.mode);
   url.searchParams.set("hospital", draft.selection.hospital);
+  if (draft.selection.specialty) url.searchParams.set("bookingSpecialty", draft.selection.specialty);
   url.searchParams.set("date", draft.selection.date);
   return `${url.pathname}?${url.searchParams}`;
 }
@@ -297,6 +338,7 @@ export function design20BackUrl(draft: Design15Draft, returnTo: string, bookingE
   url.searchParams.set("bookingResume", "1");
   url.searchParams.set("mode", draft.selection.mode);
   url.searchParams.set("hospital", draft.selection.hospital);
+  if (draft.selection.specialty) url.searchParams.set("bookingSpecialty", draft.selection.specialty);
   url.searchParams.set("date", draft.selection.date);
   return `${url.pathname}?${url.searchParams}`;
 }
@@ -304,6 +346,7 @@ export function design20BackUrl(draft: Design15Draft, returnTo: string, bookingE
 export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingEntry?: string | null): string {
   const params = new URLSearchParams({ design: "d20", returnTo: design20ListingReturnTo(returnTo),
     mode: draft.selection.mode, hospital: draft.selection.hospital, date: draft.selection.date });
+  if (draft.selection.specialty) params.set("bookingSpecialty", draft.selection.specialty);
   const entry = design20ProfileEntryUrl(bookingEntry, draft.doctorId);
   if (entry) params.set("bookingEntry", entry);
   if (draft.receipt) {

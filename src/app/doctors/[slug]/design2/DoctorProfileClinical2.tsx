@@ -9,13 +9,13 @@ import styles from "./DoctorProfileDesign2.module.css";
 export default function DoctorProfileClinical2({ doctor, content, section, children }: { doctor: DoctorListingItem; content: DoctorProfilePreviewContent; section?: "overview" | "expertise" | "background"; children?: ReactNode }) {
   const { editorial, expertise, treatments, qualifications, hasBackground, hasClinicalDetails, sampleFields } = content;
   return <>
-    {(!section || section === "overview") && !!editorial?.summary.length && <section id="profile-overview" className={styles.chapter} aria-labelledby="profile-about-heading">
+    {(!section || section === "overview") && !!editorial?.summary.length && <section id="profile-overview" className={`${styles.chapter} ${styles.readingChapter}`} aria-labelledby="profile-about-heading">
       <header className={styles.chapterHeading}><h2 id="profile-about-heading">About</h2><ProfileSampleLabel show={sampleFields.includes("summary")} /></header>
       <div className={styles.prose}>{editorial.summary.map(paragraph => <p key={paragraph}>{paragraph}</p>)}</div>
     </section>}
-    {(!section || section === "expertise") && hasClinicalDetails && <section id="profile-expertise" className={styles.chapter} aria-labelledby="profile-expertise-heading">
+    {(!section || section === "expertise") && hasClinicalDetails && <section id="profile-expertise" className={`${styles.chapter} ${styles.readingChapter}`} aria-labelledby="profile-expertise-heading">
       <header className={styles.chapterHeading}><h2 id="profile-expertise-heading">Areas of expertise</h2><ProfileSampleLabel show={sampleFields.includes("expertise")} /></header>
-      <div className={styles.chapterContent}>
+      <div className={`${styles.chapterContent} ${styles.expertiseGroups}`}>
         {!!expertise.length && <ul className={styles.expertise}>{expertise.map(item => <li key={item}>{item}</li>)}</ul>}
         {!!treatments.length && <div className={styles.subsection}><h3>Conditions & treatments<ProfileSampleLabel show={sampleFields.includes("treatments")} /></h3>
           <ul className={styles.clinicalList}>{treatments.slice(0, 6).map(item => <li key={item}>{item}</li>)}</ul>
@@ -23,7 +23,7 @@ export default function DoctorProfileClinical2({ doctor, content, section, child
         </div>}
       </div>
     </section>}
-    {(!section || section === "background") && (hasBackground || !!content.publications.length || !!doctor.designation?.trim()) && <section id="profile-background" className={styles.chapter} aria-labelledby="profile-background-heading">
+    {(!section || section === "background") && (hasBackground || !!content.publications.length || !!doctor.designation?.trim()) && <section id="profile-background" className={`${styles.chapter} ${styles.readingChapter}`} aria-labelledby="profile-background-heading">
       <header className={styles.chapterHeading}><h2 id="profile-background-heading">Professional background</h2></header>
       <div className={styles.chapterContent}>
         {!!doctor.designation && <div className={styles.professionalRole}><h3>Current role</h3><p>{doctor.designation}</p></div>}

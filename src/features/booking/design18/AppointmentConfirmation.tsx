@@ -1,17 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Check, MapPin, UserRound, Video } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin, UserRound, Video } from "lucide-react";
 import type { BookingDoctorSummary } from "../types";
 import type { Design15Draft } from "../design15/model";
 import { formatBookingDate } from "../format";
 import { appointmentPricing } from "../design17/pricing";
+import DrawnCheck from "@/features/booking/shared/DrawnCheck";
 import styles from "../design17/Booking.module.css";
 
 export default function AppointmentConfirmation({ doctor, draft, payableAmount, coveredByBenefits = false }: { doctor: BookingDoctorSummary; draft: Design15Draft; payableAmount?: string; coveredByBenefits?: boolean }) {
   const patient = draft.patients.find(item => item.id === draft.selectedPatientId)?.patient;
   const pricing = appointmentPricing(doctor.fee, draft.discountCode);
   return <section className={`${styles.panel} ${styles.confirmation}`} aria-labelledby="d18-confirmation-title">
-    <header className={styles.confirmationHeading}><div className={styles.confirmed}><Check size={26} aria-hidden /></div><div><h2 id="d18-confirmation-title">Your appointment is confirmed</h2><p className={styles.muted}>You’ll receive a confirmation email and SMS on your registered email address and mobile number.</p></div></header>
+    <header className={styles.confirmationHeading}><div className={styles.confirmed}><DrawnCheck size={26} /></div><div><h2 id="d18-confirmation-title">Your appointment is confirmed</h2><p className={styles.muted}>You’ll receive a confirmation email and SMS on your registered email address and mobile number.</p></div></header>
     <div className={styles.reviewDoctor}><Image src={doctor.img || "/images/misc/doctor_avatar_male_v2.png"} alt="" width={48} height={48} sizes="48px" /><div><strong>{doctor.name}</strong><p className={styles.muted}>{doctor.speciality}</p></div></div>
     <div className={styles.reviewRecap}>
       <div className={styles.reviewSlot}><CalendarDays size={17} aria-hidden /><div><span className={styles.slotLabel}>Date & time</span><strong>{formatBookingDate(draft.selection.date)} · {draft.selection.time}</strong></div></div>

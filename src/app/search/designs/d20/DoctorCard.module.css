@@ -235,10 +235,6 @@
   padding-block-end: var(--sp-3);
   scroll-padding-block-end: var(--sp-3);
 }
-/* Appointment, price and action form one summary group. Tighten inside that
-   group while preserving the separation from the date and time controls. */
-:global([data-design="d21"]) .card .footer { gap: var(--sp-1); }
-:global([data-design="d21"]) .card .reassurance { padding-block: 0; }
 .times[data-fade-start="true"] { --fade-start: var(--slot-arrow-fade); --fade-clear-start: var(--slot-arrow-clear); }
 .times[data-fade-end="true"] { --fade-end: var(--slot-arrow-fade); --fade-clear-end: var(--slot-arrow-clear); }
 .times button { min-width: 0; padding-inline: var(--sp-2); font-variant-numeric: tabular-nums; }
@@ -255,20 +251,6 @@
 /* Reserve the summary in flow; only its soft upper edge overlaps the scroller.
    This keeps time-button hit areas clear while content still passes beneath glass. */
 .footer { position: relative; flex-shrink: 0; z-index: 3; display: grid; gap: var(--sp-2); margin: calc(var(--sp-2) * -1) var(--sp-1) var(--sp-1); padding: var(--sp-2); border-radius: var(--radius-lg); background: var(--d20-summary-glass); box-shadow: inset 0 0 0 1px var(--d7-border), inset 0 1px 0 color-mix(in srgb, var(--color-text-inverse) 65%, transparent), 0 calc(var(--sp-1) * -1) var(--sp-3) color-mix(in srgb, var(--d7-bg) 10%, transparent); backdrop-filter: blur(var(--d20-summary-blur)) saturate(108%); -webkit-backdrop-filter: blur(var(--d20-summary-blur)) saturate(108%); }
-.reassurance { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--sp-2); padding-block: calc(var(--sp-1) / 2); }
-.slotSummary { min-width: 0; }
-.slotSummary > div > span, .price span { display: block; color: var(--d7-muted); font-size: var(--font-size-xs); font-weight: 400; line-height: 1.5; }
-.slotSummary strong { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-4); margin-top: calc(var(--sp-1) / 2); font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; }
-.slotSummary strong > span { white-space: nowrap; }
-.slotSeparator { color: var(--d7-muted); }
-@media (max-width: 639px) {
-  .slotSummary strong { color: var(--d7-muted); font-size: var(--font-size-xs); font-weight: 500; line-height: var(--leading-normal); }
-}
-.paymentRow { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sp-3); min-width: 0; }
-.price { display: flex; flex-direction: column; gap: var(--space-1); text-align: start; }
-.price > span { white-space: nowrap; line-height: 1; }
-.price strong { display: block; margin: 0; font-size: var(--font-size-base); line-height: 1.2; font-weight: 600; letter-spacing: -.015em; }
-.continue { display: flex; width: 100%; min-width: 0; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--sp-6); padding: var(--sp-1); border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-text-inverse); font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; transition: background-color var(--transition-fast); }
 .notice { margin: 0 0 var(--sp-1); padding: var(--sp-1); border-radius: var(--radius-sm); background: var(--d7-accent-soft); color: var(--d7-text); font-size: var(--font-size-sm); line-height: 1.5; }
 .hint { margin: 0; color: var(--d7-muted); font-size: var(--font-size-sm); line-height: 1.5; }
 .members { min-width: 0; }
@@ -297,7 +279,6 @@
   .sectionHeading button:hover, .addMember:hover { color: var(--color-primary); text-decoration: underline; text-underline-offset: calc(var(--sp-1) / 2); }
   .dates, .times, .dates button, .times button { cursor: grab; }
   .dates[data-dragging="true"], .times[data-dragging="true"], .dates[data-dragging="true"] button, .times[data-dragging="true"] button { cursor: grabbing; }
-  .continue:hover:not(:disabled) { background: var(--color-primary-dark); }
 }
 .dates button[aria-pressed="true"]:active { color: var(--d3-ui-selection-pressed, var(--d3-ui-selection-label, var(--color-emergency))); }
 @media (prefers-reduced-motion: reduce) { .card * { transition: none; } }
@@ -317,9 +298,7 @@
 }
 
 .identity h2 > span { display: block; }
-@media (max-width: 374px) { .paymentRow { gap: var(--sp-2); } }
 
-.actionSlot { min-width: 0; }
 
 /* Use the toolbar glass over real scrolling content, not a text-opacity mask. */
 .textHeader { z-index: 5; overflow: visible; }
@@ -354,8 +333,6 @@
 .textHeader + .scrollArea > [data-card-scrollbar]:hover > div,
 .textHeader + .scrollArea[data-dragging="true"] > [data-card-scrollbar] > div { background: color-mix(in srgb, var(--d17-lite-ink) 25%, transparent); }
 
-.slotSummaryValue { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); }
-.slotSummaryValue strong { margin-top: 0; }
 
 /* Dates and time chips share neutral default and hover text. */
 @media (hover: hover) {
@@ -370,5 +347,27 @@
 .member:active:not(:disabled) { background: var(--color-menu-pressed); }
 
 @media (max-width: 767px) {
-  .continue, .nextAvailableCta { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
+  .nextAvailableCta { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
+}
+
+.practiceFields { display: grid; gap: var(--space-12); min-width: 0; }
+.pendingPractice { position: relative; }
+.pendingPractice > [inert] { visibility: hidden; }
+.picker[data-waiting-for-practice] > section[inert] { opacity: .5; }
+.pendingPractice > p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  text-align: center;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+@media (min-width: 640px) {
+  .practiceFields { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-16); }
+  :global([data-centered-booking]) :global([data-appointment-booking-panel]):has(.practiceFields) {
+    height: var(--slot-dialog-height, auto);
+  }
 }

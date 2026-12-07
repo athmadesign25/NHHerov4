@@ -46,6 +46,10 @@ Short version:
 
 ---
 
+## Page scrollbar
+
+Aditya designed and optimized the shared **right-edge page scrollbar** for the NH website. The root layout mounts [PageScrollbar](src/components/ui/PageScrollbar.tsx) once. Let the document scroll on new pages to inherit it automatically. Its [CSS module](src/components/ui/PageScrollbar.module.css) owns the thumb, idle fade and reduced-motion treatment. Touch devices and high-contrast settings use the platform scrollbar. Dialogs and independently scrolling panels manage their own scrolling.
+
 ## Patterns you will need
 
 ### Colour at an opacity

@@ -36,7 +36,7 @@ interface Props {
   onPayAtHospital?: () => void;
 }
 
-export default function AppointmentConfirmation8({ doctor, draft, pricing, headingRef, recovery, busy, confirmedRetrySeconds = 0, onPayOnline, onPayAtHospital }: Props) {
+export default function AppointmentConfirmation8({ doctor, draft, pricing, headingRef, recovery, busy, onPayOnline, onPayAtHospital }: Props) {
   const id = useId();
   const mobile = useMobileSummarySheet();
   const [calendarReady, setCalendarReady] = useState(false);
@@ -60,19 +60,20 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
   const recoveryActions = recovery && <PendingPaymentActions recovery={recovery} covered={pricing.minorUnits.total === 0} />;
   const homeAction = <Link href="/" className={styles.secondary}>Back to home</Link>;
   const onlineAction = <button type="button" className={styles.home} disabled={busy} onClick={onPayOnline}>Pay online</button>;
+  const onlineActions = <div className={styles.actionChoices}>{homeAction}{onlineAction}</div>;
   const retryActions = <div className={styles.actionChoices}>
-    <button type="button" className={styles.home} disabled={busy} onClick={onPayOnline}>Retry payment</button>
     <button type="button" className={styles.secondary} disabled={busy} onClick={onPayAtHospital}>Pay at hospital</button>
+    <button type="button" className={styles.home} disabled={busy} onClick={onPayOnline}>Retry payment</button>
   </div>;
   const mobileActions = recovery ? recoveryActions : paymentPending ? retryActions : canPayOnline
-    ? <div className={styles.actionChoices}>{onlineAction}{homeAction}</div>
+    ? onlineActions
     : <div className={styles.completedActions}>{homeAction}</div>;
   let paymentActions = mobile ? null : recoveryActions;
   if (paymentPending) {
     paymentActions = <div className={styles.pendingPayment}>
       <div className={styles.paymentPrompt}>
-        <h3>Complete your payment</h3>
-        <p>Pay online now to skip the billing queue.</p>
+        <h3>Payment pending</h3>
+        <p>Your payment wasn’t completed. Retry online or pay at reception when you arrive.</p>
       </div>
       {!mobile && retryActions}
     </div>;
@@ -80,14 +81,13 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
     paymentActions = <div className={styles.onlineNudge}>
       <h3>Skip the billing queue</h3>
       <p>Pay {pricing.total} online now to skip the billing queue.</p>
-      {!mobile && onlineAction}
+      {!mobile && onlineActions}
     </div>;
   }
 
-  return <article className={styles.confirmation} aria-labelledby={`${id}-title`} data-confirmation-ticket data-outcome={paymentPending ? "payment-pending" : outcome}>
+  return <article className={styles.confirmation} aria-labelledby={`${id}-title`} data-confirmation-ticket data-outcome={outcome}>
     <BookingOutcomeIntro outcome={outcome} titleId={`${id}-title`} headingRef={headingRef} seconds={recovery?.seconds}
-      retrySeconds={paymentPending ? confirmedRetrySeconds : undefined}
-      description={paymentPending ? "Your slot is reserved. Pay online or at the hospital." : hospitalPayable ? helper : undefined} />
+      description={paymentPending ? "Payment is pending. Pay online or at the hospital." : hospitalPayable ? helper : undefined} />
 
     <div ref={container} className={styles.ticket} data-outcome-paper>
       <ConfirmationTicketSurface />
@@ -119,7 +119,7 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
       </div>
       <div data-confirmation-tear><NHCareDownloadStrip /></div>
     </div>
-    {(mobile || (!recovery && !paymentPending)) && <BookingActionDock label="Appointment actions" obscured={draft.stage === "payment"}>
+    {(mobile || (!recovery && !paymentPending && !canPayOnline)) && <BookingActionDock label="Appointment actions" obscured={draft.stage === "payment"}>
       <div className={styles.footer}>
         {mobile ? mobileActions : <div className={styles.completedActions}>{homeAction}</div>}
       </div>

@@ -15,6 +15,7 @@
   display: flex;
   flex-direction: column;
 }
+.menu[data-picker-field="speciality"]:popover-open { --overlay-enter-y: 0; }
 
 .menu .options {
   --color-sheet-row-divider: var(--color-border);

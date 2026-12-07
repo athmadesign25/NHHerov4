@@ -416,7 +416,9 @@
   --booking-heading-weight: 600;
   --booking-applied-badge-fill: #dcfae6;
   --booking-applied-badge-ink: #067647;
-  --booking-mobile-card-action-share: calc(6 / 11);
+  --booking-mobile-card-action-share: 0.6;
+  /* 197px of the 343px footer content at a 375px phone width. */
+  --booking-mobile-sheet-action-share: calc(197 / 343);
   --booking-mobile-cta-height: calc(var(--space-40) + var(--space-4));
   --booking-text-highlight: #d2e3fc;
   --booking-popover-fill: var(--color-surface);

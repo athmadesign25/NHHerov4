@@ -40,7 +40,7 @@ export default function AppointmentSlotDialog(props: Props) {
       });
     };
   }, [sourceCardRef, returnFocusRef]);
-  if (mobile) return <MobileAppointmentSheet cardFooter changingMember={props.changingMember} labelledBy={labelledBy} onClose={onClose} suspended={suspended} sourceCardRef={sourceCardRef}>
+  if (mobile) return <MobileAppointmentSheet cardFooter changingMember={props.changingMember} labelledBy={labelledBy} onClose={onClose} suspended={suspended}>
     {children}
   </MobileAppointmentSheet>;
   // A member form can change steps without rendering the surrounding card.

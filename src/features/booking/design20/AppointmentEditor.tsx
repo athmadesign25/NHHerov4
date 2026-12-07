@@ -10,6 +10,7 @@ import AppointmentSlotDialog from "../components/AppointmentSlotDialog";
 import AppointmentBookingPanel from "../components/AppointmentBookingPanel";
 import { useAppointmentSheetViewport } from "../components/useMobileBookingSheet";
 import type { SavedPatient } from "../design14/patients";
+import { hasBookablePractice } from "./specialtyPractices";
 import { formatConsultationFee } from "./pricing";
 import { getAppointmentFee } from "../executiveSlots";
 
@@ -26,7 +27,8 @@ interface Props {
 
 /** Edits stay local until an available appointment is explicitly saved. */
 export default function AppointmentEditor({ doctor, member, returnFocusRef, selection, now: flowNow, busy = false, onSave, onCancel }: Props) {
-  const [draft, setDraft] = useState<AppointmentSelection>(() => ({ ...selection }));
+  const [draft, setDraft] = useState<AppointmentSelection>(() => selection.mode === "hospital" && selection.hospital
+    ? { ...selection, hospitalConfirmed: true } : { ...selection });
   const [needsReplacementTime, setNeedsReplacementTime] = useState(false);
   const [lastChecked, setLastChecked] = useState(flowNow);
   const now = Math.max(lastChecked, flowNow);
@@ -42,7 +44,7 @@ export default function AppointmentEditor({ doctor, member, returnFocusRef, sele
   const availableModes = (["hospital", "video"] as const).filter(mode => profile?.modes[mode] === true);
   const slotsFor = (date: string) => getDesign3BookingSlots(doctor.id, date, draft.mode, draft.hospital, new Date(now), DESIGN16_BOOKING_DAYS, "d20").filter(slot => slot.available);
   const slots = slotsFor(draft.date);
-  const validSelection = draft.doctorId === doctor.id && availableModes.includes(draft.mode) && dates.includes(draft.date) && slots.some(slot => slot.time === draft.time);
+  const validSelection = draft.doctorId === doctor.id && hasBookablePractice(draft) && availableModes.includes(draft.mode) && dates.includes(draft.date) && slots.some(slot => slot.time === draft.time);
   const showSlotWarning = needsReplacementTime || Boolean(draft.time && !validSelection);
 
   const save = () => {

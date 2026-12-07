@@ -2,7 +2,7 @@ import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import type { PatientDraft } from "../design7/model";
 import { memberDescription } from "../design20/summary5/presentation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { Check } from "lucide-react";
+import DrawnCheck from "@/features/booking/shared/DrawnCheck";
 import { duration, ease } from "@/lib/motion";
 import styles from "./AppointmentPatientRow.module.css";
 
@@ -21,7 +21,7 @@ export default function AppointmentPatientRow({ patient, busy = false, feedback,
         <span role="status" className={styles.status}>
           <AnimatePresence>
             {feedback && <motion.small className={styles.feedback} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.fast, ease: ease.out }}>
-              <Check aria-hidden />
+              <DrawnCheck />
               {feedback === "Member added successfully"
                 ? <>Member added<span className={styles.successSuffix}> successfully</span></>
                 : feedback}

@@ -1,12 +1,14 @@
 "use client";
 
 import useSelectionDismiss from "@/components/ui/useSelectionDismiss";
-import { useCallback, useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { getDesign16HospitalPreview, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
 import { getDesign20Availability } from "@/features/search/design20Availability";
 import { withSelectedDoctorHospital, type DoctorListingItem } from "@/features/search/doctorListing";
+import { useDoctorDetailsSheet } from "./DoctorDetailsSheet";
+import useBookingPicker from "./useBookingPicker";
 import HospitalLocationMenu from "./HospitalLocationMenu";
 import HospitalLocationOption from "./HospitalLocationOption";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
@@ -22,27 +24,28 @@ interface Props {
   locations: { name: string }[];
   value: string;
   onChange: (value: string) => void;
+  allowPlaceholder?: boolean;
+  autoOpen?: boolean;
   showDirections?: boolean;
   distanceKm?: number;
 }
 
 /** Keeps a single practice location quiet, with a glass picker when there are choices. */
-export default function HospitalPicker({ doctor, doctorName, selectedDate, now, locations, value, onChange, showDirections = false, distanceKm }: Props) {
-  const [open, setOpen] = useState(false);
+export default function HospitalPicker({ doctor, doctorName, selectedDate, now, locations, value, onChange, allowPlaceholder = false, autoOpen = false, showDirections = false, distanceKm }: Props) {
+  const { trigger, open, close, toggle } = useBookingPicker(autoOpen);
+  const sheet = useDoctorDetailsSheet();
   const afterSelection = useSelectionDismiss(open);
   const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const names = [...new Set(locations.map(location => location.name).filter(Boolean))];
-  const hospital = names.includes(value) ? value : names[0] ?? value;
-  const lastSpace = hospital.lastIndexOf(" ");
+  const hospital = names.includes(value) ? value : allowPlaceholder ? "" : names[0] ?? value;
+  const label = hospital || "Choose hospital";
+  const lastSpace = label.lastIndexOf(" ");
   const nearestHospital = nearestPreviewHospital(names, doctor?.practiceLocations);
-  const directions = showDirections && <HospitalDirections location={hospital} distanceKm={distanceKm} />;
+  const directions = hospital && showDirections && <HospitalDirections location={hospital} distanceKm={distanceKm} />;
 
-  const close = useCallback(() => setOpen(false), []);
-
-  const namePrefix = hospital.slice(0, lastSpace + 1);
-  const nameEnd = hospital.slice(lastSpace + 1);
+  const namePrefix = label.slice(0, lastSpace + 1);
+  const nameEnd = label.slice(lastSpace + 1);
 
   if (names.length <= 1) return (
     <div className={showDirections ? styles.hospitalRow : undefined}>
@@ -52,15 +55,15 @@ export default function HospitalPicker({ doctor, doctorName, selectedDate, now, 
 
   return (
     <div className={styles.picker} ref={root} onBlur={event => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      if (!sheet && event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) close();
     }}>
       <div className={showDirections ? styles.hospitalRow : undefined}>
         <label className={styles.mobilePrefix} htmlFor={`${panelId}-trigger`}>{namePrefix}</label>
         <span className={styles.nameAndDirections}>
           <button ref={trigger} type="button" id={`${panelId}-trigger`} data-appointment-hospital-control
             className={`${styles.hospital} ${styles.trigger}`} aria-expanded={open} aria-controls={panelId}
-            aria-label={`${hospital}. Change hospital or clinic for ${doctorName}`}
-            onClick={() => setOpen(previous => !previous)}>
+            aria-label={hospital ? `${hospital}. Change hospital or clinic for ${doctorName}` : "Choose hospital"}
+            onClick={toggle}>
             <span><span className={styles.buttonPrefix}>{namePrefix}</span><span className={styles.nameEnd}>{nameEnd}<ChevronDown className={styles.chevron} size={14} aria-hidden /></span></span>
           </button>
           {directions}
@@ -77,7 +80,7 @@ export default function HospitalPicker({ doctor, doctorName, selectedDate, now, 
             nearest={name === nearestHospital} distanceKm={distance} onSelect={() => {
               onChange(name);
               afterSelection(name !== hospital, () => {
-                setOpen(false);
+                close();
                 trigger.current?.focus({ preventScroll: true });
               });
             }}>

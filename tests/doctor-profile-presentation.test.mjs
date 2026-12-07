@@ -30,7 +30,7 @@ registerHooks({
 
 const { capturedDoctorProfiles, capturedProfileToDoctor, getCapturedDoctorProfileBySlug } = await import("../src/features/search/doctorProfileSource.ts");
 const { getDoctorProfilePresentation, youtubeId } = await import("../src/features/search/doctorProfilePresentation.ts");
-const { masterDoctor, masterProfile } = await import("../src/features/search/doctorProfileMaster.ts");
+const { masterDoctor, masterProfile } = await import("./fixtures/doctorProfileMaster.ts");
 const { getDesign20DirectoryDoctor, getDesign20BookingDoctor, getDesign20ProfileDoctor } = await import("../src/features/search/design20Directory.ts");
 const { design20RequestedSelection } = await import("../src/features/booking/design20/model.ts");
 
@@ -67,7 +67,7 @@ test("every published hospital remains selected through slot entry and booking s
     if (!doctor) continue;
     const booking = getDesign20BookingDoctor(doctor.id);
     for (const location of source.overview.locations) {
-      const query = new URLSearchParams({ hospital: location.name, mode: "hospital" });
+      const query = new URLSearchParams({ hospital: location.name, mode: "hospital", bookingPractice: "1" });
       assert.ok(booking.locations.some(item => item.name === location.name));
       assert.equal(design20RequestedSelection(booking, query).hospital, location.name);
       assert.equal(getDesign20ProfileDoctor(doctor.id, query).hospital, location.name);

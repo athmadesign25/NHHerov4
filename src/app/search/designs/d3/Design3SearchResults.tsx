@@ -55,7 +55,7 @@ import SearchHeader from "./SearchHeader";
 import SearchState,{ ResultSkeletons } from "./SearchState";
 import SidebarDoctorFilters from "./SidebarDoctorFilters";
 const titles: Record<SearchTabId, string> = {
-    doctors: "Find the right doctor", hospitals: "Find a hospital or clinic", specialties: "Explore our specialties",
+    doctors: "Find the right doctor", hospitals: "Find a hospital or clinic", specialties: "Explore our specialities",
     treatments: "Explore treatments & procedures", packages_tests: "Health packages & tests", articles: "Health articles & insights",
 };
 interface Props {
@@ -408,12 +408,15 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
             visitedCards.current.add(doctor.id);
             const next = new URLSearchParams(searchParams.toString());
             next.delete("bookingResume");
+            next.delete("bookingSpecialty");
+            next.delete("bookingPractice");
             next.set("design", "d21");
             next.set("booking", doctor.id);
             next.set("bookingMode", selectedMode);
             next.set("hospital", doctor.hospital);
-            const cardDate = event.currentTarget instanceof HTMLAnchorElement
-                ? new URL(event.currentTarget.href).searchParams.get("date") : null;
+            const cardParams = event.currentTarget instanceof HTMLAnchorElement ? new URL(event.currentTarget.href).searchParams : null;
+            if (cardParams?.has("bookingPractice")) next.set("bookingPractice", "1");
+            const cardDate = cardParams?.get("date");
             if (customDate || cardDate)
                 next.set("date", customDate || cardDate!);
             else

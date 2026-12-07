@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type ComponentProps } from "react";
 import { AnimatePresence, LayoutGroup } from "framer-motion";
-import { getDesign20BookingDoctor } from "@/features/clinical-library/features/search/design20Directory";
+import { getDesign20BookingDoctor } from "@/features/search/design20Directory";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { design20RequestedSelection } from "@/features/booking/design20/model";
 import { presentationDoctorName } from "@/features/design-preview/presentationCopy";
