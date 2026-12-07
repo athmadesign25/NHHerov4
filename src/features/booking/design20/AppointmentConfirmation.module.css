@@ -33,7 +33,7 @@
 
 .page.page:is([data-booking-outcome="failed"], [data-booking-outcome="cancelled"]) { --outcome-fade: var(--amber-500); }
 .page.page:is([data-booking-outcome="reserved"], [data-booking-outcome="payment-pending"]) { --outcome-fade: var(--amber-500); }
-.page.page[data-booking-outcome="expired"] { --outcome-fade: var(--red-50); }
+.page.page[data-booking-outcome="expired"] { --outcome-fade: var(--red-500); }
 
 .confirmation {
   --confirmation-line: var(--color-border);
