@@ -230,8 +230,11 @@
   filter: brightness(1.12) saturate(100%);
 }
 
-/* The shade tracks the actual copy height, including wrapped metrics. */
-.cardTextWrap::before {
+/* The shade tracks the actual copy height, including wrapped metrics.
+   Two layers: ::after carries the dark tint (for legibility), ::before the blur.
+   The blur eases out bottom to top and reaches zero where the text starts,
+   so the top padding stays sharp. --coe-text-pad is that padding. */
+.cardTextWrap::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -240,9 +243,35 @@
     rgba(var(--black-rgb), 0.76),
     rgba(var(--black-rgb), 0.5) 58%,
     transparent);
+  mask-image: linear-gradient(to bottom, transparent, var(--black) var(--space-40));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--black) var(--space-40));
+  pointer-events: none;
+}
+
+.cardTextWrap::before {
+  --coe-fade-end: calc(100% - var(--coe-text-pad));
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   backdrop-filter: blur(var(--space-4));
   -webkit-backdrop-filter: blur(var(--space-4));
-  mask-image: linear-gradient(to bottom, transparent, var(--black) var(--space-40));
+  mask-image: linear-gradient(to top,
+    var(--black),
+    rgba(var(--black-rgb), 0.85) calc(var(--coe-fade-end) * 0.25),
+    rgba(var(--black-rgb), 0.6) calc(var(--coe-fade-end) * 0.45),
+    rgba(var(--black-rgb), 0.35) calc(var(--coe-fade-end) * 0.62),
+    rgba(var(--black-rgb), 0.16) calc(var(--coe-fade-end) * 0.76),
+    rgba(var(--black-rgb), 0.05) calc(var(--coe-fade-end) * 0.9),
+    transparent var(--coe-fade-end));
+  -webkit-mask-image: linear-gradient(to top,
+    var(--black),
+    rgba(var(--black-rgb), 0.85) calc(var(--coe-fade-end) * 0.25),
+    rgba(var(--black-rgb), 0.6) calc(var(--coe-fade-end) * 0.45),
+    rgba(var(--black-rgb), 0.35) calc(var(--coe-fade-end) * 0.62),
+    rgba(var(--black-rgb), 0.16) calc(var(--coe-fade-end) * 0.76),
+    rgba(var(--black-rgb), 0.05) calc(var(--coe-fade-end) * 0.9),
+    transparent var(--coe-fade-end));
   pointer-events: none;
 }
 
@@ -299,9 +328,10 @@
 }
 
 .cardTextWrap {
+  --coe-text-pad: var(--space-24);
   position: relative;
   z-index: 4;
-  padding: var(--space-24);
+  padding: var(--coe-text-pad);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -536,7 +566,7 @@
   }
 
   .cardTextWrap {
-    padding: var(--space-12);
+    --coe-text-pad: var(--space-12);
   }
 }
 
