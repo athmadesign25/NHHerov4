@@ -99,7 +99,7 @@ export default function Hero() {
   const [isMobileHero, setIsMobileHero] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 900px)");
+    const mq = window.matchMedia("(max-width: 900px), (max-height: 520px)");
     const sync = () => setIsMobileHero(mq.matches);
     sync();
     mq.addEventListener("change", sync);
@@ -322,17 +322,7 @@ export default function Hero() {
             {/* Layout spacer reserving the search composer's position in the hero stack */}
             <div
               ref={heroAnchorRef}
-              className={styles.searchAnchor}
-              style={isMobileHero ? undefined : {
-                width: "min(840px, calc(100vw - 48px))",
-                // 132 + 64 from chetan_work: the composer grew a row of
-                // morphing action pills, so the anchor it measures itself
-                // against had to move up to leave room.
-                height: 132,
-                marginBottom: 64,
-                pointerEvents: "none",
-                opacity: 0,
-              }}
+              className={`${styles.searchAnchor} ${isMobileHero ? "" : styles.searchAnchorDesktop}`}
               aria-hidden="true"
             />
           </div>

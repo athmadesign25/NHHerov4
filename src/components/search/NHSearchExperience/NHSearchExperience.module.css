@@ -466,6 +466,8 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
+  min-width: 0;
+  overflow: hidden;
   cursor: pointer;
   margin-bottom: 8px;
   min-height: 28px;
@@ -474,13 +476,19 @@
 }
 
 .landingPlaceholder {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
   font-family: var(--font-family);
-  font-size: clamp(18px, 1.6vw, 20px);
+  font-size: clamp(16px, 1.6vw, 20px);
   font-weight: 400;
   color: rgba(255, 255, 255, 0.92);
   letter-spacing: -0.01em;
   user-select: none;
   line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .landingBottomRow {
@@ -1740,11 +1748,12 @@
 
 .activeTextInput {
   width: 100%;
+  min-width: 0;
   background: transparent;
   border: none;
   outline: none;
   font-family: var(--font-family);
-  font-size: clamp(18px, 1.6vw, 20px);
+  font-size: clamp(16px, 1.6vw, 20px);
   font-weight: 400;
   color: #FFFFFF;
   line-height: 1.4;
@@ -1752,13 +1761,24 @@
   caret-color: #00C4FF;
   position: relative;
   z-index: 2;
-  padding: 0 110px 0 0;
+  padding: 0;
+  padding-inline-end: var(--space-8);
   margin: 0;
+  text-overflow: ellipsis;
+}
+
+.activeTextInputWithClear {
+  padding-inline-end: var(--space-40);
+}
+
+.activeTextInputWithLimit {
+  padding-inline-end: calc(var(--space-128) + var(--space-4));
 }
 
 .activeTextInput::placeholder {
   color: rgba(255, 255, 255, 0.4);
   font-weight: 400;
+  text-overflow: ellipsis;
 }
 
 .inputClearBtn {
@@ -2853,23 +2873,6 @@
   transform: scale(1.40);
 }
 
-/* Subtle dark frosted glass film overlay focused only at the bottom for crisp text readability without darkening face */
-.refDocFullGradient {
-  position: absolute;
-  inset: 0;
-  background: var(--card-doctor-scrim);
-  backdrop-filter: blur(var(--space-6));
-  -webkit-backdrop-filter: blur(var(--space-6));
-  -webkit-mask-image: var(--card-doctor-mask);
-  mask-image: var(--card-doctor-mask);
-  pointer-events: none;
-  z-index: 1;
-  transition: background var(--duration-base) var(--ease-out);
-}
-
-.refDoctorCard:hover .refDocFullGradient {
-  background: var(--card-scrim-hover);
-}
 
 /* Top-right Favourite / Heart Button */
 .refDocFavBtn {
@@ -2982,6 +2985,41 @@
   padding: 12px 14px 14px;
   width: 100%;
   box-sizing: border-box;
+}
+
+/* Frosted scrim sized to the text block rather than to a share of the card,
+   so tint and blur both ease to zero 4px above the name whatever the card
+   height or name length. The top inset is the 12px padding less those 4px. */
+.refDocOverlayContent::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-8) 0 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    rgba(var(--black-rgb), 0.7) 0%,
+    rgba(var(--black-rgb), 0.5) 55%,
+    rgba(var(--black-rgb), 0.3) 100%
+  );
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: linear-gradient(
+    to top,
+    var(--black) 0%,
+    var(--black) 45%,
+    rgba(var(--black-rgb), 0.6) 70%,
+    rgba(var(--black-rgb), 0.2) 88%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    var(--black) 0%,
+    var(--black) 45%,
+    rgba(var(--black-rgb), 0.6) 70%,
+    rgba(var(--black-rgb), 0.2) 88%,
+    transparent 100%
+  );
+  pointer-events: none;
 }
 
 .refDocBottomFlex {
@@ -4721,15 +4759,11 @@
   }
 }
 
-@media (max-width: 1024px) and (min-height: 821px) {
-  .resultsSplitLayout {
-    grid-template-columns: 1fr;
-    gap: 24px;
-  }
-}
-
-/* Keep both results panels scrollable in short laptop windows. */
-@media (min-width: 769px) and (max-width: 1024px) and (max-height: 820px) {
+/* Tablets keep the desktop split at every height. Stacking the two panels in
+   tall windows (e.g. 960x1440) let Care & Info take the full fixed height and
+   collapsed the doctor column to a sliver; side by side, each keeps its own
+   scroll, and cards drop to one per row when the column is too narrow for two. */
+@media (min-width: 769px) and (max-width: 1024px) {
   .refDoctorsGrid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(2 * var(--space-128))), 1fr));
   }
@@ -4758,11 +4792,26 @@
   }
 
   .landingPlaceholder {
-    font-size: clamp(14px, 4vw, 15.5px);
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    font-size: clamp(14px, 3.9vw, 16px);
     line-height: 1.3;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .activeInputRow {
+    gap: var(--space-8);
+  }
+
+  .activeTextInput {
+    font-size: var(--font-size-base);
+  }
+
+  .activeTextInput::placeholder {
+    font-size: var(--font-size-sm);
   }
 
   .landingBottomRow {
@@ -5196,49 +5245,31 @@
     flex-shrink: 0 !important;
   }
 
-  /* ── Doctor Cards on Mobile (Results Stage) ── */
+  /* ── Doctor Cards on Mobile (Results Stage) ──
+     One full-width card per row, read as a vertical scroll. Two columns
+     squeezed each portrait and truncated every name. */
+  .refDoctorsGrid {
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+  }
+
   .refDoctorCard,
   .refDocSkeletonCard {
-    height: 260px !important;
-    min-height: 260px !important;
+    height: calc(var(--space-128) * 2.5) !important;
+    min-height: calc(var(--space-128) * 2.5) !important;
     border-radius: 12px !important;
   }
 
   .refDocFullImage {
-    transform: scale(1.22) !important;
+    transform: scale(1.12) !important;
   }
 
   .refDoctorCard:hover .refDocFullImage {
-    transform: scale(1.25) !important;
-  }
-
-  .refDocOverlayContent {
-    padding: 10px 10px 12px 10px !important;
-  }
-
-  .refDocBottomFlex {
-    gap: 8px !important;
-  }
-
-  .refDocName {
-    font-size: 13.5px !important;
-  }
-
-  .refDocSpecialty {
-    font-size: 11.5px !important;
-  }
-
-  .refDocHospital {
-    font-size: 10.5px !important;
-  }
-
-  .refDocExpRow {
-    font-size: 10px !important;
+    transform: scale(1.15) !important;
   }
 
   .refBookBtnWhite {
-    padding: 7px 14px !important;
-    font-size: 12px !important;
+    min-height: var(--library-card-touch-target);
   }
 
   /* ── Treatments, Articles & Specialties (Mobile Ergonomics) ── */
@@ -8629,7 +8660,10 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  display: inline-block;
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
   transition: color 0.2s ease;
 }
 
@@ -9064,10 +9098,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 12px;
+  gap: var(--space-6);
+  min-height: var(--booking-mobile-cta-height);
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-md);
   background: rgba(22, 28, 36, 0.28);
   backdrop-filter: blur(24px) saturate(125%);
   -webkit-backdrop-filter: blur(24px) saturate(125%);
@@ -9132,13 +9166,16 @@
   color: #FFFFFF !important;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 900px), (max-height: 520px) {
   .insideActionPill,
   .insideActionPillsGroup,
   .landingContainer .insideActionPill,
   .stateLanding .insideActionPill {
     display: none !important;
   }
+}
+
+@media (max-width: 640px), (max-height: 520px) {
   .islandBubblesGroup {
     gap: 8px;
   }
@@ -9202,6 +9239,76 @@
   .qrCodeImage {
     width: 110px;
     height: 110px;
+  }
+}
+
+/* ── Narrow Phones (iPhone SE 320px/375px, compact Android 360px) ── */
+@media (max-width: 390px) {
+  .mwebHeroActionsRow {
+    gap: var(--space-6);
+  }
+  .mwebHeroActionBtn {
+    min-width: 0;
+    padding-inline: var(--space-8);
+    gap: var(--space-6);
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-normal);
+  }
+  .mwebHeroActionBtn span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .landingPlaceholder {
+    font-size: 14px;
+  }
+  .spotlightContent {
+    padding: 0 9px !important;
+  }
+  .spotlightLeft {
+    gap: 6px !important;
+  }
+  .spotlightPlaceholder {
+    font-size: 11.5px !important;
+  }
+  .dockedBtnText {
+    font-size: 9px;
+  }
+}
+
+/* ── Mobile Landscape & Very Short Viewports (<= 520px tall) ── */
+@media (max-height: 520px) {
+  .stateLanding {
+    padding: 8px 12px !important;
+    border-radius: 14px !important;
+  }
+  .landingInputRow {
+    margin-bottom: 4px;
+    min-height: 22px;
+  }
+  .landingPlaceholder {
+    font-size: 14px;
+  }
+  .mwebHeroActionBtn {
+    padding-inline: var(--space-10);
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-normal);
+  }
+  .stateActive,
+  .stateResults,
+  .statePulse {
+    padding: 10px 12px !important;
+    border-radius: 14px !important;
+  }
+}
+
+/* ── Short Desktop / Laptop Windows (e.g. 1280x700, 1440x700) ── */
+@media (min-width: 901px) and (max-height: 760px) {
+  .stateLanding {
+    padding: 14px 20px 12px;
+  }
+  .stateActive {
+    padding: 16px 20px 18px;
   }
 }
 

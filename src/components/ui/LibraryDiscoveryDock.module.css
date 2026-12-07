@@ -883,11 +883,18 @@
   }
 
   .searchBox {
-    padding: 0 14px;
+    padding: 0 var(--space-12);
   }
 
   .searchInput {
-    font-size: 13.5px;
+    font-size: var(--font-size-base);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .searchInput::placeholder {
+    font-size: var(--font-size-sm);
     text-overflow: ellipsis;
   }
 

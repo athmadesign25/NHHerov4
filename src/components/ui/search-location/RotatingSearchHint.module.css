@@ -14,10 +14,11 @@
   :global([data-design="d21"]) .hint {
     font-size: var(--font-size-sm);
     line-height: var(--leading-normal);
+    inset-inline-end: var(--space-8);
   }
   :global([data-design="d21"]) .prefix { display: inline; }
-  /* Keep the animated keyword readable on narrow phones without shrinking it. */
-  @container (width < 160px) {
+  /* Keep the animated keyword readable on narrow phones (e.g. iPhone SE 320/375px) without clipping. */
+  @container (width < 205px) {
     :global([data-design="d21"]) .prefix { display: none; }
   }
 }

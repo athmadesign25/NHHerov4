@@ -1215,7 +1215,6 @@ export default function SearchResultsCanvas({
                           className={styles.refDocFullImage}
                           draggable={false}
                         />
-                        <div className={styles.refDocFullGradient} />
                         <div className={styles.refDocOverlayContent}>
                           <div className={styles.refDocBottomFlex}>
                             <div className={styles.refDocTextCol}>
@@ -1361,7 +1360,6 @@ export default function SearchResultsCanvas({
                                 className={styles.refDocFullImage}
                                 draggable={false}
                               />
-                              <div className={styles.refDocFullGradient} />
                               <div className={styles.refDocOverlayContent}>
                                 <div className={styles.refDocBottomFlex}>
                                   <div className={styles.refDocTextCol}>

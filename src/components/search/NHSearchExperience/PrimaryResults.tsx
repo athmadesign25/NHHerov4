@@ -311,9 +311,6 @@ export default function PrimaryResults({
                   </div>
                 )}
 
-                {/* Gradient overlay darkening smoothly towards the bottom */}
-                <div className={styles.refDocFullGradient} />
-
                 {/* Doctor Information directly over the gradient overlay at the bottom */}
                 <div className={styles.refDocOverlayContent}>
                   <div className={styles.refDocBottomFlex}>
