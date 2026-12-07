@@ -2888,7 +2888,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   background: var(--navy-900);
   border: none;
   box-shadow: none;
@@ -2897,15 +2897,15 @@
   width: 100%;
   touch-action: pan-x pan-y;
   overscroll-behavior-x: contain;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.22s ease;
+  transition: transform var(--duration-moderate) var(--ease-spring),
+              box-shadow var(--duration-moderate) var(--ease-out);
   box-sizing: border-box;
 }
 
 .refDoctorCard:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   border: none;
-  box-shadow: 0 16px 36px -6px rgba(var(--black-rgb), 0.6);
+  box-shadow: var(--elevation-4);
 }
 
 .refDocFullImage {

@@ -1653,27 +1653,14 @@
 
 .filterSheetTitle {
   font-size: var(--font-size-base);
-  font-weight: 700;
+  line-height: var(--leading-snug);
+  font-weight: 600;
   color: var(--slate-900);
   margin: 0;
 }
 
 .filterSheetCloseBtn {
-  background: var(--slate-100);
-  border: 1px solid var(--slate-200);
-  color: var(--slate-600);
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background var(--duration-fast) ease;
-}
-
-.filterSheetCloseBtn:hover {
-  background: var(--slate-200);
+  composes: control from "../../components/ui/SheetCloseButton.module.css";
 }
 
 .filterSheetBody {
@@ -1755,6 +1742,8 @@
   cursor: pointer;
   padding: 8px 12px;
 }
+
+.filterSheetResetBtn:disabled { opacity: 0.4; cursor: default; }
 
 .filterSheetApplyBtn {
   background: var(--color-primary, var(--blue-brand));

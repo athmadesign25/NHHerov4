@@ -5,9 +5,11 @@
   align-items: flex-end;
   min-height: var(--contributor-card-height);
   overflow: hidden;
-  border-radius: var(--space-16);
+  border: none;
+  border-radius: var(--radius-lg);
   background: var(--color-library-v3-surface);
   color: var(--white);
+  transition: transform var(--duration-moderate) var(--ease-spring), box-shadow var(--duration-moderate) var(--ease-out);
 }
 .photo { object-fit: cover; object-position: center 20%; transition: transform var(--duration-slow) var(--ease-out); }
 .shade {
@@ -60,6 +62,7 @@
 }
 .consult:focus-visible { outline: var(--space-2) solid var(--white); outline-offset: var(--space-2); }
 @media (hover: hover) and (pointer: fine) {
+  .card:is(:hover, :focus-within) { transform: translateY(-4px); box-shadow: var(--elevation-4); }
   .card:is(:hover, :focus-within) .photo { transform: scale(1.05); }
   .card:is(:hover, :focus-within) .shade { background: var(--card-scrim-hover); }
   .consult:hover { color: var(--color-primary-dark); background: var(--slate-100); }
@@ -72,6 +75,6 @@
   .consult { min-height: var(--library-card-touch-target); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .photo { transition: none; }
-  .card:is(:hover, :focus-within) .photo { transform: none; }
+  .card, .photo { transition: none; }
+  .card:is(:hover, :focus-within), .card:is(:hover, :focus-within) .photo { transform: none; }
 }

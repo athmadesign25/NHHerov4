@@ -352,7 +352,7 @@ const HISTORY: Convo[] = [
 ];
 
 const QUICK_PROMPTS = [
-  { icon: Calendar,  label: "Book Appointment",  prompt: "Book appointment",               color: "#4f46e5" },
+  { icon: Calendar,  label: "Book Appointment",  prompt: "Book appointment",               color: "#034EA1" },
   { icon: FileText,  label: "Summarise Report",  prompt: "Summarise my blood report",      color: "#0891b2" },
   { icon: Heart,     label: "Know Your Health",  prompt: "How is my health",               color: "#e11d48" },
 ];
@@ -740,14 +740,14 @@ function SparkleIcon({ size = 28 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
       <defs>
         <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%"   stopColor="#8b5cf6" />
+          <stop offset="0%"   stopColor="#034EA1" />
           <stop offset="50%"  stopColor="#06b6d4" />
-          <stop offset="100%" stopColor="#8b5cf6" />
+          <stop offset="100%" stopColor="#0284C7" />
         </linearGradient>
       </defs>
       <path d="M16 2 L19 13 L30 16 L19 19 L16 30 L13 19 L2 16 L13 13 Z" fill="url(#sg)" />
       <circle cx="25" cy="7" r="3" fill="#06b6d4" opacity="0.7" />
-      <circle cx="8"  cy="6" r="2" fill="#8b5cf6" opacity="0.5" />
+      <circle cx="8"  cy="6" r="2" fill="#034EA1" opacity="0.5" />
     </svg>
   );
 }
@@ -1639,7 +1639,7 @@ function UploadStateBubble({ stage, fileName }: { stage: "uploading" | "analyzin
   return (
     <div className={styles.uploadBubble}>
       <div className={styles.uploadThumb}>
-        <FileText size={28} color="#8b5cf6" />
+        <FileText size={28} color="#034EA1" />
         {stage === "uploading" && (
           <div className={styles.uploadProgressRing}>
             <motion.div className={styles.uploadProgressFill}
@@ -2323,11 +2323,11 @@ function SymptomSelector({ text, onAction }: { text?: string; onAction: (type: s
                 gap: "5px",
                 padding: "7px 13px",
                 borderRadius: "20px",
-                border: isSelected ? "1.5px solid #7c3aed" : "1.5px solid #e2e8f0",
+                border: isSelected ? "1.5px solid #034EA1" : "1.5px solid #e2e8f0",
                 background: isSelected
                   ? "linear-gradient(135deg, #ede9fe 0%, #fae8ff 100%)"
                   : "#f8fafc",
-                color: isSelected ? "#7c3aed" : "#475569",
+                color: isSelected ? "#034EA1" : "#475569",
                 fontSize: "13px",
                 fontWeight: isSelected ? 600 : 500,
                 cursor: "pointer",
@@ -2390,7 +2390,7 @@ function SymptomSelector({ text, onAction }: { text?: string; onAction: (type: s
           disabled={!hasAny}
           style={{
             background: hasAny
-              ? "linear-gradient(135deg, #7c3aed 0%, #db2777 100%)"
+              ? "linear-gradient(135deg, #034EA1 0%, #0284C7 100%)"
               : "#cbd5e1",
             color: "#ffffff",
             border: "none",
@@ -2717,7 +2717,7 @@ function MsgBubble({ msg, onAction, onPrefill, activeChipId, userName = "Omkar",
         <p className={styles.aiText} style={{ marginBottom: "12px" }}>{msg.text}</p>
         <button onClick={() => onAction("prefill_report")}
           className={tutorialStep === "report_prefilled" ? styles.pulsePurpleBtn : ""}
-          style={{ display: "flex", alignItems: "center", gap: "8px", background: "linear-gradient(135deg, #ede9fe, #dbeafe)", border: "1.5px dashed #a78bfa", color: "#7c3aed", fontWeight: 700, fontSize: "13px", padding: "10px 20px", borderRadius: "24px", cursor: "pointer", transition: "all 0.2s", alignSelf: "flex-start" }}>
+          style={{ display: "flex", alignItems: "center", gap: "8px", background: "linear-gradient(135deg, #eff6ff, #dbeafe)", border: "1.5px dashed #60a5fa", color: "#034EA1", fontWeight: 700, fontSize: "13px", padding: "10px 20px", borderRadius: "24px", cursor: "pointer", transition: "all 0.2s", alignSelf: "flex-start" }}>
           📎 Simulate Report Attachment
         </button>
       </div>
@@ -3571,7 +3571,7 @@ function AnimatedPlaceholder({ visible }: { visible: boolean }) {
           display: "inline-block",
           width: "1.5px",
           height: "14px",
-          background: "linear-gradient(180deg, #8b5cf6, #06b6d4)",
+          background: "linear-gradient(180deg, #034EA1, #0284C7)",
           marginLeft: "1px",
           verticalAlign: "middle",
           animation: "cursorBlink 1s step-end infinite"
@@ -4422,7 +4422,7 @@ function Workspace({
                     exit={{ opacity: 0, y: 8, scale: 0.96 }}
                     transition={{ duration: 0.18 }}>
                     <button className={styles.plusMenuItem} onClick={() => fileRef.current?.click()}>
-                      <FileText size={20} color="#8b5cf6" />
+                      <FileText size={20} color="#034EA1" />
                       <div>
                         <div className={styles.plusMenuLabel}>Files</div>
                         <div className={styles.plusMenuSub}>Supported: PDF · File size less than 10 MB</div>
@@ -4655,7 +4655,7 @@ function PulseTrigger({ onClick }: { onClick: () => void }) {
         alignItems: "center",
         height: "56px",
         borderRadius: "28px",
-        background: "linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%)",
+        background: "linear-gradient(135deg, #034EA1 0%, #0284C7 100%)",
         boxShadow: "0 8px 32px rgba(139,92,246,0.35), 0 2px 8px rgba(0,0,0,0.15)",
         border: "none",
         cursor: "pointer",
@@ -4748,7 +4748,7 @@ const SHOWCASE_SLIDES = [
     title: "Instant Booking Pathways",
     desc: "Match recommended care guidelines directly to slot bookings inside your chat.",
     icon: Calendar,
-    color: "#8b5cf6",
+    color: "#034EA1",
     badge: "CARE PATHWAYS"
   }
 ];

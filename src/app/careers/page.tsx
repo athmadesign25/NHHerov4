@@ -21,6 +21,7 @@ import searchStyle from "@/app/search/designs/d21/FilterSearch.module.css";
 import results from "@/app/search/designs/d3/Design3SearchResults.module.css";
 import { Check, ChevronDown, BriefcaseBusiness, Building2, Filter } from "lucide-react";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import RewriteHeadingText from "@/components/ui/RewriteHeadingText";
 import { Button } from "@/components/ui/Button";
@@ -589,6 +590,8 @@ export default function CareersPage() {
           </div>
         )}
       </AnimatePresence>
+
+      <ClinicalFloatingSideActions />
     </motion.div>
   );
 }

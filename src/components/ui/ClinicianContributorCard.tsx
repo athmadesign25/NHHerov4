@@ -25,7 +25,7 @@ export default function ClinicianContributorCard({ name, speciality, experience,
           <div className={styles.experience}>{experience}</div>
           <div className={styles.hospital} title={hospital}>{hospital}</div>
         </div>
-        <Link href="/doctors" className={styles.consult} aria-label={`Consult — ${name}`}>Consult</Link>
+        <Link href="/doctors" className={styles.consult} aria-label={`Book — ${name}`}>Book</Link>
       </div>
     </article>
   );

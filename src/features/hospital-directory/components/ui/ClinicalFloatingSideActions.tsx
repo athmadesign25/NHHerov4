@@ -44,7 +44,7 @@ export default function ClinicalFloatingSideActions({
   const pageContext = useMemo(() => {
     if (pathname.startsWith("/diagnostics") || pathname.startsWith("/lab-tests")) {
       return {
-        href: "/diagnostics",
+        href: "/health-checkups",
         desktopLabel: "Book\nLab Test",
         mobileLabel: "Book Test",
         icon: "lab" as const,

@@ -31,12 +31,17 @@ export default function FacilityPackages({ packages, phone, name }: { packages: 
       </div>
     </article>)}</div>
     <dialog ref={dialog} className={styles.dialog} aria-labelledby="package-title" onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}>
-      {selected && <div>
-        <button className={styles.close} aria-label="Close package details" onClick={() => dialog.current?.close()}><X /></button>
-        <span>{name}</span><h3 id="package-title">{selected.title}</h3><p>{selected.description}</p>
-        {selected.code && <p>Package code <strong>{selected.code}</strong></p>}
-        <a className={styles.primaryButton} href={call}><Phone size={16} /> Enquire about this package</a>
-      </div>}
+      {selected && <>
+        <header className={styles.dialogHeader} data-booking-header="modal">
+          <div><span>{name}</span><h3 id="package-title">{selected.title}</h3></div>
+          <button className={styles.close} type="button" aria-label="Close package details" onClick={() => dialog.current?.close()}><X size={20} aria-hidden /></button>
+        </header>
+        <div className={styles.dialogBody}>
+          <p>{selected.description}</p>
+          {selected.code && <p>Package code <strong>{selected.code}</strong></p>}
+          <a className={styles.primaryButton} href={call}><Phone size={16} /> Enquire about this package</a>
+        </div>
+      </>}
     </dialog>
   </section>;
 }

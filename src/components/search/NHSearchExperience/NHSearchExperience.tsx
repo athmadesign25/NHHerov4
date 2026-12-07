@@ -19,7 +19,7 @@ import ActiveSearchCanvas from "./ActiveSearchCanvas";
 import SearchResultsCanvas from "./SearchResultsCanvas";
 import SkeletonResultsCanvas from "./SkeletonResultsCanvas";
 import PulseAIView from "./PulseAIView";
-import PulseAIWorkspace from "@/features/clinical-library/features/pulse-ai/PulseAIWorkspace";
+import PulseAIWorkspace from "@/features/pulse-ai/PulseAIWorkspace";
 import AnimatedGradientWaves from "./AnimatedGradientWaves";
 import {
   getSearchResults,

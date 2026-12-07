@@ -12,6 +12,7 @@ import { doctorHospitals, readListingParams, withSelectedDoctorHospital, type Co
 import { presentationDoctorName } from "@/features/design-preview/presentationCopy";
 import { getDesign16HospitalPreview, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
 import { design17BookingUrl } from "@/features/search/design17Booking";
+import { NH_HELPLINE } from "@/lib/contact";
 import { design17ProfileUrl } from "@/features/search/design17Profile";
 import ProfileShare from "./ProfileShare";
 import HospitalLocationMenu from "./HospitalLocationMenu";
@@ -204,7 +205,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
           <motion.div layout={cardLayout ? "position" : false} layoutId={cardDesign === "d20" && cardLayout ? `d20-fee-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }} className={styles.fee} aria-label={`${fee}${hasFee ? " onwards" : ""}`}><span className={styles.feeAmount}>{fee}</span>{hasFee && <span className={styles.label}>onwards</span>}</motion.div>
           <motion.div className={styles.bookSlot} layout={cardLayout ? "position" : false} layoutId={cardDesign === "d20" && cardLayout ? `d20-action-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>
             {canBook ? <Link href={selectedHospital === activeHospital ? `${url}&bookingPractice=1` : url} data-book-doctor={doc.id} onClick={event => onBook(event, bookingDoctor, mode, false)} className={styles.book} aria-label={`Book appointment with ${doc.name}`} aria-describedby={slotId}><span className={styles.bookContent}>Book appointment</span></Link>
-            : <a href="tel:18602080208" className={styles.book} aria-label={`Contact hospital about ${doc.name}`}><span className={styles.bookContent}>Contact hospital</span></a>}
+            : <a href={NH_HELPLINE.href} className={styles.book} aria-label={`Contact hospital about ${doc.name}`}><span className={styles.bookContent}>Contact hospital</span></a>}
           </motion.div>
         </footer>
       </div>

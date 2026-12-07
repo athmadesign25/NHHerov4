@@ -24,6 +24,7 @@ import {
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import { ALL_SPECIALITIES, SPECIALITY_CATEGORIES, type SpecialityMeta } from "@/data/specialities";
@@ -403,6 +404,8 @@ function SpecialitiesContent() {
           onClose={() => setMobileFilterOpen(false)}
         />
       )}
+
+      <ClinicalFloatingSideActions />
     </motion.div>
   );
 }

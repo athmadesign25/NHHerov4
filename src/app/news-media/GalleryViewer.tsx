@@ -33,7 +33,7 @@ export default function GalleryViewer({ story, close }: { story: MediaStory; clo
           src={`https://www.youtube-nocookie.com/embed/${story.videoId}?autoplay=1&rel=0`}
           allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerPolicy="strict-origin-when-cross-origin" /> :
           <Image src={photo?.src || story.image} alt={photo?.caption || story.title} fill sizes="(max-width: 768px) 100vw, 70vw" />}
-        <button autoFocus className={styles.dismiss} aria-label="Close gallery" onClick={close}><X /></button>
+        <button type="button" autoFocus className={styles.viewerClose} data-booking-corner aria-label="Close gallery" onClick={close}><X size={20} aria-hidden /></button>
       </div>
       <div className={styles.viewerCaption}>
         <span className={styles.eyebrow}>{story.kind}{story.date && " · " + formatDate(story.date)}</span>
@@ -41,10 +41,10 @@ export default function GalleryViewer({ story, close }: { story: MediaStory; clo
         <p>{story.source}</p>
         {photo && <p className={styles.summary} aria-live="polite">{photo.caption}</p>}
         <div className={styles.viewerFoot}>
-          {story.href && <a href={story.href} className={styles.storyLink}>
-            {story.videoId ? "Watch on YouTube" : "Read event report"} <ArrowUpRight size={16} />
-          </a>}
           <PhotoControls count={photos.length} index={index} select={select} label="photo" images={photos.map((p) => p.src)} />
+          {story.href && <a href={story.href} className={styles.storyLink}>
+            {story.videoId ? "Watch on YouTube" : "Read event report"} <ArrowUpRight size={16} aria-hidden />
+          </a>}
         </div>
       </div>
     </article>

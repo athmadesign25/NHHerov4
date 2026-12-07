@@ -229,7 +229,7 @@ export function NearbyCareCentresCarousel({
   subtitle = "Explore our multiple tertiary hospitals and specialized clinics across Bangalore and the Narayana Health network.",
   hospitals,
   cardVariant = "carousel",
-  viewAllHref = "/hospitals/narayana-health-city-bangalore",
+  viewAllHref = "/hospitals-clinics",
   headerAction,
   controlsPosition = "header",
 }: NearbyCareCentresCarouselProps) {

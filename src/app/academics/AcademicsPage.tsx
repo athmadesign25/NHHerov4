@@ -15,6 +15,7 @@ import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import RewriteHeadingText from "@/components/ui/RewriteHeadingText";
 import MedicalServicesCarousel from "./MedicalServicesCarousel";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import {
   ACADEMIC_LEVELS,
   ACADEMIC_PROGRAMS,
@@ -344,6 +345,8 @@ export default function AcademicsPage() {
         primaryBtn={{ href: "/contact-us", text: "Contact Academics" }}
         secondaryBtn={{ href: "/careers", text: "Explore Careers" }}
       />
+
+      <ClinicalFloatingSideActions />
     </motion.div>
   );
 }

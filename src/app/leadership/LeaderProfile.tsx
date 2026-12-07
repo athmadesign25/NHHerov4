@@ -31,7 +31,7 @@ export default function LeaderProfile({ person, onDismiss }: { person: Leader; o
             <h2 id="profile-name">{person.name}</h2>
             <p className={styles.focus}>{person.focus}</p>
           </div>
-          <button type="button" autoFocus className={styles.close} aria-label="Close profile" onClick={close}><X size={20} /></button>
+          <button type="button" autoFocus className={styles.close} data-booking-corner aria-label="Close profile" onClick={close}><X size={20} aria-hidden /></button>
         </header>
         <div className={styles.reading}>
           <h3>Biography</h3>

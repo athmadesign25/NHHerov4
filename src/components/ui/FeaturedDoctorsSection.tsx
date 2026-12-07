@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import { useFeaturedDoctorsCarousel } from "@/lib/useFeaturedDoctorsCarousel";
@@ -29,13 +29,15 @@ interface FeaturedDoctorsSectionProps {
   title?: string;
   titleColor?: string;
   showExperience?: boolean;
+  hideHeader?: boolean;
 }
 
-/** Shared Featured Doctors showcase matching Procedure Detail page cards and Health Blog carousel rhythm. */
+/** Shared Featured Doctors showcase matching Procedure Detail, Speciality, and Facility profiles. */
 export default function FeaturedDoctorsSection({
   doctors,
   subtitle,
-  showExperience = false,
+  showExperience = true,
+  hideHeader = false,
   dependencyKey,
   id = "featured-doctors",
   title = "Featured Doctors",
@@ -60,32 +62,34 @@ export default function FeaturedDoctorsSection({
   const isSingle = doctors.length === 1;
   const isMulti = doctors.length > 2;
 
-  return (
-    <section className={styles.topDoctorsSection} id={id} aria-label={title}>
-      <div className={styles.topDoctorsHeader}>
-        <h2 className={styles.topDoctorsTitle}>
-          <TextSweepEffect
-            words={[title]}
-            sweepMs={1500}
-            sweepColor="#034EA2"
-            sweepHighlightColor="#ED1C24"
-            finalColor={titleColor}
-          />
-        </h2>
-        {subtitle && (
-          <motion.p
-            className={styles.topDoctorsSubtitle}
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            {subtitle}
-          </motion.p>
-        )}
-      </div>
+  const content = (
+    <>
+      {!hideHeader && (
+        <div className={styles.topDoctorsHeader}>
+          <h2 className={styles.topDoctorsTitle}>
+            <TextSweepEffect
+              words={[title]}
+              sweepMs={1500}
+              sweepColor="#034EA2"
+              sweepHighlightColor="#ED1C24"
+              finalColor={titleColor}
+            />
+          </h2>
+          {subtitle && (
+            <motion.p
+              className={styles.topDoctorsSubtitle}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.1 }}
+            >
+              {subtitle}
+            </motion.p>
+          )}
+        </div>
+      )}
 
-      <div className={specialityStyles.featuredDoctorsCarouselWrapper}>
+      <div className={`${specialityStyles.featuredDoctorsCarouselWrapper} ${hideHeader && isMulti ? specialityStyles.edgeFadeWrap : ""}`}>
         {isMulti && (
           <>
             <div
@@ -108,16 +112,19 @@ export default function FeaturedDoctorsSection({
           className={`${specialityStyles.featuredDoctorsContainer} ${isSingle ? specialityStyles.featuredDoctorsContainerSingle : ""} ${isMulti ? specialityStyles.featuredDoctorsContainerCarousel : ""}`}
           ref={trackRef}
           onScroll={handleScroll}
+          data-lenis-prevent-horizontal={canScrollLeft || canScrollRight || undefined}
           data-fade-left={canScrollLeft ? "true" : "false"}
           data-fade-right={canScrollRight ? "true" : "false"}
         >
           <div className={`${specialityStyles.topDoctorsGrid} ${isSingle ? specialityStyles.topDoctorsGridSingle : ""} ${isMulti ? specialityStyles.topDoctorsGridCarousel : ""}`}>
             {doctors.map((doc, idx) => {
               const slug = doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-              const experience = showExperience ? doc.experience?.trim() : undefined;
-              const experienceLabel = experience && /^\d+(?:\.\d+)?\+?$/.test(experience)
-                ? `${experience} ${experience === "1" ? "year" : "years"}`
-                : experience;
+              const rawExperience = showExperience
+                ? doc.experience?.trim() || (doc.profileSlug === "dr-devi-prasad-shetty" ? "40+ yrs" : "")
+                : "";
+              const years = rawExperience.match(/\d+(?:\.\d+)?/)?.[0];
+              const experienceLabel = years ? `${years}+ yrs` : rawExperience;
+              const experienceAria = years ? `${years}+ years experience` : rawExperience ? `${rawExperience} experience` : undefined;
               const profileHref = `/doctors/${slug}`;
               return (
                 <div
@@ -166,7 +173,7 @@ export default function FeaturedDoctorsSection({
                           </span>
                         </div>
                         {experienceLabel && (
-                          <span className={specialityStyles.experience}>
+                          <span className={specialityStyles.experience} aria-label={experienceAria}>
                             <span className={specialityStyles.metaSeparator} aria-hidden="true">·</span>
                             <strong>{experienceLabel}</strong>
                           </span>
@@ -177,7 +184,7 @@ export default function FeaturedDoctorsSection({
                         className={specialityStyles.profileLink}
                         aria-label={`View profile of ${doc.name}`}
                       >
-                        View profile
+                        View profile <ArrowRight size={14} aria-hidden="true" />
                       </Link>
                     </div>
                   </div>
@@ -223,6 +230,14 @@ export default function FeaturedDoctorsSection({
           </div>
         </div>
       )}
+    </>
+  );
+
+  if (hideHeader) return content;
+
+  return (
+    <section className={styles.topDoctorsSection} id={id} aria-label={title}>
+      {content}
     </section>
   );
 }
