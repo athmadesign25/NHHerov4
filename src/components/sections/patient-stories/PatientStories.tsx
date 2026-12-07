@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react";
 import styles from "./PatientStories.module.css";
+import edgeStyles from "@/components/ui/EdgeCarousel.module.css";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { duration, ease } from "@/lib/motion";
 
@@ -439,6 +441,8 @@ export default function PatientStories() {
     (_, slot) => (firstStoryIndex + slot) % CARDS_COUNT,
   );
 
+  const nextPreview = initialCards[(firstStoryIndex + DESKTOP_STORIES_PER_VIEW) % CARDS_COUNT];
+
   return (
     <section className={styles.sectionWrap} data-nav-theme="dark">
       <div className={styles.section} id="patient-stories">
@@ -485,12 +489,12 @@ export default function PatientStories() {
           viewport={{ once: true, margin: "-30px" }}
           transition={{ duration: 1.3, ease: [0.16, 1, 0.3, 1], delay: 0.68 }}
         >
-          <div className={`${styles.desktopCarousel} ${styles.desktopOnly}`}>
-            <button type="button" className={styles.arrowBtn} onClick={goPrev} aria-label="Previous story">
+          <div className={`${styles.desktopCarousel} ${styles.desktopOnly} ${edgeStyles.viewport}`}>
+            <button type="button" className={`${styles.arrowBtn} ${edgeStyles.arrow}`} data-direction="previous" onClick={goPrev} aria-label="Previous story">
               <ChevronLeft size={22} strokeWidth={2} aria-hidden="true" />
             </button>
 
-            <div ref={desktopViewportRef} className={styles.trackViewport}>
+            <div ref={desktopViewportRef} className={`${styles.trackViewport} ${edgeStyles.track}`}>
               <div className={styles.track}>
                 {desktopStories.map((realIndex, slot) => {
                   const card = initialCards[realIndex];
@@ -525,16 +529,19 @@ export default function PatientStories() {
                     </div>
                   );
                 })}
+                <div className={styles.preview} aria-hidden="true">
+                  <Image src={nextPreview.image} alt="" fill sizes="25vw" />
+                </div>
               </div>
             </div>
 
-            <button type="button" className={styles.arrowBtn} onClick={goNext} aria-label="Next story">
+            <button type="button" className={`${styles.arrowBtn} ${edgeStyles.arrow}`} data-direction="next" onClick={goNext} aria-label="Next story">
               <ChevronRight size={22} strokeWidth={2} aria-hidden="true" />
             </button>
           </div>
 
           {/* MOBILE/TABLET NATIVE SCROLL LAYOUT */}
-          <div className={`${styles.mobileCarouselContainer} ${styles.mobileOnly}`}>
+          <div className={`${styles.mobileCarouselContainer} ${styles.mobileOnly} ${edgeStyles.viewport} ${edgeStyles.track}`}>
             {initialCards.map((card, index) => (
               <MobileStoryCard
                 key={`mobile-card-${index}`}

@@ -123,3 +123,31 @@
 .menu :global(.lucide-arrow-right) { color: var(--red-500); }
 
 .menu { --disclosure-icon-hover: transparent; }
+
+@media (768px <= width < 1100px) {
+  .menu {
+    --tablet-menu-gutter: max(var(--space-32), calc((100% - var(--space-128) * 6) / 2));
+  }
+
+  .heading, .scroll, .accountDock { padding-inline: var(--tablet-menu-gutter); }
+  .search { margin-inline: var(--tablet-menu-gutter); }
+
+  .rootList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--space-32);
+  }
+
+  .rootList > li { border-bottom: var(--space-1) solid var(--color-border); }
+  .rootList > li + li { border-top: 0; }
+  .rootList > li:first-child .mainRow { padding-top: var(--space-16); }
+  .mainRow { height: 100%; }
+
+  .accountDock {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-12);
+  }
+
+  .contactActions { display: contents; }
+}

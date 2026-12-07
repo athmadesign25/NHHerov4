@@ -1,0 +1,55 @@
+.action {
+  --disclosure-icon-hover: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-6);
+  max-width: 100%;
+  min-height: calc(var(--space-40) + var(--space-4));
+  padding: var(--space-4) var(--space-8) var(--space-4) 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--section-link-color, var(--color-primary));
+  font-family: inherit;
+  font-size: var(--section-link-size, var(--font-size-base));
+  font-weight: 600;
+  line-height: var(--leading-normal);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.action:is([data-surface="dark"], [data-surface="media"]) { --section-link-color: var(--color-text-inverse); }
+.action[data-surface="media"] { text-shadow: 0 var(--space-1) var(--space-2) rgba(var(--black-rgb), 0.4); }
+
+.label {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% var(--space-1) no-repeat;
+  transition: background-size var(--duration-emphasis) var(--ease-spring);
+}
+
+.chevron {
+  flex: none;
+  width: var(--space-16);
+  height: var(--space-16);
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.action:is(:hover, :focus-visible):enabled,
+.action[href]:is(:hover, :focus-visible) {
+  color: var(--section-link-color, var(--color-primary));
+  text-decoration: none;
+}
+
+.action:not(:disabled):is(:hover, :focus-visible) .label,
+:is(a, button):is(:hover, :focus-visible) [data-section-link-decoration] .label { background-size: 100% var(--space-1); }
+.action:not(:disabled):is(:hover, :focus-visible) .chevron,
+:is(a, button):is(:hover, :focus-visible) [data-section-link-decoration] .chevron { transform: translateX(var(--space-4)); }
+.action:focus-visible { outline: var(--space-2) solid currentColor; outline-offset: var(--space-2); }
+.action:disabled { opacity: 0.5; cursor: not-allowed; }
+
+@media (prefers-reduced-motion: reduce) {
+  .label, .chevron { transition: none; }
+  .action:not(:disabled):is(:hover, :focus-visible) .chevron,
+  :is(a, button):is(:hover, :focus-visible) [data-section-link-decoration] .chevron { transform: none; }
+}

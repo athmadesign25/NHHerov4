@@ -1,0 +1,41 @@
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pagination button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-12);
+  height: var(--space-32);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--carousel-dot-current, var(--color-primary));
+  cursor: pointer;
+  transition: width var(--duration-emphasis) var(--ease-spring);
+}
+
+.pagination span {
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--carousel-dot-ink, var(--slate-300));
+  transition: width var(--duration-emphasis) var(--ease-spring), background-color var(--duration-base) var(--ease-out);
+}
+
+.pagination button[aria-current="true"] { width: var(--space-24); }
+.pagination button[aria-current="true"] span { width: calc(var(--space-16) + var(--space-2)); background: currentColor; }
+.pagination button:focus-visible { outline: var(--space-2) solid currentColor; outline-offset: var(--space-2); }
+
+@media (hover: hover) { .pagination button:hover span { background: currentColor; } }
+@media (max-width: 768px) { .pagination button { height: calc(var(--space-40) + var(--space-4)); } }
+@media (prefers-reduced-motion: reduce) { .pagination :is(button, span) { transition: none; } }
+
+.pagination[data-surface="dark"] {
+  --carousel-dot-current: var(--color-text-inverse);
+  --carousel-dot-ink: rgba(var(--white-rgb), 0.35);
+}

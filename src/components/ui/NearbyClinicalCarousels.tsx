@@ -1,20 +1,20 @@
 "use client";
 
-import sectionButton from "./SectionButton.module.css";
+import SectionLink from "@/components/ui/SectionLink";
+import CarouselPagination from "@/components/ui/CarouselPagination";
+import RailScrollButton from "./RailScrollButton";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
-import actionStyles from "@/components/layout/navigation/MenuAction.module.css";
 import Link from "next/link";
 import { procedureDoctorBookingHref } from "@/app/procedures/bookingLinks";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { facilityCarouselSlides } from "@/components/facility/facilityCarouselSlides";
 import { HospitalCard } from "@/components/ui/HospitalCarousel";
 import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import { HospitalItem } from "@/data/hospitalsData";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./NearbyClinicalCarousels.module.css";
-import WholeCardCarousel from "./WholeCardCarousel";
+import HorizontalMediaRail from "./HorizontalMediaRail";
 
 function useCarouselShowingCount(total: number, trackRef: React.RefObject<HTMLDivElement | null>) {
   const [shownCount, setShownCount] = useState(() => Math.min(3, total));
@@ -110,7 +110,7 @@ export function NearbySpecialistsCarousel({
     track.scrollBy({ left: direction * scrollAmount, behavior: reduced ? "auto" : "smooth" });
   };
 
-  const controls = (<div className={`${styles.controlsCol} ${sideControls && atStart && atEnd ? styles.controlsHidden : ""}`}>
+  const controls = (<div className={styles.controlsCol}>
           {!hideCount && doctors.length > 0 && (
             <span className={styles.resultsCountText}>
               Showing <strong>{shownCount}</strong> of <strong>{doctors.length}</strong>
@@ -118,24 +118,8 @@ export function NearbySpecialistsCarousel({
           )}
 
           <div className={styles.arrowsGroup}>
-            <button
-              type="button"
-              className={styles.navArrowBtn}
-              onClick={() => handleScroll(-1)}
-              disabled={sideControls && atStart}
-              aria-label="Previous specialists"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              className={styles.navArrowBtn}
-              onClick={() => handleScroll(1)}
-              disabled={sideControls && atEnd}
-              aria-label="Next specialists"
-            >
-              <ChevronRight size={18} />
-            </button>
+            <RailScrollButton direction="previous" placement="top" aria-label="Previous specialists" onClick={() => handleScroll(-1)} disabled={atStart} />
+            <RailScrollButton direction="next" placement="top" aria-label="Next specialists" onClick={() => handleScroll(1)} disabled={atEnd} />
           </div>
         </div>);
 
@@ -182,31 +166,31 @@ export function NearbySpecialistsCarousel({
     <section id={id} className={`${styles.carouselSection} ${sideControls ? styles.sideControls : ""}`}>
       <div className={styles.headerRow}>
         <div className={styles.headerTextCol}>
-          <h2 className={styles.sectionTitle}>{title}</h2>
+          <h2 id={`${id}-heading`} className={styles.sectionTitle}>{title}</h2>
           <p className={styles.sectionSubtitle}>{subtitle}</p>
         </div>
 
         {!sideControls && controls}
       </div>
 
-      {sideControls ? <WholeCardCarousel label="Specialists">{doctorCards}</WholeCardCarousel> : <div ref={trackRef} className={styles.carouselTrack} onScroll={syncVisibleCount}>
+      {sideControls ? <div className={styles.edgeSpecialists}><HorizontalMediaRail
+        id={`${id}-rail`} labelledBy={`${id}-heading`} itemLabel="specialists" variant="edge" pagination>{doctorCards}</HorizontalMediaRail></div> : <div ref={trackRef} className={styles.carouselTrack} onScroll={syncVisibleCount}>
         {doctorCards}
       </div>}
 
-      {!sideControls && doctors.length > 1 && <div className={styles.mobileDotsRow} role="tablist" aria-label="Specialists pagination">
-        {doctors.map((doctor, index) => <button key={`${doctor.name}-${index}`} type="button" role="tab" aria-selected={activeIndex === index} aria-label={`Doctor ${index + 1} of ${doctors.length}`} className={`${styles.mobileDot} ${activeIndex === index ? styles.mobileDotActive : ""}`} onClick={() => scrollToSlide(index)} />)}
+      {!sideControls && <div className={styles.mobileDotsRow}>
+        <CarouselPagination count={doctors.length} activeIndex={activeIndex} onSelect={scrollToSlide} label="Specialist" />
       </div>}
       <div className={`${styles.footerLinkRow} ${sectionActions ? styles.sectionActionFooter : ""}`}>
-        <Link
+        <SectionLink
           href={
             viewAllHref ?? directoryHref ?? (specialityFilter
               ? `/doctors?speciality=${encodeURIComponent(specialityFilter)}`
               : "/doctors")
           }
-          className={sectionActions ? sectionButton.button : sideControls ? actionStyles.action : styles.viewAllTextLink}
         >
-          <span className={!sectionActions && sideControls ? actionStyles.label : undefined}>{sideControls ? "View all doctors" : "View All Doctors"}</span>
-        </Link>
+          View all doctors
+        </SectionLink>
       </div>
     </section>
   );
@@ -238,7 +222,7 @@ export function NearbyCareCentresCarousel({
     : hospitals.map((hospital, index) => ({ id: hospital.id,
         card: <HospitalCard hosp={hospital} cardIndex={index} isLight className={carouselStyles.cardCompact} /> }));
   const trackRef = useRef<HTMLDivElement>(null);
-  const { syncVisibleCount, activeIndex, scrollToSlide } = useCarouselShowingCount(cards.length, trackRef);
+  const { syncVisibleCount, atStart, atEnd, activeIndex, scrollToSlide } = useCarouselShowingCount(cards.length, trackRef);
   if (!cards.length) return null;
 
   const handleScroll = (direction: -1 | 1) => {
@@ -251,22 +235,8 @@ export function NearbyCareCentresCarousel({
   const controls = (
     <div className={styles.controlsCol}>
           <div className={styles.arrowsGroup}>
-            <button
-              type="button"
-              className={styles.navArrowBtn}
-              onClick={() => handleScroll(-1)}
-              aria-label="Previous care centres"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              className={styles.navArrowBtn}
-              onClick={() => handleScroll(1)}
-              aria-label="Next care centres"
-            >
-              <ChevronRight size={18} />
-            </button>
+            <RailScrollButton direction="previous" placement="top" aria-label="Previous care centres" onClick={() => handleScroll(-1)} disabled={atStart} />
+            <RailScrollButton direction="next" placement="top" aria-label="Next care centres" onClick={() => handleScroll(1)} disabled={atEnd} />
           </div>
         </div>
   );
@@ -293,9 +263,7 @@ export function NearbyCareCentresCarousel({
         {cards.map((slide, index) => <button key={slide.id} type="button" role="tab" aria-selected={activeIndex === index} aria-label={`Care centre ${index + 1} of ${cards.length}`} className={`${styles.mobileDot} ${activeIndex === index ? styles.mobileDotActive : ""}`} onClick={() => scrollToSlide(index)} />)}
       </div>}
       <div className={`${styles.footerLinkRow} ${controlsPosition === "footer" ? styles.footerWithControls : ""}`}>
-        <Link href={viewAllHref} className={styles.viewAllTextLink}>
-          <span>Explore All Care Centres</span>
-        </Link>
+        <SectionLink href={viewAllHref}>Explore all care centres</SectionLink>
         {controlsPosition === "footer" && controls}
       </div>
     </section>

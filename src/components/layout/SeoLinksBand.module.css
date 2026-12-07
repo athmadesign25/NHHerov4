@@ -226,3 +226,9 @@
 .masterToggle:focus-visible,
 .groupToggle:focus-visible,
 .link:focus-visible { outline-color: var(--white); }
+
+.alignedContent {
+  width: 100%;
+  max-width: none;
+  padding-inline: var(--library-gutter);
+}

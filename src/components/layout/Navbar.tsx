@@ -77,7 +77,7 @@ export default function Navbar() {
       if (!nav || !firstLink) return;
       const inset = firstLink.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(firstLink).paddingLeft);
       nav.style.setProperty("--desktop-menu-inset", `${inset}px`);
-      if (window.innerWidth < 1100) closeDropdown();
+      if (window.matchMedia("(width < 1100px)").matches) closeDropdown();
       else setIsMobileMenuOpen(false);
     };
     measure();
@@ -278,6 +278,7 @@ export default function Navbar() {
     <nav
       ref={navRef}
       data-site-nav
+      data-align-to-page={pathname !== "/" || undefined}
       data-nav-hidden={!isVisible && !activeDropdown ? "true" : "false"}
       role={isMobileMenuOpen ? "dialog" : undefined}
       aria-modal={isMobileMenuOpen || undefined}
@@ -393,6 +394,7 @@ export default function Navbar() {
             {!isMobileMenuOpen && <>
               <motion.a href="tel:08067506836" className={`${styles.desktopCallUs} ${styles.mobileCallUs}`} aria-label="Call 080 6750 6836" initial="initial" whileHover="animate" whileFocus="animate">
                 <PhoneCall animateOnHover />
+                <span className={styles.tabletPhoneNumber}>080 6750 6836</span>
               </motion.a>
               <Link href="/emergency" className={styles.mobileEmergency} aria-label="Emergency">
                 <TriangleAlert size={16} /><span>Emergency</span>

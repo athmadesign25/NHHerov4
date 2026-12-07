@@ -73,26 +73,12 @@
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
-  padding: var(--space-8) var(--library-gutter) var(--space-16);
-  scroll-padding-inline: var(--library-gutter);
+  padding: var(--space-8) var(--carousel-edge-inset) var(--space-16);
+  scroll-padding-inline: var(--carousel-edge-inset);
   width: 100%;
   box-sizing: border-box;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    var(--black) var(--carousel-fade-left),
-    var(--black) calc(100% - var(--carousel-fade-right)),
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    var(--black) var(--carousel-fade-left),
-    var(--black) calc(100% - var(--carousel-fade-right)),
-    transparent 100%
-  );
 }
 
 .track[data-fade-left="true"] {

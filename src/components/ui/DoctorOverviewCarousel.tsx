@@ -1,5 +1,6 @@
 "use client";
 
+import CarouselPagination from "@/components/ui/CarouselPagination";
 import React, { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -406,34 +407,12 @@ export default function DoctorOverviewCarousel({ videos = DOCTOR_VIDEOS }: Docto
 
       {/* DESKTOP CAROUSEL INDICATOR (Matching AdvanceTestsCarousel) */}
       <div className={`${styles.desktopNavigator} ${styles.desktopOnly}`}>
-        {videoList.map((item, idx) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`${styles.navDot} ${styles.navDotLight} ${
-              idx === currentIndex ? `${styles.navDotActive} ${styles.navDotActiveLight}` : ""
-            }`}
-            onClick={() => goToIndex(idx)}
-            aria-label={`Go to video ${idx + 1}`}
-            aria-current={idx === currentIndex ? "true" : undefined}
-          />
-        ))}
+        <CarouselPagination count={videoList.length} activeIndex={currentIndex} onSelect={goToIndex} label="Video" />
       </div>
 
       {/* MOBILE CAROUSEL INDICATOR */}
       <div className={`${styles.mobileNavigator} ${styles.mobileOnly}`}>
-        {videoList.map((item, idx) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`${styles.navDot} ${styles.navDotLight} ${
-              idx === currentIndex ? `${styles.navDotActive} ${styles.navDotActiveLight}` : ""
-            }`}
-            onClick={() => goToIndex(idx)}
-            aria-label={`Go to video ${idx + 1}`}
-            aria-current={idx === currentIndex ? "true" : undefined}
-          />
-        ))}
+        <CarouselPagination count={videoList.length} activeIndex={currentIndex} onSelect={goToIndex} label="Video" />
       </div>
     </div>
   );

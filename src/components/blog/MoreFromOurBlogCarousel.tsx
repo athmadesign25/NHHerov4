@@ -4,11 +4,13 @@ import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import LibraryPhotoCard, { CardAuthor } from "@/components/ui/LibraryPhotoCard";
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import { motion, useTransform, useMotionValue, MotionValue } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { buildCardHoverReading } from "@/components/ui/CardTitleText";
 import { ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
+import CarouselPagination from "@/components/ui/CarouselPagination";
+import RailScrollButton from "@/components/ui/RailScrollButton";
+import edgeStyles from "@/components/ui/EdgeCarousel.module.css";
 import styles from "@/features/clinical-library/components/blog/MoreFromOurBlogCarousel.module.css";
 
 export interface FeaturedStory {
@@ -90,26 +92,6 @@ export default function MoreFromOurBlogCarousel({
     activeProgress,
     [0, 0.44, 0.64, 1],
     ["rgba(255, 255, 255, 0.95)", "rgba(255, 255, 255, 0.95)", "#034EA2", "#034EA2"]
-  );
-  const edgeFadeLeftBg = useTransform(
-    activeProgress,
-    [0, 0.44, 0.64, 1],
-    [
-      "linear-gradient(90deg, rgba(6, 12, 24, 0.96) 0%, rgba(6, 12, 24, 0.72) 44%, rgba(6, 12, 24, 0) 100%)",
-      "linear-gradient(90deg, rgba(11, 20, 38, 0.94) 0%, rgba(11, 20, 38, 0.70) 44%, rgba(11, 20, 38, 0) 100%)",
-      "linear-gradient(90deg, rgba(238, 243, 249, 0.94) 0%, rgba(238, 243, 249, 0.70) 44%, rgba(238, 243, 249, 0) 100%)",
-      "linear-gradient(90deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.74) 44%, rgba(255, 255, 255, 0) 100%)",
-    ]
-  );
-  const edgeFadeRightBg = useTransform(
-    activeProgress,
-    [0, 0.44, 0.64, 1],
-    [
-      "linear-gradient(270deg, rgba(6, 12, 24, 0.96) 0%, rgba(6, 12, 24, 0.72) 44%, rgba(6, 12, 24, 0) 100%)",
-      "linear-gradient(270deg, rgba(11, 20, 38, 0.94) 0%, rgba(11, 20, 38, 0.70) 44%, rgba(11, 20, 38, 0) 100%)",
-      "linear-gradient(270deg, rgba(238, 243, 249, 0.94) 0%, rgba(238, 243, 249, 0.70) 44%, rgba(238, 243, 249, 0) 100%)",
-      "linear-gradient(270deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.74) 44%, rgba(255, 255, 255, 0) 100%)",
-    ]
   );
   const scrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -219,34 +201,19 @@ export default function MoreFromOurBlogCarousel({
           </div>
         )}
 
-        {/* Carousel Scroll Track with Outer Margin Gradient Fades & Floating Arrows */}
-        <div className={styles.carouselWrapper}>
-          <motion.div
-            className={`${styles.edgeFade} ${styles.edgeFadeLeft} ${canScrollLeft ? styles.edgeFadeVisible : ""}`}
-            style={{ background: seamless ? "linear-gradient(to right, var(--color-library-hero-base), transparent)" : edgeFadeLeftBg }}
-            aria-hidden="true"
-          />
-
-          {/* Left Arrow Floating Over Cards (Patient Stories style) */}
-          <motion.button
-            type="button"
-            className={`${styles.navBtn} ${styles.navBtnFloating} ${styles.navBtnLeft} ${!canScrollLeft ? styles.navBtnDisabled : ""}`}
-            style={{
-              backgroundColor: navBtnBg,
-              borderColor: navBtnBorder,
-              color: navBtnColor,
-            }}
-            onClick={() => scrollByDirection("left")}
-            disabled={!canScrollLeft}
-            aria-label={stories ? "Previous stories" : "Previous articles"}
-          >
-            <ChevronLeft size={22} strokeWidth={2} />
-          </motion.button>
-
+        <motion.div className={`${styles.carouselWrapper} ${edgeStyles.viewport}`} data-carousel-layout="edge"
+          style={{
+            ["--carousel-arrow-bg" as string]: navBtnBg,
+            ["--carousel-arrow-border" as string]: navBtnBorder,
+            ["--carousel-arrow-ink" as string]: navBtnColor,
+          }}>
+          <RailScrollButton direction="previous" placement="edge" className={edgeStyles.arrow}
+            onClick={() => scrollByDirection("left")} disabled={!canScrollLeft}
+            aria-label={stories ? "Previous stories" : "Previous articles"} />
           <div
             ref={scrollRef}
             data-lenis-prevent-horizontal
-            className={`${styles.track} ${styles.edgeMask}`}
+            className={`${styles.track} ${edgeStyles.track}`}
             data-fade-left={canScrollLeft ? "true" : "false"}
             data-fade-right={canScrollRight ? "true" : "false"}
           >
@@ -266,51 +233,17 @@ export default function MoreFromOurBlogCarousel({
             ))}
           </div>
 
-          <motion.div
-            className={`${styles.edgeFade} ${styles.edgeFadeRight} ${canScrollRight ? styles.edgeFadeVisible : ""}`}
-            style={{ background: seamless ? "linear-gradient(to left, var(--color-library-hero-base), transparent)" : edgeFadeRightBg }}
-            aria-hidden="true"
-          />
+          <RailScrollButton direction="next" placement="edge" className={edgeStyles.arrow}
+            onClick={() => scrollByDirection("right")} disabled={!canScrollRight}
+            aria-label={stories ? "Next stories" : "Next articles"} />
+        </motion.div>
 
-          {/* Right Arrow Floating Over Cards (Patient Stories style) */}
-          <motion.button
-            type="button"
-            className={`${styles.navBtn} ${styles.navBtnFloating} ${styles.navBtnRight} ${!canScrollRight ? styles.navBtnDisabled : ""}`}
-            style={{
-              backgroundColor: navBtnBg,
-              borderColor: navBtnBorder,
-              color: navBtnColor,
-            }}
-            onClick={() => scrollByDirection("right")}
-            disabled={!canScrollRight}
-            aria-label={stories ? "Next stories" : "Next articles"}
-          >
-            <ChevronRight size={22} strokeWidth={2} />
-          </motion.button>
-        </div>
-
-        {/* Carousel Indicator Dots Row (Centered below cards like in Patient Stories) */}
-        <div className={styles.controlsRow}>
-          {/* Pagination Dots — Exactly matching Patient Stories standard (6px pill, expands to 18px on active, no grey capsule wrapper) */}
-          <div className={styles.dotsWrap}>
-            {Array.from({ length: dotCount }).map((_, dotIdx) => {
-              const isActive = activeDot === dotIdx;
-              return (
-                <motion.button
-                  key={dotIdx}
-                  type="button"
-                  onClick={() => scrollToDot(dotIdx)}
-                  className={`${styles.dot} ${isActive ? styles.dotActive : ""}`}
-                  style={{
-                    backgroundColor: isActive ? dotActiveColor : dotInactiveColor,
-                  }}
-                  aria-label={`Go to slide ${dotIdx + 1}`}
-                  aria-current={isActive ? "true" : undefined}
-                />
-              );
-            })}
-          </div>
-        </div>
+        {dotCount > 1 && <motion.div className={styles.controlsRow} style={{
+          ["--carousel-dot-current" as string]: dotActiveColor,
+          ["--carousel-dot-ink" as string]: dotInactiveColor,
+        }}>
+          <CarouselPagination count={dotCount} activeIndex={activeDot} onSelect={scrollToDot} label={stories ? "Stories" : "Articles"} />
+        </motion.div>}
       </div>
     </section>
   );

@@ -18,6 +18,7 @@
 }
 
 .surface {
+  container: desktop-nav / inline-size;
   position: relative;
   height: 100%;
   overflow: hidden;
@@ -31,7 +32,7 @@
 .body { height: 100%; min-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
 .body:has([data-doctor-availability-menu]) { overflow: visible; }
 .body:has([data-hospital-menu]) { overflow: hidden; }
-@media (max-width: 1099px) { .shell { display: none; } }
+@media (width < 1100px) { .shell { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .slide { transform: none !important; opacity: 1 !important; }
   .body[inert] { visibility: hidden; }
@@ -78,4 +79,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .surface { animation: none; }
+}
+
+/* Keep enough room for the menu columns at compact desktop widths. */
+:global([data-site-nav][data-align-to-page]) .shell {
+  --menu-panel-inset: var(--library-gutter);
+  --menu-panel-end: min(var(--library-gutter), max(var(--space-16), calc(100vw - var(--library-gutter) - var(--space-128) * 7)));
+  --menu-usable-width: calc(100vw - var(--menu-panel-inset) - var(--menu-panel-end));
+  right: var(--menu-panel-end);
 }

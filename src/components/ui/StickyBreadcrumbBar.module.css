@@ -629,3 +629,5 @@
     padding-left: var(--pinned-breadcrumb-inset, var(--library-gutter));
   }
 }
+
+:global(html:has([data-site-nav][data-align-to-page])) .breadcrumbInner { padding-inline: var(--library-gutter); }

@@ -221,3 +221,8 @@
   .card, .card::before, .photo, .metadata, .reveal, .actions { transition: none; }
   .card:is(:hover, :focus-within), .card:is(:hover, :focus-within) .photo { transform: none; }
 }
+
+.sectionAction {
+  --section-link-size: var(--font-size-sm);
+  flex: 0 1 auto;
+}

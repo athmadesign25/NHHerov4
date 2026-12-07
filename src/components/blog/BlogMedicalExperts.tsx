@@ -1,10 +1,10 @@
 "use client";
 
+import SectionLink from "@/components/ui/SectionLink";
 import controls from "@/components/ui/ListingControls.module.css";
 
 import React from "react";
 import ClinicianContributorCard from "@/components/ui/ClinicianContributorCard";
-import Link from "next/link";
 import type { MotionValue } from "framer-motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
@@ -88,9 +88,7 @@ export default function BlogMedicalExperts(_props: BlogMedicalExpertsProps) {
 
         {/* Centered Clickable Text CTA (Clean Text Only, No Button Frame or Arrow) */}
         <div className={styles.centerActionWrap}>
-          <Link href="/doctors" className={controls.link}>
-            <span>View All Specialists</span>
-          </Link>
+          <SectionLink href="/doctors">View all specialists</SectionLink>
         </div>
       </div>
     </section>

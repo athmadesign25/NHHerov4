@@ -10,7 +10,7 @@ import { seoDoctorHref } from "./seoDoctorHref";
 
 const FIRST_SECTION = SEO_LINK_SECTIONS[0]?.id ?? null;
 
-export default function SeoLinksBand() {
+export default function SeoLinksBand({ alignToPage = false }: { alignToPage?: boolean }) {
   const [open, setOpen] = useState(false);
   const [openSection, setOpenSection] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
@@ -113,7 +113,7 @@ export default function SeoLinksBand() {
 
   return (
     <section ref={bandRef} className={styles.band} data-seo-links aria-label="More links">
-      <div className="container">
+      <div className={`container ${alignToPage ? styles.alignedContent : ""}`}>
         <h2 className={styles.srOnly}>More links</h2>
 
         <button

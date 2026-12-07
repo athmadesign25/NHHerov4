@@ -1,5 +1,7 @@
 "use client";
 
+import CarouselPagination from "@/components/ui/CarouselPagination";
+import SectionLink from "@/components/ui/SectionLink";
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -2170,11 +2172,10 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             position: "relative"
           }}
         >
-          <div className="container">
+          {section.id !== "featured-doctors" && <div className="container">
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle} style={{ color: titleColor }}>
-                {section.id === "featured-doctors" ? section.title : (
-                  <TextSweepEffect
+                <TextSweepEffect
                     key={
                       section.id === "technology" || section.id === "tests" || section.id === "related-tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals"
                         ? `${section.id}-${activeCategory}`
@@ -2185,11 +2186,8 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                     delayMs={80}
                     finalColor={titleColor}
                   />
-                )}
               </h2>
-              {section.id === "featured-doctors" ? (
-                <p className={styles.sectionDesc} style={{ color: descColor }}>{section.desc}</p>
-              ) : section.id === "technology" || section.id === "tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals" ? (
+              {section.id === "technology" || section.id === "tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals" ? (
                 <AnimatePresence mode="wait">
                   <motion.p
                     key={activeCategory}
@@ -2216,9 +2214,12 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 </motion.p>
               )}
             </div>
-          </div>
+          </div>}
           {section.id === "featured-doctors" ? (
-            <SpecialityFeaturedDoctors key={slug} slug={slug} isCardiac={isCardiac} />
+            <SpecialityFeaturedDoctors key={slug} slug={slug} isCardiac={isCardiac} heading={<>
+              <h2 className={styles.sectionTitle}>{section.title}</h2>
+              <p className={styles.sectionDesc}>{section.desc}</p>
+            </>} />
           ) : section.id === "related-treatments" ? (
             <div className={styles.subConditionsContainer} data-nav-theme="light">
               <div className={styles.subConditionsGrid}>
@@ -2269,8 +2270,8 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
               </div>
             </div>
           ) : section.id === "technology" ? (
-            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
-              <AdvanceTechnology mobileCarousel={isCoE} />
+            <div className={styles.technologyContent}>
+              <AdvanceTechnology mobileCarousel={isCoE} contained />
             </div>
           ) : section.id === "tests" || section.id === "related-tests" ? (
             <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
@@ -2362,19 +2363,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
 
                     {/* Responsive Carousel Controls (< 768px) - Patient Stories Nav Dots style */}
                     <div className={styles.doctorCarouselControls}>
-                      <div className={styles.doctorCarouselDots} role="tablist" aria-label="Doctors carousel pagination">
-                        {doctorList.map((_, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            role="tab"
-                            aria-selected={activeDoctorIndex === idx}
-                            aria-label={`Doctor ${idx + 1} of ${doctorList.length}`}
-                            className={`${styles.doctorCarouselDot} ${activeDoctorIndex === idx ? styles.doctorActiveDot : ""}`}
-                            onClick={() => scrollToDoctor(idx)}
-                          />
-                        ))}
-                      </div>
+                      <CarouselPagination count={doctorList.length} activeIndex={activeDoctorIndex} onSelect={scrollToDoctor} label="Doctor" />
                     </div>
                   </>
                 );
@@ -2387,11 +2376,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.5, delay: 0.2 }}
               >
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Link href="/doctors" className={styles.secondaryButton}>
-                    View all
-                  </Link>
-                </motion.div>
+                <SectionLink href="/doctors">View all doctors</SectionLink>
               </motion.div>
             </>
           ) : section.id === "doctor-overview" ? (

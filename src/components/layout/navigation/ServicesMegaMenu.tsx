@@ -3,13 +3,14 @@
 import { useId, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Ambulance, ChevronDown, ClipboardCheck, Microscope, ShieldCheck, ShieldPlus, Stethoscope, type LucideIcon } from "lucide-react";
+import { Ambulance, ChevronDown, ClipboardCheck, Microscope, ShieldCheck, ShieldPlus, type LucideIcon } from "lucide-react";
 import { SERVICE_MENU_SECTIONS } from "./service-menu-data";
 import MenuAction from "./MenuAction";
 import MenuImageCard from "./MenuImageCard";
 import mobilePatterns from "./MobileMenuPatterns.module.css";
 import { mobileMenuLabel } from "./mobile-menu-label";
 import styles from "./ServicesMegaMenu.module.css";
+import tags from "./NavigationTag.module.css";
 import grouped from "./EditorialMegaMenu.module.css";
 import photo from "./ServicesPhotoPreview.module.css";
 import links from "./ServicesLinksPreview.module.css";
@@ -24,7 +25,7 @@ const PHOTO_IMAGES: Record<string, { src: string; crop: string }> = {
   "Narayana One Health": { src: "/Hero image.png", crop: "oneHealth" },
   "Narayana Aditi Insurance": { src: "/assets/patient_1.png", crop: "family" },
   "Arya Health Insurance": { src: "/images/heroes/diseases_hero_v4.jpg", crop: "consultation" },
-  "Clinical Specialties": { src: "/Specialities icons/Cardiology.jpeg", crop: "clinical" },
+  "Clinical Specialities": { src: "/Specialities icons/Cardiology.jpeg", crop: "clinical" },
   "Diagnostics": { src: "/bento-advanced-technology.jpg", crop: "diagnostics" },
   "Ambulance & Emergency": { src: "/emergency/nh-ambulance-night-v2.webp", crop: "ambulance" },
 };
@@ -34,7 +35,6 @@ const LINK_ICONS: Record<string, LucideIcon> = {
   "Book Health Checkup": ClipboardCheck,
   "Narayana Aditi Insurance": ShieldCheck,
   "Arya Health Insurance": ShieldPlus,
-  "Clinical Specialties": Stethoscope,
   "Diagnostics": Microscope,
   "Ambulance & Emergency": Ambulance,
 };
@@ -101,7 +101,7 @@ function ServiceContent({ section, onNavigate, mobile = false, photoPreview = fa
             <span className={`${styles.brandLogo} ${brand.logoShape === "portrait" ? photo.oneLogo : photo.aarogyamLogo}`} aria-hidden="true">
               <Image src={brand.logo} alt="" fill sizes="160px" />
             </span>
-            {brand.tag && <span className={styles.brandTag}>{brand.tag}</span>}
+            {brand.tag && <span className={`${styles.brandTag} ${tags.glass}`}>{brand.tag}</span>}
           </Link>
         </li>
       ))}

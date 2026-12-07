@@ -1,13 +1,16 @@
 "use client";
 
+import CarouselPagination from "@/components/ui/CarouselPagination";
+import SectionLink from "@/components/ui/SectionLink";
+import RailScrollButton from "@/components/ui/RailScrollButton";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import type { ReactNode } from "react";
 import { getSpecialityFeaturedDoctors } from "@/data/specialityFeaturedDoctors";
 import { useFeaturedDoctorsCarousel } from "@/lib/useFeaturedDoctorsCarousel";
 import styles from "./SpecialityDesign2.module.css";
 
-export default function SpecialityFeaturedDoctors({ slug, isCardiac }: { slug: string; isCardiac: boolean }) {
+export default function SpecialityFeaturedDoctors({ slug, isCardiac, heading }: { slug: string; isCardiac: boolean; heading: ReactNode }) {
   const featuredDoctors = getSpecialityFeaturedDoctors(slug, isCardiac);
   const isSingle = featuredDoctors.length === 1;
   const isMulti = featuredDoctors.length > 2;
@@ -16,19 +19,15 @@ export default function SpecialityFeaturedDoctors({ slug, isCardiac }: { slug: s
 
   return (
     <>
+      <header className={styles.featuredCarouselHeader} data-carousel-layout="top">
+        <div>{heading}</div>
+        {isMulti && <div className={styles.featuredCarouselArrows}>
+          <RailScrollButton direction="previous" placement="top" aria-label="Previous featured doctors" disabled={!canScrollLeft} onClick={scrollPrev} />
+          <RailScrollButton direction="next" placement="top" aria-label="Next featured doctors" disabled={!canScrollRight}
+            onClick={() => scrollNext(featuredDoctors.length)} />
+        </div>}
+      </header>
       <div className={`${styles.featuredDoctorsCarouselWrapper} ${isMulti ? styles.edgeFadeWrap : ""}`}>
-        {isMulti && (
-          <button
-            type="button"
-            className={`${styles.arrowBtn} ${styles.arrowBtnLeft} ${styles.desktopOnly}`}
-            onClick={scrollPrev}
-            disabled={!canScrollLeft}
-            aria-label="Previous featured doctors"
-          >
-            <ChevronLeft size={22} strokeWidth={2} />
-          </button>
-        )}
-
         <div
           className={`${styles.featuredDoctorsContainer} ${isSingle ? styles.featuredDoctorsContainerSingle : ""} ${isMulti ? styles.featuredDoctorsContainerCarousel : ""}`}
           ref={trackRef}
@@ -98,13 +97,10 @@ export default function SpecialityFeaturedDoctors({ slug, isCardiac }: { slug: s
                         );
                       })()}
                     </div>
-                    <Link
-                      href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                      className={styles.profileLink}
-                      aria-label={`View profile of ${doc.name}`}
-                    >
-                      View profile <ArrowRight size={14} aria-hidden="true" />
-                    </Link>
+                    <SectionLink href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
+                      aria-label={`View profile of ${doc.name}`}>
+                      View profile
+                    </SectionLink>
                   </div>
                 </div>
               </div>
@@ -112,35 +108,12 @@ export default function SpecialityFeaturedDoctors({ slug, isCardiac }: { slug: s
           </div>
         </div>
 
-        {isMulti && (
-          <button
-            type="button"
-            className={`${styles.arrowBtn} ${styles.arrowBtnRight} ${styles.desktopOnly}`}
-            onClick={() => scrollNext(featuredDoctors.length)}
-            disabled={!canScrollRight}
-            aria-label="Next featured doctors"
-          >
-            <ChevronRight size={22} strokeWidth={2} />
-          </button>
-        )}
       </div>
 
       {/* Responsive & Web Carousel Controls */}
       {featuredDoctors.length > 1 && (
         <div className={`${styles.featuredDoctorCarouselControls} ${isMulti ? styles.featuredDoctorCarouselControlsWeb : ""}`}>
-          <div className={styles.doctorCarouselDots} role="tablist" aria-label="Featured doctors carousel pagination">
-            {featuredDoctors.map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                role="tab"
-                aria-selected={activeIndex === idx}
-                aria-label={`Featured Doctor ${idx + 1} of ${featuredDoctors.length}`}
-                className={`${styles.doctorCarouselDot} ${activeIndex === idx ? styles.doctorActiveDot : ""}`}
-                onClick={() => scrollTo(idx)}
-              />
-            ))}
-          </div>
+          <CarouselPagination count={featuredDoctors.length} activeIndex={activeIndex} onSelect={scrollTo} label="Featured doctor" />
         </div>
       )}
     </>

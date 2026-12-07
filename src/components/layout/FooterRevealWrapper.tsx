@@ -11,7 +11,7 @@ function WebsiteFooter() {
   const params = useSearchParams();
   const isDoctorProfile = /^\/doctors\/[^/]+\/?$/.test(pathname);
   if (!isDoctorProfile && isBookingJourney(pathname, params.get("tab"))) return null;
-  return <><Footer /><SeoLinksBand /></>;
+  return <><Footer alignToPage={pathname !== "/"} /><SeoLinksBand alignToPage={pathname !== "/"} /></>;
 }
 
 /**
