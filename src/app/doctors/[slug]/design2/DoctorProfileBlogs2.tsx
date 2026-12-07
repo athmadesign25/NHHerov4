@@ -35,6 +35,7 @@ export default function DoctorProfileBlogs2({ content, doctorName, embedded = fa
         headingLevel={embedded ? "h4" : "h3"}
         external
         landscape
+        eager
         sizes="(min-width: 1280px) 530px, (min-width: 768px) calc((100vw - 88px) / 2.25), 80vw"
       />)}
     </HorizontalMediaRail>)}

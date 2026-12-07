@@ -5,7 +5,6 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { ease } from "@/lib/motion";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import { useFeaturedDoctorsCarousel } from "@/lib/useFeaturedDoctorsCarousel";
 import specialityStyles from "@/components/speciality/SpecialityDesign2.module.css";
@@ -121,20 +120,12 @@ export default function FeaturedDoctorsSection({
                 : experience;
               const profileHref = `/doctors/${slug}`;
               return (
-                <motion.div
+                <div
                   key={`${doc.name}-${idx}`}
                   ref={(el) => {
                     cardRefs.current[idx] = el;
                   }}
                   className={`${specialityStyles.doctorBlendCard} ${isSingle ? specialityStyles.doctorBlendCardSingle : ""}`}
-                  initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
-                  whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{
-                    duration: 0.6,
-                    delay: 0.1 * Math.min(idx, 5),
-                    ease: ease.spring,
-                  }}
                 >
                   <Link
                     href={profileHref}
@@ -147,6 +138,7 @@ export default function FeaturedDoctorsSection({
                       fill
                       sizes="(max-width: 640px) 260px, (max-width: 1024px) 340px, 420px"
                       className={specialityStyles.doctorBlendImg}
+                      loading="eager"
                     />
                   </Link>
 
@@ -189,7 +181,7 @@ export default function FeaturedDoctorsSection({
                       </Link>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               );
             })}
           </div>

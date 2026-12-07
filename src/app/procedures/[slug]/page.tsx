@@ -201,7 +201,6 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         currentTitle={detail.shortTitle}
         parentLabel="Treatments & Procedures"
         parentHref="/treatments"
-        showLanguageChanger
         motionKey={`proc-sticky-breadcrumb-${detail.slug}`}
       />
 

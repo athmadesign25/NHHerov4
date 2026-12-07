@@ -2,8 +2,7 @@
 
 import { useAboutReducedMotion } from "./useAboutReducedMotion";
 import Image from "next/image";
-import { Fragment, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
-import { Pause, Play } from "lucide-react";
+import { Fragment, useRef, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { useMedalOrbit } from "./useMedalOrbit";
 import { useInView } from "framer-motion";
@@ -44,9 +43,8 @@ export default function AboutHonoursSection({ sectionRef, items, heading = "Hono
   const tabs = useRef<HTMLDivElement>(null);
   const visible = useInView(ref, { amount: 0.22 });
   const reduced = useAboutReducedMotion();
-  const [paused, setPaused] = useState(false);
   const { medals, index, select, running, setKeyboard } =
-    useMedalOrbit(honours.length, tabs, visible && !paused, reduced);
+    useMedalOrbit(honours.length, tabs, visible, reduced);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
 
@@ -139,10 +137,6 @@ export default function AboutHonoursSection({ sectionRef, items, heading = "Hono
                   </article>
                 ))}
               </div>
-              {!items && !reduced && <button type="button" className={styles.playback}
-                onClick={() => setPaused(!paused)} aria-label={paused ? "Resume award animation" : "Pause award animation"}>
-                {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-              </button>}
             </div>
           </div>
         </div>

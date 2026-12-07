@@ -209,17 +209,15 @@
   transform: scale(1.05);
 }
 
-/* Softened, balanced bottom scrim (confined to bottom 54%, max 0.78 navy instead of 0.96 black) */
+/* Softened bottom scrim & graduated blur fading cleanly to zero right above the text */
 .doctorSoftScrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(12, 25, 48, 0.78) 0%,
-    rgba(12, 25, 48, 0.38) 32%,
-    rgba(12, 25, 48, 0.08) 48%,
-    transparent 56%
-  );
+  background: var(--card-doctor-scrim);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-doctor-mask);
+  mask-image: var(--card-doctor-mask);
   pointer-events: none;
   z-index: 1;
 }

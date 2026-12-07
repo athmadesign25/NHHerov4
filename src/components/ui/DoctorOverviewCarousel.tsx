@@ -162,7 +162,7 @@ function DoctorVideoCard({
               src={item.thumbnail}
               alt={item.title}
               className={styles.thumbnailImage}
-              loading="lazy"
+              loading="eager"
             />
 
             {/* Ambient Scrim */}

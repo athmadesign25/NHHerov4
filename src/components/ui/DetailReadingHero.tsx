@@ -39,7 +39,7 @@ interface Props {
 
 export default function DetailReadingHero({
   style, id, image, mobileImage, imageAlt, rightFocal, videoSrc, renderMedia, showMedia, parent, currentLabel, title, introduction,
-  primaryAction, byline, secondaryAction, languageSwitcher = true, metrics, milestone, bottomBlend,
+  primaryAction, byline, secondaryAction, languageSwitcher = false, metrics, milestone, bottomBlend,
 }: Props) {
   const titleId = useId();
   const version = useClinicalScrim();

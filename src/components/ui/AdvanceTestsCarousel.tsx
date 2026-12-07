@@ -30,7 +30,7 @@ function AdvanceTestCard({ test }: { test: AdvanceTestItem }) {
             fill
             sizes="(max-width: 768px) 85vw, 528px"
             className={styles.image}
-            loading="lazy"
+            loading="eager"
           />
         </div>
 

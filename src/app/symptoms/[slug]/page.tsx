@@ -187,7 +187,6 @@ export default function SymptomDetailPage({ params }: PageProps) {
         currentTitle={detail.shortTitle}
         parentLabel="Symptoms"
         parentHref="/symptoms"
-        showLanguageChanger
         motionKey={`symptom-sticky-breadcrumb-${detail.slug}`}
       />
 

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
-import { Pause, Play } from "lucide-react";
 import EditorialListingHero from "@/components/blog/EditorialListingHero";
 import PhotoControls from "@/components/facility/PhotoControls";
 import { HERO_DARK_SURFACE_VARS } from "@/lib/useHeroShrink";
@@ -14,7 +13,6 @@ const slideIntervalMs = 5500;
 
 export default function MediaHero({ slides, children }: { slides: FeaturedStory[]; children: ReactNode }) {
   const [index, select] = useState(0);
-  const [paused, setPaused] = useState(false);
   const strip = useRef<HTMLDivElement>(null);
   const inView = useInView(strip);
   const reducedMotion = useReducedMotion();
@@ -31,16 +29,16 @@ export default function MediaHero({ slides, children }: { slides: FeaturedStory[
   };
 
   useEffect(() => {
-    if (paused || reducedMotion || !inView || slides.length < 2) return;
+    if (reducedMotion || !inView || slides.length < 2) return;
     const hero = strip.current?.closest("section");
     if (!hero) return;
     const timer = window.setInterval(() => {
-      if (!document.hidden && !hero.querySelector("a:is(:focus, :hover), button:not([data-playback]):is(:focus, :hover)")) {
+      if (!document.hidden && !hero.querySelector("a:is(:focus, :hover), button:is(:focus, :hover)")) {
         select(current => (current + 1) % slides.length);
       }
     }, slideIntervalMs);
     return () => window.clearInterval(timer);
-  }, [slides.length, paused, inView, reducedMotion]);
+  }, [slides.length, inView, reducedMotion]);
 
   useEffect(() => {
     const scroller = strip.current;
@@ -79,12 +77,6 @@ export default function MediaHero({ slides, children }: { slides: FeaturedStory[
                   select={select}
                 />
               </div>
-              {slides.length > 1 && (
-                <button type="button" data-playback className={styles.playback} aria-label={paused ? "Play slideshow" : "Pause slideshow"}
-                  onClick={() => setPaused(value => !value)}>
-                  {paused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-                </button>
-              )}
             </div>
           ),
         }}

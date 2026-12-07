@@ -179,7 +179,6 @@ export default function HospitalDetailPage({ params }: PageProps) {
         currentTitle={detail.name}
         parentLabel="Hospitals & Centres"
         parentHref="/hospitals"
-        showLanguageChanger
         siblingPages={[
           {
             label: "Hospitals & Care Centres",

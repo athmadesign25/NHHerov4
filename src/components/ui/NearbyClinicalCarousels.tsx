@@ -149,6 +149,7 @@ export function NearbySpecialistsCarousel({
                 fill
                 sizes="(max-width: 640px) 80vw, 300px"
                 className={styles.doctorImage}
+                loading="eager"
               /> : <div className={styles.doctorInitials} aria-hidden="true">{doc.name.replace(/^Dr\.?\s*/i, "").split(/\s+/).slice(0, 2).map(part => part[0]).join("")}</div>}
               <div className={styles.doctorSoftScrim} />
               <div className={styles.doctorOverlayContent}>

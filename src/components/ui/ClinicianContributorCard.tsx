@@ -2,8 +2,6 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { duration, ease } from "@/lib/motion";
 import styles from "./ClinicianContributorCard.module.css";
 
 interface Props {
@@ -15,17 +13,10 @@ interface Props {
   index: number;
 }
 
-export default function ClinicianContributorCard({ name, speciality, experience, hospital, image, index }: Props) {
-  const reduceMotion = useReducedMotion();
+export default function ClinicianContributorCard({ name, speciality, experience, hospital, image }: Props) {
   return (
-    <motion.article
-      className={styles.card}
-      initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: duration.slow, delay: reduceMotion ? 0 : index * duration.instant, ease: ease.spring }}
-    >
-      <Image src={image} alt="" fill sizes="(max-width: 768px) 76vw, (max-width: 1100px) 50vw, 25vw" className={styles.photo} />
+    <article className={styles.card}>
+      <Image src={image} alt="" fill sizes="(max-width: 768px) 76vw, (max-width: 1100px) 50vw, 25vw" className={styles.photo} loading="eager" />
       <div className={styles.shade} aria-hidden="true" />
       <div className={styles.content}>
         <div className={styles.details}>
@@ -36,6 +27,6 @@ export default function ClinicianContributorCard({ name, speciality, experience,
         </div>
         <Link href="/doctors" className={styles.consult} aria-label={`Consult — ${name}`}>Consult</Link>
       </div>
-    </motion.article>
+    </article>
   );
 }

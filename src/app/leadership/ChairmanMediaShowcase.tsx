@@ -80,6 +80,7 @@ export default function ChairmanMediaShowcase({
                   previewVideoId={item.videoId}
                   landscape
                   external={item.external}
+                  eager
                   sizes="(max-width: 768px) 84vw, 512px"
                   onPlay={matchedVideo ? () => setActiveVideo(matchedVideo) : undefined}
                 />

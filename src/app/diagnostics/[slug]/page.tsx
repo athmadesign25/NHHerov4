@@ -182,7 +182,6 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
         currentTitle={detail.shortTitle}
         parentLabel="Diagnostics & Lab Tests"
         parentHref="/diagnostics"
-        showLanguageChanger
         motionKey={`diag-sticky-breadcrumb-${detail.slug}`}
       />
 

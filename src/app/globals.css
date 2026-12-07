@@ -519,17 +519,19 @@
   );
   --card-doctor-scrim: linear-gradient(
     to top,
-    rgba(var(--black-rgb), 0.76) 0%,
-    rgba(var(--black-rgb), 0.54) 32%,
-    rgba(var(--black-rgb), 0.24) 52%,
-    transparent 74%
+    rgba(var(--black-rgb), 0.72) 0%,
+    rgba(var(--black-rgb), 0.48) 22%,
+    rgba(var(--black-rgb), 0.20) 36%,
+    rgba(var(--black-rgb), 0.06) 43%,
+    transparent 49%
   );
   --card-doctor-mask: linear-gradient(
     to top,
     var(--black) 0%,
-    var(--black) 36%,
-    rgba(var(--black-rgb), 0.64) 54%,
-    transparent 72%
+    rgba(var(--black-rgb), 0.88) 18%,
+    rgba(var(--black-rgb), 0.44) 32%,
+    rgba(var(--black-rgb), 0.12) 42%,
+    transparent 49%
   );
 
   /* Shadows */
