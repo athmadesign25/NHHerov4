@@ -1,10 +1,17 @@
-/* Shared package-style action. Size variables allow compact navigation use. */
+/* Shared action button. Every filled or outlined CTA on the site composes this.
+   Shape: one rounded rectangle (no pills). Size and colour come from custom properties,
+   so a context (the nav, a mega menu) can retune them without new classes.
+
+   Sizes:    sm 44 · md 48 · lg 52 (default)
+   Variants: button (secondary on light) · dark (secondary on dark: glass)
+             primary · white (lone action on a scrim) · emergency */
 .button {
   --section-action-text: var(--color-primary);
   --section-action-bg: rgba(var(--blue-brand-rgb), 0.03);
   --section-action-border: rgba(var(--blue-brand-rgb), 0.25);
   --section-action-hover-bg: rgba(var(--blue-brand-rgb), 0.08);
   --section-action-hover-border: var(--color-primary);
+  --section-action-shadow: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -12,11 +19,12 @@
   min-width: 0;
   max-width: 100%;
   min-height: var(--section-button-height, calc(var(--space-48) + var(--space-4)));
-  padding: var(--space-12) var(--section-button-padding, var(--space-32));
+  padding: var(--space-8) var(--section-button-padding, var(--space-32));
   border: calc(var(--space-1) * 1.5) solid var(--section-action-border);
-  border-radius: var(--space-8);
+  border-radius: var(--radius-md);
   background: var(--section-action-bg);
   color: var(--section-action-text);
+  box-shadow: var(--section-action-shadow);
   font-family: inherit;
   font-size: var(--section-button-font-size, var(--font-size-base));
   line-height: var(--leading-normal);
@@ -30,15 +38,39 @@
     border-color var(--duration-base) var(--ease-out),
     color var(--duration-slower) var(--ease-out),
     box-shadow var(--duration-base) var(--ease-out),
-    translate var(--duration-base) var(--ease-out);
+    translate var(--duration-base) var(--ease-out),
+    opacity var(--duration-base) var(--ease-out);
 }
+
+/* ── Variants ── */
+
+/* Secondary on a dark or photo surface: the glass treatment. */
 .dark {
   composes: button;
   --section-action-text: var(--color-text-inverse);
-  --section-action-bg: rgba(var(--white-rgb), 0.05);
-  --section-action-border: rgba(var(--white-rgb), 0.5);
-  --section-action-hover-bg: rgba(var(--white-rgb), 0.16);
+  --section-action-bg: rgba(var(--white-rgb), 0.12);
+  --section-action-border: rgba(var(--white-rgb), 0.6);
+  --section-action-hover-bg: rgba(var(--white-rgb), 0.2);
   --section-action-hover-border: var(--white);
+}
+.primary {
+  composes: button;
+  --section-action-text: var(--color-text-inverse);
+  --section-action-bg: var(--color-primary);
+  --section-action-border: var(--color-primary);
+  --section-action-hover-bg: var(--color-primary-dark);
+  --section-action-hover-border: var(--color-primary-dark);
+  --section-action-ring: var(--color-primary);
+}
+/* A single action over a scrim: solid white so it reads above any photo. */
+.white {
+  composes: button;
+  --section-action-text: var(--color-primary);
+  --section-action-bg: var(--white);
+  --section-action-border: var(--white);
+  --section-action-hover-bg: rgba(var(--white-rgb), 0.9);
+  --section-action-hover-border: rgba(var(--white-rgb), 0.9);
+  --section-action-shadow: var(--elevation-2);
 }
 .emergency {
   composes: button;
@@ -47,11 +79,32 @@
   --section-action-border: var(--red-emergency-dark);
   --section-action-hover-bg: var(--red-emergency);
   --section-action-hover-border: var(--red-emergency);
+  --section-action-ring: var(--red-emergency-dark);
 }
+
+/* ── Sizes (lg is the default) ── */
+.sm {
+  --section-button-height: calc(var(--space-40) + var(--space-4));
+  --section-button-padding: var(--space-16);
+  --section-button-font-size: var(--font-size-sm);
+}
+.md {
+  --section-button-height: var(--space-48);
+  --section-button-padding: var(--space-24);
+  --section-button-font-size: var(--font-size-sm);
+}
+.lg {
+  --section-button-height: calc(var(--space-48) + var(--space-4));
+  --section-button-padding: var(--space-32);
+  --section-button-font-size: var(--font-size-base);
+}
+.fullWidth { width: 100%; }
+
 .button svg { flex-shrink: 0; width: var(--space-20); height: var(--space-20); }
-.button:focus-visible { outline: var(--space-2) solid currentColor; outline-offset: var(--space-4); }
+.button:focus-visible { outline: var(--space-2) solid var(--section-action-ring, currentColor); outline-offset: var(--space-4); }
+.button:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: not-allowed; }
 @media (hover: hover) {
-  .button:hover {
+  .button:hover:not(:disabled, [aria-disabled="true"]) {
     color: var(--section-action-text);
     background: var(--section-action-hover-bg);
     border-color: var(--section-action-hover-border);

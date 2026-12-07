@@ -115,32 +115,11 @@
   display: flex;
   gap: var(--space-8);
 }
-.primary, .secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1 1 0;
-  gap: var(--space-6);
-  min-height: var(--library-card-touch-target);
-  padding: var(--space-4) var(--space-8);
-  border: var(--space-1) solid transparent;
-  border-radius: var(--space-8);
-  font-family: inherit;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  line-height: var(--leading-snug);
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-}
-.primary { color: var(--blue-brand); background: var(--white); }
-.secondary {
-  color: var(--white);
-  background: rgba(var(--white-rgb), .10);
-  border-color: rgba(var(--white-rgb), .28);
-  backdrop-filter: blur(var(--blur-sm));
-}
-.actions :focus-visible {
+/* Shared action button, sm: white for the lone action over the photo, glass (dark) beside it. */
+.primary { composes: white sm from "./SectionButton.module.css"; }
+.secondary { composes: dark sm from "./SectionButton.module.css"; }
+.actions :is(.primary, .secondary) { flex: 1 1 0; --section-button-padding: var(--space-8); }
+.actions.actions :focus-visible {
   outline: var(--space-2) solid var(--white);
   outline-offset: var(--space-2);
 }
@@ -183,7 +162,8 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-8);
-    min-height: var(--library-card-action-height);
+    /* Matches the sm action that replaces this row on hover, so the swap doesn't shift. */
+    min-height: var(--library-card-touch-target);
     border-top: var(--space-1) solid rgba(var(--white-rgb), .12);
     font-size: var(--font-size-xs);
     line-height: var(--leading-snug);
@@ -203,12 +183,9 @@
   }
   .reveal > div { min-height: 0; overflow: hidden; }
   .actions { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity var(--duration-base) var(--ease-out); }
-  .primary, .secondary { min-height: var(--library-card-action-height); }
   .card:is(:hover, :focus-within) .metadata { visibility: hidden; transition-delay: 0s; }
   .card:is(:hover, :focus-within) .actions { opacity: 1; pointer-events: auto; }
   .card:is(:hover, :focus-within) .reveal { grid-template-rows: 1fr; opacity: 1; }
-  .primary:hover { background: var(--slate-100); }
-  .secondary:hover { background: rgba(var(--white-rgb), .18); }
 }
 @media (max-width: 640px) {
   .card { height: auto; min-height: var(--library-card-phone-min-height); aspect-ratio: 1 / 1.15; }

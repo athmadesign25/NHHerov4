@@ -736,82 +736,21 @@
   align-items: center;
 }
 
+/* Shared action button, sm: secondary on light and primary, filling the card's two-column grid. */
 .cardSecondaryBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  composes: button sm from "../../components/ui/SectionButton.module.css";
   width: 100%;
-  height: calc(var(--space-32) + var(--space-6));
-  padding: 0 var(--space-12);
-  border-radius: var(--radius-md);
-  border: 1.5px solid rgba(var(--blue-brand-rgb), 0.12);
-  background-color: var(--color-bg-alt);
-  color: var(--color-primary);
-  font-family: var(--font-family);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  line-height: var(--leading-none);
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  text-decoration: none;
   white-space: nowrap;
-  box-sizing: border-box;
-  transition:
-    background-color var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out);
-}
-
-.cardSecondaryBtn:hover {
-  background-color: var(--blue-tint-50);
-  border-color: rgba(var(--blue-brand-rgb), 0.25);
-  color: var(--color-primary);
-  transform: translateY(calc(var(--space-2) * -1));
-}
-
-.cardSecondaryBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--shadow-focus-ring);
 }
 
 .cardPrimaryBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  composes: primary sm from "../../components/ui/SectionButton.module.css";
   width: 100%;
-  height: calc(var(--space-32) + var(--space-6));
-  padding: 0 var(--space-12);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-primary);
-  background-color: var(--color-primary);
-  color: var(--color-text-inverse);
-  font-family: var(--font-family);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  line-height: var(--leading-none);
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  text-decoration: none;
   white-space: nowrap;
-  box-sizing: border-box;
-  transition:
-    background-color var(--duration-base) var(--ease-out),
-    border-color var(--duration-base) var(--ease-out),
-    transform var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out);
 }
 
-.cardPrimaryBtn:hover {
-  background-color: var(--color-primary-dark);
-  border-color: var(--color-primary-dark);
-  transform: translateY(calc(var(--space-1) * -1));
-  box-shadow: var(--elevation-1);
-}
-
-.cardPrimaryBtn:focus-visible {
-  outline: none;
-  box-shadow: var(--shadow-focus-ring);
-}
+/* The base outlines in currentColor (white on a primary fill); keep the ring visible on the light card. */
+.cardPrimaryBtn.cardPrimaryBtn:focus-visible { outline-color: var(--color-primary); }
 
 /* ── Talent Network Banner ── */
 .talentBanner {

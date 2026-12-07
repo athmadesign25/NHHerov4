@@ -19,7 +19,7 @@
 .menu button { cursor: pointer; }
 .primaryActions { display: grid; grid-template-columns: 1fr; gap: var(--space-8); }
 .primaryActions a { min-height: var(--space-48); padding: var(--space-10) var(--space-8); display: flex; gap: var(--space-8); justify-content: center; align-items: center; border-radius: var(--radius-md); font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 600; color: var(--color-text); }
-.emergency { background: var(--red-emergency-dark); color: var(--color-text-inverse); }
+.emergency { composes: button emergency from "../../ui/SectionButton.module.css"; --section-button-padding: var(--space-8); --section-button-font-size: var(--font-size-sm); }
 .primaryActions svg { width: var(--space-16); height: var(--space-16); flex-shrink: 0; }
 .secondaryActions { display: flex; justify-content: center; margin-top: var(--space-4); }
 .secondaryActions a, .secondaryActions button { min-height: var(--space-48); display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) 0; border: 0; background: transparent; font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; color: var(--color-text); }
@@ -87,7 +87,7 @@
 .contactActions svg { width: var(--space-16); height: var(--space-16); flex-shrink: 0; }
 .callUs { composes: button from "../../ui/SectionButton.module.css"; --section-button-padding: var(--space-8); --section-button-font-size: var(--font-size-sm); }
 .contactActions .emergency { color: var(--color-text-inverse); }
-@media (hover: hover) { .contactActions .callUs:hover { background: var(--section-action-hover-bg); border-color: var(--section-action-hover-border); } .contactActions .emergency:hover { background: var(--red-emergency); } }
+@media (hover: hover) { .contactActions .callUs:hover { background: var(--section-action-hover-bg); border-color: var(--section-action-hover-border); } }
 
 .accountDock { position: relative; display: flex; flex-direction: column; gap: var(--space-8); justify-content: center; flex-shrink: 0; padding: var(--space-12) var(--space-20) max(var(--space-12), env(safe-area-inset-bottom)); border-top: var(--space-1) solid color-mix(in srgb, var(--red-500) 30%, var(--color-surface)); background: var(--color-surface); box-shadow: 0 calc(-1 * var(--space-4)) var(--space-16) rgba(var(--navy-900-rgb), 0.08); }
 .accountDock .login { width: 100%; min-width: 0; min-height: var(--space-48); padding: var(--space-12) var(--space-24); border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-text-inverse); }

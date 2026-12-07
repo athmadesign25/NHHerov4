@@ -646,18 +646,10 @@
   color: var(--color-text-inverse);
 }
 
-/* Rectangular Rounded Secondary Login Button */
+/* Login button. Shape, colour and states come from the shared action button
+   via .desktopLogin; this class carries only the small-screen hide below. */
 .loginBtnResponsive {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--space-8) var(--space-24);
-  border-radius: var(--radius-full);
-  font-size: var(--font-size-sm);
-  line-height: var(--leading-normal);
-  font-weight: 600;
-  text-decoration: none;
-  transition: color var(--duration-base) var(--ease-out), background var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
+  white-space: nowrap;
 }
 
 .loginBtnActive {
@@ -988,36 +980,12 @@
   transform: rotate(180deg);
 }
 
-/* ─── 24/7 Emergency: red glass secondary button ───
-   Carries its own surface rather than sitting bare on the navbar, so it
-   reads identically over the light and dark sections instead of flipping
-   with --nav-fg-color the way the plain nav labels do. */
+/* ─── 24/7 Emergency ───
+   Always paired with .emergencyBtnSolid, which supplies the shared emergency
+   action (solid red, reads the same over light and dark sections). This class
+   keeps only the icon-and-label layout. */
 .emergencyBtn {
-  display: flex;
-  align-items: center;
   gap: var(--space-6);
-  cursor: pointer;
-  /* Height (and radius) matched to the Login button sitting beside it —
-     its own 18px icon is taller than Login's text line, so equal padding
-     would not have produced equal buttons. */
-  height: 35px;
-  box-sizing: border-box;
-  padding: 0 var(--space-14);
-  border-radius: 10px;
-  text-decoration: none;
-  background: rgba(var(--red-emergency-rgb), 0.16);
-  backdrop-filter: blur(14px) saturate(1.5);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  border: 1px solid rgba(255, 56, 56, 0.85);
-  box-shadow: var(--shadow-inset-highlight);
-  will-change: filter, transform;
-  transition: filter var(--duration-moderate) ease, transform var(--duration-moderate) ease, background var(--duration-moderate) ease;
-}
-
-.emergencyBtn:hover {
-  background: rgba(var(--red-emergency-rgb), 0.3);
-  filter: drop-shadow(0 0 8px rgba(var(--red-emergency-rgb), 0.6)) drop-shadow(0 0 2px rgba(var(--red-emergency-rgb), 0.7));
-  transform: translateY(-1px);
 }
 
 .emergencyLabelText {
@@ -1219,40 +1187,26 @@
   white-space: nowrap;
   text-decoration: none;
 }
-.emergencyBtn.emergencyBtnSolid {
-  height: var(--space-40);
-  background: var(--red-emergency);
-  border: var(--space-1) solid var(--red-emergency);
-  border-radius: var(--radius-md);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-  box-shadow: var(--elevation-1);
-  filter: none;
+/* The shared emergency action with a siren icon, at nav size (40px). On the
+   emergency page the page's callButton class resizes it. A resting elevation
+   keeps it the most prominent action in the bar. */
+.emergencyBtnSolid {
+  composes: button emergency from "../ui/SectionButton.module.css";
+  white-space: nowrap;
 }
-.emergencyBtn.emergencyBtnSolid:hover {
-  background: var(--red-emergency-dark);
-  border-color: var(--red-emergency-dark);
-  filter: none;
-  box-shadow: var(--elevation-2);
-}
+/* Two classes: --section-action-* is declared on .button itself, and the base
+   can load after this file, so a single-class override would lose. */
+.siteNav .emergencyBtnSolid { --section-action-shadow: var(--elevation-1); }
 .desktopLogin {
-  height: var(--space-40);
-  padding: 0 var(--space-24);
-  background: var(--color-primary);
-  color: var(--color-text-inverse);
-  border: var(--space-1) solid var(--color-primary);
-  border-radius: var(--radius-md);
-  font-family: var(--font-family);
-  line-height: var(--leading-normal);
-  cursor: pointer;
-  transition: background var(--duration-base) var(--ease-out),
-    box-shadow var(--duration-base) var(--ease-out),
-    translate var(--duration-base) var(--ease-out);
+  composes: button primary from "../ui/SectionButton.module.css";
+  --section-button-padding: var(--space-24);
 }
-.desktopLogin:hover { background: var(--color-primary-dark); box-shadow: var(--elevation-2); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .desktopLogin:hover { translate: 0 calc(-1 * var(--space-2)); }
+.emergencyBtnSolid,
+.desktopLogin {
+  --section-button-height: var(--space-40);
+  --section-button-font-size: var(--font-size-sm);
 }
+.emergencyBtnSolid { --section-button-padding: var(--space-16); }
 .simpleDropdown {
   position: absolute;
   top: 100%;
@@ -1320,12 +1274,26 @@
 
 .desktopBrandNav .navLink { position: relative; }
 
-/* Compact emergency affordance belongs to the right-hand mobile controls. */
-.mobileEmergency { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-6); min-height: var(--space-32); padding-inline: var(--space-8); margin-right: var(--space-4); border-radius: var(--radius-sm); background: var(--red-emergency-dark); color: var(--white); font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 600; white-space: nowrap; }
-.mobileEmergency:focus-visible { outline: var(--space-2) solid currentColor; outline-offset: var(--space-2); border-radius: var(--radius-sm); }
+/* Compact emergency affordance for the right-hand mobile controls: the shared
+   emergency action at 32px; ::before extends the hit area to 48px. */
+.mobileEmergency {
+  composes: button emergency from "../ui/SectionButton.module.css";
+  --section-button-height: var(--space-32);
+  --section-button-padding: var(--space-8);
+  --section-button-font-size: var(--font-size-xs);
+  position: relative;
+  margin-right: var(--space-4);
+  white-space: nowrap;
+}
+/* Overrides of properties the base declares carry .siteNav: the base can load
+   after this file, so a single-class rule would lose. */
+.siteNav .mobileEmergency { gap: var(--space-6); padding-block: var(--space-4); }
+.siteNav .mobileEmergency:focus-visible { outline-offset: var(--space-2); }
+/* Keep the icons at their own sizes (16 / 18) rather than the base's 20. */
+.siteNav .mobileEmergency svg { width: var(--space-16); height: var(--space-16); }
+.siteNav .emergencyBtnSolid svg { width: calc(var(--space-16) + var(--space-2)); height: calc(var(--space-16) + var(--space-2)); }
 
 .mobileEmergency::before { content: ""; position: absolute; inset: calc(-1 * var(--space-8)) 0; }
-.mobileEmergency:hover { background: var(--red-emergency); }
 .mobileCallUs { min-height: var(--space-48); padding: 0; gap: var(--space-4); font-size: var(--font-size-xs); }
 .mobileCallUs svg { width: var(--space-16); height: var(--space-16); flex-shrink: 0; }
 .mobileCallUs:focus-visible { outline: var(--space-2) solid currentColor; outline-offset: var(--space-2); border-radius: var(--radius-sm); }
@@ -1532,7 +1500,7 @@
   .siteNav .navContainer { padding-inline: var(--library-gutter); }
   .mobileActionGroup { gap: var(--space-12); }
 
-  .siteNav .mobileCallUs, .mobileEmergency {
+  .siteNav .mobileCallUs, .siteNav .mobileEmergency {
     min-height: var(--booking-mobile-cta-height);
     padding-inline: var(--space-12);
     font-size: var(--font-size-sm);

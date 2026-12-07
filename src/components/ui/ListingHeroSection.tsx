@@ -112,7 +112,7 @@ function ListingHeroContent({
         ? styles.ctaBtnOutline
         : ctaConfig.variant === "ghost"
         ? styles.ctaBtnGhost
-        : ""; // Default is white hero button
+        : styles.ctaBtnWhite; // Default is white hero button
 
     const content = (
       <>

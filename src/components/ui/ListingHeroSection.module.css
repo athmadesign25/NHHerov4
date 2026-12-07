@@ -152,60 +152,59 @@
   margin-bottom: 4px;
 }
 
+/* Hero CTAs: the shared action button with exactly one colour variant each. */
 .ctaBtn {
-  composes: heroButton from "./DetailHeroLink.module.css";
+  composes: heroBase from "./DetailHeroLink.module.css";
+}
+
+.ctaBtnWhite {
+  composes: white from "./SectionButton.module.css";
 }
 
 .ctaBtnPrimary {
-  --hero-action-bg: var(--blue-brand);
-  --hero-action-ink: var(--white);
-  --hero-action-border: var(--blue-brand);
-  --hero-action-hover-bg: var(--color-primary-dark);
+  composes: primary from "./SectionButton.module.css";
 }
 
 .ctaBtnEmergency {
-  --hero-action-bg: var(--red-emergency);
-  --hero-action-ink: var(--white);
-  --hero-action-border: var(--red-emergency);
-  --hero-action-hover-bg: var(--red-emergency-dark);
+  composes: emergency from "./SectionButton.module.css";
 }
 
-.ctaBtnSecondary,
-.ctaBtnOutline {
-  --hero-action-bg: transparent;
-  --hero-action-ink: var(--white);
-  --hero-action-border: rgba(var(--white-rgb), .6);
-  --hero-action-hover-border: var(--white);
-  --hero-action-hover-bg: rgba(var(--white-rgb), .2);
-}
-
+/* Secondary on a photo: glass. "outline" is kept as an alias of the same treatment. */
 .ctaBtnSecondary {
-  --hero-action-bg: rgba(var(--white-rgb), .12);
-  backdrop-filter: blur(var(--space-12));
+  composes: dark from "./SectionButton.module.css";
+}
+
+.ctaBtnOutline {
+  composes: dark from "./SectionButton.module.css";
 }
 
 .ctaBtnGhost {
-  --hero-action-bg: transparent;
-  --hero-action-ink: var(--white);
-  --hero-action-border: transparent;
-  --hero-action-hover-bg: transparent;
+  --section-action-text: var(--color-text-inverse);
+  --section-action-bg: transparent;
+  --section-action-border: transparent;
+  --section-action-hover-bg: transparent;
+  --section-action-hover-border: transparent;
   padding-inline: var(--space-8);
-}
-
-.ctaBtnGhost,
-.ctaBtnGhost:hover {
-  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   text-decoration: underline;
   text-underline-offset: var(--space-4);
 }
 
+/* Outranks the shared hover lift: a text action stays flat. */
+.ctaWrap .ctaBtnGhost:hover:not(:disabled) {
+  box-shadow: none;
+  translate: none;
+  text-decoration: underline;
+}
+
 .ctaIcon {
   flex-shrink: 0;
-  transition: transform 0.2s ease;
+  transition: transform var(--duration-base) var(--ease-out);
 }
 
 .ctaBtn:hover .ctaIcon {
-  transform: translateX(3px);
+  transform: translateX(var(--space-4));
 }
 
 /* ─── STATS CONTAINER & GRID (BELOW TITLE, SUBTEXT & CTA) ─────────────────────── */

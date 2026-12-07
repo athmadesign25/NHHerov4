@@ -129,6 +129,11 @@
   display: none;
 }
 
+/* Mobile dock actions: the shared action button at sm (44px, the mobile CTA height).
+   The dock itself only renders at 1100px and below, so these sit outside the media query. */
+.primary { composes: button primary sm from "./SectionButton.module.css"; }
+.emergencyCall { composes: button emergency sm from "./SectionButton.module.css"; }
+
 @keyframes clinicalAccentLap {
   from {
     --clinical-booking-angle: 0deg;
@@ -295,29 +300,10 @@
   }
 
   .primary, .emergencyCall {
-    display: flex;
-    align-items: center;
-    justify-content: center;
     min-width: 0;
-    min-height: var(--booking-mobile-cta-height);
-    border: 0;
-    border-radius: var(--radius-sm);
-    padding: var(--space-8) var(--space-12);
-    background: var(--color-primary);
-    color: var(--color-text-inverse);
-    font-size: var(--font-size-sm);
-    font-weight: 600;
-    line-height: var(--leading-body);
-    text-align: center;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color var(--transition-fast), opacity var(--transition-fast);
-    gap: var(--space-8);
     white-space: nowrap;
     flex: 1 1 auto;
   }
-
-  .primary:is(:hover, :active) { background: var(--color-primary-dark); }
 
   .emergencyTitle {
     margin-inline: var(--space-4) auto;
@@ -327,13 +313,11 @@
     font-weight: 600;
   }
 
-  .emergencyCall {
+  /* Two classes: the sm size class sets the same property and can load after this file. */
+  .summary .emergencyCall {
+    --section-button-padding: var(--space-20);
     flex: 0 0 auto;
-    padding-inline: var(--space-20);
-    background: var(--red-emergency-dark);
   }
-
-  .emergencyCall:is(:hover, :active) { background: var(--red-emergency); }
 }
 .floatingBoxItem .emergencyIcon { --shadow-rgb: var(--red-emergency-rgb); background: var(--red-emergency-dark); color: var(--color-text-inverse); box-shadow: var(--elevation-2); }
 .floatingBoxItem:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
