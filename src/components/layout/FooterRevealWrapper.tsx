@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { isBookingJourney } from "@/features/booking/bookingJourneyRoutes";
+import { isHomeRoute } from "@/lib/homeRoutes";
 import Footer from "./Footer";
 import SeoLinksBand from "./SeoLinksBand";
 
@@ -11,7 +12,8 @@ function WebsiteFooter() {
   const params = useSearchParams();
   const isDoctorProfile = /^\/doctors\/[^/]+\/?$/.test(pathname);
   if (!isDoctorProfile && isBookingJourney(pathname, params.get("tab"))) return null;
-  return <><Footer alignToPage={pathname !== "/"} /><SeoLinksBand alignToPage={pathname !== "/"} /></>;
+  const alignToPage = !isHomeRoute(pathname);
+  return <><Footer alignToPage={alignToPage} /><SeoLinksBand alignToPage={alignToPage} /></>;
 }
 
 /**
@@ -84,7 +86,7 @@ export default function FooterRevealWrapper({ children }: { children: React.Reac
   const [pinned, setPinned] = useState(false);
 
   const pathname = usePathname();
-  const isHomePage = pathname === "/" || pathname === "/services-v2" || pathname === "/services-v3" || /^\/L[12]banner\/?$/.test(pathname);
+  const isHomePage = isHomeRoute(pathname) || pathname === "/services-v2" || pathname === "/services-v3" || /^\/L[12]banner\/?$/.test(pathname);
   const revealFooter = isHomePage && pinned;
 
   useEffect(() => {

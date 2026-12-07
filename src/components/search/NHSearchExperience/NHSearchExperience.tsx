@@ -2,11 +2,12 @@
 
 import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { bannerCollapse } from "@/components/marketing/MarketingDrawer/bannerCollapse";
 import AnnouncementCenter from "@/components/marketing/AnnouncementCenter/AnnouncementCenter";
 import { announcementStore } from "@/components/marketing/AnnouncementCenter/announcementStore";
+import { isHomeRoute } from "@/lib/homeRoutes";
 import { searchDockProgress } from "./dockProgress";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion, useMotionValue, useTransform, useMotionValueEvent, MotionValue } from "framer-motion";
@@ -64,6 +65,7 @@ export interface NHSearchExperienceProps {
   scrollProgress?: MotionValue<number>;
   /** Optional anchor rect from hero spacer */
   anchorRect?: AnchorRect;
+  islandActionsPreview?: boolean;
 }
 
 export default function NHSearchExperience({
@@ -73,6 +75,7 @@ export default function NHSearchExperience({
   onOpenPulseAI,
   scrollProgress,
   anchorRect,
+  islandActionsPreview = false,
 }: NHSearchExperienceProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -116,6 +119,7 @@ export default function NHSearchExperience({
   const isMiniTab = !isPhone && !isLandscapePhone && winSize.w <= 900;
   const isShortDesktop = !isMobile && winSize.h > 0 && winSize.h <= 760;
   const router = useRouter();
+  const hasHomeIslandFeather = isHomeRoute(usePathname());
 
   // Floating search / Pulse AI modal state (when triggered from docked control in fold 2+)
   const [isDocked, setIsDocked] = useState(false);
@@ -157,23 +161,33 @@ export default function NHSearchExperience({
 
   // Apple Spotlight Bottom Floating Island Dimensions
   const bubbleGap = isNarrowPhone ? 6 : (isPhone || isLandscapePhone) ? 8 : 10;
-  const bubbleWidth1 = isNarrowPhone ? 58 : 65;
-  const bubbleWidth2 = isNarrowPhone ? 58 : 65;
+  const defaultActionWidth = isNarrowPhone ? 58 : 65;
+  const showInlineActions = islandActionsPreview && !isMobile;
+  const appointmentExtraWidth = islandActionsPreview && isMobile ? 16 : 0;
+  const bubbleWidth1 = showInlineActions ? 164 : defaultActionWidth + appointmentExtraWidth;
+  const bubbleWidth2 = showInlineActions ? 146 : defaultActionWidth;
+  const appointmentLabel = showInlineActions ? "Book Appointment" : islandActionsPreview ? "Appointments" : "Book Appt";
+  const checkupsLabel = showInlineActions ? "Health Checkups" : "Checkups";
   const bubbleWidth3 = isNarrowPhone ? 42 : 46;
   const bubblesCount = bannerBubble ? 3 : 2;
   const bubblesTotalWidth = bubbleWidth1 + bubbleWidth2 + (bannerBubble ? bubbleWidth3 : 0) + bubbleGap * (bubblesCount - 1);
   const dockOuterPadding = isNarrowPhone ? 16 : isPhone ? 24 : 32;
+  const mobileSpotlightMaxWidth = (isMiniTab || isLandscapePhone ? 280 : 210) - appointmentExtraWidth;
 
   const spotlightWidth = isMobile
-    ? Math.max(108, Math.min(isMiniTab || isLandscapePhone ? 280 : 210, winSize.w - dockOuterPadding - bubblesTotalWidth - bubbleGap))
+    ? Math.max(108, Math.min(mobileSpotlightMaxWidth, winSize.w - dockOuterPadding - bubblesTotalWidth - bubbleGap))
     : Math.min(360, Math.max(240, winSize.w - 48 - bubblesTotalWidth - bubbleGap));
   const spotlightHeight = isLandscapePhone ? 42 : 46;
   const islandTotalWidth = spotlightWidth + bubbleGap + bubblesTotalWidth;
   const islandLeft = Math.max(8, Math.round((winSize.w - islandTotalWidth) / 2));
 
   // Raised above the bottom edge by the height of the compact search for an elevated floating dock
-  const dockClearance = isLandscapePhone ? 10 : isMobile ? 16 : isShortDesktop ? 18 : 28;
+  const baseDockClearance = isLandscapePhone ? 10 : isMobile ? 16 : isShortDesktop ? 18 : 28;
+  // Island actions preview: the desktop dock sits 30% closer to the viewport edge.
+  const dockClearance = islandActionsPreview && !isMobile ? Math.round(baseDockClearance * 0.7) : baseDockClearance;
   const bottomClearance = dockClearance;
+  // Preview blur ends at the island's mid-height on desktop and at its top edge on mobile.
+  const atmosphereHeight = bottomClearance + (islandActionsPreview && isMobile ? spotlightHeight : spotlightHeight / 2);
   const targetTop = winSize.h > 0 ? Math.max(8, winSize.h - bottomClearance - spotlightHeight) : 600;
   const targetLeft = islandLeft;
 
@@ -272,9 +286,11 @@ export default function NHSearchExperience({
   );
 
   // Section-aware contextual placeholder for docked Spotlight Search
-  const defaultDockedPlaceholder = isNarrowPhone
+  const shortDockedCopy = isMobile && !islandActionsPreview;
+  const narrowDockedCopy = shortDockedCopy && isNarrowPhone;
+  const defaultDockedPlaceholder = narrowDockedCopy
     ? "Search..."
-    : isMobile
+    : shortDockedCopy
     ? "Search doctors, tests..."
     : "Search doctors, symptoms, packages...";
   const [dockedPlaceholder, setDockedPlaceholder] = useState(defaultDockedPlaceholder);
@@ -303,13 +319,13 @@ export default function NHSearchExperience({
         });
 
       if (isAnyInView('[id="WhyChooseNH_section"]')) {
-        setDockedPlaceholder(isNarrowPhone ? "Hospitals..." : isMobile ? "Hospitals & care..." : "Search hospitals & network...");
+        setDockedPlaceholder(narrowDockedCopy ? "Hospitals..." : shortDockedCopy ? "Hospitals & care..." : "Search hospitals & network...");
       } else if (isAnyInView('[id="health-packages"]')) {
-        setDockedPlaceholder(isNarrowPhone ? "Checkups..." : isMobile ? "Checkups & tests..." : "Search health checkups & tests...");
+        setDockedPlaceholder(narrowDockedCopy ? "Checkups..." : shortDockedCopy ? "Checkups & tests..." : "Search health checkups & tests...");
       } else if (isAnyInView('[id="centre-of-excellence"], [class*="gridSection"]')) {
-        setDockedPlaceholder(isNarrowPhone ? "Specialities..." : isMobile ? "Specialities..." : "Search by speciality...");
+        setDockedPlaceholder(shortDockedCopy ? "Specialities..." : "Search by speciality...");
       } else {
-        setDockedPlaceholder(isNarrowPhone ? "Search..." : isMobile ? "Search doctors, tests..." : "Search doctors, symptoms, packages...");
+        setDockedPlaceholder(defaultDockedPlaceholder);
       }
 
       // Sample theme at the exact center of the docked floating island
@@ -354,7 +370,7 @@ export default function NHSearchExperience({
       resizeObserver.disconnect();
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [isMobile, isNarrowPhone, dockClearance, spotlightHeight]);
+  }, [isMobile, narrowDockedCopy, shortDockedCopy, defaultDockedPlaceholder, dockClearance, spotlightHeight]);
 
   const morphShellOpacity = useTransform(activeProgress, [0.84, 0.88], [1, 1]);
   const composerOverflow = useTransform(activeProgress, (latest) => (latest > 0.02 ? "hidden" : "visible"));
@@ -753,6 +769,7 @@ export default function NHSearchExperience({
       className={`${styles.searchExperienceWrapper} ${searchTheme === "white" ? styles.themeWhite : styles.themeDark}`}
       data-search-theme={searchTheme}
       data-search-island={isIslandReady}
+      data-island-actions={islandActionsPreview ? (showInlineActions ? "inline" : "stacked") : undefined}
       ref={containerRef}
       style={
         hasScroll
@@ -770,7 +787,10 @@ export default function NHSearchExperience({
     >
       {hasScroll && searchState === "landing" && <motion.div
         className={styles.islandAtmosphere} data-island-atmosphere aria-hidden="true"
-        style={{ height: bottomClearance + spotlightHeight / 2, opacity: atmosphereOpacity }}
+        data-island-feather={hasHomeIslandFeather || undefined}
+        data-dock-theme={isDockOverDark ? "dark" : "light"}
+        data-island-blur={islandActionsPreview ? (isMobile ? "mobile" : "desktop") : undefined}
+        style={{ height: atmosphereHeight, opacity: atmosphereOpacity }}
       />}
       {/* Landing / Hero search composer (morphs to floating dock on scroll) */}
       <motion.div
@@ -941,12 +961,12 @@ export default function NHSearchExperience({
               e.stopPropagation();
               router.push(`/search/doctors?design=d21&location=${encodeURIComponent(selectedLocation)}`);
             }}
-            aria-label="Book Appointment"
+            aria-label={islandActionsPreview ? appointmentLabel : "Book Appointment"}
           >
             <div className={styles.morphingActionIcon}>
               <Image src="/navigation/island/book-appointment.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.dockActionIcon} />
             </div>
-            <span className={styles.dockedBtnText}>Book Appt</span>
+            <span className={styles.dockedBtnText}>{appointmentLabel}</span>
           </motion.button>
 
           {/* Water-Bubble 2: Book Tests & Checkups -> Ejects out into Docked Bubble 2 */}
@@ -979,7 +999,7 @@ export default function NHSearchExperience({
             <div className={styles.morphingActionIcon}>
               <Image src="/navigation/island/checkups.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.dockActionIcon} />
             </div>
-            <span className={styles.dockedBtnText}>Checkups</span>
+            <span className={styles.dockedBtnText}>{checkupsLabel}</span>
           </motion.button>
 
           {bannerBubble && isIslandReady && !hideDockForFooter && <AnnouncementCenter entries={announcements} top={targetTop} left={dockBtn3Left} size={bubbleWidth3} mobile={isMobile} docked={isDocked} emphasized={collapseMode === "island"}

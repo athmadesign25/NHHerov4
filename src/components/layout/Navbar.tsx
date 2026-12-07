@@ -13,6 +13,7 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Search, Menu, X } from "lucide-react";
 import { duration } from "@/lib/motion";
+import { isHomeRoute } from "@/lib/homeRoutes";
 import styles from "./Navbar.module.css";
 import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import { TriangleAlert } from "@/components/animate-ui/icons/hugeicons/triangle-alert";
@@ -25,7 +26,7 @@ const MotionLink = motion.create(Link);
 
 export default function Navbar() {
   const pathname = usePathname();
-  const preservePageNavigation = pathname === "/" || pathname.startsWith("/emergency") || pathname.endsWith("/emergency-medicine");
+  const preservePageNavigation = isHomeRoute(pathname) || pathname.startsWith("/emergency") || pathname.endsWith("/emergency-medicine");
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -278,7 +279,7 @@ export default function Navbar() {
     <nav
       ref={navRef}
       data-site-nav
-      data-align-to-page={pathname !== "/" || undefined}
+      data-align-to-page={!isHomeRoute(pathname) || undefined}
       data-nav-hidden={!isVisible && !activeDropdown ? "true" : "false"}
       role={isMobileMenuOpen ? "dialog" : undefined}
       aria-modal={isMobileMenuOpen || undefined}
