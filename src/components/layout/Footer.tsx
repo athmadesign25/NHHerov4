@@ -34,11 +34,11 @@ export default function Footer({ alignToPage = false }: { alignToPage?: boolean 
                 <div className={styles.contact}>
                   <a href="tel:18003090309" className={styles.contactItem} id="footer-phone">
                     <Phone size={14} />
-                    1800-309-0309
+                    <span className={styles.linkLabel}>1800-309-0309</span>
                   </a>
                   <a href="mailto:info@narayanahealth.org" className={styles.contactItem} id="footer-email">
                     <Mail size={14} />
-                    info@narayanahealth.org
+                    <span className={styles.linkLabel}>info@narayanahealth.org</span>
                   </a>
                   <div className={styles.contactItem}>
                     <MapPin size={14} />
@@ -83,7 +83,7 @@ export default function Footer({ alignToPage = false }: { alignToPage?: boolean 
                   {links.map((link) => (
                     <li key={link.label}>
                       <Link href={link.href} className={styles.link} id={`footer-link-${link.label.toLowerCase().replace(/\s+/g, "-")}`}>
-                        {link.label}
+                        <span className={styles.linkLabel}>{link.label}</span>
                       </Link>
                     </li>
                   ))}
@@ -110,7 +110,7 @@ export default function Footer({ alignToPage = false }: { alignToPage?: boolean 
                 { label: "Sitemap", href: "/" },
               ].map((item) => (
                 <Link key={item.label} href={item.href} className={styles.bottomLink} id={`footer-${item.label.toLowerCase().replace(/\s+/g, "-")}`}>
-                  {item.label}
+                  <span className={styles.linkLabel}>{item.label}</span>
                 </Link>
               ))}
             </div>

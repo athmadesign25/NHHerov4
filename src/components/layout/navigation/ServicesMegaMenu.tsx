@@ -80,7 +80,7 @@ function ServiceContent({ section, onNavigate, mobile = false, photoPreview = fa
       const labelLines = section.id === "centres" ? link.lines : undefined;
       return <li key={link.href}>
         {tiled ? <ServiceTile link={link} onNavigate={onNavigate} mobile={mobile} photoPreview={photoPreview} /> : <Link href={link.href} className={`${styles.textLink} ${photoPreview ? photo.textLink : ""}`} aria-label={labelLines ? link.label : undefined} onClick={onNavigate}>
-          {Icon && <span className={`${grouped.iconBox} ${photoPreview ? photo.iconBox : ""}`} aria-hidden="true"><Icon strokeWidth={1.5} className={`${grouped.itemIcon} ${styles.menuIcon} ${photoPreview ? photo.icon : ""}`} /></span>}
+          {Icon && <span className={grouped.iconBox} aria-hidden="true"><Icon strokeWidth={1.5} className={`${grouped.itemIcon} ${styles.menuIcon}`} /></span>}
           {labelLines ? (
             <span className={styles.splitLabel}>
               {labelLines.map(line => <span key={line} data-nav-text data-nav-label={line}>{line}</span>)}
