@@ -3,7 +3,8 @@
   align-items: flex-start;
   gap: var(--space-8);
   margin-top: var(--space-12);
-  padding: var(--space-12);
+  padding: var(--space-16);
+  box-sizing: border-box;
   border: 0;
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-warning) 8%, var(--color-surface));
@@ -39,10 +40,10 @@
   composes: primary from "./summary5/BookingSummary5.module.css";
   display: inline-flex;
   align-items: center;
-  min-height: var(--booking-mobile-cta-height);
+  min-height: var(--space-48);
   justify-content: center;
   width: 100%;
-  margin: var(--space-4) 0 calc(var(--space-8) * -1);
+  margin: var(--space-8) 0 0;
   cursor: pointer;
 }
 .action:focus-visible {

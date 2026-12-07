@@ -63,6 +63,7 @@
 .editAction { display: flex; align-items: center; max-width: 100%; }
 /* Keep feedback in a reserved second grid row, outside the tile-aligned slot copy. */
 .detailRow[data-summary-slot] { row-gap: var(--space-4); }
+.detailRow[data-summary-slot][data-slot-expired] { align-items: start; }
 .updateStatus { grid-column: 2; min-height: var(--space-16); }
 
 .updated { display: flex; align-items: center; gap: var(--space-4); color: var(--journey-paper-success); font-size: var(--font-size-xs); line-height: var(--space-16); }

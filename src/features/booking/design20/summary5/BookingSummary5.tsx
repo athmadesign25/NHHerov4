@@ -90,7 +90,7 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
         {member && <div ref={memberIdentity} className={styles.identity} data-transferring={Boolean(transfer) || undefined}><BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials /><div><h3 className={styles.value} ref={memberHeading} tabIndex={-1}><span className={styles.srOnly}>Booking for </span>{member.patient.name}</h3><p className={styles.supporting}>{memberDescription(member.patient)}</p></div></div>}
         <div className={styles.identity}><BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" /><div><h3 className={styles.value}>{doctor.name}</h3><p className={styles.supporting}>{doctor.speciality}</p></div></div>
         <div className={styles.detailRow}><span className={styles.detailIcon}>{selection.mode === "hospital" ? <MapPin size={20} aria-hidden /> : <Video size={20} aria-hidden />}</span><div><p className={styles.value}>{selection.mode === "hospital" ? <ClinicLocationName location={selection.hospital} directions={<HospitalDirections location={selection.hospital} />} /> : "Video consultation"}</p></div></div>
-        <div className={styles.detailRow} data-summary-slot>
+        <div className={styles.detailRow} data-summary-slot data-slot-expired={expired || undefined}>
           <span className={styles.detailIcon}><CalendarDays size={20} aria-hidden /></span>
           <div className={styles.slotCopy}>
             <AppointmentSlotLine selection={selection}>
