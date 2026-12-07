@@ -1024,7 +1024,7 @@
 
 .twoColumnGrid {
   display: grid;
-  grid-template-columns: 310px minmax(0, 1fr);
+  grid-template-columns: var(--reading-index-width) minmax(0, 1fr);
   gap: 36px;
   align-items: start;
 }

@@ -30,7 +30,7 @@ export default function BookingAccessDialogs({ flow, inlineMembers = false, chil
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : duration.base, ease: ease.out }} />}
     </AnimatePresence>, document.body)}
-    {loginVisible && <LoginModal sharedBackdrop={mobile} previewOtp isOpen={loginOpen} onExitComplete={() => setLoginVisible(false)}
+    {loginVisible && <LoginModal description="Sign in to choose who you’re booking for." sharedBackdrop={mobile} previewOtp isOpen={loginOpen} onExitComplete={() => setLoginVisible(false)}
       onClose={() => flow.setLoginOpen(false)} onLoginSuccess={flow.onSignedIn} manageFocus />}
     {chooseMember && !loginVisible && typeof document !== "undefined" && createPortal(<MemberSelection sharedBackdrop={mobile} returnsToSlots flow={flow} selectedId={flow.draft.memberSelectionComplete ? flow.draft.selectedPatientId : null}
       onClose={flow.dismissMemberSelection} onContinue={(_, message) => flow.finishMemberSelection(message)} />, document.body)}

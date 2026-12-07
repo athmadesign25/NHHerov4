@@ -1,7 +1,7 @@
 .footer { container: slot-footer / inline-size; flex-shrink: 0; }
 
 .row {
-  --action-width: min(calc(100% * var(--booking-mobile-sheet-action-share)), calc(var(--space-80) * 3));
+  --action-width: min(calc(100% * var(--booking-mobile-sheet-action-share)), var(--booking-cta-max-width));
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--action-width);
   align-items: center;

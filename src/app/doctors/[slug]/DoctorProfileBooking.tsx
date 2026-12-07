@@ -6,7 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import ExpandingDoctorBooking from "@/features/booking/designA/ExpandingDoctorBooking";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { design20RequestedSelection } from "@/features/booking/design20/model";
-import { appointmentPricing } from "@/features/booking/design17/pricing";
+import BookingAvatar from "@/features/booking/shared/BookingAvatar";
 import { getDesign20BookingDoctor } from "@/features/search/design20Directory";
 import { doctorListingParams } from "@/features/search/doctorListingNavigation";
 import type { ConsultationMode, DoctorListingItem } from "@/features/search/doctorListing";
@@ -89,7 +89,13 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
         </span>
         <div className={styles.surface}>
           <div className={styles.summary} data-appointment-summary>
-            <div className={styles.summaryDetails}><Price fee={doctor.fee} /></div>
+            <div className={styles.doctorIdentity}>
+              <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
+              <div className={styles.identityText}>
+                <strong>{doctor.name}</strong>
+                {doctor.speciality && <span>{doctor.speciality}</span>}
+              </div>
+            </div>
             <div className={styles.actionGroup}>
               {available ? <button ref={action} data-book-doctor type="button" className={styles.primary} onClick={() => open()} aria-haspopup="dialog">Book appointment</button>
                 : <a href="tel:08067506836" className={styles.primary}>Contact hospital</a>}
@@ -111,9 +117,4 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
 /** Mobile: tap to dial. Desktop: hover or click for Call / Show number. */
 function CallAction() {
   return <DoctorProfileCallMenu className={styles.callAction} />;
-}
-
-function Price({ fee }: { fee: string }) {
-  const priced = /\d/.test(fee);
-  return <div className={styles.price}><strong>{priced ? appointmentPricing(fee).base : "Confirm fee"}</strong>{priced && <span>onwards</span>}</div>;
 }

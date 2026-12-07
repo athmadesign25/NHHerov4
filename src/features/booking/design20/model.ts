@@ -10,11 +10,12 @@ import { isNewPatientDemoIdentity, type AuthIdentity } from "../design15/auth";
 import { design17Patients } from "../design17/patients";
 import { design17ListingReturnTo } from "@/features/search/design17Navigation";
 import { getAppointmentFee } from "../executiveSlots";
+import { closestPreviewHospital } from "@/features/search/design16HospitalPreview";
 import { matchesDirectorySpecialty, design20VisitPaymentMethods, getDesign20DirectoryDoctor, getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { doctorProfilePath } from "@/features/search/doctorProfileUrl";
 import { defaultSponsorshipForPatient, design20Pricing, isSponsorshipId, type SponsorshipId } from "./pricing";
 
-export type Design20Phase = "slots" | "auth" | "member" | "change-member";
+export type Design20Phase = "slots" | "auth" | "member" | "booking-member" | "change-member";
 export interface Design20Draft extends Design15Draft {
   /** undefined: legacy/unselected; null: explicitly no benefit. */
   sponsorshipId?: SponsorshipId | null;
@@ -27,7 +28,7 @@ export interface Design20Draft extends Design15Draft {
   confirmedPaymentPending?: "cancelled" | "failed";
   confirmedRetryUntil?: number;
   reservationSkipped?: boolean;
-  /** The patient was explicitly chosen before revealing appointment slots. */
+  /** The user explicitly selected a member for this booking. */
   memberSelectionComplete?: boolean;
   /** A previously chosen time was lost and needs an explicit replacement. */
   needsReplacementTime?: boolean;
@@ -61,8 +62,8 @@ export function design20ConfirmedDraft(draft: Design20Draft, receipt: PreviewRec
     confirmedPaymentPending: undefined, confirmedRetryUntil: undefined, reservationSkipped: undefined, stage: "confirmation" };
 }
 
-/** Authentication and an explicit patient choice precede slot selection. */
-export function design20CanChooseSlot(draft: Design20Draft, authenticated: boolean): boolean {
+/** Review requires an authenticated account and an explicitly chosen member. */
+export function design20HasBookingMember(draft: Design20Draft, authenticated: boolean): boolean {
   return Boolean(authenticated && draft.identity && draft.memberSelectionComplete
     && draft.patients.some(entry => entry.id === draft.selectedPatientId));
 }
@@ -127,7 +128,10 @@ export function design20SelectionForMember(draft: Design20Draft, memberId: strin
   const practices = specialtyPractices(doctor.id);
   const video = selection.mode === "video";
   const practice = practices ? resolvePractice(practices, [], "", video) : undefined;
-  const hospital = practice?.hospital ?? (video || (doctor.locations?.length ?? 0) <= 1 ? doctor.hospital : "");
+  const practiceLocations = practice?.specialty ? practices?.[practice.specialty] ?? [] : [];
+  const hospital = practice
+    ? practice.hospital || (practice.specialty && !video ? closestPreviewHospital(practiceLocations) ?? "" : video ? practiceLocations[0] ?? "" : "")
+    : video ? doctor.hospital : closestPreviewHospital((doctor.locations ?? []).map(location => location.name)) ?? doctor.hospital;
   return { doctorId: doctor.id, mode: selection.mode, date: selection.date, time: "", hospital,
     ...(practice?.specialty ? { specialty: practice.specialty } : {}) };
 }
@@ -144,7 +148,11 @@ export function design20RequestedSelection(doctor: BookingDoctorSummary, params:
   const practice = practices && resolvePractice(practices, savedSpecialty ? [savedSpecialty]
     : Object.keys(practices).filter(name => matchesDirectorySpecialty(name, params.getAll("specialties"))),
     explicitHospital ?? "", mode === "video");
-  const hospital = practice ? practice.hospital : requestedHospital ?? doctor.hospital;
+  const hospital = practices
+    ? practice?.hospital || (practice?.specialty && mode === "hospital"
+      ? closestPreviewHospital(practices[practice.specialty]) ?? ""
+      : practice?.specialty && mode === "video" ? practices[practice.specialty][0] ?? "" : "")
+    : explicitHospital ?? closestPreviewHospital(locations.map(location => location.name)) ?? requestedHospital ?? doctor.hospital;
   const dates = appointmentDates(now, DESIGN16_BOOKING_DAYS);
   const requested = params.get("date");
   const date = requested && dates.includes(requested) ? requested
@@ -314,7 +322,7 @@ export function design20InlineUrl(draft: Design15Draft, returnTo: string): strin
   return `${url.pathname}?${url.searchParams}`;
 }
 
-/** Retain only this clinician's canonical local profile route. */
+/** Retain only this clinician's local profile route and its deliberate design preview. */
 export function design20ProfileEntryUrl(entry: string | null | undefined, doctorId: string): string | undefined {
   if (!entry?.startsWith("/") || entry.startsWith("//") || /[\\\u0000-\u001f\u007f]/.test(entry)) return undefined;
   try {
@@ -323,7 +331,8 @@ export function design20ProfileEntryUrl(entry: string | null | undefined, doctor
     const doctor = getDesign20DirectoryDoctor(doctorId);
     const source = match ? getDesign20DirectoryDoctor(decodeURIComponent(match[1])) : null;
     if (url.origin !== "https://nh.local" || !doctor || source?.id !== doctor.id) return undefined;
-    return doctorProfilePath(doctor);
+    const profileDesign = url.searchParams.get("profileDesign");
+    return `${doctorProfilePath(doctor)}${profileDesign === "1" || profileDesign === "2" ? `?profileDesign=${profileDesign}` : ""}`;
   } catch { return undefined; }
 }
 
@@ -343,7 +352,7 @@ export function design20BackUrl(draft: Design15Draft, returnTo: string, bookingE
   return `${url.pathname}?${url.searchParams}`;
 }
 
-export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingEntry?: string | null): string {
+export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingEntry?: string | null, summaryDesign?: string | null): string {
   const params = new URLSearchParams({ design: "d20", returnTo: design20ListingReturnTo(returnTo),
     mode: draft.selection.mode, hospital: draft.selection.hospital, date: draft.selection.date });
   if (draft.selection.specialty) params.set("bookingSpecialty", draft.selection.specialty);
@@ -354,6 +363,7 @@ export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingE
     return `/doctors/${encodeURIComponent(draft.doctorId)}/book/confirmation?${params}`;
   }
   params.set("step", draft.stage);
+  if (summaryDesign && /^[1-5]$/.test(summaryDesign)) params.set("summaryDesign", summaryDesign);
   if ((draft as Design20Draft).reservationSkipped) params.set("reservation", "1");
   return `/doctors/${encodeURIComponent(draft.doctorId)}/book?${params}`;
 }

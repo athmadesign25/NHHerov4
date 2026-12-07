@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Phone } from "lucide-react";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import loginStyles from "@/features/auth/LoginModal.module.css";
 import CountryCodePicker from "@/components/ui/CountryCodePicker";
@@ -123,6 +123,7 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
           {error("consent")}
         </div>
         <div className={styles.actions}>
+          {isBanner && <a className={styles.secondaryButton} href="tel:08067506836"><Phone size={16} aria-hidden />Call 08067506836</a>}
           <button type="submit" className={styles.primaryButton}>Request a callback</button>
         </div>
       </div>

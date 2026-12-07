@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion, type MotionStyle } from "framer-motion";
+import DiscoveryReviewHero from "../d21/DiscoveryReviewHero";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { Funnel } from "lucide-react";
 import { NH_CITIES } from "@/lib/searchService";
@@ -9,14 +10,20 @@ import type { ConsultationMode } from "@/features/search/doctorListing";
 import { requestDoctorCity } from "@/features/search/doctorLocation";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import SearchLocationUnit from "@/components/ui/search-location/SearchLocationUnit";
+import DiscoverySearchIcon from "@/components/ui/search-location/DiscoverySearchIcon";
 import SearchCityPicker from "@/components/ui/search-location/SearchCityPicker";
 import ui from "@/components/ui/search-location/SearchTheme.module.css";
 import DoctorSearchHint from "./DoctorSearchHint";
 import styles from "@/components/ui/search-location/SearchToolbar.module.css";
 import listing from "./DoctorSearchTop.module.css";
+import glass from "../d21/DiscoveryGlass.module.css";
+import discoveryDock from "@/components/ui/LibraryDiscoveryDock.module.css";
 
 interface Props {
   allConsultationTypes?: boolean;
+  reviewDiscovery?: boolean;
+  compactHeading?: boolean;
+  heroMotionStyle?: MotionStyle;
   query: string; location: string; total: number; mode: ConsultationMode;
   heading: string; summary: string; locationFirst?: boolean;
   compactMobile?: boolean; hideTotal?: boolean;
@@ -26,7 +33,7 @@ interface Props {
   onOpenFilters: () => void;
 }
 
-export default function DoctorSearchTop({ query, location, total, mode, allConsultationTypes = false, heading, summary, locationFirst = false, compactMobile = false, hideTotal = false, loading, error, filterCount, children, onQuery, onLocation, onOpenFilters, onShowResults }: Props) {
+export default function DoctorSearchTop({ query, location, total, mode, allConsultationTypes = false, reviewDiscovery = false, compactHeading = false, heroMotionStyle, heading, summary, locationFirst = false, compactMobile = false, hideTotal = false, loading, error, filterCount, children, onQuery, onLocation, onOpenFilters, onShowResults }: Props) {
   const reducedMotion = Boolean(useReducedMotion());
   const headerSurface = useRef<HTMLDivElement>(null);
   const intro = useRef<HTMLElement>(null);
@@ -48,7 +55,7 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
     const observer = new ResizeObserver(measure);
     observer.observe(heading);
     return () => { observer.disconnect(); surface.style.removeProperty("--listing-intro-height"); };
-  }, []);
+  }, [reviewDiscovery]);
   useEffect(() => { locationChange.current = onLocation; }, [onLocation]);
   const rememberLocationOffer = () => {
     locationOffered.current = true;
@@ -123,7 +130,7 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    const heading = document.getElementById("d3-results-title");
+    const heading = document.getElementById(reviewDiscovery ? "d21-result-count" : "d3-results-title");
     heading?.focus({ preventScroll: true });
     onShowResults();
   };
@@ -149,11 +156,11 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
   </button>;
 
   return <>
-    <div className={`${styles.navGap} ${listing.navGap}`} aria-hidden />
-    <motion.div ref={headerSurface} className={`${styles.searchBar} ${listing.headerSurface} ${!navVisible ? styles.navHidden : ""} ${listing.withIntro}`} data-d3-search-bar data-d3-ui data-fab-guard>
-    <header ref={intro} className={`${styles.container} ${styles.titleRow} ${listing.header} ${listing.compactHeading}`}>
-      <Breadcrumbs theme="light" placement="page-heading"
-        items={[{ label: "Home", href: "/" }, { label: "Book an appointment" }]} />
+    {reviewDiscovery ? <DiscoveryReviewHero heading={heading} heroMotionStyle={heroMotionStyle} /> : <div className={`${styles.navGap} ${listing.navGap}`} aria-hidden />}
+    <motion.div ref={headerSurface} className={`${styles.searchBar} ${listing.headerSurface} ${!navVisible ? styles.navHidden : ""} ${reviewDiscovery ? `${listing.reviewToolbar} ${glass.glass}` : listing.withIntro}`} data-d3-search-bar data-d3-ui data-fab-guard>
+    {!reviewDiscovery && <header ref={intro} className={`${styles.container} ${styles.titleRow} ${listing.header} ${compactHeading ? listing.compactHeading : ""}`}>
+      {compactHeading && <Breadcrumbs theme="light" placement="page-heading"
+        items={[{ label: "Home", href: "/" }, { label: "Book an appointment" }]} />}
       <div className={styles.title}>
         <h1 id="d3-results-title" tabIndex={-1}>{heading}</h1>
         {/* Keep the heading readable and focusable beneath the decorative brand wipe. */}
@@ -173,13 +180,16 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
       </div>
       <p className={styles.pageSummary}>{summary}</p>
       {!locationFirst && locationSelect(styles.mobileLocation)}
-    </header>
+    </header>}
       <div className={`${styles.container} ${styles.toolbarContent} ${listing.filterToolbar}`}>
         <div className={`${styles.searchRow} ${locationFirst ? styles.locationFirst : ""} ${compactMobile ? styles.compactMobile : ""}`}>
           <SearchLocationUnit id="d3-search" query={query} onQuery={onQuery} onSubmit={submit}
+            className={reviewDiscovery && locationFirst ? listing.searchOutlineSurface : undefined}
+            leadingSearchIcon={reviewDiscovery ? <DiscoverySearchIcon /> : undefined}
             searchLabel="Find a doctor" inputLabel="Search doctors by name, speciality or hospital"
             locationControl={locationFirst ? locationSelect(styles.leadingLocation) : undefined}
             hint={paused => <DoctorSearchHint active={!query} paused={paused} />}>
+            {reviewDiscovery && locationFirst && <span aria-hidden="true" className={`${discoveryDock.animatedBorderOutline} ${listing.searchOutline}`} />}
           </SearchLocationUnit>
           {!locationFirst && locationSelect(styles.desktopLocation)}
           {filterButton}

@@ -11,10 +11,13 @@ export function interruptDesign20Payment(draft: Design20Draft, status: "cancelle
 
 /** An interrupted online payment can still confirm a visit that allows payment at reception. */
 export function confirmDesign20AfterPaymentInterruption(draft: Design20Draft, authenticated: boolean, hospitalAllowed: boolean, status: "failed" | "cancelled", now = Date.now()): Design20Draft | null {
-  if (!hospitalAllowed || draft.stage !== "payment" || draft.receipt || draft.selection.mode !== "hospital") return null;
+  const heldRecovery = draft.stage === "review" && Boolean(draft.failureHold && draft.paymentRecovery);
+  if (!hospitalAllowed || (draft.stage !== "payment" && !heldRecovery) || draft.receipt || draft.selection.mode !== "hospital") return null;
   const hospitalDraft: Design20Draft = { ...draft, payment: "hospital", stage: "review" };
   const receipt = confirmDesign20(hospitalDraft, authenticated, false, now);
-  return receipt ? { ...design20ConfirmedDraft(hospitalDraft, receipt), confirmedPaymentPending: status, confirmedRetryUntil: undefined } : null;
+  if (!receipt) return null;
+  const confirmed = design20ConfirmedDraft(hospitalDraft, receipt);
+  return heldRecovery ? confirmed : { ...confirmed, confirmedPaymentPending: status, confirmedRetryUntil: undefined };
 }
 
 /** Choosing reception payment clears the reminder and retains the confirmed receipt. */

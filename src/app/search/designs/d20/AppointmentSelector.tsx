@@ -6,6 +6,7 @@ import Image from "next/image";
 import { TriangleAlert } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
 import { getDesign20ProfileDoctor } from "@/features/search/design20Directory";
+import { closestPreviewHospital } from "@/features/search/design16HospitalPreview";
 import { appointmentDates, DESIGN16_BOOKING_DAYS, indiaDate } from "@/features/booking/appointmentTime";
 import { getDesign3BookingSlots } from "@/features/booking/design3Availability";
 import { formatBookingDate } from "@/features/booking/format";
@@ -20,7 +21,6 @@ import useMouseDragScroll from "@/components/ui/useMouseDragScroll";
 import chip from "../../doctors/DoctorControlChip.module.css";
 import styles from "./DoctorCard.module.css";
 import { cardLayoutTransition } from "./cardMotion";
-import SlotAccessPreview, { type SlotAccessGate } from "@/features/booking/components/SlotAccessPreview";
 import ExecutiveIcon from "@/features/booking/components/ExecutiveIcon";
 import ExecutiveSlotTag from "@/features/booking/components/ExecutiveSlotTag";
 import executiveStyles from "@/features/booking/components/ExecutiveSlotTag.module.css";
@@ -30,7 +30,7 @@ const PREVIEW_SLOTS: TimeSlot[] = [
   ...["12:00 PM", "12:15 PM", "12:30 PM", "12:45 PM", "01:00 PM", "01:15 PM", "01:30 PM", "01:45 PM", "02:00 PM", "02:15 PM", "02:30 PM", "02:45 PM"].map(time => ({ time, available: true, period: "afternoon" as const })),
 ];
 
-export default function AppointmentSelector({ doctor, entryHospital, selection: incomingSelection, now, onChange, availability: schedule, autoSelectFirst = false, needsReplacementTime = false, showHospitalDirections = false, preserveModeHeight = false, walkInFooter = false, slotGate, patientDetails }: {
+export default function AppointmentSelector({ doctor, entryHospital, selection, now, onChange, availability: schedule, autoSelectFirst = false, needsReplacementTime = false, showHospitalDirections = false, preserveModeHeight = false, walkInFooter = false, patientDetails }: {
   doctor: BookingDoctorSummary;
   entryHospital?: string;
   selection: AppointmentSelection;
@@ -38,14 +38,12 @@ export default function AppointmentSelector({ doctor, entryHospital, selection: 
   availability?: AppointmentAvailability;
   autoSelectFirst?: boolean;
   needsReplacementTime?: boolean;
-  slotGate?: SlotAccessGate;
   patientDetails?: ReactNode;
   showHospitalDirections?: boolean;
   preserveModeHeight?: boolean;
   walkInFooter?: boolean;
   onChange: (selection: AppointmentSelection, action?: "available-slot") => void;
 }) {
-  const selection = slotGate ? { ...incomingSelection, time: "" } : incomingSelection;
   const dates = appointmentDates(now, DESIGN16_BOOKING_DAYS);
   const locations = doctor.locations?.length ? doctor.locations : [{ name: doctor.hospital, city: doctor.city }];
   const practices = specialtyPractices(doctor.id);
@@ -55,29 +53,43 @@ export default function AppointmentSelector({ doctor, entryHospital, selection: 
   const modeSelections = useRef<Partial<Record<AppointmentSelection["mode"], AppointmentSelection>>>({});
   const hospitals = practices && selection.specialty && Object.hasOwn(practices, selection.specialty)
     ? practices[selection.specialty] : [];
-  const waitingForPractice = !slotGate && !hasBookablePractice(selection);
   const visitLocations = practices ? locations.filter(location => hospitals.includes(location.name)) : locations;
   const multipleHospitals = visitLocations.length > 1;
   const [specialtyClosing, setSpecialtyClosing] = useState(false);
   const showHospital = selection.mode === "hospital";
   const profile = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: selection.hospital }));
+  const onlySpecialty = specialties.length === 1 ? specialties[0] : undefined;
+  const nearestVisitHospital = closestPreviewHospital(visitLocations.map(location => location.name), profile?.practiceLocations);
+  const needsHospitalChoice = Boolean(practices && specialties.length > 1 && selection.specialty && multipleHospitals);
+  const hospitalSelection = visitLocations.find(location => location.name === selection.hospital)
+    ?? visitLocations.find(location => location.name === nearestVisitHospital)
+    ?? visitLocations[0];
+  const waitingForPractice = !hasBookablePractice(selection);
   const availableModes = schedule?.modes ?? (["hospital", "video"] as const).filter(mode => profile?.modes[mode] === true);
-  const availableSlots = (date: string, mode = selection.mode, hospital = selection.hospital) => slotGate ? PREVIEW_SLOTS
-    : (schedule ? schedule.getSlots(date, mode, hospital, now) : getDesign3BookingSlots(doctor.id, date, mode, hospital, new Date(now), DESIGN16_BOOKING_DAYS, "d20")).filter(slot => slot.available);
+  const availableSlots = (date: string, mode = selection.mode, hospital = selection.hospital) => (schedule ? schedule.getSlots(date, mode, hospital, now) : getDesign3BookingSlots(doctor.id, date, mode, hospital, new Date(now), DESIGN16_BOOKING_DAYS, "d20")).filter(slot => slot.available);
   const slots = waitingForPractice ? PREVIEW_SLOTS : availableSlots(selection.date);
-  const nextAvailableDate = !slotGate && slots.length === 0
+  const nextAvailableDate = slots.length === 0
     ? dates.find(date => date > selection.date && availableSlots(date).length > 0)
     : undefined;
   const focusNextSlot = useRef(false);
   const firstExecutiveTime = slots.find(slot => slot.isExecutive)?.time;
   const firstAvailableTime = slots[0]?.time;
-  const showSlotWarning = needsReplacementTime && !slotGate;
   useEffect(() => {
     // Default only an empty selection; never overwrite a visitor's chosen time.
-    if (!waitingForPractice && !slotGate && !needsReplacementTime && autoSelectFirst && !selection.time && firstAvailableTime) {
+    if (!waitingForPractice && !needsReplacementTime && autoSelectFirst && !selection.time && firstAvailableTime) {
       onChange({ ...selection, time: firstAvailableTime });
     }
-  }, [waitingForPractice, slotGate, needsReplacementTime, autoSelectFirst, firstAvailableTime, selection, onChange]);
+  }, [waitingForPractice, needsReplacementTime, autoSelectFirst, firstAvailableTime, selection, onChange]);
+  useEffect(() => {
+    const specialty = selection.specialty ?? onlySpecialty;
+    const eligibleLocations = specialty && practices ? locations.filter(location => practices[specialty]?.includes(location.name)) : locations;
+    const nearest = closestPreviewHospital(eligibleLocations.map(location => location.name), profile?.practiceLocations);
+    const validHospital = eligibleLocations.some(location => location.name === selection.hospital);
+    const canDefault = showHospital && (!practices || Boolean(specialty));
+    if (canDefault && nearest && !validHospital) {
+      onChange({ ...selection, ...(specialty ? { specialty } : {}), hospital: nearest });
+    }
+  }, [locations, onChange, onlySpecialty, practices, profile?.practiceLocations, selection, showHospital]);
   const months = [...new Set(dates.map(date => date.slice(0, 7)))].map(month => ({
     key: month,
     label: new Date(`${month}-01T12:00:00Z`).toLocaleDateString("en-IN", { month: "short", timeZone: "UTC" }),
@@ -89,7 +101,7 @@ export default function AppointmentSelector({ doctor, entryHospital, selection: 
   const dateStrip = useRef<HTMLDivElement>(null);
   const dateBackButton = useRef<HTMLButtonElement>(null);
   const times = useRef<HTMLDivElement>(null);
-  const availabilityKey = JSON.stringify([doctor.id, selection.mode, selection.hospital, selection.date, Boolean(slotGate), selection.specialty, waitingForPractice]);
+  const availabilityKey = JSON.stringify([doctor.id, selection.mode, selection.hospital, selection.date, selection.specialty, waitingForPractice]);
   useMouseDragScroll(dateStrip);
   useMouseDragScroll(times, `${availabilityKey}:${slots.length}`);
   const reduced = useReducedMotion();
@@ -144,17 +156,17 @@ export default function AppointmentSelector({ doctor, entryHospital, selection: 
     const observer = new ResizeObserver(updateDateEdges);
     observer.observe(strip);
     return () => observer.disconnect();
-  }, [selection.date, Boolean(slotGate), waitingForPractice]);
+  }, [selection.date, waitingForPractice]);
   const scrollStrip = (kind: "dates" | "times", direction: number) => {
     const strip = kind === "dates" ? dateStrip.current : times.current;
     strip?.scrollBy({ left: direction * strip.clientWidth * .75, behavior: reduced ? "instant" : "smooth" });
   };
-  const scrollControls = (kind: "dates" | "times", edges: { start: boolean; end: boolean }) => slotGate && kind === "times" ? null : <div className={styles.scrollControls}>
+  const scrollControls = (kind: "dates" | "times", edges: { start: boolean; end: boolean }) => <div className={styles.scrollControls}>
     <RailScrollButton direction="previous" ref={kind === "dates" ? dateBackButton : undefined} disabled={!edges.start} aria-label={`Earlier ${kind}`} aria-controls={`${id}-${kind}`} onClick={() => scrollStrip(kind, -1)} />
     <RailScrollButton direction="next" disabled={!edges.end} aria-label={`More ${kind}`} aria-controls={`${id}-${kind}`} onClick={() => scrollStrip(kind, 1)} />
   </div>;
   const changeAvailability = (next: AppointmentSelection) => {
-    const first = autoSelectFirst && !slotGate && !needsReplacementTime && hasBookablePractice(next)
+    const first = autoSelectFirst && !needsReplacementTime && hasBookablePractice(next)
       ? availableSlots(next.date, next.mode, next.hospital)[0]
       : undefined;
     onChange({ ...next, time: first?.time ?? "" }, first ? "available-slot" : undefined);
@@ -169,7 +181,7 @@ export default function AppointmentSelector({ doctor, entryHospital, selection: 
     const next = { ...target, mode, specialty: practice.specialty, hospitalConfirmed: practice.hospitalConfirmed,
       hospital: practice.hospital || (mode === "video" ? videoHospital ?? "" : ""),
     };
-    if (!slotGate && next.time && hasBookablePractice(next) &&
+    if (next.time && hasBookablePractice(next) &&
         availableSlots(next.date, mode, next.hospital).some(slot => slot.time === next.time)) {
       onChange(next, "available-slot");
     } else {
@@ -187,7 +199,8 @@ export default function AppointmentSelector({ doctor, entryHospital, selection: 
     const matching = practices[specialty];
     // A location-first booking already identified the site for the initial speciality choice.
     const keepHospital = !selection.specialty && selection.hospitalConfirmed && matching.includes(selection.hospital);
-    const hospital = keepHospital ? selection.hospital : matching.length === 1 || selection.mode === "video" ? matching[0] : "";
+    const hospital = keepHospital ? selection.hospital : selection.mode === "video" ? matching[0]
+      : closestPreviewHospital(matching, profile?.practiceLocations) ?? matching[0] ?? "";
     modeSelections.current = {};
     changeAvailability({ ...selection, specialty, hospital, hospitalConfirmed: keepHospital ? true : undefined });
   };
@@ -229,7 +242,6 @@ export default function AppointmentSelector({ doctor, entryHospital, selection: 
   const inlineEmptyDate = !walkInFooter && <div id={`${id}-unavailable-date`} role="status" aria-atomic="true">
     {slots.length === 0 && <><div className={styles.unavailableNotice}>{emptyMessage}</div><WalkInContact /></>}
   </div>;
-  const slotTimes = slotGate ? <SlotAccessPreview {...slotGate} date={selection.date}>{timeOptions}</SlotAccessPreview> : timeOptions;
   const availability = <motion.div data-waiting-for-practice={waitingForPractice || undefined} layout={reduced ? false : "position"} layoutDependency={`${selection.mode}:${selection.hospital}`} transition={{ layout: cardLayoutTransition }} className={styles.picker}>
     <section className={styles.fieldset} inert={waitingForPractice || undefined} aria-labelledby={`${id}-date-title`}><div className={styles.timeHeading} data-appointment-field-heading><h3 id={`${id}-date-title`}>Select date</h3></div><div className={styles.scrollRow} data-date-row data-lenis-prevent-horizontal><div className={styles.dates} id={`${id}-dates`} ref={dateStrip} onScroll={updateDateEdges} data-fade-start={dateEdges.start} data-fade-end={dateEdges.end} data-lenis-prevent-horizontal>{months.map(month => <div key={month.key} className={styles.monthGroup}>
       <span className={styles.monthPill} data-month-pill data-month-label={month.label} aria-hidden><span>{month.label}</span></span>{month.dates.map(date => {
@@ -243,20 +255,20 @@ export default function AppointmentSelector({ doctor, entryHospital, selection: 
         <span>{value.toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" })}</span><strong>{value.getUTCDate()}</strong>
       </button>;
     })}</div>)}</div><span className={styles.stickyMonth} data-appointment-sticky-month aria-hidden><span>{activeMonth}</span></span>{scrollControls("dates", dateEdges)}</div>
-      {!showSlotWarning && inlineEmptyDate}
+      {!needsReplacementTime && inlineEmptyDate}
     </section>
-    {(slots.length > 0 || showSlotWarning) && <section className={styles.fieldset} aria-labelledby={`${id}-time-title`}>
+    {(slots.length > 0 || needsReplacementTime) && <section className={styles.fieldset} aria-labelledby={`${id}-time-title`}>
       <div className={styles.timeHeading} data-appointment-field-heading><h3 id={`${id}-time-title`}>Select time</h3>{firstExecutiveTime && <ExecutiveSlotTag discovery selection={{ ...selection, time: firstExecutiveTime }} />}</div>
-      {showSlotWarning && <p role="alert" className={styles.slotWarning}>
+      {needsReplacementTime && <p role="alert" className={styles.slotWarning}>
         <TriangleAlert aria-hidden />
         <span>That time is no longer available. Choose another time. Your other selections are saved.</span>
       </p>}
       {waitingForPractice ? <div className={styles.pendingPractice}>
-        <div inert aria-hidden>{slotTimes}</div>
+        <div inert aria-hidden>{timeOptions}</div>
         <p role="status">{practices && !selection.specialty
           ? "Choose a specialty to view available time slots."
           : "Choose a hospital to view available time slots."}</p>
-      </div> : slots.length === 0 ? inlineEmptyDate : slotTimes}
+      </div> : slots.length === 0 ? inlineEmptyDate : timeOptions}
     </section>}
   </motion.div>;
   const hospitalField = (showHospital || (!practices && preserveModeHeight && availableModes.includes("hospital"))) &&
@@ -264,8 +276,7 @@ export default function AppointmentSelector({ doctor, entryHospital, selection: 
       aria-hidden={!showHospital || undefined} inert={!showHospital || undefined} aria-labelledby={`${id}-hospital-title`}>
       <h3 className={styles.fieldTitle} data-appointment-field-heading id={`${id}-hospital-title`}>Hospital</h3>
       <HospitalPicker key={selection.mode} doctor={profile} selectedDate={selection.date} now={now}
-        doctorName={doctor.name} value={selection.hospital} locations={visitLocations}
-        autoOpen={showHospital && !slotGate && multipleHospitals && !selection.hospitalConfirmed && !specialtyClosing} allowPlaceholder={multipleHospitals}
+        doctorName={doctor.name} value={selection.hospital} locations={needsHospitalChoice ? visitLocations : hospitalSelection ? [hospitalSelection] : []}
         showDirections={showHospitalDirections} distanceKm={profile?.practiceLocations?.find(location => location.hospital === selection.hospital)?.distanceKm}
         onChange={chooseHospital} />
     </section>;
@@ -275,14 +286,14 @@ export default function AppointmentSelector({ doctor, entryHospital, selection: 
       {patientDetails}
     </section>}
     {availableModes.length > 1 && <div className={styles.consultationControl}><DoctorConsultationToggle mode={selection.mode} availableModes={availableModes} iconVariant="availability" onModeChange={switchMode} /></div>}
-    {!slotGate && (practices ? <div className={styles.practiceFields} data-appointment-hospital>
+    {practices ? <div className={styles.practiceFields} data-appointment-hospital>
       <section className={styles.fieldset} aria-labelledby={`${id}-specialty-title`}>
         <h3 className={styles.fieldTitle} data-appointment-field-heading id={`${id}-specialty-title`}>Speciality</h3>
         <SpecialtyPicker options={specialtyOptions} value={selection.specialty} onChange={chooseSpecialty}
           autoOpen={!selection.specialty} onSelectionClosed={() => setSpecialtyClosing(false)} />
       </section>
       {selection.specialty && hospitalField}
-    </div> : hospitalField)}
+    </div> : hospitalField}
     {availability}
     {walkInFooter && slots.length === 0 && <div id={`${id}-unavailable-date`} className={`${styles.unavailableNotice} ${styles.expandedNotice}`} data-slot-empty-body role="status" aria-atomic="true">
       <div>

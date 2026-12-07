@@ -1,10 +1,11 @@
 .card {
+  --location-image-width: 32%;
   --location-surface: var(--color-bg-card);
   --location-interactive-surface: var(--slate-50);
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: var(--location-image-width) minmax(0, 1fr);
   min-width: 0;
   border: var(--space-1) solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -12,13 +13,14 @@
   transition: background-color var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out);
 }
 
-.card[data-has-image="true"] { grid-template-columns: 32% minmax(0, 1fr); }
 .card[data-bookable="true"] { cursor: pointer; }
+.fallbackIcon { width: var(--space-32); height: var(--space-32); color: var(--color-text-secondary); }
 .media {
+  display: grid; place-items: center; background: var(--slate-100);
   position: absolute;
   inset-block: 0;
   inset-inline-start: 0;
-  width: 32%;
+  width: var(--location-image-width);
   overflow: hidden;
   border-start-start-radius: inherit;
   border-end-start-radius: inherit;
@@ -42,7 +44,7 @@
   background: linear-gradient(110deg, var(--blue-900), var(--blue-700));
   color: var(--white);
   font-size: var(--font-size-xs);
-  font-weight: 700;
+  font-weight: 600;
   line-height: var(--leading-normal);
   text-transform: none;
   white-space: nowrap;
@@ -51,7 +53,6 @@
 .kindTag[data-kind="clinic"] {
   background: linear-gradient(110deg, color-mix(in srgb, var(--pink-500) 42%, var(--navy-900)), color-mix(in srgb, var(--pink-500) 72%, var(--black)));
 }
-.card[data-mode="hospital"][data-has-image="false"] .content { padding-block-start: calc(var(--space-32) + var(--space-20)); }
 .image { object-fit: cover; transition: transform var(--duration-slower) var(--ease-out); }
 .card[data-mode="video"] .image {
   object-fit: cover;
@@ -59,11 +60,11 @@
   transform-origin: center top;
 }
 .content { display: flex; flex-direction: column; gap: var(--space-20); min-width: 0; padding: var(--space-20); }
-.card[data-has-image="true"] .content { grid-column: 2; padding-inline-start: var(--space-24); }
+.card .content { grid-column: 2; padding-inline-start: var(--space-24); }
 .identity { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-8); }
 .identity h3 { margin: 0; color: var(--color-text); font-size: var(--font-size-base); font-weight: 600; line-height: var(--leading-body); overflow-wrap: anywhere; }
 .specialities { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); overflow-wrap: anywhere; }
-.distance.distance { position: relative; z-index: 2; margin: 0; }
+.identity .distance { position: relative; z-index: 2; margin-inline-start: var(--space-8); }
 .directionIcon { width: var(--space-16); height: var(--space-16); flex-shrink: 0; }
 .booking { display: flex; align-items: last baseline; flex-wrap: wrap; gap: var(--space-4) var(--space-16); margin-top: auto; }
 .booking > div { flex: 0 1 auto; }
@@ -97,9 +98,11 @@
   .kindTag { font-size: var(--font-size-sm); }
 }
 @media (max-width: 639px) {
+  .card { --location-image-width: clamp(var(--space-80), calc(100% - var(--space-128) - var(--space-80)), 32%); }
   .content { padding: var(--space-16); gap: var(--space-16); }
+  .card .content { padding-inline-start: var(--space-8); }
+  .booking { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-8); }
   .kindTag { height: var(--space-24); padding-inline: var(--space-8); }
-  .card[data-mode="hospital"][data-has-image="false"] .content { padding-block-start: calc(var(--space-24) + var(--space-16)); }
 }
 @media (prefers-reduced-motion: reduce) { .card, .image, .action { transition: none; } }
 @media (forced-colors: active) {

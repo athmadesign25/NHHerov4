@@ -26,7 +26,7 @@ export default function DoctorProfileVideos({ doctor, tone = "light", presentati
   const Heading = embedded ? "h3" : "h2";
   return <>
     <section id="profile-videos" className={`${styles.section} ${tone === "dark" ? styles.dark : ""} ${presentation === "editorial" ? styles.editorial : ""} ${embedded ? styles.embedded : ""}`} aria-labelledby="profile-videos-heading">
-      <HorizontalMediaRail id="profile-video-rail" labelledBy="profile-videos-heading" itemLabel="videos"
+      <HorizontalMediaRail variant={embedded ? "edge" : "default"} pagination={embedded} id="profile-video-rail" labelledBy="profile-videos-heading" itemLabel="videos"
         heading={<div className={styles.heading}><Heading id="profile-videos-heading">{embedded && kind === "speciality" ? "Related videos" : "Videos"}</Heading>{!embedded && <p>{description}</p>}</div>}>
         {videos.map(video => <DoctorProfileVideoCard key={video.id} video={video}
           layout={presentation === "editorial" ? "editorial" : "stacked"}

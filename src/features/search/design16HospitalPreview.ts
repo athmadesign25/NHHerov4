@@ -80,10 +80,16 @@ export function getDesign16HospitalPreview(hospital: string): HospitalPreview | 
   };
 }
 
-/** Only recommend among three or more choices, using the displayed distances. */
-export function nearestPreviewHospital(locations: readonly string[], practices: readonly { hospital: string; distanceKm?: number }[] = []): string | null {
+/** Return the closest known location using the same distances shown in the UI. */
+export function closestPreviewHospital(locations: readonly string[], practices: readonly { hospital: string; distanceKm?: number }[] = []): string | null {
   const names = [...new Set(locations.filter(Boolean))];
-  if (names.length <= 2) return null;
+  if (!names.length) return null;
   const distance = (name: string) => practices.find(practice => practice.hospital === name)?.distanceKm ?? getDesign16HospitalPreview(name)?.distanceKm ?? Infinity;
   return names.sort((a, b) => distance(a) - distance(b) || a.localeCompare(b))[0] ?? null;
+}
+
+/** Keep the recommendation badge for larger location lists, where it is useful. */
+export function nearestPreviewHospital(locations: readonly string[], practices: readonly { hospital: string; distanceKm?: number }[] = []): string | null {
+  const names = [...new Set(locations.filter(Boolean))];
+  return names.length > 2 ? closestPreviewHospital(names, practices) : null;
 }

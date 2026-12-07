@@ -20,7 +20,7 @@ export default function DoctorProfileBlogs2({ content, doctorName, embedded = fa
   ].filter(group => group.items.length);
   return <section id="profile-blogs" className={`${styles.chapter} ${blogStyles.section} ${embedded ? blogStyles.embedded : ""}`}
     aria-labelledby="profile-blogs-heading">
-    {groups.map((group, index) => <HorizontalMediaRail key={group.key} id={`profile-blogs-${group.key}`} labelledBy={index === 0 ? "profile-blogs-heading" : `profile-blogs-${group.key}-heading`} itemLabel="articles"
+    {groups.map((group, index) => <HorizontalMediaRail variant={embedded ? "edge" : "default"} pagination={embedded} key={group.key} id={`profile-blogs-${group.key}`} labelledBy={index === 0 ? "profile-blogs-heading" : `profile-blogs-${group.key}-heading`} itemLabel="articles"
       heading={<div className={`${styles.chapterHeading} ${blogStyles.header}`}>
         <Heading id={index === 0 ? "profile-blogs-heading" : `profile-blogs-${group.key}-heading`}>{group.title}<ProfileSampleLabel show={sampleFields.includes("articles")} /></Heading>
       </div>}>
