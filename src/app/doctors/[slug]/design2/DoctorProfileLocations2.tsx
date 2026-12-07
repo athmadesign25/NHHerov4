@@ -35,6 +35,7 @@ export default function DoctorProfileLocations2({ doctor, hospitals, onBook }: P
           onBook={canBook ? () => onBook?.("hospital", hospital) : undefined} />;
       })}
       {doctor.modes.video && <DoctorProfileConsultationCard title="Video consultation" doctor={doctor} mode="video"
+        specialities={listedSpecialities}
         image={{ src: "/images/profile-locations/video-consultation-angled.webp", alt: "Doctor on a smartphone video consultation" }}
         onBook={onBook && bookingDoctor ? () => onBook("video", bookingDoctor.hospital) : undefined} />}
     </ul>

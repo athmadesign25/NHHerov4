@@ -29,6 +29,7 @@
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--color-text-secondary) 38%, transparent) transparent;
 }
+:global([data-appointment-hospital]) .menu .options { overflow-y: visible; }
 
 /* The site hides WebKit scrollbars globally; this menu needs an overflow cue. */
 .options::-webkit-scrollbar {
