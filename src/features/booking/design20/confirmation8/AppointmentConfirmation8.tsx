@@ -20,7 +20,7 @@ import { memberDescription } from "../summary5/presentation";
 import ConfirmationTicketSurface from "./ConfirmationTicketSurface";
 import NHCareDownloadStrip from "./NHCareDownloadStrip";
 import BookingOutcomeIntro from "./BookingOutcomeIntro";
-import PendingPaymentActions, { PaymentReservationStatus, type PendingPayment } from "./PendingPaymentActions";
+import PendingPaymentActions, { type PendingPayment } from "./PendingPaymentActions";
 import ConfirmationPaymentDetails from "./ConfirmationPaymentDetails";
 import styles from "./AppointmentConfirmation8.module.css";
 
@@ -114,7 +114,6 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
         {recovery?.expired ? !mobile && recoveryActions : <ConfirmationPaymentDetails savingsCopy={savingsCopy} key={outcome} pricing={pricing} headingId={`${id}-payment`} payment={receipt ? payment : undefined}>
           {paymentActions}
         </ConfirmationPaymentDetails>}
-        {recovery && <PaymentReservationStatus recovery={recovery} />}
       </div>
       </div>
       <div data-confirmation-tear><NHCareDownloadStrip /></div>

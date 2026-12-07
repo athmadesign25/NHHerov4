@@ -11,7 +11,6 @@ import { indiaDate } from "@/features/booking/appointmentTime";
 import { doctorHospitals, readListingParams, withSelectedDoctorHospital, type ConsultationMode, type DoctorListingItem } from "@/features/search/doctorListing";
 import { presentationDoctorName } from "@/features/design-preview/presentationCopy";
 import { closestPreviewHospital, getDesign16HospitalPreview, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
-import { specialtyPractices } from "@/features/booking/design20/specialtyPractices";
 import { design17BookingUrl } from "@/features/search/design17Booking";
 import { design17ProfileUrl } from "@/features/search/design17Profile";
 import ProfileShare from "./ProfileShare";
@@ -58,7 +57,6 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   const listingFilters = readListingParams(new URLSearchParams(listingReturnTo?.split("?")[1] ?? "")).filters;
   const requestedHospital = listingFilters.hospitals.length === 1
     ? locations.find(location => location === listingFilters.hospitals[0]) : undefined;
-  const canChooseHospital = Object.keys(specialtyPractices(doc.id) ?? {}).length > 1;
   const [selectedHospital, setSelectedHospital] = useState("");
   const [locOpen, setLocOpen] = useState(false);
   const afterSelection = useSelectionDismiss(locOpen);
@@ -119,7 +117,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   const mobileHospitalName = <span className={styles.mobileHospitalName}>
     <ClinicLocationName location={activeHospital || "Contact NH for hospital details"} truncate className={styles.mobileHospitalLabel} />
     <span className={styles.mobileHospitalMeta}>
-      {locations.length > 1 && canChooseHospital && <span className={styles.moreLocations} aria-hidden>+{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span>}
+      {locations.length > 1 && <span className={styles.moreLocations} aria-hidden>+{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span>}
     </span>
   </span>;
 
@@ -177,13 +175,13 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
       {expandFromSurface && <div className={styles.morphSurface} aria-hidden data-booking-source-surface />}
       <div className={styles.location} ref={locationRef} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setLocOpen(false); }}>
         <div className={styles.hospitalRow}>
-          {locations.length > 1 && canChooseHospital ? <button ref={locationButtonRef} type="button" className={`${styles.hospital} ${styles.hospitalSelector}`}
+          {locations.length > 1 ? <button ref={locationButtonRef} type="button" className={`${styles.hospital} ${styles.hospitalSelector}`}
             aria-expanded={locOpen} aria-controls={popId}
             aria-label={`${activeHospital}. Change hospital or clinic for ${doc.name}, ${locations.length} locations`} onClick={() => setLocOpen(previous => !previous)}>
             <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}>{activeHospital.slice(0, hospitalNameSplit + 1)}<span className={styles.hospitalNameEnd}>{activeHospital.slice(hospitalNameSplit + 1)}{" "}<span className={styles.moreLocations} aria-hidden>· +{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span></span></span>
             {mobileHospitalName}
           </button> : <p className={styles.hospital} title={activeHospital}><Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}><ClinicLocationName location={activeHospital || "Contact NH for hospital details"} /></span>{mobileHospitalName}</p>}
-          <HospitalDirections location={activeHospital} distanceKm={activePractice?.distanceKm} />
+          <HospitalDirections location={activeHospital} distanceKm={activePractice?.distanceKm ?? getDesign16HospitalPreview(activeHospital)?.distanceKm} />
         </div>
         <AnimatePresence>{locOpen && <HospitalLocationMenu id={popId} label={`Practice locations for ${doc.name}`}
           anchorRef={locationRef} triggerRef={locationButtonRef} onClose={closeLocations}>

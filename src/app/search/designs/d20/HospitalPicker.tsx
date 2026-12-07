@@ -40,7 +40,8 @@ export default function HospitalPicker({ doctor, doctorName, selectedDate, now, 
   const label = hospital || "Choose hospital";
   const lastSpace = label.lastIndexOf(" ");
   const nearestHospital = nearestPreviewHospital(names, doctor?.practiceLocations);
-  const directions = hospital && showDirections && <HospitalDirections location={hospital} distanceKm={distanceKm} />;
+  const directions = hospital && showDirections && <HospitalDirections location={hospital}
+    distanceKm={distanceKm ?? doctor?.practiceLocations?.find(location => location.hospital === hospital)?.distanceKm ?? getDesign16HospitalPreview(hospital)?.distanceKm} />;
 
   const namePrefix = label.slice(0, lastSpace + 1);
   const nameEnd = label.slice(lastSpace + 1);
