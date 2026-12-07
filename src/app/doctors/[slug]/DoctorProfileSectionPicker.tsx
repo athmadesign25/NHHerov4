@@ -14,7 +14,7 @@ export interface DoctorProfileSectionNavigation {
   navigate: (section: string, keyboard: boolean) => void;
 }
 
-export default function DoctorProfileSectionPicker({ sections, tone = "light", indexView = false, ref }: { sections: string[][]; indexView?: boolean; tone?: "light" | "dark"; ref?: Ref<DoctorProfileSectionNavigation> }) {
+export default function DoctorProfileSectionPicker({ sections, tone = "light", indexView = false, className, ref }: { sections: string[][]; indexView?: boolean; tone?: "light" | "dark"; className?: string; ref?: Ref<DoctorProfileSectionNavigation> }) {
   const [active, setActive] = useState(sections[0]?.[0] ?? "");
   const [edges, setEdges] = useState({ overflow: false, start: false, end: false });
   const [navHidden, setNavHidden] = useState(false);
@@ -190,7 +190,7 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light", i
   };
   const scrollRail = (direction: number) => rail.current?.scrollBy({ left: direction * rail.current.clientWidth * .7, behavior: reduced ? "auto" : "smooth" });
   useImperativeHandle(ref, () => ({ navigate: choose }));
-  if (indexView) return <nav ref={nav} className={`${procedure.stickySidebar} ${styles.index}`} aria-label="On this page"
+  if (indexView) return <nav ref={nav} className={`${procedure.stickySidebar} ${styles.index} ${className ?? ""}`} aria-label="On this page"
     data-profile-section-picker style={DETAIL_WHITE_PAGE_VARS}>
     <div className={procedure.tocSectionSelector}>
       <div className={`${procedure.tocEyebrow} ${styles.indexHeading}`}>On this page</div>
@@ -208,8 +208,8 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light", i
       </div>
     </div>
   </nav>;
-  return <><div ref={anchor} className={styles.anchor} aria-hidden />
-  <motion.nav ref={nav} layout="position" transition={{ layout: { duration: reduced ? 0 : duration.slowest, ease: ease.spring } }} className={`${styles.picker} ${navHidden ? styles.navHidden : ""} ${pinned ? styles.pinned : ""}`} aria-label="Doctor profile sections" data-profile-section-picker data-tone={tone}>
+  return <><div ref={anchor} className={`${styles.anchor} ${className ?? ""}`} aria-hidden />
+  <motion.nav ref={nav} layout="position" transition={{ layout: { duration: reduced ? 0 : duration.slowest, ease: ease.spring } }} className={`${styles.picker} ${className ?? ""} ${navHidden ? styles.navHidden : ""} ${pinned ? styles.pinned : ""}`} aria-label="Doctor profile sections" data-profile-section-picker data-tone={tone}>
     <div className={styles.track}>
       {edges.overflow && <button className={styles.arrow} type="button" disabled={!edges.start} aria-hidden={!edges.start} tabIndex={edges.start ? 0 : -1} onClick={() => scrollRail(-1)} aria-label="Earlier sections"><ChevronLeft size={16} aria-hidden /></button>}
       <div ref={rail} className={styles.rail} onScroll={measureEdges} data-lenis-prevent-horizontal data-fade-start={edges.start || undefined} data-fade-end={edges.end || undefined}>

@@ -45,8 +45,6 @@ import FilterSearch from "../d21/FilterSearch";
 import MobileFilterPreferences from "../d21/MobileFilterPreferences";
 import MobileDoctorFilters from "../d21/MobileDoctorFilters";
 import mobileFilters from "../d21/MobileDoctorFilters.module.css";
-import ListingBackdropPreview from "../d21/ListingBackdropPreview";
-import { resolveListingPreview, resolveListingPagePreview, type ListingPreview } from "../d21/listingPreview";
 import CatalogFilters from "./CatalogFilters";
 import styles from "./Design3SearchResults.module.css";
 import DoctorListingFAQ from "./DoctorListingFAQ";
@@ -86,9 +84,9 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const directory = design20Directory;
     const scheduleContext = "d20";
     const searchParams = useSearchParams();
-    const listingPreview = resolveListingPreview(searchParams.get("listingPreview"));
-    const pagePreview = resolveListingPagePreview(searchParams.get("discoveryPreview"));
-    const reviewDiscovery = pagePreview === "latest";
+    const listingPreview = "a" as const;
+    const pagePreview = "v1" as const;
+    const reviewDiscovery = false;
     const reducedMotion = useReducedMotion();
     const filterLayoutTransition = { layout: { duration: reducedMotion ? 0 : duration.emphasis, ease: ease.out } };
     const pathname = usePathname();
@@ -110,31 +108,11 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const activeBooking = bookingSource ? { ...bookingSource, name: presentationDoctorName(bookingSource.name) } : null;
     const previousBooking = useRef<string | null>(null);
     const openedHere = useRef(false);
-    const closingPreview = useRef<ListingPreview | null>(null);
     const visitedCards = useRef(new Set<string>());
     const [resumeCard, setResumeCard] = useState(false);
-    useEffect(() => {
-        const preservePreviewOnClose = () => {
-            const preview = closingPreview.current;
-            closingPreview.current = null;
-            if (!preview || window.location.pathname !== pathname) return;
-            const url = new URL(window.location.href);
-            if (resolveListingPreview(url.searchParams.get("listingPreview")) === preview) return;
-            url.searchParams.set("listingPreview", preview);
-            window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
-        };
-        window.addEventListener("popstate", preservePreviewOnClose);
-        return () => {
-            window.removeEventListener("popstate", preservePreviewOnClose);
-            closingPreview.current = null;
-        };
-    }, [pathname]);
     const closeBookingCard = () => {
         if (openedHere.current) {
             openedHere.current = false;
-            // Collapse the booking history entry without reverting a presentation
-            // choice made while its slot picker was open.
-            closingPreview.current = listingPreview;
             window.history.back();
         }
         else
@@ -725,6 +703,5 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     </AnimatePresence>
     {historyLogin && <LoginModal previewOtp={true} isOpen manageFocus purpose="history" onClose={() => { setHistoryLogin(false); if (historyFromFilters.current) { historyFromFilters.current = false; setFilterDrawer(true); } }} onLoginSuccess={() => { setHistoryLogin(false); if (historyFromFilters.current) { historyFromFilters.current = false; setDraftHistory(true); setFilterDrawer(true); } else setHistory(true); }}/>}
     {doctorTab && <DoctorCallToBook placement="mobile" hidden={Boolean(activeBooking)} />}
-    {doctorTab && <ListingBackdropPreview active={listingPreview} pagePreview={pagePreview} />}
   </motion.div>;
 }
