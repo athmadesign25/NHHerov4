@@ -39,7 +39,7 @@ export default function BookingOutcomeIntro({ outcome, titleId, headingRef, seco
   return <header className={styles.intro}>
     <motion.span className={styles.success} aria-hidden initial={reduced ? false : { opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: duration.slow, ease: ease.spring }}>
       {outcome === "confirmed" ? <svg className={styles.successGlyph} viewBox="0 0 32 32" fill="none"><motion.path d="M8 16.5l5.5 5.5L24 10" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" initial={reduced ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduced ? 0 : duration.slower, delay: reduced ? 0 : duration.base, ease: ease.out }} /></svg>
-        : <OutcomeClock />}
+        : outcome === "expired" ? <OutcomeFailure /> : <OutcomeClock />}
     </motion.span>
     <div>
       <h1 className={styles.heading} id={titleId} ref={headingRef} tabIndex={-1}>
@@ -52,6 +52,16 @@ export default function BookingOutcomeIntro({ outcome, titleId, headingRef, seco
       </CountdownPill>}
     </div>
   </header>;
+}
+
+function OutcomeFailure() {
+  return (
+    <svg className={`${styles.successGlyph} ${styles.failureGlyph}`} viewBox="0 0 32 32"
+      fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="16" cy="16" r="10" />
+      <path d="m12.5 12.5 7 7m0-7-7 7" />
+    </svg>
+  );
 }
 
 /**
