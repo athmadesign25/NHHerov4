@@ -301,6 +301,17 @@ export default function ClinicalFloatingSideActions({
                     <span>{resolvedMobileSubtitle}</span>
                   </div>
                   <div className={styles.actionGroup}>
+                    <Link href={resolvedHref} className={styles.primary}>
+                      {resolvedMobileLabel}
+                    </Link>
+                    <a
+                      className={styles.callAction}
+                      href={`tel:${supportPhone.replace(/\s+/g, "")}`}
+                      aria-label={`Call ${supportPhone} to book an appointment`}
+                      title="Call 24×7 care helpline"
+                    >
+                      <Phone size={18} aria-hidden="true" />
+                    </a>
                     <button
                       type="button"
                       className={styles.pulseAction}
@@ -312,17 +323,6 @@ export default function ClinicalFloatingSideActions({
                         <Lottie animationData={pulseAnimation} loop={!reduced} autoplay={!reduced} />
                       </div>
                     </button>
-                    <a
-                      className={styles.callAction}
-                      href={`tel:${supportPhone.replace(/\s+/g, "")}`}
-                      aria-label={`Call ${supportPhone} to book an appointment`}
-                      title="Call 24×7 care helpline"
-                    >
-                      <Phone size={18} aria-hidden="true" />
-                    </a>
-                    <Link href={resolvedHref} className={styles.primary}>
-                      {resolvedMobileLabel}
-                    </Link>
                   </div>
                 </div>
               </div>

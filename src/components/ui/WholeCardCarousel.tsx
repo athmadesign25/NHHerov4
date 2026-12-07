@@ -1,5 +1,6 @@
 "use client";
 
+import CarouselPagination from "@/components/ui/CarouselPagination";
 import { Children, useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -65,9 +66,8 @@ function MobileCardRail({ children, label, labelledBy, staticMotion }: { childre
       }}>
       {items.map((item, index) => <li key={index} className={styles.mobileSlide}>{item}</li>)}
     </ul>
-    {items.length > 1 && <div className={styles.pagination} aria-label={`${label} positions`}>
-      {items.map((_, position) => <button type="button" key={position} aria-label={`Go to ${label.toLowerCase()} ${position + 1}`} aria-controls={id} aria-current={active === position ? "true" : undefined} onClick={() => goTo(position)}><span /></button>)}
-    </div>}
+    <CarouselPagination count={items.length} activeIndex={active} onSelect={goTo}
+      label={label} controls={id} className={styles.pagination} />
     <span className={styles.srOnly} role="status" aria-live="polite">{active + 1} of {items.length}</span>
   </div>;
 }
@@ -119,9 +119,8 @@ export default function WholeCardCarousel({ children, label, labelledBy, staticM
         <button className={`${reference.arrowBtn} ${reference.arrowBtnLight} ${styles.arrow} ${styles.next}`} type="button" aria-label={`Next ${label.toLowerCase()}`} aria-controls={id} onClick={() => move(active + 1, 1)}><ChevronRight size={22} strokeWidth={2} aria-hidden="true" /></button>
       </>}
     </div>
-    {items.length > visible && <div className={styles.pagination} aria-label={`${label} positions`}>
-      {items.map((_, position) => <button type="button" key={position} aria-label={`Go to ${label.toLowerCase()} ${position + 1}`} aria-controls={id} aria-current={active === position ? "true" : undefined} onClick={() => move(position, position >= active ? 1 : -1)}><span /></button>)}
-    </div>}
+    <CarouselPagination count={items.length > visible ? items.length : 0} activeIndex={active} onSelect={index => move(index, index >= active ? 1 : -1)}
+      label={label} controls={id} className={styles.pagination} />
     <span className={styles.srOnly} role="status" aria-live="polite">{active + 1} of {items.length}</span>
   </div>;
 }

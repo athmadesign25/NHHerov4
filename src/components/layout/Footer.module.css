@@ -280,3 +280,10 @@ a.contactItem:hover {
     margin-left: -2px;
   }
 }
+
+.footer[data-align-to-page] :is(.main, .bottom) { padding-inline: 0; }
+.footer[data-align-to-page] .content {
+  width: 100%;
+  max-width: none;
+  padding-inline: var(--library-gutter);
+}

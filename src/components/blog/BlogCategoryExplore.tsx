@@ -1,5 +1,6 @@
 "use client";
 
+import SectionLink from "@/components/ui/SectionLink";
 import controls from "@/components/ui/ListingControls.module.css";
 import LibrarySubFilterTabs from "@/components/ui/LibrarySubFilterTabs";
 import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
@@ -258,15 +259,7 @@ export default function BlogCategoryExplore({
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.4 }}
               >
-                <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
-                  <button
-                    type="button"
-                    className={controls.secondary}
-                    onClick={() => setShowAll(true)}
-                  >
-                    View all
-                  </button>
-                </motion.div>
+                <SectionLink onClick={() => setShowAll(true)}>View all</SectionLink>
               </motion.div>
             )}
           </>

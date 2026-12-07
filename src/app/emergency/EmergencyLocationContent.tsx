@@ -1,11 +1,11 @@
 "use client";
 
+import SectionLink from "@/components/ui/SectionLink";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Activity, ArrowRight, Baby, Droplets, HeartPulse, ScanLine, Stethoscope } from "lucide-react";
+import { Activity, Baby, Droplets, HeartPulse, ScanLine, Stethoscope } from "lucide-react";
 import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import HospitalCarousel from "@/components/ui/HospitalCarousel";
 import { NearbySpecialistsCarousel } from "@/components/ui/NearbyClinicalCarousels";
@@ -17,7 +17,6 @@ import { design20PreviewPortrait } from "@/features/search/design20PreviewPortra
 import { duration, ease } from "@/lib/motion";
 import type { EmergencyCityLink, EmergencyLocation } from "./location-data";
 import content from "./emergency-content.json";
-import sectionButton from "@/components/ui/SectionButton.module.css";
 import carouselStyles from "@/components/ui/WholeCardCarousel.module.css";
 import { doctorProfilePath } from "@/features/search/doctorProfileUrl";
 import shared from "./EmergencyPage.module.css";
@@ -93,15 +92,15 @@ export default function EmergencyLocationContent({ location, cities }: { locatio
 
     <section id="emergency-location-hospitals" className={`${shared.section} ${shared.container} ${styles.followingSection}`} aria-labelledby="emergency-city-hospitals-title">
       <div className={shared.sectionHeader}><h2 id="emergency-city-hospitals-title" className={shared.sectionTitle}>{sectionCopy(location.hospitalTitle)}</h2></div>
-      <HospitalCarousel hospitals={hospitals} theme="light" compact />
-      <div className={shared.centerAction}><Link href="/hospitals-clinics" className={shared.exploreLink}><span className={shared.exploreLabel}>Explore our care centres</span><ArrowRight aria-hidden="true" /></Link></div>
+      <div className={shared.fullBleedRail}><HospitalCarousel hospitals={hospitals} theme="light" compact edgeLabelledBy="emergency-city-hospitals-title" /></div>
+      <div className={shared.centerAction}><SectionLink href="/hospitals-clinics">Explore our care centres</SectionLink></div>
     </section>
 
     <div className={`${shared.section} ${shared.container} ${styles.followingSection} ${styles.doctorsSection}`}>
       {doctors.length > 0 ? <NearbySpecialistsCarousel id="emergency-location-doctors" title={sectionCopy(location.doctorTitle)}
         subtitle="Meet our emergency medicine team" doctors={doctors}
         actionLabel="Call" actionIcon={<PhoneCall animateOnHover aria-hidden="true" />} hideCount sideControls sectionActions viewAllHref={doctorHref} />
-        : <section aria-labelledby="emergency-city-doctors-title"><div className={shared.sectionHeader}><h2 id="emergency-city-doctors-title" className={shared.sectionTitle}>{sectionCopy(location.doctorTitle)}</h2></div><div className={shared.centerAction}><Link href={doctorHref} className={sectionButton.button}>View all doctors</Link></div></section>}
+        : <section aria-labelledby="emergency-city-doctors-title"><div className={shared.sectionHeader}><h2 id="emergency-city-doctors-title" className={shared.sectionTitle}>{sectionCopy(location.doctorTitle)}</h2></div><div className={shared.centerAction}><SectionLink href={doctorHref}>View all doctors</SectionLink></div></section>}
     </div>
 
     <section className={`${shared.section} ${shared.container} ${styles.followingSection}`} aria-labelledby="emergency-city-why-title">

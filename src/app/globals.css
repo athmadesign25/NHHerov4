@@ -1222,3 +1222,15 @@ body.pulse-maximized nav { display: none !important; opacity: 0; pointer-events:
 }
 @keyframes booking-screen-push { from { transform: translateX(100%); } }
 @keyframes booking-screen-pop { to { transform: translateX(100%); } }
+
+/* Match the text column of the compact desktop navigation on derivative pages. */
+@media (min-width: 1100px) and (max-width: 1199px) {
+  html:has([data-site-nav][data-align-to-page]) {
+    --library-gutter: calc(var(--space-128) + var(--space-48));
+  }
+}
+@media (min-width: 1200px) and (max-width: 1399px) {
+  html:has([data-site-nav][data-align-to-page]) {
+    --library-gutter: calc(var(--space-128) + var(--space-64));
+  }
+}

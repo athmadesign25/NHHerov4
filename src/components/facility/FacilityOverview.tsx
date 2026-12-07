@@ -1,5 +1,6 @@
 "use client";
 
+import SectionLink from "@/components/ui/SectionLink";
 import { useState } from "react";
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
@@ -28,7 +29,7 @@ export default function FacilityOverview({ name, kind, overview, gallery, contac
         <DetailParagraph>{overview[0]}</DetailParagraph>
         {overview.length > 1 && <>
           <div id="overview-more" hidden={!expanded}>{overview.slice(1).map(text => <DetailParagraph key={text}>{text}</DetailParagraph>)}</div>
-          <button type="button" className={styles.textButton} aria-expanded={expanded} aria-controls="overview-more" onClick={() => setExpanded(!expanded)}>{expanded ? "Read less" : "Read more"}</button>
+          <SectionLink aria-expanded={expanded} aria-controls="overview-more" onClick={() => setExpanded(!expanded)}>{expanded ? "Read less" : "Read more"}</SectionLink>
         </>}
         <address className={styles.contacts}>
           <div><MapPin /><div>{contact.address}<br /><a className={styles.textLink} href={contact.directions} target="_blank" rel="noreferrer">Get directions</a></div></div>

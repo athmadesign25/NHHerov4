@@ -2,7 +2,7 @@
 .banner { grid-area: banner; }
 .menu .banner.sunday img { object-position: center 70%; transform: scale(1.15); transform-origin: center 70%; }
 .menu .banner.today img { transform: scale(1.25); transform-origin: center 60%; }
-.directory { grid-area: directory; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12); align-items: start; height: 100%; min-width: 0; min-height: 0; }
+.directory { grid-area: directory; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-12); align-items: start; height: 100%; min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .footer { grid-area: footer; display: flex; justify-content: flex-end; }
 .cityGroup { break-inside: avoid; min-width: 0; margin-bottom: var(--space-16); padding-inline: var(--space-2); }
 .cityGroup h3 { margin: 0 0 var(--space-2); font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 600; }
@@ -25,3 +25,10 @@
 
 .cityButton { display: flex; align-items: center; gap: var(--space-4); font-weight: 600; }
 .cityButton > span { overflow: hidden; text-overflow: ellipsis; }
+
+@container desktop-nav (width <= 960px) {
+  .menu {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "directory" "footer";
+  }
+}

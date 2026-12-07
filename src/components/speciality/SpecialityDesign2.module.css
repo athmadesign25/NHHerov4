@@ -147,8 +147,7 @@
   z-index: 2;
   width: 100%;
   box-sizing: border-box;
-  padding-left: calc(max(4vw, 40px) + 184px);
-  padding-right: calc(max(4vw, 40px) + 184px);
+  padding-inline: var(--library-gutter);
   padding-bottom: 0;
 }
 
@@ -399,8 +398,7 @@
     justify-content: flex-end;
   }
 
-  .heroInner,
-  .subConditionsContainer {
+  .heroInner {
     padding-left: clamp(16px, 4vw, 48px);
     padding-right: clamp(16px, 4vw, 48px);
   }
@@ -2460,7 +2458,7 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--sp-4);
 }
 
@@ -2580,7 +2578,7 @@
 @media (max-width: 1024px) {
   .statsGrid { grid-template-columns: repeat(2, 1fr); }
   .subConditionsGrid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
 }
@@ -4484,4 +4482,22 @@
 @media (min-width: 769px) {
   .pageContainer[data-coe-detail] .doctorsSection[id="tests"] .sectionHeader,
   .pageContainer[data-coe-detail] .doctorsSection[id="hospitals"] .sectionHeader { margin-bottom: calc(var(--space-32) + var(--space-4)); }
+}
+
+.technologyContent { width: 100%; min-width: 0; padding-inline: var(--library-gutter); }
+
+.featuredCarouselHeader {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-20);
+  padding-inline: var(--library-gutter);
+  margin-bottom: var(--space-24);
+}
+
+.featuredCarouselHeader :is(.sectionTitle, .sectionDesc) { text-align: start; margin-inline: 0; }
+.featuredCarouselArrows { display: flex; flex: none; gap: var(--space-8); }
+
+@media (max-width: 768px) {
+  .featuredCarouselArrows { display: none; }
 }

@@ -1,19 +1,18 @@
 "use client";
 
 import BlogArticleCard from "@/components/blog/BlogArticleCard";
-import WholeCardCarousel from "@/components/ui/WholeCardCarousel";
-import styles from "./EmergencyPage.module.css";
+import HorizontalMediaRail from "@/components/ui/HorizontalMediaRail";
 
 export interface GuideItem {
   title: string; link: string; image: string; author: string; category: string; date: string; href: string;
 }
 
-export default function EmergencyGuideCarousel({ items, labelledBy, staticMotion = false }: {
-  items: GuideItem[]; labelledBy: string; staticMotion?: boolean;
+export default function EmergencyGuideCarousel({ items, labelledBy }: {
+  items: GuideItem[]; labelledBy: string;
 }) {
-  return <WholeCardCarousel label="Guides" labelledBy={labelledBy} staticMotion={staticMotion}>
+  return <HorizontalMediaRail id={`${labelledBy}-rail`} itemLabel="guides" labelledBy={labelledBy} variant="edge" pagination>
     {items.map(item => <BlogArticleCard key={item.link} title={item.title} href={item.href} image={item.image}
-      date={item.date} external readingPreview textShadeOnHover sectionActions className={styles.readingCard}
+      date={item.date} external readingPreview
       sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw" />)}
-  </WholeCardCarousel>;
+  </HorizontalMediaRail>;
 }

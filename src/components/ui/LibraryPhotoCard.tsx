@@ -1,3 +1,4 @@
+import SectionLink from "./SectionLink";
 import type { CSSProperties, ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -25,15 +26,19 @@ interface LibraryPhotoCardProps {
   sizes?: string;
 }
 
-function ActionControl({ action, className, label, children }: {
+function ActionControl({ action, className, label, children, sectionLink = false }: {
   action: CardAction;
   className: string;
   label?: string;
   children: ReactNode;
+  sectionLink?: boolean;
 }) {
   if (action.href !== undefined) {
     if (action.documentLink) {
       return <a href={action.href} className={className} aria-label={label}>{children}</a>;
+    }
+    if (sectionLink && !action.href.startsWith("tel:")) {
+      return <SectionLink href={action.href} surface="media" className={styles.sectionAction} aria-label={label}>{children}</SectionLink>;
     }
     return <Link href={action.href} className={className} aria-label={label}>{children}</Link>;
   }
@@ -91,7 +96,7 @@ export default function LibraryPhotoCard({
           <div className={styles.metadata}>{metadata}</div>
           <div className={styles.actions}>
             {secondary?.map(action => (
-              <ActionControl key={action.label} action={action} className={styles.secondary} label={`${action.label} — ${title}`}>
+              <ActionControl key={action.label} action={action} className={styles.secondary} sectionLink label={`${action.label} — ${title}`}>
                 {action.icon}{action.label}
               </ActionControl>
             ))}

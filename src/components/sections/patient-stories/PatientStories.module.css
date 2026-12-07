@@ -15,12 +15,8 @@
   position: relative;
   background: var(--navy-900);
   overflow: hidden;
-  /* 16px side inset matches CentreOfExcellence's --gx-pad — reset to 0
-     below 1024px, where the mobile swipe carousel's own full-bleed trick
-     (.mobileCarouselContainer) needs an unpadded ancestor to work. */
-  padding: var(--space-48) var(--space-16) var(--space-64);
+  padding-block: var(--space-48) var(--section-y-sm);
   box-sizing: border-box;
-  min-height: 900px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -89,22 +85,35 @@
   align-items: center;
 }
 
-/* Keep both arrows outside the four equal card slots. */
-.desktopCarousel {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-12);
-  width: 100%;
-  max-width: var(--max-width);
-}
+.desktopCarousel { width: 100%; }
 
 .trackViewport {
+  --carousel-edge-feather: var(--space-32);
   overflow: hidden;
   padding-block: var(--space-12) var(--space-20);
 }
 
-.track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-16); }
+.track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-16);
+  /* Leave room for the next poster and keep the four playable cards in view. */
+  width: calc(100% - var(--space-16) - clamp(var(--space-32), 4vw, var(--space-64)));
+}
+
+.preview {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(100% + var(--space-16));
+  width: calc((100% - var(--space-48)) / 4);
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  pointer-events: none;
+}
+
+.preview img { object-fit: cover; }
+
 .storySlot { position: relative; min-width: 0; }
 
 .card {
@@ -131,12 +140,13 @@
   scroll-snap-type: x mandatory;
   gap: var(--space-16);
   padding: 0 var(--space-24);
-  width: 100vw;
-  margin-left: calc(-50vw + 50%);
+  width: 100%;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
   margin-bottom: 24px;
 }
+
+.section .mobileCarouselContainer { --carousel-edge-feather: clamp(var(--space-32), 4vw, var(--space-48)); }
 
 .mobileCarouselContainer::-webkit-scrollbar {
   display: none;
@@ -458,14 +468,9 @@
   .desktopOnly {
     display: none !important;
   }
-  .section {
-    padding-left: 0;
-    padding-right: 0;
-  }
 }
 @media (min-width: 1024px) {
   .mobileOnly { display: none !important; }
-  .section { min-height: 0; }
   .headerContainer { margin-bottom: var(--space-32); }
   .ctaWrapper { margin-top: var(--space-20); }
 
@@ -488,6 +493,9 @@
     line-clamp: 4;
   }
   .track .captionContainer { inset: auto var(--space-16) var(--space-16); }
+  .storySlot:first-child :is(.textUnit, .overviewBoxTop, .captionContainer) {
+    inset-inline-start: var(--carousel-edge-feather);
+  }
   .track .captionBox {
     padding: var(--space-8) var(--space-12);
     font-size: var(--font-size-sm);

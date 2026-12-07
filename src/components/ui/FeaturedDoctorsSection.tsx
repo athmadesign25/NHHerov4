@@ -1,9 +1,11 @@
 "use client";
 
+import CarouselPagination from "@/components/ui/CarouselPagination";
+import edgeStyles from "./EdgeCarousel.module.css";
+import RailScrollButton from "./RailScrollButton";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { ease } from "@/lib/motion";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
@@ -86,27 +88,12 @@ export default function FeaturedDoctorsSection({
         )}
       </div>
 
-      <div className={specialityStyles.featuredDoctorsCarouselWrapper}>
-        {isMulti && (
-          <>
-            <div
-              className={`${specialityStyles.featuredEdgeFadeLeft} ${canScrollLeft ? specialityStyles.featuredEdgeFadeVisible : ""}`}
-              aria-hidden="true"
-            />
-            <button
-              type="button"
-              className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnLeft} ${specialityStyles.desktopOnly}`}
-              onClick={scrollPrev}
-              disabled={!canScrollLeft && activeIndex === 0}
-              aria-label="Previous featured doctors"
-            >
-              <ChevronLeft size={22} strokeWidth={2} />
-            </button>
-          </>
-        )}
+      <div className={`${specialityStyles.featuredDoctorsCarouselWrapper} ${edgeStyles.viewport}`} data-carousel-layout="edge">
+        {isMulti && <RailScrollButton direction="previous" placement="edge" className={edgeStyles.arrow}
+          onClick={scrollPrev} disabled={!canScrollLeft} aria-label="Previous featured doctors" />}
 
         <div
-          className={`${specialityStyles.featuredDoctorsContainer} ${isSingle ? specialityStyles.featuredDoctorsContainerSingle : ""} ${isMulti ? specialityStyles.featuredDoctorsContainerCarousel : ""}`}
+          className={`${specialityStyles.featuredDoctorsContainer} ${isSingle ? specialityStyles.featuredDoctorsContainerSingle : ""} ${isMulti ? `${specialityStyles.featuredDoctorsContainerCarousel} ${edgeStyles.track} ${styles.edgeTrack}` : ""}`}
           ref={trackRef}
           onScroll={handleScroll}
           data-fade-left={canScrollLeft ? "true" : "false"}
@@ -195,40 +182,13 @@ export default function FeaturedDoctorsSection({
           </div>
         </div>
 
-        {isMulti && (
-          <>
-            <div
-              className={`${specialityStyles.featuredEdgeFadeRight} ${canScrollRight ? specialityStyles.featuredEdgeFadeVisible : ""}`}
-              aria-hidden="true"
-            />
-            <button
-              type="button"
-              className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnRight} ${specialityStyles.desktopOnly}`}
-              onClick={() => scrollNext(doctors.length)}
-              disabled={!canScrollRight}
-              aria-label="Next featured doctors"
-            >
-              <ChevronRight size={22} strokeWidth={2} />
-            </button>
-          </>
-        )}
+        {isMulti && <RailScrollButton direction="next" placement="edge" className={edgeStyles.arrow}
+          onClick={() => scrollNext(doctors.length)} disabled={!canScrollRight} aria-label="Next featured doctors" />}
       </div>
 
       {doctors.length > 1 && (
         <div className={`${specialityStyles.featuredDoctorCarouselControls} ${isMulti ? specialityStyles.featuredDoctorCarouselControlsWeb : ""}`}>
-          <div className={specialityStyles.doctorCarouselDots} role="tablist" aria-label="Featured doctors carousel pagination">
-            {doctors.map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                role="tab"
-                aria-selected={activeIndex === idx}
-                aria-label={`Featured Doctor ${idx + 1} of ${doctors.length}`}
-                className={`${specialityStyles.doctorCarouselDot} ${activeIndex === idx ? specialityStyles.doctorActiveDot : ""}`}
-                onClick={() => scrollTo(idx)}
-              />
-            ))}
-          </div>
+          <CarouselPagination count={doctors.length} activeIndex={activeIndex} onSelect={scrollTo} label="Featured doctor" />
         </div>
       )}
     </section>

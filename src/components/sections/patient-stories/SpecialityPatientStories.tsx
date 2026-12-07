@@ -1,5 +1,6 @@
 "use client";
 
+import CarouselPagination from "@/components/ui/CarouselPagination";
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { ChevronLeft, ChevronRight, Play, Pause, Volume2, VolumeX, Quote } from "lucide-react";
@@ -400,6 +401,7 @@ export default function SpecialityPatientStories({
 }: SpecialityPatientStoriesProps = {}) {
   const isLight = theme === "light";
 
+  const mobileTrack = useRef<HTMLDivElement>(null);
   const [mobileActiveIndex, setMobileActiveIndex] = useState(0);
   const [centerIndex, setCenterIndex] = useState(0);
   const [direction, setDirection] = useState(1);
@@ -598,7 +600,7 @@ export default function SpecialityPatientStories({
           </button>
 
           {/* MOBILE/TABLET NATIVE SCROLL LAYOUT */}
-          <div className={`${styles.mobileCarouselContainer} ${styles.mobileOnly}`}>
+          <div ref={mobileTrack} className={`${styles.mobileCarouselContainer} ${styles.mobileOnly}`}>
             {initialCards.map((card, index) => (
               <MobileStoryCard
                 key={`mobile-card-${index}`}
@@ -613,14 +615,14 @@ export default function SpecialityPatientStories({
           </div>
 
           <div className={`${styles.mobileNavigator} ${styles.mobileOnly}`}>
-            {initialCards.map((_, i) => (
-              <div
-                key={i}
-                className={`${styles.navDot} ${isLight ? styles.navDotLight : ""} ${
-                  i === mobileActiveIndex ? `${styles.navDotActive} ${isLight ? styles.navDotActiveLight : ""}` : ""
-                }`}
-              />
-            ))}
+            <CarouselPagination count={initialCards.length} activeIndex={mobileActiveIndex}
+              surface={isLight ? "light" : "dark"} label="Patient story" onSelect={index => {
+                const track = mobileTrack.current;
+                const item = track?.children[index];
+                if (!track || !item) return;
+                const left = track.scrollLeft + item.getBoundingClientRect().left - track.getBoundingClientRect().left;
+                track.scrollTo({ left, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+              }} />
           </div>
         </motion.div>
       </div>

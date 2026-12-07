@@ -279,7 +279,7 @@
   .compactAccordion summary { min-height: var(--space-48); }
   .conditionPanel { gap: var(--space-20); }
   .resultCount { margin-block: var(--space-16) var(--space-24); }
-  .photoRail [role="list"] { grid-auto-columns: calc(100% - var(--space-32)); }
+
   .photoCard { min-height: calc(var(--space-128) * 3); }
   .photoCardCopy { padding: var(--space-20); }
   .photoCardCopy h3 { font-size: var(--font-size-lg); line-height: var(--leading-snug); margin-bottom: var(--space-12); }
@@ -324,8 +324,7 @@
 
 
 /* Photo tracks start and finish at the page edge, including their initial state. */
-.photoRail [role="list"] { padding-inline: 0; scroll-padding-inline: 0; }
-.photoRail button[aria-controls]:disabled { visibility: visible; opacity: 0.35; }
+
 
 /* The same glass custom picker serves section selection and location selection. */
 .mobileTabs { display: none; }
@@ -347,8 +346,8 @@
 .sharedJourney > .section { padding-top: 0; }
 .hospitalsSection { --v2-heading: var(--color-text); --v2-body: var(--color-text-secondary); }
 .hospitalsSection .citySwitcher { margin: 0; }
-.photoRail [role="list"] { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
-.photoRail [role="list"] { grid-auto-columns: calc((100% - var(--space-48)) / 3); }
+
+
 .newsletterGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-20); }
 .newsletterGrid .newsletterCard { min-width: 0; min-height: calc(var(--space-128) * 3); padding: var(--space-20); }
 .newsletterGrid .newsletterCard h3 { font-size: var(--font-size-lg); line-height: var(--leading-snug); }
@@ -370,7 +369,7 @@
   .overviewCopy { width: 100%; }
   .overviewLayout { gap: var(--space-24); }
   .tabExperience { padding-bottom: 0; }
-  .photoRail [role="list"] { grid-auto-columns: 85%; }
+
   .newsletterCard { min-height: calc(var(--space-128) * 3); padding: var(--space-20); }
 }
 
@@ -384,10 +383,10 @@
 .hospitalsSection .hospitalHeader .citySwitcher { margin: var(--space-24) auto 0; }
 .hospitalsSection > .centerAction { margin-top: var(--space-24); }
 @media (max-width: 1024px) {
-  .photoRail [role="list"] { grid-auto-columns: calc((100% - var(--space-24)) / 2); }
+
 }
 @media (max-width: 768px) {
-  .photoRail [role="list"] { grid-auto-columns: 85%; }
+
   .photoRail .photoCard { min-height: calc(var(--space-128) * 3); }
 }
 
@@ -443,7 +442,8 @@
   .photoRail .photoCardCopy { padding: var(--space-20); }
   .photoRail .photoCardCopy h3 { font-size: var(--font-size-xl); line-height: var(--leading-snug); }
   .newsletterGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
-  .newsletterGrid article > a { min-height: calc(var(--space-128) * 2); padding: var(--space-12); }
+  .newsletterGrid article > a { min-height: calc(var(--space-128) * 2); }
+  .newsletterReading { --reading-card-padding: var(--space-12); }
   .newsletterGrid .newsletterReading h3 { font-size: var(--font-size-base); line-height: var(--leading-snug); }
 }
 
@@ -489,14 +489,6 @@
   .page .hospitalsSection > .centerAction { margin-top: 0; }
 }
 
-/* Reading actions stay compact, while the linked card supplies the touch target. */
-.page [data-section-action] {
-  --section-button-weight: 500;
-}
-.readingCard [data-section-action] {
-  --section-button-height: var(--space-40);
-  padding-block: var(--space-8);
-}
 @media (max-width: 768px) {
   .mainTabs:not(.tabsPinned)::before { display: none; }
 }
@@ -647,22 +639,5 @@
   -webkit-mask-image: linear-gradient(to top, var(--black) 40%, rgba(var(--black-rgb), 0.8) 60%, rgba(var(--black-rgb), 0.3) 85%, transparent);
 }
 
-.exploreLink {
-  composes: action from "../../components/layout/navigation/MenuAction.module.css";
-  min-height: var(--space-48);
-  padding-block: var(--space-8);
-  font-size: var(--font-size-base);
-}
-.exploreLabel {
-  composes: label from "../../components/layout/navigation/MenuAction.module.css";
-}
-.exploreLink svg {
-  width: var(--space-16);
-  height: var(--space-16);
-  flex-shrink: 0;
-  transition: transform var(--duration-base) var(--ease-out);
-}
-.exploreLink:is(:hover, :focus-visible) svg { transform: translateX(var(--space-4)); }
-@media (prefers-reduced-motion: reduce) {
-  .exploreLink svg { transition: none; transform: none; }
-}
+
+.fullBleedRail { margin-inline: calc(-1 * var(--emergency-gutter)); }

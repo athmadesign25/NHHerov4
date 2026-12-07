@@ -1,5 +1,6 @@
 "use client";
 
+import CarouselPagination from "@/components/ui/CarouselPagination";
 import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
@@ -225,18 +226,7 @@ export default function AdvanceTestsCarousel({
 
       {/* DESKTOP CAROUSEL INDICATOR */}
       <div className={`${styles.desktopNavigator} ${styles.desktopOnly}`}>
-        {tests.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            className={`${styles.navDot} ${isLight ? styles.navDotLight : ""} ${
-              i === centerIndex ? `${styles.navDotActive} ${isLight ? styles.navDotActiveLight : ""}` : ""
-            }`}
-            onClick={() => goToIndex(i)}
-            aria-label={`Go to test ${i + 1}`}
-            aria-current={i === centerIndex ? "true" : undefined}
-          />
-        ))}
+        <CarouselPagination count={tests.length} activeIndex={centerIndex} onSelect={goToIndex} label="Test" surface={isLight ? "light" : "dark"} />
       </div>
 
       {/* MOBILE / TABLET NATIVE SWIPE LAYOUT */}
@@ -256,18 +246,7 @@ export default function AdvanceTestsCarousel({
       </div>
 
       <div className={`${styles.mobileNavigator} ${styles.mobileOnly}`}>
-        {tests.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            className={`${styles.navDot} ${isLight ? styles.navDotLight : ""} ${
-              i === mobileActiveIndex ? `${styles.navDotActive} ${isLight ? styles.navDotActiveLight : ""}` : ""
-            }`}
-            onClick={() => scrollToMobileCard(i)}
-            aria-label={`Go to test ${i + 1}`}
-            aria-current={i === mobileActiveIndex ? "true" : undefined}
-          />
-        ))}
+        <CarouselPagination count={tests.length} activeIndex={mobileActiveIndex} onSelect={scrollToMobileCard} label="Test" surface={isLight ? "light" : "dark"} />
       </div>
     </div>
   );

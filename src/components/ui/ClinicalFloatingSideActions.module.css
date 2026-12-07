@@ -53,41 +53,36 @@
   transform: translateY(-2px);
 }
 
-/* Unified Cohesive Icon Squircle Tile for ALL 3 buttons */
 .boxIconWrap {
   position: relative;
-  width: 44px;
-  height: 44px;
+  width: var(--booking-mobile-cta-height);
+  height: var(--booking-mobile-cta-height);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border-radius: 12px;
-  background: linear-gradient(149deg, rgba(var(--blue-brand-rgb), 0.92) 0%, rgba(var(--blue-900-rgb), 0.98) 100%);
-  color: var(--white);
-  box-shadow:
-    0 4px 14px rgba(var(--blue-brand-rgb), 0.28),
-    inset 0 1px 1px rgba(var(--white-rgb), 0.5),
-    inset 0 -1px 2px rgba(var(--white-rgb), 0.15);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(149deg, var(--color-surface), var(--slate-100));
+  color: var(--color-primary);
+  box-shadow: var(--elevation-1);
   transition: transform var(--duration-base) var(--ease-spring), box-shadow var(--duration-base) ease;
   overflow: hidden;
 }
 
+.primaryIcon {
+  background: linear-gradient(149deg, rgba(var(--blue-brand-rgb), 0.92) 0%, rgba(var(--blue-900-rgb), 0.98) 100%);
+  color: var(--color-text-inverse);
+  box-shadow: 0 var(--space-4) var(--space-14) rgba(var(--blue-brand-rgb), 0.28);
+}
+
+.boxIconWrap:not(.primaryIcon, .emergencyIcon) {
+  outline: var(--space-1) solid rgba(var(--blue-brand-rgb), 0.2);
+  outline-offset: calc(-1 * var(--space-1));
+}
+
 .floatingBoxItem:hover .boxIconWrap {
   transform: scale(1.08);
-  box-shadow:
-    0 6px 18px rgba(var(--blue-brand-rgb), 0.45),
-    inset 0 1px 1px rgba(var(--white-rgb), 0.6);
-}
-
-/* Second Opinion and Pulse inherit the same cohesive royal styling */
-.boxIconSupport,
-.boxIconSecondOpinion {
-  background: linear-gradient(149deg, rgba(var(--blue-brand-rgb), 0.92) 0%, rgba(var(--blue-900-rgb), 0.98) 100%);
-}
-
-.boxIconPulse {
-  background: linear-gradient(149deg, rgba(var(--blue-brand-rgb), 0.92) 0%, rgba(var(--blue-900-rgb), 0.98) 100%);
+  box-shadow: 0 var(--space-6) calc(var(--space-16) + var(--space-2)) rgba(var(--blue-brand-rgb), 0.45);
 }
 
 /* Live Pulse Lottie Animation Frame */
@@ -325,7 +320,7 @@
   .primary:is(:hover, :active) { background: var(--color-primary-dark); }
 
   .emergencyTitle {
-    margin-inline-start: var(--space-4);
+    margin-inline: var(--space-4) auto;
     color: var(--color-text);
     font-size: var(--font-size-sm);
     line-height: var(--leading-body);
@@ -334,6 +329,7 @@
 
   .emergencyCall {
     flex: 0 0 auto;
+    padding-inline: var(--space-20);
     background: var(--red-emergency-dark);
   }
 

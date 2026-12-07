@@ -52,3 +52,22 @@
     pointer-events: none;
   }
 }
+
+/* Use the panel's width so page gutters and docked browser tools can both trigger the compact layout. */
+@container desktop-nav (width <= 1120px) {
+  .shell [data-desktop-menu-content] {
+    --nav-column-gutter: var(--space-16);
+    --nav-column-gap: calc(var(--nav-column-gutter) * 2 + var(--space-1));
+    --nav-eyebrow-gap: var(--space-16);
+    --menu-content-padding: var(--space-20);
+  }
+
+  .shell [data-facility-directory] { --facility-unit-gap: var(--space-32); }
+  .shell [data-menu-image-card] {
+    width: clamp(calc(var(--space-128) + var(--space-64)), 21cqi, calc(var(--space-128) + var(--space-96)));
+  }
+}
+
+@container desktop-nav (width <= 960px) {
+  .shell [data-menu-image-card] { display: none; }
+}

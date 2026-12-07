@@ -2758,3 +2758,5 @@
     display: none !important;
   }
 }
+
+.technologyContent { width: 100%; min-width: 0; padding-inline: var(--library-gutter); }

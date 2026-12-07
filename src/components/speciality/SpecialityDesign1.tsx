@@ -1,5 +1,6 @@
 "use client";
 
+import SectionLink from "@/components/ui/SectionLink";
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -2439,8 +2440,8 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
               </div>
             </div>
           ) : section.id === "technology" ? (
-            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
-              <AdvanceTechnology mobileCarousel={isCoE} />
+            <div className={styles.technologyContent}>
+              <AdvanceTechnology mobileCarousel={isCoE} contained />
             </div>
           ) : section.id === "tests" || section.id === "related-tests" ? (
             <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
@@ -2517,11 +2518,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.5, delay: 0.2 }}
               >
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Link href="/doctors" className={styles.secondaryButton}>
-                    View all
-                  </Link>
-                </motion.div>
+                <SectionLink href="/doctors">View all doctors</SectionLink>
               </motion.div>
             </>
           ) : section.id === "doctor-overview" ? (

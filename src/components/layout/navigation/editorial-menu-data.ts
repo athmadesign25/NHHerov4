@@ -14,6 +14,7 @@ export interface EditorialLink {
   href: string;
   description: string;
   icon: LucideIcon;
+  comingSoon?: boolean;
   visual?: { src: string; kind: "photo" | "logo" };
 }
 
@@ -32,7 +33,7 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
         { label: "Symptoms Guide", href: "/symptoms", description: "Check what your symptoms could mean", icon: BookCheck },
         { label: "Diseases & Conditions", href: "/diseases", description: "Causes, signs and treatment options", icon: GermIcon },
         { label: "Treatments & Procedures", href: "/treatments", description: "What to expect before and after", icon: Stethoscope },
-        { label: "Health Calculators", href: "/health-library/health-calculators", description: "BMI, risk scores and more", icon: Gauge },
+        { label: "Health Calculators", href: "/health-library/health-calculators", description: "BMI, risk scores and more", icon: Gauge, comingSoon: true },
       ],
     },
     {

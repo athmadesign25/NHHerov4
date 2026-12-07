@@ -1,5 +1,6 @@
 "use client";
 
+import HorizontalMediaRail from "./HorizontalMediaRail";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,6 +16,7 @@ interface HospitalCarouselProps {
   hospitals: HospitalItem[];
   theme?: "dark" | "light";
   compact?: boolean;
+  edgeLabelledBy?: string;
 }
 
 const CARD_STEP = 572; // 528px card width + 44px gap
@@ -151,11 +153,12 @@ export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = 
 }
 
 /** Native, compact variation of the specialty hospital carousel. */
-function CompactHospitalCarousel({ hospitals, theme }: HospitalCarouselProps) {
+function CompactHospitalCarousel({ hospitals, theme, edgeLabelledBy }: HospitalCarouselProps) {
   if (!hospitals.length) return null;
-  return <WholeCardCarousel label="Hospitals">
-    {hospitals.map(hospital => <HospitalCard key={hospital.id} hosp={hospital} isLight={theme === "light"} className={styles.cardCompact} />)}
-  </WholeCardCarousel>;
+  const cards = hospitals.map(hospital => <HospitalCard key={hospital.id} hosp={hospital} isLight={theme === "light"} className={styles.cardCompact} />);
+  return edgeLabelledBy
+    ? <HorizontalMediaRail id={`${edgeLabelledBy}-rail`} itemLabel="hospitals" labelledBy={edgeLabelledBy} variant="edge" pagination>{cards}</HorizontalMediaRail>
+    : <WholeCardCarousel label="Hospitals">{cards}</WholeCardCarousel>;
 }
 
 export default function HospitalCarousel(props: HospitalCarouselProps) {

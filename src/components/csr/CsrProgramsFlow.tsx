@@ -1,8 +1,8 @@
 "use client";
 
+import SectionLink from "@/components/ui/SectionLink";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion, type MotionValue } from "framer-motion";
 import {
   Stethoscope,
@@ -221,13 +221,9 @@ function StackingProgramCard({
             ))}
           </div>
 
-          <Link
-            href={detailHref}
-            className={styles.knowMoreBtn}
-            aria-label={`Know more about ${prog.title}`}
-          >
-            <span>Know More</span>
-          </Link>
+          <SectionLink href={detailHref} aria-label={`Know more about ${prog.title}`}>
+            Know more
+          </SectionLink>
         </div>
 
         {/* Subtle paper-depth veil appears only once a subsequent card docks on top */}

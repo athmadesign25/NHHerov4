@@ -4,13 +4,13 @@ import { Phone, Mail, MapPin, Share2, MessageSquare, Link2, Play, Camera } from 
 import styles from "./Footer.module.css";
 import { footerLinks } from "@/data/navigation";
 
-export default function Footer() {
+export default function Footer({ alignToPage = false }: { alignToPage?: boolean }) {
   return (
-    <footer className={styles.footer} data-nav-theme="dark">
+    <footer className={styles.footer} data-nav-theme="dark" data-align-to-page={alignToPage || undefined}>
 
       {/* Main Footer */}
       <div className={styles.main}>
-        <div className="container">
+        <div className={`container ${styles.content}`}>
           <div className={styles.grid}>
             {/* Brand Column */}
             <div className={styles.brandCol}>
@@ -96,7 +96,7 @@ export default function Footer() {
 
       {/* Bottom Bar */}
       <div className={styles.bottom}>
-        <div className="container">
+        <div className={`container ${styles.content}`}>
           <div className={styles.bottomInner}>
             <p className={styles.copyright}>
               © {new Date().getFullYear()} Narayana Health. All rights reserved.

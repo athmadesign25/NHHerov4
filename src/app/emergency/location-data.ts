@@ -1,5 +1,6 @@
 import records from "./emergency-locations.json";
 import { HOSPITALS_DIRECTORY_DATA } from "@/data/hospitalsDirectoryData";
+import { emergencyHospitalPhoto } from "./hospital-photos";
 
 export interface EmergencyCityLink { slug: string; city: string }
 export interface EmergencyLocation {
@@ -22,6 +23,10 @@ export function getEmergencyLocation(slug: string): EmergencyLocation | undefine
   const why = location.why.length ? location.why : locations.find(item => item.slug === "bangalore")?.why ?? [];
   return { ...location, why, whyImage: "/emergency/locations/why-emergency-care-restored.webp", facilitiesImage: "/emergency/locations/emergency-facilities-restored.webp", hospitals: location.hospitals.map(hospital => {
     const equivalent = HOSPITALS_DIRECTORY_DATA.find(item => normalize(item.name) === normalize(hospital.name));
-    return { ...hospital, href: equivalent ? `/hospitals/${equivalent.slug}` : `https://www.narayanahealth.org/${hospital.slug}` };
+    return {
+      ...hospital,
+      image: emergencyHospitalPhoto(hospital.id),
+      href: equivalent ? `/hospitals/${equivalent.slug}` : `https://www.narayanahealth.org/${hospital.slug}`,
+    };
   }) };
 }
