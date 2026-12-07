@@ -245,12 +245,12 @@
 .identityText strong { color: var(--d7-text); font-size: var(--font-size-base); line-height: var(--leading-normal); font-weight: 600; }
 .identityText span { color: var(--d7-muted); font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .dock[data-profile-booking] .actionGroup:has(.callAction) {
-  grid-template-columns: minmax(0, 1fr) var(--space-48);
+  grid-template-columns: var(--space-48) minmax(0, 1fr);
 }
 @media (min-width: 768px) {
   .dock[data-profile-booking] .actionGroup:has(.callAction) {
     width: calc(var(--booking-cta-max-width) + var(--space-48) + var(--space-8));
-    grid-template-columns: var(--booking-cta-max-width) var(--space-48);
+    grid-template-columns: var(--space-48) var(--booking-cta-max-width);
   }
 }
 .dock[data-profile-booking] .primary { padding-inline: var(--space-20); }
