@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { UsersRound, X } from "lucide-react";
 import styles from "./MemberSwitchCoachmark.module.css";
 
 const SEEN_KEY = "nh-member-switch-hint-seen";
@@ -61,13 +60,12 @@ export default function MemberSwitchCoachmark({ anchor, enabled }: { anchor: Ref
   }, [visible, enabled, anchor]);
 
   if (!visible || !enabled) return null;
-  return <motion.div ref={panel} popover="manual" className={styles.coachmark} role="note" aria-label="Member selection tip" data-booking-header="popover" data-member-coachmark
+  return <motion.div ref={panel} popover="manual" className={styles.coachmark} role="note" aria-label="Member selection tip" data-member-coachmark
     initial={reduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .25, ease: [.22, 1, .36, 1] }}>
-    <span className={styles.icon} aria-hidden><UsersRound size={20} strokeWidth={1.7} /></span>
-    <div className={styles.copy} role="status"><strong>Booking for someone else?</strong><span>Change member here.</span></div>
-    <button type="button" className={styles.dismiss} aria-label="Dismiss member selection tip" onClick={event => {
+    <div className={styles.copy} role="status"><strong>Booking for someone else?</strong><span>Open the menu above to choose a member.</span></div>
+    <button type="button" className={styles.dismiss} onClick={event => {
       if (event.detail === 0) anchor.current?.focus({ preventScroll: true });
       setVisible(false);
-    }}><X size={14} aria-hidden /></button>
+    }}>Got it</button>
   </motion.div>;
 }
