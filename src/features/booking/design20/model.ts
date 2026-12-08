@@ -1,5 +1,5 @@
 import type { AppointmentSelection, PaymentChoice, PreviewReceipt } from "../design7/model";
-import { sameSelection } from "../design7/model";
+import { getOrCreateHold, holdIsActive, sameSelection } from "../design7/model";
 import type { BookingDoctorSummary } from "../types";
 import { appointmentDates, DESIGN16_BOOKING_DAYS } from "../appointmentTime";
 import { getDesign3BookingSlots, isDesign3BookingSlotAvailable } from "../design3Availability";
@@ -203,10 +203,10 @@ export function design20SummaryDraft(draft: Design20Draft, now = Date.now()): De
 /** Save an editor's complete appointment atomically, keeping member and discount choices. */
 export function design20SavedAppointment(draft: Design20Draft, selection: AppointmentSelection, authenticated: boolean, now = Date.now()): Design20Draft | null {
   if (!authenticated || !draft.identity || draft.receipt || selection.doctorId !== draft.doctorId || !design20Available(selection, now)) return null;
-  const failureHold = draft.failureHold && sameSelection(draft.failureHold.selection, selection) ? draft.failureHold : null;
-  if (failureHoldExpired(failureHold, selection, now)) return null;
+  const activeHold = draft.failureHold && holdIsActive(draft.failureHold, selection, now) ? draft.failureHold : null;
+  const failureHold = getOrCreateHold(activeHold, selection, now);
   return { ...draft, selection: { ...selection }, needsReplacementTime: undefined, failureHold, reservationSkipped: undefined,
-    paymentRecovery: failureHold ? draft.paymentRecovery : undefined,
+    paymentRecovery: activeHold ? draft.paymentRecovery : undefined,
     stage: draft.selectedPatientId ? "appointment" : "patient", payment: selection.mode === "video" ? "online" : draft.payment };
 }
 

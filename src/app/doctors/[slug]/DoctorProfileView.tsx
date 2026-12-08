@@ -16,7 +16,6 @@ import DoctorProfileDetails from "./DoctorProfileDetails";
 import { hasDoctorProfileVideos } from "./DoctorProfileVideos";
 import DoctorProfileBooking from "./DoctorProfileBooking";
 import DoctorProfileSectionPicker from "./DoctorProfileSectionPicker";
-import DoctorProfileDesignSwitch from "./DoctorProfileDesignSwitch";
 import styles from "./DoctorProfileView.module.css";
 
 interface Props { doctor: DoctorListingItem; returnTo: string; initialMode: ConsultationMode; date: string }
@@ -62,7 +61,6 @@ export default function DoctorProfileView({ doctor, returnTo, initialMode, date 
       <DoctorProfileDetails doctor={doctor} content={profile} />
       </article>
     </div>
-    <DoctorProfileDesignSwitch active={1} />
     <DoctorProfileBooking doctor={doctor} initialMode={initialMode} date={date} returnTo={returnTo} openRequest={openRequest} />
   </main>;
 }

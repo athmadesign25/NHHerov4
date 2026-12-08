@@ -26,6 +26,7 @@ import BookingPaymentBar from "./BookingPaymentBar";
 import BookingAmount from "./BookingAmount";
 import type useDesign20Booking from "../useDesign20Booking";
 import DrawnCheck from "@/features/booking/shared/DrawnCheck";
+import ExpiredSlotNotice from "../ExpiredSlotNotice";
 import styles from "./BookingSummary.module.css";
 
 export default function BookingSummary({ doctor, flow, onEditingChange, doctorPlacement = "header", consistentDetails = false, className = "" }: { doctor: BookingDoctorSummary; flow: ReturnType<typeof useDesign20Booking>; onEditingChange?: (editing: boolean) => void; doctorPlacement?: "header" | "appointment"; consistentDetails?: boolean; className?: string }) {
@@ -43,7 +44,7 @@ export default function BookingSummary({ doctor, flow, onEditingChange, doctorPl
     exit: { opacity: 0, y: reduced ? 0 : -4 },
     transition: { duration: reduced ? 0 : .16, layout: layoutTransition },
   };
-  const [editor, setEditor] = useState(() => !selection.time || expired);
+  const [editor, setEditor] = useState(() => !selection.time);
   const [addingMember, setAddingMember] = useState(false);
   useEffect(() => {
     onEditingChange?.(editor || addingMember);
@@ -106,7 +107,7 @@ export default function BookingSummary({ doctor, flow, onEditingChange, doctorPl
         </section>
         <section className={styles.section} data-summary-group aria-labelledby={`${id}-appointment`}>
           <div className={styles.appointmentHeading} data-summary-heading><h2 id={`${id}-appointment`}>Your appointment</h2>
-            {!editor && doctorPlacement === "header" && <button id={`${id}-appointment-edit`} type="button" className={styles.edit} disabled={busy} onClick={() => { setAppointmentUpdated(0); setEditor(true); }} aria-label="Edit appointment">Edit</button>}
+            {!editor && !expired && doctorPlacement === "header" && <button id={`${id}-appointment-edit`} type="button" className={styles.edit} disabled={busy} onClick={() => { setAppointmentUpdated(0); setEditor(true); }} aria-label="Edit appointment">Edit</button>}
           </div>
           {doctorPlacement === "appointment" && <div className={`${styles.doctor} ${styles.appointmentDoctor}`} data-summary-doctor-row>{doctorDetails}</div>}
           <span className={styles.updateAnnouncement} role="status" aria-live="polite">{appointmentUpdated > 0 ? `Appointment updated. ${formatBookingDate(selection.date, "short")}, ${selection.time}.` : ""}</span>
@@ -131,7 +132,7 @@ export default function BookingSummary({ doctor, flow, onEditingChange, doctorPl
                   <span className={styles.label} data-summary-label>{consistentDetails ? "Slot date & time" : "Date & time"}</span>
                   <div className={doctorPlacement === "appointment" ? styles.slotDetails : undefined}>
                     <SlotSelectionValue selection={selection}><strong className={styles.selectedSlot} data-summary-date>{selection.time ? consistentDetails ? <><span data-summary-day><time dateTime={selection.date}>{formatBookingDate(selection.date)}</time><span className={styles.slotSeparator} aria-hidden>·</span></span><span className={styles.slotTime}>{selection.time}</span></> : <><span>{formatBookingDate(selection.date, "short")}</span><span className={styles.slotTime}><span className={styles.slotSeparator} aria-hidden>·</span>{selection.time}</span></> : "Choose a time"}</strong></SlotSelectionValue>
-                    {doctorPlacement === "appointment" && <button id={`${id}-appointment-edit`} type="button" className={styles.edit} aria-label={selection.mode === "hospital" ? "Edit slot and location" : "Edit slot"} disabled={busy} onClick={() => { setAppointmentUpdated(0); setEditor(true); }}>Edit</button>}
+                    {doctorPlacement === "appointment" && !expired && <button id={`${id}-appointment-edit`} type="button" className={styles.edit} aria-label={selection.mode === "hospital" ? "Edit slot and location" : "Edit slot"} disabled={busy} onClick={() => { setAppointmentUpdated(0); setEditor(true); }}>Edit</button>}
                   </div>
                   <div className={styles.updateFeedback} aria-hidden="true">
                     <AnimatePresence>
@@ -141,6 +142,7 @@ export default function BookingSummary({ doctor, flow, onEditingChange, doctorPl
                       </motion.span>}
                     </AnimatePresence>
                   </div>
+                  {expired && <ExpiredSlotNotice onSelectSlot={() => { setAppointmentUpdated(0); setEditor(true); }} />}
                 </div>
               </div>
             </motion.div>}

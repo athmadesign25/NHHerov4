@@ -9,8 +9,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function MasterDoctorProfilePage({ searchParams }: { searchParams: Promise<{ profileDesign?: string }> }) {
-  const design = (await searchParams).profileDesign === "3" ? 3 : 2;
+export default async function MasterDoctorProfilePage() {
+  const design = 3;
   return <Suspense fallback={<main role="status">Loading master profile…</main>}>
     <DoctorProfileDesign2 design={design} doctor={masterDoctor} source={masterProfile} returnTo="/search/doctors?design=d21"
       initialMode="hospital" date="" />
