@@ -8,7 +8,8 @@
   min-height: var(--library-card-height);
   height: 100%;
   overflow: hidden;
-  border-radius: var(--radius-xl);
+  border: none;
+  border-radius: var(--radius-lg);
   background: var(--navy-900);
   color: var(--white);
   transition: transform var(--duration-emphasis) var(--ease-spring);
@@ -84,7 +85,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
 }
 .titleAction:focus-visible::after {
   outline: var(--space-2) solid var(--white);
@@ -187,7 +188,7 @@
   .card:is(:hover, :focus-within) .actions { opacity: 1; pointer-events: auto; }
   .card:is(:hover, :focus-within) .reveal { grid-template-rows: 1fr; opacity: 1; }
 }
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .card { height: auto; min-height: var(--library-card-phone-min-height); aspect-ratio: 1 / 1.15; }
   .photo { object-position: 78% 25%; }
   .scrim { height: var(--library-card-phone-scrim-height); max-height: 85%; backdrop-filter: blur(var(--space-4)); }

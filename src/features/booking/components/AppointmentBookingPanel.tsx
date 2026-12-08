@@ -4,7 +4,6 @@ import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import type { SavedPatient } from "../design14/patients";
 import SlotBookingFooter from "./SlotBookingFooter";
 import AppointmentPatientRow from "./AppointmentPatientRow";
-import type { SlotAccessGate } from "./SlotAccessPreview";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import SlotSelectionValue from "@/features/booking/components/SlotSelectionValue";
@@ -26,7 +25,6 @@ import styles from "./AppointmentBookingPanel.module.css";
 export interface AppointmentBookingPanelProps {
   editingSlot?: boolean;
   entryHospital?: string;
-  slotGate?: SlotAccessGate;
   member?: SavedPatient;
   onMemberChange?: () => void;
   doctor: BookingDoctorSummary;
@@ -68,7 +66,7 @@ export default function AppointmentBookingPanel({
   showDoctorImage = false,
   inMobileSheet = false,
   id, headingRef, actionRef, editActionRef, expanded = true, compactWhenEmpty = false, onOpen,
-  secondaryAction, editingSlot = false, slotGate, member, memberFeedback, onMemberChange, memberStep,
+  secondaryAction, editingSlot = false, member, memberFeedback, onMemberChange, memberStep,
 }: AppointmentBookingPanelProps) {
   const identitySpecialty = selection.specialty ?? doctor.speciality;
   const generatedId = useId();
@@ -91,7 +89,6 @@ export default function AppointmentBookingPanel({
   useLayoutEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
   }, [selectingMember]);
-  const lockedSlots = Boolean(slotGate);
   useLayoutEffect(() => {
     const panel = root.current;
     if (!panel?.closest("[data-centered-booking]")) return;
@@ -99,7 +96,7 @@ export default function AppointmentBookingPanel({
     resetHeight();
     window.addEventListener("resize", resetHeight);
     return () => window.removeEventListener("resize", resetHeight);
-  }, [selectingMember, lockedSlots, inMobileSheet]);
+  }, [selectingMember, inMobileSheet]);
 
   const changeSelection: AppointmentBookingPanelProps["onChange"] = (next, action) => {
     const panel = root.current;
@@ -110,7 +107,7 @@ export default function AppointmentBookingPanel({
     }
     onChange(next, action);
   };
-  const showContinue = !slotGate && Boolean(selection.time);
+  const showContinue = Boolean(selection.time);
   const appointmentDetails = selection.time ? <div className={presentation.selected}>
     <div className={presentation.selectionDetails}>
       <div className={`${presentation.slotLine} ${styles.slotLine}`}>
@@ -133,7 +130,7 @@ export default function AppointmentBookingPanel({
 
   return <div ref={root} className={styles.root}
     onAnimationEnd={event => { if (event.target === event.currentTarget) delete event.currentTarget.dataset.slotReveal; }}
-    data-appointment-booking-panel data-compact-empty={compactWhenEmpty && !expanded && !selection.time || undefined} data-expanded={expanded} data-slot-access={expanded && !selectingMember && Boolean(slotGate) || undefined}>
+    data-appointment-booking-panel data-compact-empty={compactWhenEmpty && !expanded && !selection.time || undefined} data-expanded={expanded}>
     {editingSlot && <span id={`${panelId}-edit-title`} className={styles.srOnly}>Edit slot</span>}
     <AnimatePresence initial={false} mode="popLayout">
       {expanded && <motion.div key="options" id={panelId}
@@ -160,16 +157,16 @@ export default function AppointmentBookingPanel({
             <div key={selectingMember ? "member" : "slots"} inert={!loaded || (editingSlot && busy) || undefined}>
               {memberStep?.content ?? <>
                 <AppointmentSelector key={member?.id} entryHospital={entryHospital} preserveModeHeight showHospitalDirections walkInFooter={!inMobileSheet} doctor={doctor} selection={selection}
-                  now={now} onChange={changeSelection} availability={availability} slotGate={slotGate} autoSelectFirst={loaded && autoSelectFirst} needsReplacementTime={needsReplacementTime}
-                  patientDetails={!slotGate && member ? <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} /> : undefined} />
+                  now={now} onChange={changeSelection} availability={availability} autoSelectFirst={loaded && autoSelectFirst} needsReplacementTime={needsReplacementTime}
+                  patientDetails={member ? <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} /> : undefined} />
               </>}
             </div>
           </div>
         </div>
       </motion.div>}
     </AnimatePresence>
-    {expanded && !inMobileSheet && !selectingMember && !slotGate && <footer className={styles.walkInFooter}><WalkInContact /></footer>}
-    {expanded && !selectingMember && !slotGate && <SlotBookingFooter className={styles.summary} sheet={inMobileSheet}
+    {expanded && !inMobileSheet && !selectingMember && <footer className={styles.walkInFooter}><WalkInContact /></footer>}
+    {expanded && !selectingMember && <SlotBookingFooter className={styles.summary} sheet={inMobileSheet}
       selection={selection} price={price} showOnwards={showOnwards} disabled={disabled} onContinue={onContinue}
       buttonRef={actionRef} layoutId={projectControls ? `${panelId}-summary` : undefined}
       label={editingSlot ? (busy ? "Confirming…" : "Confirm") : (busy ? "Continuing…" : "Book appointment")} />}

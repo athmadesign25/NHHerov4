@@ -24,6 +24,7 @@ export interface BlogArticleCardProps {
   spotlight?: boolean;
   onPlay?: () => void;
   previewVideoId?: string;
+  eager?: boolean;
 }
 
 function authorInitials(author: string) {
@@ -53,6 +54,7 @@ export default function BlogArticleCard({
   spotlight = false,
   onPlay,
   previewVideoId,
+  eager = false,
 }: BlogArticleCardProps) {
   const [previewing, setPreviewing] = useState(false);
   const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -101,7 +103,7 @@ export default function BlogArticleCard({
           fill
           sizes={sizes}
           className={styles.image}
-          loading="lazy"
+          loading={eager ? "eager" : "lazy"}
           draggable={false}
           onError={() => setFailedImage(imageSrc)}
         />

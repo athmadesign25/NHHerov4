@@ -4,6 +4,7 @@ import {
   ChartNoAxesCombined, Waypoints, BriefcaseBusiness, Newspaper, Handshake,
   type LucideIcon,
 } from "lucide-react";
+import { NH_HELPLINE } from "@/lib/contact";
 import GermIcon from "./GermIcon";
 import healthLibraryImage from "../../../../public/navigation/portraits/health-library-v5.webp";
 
@@ -98,6 +99,6 @@ export const EDITORIAL_FEATURES = {
 
 // Same contact number and destinations as the existing desktop/mobile nav.
 export const EDITORIAL_CONTACT = {
-  href: "/contact-us", phoneHref: "tel:18003090309", phoneLabel: "1800 309 0309",
-  emergencyHref: "/emergency",
+  href: "/contact-us", phoneHref: NH_HELPLINE.href, phoneLabel: NH_HELPLINE.number,
+  emergencyHref: NH_HELPLINE.emergencyHref,
 } as const;

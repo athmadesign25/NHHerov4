@@ -44,7 +44,7 @@ function ExpandedBooking({ doctor, entryHospital, initialSelection, returnTo, re
   const mobile = useAppointmentSheetViewport();
   const id = useId();
   const [glowReplay, setGlowReplay] = useState(0);
-  const choosingMember = !mobile && flow.loaded && flow.isUserLoggedIn && (flow.memberPickerOpen || flow.slotsLocked);
+  const choosingMember = !mobile && flow.loaded && flow.isUserLoggedIn && flow.memberPickerOpen;
   const dismiss = choosingMember ? flow.dismissMemberSelection ?? onClose : onClose;
   const selectedDoctor = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: draft.selection.hospital }));
   const pricing = appointmentPricing(getAppointmentFee(selectedDoctor?.fee ?? doctor.fee, draft.selection), draft.discountCode);
@@ -52,7 +52,7 @@ function ExpandedBooking({ doctor, entryHospital, initialSelection, returnTo, re
   useLayoutEffect(() => acquireBookingHistoryLease(), []);
   useEffect(() => { if (flow.loaded) onSelectionChange?.(draft.selection); }, [flow.loaded, draft.selection, onSelectionChange]);
 
-  const memberStep = choosingMember ? <MemberSelection inline flow={flow} headingId={`${id}-heading`} onClose={dismiss}
+  const memberStep = choosingMember ? <MemberSelection inline returnsToSlots flow={flow} headingId={`${id}-heading`} onClose={dismiss}
     selectedId={draft.memberSelectionComplete ? draft.selectedPatientId : null}
     onContinue={(_, message) => {
       setGlowReplay(replay => replay + 1);
@@ -61,15 +61,11 @@ function ExpandedBooking({ doctor, entryHospital, initialSelection, returnTo, re
 
   const panel = <AppointmentBookingPanel id={id} entryHospital={entryHospital}
     memberStep={mobile ? undefined : { content: memberStep }}
-    member={draft.patients.find(entry => entry.id === draft.selectedPatientId)}
+    member={flow.isUserLoggedIn && draft.memberSelectionComplete ? draft.patients.find(entry => entry.id === draft.selectedPatientId) : undefined}
     memberFeedback={flow.memberFeedback} onMemberChange={() => flow.openMemberSelection("change-member")}
-    slotGate={flow.slotsLocked ? {
-      onUnlock: flow.continueBooking,
-      memberRequired: flow.isUserLoggedIn,
-    } : undefined}
     inMobileSheet={mobile} showDoctorImage doctor={doctor} selection={draft.selection} now={flow.now} loaded={flow.loaded} notice={flow.notice}
     needsReplacementTime={draft.needsReplacementTime}
-    autoSelectFirst={!flow.slotsLocked && flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired}
+    autoSelectFirst={flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired}
     onChange={flow.selectTime} price={pricing.total} busy={flow.busy}
     disabled={!flow.loaded || !draft.selection.time || flow.busy || flow.expired}
     onContinue={flow.continueBooking} onClose={onClose} closeLabel="Back to doctor details" />;

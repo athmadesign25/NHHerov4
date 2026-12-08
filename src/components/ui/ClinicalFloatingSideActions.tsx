@@ -11,6 +11,7 @@ import Lottie from "lottie-react";
 import pulseAnimation from "../../../public/assets/pulse animation.json";
 import PulseAIWorkspace from "@/features/pulse-ai/PulseAIWorkspace";
 import { duration, ease } from "@/lib/motion";
+import { NH_HELPLINE } from "@/lib/contact";
 import styles from "./ClinicalFloatingSideActions.module.css";
 
 interface ClinicalFloatingSideActionsProps {
@@ -36,7 +37,7 @@ export default function ClinicalFloatingSideActions({
   mobileVisible,
   mobileOnly = false,
   pulseQuery,
-  supportPhone = "18003090309",
+  supportPhone = NH_HELPLINE.raw,
   secondOpinionHref = "/book-an-appointment?flow=second-opinion",
   isScrolled: propIsScrolled,
 }: ClinicalFloatingSideActionsProps) {
@@ -51,7 +52,7 @@ export default function ClinicalFloatingSideActions({
   const pageContext = useMemo(() => {
     if (pathname.startsWith("/diagnostics") || pathname.startsWith("/lab-tests")) {
       return {
-        href: "/diagnostics",
+        href: "/health-checkups",
         desktopLabel: "Book\nLab Test",
         icon: "lab" as const,
         title: "Diagnostic Tests",

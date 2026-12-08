@@ -10,8 +10,9 @@ import DoctorCardTags, { DoctorCardTagClearance, PreviouslyConsultedPill } from 
 import { indiaDate } from "@/features/booking/appointmentTime";
 import { doctorHospitals, readListingParams, withSelectedDoctorHospital, type ConsultationMode, type DoctorListingItem } from "@/features/search/doctorListing";
 import { presentationDoctorName } from "@/features/design-preview/presentationCopy";
-import { getDesign16HospitalPreview, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
+import { closestPreviewHospital, getDesign16HospitalPreview, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
 import { design17BookingUrl } from "@/features/search/design17Booking";
+import { NH_HELPLINE } from "@/lib/contact";
 import { design17ProfileUrl } from "@/features/search/design17Profile";
 import ProfileShare from "./ProfileShare";
 import HospitalLocationMenu from "./HospitalLocationMenu";
@@ -54,6 +55,9 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   const officialPortrait = doc.img.startsWith("/images/doctors/d20-real/");
   const thumbnailPortrait = officialPortrait && !doc.img.includes("-profile.");
   const locations = doc.practiceLocations?.length ? doc.practiceLocations.map(location => location.hospital) : doctorHospitals(doc);
+  const listingFilters = readListingParams(new URLSearchParams(listingReturnTo?.split("?")[1] ?? "")).filters;
+  const requestedHospital = listingFilters.hospitals.length === 1
+    ? locations.find(location => location === listingFilters.hospitals[0]) : undefined;
   const [selectedHospital, setSelectedHospital] = useState("");
   const [locOpen, setLocOpen] = useState(false);
   const afterSelection = useSelectionDismiss(locOpen);
@@ -65,7 +69,9 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
   const popId = useId();
   const nameId = useId();
   const slotId = useId();
-  const activeHospital = locations.includes(selectedHospital) ? selectedHospital : locations.includes(doc.hospital) ? doc.hospital : locations[0] ?? "";
+  const closestHospital = closestPreviewHospital(locations, doc.practiceLocations);
+  const activeHospital = locations.includes(selectedHospital) ? selectedHospital
+    : requestedHospital ?? closestHospital ?? (locations.includes(doc.hospital) ? doc.hospital : locations[0] ?? "");
   const hospitalNameSplit = activeHospital.lastIndexOf(" ");
   const activePractice = doc.practiceLocations?.find(location => location.hospital === activeHospital);
   const bookingDoctor = activePractice ? {
@@ -73,7 +79,6 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
     availability: activePractice.availability, fee: activePractice.fee,
   } : withSelectedDoctorHospital(doc, [activeHospital]);
   const nearestHospital = nearestPreviewHospital(locations, doc.practiceLocations);
-  const listingFilters = readListingParams(new URLSearchParams(listingReturnTo?.split("?")[1] ?? "")).filters;
   const availabilityFilter = listingFilters.availability;
   const consultationModes = ([mode, mode === "hospital" ? "video" : "hospital"] as ConsultationMode[])
     .filter(value => doc.modes[value] !== false);
@@ -177,7 +182,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
             <Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}>{activeHospital.slice(0, hospitalNameSplit + 1)}<span className={styles.hospitalNameEnd}>{activeHospital.slice(hospitalNameSplit + 1)}{" "}<span className={styles.moreLocations} aria-hidden>· +{locations.length - 1} more<ChevronDown className={styles.hospitalChevron} size={14} aria-hidden /></span></span></span>
             {mobileHospitalName}
           </button> : <p className={styles.hospital} title={activeHospital}><Image src="/icons/doctor-card/location.svg" alt="" width={16} height={16} className={styles.locationIcon} /><span className={styles.desktopHospitalName}><ClinicLocationName location={activeHospital || "Contact NH for hospital details"} /></span>{mobileHospitalName}</p>}
-          <HospitalDirections location={activeHospital} distanceKm={activePractice?.distanceKm} />
+          <HospitalDirections location={activeHospital} distanceKm={activePractice?.distanceKm ?? getDesign16HospitalPreview(activeHospital)?.distanceKm} />
         </div>
         <AnimatePresence>{locOpen && <HospitalLocationMenu id={popId} label={`Practice locations for ${doc.name}`}
           anchorRef={locationRef} triggerRef={locationButtonRef} onClose={closeLocations}>
@@ -204,7 +209,7 @@ export default function DoctorCard({ doctor, mode, live, priority = false, cardD
           <motion.div layout={cardLayout ? "position" : false} layoutId={cardDesign === "d20" && cardLayout ? `d20-fee-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }} className={styles.fee} aria-label={`${fee}${hasFee ? " onwards" : ""}`}><span className={styles.feeAmount}>{fee}</span>{hasFee && <span className={styles.label}>onwards</span>}</motion.div>
           <motion.div className={styles.bookSlot} layout={cardLayout ? "position" : false} layoutId={cardDesign === "d20" && cardLayout ? `d20-action-${doc.id}` : undefined} transition={{ layout: cardLayoutTransition }}>
             {canBook ? <Link href={selectedHospital === activeHospital ? `${url}&bookingPractice=1` : url} data-book-doctor={doc.id} onClick={event => onBook(event, bookingDoctor, mode, false)} className={styles.book} aria-label={`Book appointment with ${doc.name}`} aria-describedby={slotId}><span className={styles.bookContent}>Book appointment</span></Link>
-            : <a href="tel:18602080208" className={styles.book} aria-label={`Contact hospital about ${doc.name}`}><span className={styles.bookContent}>Contact hospital</span></a>}
+            : <a href={NH_HELPLINE.href} className={styles.book} aria-label={`Contact hospital about ${doc.name}`}><span className={styles.bookContent}>Contact hospital</span></a>}
           </motion.div>
         </footer>
       </div>

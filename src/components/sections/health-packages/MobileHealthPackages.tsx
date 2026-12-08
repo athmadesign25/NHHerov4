@@ -1,5 +1,7 @@
 "use client";
 
+import { compactLandingQuery } from "@/lib/landingLayout";
+
 import React, { useRef, useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -128,7 +130,6 @@ function FactIconReports() {
 
 // Check glyph inside each hover-revealed perk pill's green disc.
 const PHASE1_END = 0.32;
-const MOBILE_BREAKPOINT = 900;
 
 // Reveal cards once, independently of the continuous frame crop.
 const GROW_COMMIT_FRACTION = 0.7;
@@ -256,7 +257,7 @@ export default function MobileHealthPackages() {
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduced = mq.matches;
-    const isMobile = () => window.innerWidth <= MOBILE_BREAKPOINT;
+    const compactLayout = window.matchMedia(compactLandingQuery);
 
     // Drives the card row + label + explore button + bottom overlay +
     // text-block parallax purely off elapsed ms within the reveal
@@ -271,7 +272,7 @@ export default function MobileHealthPackages() {
       if (scrimDull) scrimDull.style.opacity = String(overallT * 0.7);
       
       // Only do the left-column parallax on desktop. On mobile it's a single column layout, so translating it up overlaps the eyebrow.
-      const isMob = typeof window !== 'undefined' && window.innerWidth <= MOBILE_BREAKPOINT;
+      const isMob = compactLayout.matches;
       if (leftCol && !isMob) {
         leftCol.style.transform = `translateY(${-34 * overallT}px)`;
       }
@@ -337,7 +338,7 @@ export default function MobileHealthPackages() {
       const grid = gridRef.current;
       if (!frame || !bgVideo || !grid) return;
 
-      const isMob = typeof window !== 'undefined' && window.innerWidth <= MOBILE_BREAKPOINT;
+      const isMob = compactLayout.matches;
       const p1raw = isMob ? mobileP1 : clamp01(p / PHASE1_END);
       const exitProgress = clamp01(exitP / EXIT_DURATION);
       const exitT = exitProgress * exitProgress * (3 - 2 * exitProgress);
@@ -647,7 +648,7 @@ export default function MobileHealthPackages() {
                     Most booked in {DETECTED_CITY}
                   </div>
 
-                  <div className={`${styles.cardStack} ${styles.cardStackCompact}`}>
+                  <div className={styles.cardStack}>
                     {packages.map((pkg) => {
                       return (
                         // Fixed-height slot is the actual grid item (so the
@@ -720,7 +721,7 @@ export default function MobileHealthPackages() {
                 </>
               ) : (
                 <Link
-                  href="/hospitals"
+                  href="/hospitals-clinics"
                   ref={(el) => { railItemRefs.current[railSlots.indexOf("explore")] = el; }}
                   className={styles.exploreRow}
                 >

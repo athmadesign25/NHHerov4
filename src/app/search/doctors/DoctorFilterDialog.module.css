@@ -18,7 +18,7 @@
   .dialog::backdrop { background: var(--scrim); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .header { border-bottom: var(--booking-sheet-header-border); }
 }
-@media (min-width: 640px) { .dialog { margin: auto; border-radius: var(--radius-xl); } }
+@media (min-width: 769px) { .dialog { margin: auto; border-radius: var(--radius-xl); } }
 
 @media (max-width: 767px) {
   .reset, .apply { min-height: var(--booking-mobile-cta-height); padding-block: 0; }

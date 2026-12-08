@@ -167,18 +167,18 @@ function WhyNHToFooterBackground() {
     <div style={{ position: "relative", width: "100%", background: "linear-gradient(180deg, #FCFCFC 50.97%, #E0ECFF 97.06%)" }}>
       <div style={{ position: "relative", zIndex: 1 }}>
         <div data-nav-theme="light">
-          <div className="hideOnMobile">
+          <div className={styles.desktopLayout}>
             <WhyChooseNH />
           </div>
-          <div className="hideOnDesktop">
+          <div className={styles.compactLayout}>
             <MobileWhyChooseNH />
           </div>
         </div>
         <div data-nav-theme="light">
-          <div className={styles.desktopApp}>
+          <div className={styles.desktopLayout}>
             <AppDownloadBanner />
           </div>
-          <div className={styles.compactApp}>
+          <div className={styles.compactLayout}>
             <MobileAppDownloadBanner />
           </div>
         </div>
@@ -224,10 +224,10 @@ export default function HomeComposition({
         </div>
       </div>
 
-      <div className="hideOnMobile">
+      <div className={styles.desktopLayout}>
         <HealthPackages />
       </div>
-      <div className="hideOnDesktop">
+      <div className={styles.compactLayout}>
         <MobileHealthPackages />
       </div>
 

@@ -13,9 +13,10 @@ interface FacilityCardProps {
   selectedSpecialities?: readonly string[];
   callNumber?: string;
   showSpecialities?: boolean;
+  eager?: boolean;
 }
 
-export default function FacilityCard({ facility, nearby, selectedSpecialities = [], callNumber, showSpecialities = false }: FacilityCardProps) {
+export default function FacilityCard({ facility, nearby, selectedSpecialities = [], callNumber, showSpecialities = false, eager = false }: FacilityCardProps) {
   const [expanded, setExpanded] = useState(false);
   const [useOriginalPhoto, setUseOriginalPhoto] = useState(false);
   const detailsId = useId();
@@ -31,6 +32,7 @@ export default function FacilityCard({ facility, nearby, selectedSpecialities = 
         alt=""
         fill
         sizes="(max-width: 640px) 95vw, (max-width: 1024px) 48vw, 33vw"
+        loading={eager ? "eager" : undefined}
         onError={useOriginalPhoto ? undefined : () => setUseOriginalPhoto(true)}
       />
       <div className={styles.scrim} aria-hidden="true" />

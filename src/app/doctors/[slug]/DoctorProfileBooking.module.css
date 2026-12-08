@@ -163,7 +163,7 @@
 .actionGroup { display: grid; flex: 1 1 calc(var(--space-128) + var(--space-16)); min-width: 0; gap: var(--space-4); }
 .actionGroup:has(.callAction) {
   flex-basis: calc(var(--space-128) + var(--space-80) + var(--space-48));
-  grid-template-columns: minmax(0, 1fr) var(--space-48);
+  grid-template-columns: var(--space-48) minmax(0, 1fr);
   gap: var(--space-8);
 }
 .callAction { display: flex; align-items: center; justify-content: center; gap: var(--space-6); min-width: 0; min-height: var(--space-48); padding: var(--space-8); border: var(--space-1) solid rgba(var(--slate-800-rgb), 0.12); border-radius: var(--radius-md); color: var(--color-primary); background: rgba(var(--white-rgb), 0.8); backdrop-filter: blur(var(--space-20)); -webkit-backdrop-filter: blur(var(--space-20)); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; text-align: center; text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out); }
@@ -227,19 +227,34 @@
   .primary, .callAction { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
 }
 
-/* Give the entry controls breathing room without stretching the dock across desktop. */
-.dock:is([data-started="false"], [data-expanded="false"]:has([data-compact-empty])) { width: max-content; min-width: min(calc(var(--space-128) * 3 + var(--space-16)), calc(100% - var(--booking-dock-gutter) * 2)); max-width: calc(100% - var(--booking-dock-gutter) * 2); }
-.dock:is([data-started="false"], [data-expanded="false"]:has([data-compact-empty])) .summary[data-appointment-summary] { flex-wrap: nowrap; gap: var(--space-20); padding: var(--space-12); }
-.dock:is([data-started="false"], [data-expanded="false"]:has([data-compact-empty])) .summaryDetails { display: flex; flex: 0 0 auto; }
-.dock:is([data-started="false"], [data-expanded="false"]:has([data-compact-empty])) .summaryDetails .price { margin-inline-start: 0; align-items: flex-start; text-align: left; }
-.dock:is([data-started="false"], [data-expanded="false"]:has([data-compact-empty])) .actionGroup { flex: 1 1 auto; }
-@media (max-width: 639px) {
-  .dock:is([data-started="false"], [data-expanded="false"]:has([data-compact-empty])) .summary[data-appointment-summary] { padding: var(--space-12); gap: var(--space-12); }
+/* Align the profile entry with its page canvas; slot selection owns its own footer. */
+.dock[data-profile-booking] {
+  inset-inline: var(--profile-page-gutter, var(--booking-dock-gutter));
+  width: auto;
+  max-width: var(--profile-page-max, none);
 }
-@media (max-width: 767px) {
-  .dock:is([data-started="false"], [data-expanded="false"]:has([data-compact-empty])) .summaryDetails .price {
-    flex-direction: column;
-    flex-wrap: nowrap;
-    gap: var(--space-2);
+.dock[data-profile-booking] .summary[data-appointment-summary] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-16);
+  padding: var(--space-12);
+}
+.doctorIdentity { display: flex; align-items: center; gap: var(--space-12); min-width: 0; }
+.identityText { display: grid; gap: var(--space-2); min-width: 0; }
+.identityText strong, .identityText span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.identityText strong { color: var(--d7-text); font-size: var(--font-size-base); line-height: var(--leading-normal); font-weight: 600; }
+.identityText span { color: var(--d7-muted); font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.dock[data-profile-booking] .actionGroup:has(.callAction) {
+  grid-template-columns: var(--space-48) minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .dock[data-profile-booking] .actionGroup:has(.callAction) {
+    width: calc(var(--booking-cta-max-width) + var(--space-48) + var(--space-8));
+    grid-template-columns: var(--space-48) var(--booking-cta-max-width);
   }
+}
+.dock[data-profile-booking] .primary { padding-inline: var(--space-20); }
+@media (max-width: 767px) {
+  .dock[data-profile-booking] .summary[data-appointment-summary] { grid-template-columns: minmax(0, 1fr); gap: var(--space-8); padding: var(--space-12); }
+  .doctorIdentity { display: none; }
 }

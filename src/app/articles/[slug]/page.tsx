@@ -243,6 +243,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
               <span>{copyToast ? "Link Copied!" : "Share Article"}</span>
             </button>
           }
+          languageSwitcher
           metrics={statsList}
         />
       </div>

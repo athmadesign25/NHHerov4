@@ -7,7 +7,7 @@ export function facilityCarouselSlides(hospitals: HospitalItem[], { showSpeciali
     const hospital = hospitals.find(item => (item.directoryPath ?? HOSPITALS_DATA.find(shared => shared.id === item.id && shared.name === item.name)?.directoryPath) === facility.profilePath);
     return hospital ? [{
       id: facility.profilePath,
-      card: <FacilityCard facility={facility} callNumber={hospital.phone} showSpecialities={showSpecialities} />,
+      card: <FacilityCard facility={facility} callNumber={hospital.phone} showSpecialities={showSpecialities} eager />,
     }] : [];
   });
 }

@@ -1,5 +1,7 @@
 "use client";
 
+import { compactLandingQuery } from "@/lib/landingLayout";
+
 import React, { useRef, useEffect, useState } from "react";
 import {
   motion,
@@ -214,8 +216,8 @@ export default function CentreOfExcellence() {
   useEffect(() => {
     const updateScreen = () => {
       const w = window.innerWidth;
-      if (w < 640) setScreenMode("mobile");
-      else if (w < 1024) setScreenMode("tablet");
+      if (w <= 640) setScreenMode("mobile");
+      else if (window.matchMedia(compactLandingQuery).matches) setScreenMode("tablet");
       else setScreenMode("desktop");
     };
     updateScreen();

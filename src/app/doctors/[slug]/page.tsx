@@ -34,7 +34,6 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function DoctorPage({ params, searchParams }: Props) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const values = doctorProfileQuery(query);
-  values.delete("profileDesign");
   const captured = getCapturedDoctorProfileBySlug(slug);
   if (captured) values.delete("name");
   const doctor = getDesign20ProfileDoctor(slug, values) ?? (captured ? capturedProfileToDoctor(captured) : null) ?? getEmergencyDoctorProfile(slug);
@@ -52,9 +51,11 @@ export default async function DoctorPage({ params, searchParams }: Props) {
     const search = values.toString();
     permanentRedirect(`${doctorProfilePath(doctor)}${search ? `?${search}` : ""}`);
   }
+  const Profile = DoctorProfileDesign2;
+  const profileDesign = 3;
   return <Suspense fallback={<main className={styles.page} role="status">Loading doctor…</main>}>
     <ProfileEntryScroll key={slug} />
-    <DoctorProfileDesign2 key={`${doctor.id}-${doctor.hospital}-${values.get("mode")}`} doctor={doctor} source={captured ?? getCapturedDoctorProfile(doctor)}
+    <Profile design={profileDesign} key={`${doctor.id}-${doctor.hospital}-${values.get("mode")}`} doctor={doctor} source={captured ?? getCapturedDoctorProfile(doctor)}
       returnTo={design20ListingReturnTo(values.get("returnTo") ?? "")}
       initialMode={values.get("mode") === "video" ? "video" : "hospital"} date={values.get("date") ?? ""} />
   </Suspense>;

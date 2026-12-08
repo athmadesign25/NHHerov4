@@ -115,15 +115,17 @@ export default function Hero({ islandActionsPreview }: { islandActionsPreview?: 
   }, []);
 
   // Use the same scroll distance and responsive spring as the treatments hero.
-  const { progress: smoothProgress } = useLibraryHeroBlendShrink();
+  const {
+    progress: smoothProgress,
+    heroScale: mobileHeroScale,
+    heroRadius: mobileHeroRadius,
+  } = useLibraryHeroBlendShrink();
 
   // Scale down and round border radius on scroll
   const heroScale = useTransform(smoothProgress, [0, 0.9], [1, 0.88]);
   const heroRadius = useTransform(smoothProgress, [0, 0.9], ["0px", "20px"]);
 
-  // Keep mobile full-bleed while the search composer detaches into its dock.
-  // A small drift follows that same progress; the hero itself remains in
-  // document flow, matching the treatments handoff without a pinned pause.
+  // Mobile also drifts up slightly as the search composer docks.
   const [isMobileHero, setIsMobileHero] = useState(false);
 
   useEffect(() => {
@@ -271,8 +273,8 @@ export default function Hero({ islandActionsPreview }: { islandActionsPreview?: 
         id="hero-section-search-first"
         data-nav-theme="dark"
         style={{
-          scale: isMobileHero || reducedMotion ? 1 : heroScale,
-          borderRadius: reducedMotion ? 0 : heroRadius,
+          scale: reducedMotion ? 1 : isMobileHero ? mobileHeroScale : heroScale,
+          borderRadius: reducedMotion ? 0 : isMobileHero ? mobileHeroRadius : heroRadius,
           filter: reducedMotion ? undefined : heroBlur,
           y: isMobileHero && !reducedMotion ? heroDockY : undefined,
         }}
@@ -287,6 +289,7 @@ export default function Hero({ islandActionsPreview }: { islandActionsPreview?: 
           className={styles.bgVideo}
         />
         <div className={`${styles.videoOverlay} ${isOpen && !isPulseActive ? styles.videoOverlayActive : ""}`} />
+        <div className={styles.mobileFold} aria-hidden="true" />
 
         {/* Side Metrics Carousel */}
         <div className={styles.metricsSideWrap}>
@@ -345,10 +348,6 @@ export default function Hero({ islandActionsPreview }: { islandActionsPreview?: 
               >
                 Compassion Backed by Expertise
               </motion.p>
-              {/* Mobile only: the speciality heroes' sideways ticker, with all eight stats. */}
-              <div className={styles.mobileStats}>
-                <HeroParameters items={MOBILE_STATS} />
-              </div>
             </div>
 
             {/* Layout spacer reserving the search composer's position in the hero stack */}
@@ -357,6 +356,11 @@ export default function Hero({ islandActionsPreview }: { islandActionsPreview?: 
               className={`${styles.searchAnchor} ${isMobileHero ? "" : styles.searchAnchorDesktop}`}
               aria-hidden="true"
             />
+
+            {/* Mobile only: the speciality heroes' sideways ticker under the search, on a blurred fold. */}
+            <div className={`${styles.mobileStats} ${isOpen ? styles.titleHidden : ""}`}>
+              <HeroParameters items={MOBILE_STATS} />
+            </div>
           </div>
         </div>
       </motion.section>

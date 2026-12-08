@@ -1,6 +1,6 @@
 .confirmation { --outcome-color: var(--journey-paper-success); --outcome-highlight: var(--color-success); min-width: 0; color: var(--color-text); }
 .confirmation[data-outcome="failed"], .confirmation[data-outcome="cancelled"] { --outcome-color: var(--journey-paper-gold); --outcome-highlight: var(--amber-500); }
-.confirmation[data-outcome="reserved"], .confirmation[data-outcome="expired"], .confirmation[data-outcome="payment-pending"] { --outcome-color: var(--journey-paper-gold); --outcome-highlight: var(--amber-500); }
+.confirmation[data-outcome="reserved"], .confirmation[data-outcome="payment-pending"], .confirmation[data-outcome="expired"] { --outcome-color: var(--journey-paper-gold); --outcome-highlight: var(--amber-500); }
 .intro { display: flex; flex-direction: column; align-items: center; gap: var(--space-12); padding-block: var(--space-8) var(--space-32); text-align: center; }
 .intro > div { min-width: 0; width: 100%; max-width: calc(var(--space-128) * 6); }
 .intro h1 { position: relative; margin: 0; color: var(--outcome-color); font-size: clamp(var(--font-size-2xl), 3vw, var(--font-size-3xl)); line-height: var(--leading-snug); font-weight: 600; letter-spacing: -.025em; }

@@ -475,6 +475,7 @@
    height, so it automatically grows taller in lockstep as the card itself
    extends on hover — no extra rule needed for that). */
 .packageCardImage {
+  composes: artwork from "./PackageCardArtwork.module.css";
   position: absolute;
   top: 0;
   right: 0;
@@ -781,7 +782,7 @@
    - Uniform connectedness: each card shares identical width/padding/radius
      so they group as one coherent "stack" rather than independent items.
    ─────────────────────────────────────────────────────────────────────── */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
 
   /* ── Section shell: normal document flow, no sticky runway ── */
   .section {
@@ -908,22 +909,16 @@
     letter-spacing: 0.01em;
   }
 
-  /* ── Card stack: 2-column grid on tablet (641-1024px), single-column stack on mobile ── */
+  /* One centered stack with enough width for the artwork and copy. */
   .cardStack {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     width: 100%;
-    max-width: 780px;
+    max-width: calc(var(--space-128) * 4);
     margin-inline: auto;
     gap: var(--space-16);
     margin-bottom: 24px;
     perspective: none;
-  }
-
-  .cardStack .packageCardSlot:last-child {
-    grid-column: 1 / -1;
-    max-width: calc(50% - var(--space-8));
-    justify-self: center;
   }
 
   .packageCardCompact .packageCardTitle,
@@ -933,15 +928,8 @@
 
   @media (max-width: 640px) {
     .cardStack {
-      display: flex;
-      flex-direction: column;
       max-width: none;
       gap: var(--space-12);
-      grid-template-columns: unset;
-    }
-
-    .cardStack .packageCardSlot:last-child {
-      max-width: none;
     }
   }
 
@@ -1166,16 +1154,14 @@
   height: 248px;
 }
 
+.packageCardCompact {
+  composes: compactCard from "./PackageCardArtwork.module.css";
+}
+
 .packageCardCompact,
 .packageCardCompact:hover,
 .packageCardCompact:focus-visible {
   height: 248px;
-}
-
-/* Wider columns than direction 1 — the titles run on one line here, so
-   they need the room. */
-.cardStackCompact {
-  grid-template-columns: repeat(3, minmax(260px, 430px));
 }
 
 /* One line, never wrapping. The content column also stops reserving room
@@ -1201,30 +1187,6 @@
   font-weight: 400;
   line-height: normal;
   white-space: nowrap;
-}
-
-/* Only a small bump — the direction 1 card's image appeared to grow a lot
-   simply because the card itself got taller under it. */
-.packageCardCompact .packageCardImage {
-  transition: width var(--duration-slow) var(--ease-spring);
-}
-
-.packageCardCompact:hover .packageCardImage,
-.packageCardCompact:focus-visible .packageCardImage {
-  width: 228px;
-}
-
-/* The sized variants need their own hover widths: the shared 228px above
-   is a grow for the 208px default but a large shrink for these two, which
-   read as the image lurching on hover rather than easing. */
-.packageCardCompact:hover .packageCardImageTall,
-.packageCardCompact:focus-visible .packageCardImageTall {
-  width: 352px;
-}
-
-.packageCardCompact:hover .packageCardImageShort,
-.packageCardCompact:focus-visible .packageCardImageShort {
-  width: 249px;
 }
 
 /* White shimmer sweep across the card on hover — replaces the height
@@ -1329,25 +1291,18 @@
   color: #0B1B33;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .directionToggle {
     display: none;
   }
 }
 
 /* Touch feedback stays on the selected card; artwork remains anchored. */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .packageCard,
   .packageCard:hover,
   .packageCard:focus-visible {
     border: none;
-  }
-  .packageCardCompact .packageCardImage,
-  .packageCardCompact:hover .packageCardImage,
-  .packageCardCompact:focus-visible .packageCardImage {
-    width: 52%;
-    transform: none;
-    transition: none;
   }
   .packageCardCompact .packageCardShimmer { z-index: 4; }
   .packageCardCompact:hover .packageCardShimmer { opacity: 0; }
@@ -1369,7 +1324,7 @@
   .packageCardCompact:focus-visible .packageCardShimmer::after { animation: none; }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .packageCard:hover::before,
   .packageCard:focus-visible::before,
   .packageCard:hover::after,
@@ -1380,7 +1335,7 @@
   .titleGroup { padding-inline: var(--space-8); }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .viewDetailsLink {
     font-family: var(--font-family);
     font-size: var(--font-size-sm);
@@ -1390,34 +1345,15 @@
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .stickyViewport { background: var(--navy-900); }
   .frame { width: 100%; }
 }
 
-/* ═══ Phone and tablet card geometry ═══════════════════════════════════════════
-   The compact rules above were written for the 3-up desktop rail and still
-   applied here: the 3-column minimum pushed the first card off screen at
-   tablet width, and the photo (a share of the card) sat under the title and
-   the facts. Here the title owns a full-width row, the facts keep a fixed
-   text column on the left, and the photo fills what is left below the title,
-   so text and photo never meet at any width. */
-@media (max-width: 1024px) {
-  .cardStackCompact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .packageCardCompact {
-    /* Left padding + fact icon + gap + "Reports within" + breathing room. */
-    --pkg-text: calc(var(--space-128) + var(--space-48));
-    /* Below the title line: the photo starts where the title row ends. */
-    --pkg-photo-top: var(--space-64);
-  }
-
-  .packageCardCompact .packageCardImage,
-  .packageCardCompact:is(:hover, :focus-visible) :is(.packageCardImage, .packageCardImageTall, .packageCardImageShort) {
-    top: auto;
-    bottom: 0;
-    width: min(52%, calc(100% - var(--pkg-text)));
-    height: calc(100% - var(--pkg-photo-top));
+    --package-artwork-copy-width: calc(var(--space-128) + var(--space-32) + var(--space-4));
+    --package-artwork-title-depth: var(--space-80);
   }
 
   .packageCardCompact .packageCardContent,
@@ -1426,13 +1362,19 @@
     padding-inline-end: var(--space-16);
   }
 
-  .packageCardCompact .packageCardAudience { white-space: normal; max-width: calc(var(--pkg-text) - var(--space-16)); }
-  /* Diabetes and bone artwork sit on the right of their files (the diabetes
-     file's left quarter is clear), so a narrower box keeps that edge. */
-  .packageCardCompact :is(.packageCardImageTall, .packageCardImageShort) { object-position: right bottom; }
-  /* A short fade on the photo's left edge, so a cropped photograph never ends in a hard line. */
-  .packageCardCompact .packageCardImage {
-    -webkit-mask-image: linear-gradient(to right, transparent, var(--black) var(--space-24));
-    mask-image: linear-gradient(to right, transparent, var(--black) var(--space-24));
+  .packageCardCompact .packageCardTitle { white-space: normal; }
+  .packageCardCompact .packageCardAudience { white-space: normal; max-width: var(--package-artwork-copy-width); }
+}
+
+@media (640px < width <= 1024px), (1024px < width <= 1366px) and (pointer: coarse) {
+  .railLabel {
+    align-self: center;
+    text-align: center;
+  }
+
+  .exploreRow {
+    align-self: center;
+    width: auto;
+    margin-top: var(--space-8);
   }
 }

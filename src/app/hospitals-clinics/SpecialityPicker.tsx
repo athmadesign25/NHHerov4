@@ -17,6 +17,12 @@ interface Props {
   organs: { label: string; value: string }[];
   organ: string | null;
   onApply: (selected: string[], organ: string | null) => void;
+  /** How many facilities the staged choice would show, for the "Show N results" button. */
+  countResults: (selected: string[], organ: string | null) => number;
+}
+
+function showResultsLabel(count: number) {
+  return `Show ${count} ${count === 1 ? "result" : "results"}`;
 }
 
 function searchText(text: string) {
@@ -42,7 +48,7 @@ export default function SpecialityPicker(props: Props) {
   </div>;
 }
 
-function PickerPanel({ options, counts, selected, organs, organ, organPatterns, onApply, id, anchor, close }:
+function PickerPanel({ options, counts, selected, organs, organ, organPatterns, onApply, countResults, id, anchor, close }:
   Props & { id: string; anchor: HTMLButtonElement; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -162,8 +168,8 @@ function PickerPanel({ options, counts, selected, organs, organ, organPatterns, 
       ))}
       {!visible.length && <p role="status" className={styles.empty}>No matching specialities. {organs.length ? "Try another search or organ system." : "Try another search."}</p>}
     </div>
-    <PickerActions label={draft.length ? `Apply specialities (${draft.length})` : "Apply specialities"}
-      onClear={draft.length ? () => setDraft([]) : undefined}
+    <PickerActions label={showResultsLabel(countResults(draft, draftOrgan))}
+      onClear={draft.length || draftOrgan ? () => { setDraft([]); setDraftOrgan(null); } : undefined}
       onApply={() => { onApply(draft, draftOrgan); dismiss(); }} />
   </dialog>;
 }

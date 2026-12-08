@@ -31,6 +31,7 @@ import type { HealthBenefitSelection } from "./HealthCheckoutBenefits";
 import type { HealthPricing } from "./HealthPaymentDetails";
 import HealthCartDock from "./HealthCartDock";
 import HealthConfirmation from "./HealthConfirmation";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import { healthItemDetailHref } from "./healthDetailTypes";
 import { planHealthDetailAddition } from "./healthDetailSelection";
 import { healthCityKey, healthCityOptions, healthFacilityServesCity, resolveHealthFacility, resolveHealthEntryCentre, readHealthCentrePreference, rememberHealthCentrePreference } from "./healthFacilitySelection";
@@ -364,5 +365,6 @@ export default function HealthCheckups() {
     {pendingFacility && <HealthDialog title="Change your centre?" onClose={keepFacility}><p className={styles.dialogSub}>Changing to {resolveHealthFacility(FACILITIES, pendingFacility)?.name} will remove {cart.length} {cart.length === 1 ? "item" : "items"} from your cart. Packages and prices vary by centre.</p><div className={styles.modalActions}><button type="button" className={styles.textButton} onClick={keepFacility}>Keep selection</button><button type="button" className={styles.primary} onClick={() => applyFacility(pendingFacility)}>Change centre</button></div></HealthDialog>}
 
     {paymentOpen && <RazorpayDemo fee={pricing.total} busy={busy} expired={false} onPay={finishPayment} onClose={() => { setPaymentOpen(false); setPaymentError("Payment cancelled. Your booking isn’t confirmed. Your selection is saved here so you can try again."); }} />}
+    <ClinicalFloatingSideActions mobileVisible={stage === "browse" && cart.length === 0 ? undefined : false} />
   </div>;
 }

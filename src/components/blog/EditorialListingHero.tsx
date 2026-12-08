@@ -19,6 +19,8 @@ interface EditorialListingHeroProps {
   heroId: string;
   featuredId: string;
   image: string;
+  /** Portrait crop served below 768px. */
+  mobileImage?: string;
   imageAlt: string;
   breadcrumbs: ComponentProps<typeof Breadcrumbs>["items"];
   title: string;
@@ -37,7 +39,7 @@ interface EditorialListingHeroProps {
 }
 
 export default function EditorialListingHero({
-  heroId, featuredId, image, imageAlt, breadcrumbs, title, subtitle, stats, storyCarousel, children, afterHero, featuredNavTheme = "light", shrinkOnScroll = true,
+  heroId, featuredId, image, mobileImage, imageAlt, breadcrumbs, title, subtitle, stats, storyCarousel, children, afterHero, featuredNavTheme = "light", shrinkOnScroll = true,
 }: EditorialListingHeroProps) {
   const version = useClinicalScrim();
   const heroTheme = version === "v1" ? "light" : "dark";
@@ -80,7 +82,7 @@ export default function EditorialListingHero({
           data-scrim-mode={version}
           style={sectionStyle}
         >
-          <ClinicalHeroBackdrop {...photography} alt={shrinkOnScroll ? "" : imageAlt} rightFocal showMedia={!shrinkOnScroll || !isFullFoldStage} />
+          <ClinicalHeroBackdrop {...photography} mobileSrc={mobileImage} alt={shrinkOnScroll ? "" : imageAlt} rightFocal showMedia={!shrinkOnScroll || !isFullFoldStage} />
 
           <div className={styles.heroInner}>
             <motion.div

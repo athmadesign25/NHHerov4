@@ -33,7 +33,6 @@ import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
-import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
 import styles from "./CsrDetail.module.css";
@@ -189,7 +188,6 @@ export default function CsrDetailPage({ params }: PageProps) {
         currentTitle={program.title}
         parentLabel="CSR Overview"
         parentHref="/csr"
-        showLanguageChanger
         siblingPages={[
           {
             label: "CSR Overview",
@@ -212,8 +210,6 @@ export default function CsrDetailPage({ params }: PageProps) {
         data-nav-theme="light"
       >
         <main className={styles.mainLayoutContainer}>
-          <ClinicalAtAGlanceCard bookingHref="/book-an-appointment" theme="dynamic" />
-
           <div className={styles.twoColumnGrid}>
             {/* ─── LEFT STICKY SIDEBAR (TOC & CSR DESK ACTIONS) ─────────────── */}
             <aside className={styles.stickySidebar}>

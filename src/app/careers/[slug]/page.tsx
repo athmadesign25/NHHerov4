@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { Button } from "@/components/ui/Button";
 import {
@@ -450,6 +451,8 @@ export default function CareerDetailPage({ params }: CareerDetailPageProps) {
           </div>
         )}
       </AnimatePresence>
+
+      <ClinicalFloatingSideActions />
     </main>
   );
 }

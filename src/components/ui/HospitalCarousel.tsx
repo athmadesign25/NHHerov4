@@ -75,6 +75,7 @@ export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = 
               sizes="(max-width: 768px) 85vw, 528px"
               className={styles.image}
               priority={priority}
+              loading={priority ? undefined : "eager"}
             />
           </motion.div>
         </AnimatePresence>

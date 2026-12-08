@@ -9,6 +9,7 @@ export interface MediaStory {
   title: string;
   kind: string;
   image: string;
+  mobileHeroImage?: string;
   source: string;
   date?: string;
   summary?: string;
@@ -32,11 +33,13 @@ const network = "Narayana Health";
 const nh = "https://www.narayanahealth.org";
 const radio = {
   title: "On air with Narayana Health", kind: "Community radio", source: "Bengaluru · 90.4 FM",
+  mobileHeroImage: "/images/news-media/hero-mobile/radio-interview.webp",
   image: "/images/news-media/radio-interview.webp", href: "/community-radioprogram",
 };
 // Original NH ceremony photograph: https://x.com/NarayanaHealth/status/2118392525975429193
 const honour = {
   title: "France honours Dr Devi Shetty with its National Order of Merit", kind: "Award", source: network,
+  mobileHeroImage: "/images/news-media/hero-mobile/order-of-merit-ceremony.webp",
   date: "2026-11-06", image: "/images/news-media/order-of-merit-ceremony.webp",
   href: nh + "/news-media/dr-devi-shetty-conferred-frances-national-order-of-merit",
 };
@@ -94,9 +97,9 @@ const editorial: (MediaStory & { facilityId?: number })[] = [
 ];
 
 const calendar = [
-  { day: "02-04", title: "World Cancer Day", image: "/images/clinical-library/nh-palette/infusion.webp", href: "/specialities/oncology" },
-  { day: "04-07", title: "World Health Day", image: "/images/csr/csr-health-camps.jpg", href: "/csr" },
-  { day: "12-01", title: "World AIDS Day", image: "/images/news-media/world-aids-day.webp", href: nh + "/blog/difference-between-hiv-and-aids" },
+  { day: "02-04", title: "World Cancer Day", image: "/images/clinical-library/nh-palette/infusion.webp", mobileHeroImage: "/images/news-media/hero-mobile/infusion.webp", href: "/specialities/oncology" },
+  { day: "04-07", title: "World Health Day", image: "/images/csr/csr-health-camps.jpg", mobileHeroImage: "/images/news-media/hero-mobile/csr-health-camps.webp", href: "/csr" },
+  { day: "12-01", title: "World AIDS Day", image: "/images/news-media/world-aids-day.webp", mobileHeroImage: "/images/news-media/hero-mobile/world-aids-day.webp", href: nh + "/blog/difference-between-hiv-and-aids" },
 ];
 
 const profiles: Record<string, FacilityProfile> = profilesData;
@@ -172,6 +175,7 @@ export function newsroom(now: Date) {
   const week = [...observances, ...archive.filter(story => story.date && story.date >= firstDay)].sort(byDate);
   const features = [...(honour.date <= today ? [honour] : []), radio, {
     title: "Bringing health checks closer to rural communities", kind: "Community health", source: network,
+    mobileHeroImage: "/images/news-media/hero-mobile/csr-health-camps.webp",
     image: "/images/csr/csr-health-camps.jpg", href: "/csr/health-wellness",
   }];
   const lead = observances.find(story => story.date === today) ?? radio;

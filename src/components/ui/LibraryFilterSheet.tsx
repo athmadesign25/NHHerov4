@@ -64,7 +64,7 @@ export default function LibraryFilterSheet<Value extends string>({
       <div className={styles.content}>
         <header>
           <h3 id={titleId}>{title}</h3>
-          <button type="button" aria-label="Close filters" className={styles.close} onClick={onDismiss}><X size={20} /></button>
+          <button type="button" aria-label="Close filters" className={styles.close} onClick={onDismiss}><X size={20} aria-hidden /></button>
         </header>
         <div className={styles.options} role="group" aria-labelledby={titleId}>
           {option(null, allLabel, <Layers size={18} aria-hidden="true" />, allCount)}

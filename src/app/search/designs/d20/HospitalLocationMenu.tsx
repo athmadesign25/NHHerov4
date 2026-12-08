@@ -70,11 +70,13 @@ export default function HospitalLocationMenu({ id, label, field = "hospital", an
         const below = Math.max(0, viewportBottom - rect.bottom - gap * 2);
         const titleHeight = panel.firstElementChild?.getBoundingClientRect().height ?? 0;
         const naturalHeight = titleHeight + list.scrollHeight + parseFloat(computed.borderTopWidth) + parseFloat(computed.borderBottomWidth);
-        const desiredHeight = Math.min(maxHeight, naturalHeight);
+        const desiredHeight = field === "hospital"
+          ? naturalHeight
+          : Math.min(Number.isFinite(maxHeight) ? maxHeight : naturalHeight, naturalHeight);
         const opensAbove = below < desiredHeight && above > below;
         panel.toggleAttribute("data-opens-above", opensAbove);
-        const height = Math.min(desiredHeight, opensAbove ? above : below);
-        panel.style.maxHeight = `${height}px`;
+        const height = field === "hospital" ? desiredHeight : Math.min(desiredHeight, opensAbove ? above : below);
+        panel.style.maxHeight = field === "hospital" ? "none" : `${height}px`;
         panel.style.top = `${opensAbove ? rect.top - gap - height : rect.bottom + gap}px`;
       }
       // A booking panel can translate or scale even when its layout size is stable.

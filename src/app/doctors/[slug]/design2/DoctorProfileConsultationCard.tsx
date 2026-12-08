@@ -2,6 +2,7 @@
 
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { useState } from "react";
+import { Hospital, Video } from "lucide-react";
 import Image from "next/image";
 import ClinicLocationName, { isOneClinicLocation } from "@/features/booking/shared/ClinicLocationName";
 import type { ConsultationMode, DoctorListingItem } from "@/features/search/doctorListing";
@@ -23,10 +24,12 @@ export default function DoctorProfileConsultationCard({ title, specialities, doc
   const hasImage = !!image && !imageFailed;
   const isClinic = isOneClinicLocation(title);
 
-  return <li className={styles.card} data-bookable={!!onBook} data-has-image={hasImage} data-mode={mode}>
-    {hasImage && <div className={styles.media}>
-      <Image src={image.src} alt={image.alt} fill sizes="(max-width: 1023px) 32vw, 200px" className={styles.image} onError={() => setImageFailed(true)} />
-    </div>}
+  const FallbackIcon = mode === "video" ? Video : Hospital;
+
+  return <li className={styles.card} data-bookable={!!onBook} data-mode={mode}>
+    <div className={styles.media}>
+      {hasImage ? <Image src={image.src} alt={image.alt} fill sizes="(max-width: 1023px) 32vw, 200px" className={styles.image} onError={() => setImageFailed(true)} /> : <FallbackIcon aria-hidden className={styles.fallbackIcon} />}
+    </div>
     {mode === "hospital" && <span className={styles.kindTag} data-kind={isClinic ? "clinic" : "hospital"}>
       {isClinic ? "Clinic" : "Hospital"}
     </span>}

@@ -182,3 +182,37 @@
   background: #023877;
 }
 
+@media (max-width: 768px) {
+  .modalBackdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .modalCard {
+    max-width: none;
+    max-height: 90dvh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    overscroll-behavior: contain;
+    animation: csrSheetRise var(--duration-moderate) var(--ease-spring);
+  }
+
+  .modalImageBanner {
+    height: calc(var(--space-128) + var(--space-56));
+    border-top-left-radius: var(--radius-xl);
+    border-top-right-radius: var(--radius-xl);
+  }
+
+  .modalBody {
+    padding: var(--space-20) var(--space-16) max(var(--space-24), env(safe-area-inset-bottom));
+  }
+}
+
+@keyframes csrSheetRise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modalCard { animation: none; }
+}
+

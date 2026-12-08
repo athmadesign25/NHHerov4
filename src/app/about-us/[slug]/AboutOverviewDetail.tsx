@@ -167,7 +167,6 @@ export default function AboutOverviewDetail({ story, relatedStories }: AboutOver
         parentLabel="About Narayana Health"
         parentHref="/about-us"
         siblingPages={siblingPages}
-        showLanguageChanger
         motionKey={`about-overview-sticky-${story.slug}`}
       />
 

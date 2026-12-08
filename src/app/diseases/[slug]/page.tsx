@@ -180,7 +180,6 @@ export default function DiseaseDetailPage({ params }: PageProps) {
         currentTitle={detail.shortTitle}
         parentLabel="Diseases & Conditions"
         parentHref="/diseases"
-        showLanguageChanger
         motionKey={`disease-sticky-breadcrumb-${detail.slug}`}
       />
 

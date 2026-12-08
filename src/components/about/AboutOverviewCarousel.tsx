@@ -7,11 +7,9 @@ import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import { useAboutReducedMotion } from "./useAboutReducedMotion";
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
-import { motion } from "framer-motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { ABOUT_OVERVIEW_STORIES } from "@/data/aboutUsData";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
-import { duration, ease } from "@/lib/motion";
 import styles from "./AboutOverviewCarousel.module.css";
 
 export default function AboutOverviewCarousel() {
@@ -100,18 +98,10 @@ export default function AboutOverviewCarousel() {
             data-fade-left={canLeft ? "true" : "false"}
             data-fade-right={canRight ? "true" : "false"}
           >
-            {ABOUT_OVERVIEW_STORIES.map((story, idx) => (
-              <motion.div
+            {ABOUT_OVERVIEW_STORIES.map((story) => (
+              <div
                 key={story.id}
                 className={styles.cardSlot}
-                initial={reduced ? undefined : { opacity: 0, y: 24 }}
-                whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{
-                  duration: duration.moderate,
-                  delay: Math.min(idx * 0.08, 0.25),
-                  ease: ease.spring,
-                }}
               >
                 <LibraryPhotoCard
                   placement="rail"
@@ -123,7 +113,7 @@ export default function AboutOverviewCarousel() {
                   metadata={story.readTime}
                   primary={{ href: `/about-us/${story.slug}`, label: "Read more" }}
                 />
-              </motion.div>
+              </div>
             ))}
           </div>
 

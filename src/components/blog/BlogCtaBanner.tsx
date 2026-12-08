@@ -87,7 +87,7 @@ export default function BlogCtaBanner({
         subtitle:
           "Speak with our senior surgeons and care coordinators for procedure guidance, second opinions, and personalized recovery pathways.",
         primary: { href: "/book-an-appointment", text: "Find a Specialist" },
-        secondary: { href: "/hospitals", text: "Explore Care Centres" },
+        secondary: { href: "/hospitals-clinics", text: "Explore Care Centres" },
         phoneDesktop: "Call 24×7: 1800 309 0309",
         phoneMobile: "Call Surgical Helpline",
       };
@@ -109,7 +109,7 @@ export default function BlogCtaBanner({
         subtitle:
           "Whether you need a primary clinical consultation, second opinion, or specialized surgical care — our 4,500+ specialists are here for you.",
         primary: { href: "/book-an-appointment", text: "Find a Specialist" },
-        secondary: { href: "/hospitals", text: "Explore Hospitals" },
+        secondary: { href: "/hospitals-clinics", text: "Explore Hospitals" },
         phoneDesktop: "Call 24×7: 1800 309 0309",
         phoneMobile: "Call 24×7 Helpline",
       };
