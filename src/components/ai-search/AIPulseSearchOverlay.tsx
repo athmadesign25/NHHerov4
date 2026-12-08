@@ -1,5 +1,8 @@
 "use client";
 
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
+import { mockDoctors, type DoctorCard } from "./doctorCards";
+import Link from "next/link";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
@@ -19,19 +22,6 @@ interface Message {
   timestamp: number;
 }
 
-interface DoctorCard {
-  id: string;
-  name: string;
-  speciality: string;
-  hospital: string;
-  city: string;
-  experience: string;
-  rating: number;
-  available: string;
-  fee: string;
-  img: string;
-}
-
 interface SymptomAnalysis {
   detectedSymptoms: string[];
   possibleConditions: string[];
@@ -39,13 +29,6 @@ interface SymptomAnalysis {
   urgencyLevel: "routine" | "soon" | "urgent";
   insight: string;
 }
-
-const mockDoctors: DoctorCard[] = [
-  { id: "d1", name: "Dr. Rajiv Menon", speciality: "Cardiology", hospital: "NH Bangalore", city: "Bangalore", experience: "22 Years", rating: 4.9, available: "Available Today", fee: "₹1,500", img: "/assets/doctor_1.png" },
-  { id: "d2", name: "Dr. Priya Sharma", speciality: "Neurology", hospital: "NH Kolkata", city: "Kolkata", experience: "15 Years", rating: 4.8, available: "Tomorrow", fee: "₹1,200", img: "/assets/doctor_2.png" },
-  { id: "d3", name: "Dr. Arun Krishnan", speciality: "Oncology", hospital: "NH Bangalore", city: "Bangalore", experience: "28 Years", rating: 4.9, available: "Available Today", fee: "₹2,000", img: "/assets/doctor_3.png" },
-  { id: "d4", name: "Dr. Shalini Singh", speciality: "General Medicine", hospital: "NH Mumbai", city: "Mumbai", experience: "14 Years", rating: 4.9, available: "Available Today", fee: "₹900", img: "/assets/hero_doctor.png" },
-];
 
 const symptomDB: Record<string, SymptomAnalysis> = {
   fever: { detectedSymptoms: ["Fever", "Possible inflammation"], possibleConditions: ["Viral infection", "Flu / Influenza", "Bacterial infection"], recommendedSpeciality: "General Medicine", urgencyLevel: "soon", insight: "Fever is often a sign of infection. Most cases resolve with rest and hydration, but persistent high fever (>103°F) needs prompt attention." },
@@ -113,7 +96,7 @@ const DoctorResultCard = ({ doc }: { doc: DoctorCard }) => (
         <div className={styles.doctorFee}>{doc.fee}</div>
         <div className={styles.doctorFeeLabel}>Consultation</div>
       </div>
-      <button className={styles.bookBtn}>Book Now</button>
+      <Link className={styles.bookBtn} href={doctorCardBookingHref(doc)}>Book Now</Link>
     </div>
   </div>
 );

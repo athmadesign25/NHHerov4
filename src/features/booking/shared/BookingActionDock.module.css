@@ -4,13 +4,47 @@
 .footer button:disabled { opacity: .5; cursor: not-allowed; }
 .footer :is(button, a):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
 @media (max-width: 767px) {
-  .reserve[data-docked] { height: calc(var(--booking-action-height, var(--space-128)) + var(--space-16)); }
   .footer[data-docked] {
-    position: fixed; z-index: 40; inset: auto 0 0;
+    position: fixed;
+    z-index: 40;
+    inset: auto 0 0;
     padding: var(--space-12) var(--booking-dock-gutter) max(var(--space-12), env(safe-area-inset-bottom));
     border-top: var(--space-1) solid var(--color-border-light);
-    background: var(--color-surface); box-shadow: var(--elevation-2);
+    background: var(--color-surface);
+    box-shadow: var(--elevation-2);
   }
   .content { max-width: var(--booking-dock-max-width); margin-inline: auto; }
 }
 @media (forced-colors: active) { .footer { background: Canvas; color: CanvasText; border-color: CanvasText; } }
+
+.reserve { position: relative; }
+.edge { position: absolute; height: var(--space-1); width: var(--space-1); bottom: 0; pointer-events: none; }
+.footer[data-docked][data-obscured],
+:global(body:has([aria-modal="true"]:not([hidden], [aria-hidden="true"]), dialog[open])) .footer[data-docked] { visibility: hidden; }
+:global(html):has(.footer[data-docked]:not([data-obscured])) {
+  scroll-padding-bottom: calc(var(--booking-action-clearance, var(--space-96)) + var(--space-12));
+}
+@media (min-width: 768px) {
+  /* The real inline row sets the receipt height even as its copy floats. */
+  .inline {
+    transition: opacity var(--duration-moderate) var(--ease-out), transform var(--duration-moderate) var(--ease-out);
+  }
+  .inline[data-floating] {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
+  .footer[data-docked] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--dock-actions-width, 50%), 75%));
+    padding: var(--space-12);
+    width: var(--dock-width, var(--booking-dock-width));
+    left: var(--dock-left, var(--booking-dock-gutter));
+    right: auto;
+    margin-inline: 0;
+    transform-origin: center bottom;
+  }
+  .footer[data-docked]::before { content: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inline, .inline[data-floating] { transition: none; transform: none; }
+}

@@ -213,6 +213,23 @@
 :global([data-mobile-appointment-sheet]) .identity { gap: var(--space-8); }
 
 .headerIdentities { flex: 1; min-width: 0; }
+.headerIdentities[data-member-in-header] {
+  display: grid;
+  grid-template-columns: fit-content(52%) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-24);
+}
+.headerIdentities[data-member-in-header]::before {
+  content: "";
+  grid-area: 1 / 2;
+  block-size: var(--space-40);
+  border-inline-start: var(--space-1) dashed var(--slate-300);
+}
+.headerIdentities[data-member-in-header] .identityText :is(h2, p) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 /* Split the gutter below the portrait so the first control's focus ring
    has clearance inside the scrollable area. */
 :global([data-centered-booking]) .root[data-expanded="true"] {
@@ -280,7 +297,7 @@
 
 .srOnly { position: absolute; width: var(--space-1); height: var(--space-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.root[data-expanded="true"] [data-booking-header="modal"] .identity {
+.root[data-expanded="true"] [data-booking-header="modal"] :is(.headerIdentities[data-member-in-header], .headerIdentities:not([data-member-in-header]) .identity) {
   padding-block-start: var(--space-6);
 }
 .root[data-expanded="true"] [data-appointment-scroll]:has([data-appointment-members="add"]) {

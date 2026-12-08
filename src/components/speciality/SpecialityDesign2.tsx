@@ -2,6 +2,7 @@
 
 import CarouselPagination from "@/components/ui/CarouselPagination";
 import SectionLink from "@/components/ui/SectionLink";
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -2348,7 +2349,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                                 </div>
 
                                 <Link
-                                  href={`/doctors/${doc.id}`}
+                                  href={doctorCardBookingHref({ ...doc, hospital: doc.loc, speciality: doc.spec })}
                                   className={styles.refBookBtnWhite}
                                   onClick={preventDraggedDoctorClick}
                                 >

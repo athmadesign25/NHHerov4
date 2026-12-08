@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import useProfileBookingEntry from "../useProfileBookingEntry";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -33,11 +34,11 @@ export default function DoctorProfileDesign2({ design = 2, doctor: originalDocto
   const sectionNavigation = useRef<DoctorProfileSectionNavigation>(null);
   const mobileSectionNavigation = useRef<DoctorProfileSectionNavigation>(null);
   const [bookingRequest, setBookingRequest] = useState<{ id: number; mode: ConsultationMode; hospital: string }>();
-  const [openRequest, setOpenRequest] = useState(0);
   const bookAt = (mode: ConsultationMode, hospital: string) => setBookingRequest(previous => ({ id: (previous?.id ?? 0) + 1, mode, hospital }));
   const { doctor, content, media, linkedVideos } = getDoctorProfilePresentation(originalDoctor, source);
   const master = !!source?.isSample;
   const bookable = !!getDesign20BookingDoctor(doctor.id) && Object.values(doctor.modes).some(Boolean);
+  const [openRequest, requestBooking] = useProfileBookingEntry(master || bookable);
   const listingFilters = readListingParams(new URLSearchParams(returnTo.split("?")[1] ?? "")).filters;
   const cardContent = getDesign20CardContent(master ? doctor : originalDoctor, {
     specialties: listingFilters.specialties,
@@ -66,7 +67,7 @@ export default function DoctorProfileDesign2({ design = 2, doctor: originalDocto
     <DoctorProfileHero2 doctor={doctor} cardContent={cardContent} qualifications={content.qualifications} returnTo={returnTo}
       expertiseSection={hasExpertise ? "profile-expertise" : undefined} qualificationsSection={hasBackground ? "profile-background" : undefined}
       onSectionNavigate={navigateToSection}
-      onBook={() => setOpenRequest(value => value + 1)} bookable={master || bookable}
+      onBook={requestBooking} bookable={master || bookable}
       share={<ProfileShare className={styles.heroShare} doctorName={doctor.name} profileUrl={doctorProfilePath(doctor)} />} />
     <div className={`${styles.canvas} ${design === 3 && sections.length ? styles.indexLayout : ""}`}>
       {!!sections.length && (design === 3 ? <>

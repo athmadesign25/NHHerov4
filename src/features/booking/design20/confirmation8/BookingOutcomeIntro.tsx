@@ -10,12 +10,14 @@ import styles from "./AppointmentConfirmation8.module.css";
 
 export type BookingOutcome = "confirmed" | "failed" | "cancelled" | "reserved" | "expired";
 
+const heldAppointmentCopy = { title: "Your appointment is reserved", description: "Retry payment to confirm your appointment. If the timer runs out first, we’ll release your slot." };
+
 const copy: Record<BookingOutcome, { title: string; description: string }> = {
   confirmed: { title: "Appointment confirmed", description: "We've sent the details to your registered email and phone number." },
-  failed: { title: "Your appointment is reserved", description: "Complete payment to confirm your appointment." },
-  cancelled: { title: "Your appointment is reserved", description: "Complete payment to confirm your appointment." },
-  reserved: { title: "Your appointment is reserved", description: "Complete payment to confirm your appointment." },
-  expired: { title: "Slot released", description: "We couldn't confirm your appointment because payment wasn't completed within 15 minutes. You haven't been charged." },
+  failed: heldAppointmentCopy,
+  cancelled: heldAppointmentCopy,
+  reserved: heldAppointmentCopy,
+  expired: { title: "Slot released", description: "Your 15-minute hold has ended. You haven’t been charged. Choose an available time to book again with this doctor." },
 };
 
 export default function BookingOutcomeIntro({ outcome, titleId, headingRef, seconds = 0, retrySeconds, description: descriptionOverride }: {

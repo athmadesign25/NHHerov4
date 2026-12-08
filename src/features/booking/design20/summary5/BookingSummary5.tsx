@@ -29,10 +29,11 @@ import DrawnCheck from "@/features/booking/shared/DrawnCheck";
 import ExpiredSlotNotice from "../ExpiredSlotNotice";
 import styles from "./BookingSummary5.module.css";
 
-export default function BookingSummary5({ doctor, flow, memberReviewRequest }: {
+export default function BookingSummary5({ doctor, flow, memberReviewRequest, onEditingChange }: {
   doctor: BookingDoctorSummary;
   flow: ReturnType<typeof useDesign20Booking>;
   memberReviewRequest: number;
+  onEditingChange?: (editing: boolean) => void;
 }) {
   const { draft, busy, expired } = flow;
   const { selection } = draft;
@@ -54,6 +55,11 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest }: {
   const pricing = design20Pricing(doctor.fee, draft.discountCode, draft.sponsorshipId, draft.useHealthCredits, design20RegistrationDue(draft));
   const { benefits, setBenefits, toggleCredits } = useBookingBenefits(flow, pricing);
   const locked = busy || draft.stage === "payment";
+  useEffect(() => {
+    if (!onEditingChange) return;
+    onEditingChange(choosingMember || editor || Boolean(benefits));
+    return () => onEditingChange(false);
+  }, [choosingMember, editor, benefits, onEditingChange]);
   useEffect(() => {
     if (!updated) return;
     const timeout = window.setTimeout(() => setUpdated(false), 4000);
@@ -77,14 +83,17 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest }: {
   return <>
     <MotionConfig reducedMotion="user" transition={{ duration: duration.emphasis, ease: ease.out }}>
     <LayoutGroup id={id}>
-    <div ref={container} className={styles.layout} data-summary-design="5" aria-label="Booking summary">
+    <div ref={container} className={styles.layout} data-summary-design="5" data-booking-dock-frame aria-label="Booking summary">
       <section className={styles.appointmentGroup} aria-labelledby={`${id}-appointment-heading`}>
         <h2 id={`${id}-appointment-heading`}>Appointment details</h2>
         <motion.div className={styles.details} layout={reducedMotion ? false : "size"}>
         <motion.div className={styles.detailItems} layout={reducedMotion ? false : "position"}>
         {member && <div ref={memberIdentity} className={styles.identity} data-transferring={Boolean(transfer) || undefined}><BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials /><div><h3 className={styles.value} ref={memberHeading} tabIndex={-1}><span className={styles.srOnly}>Booking for </span>{member.patient.name}</h3><p className={styles.supporting}>{memberDescription(member.patient)}</p></div></div>}
         <div className={styles.identity}><BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" /><div><h3 className={styles.value}>{doctor.name}</h3><p className={styles.supporting}>{doctor.speciality}</p></div></div>
-        <div className={styles.detailRow}><span className={styles.detailIcon}>{selection.mode === "hospital" ? <MapPin size={20} aria-hidden /> : <Video size={20} aria-hidden />}</span><div><p className={styles.value}>{selection.mode === "hospital" ? <ClinicLocationName location={selection.hospital} directions={<HospitalDirections location={selection.hospital} />} /> : "Video consultation"}</p></div></div>
+        <div className={styles.detailRow} data-summary-location={selection.mode}>
+          <span className={styles.detailIcon}>{selection.mode === "hospital" ? <MapPin size={20} aria-hidden /> : <Video size={20} aria-hidden />}</span>
+          <div><p className={styles.value}>{selection.mode === "hospital" ? <ClinicLocationName location={selection.hospital} directions={<HospitalDirections location={selection.hospital} />} /> : "Video consultation"}</p></div>
+        </div>
         <div className={styles.detailRow} data-summary-slot data-slot-expired={expired || undefined}>
           <span className={styles.detailIcon}><CalendarDays size={20} aria-hidden /></span>
           <div className={styles.slotCopy}>
@@ -118,7 +127,7 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest }: {
       </section>
       <div className={styles.payment}>
         <SummaryBenefits pricing={pricing} discountCode={draft.discountCode} useHealthCredits={Boolean(draft.useHealthCredits)} disabled={locked || choosingMember} onOpen={setBenefits} onToggleCredits={toggleCredits} />
-        <PaymentDetails pricing={pricing} mode={selection.mode} allowed={doctor.paymentMethods} busy={busy} disabled={locked || Boolean(feedback)} obscured={choosingMember || Boolean(benefits) || draft.stage === "payment"} feedback={feedback} memberFeedback={memberFeedback} onDismissMemberFeedback={dismissMemberFeedback} recovery={Boolean(draft.paymentRecovery)} onSubmit={payment => { void flow.submitReview(payment); }} />
+        <PaymentDetails pricing={pricing} mode={selection.mode} allowed={doctor.paymentMethods} busy={busy} disabled={locked || Boolean(feedback)} obscured={choosingMember || editor || Boolean(benefits) || draft.stage === "payment"} feedback={feedback} memberFeedback={memberFeedback} onDismissMemberFeedback={dismissMemberFeedback} recovery={Boolean(draft.paymentRecovery)} onSubmit={payment => { void flow.submitReview(payment); }} />
       </div>
     </div>
     </LayoutGroup>

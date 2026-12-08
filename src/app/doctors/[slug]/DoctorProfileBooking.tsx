@@ -11,6 +11,7 @@ import { getDesign20BookingDoctor } from "@/features/search/design20Directory";
 import { doctorListingParams } from "@/features/search/doctorListingNavigation";
 import type { ConsultationMode, DoctorListingItem } from "@/features/search/doctorListing";
 import { duration, ease } from "@/lib/motion";
+import { finishProfileBookingEntry } from "./useProfileBookingEntry";
 import useProfileDockReveal from "./useProfileDockReveal";
 import DoctorProfileCallMenu from "./DoctorProfileCallMenu";
 import styles from "./DoctorProfileBooking.module.css";
@@ -44,7 +45,7 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
     setLocationEntry(location);
     const focused = document.activeElement;
     externalTrigger.current = focused instanceof HTMLElement ? focused : null;
-    bookingSource.current = dock.current?.dataset.reveal === "hidden"
+    bookingSource.current = dock.current && dock.current.dataset.reveal !== "visible"
       ? dock.current.closest("[data-doctor-profile]")?.querySelector("[data-profile-hero-action]") ?? null
       : sourceSurface.current;
     setExpanded(true);
@@ -55,6 +56,10 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
   useEffect(() => {
     if (openRequest && available) open();
   }, [openRequest, available, open]);
+  const close = () => {
+    setExpanded(false);
+    finishProfileBookingEntry();
+  };
   const restoreFocus = useCallback(() => {
     requestAnimationFrame(() => {
       const trigger = externalTrigger.current;
@@ -108,7 +113,7 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
     <AnimatePresence onExitComplete={restoreFocus}>
       {expanded && bookingDoctor && <ExpandingDoctorBooking key={`${doctor.id}-${locationEntry?.id ?? "profile"}`} sourceCardRef={bookingSource} returnFocusRef={externalTrigger}
         entryHospital={locationEntry?.mode === "hospital" ? locationEntry.hospital : undefined}
-        doctor={bookingDoctor} onSelectionChange={rememberPractice} preserveEntry resume={resume} returnTo={returnTo} onClose={() => setExpanded(false)}
+        doctor={bookingDoctor} onSelectionChange={rememberPractice} preserveEntry resume={resume} returnTo={returnTo} onClose={close}
         initialSelection={design20RequestedSelection(bookingDoctor, bookingParams)} />}
     </AnimatePresence>
   </>;

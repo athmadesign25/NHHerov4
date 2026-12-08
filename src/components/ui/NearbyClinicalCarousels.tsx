@@ -7,7 +7,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import { procedureDoctorBookingHref } from "@/app/procedures/bookingLinks";
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import { facilityCarouselSlides } from "@/components/facility/facilityCarouselSlides";
 import { HospitalCard } from "@/components/ui/HospitalCarousel";
 import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
@@ -153,7 +153,7 @@ export function NearbySpecialistsCarousel({
 
                   {doc.actionHref?.startsWith("tel:") ? <a href={doc.actionHref} className={styles.bookBtn} aria-label={`Call about ${doc.name}`}>
                     {actionIcon}<span>{actionLabel}</span>
-                  </a> : <Link href={doc.actionHref ?? directoryHref ?? procedureDoctorBookingHref(doc.name)} className={styles.bookBtn}>
+                  </a> : <Link href={doc.actionHref ?? directoryHref ?? doctorCardBookingHref(doc)} className={styles.bookBtn}>
                     {actionIcon}<span>{actionLabel}</span>
                   </Link>}
                 </div>
