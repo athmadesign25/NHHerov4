@@ -1352,11 +1352,8 @@
 
 @media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .packageCardCompact {
-    /* Left padding + fact icon + gap + "Reports within" + breathing room. */
-    --package-artwork-copy-width: calc(var(--space-128) + var(--space-48));
-    --package-artwork-share: 52%;
-    /* Below the title line: the photo starts where the title row ends. */
-    --package-artwork-top: var(--space-64);
+    --package-artwork-copy-width: calc(var(--space-128) + var(--space-32) + var(--space-4));
+    --package-artwork-title-depth: var(--space-80);
   }
 
   .packageCardCompact .packageCardContent,
@@ -1366,9 +1363,7 @@
   }
 
   .packageCardCompact .packageCardTitle { white-space: normal; }
-  .packageCardCompact .packageCardAudience { white-space: normal; max-width: calc(var(--package-artwork-copy-width) - var(--space-16)); }
-  /* Diabetes and bone artwork sit on the right of their files, so a narrower box keeps that edge. */
-  .packageCardCompact :is(.packageCardImageTall, .packageCardImageShort) { object-position: right bottom; }
+  .packageCardCompact .packageCardAudience { white-space: normal; max-width: var(--package-artwork-copy-width); }
 }
 
 @media (640px < width <= 1024px), (1024px < width <= 1366px) and (pointer: coarse) {

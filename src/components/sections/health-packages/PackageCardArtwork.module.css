@@ -1,19 +1,20 @@
 @media (width < 1440px) {
-  /* Below 1440px the title owns a full-width row, the facts keep a fixed text
-     column on the left, and the photo fills what is left below the title,
-     anchored to the bottom-right corner, so text and photo never meet.
-     A context tunes the geometry through the three custom properties. */
   .compactCard .artwork {
-    inset-block: auto 0;
-    width: min(
-      var(--package-artwork-share, 56%),
-      calc(100% - var(--package-artwork-copy-width, calc(var(--space-128) + var(--space-48))))
-    );
-    height: calc(100% - var(--package-artwork-top, calc(var(--space-64) + var(--space-8))));
+    /* Place the PNG's existing top crop on the card edge. Feather the left
+       side and the area behind the heading while keeping the subject visible. */
+    --package-artwork-mask:
+      linear-gradient(to right, transparent, var(--black) var(--space-40)),
+      radial-gradient(ellipse 100% var(--package-artwork-title-depth, var(--space-96)) at left top,
+        transparent 45%, rgba(var(--black-rgb), 0.2) 68%, rgba(var(--black-rgb), 0.65) 88%, var(--black));
+    inset-block: 0;
+    width: min(56%, calc(100% - var(--package-artwork-copy-width, calc(var(--space-128) + var(--space-48)))));
+    height: 100%;
+    object-position: 58% center;
     transform: none;
     transition: none;
-    /* A short fade on the left edge, so a cropped photograph never ends in a hard line. */
-    -webkit-mask-image: linear-gradient(to right, transparent, var(--black) var(--space-24));
-    mask-image: linear-gradient(to right, transparent, var(--black) var(--space-24));
+    -webkit-mask-image: var(--package-artwork-mask);
+    -webkit-mask-composite: source-in;
+    mask-image: var(--package-artwork-mask);
+    mask-composite: intersect;
   }
 }

@@ -1109,8 +1109,6 @@
     padding-inline-end: var(--space-16);
   }
   .packageCardCompact .packageCardTitle { white-space: normal; }
-  /* Diabetes and bone artwork sit on the right of their files, so a narrower box keeps that edge. */
-  .packageCardCompact :is(.packageCardImageTall, .packageCardImageShort) { object-position: right bottom; }
 }
 
 /* 901–1024px: three cards still fit one row. Two rows plus the stacked
