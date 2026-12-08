@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Phone } from "lucide-react";
+
 import BookingSupportContact from "@/features/booking/shared/BookingSupportContact";
 import { useEdgeSnapDrag } from "@/features/booking/shared/useEdgeSnapDrag";
 import styles from "./DoctorCallToBook.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 /** Reading time for the label after landing on (or refreshing) the listing. */
 const INTRO_MS = 3000;
@@ -44,7 +45,7 @@ export default function DoctorCallToBook({ placement, hidden = false }: { placem
         data-lenis-prevent
         {...fab.handlers}
       >
-        <span className={styles.icon} data-fab-grip><Phone key={fab.landings} aria-hidden="true" /></span>
+        <span className={styles.icon} data-fab-grip><CallIcon key={fab.landings} aria-hidden="true" /></span>
         <span className={styles.label} aria-hidden="true">
           <span className={styles.hint}>Call us to book</span>
           <span className={styles.number}>080 6750 6836</span>

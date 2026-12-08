@@ -21,9 +21,9 @@
    with higher specificity than the composed primary. Values mirror the base's light secondary. */
 .submit.secondary {
   --section-action-text: var(--color-primary);
-  --section-action-bg: rgba(var(--blue-brand-rgb), 0.03);
-  --section-action-border: rgba(var(--blue-brand-rgb), 0.25);
-  --section-action-hover-bg: rgba(var(--blue-brand-rgb), 0.08);
+  --section-action-bg: var(--gradient-secondary);
+  --section-action-border: var(--color-secondary-outline);
+  --section-action-hover-bg: var(--gradient-secondary-hover);
   --section-action-hover-border: var(--color-primary);
 }
 /* The base outlines in currentColor, which is white on a primary fill; keep the ring visible on the light dock. */

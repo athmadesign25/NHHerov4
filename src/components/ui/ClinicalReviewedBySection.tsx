@@ -3,8 +3,8 @@
 import React from "react";
 import { doctorNameSlug } from "@/features/search/doctorProfileUrl";
 import Image from "next/image";
-import Link from "next/link";
-import { ShieldCheck, CheckCircle2, ChevronRight } from "lucide-react";
+import SectionLink from "@/components/ui/SectionLink";
+import { ShieldCheck, CheckCircle2 } from "lucide-react";
 import styles from "./ClinicalReviewedBySection.module.css";
 
 export interface ClinicalSummaryBannerProps {
@@ -95,14 +95,13 @@ export default function ClinicalReviewedBySection({
             Clinically verified in accordance with Narayana Health surgical care protocols, clinical pathways, and evidence-based patient-safety standards.
           </p>
 
-          <Link
+          <SectionLink
             href={`/doctors/${doctorNameSlug(normalizedName)}`}
             aria-label={`View profile of ${normalizedName}`}
             className={styles.profileLink}
           >
-            <span>View profile</span>
-            <ChevronRight size={14} aria-hidden="true" />
-          </Link>
+            View profile
+          </SectionLink>
         </div>
       </div>
     </section>

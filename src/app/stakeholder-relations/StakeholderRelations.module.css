@@ -278,17 +278,23 @@
   gap: 8px;
   font-family: var(--font-family);
   font-size: var(--font-size-base);
-  font-weight: 500;
+  font-weight: 600;
   color: var(--blue-brand);
   color: light-dark(var(--blue-brand), var(--color-text-inverse));
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
   overflow-wrap: anywhere;
 }
 
-.contactLink:hover {
-  color: var(--blue-700);
-  color: light-dark(var(--blue-700), var(--color-text-inverse));
+/* The site's tracking link: the underline draws in under the label on hover,
+   the same motion as SectionLink. */
+:is(.contactLink, .docLink) > span {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% var(--space-1) no-repeat;
+  transition: background-size var(--duration-emphasis) var(--ease-spring);
+}
+:is(.contactLink, .docLink):is(:hover, :focus-visible) > span { background-size: 100% var(--space-1); }
+:is(.contactLink, .docLink):hover { text-decoration: none; }
+@media (prefers-reduced-motion: reduce) {
+  :is(.contactLink, .docLink) > span { transition: none; }
 }
 
 @media (max-width: 640px) {
@@ -410,7 +416,6 @@
 .docList li:last-child .docLink { border-bottom: none; }
 
 .docLink svg { flex-shrink: 0; margin-top: 2px; }
-.docLink:hover { color: var(--blue-700); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ── Board committees ── */
 .committeeGrid {

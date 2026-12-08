@@ -44,13 +44,16 @@
   border: none;
   cursor: pointer;
   outline: none;
-  transition: all var(--duration-base) var(--ease-spring);
+  transition: background-color var(--duration-base) var(--ease-out),
+    translate var(--duration-base) var(--ease-out);
   box-sizing: border-box;
 }
 
+/* The FAB's own hover: a light blue wash behind the tile. The lift matches the
+   shared action button. */
 .floatingBoxItem:hover {
   background: rgba(var(--blue-brand-rgb), 0.05);
-  transform: translateY(-2px);
+  translate: 0 calc(-1 * var(--space-2));
 }
 
 .boxIconWrap {
@@ -62,33 +65,37 @@
   justify-content: center;
   flex-shrink: 0;
   border-radius: var(--radius-sm);
-  background: linear-gradient(149deg, var(--color-surface), var(--slate-100));
+  /* Secondary tile: the shared secondary gradient, outlined, with a glass highlight. */
+  --shadow-rgb: var(--blue-brand-rgb);
+  background: var(--gradient-secondary);
   color: var(--color-primary);
-  box-shadow: var(--elevation-1);
-  transition: transform var(--duration-base) var(--ease-spring), box-shadow var(--duration-base) ease;
+  box-shadow: var(--shadow-inset-highlight), var(--elevation-1);
+  transition: box-shadow var(--duration-base) var(--ease-out);
   overflow: hidden;
 }
 
+/* Primary tile: the same gradient as every primary button. */
 .primaryIcon {
-  background: linear-gradient(149deg, rgba(var(--blue-brand-rgb), 0.92) 0%, rgba(var(--blue-900-rgb), 0.98) 100%);
+  background: var(--gradient-primary);
   color: var(--color-text-inverse);
-  box-shadow: 0 var(--space-4) var(--space-14) rgba(var(--blue-brand-rgb), 0.28);
+  box-shadow: var(--elevation-2);
 }
 
 .boxIconWrap:not(.primaryIcon, .emergencyIcon) {
-  outline: var(--space-1) solid rgba(var(--blue-brand-rgb), 0.2);
+  outline: var(--space-1) solid var(--color-secondary-outline);
   outline-offset: calc(-1 * var(--space-1));
 }
 
-.floatingBoxItem:hover .boxIconWrap {
-  transform: scale(1.08);
-  box-shadow: 0 var(--space-6) calc(var(--space-16) + var(--space-2)) rgba(var(--blue-brand-rgb), 0.45);
-}
+/* Hover steps the elevation ramp, as the buttons do. */
+.floatingBoxItem:hover .boxIconWrap { box-shadow: var(--shadow-inset-highlight), var(--elevation-3); }
+.floatingBoxItem:hover :is(.primaryIcon, .emergencyIcon) { box-shadow: var(--elevation-3); }
 
 /* Live Pulse Lottie Animation Frame */
+/* Sized against the 24px glyphs in the other tiles: the animation fills its
+   whole box, so it reads balanced a little larger than they are. */
 .pulseLottieBox {
-  width: 32px;
-  height: 32px;
+  width: calc(var(--space-24) + var(--space-2));
+  height: calc(var(--space-24) + var(--space-2));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -251,10 +258,11 @@
     place-items: center;
     min-height: var(--booking-mobile-cta-height);
     width: var(--booking-mobile-cta-height);
-    border: var(--space-1) solid var(--color-border);
+    border: var(--space-1) solid var(--color-secondary-outline);
     border-radius: var(--radius-sm);
     color: var(--color-primary);
-    background: var(--color-surface);
+    background: var(--gradient-secondary);
+    box-shadow: var(--shadow-inset-highlight);
     text-decoration: none;
     transition: background-color var(--duration-fast) var(--ease-out);
     flex-shrink: 0;
@@ -268,26 +276,36 @@
   }
 
   .callAction:active {
-    background: var(--color-bg-alt);
+    background: var(--gradient-secondary-hover);
   }
 
+  /* Labelled Pulse action: the same outlined secondary as the call button,
+     with the animation as its icon. */
   .pulseAction {
-    display: grid;
-    place-items: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-6);
     min-height: var(--booking-mobile-cta-height);
-    width: var(--booking-mobile-cta-height);
-    border: var(--space-1) solid var(--color-border);
+    padding-inline: var(--space-10) var(--space-12);
+    color: var(--color-primary);
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
+    line-height: var(--leading-normal);
+    white-space: nowrap;
+    border: var(--space-1) solid var(--color-secondary-outline);
     border-radius: var(--radius-sm);
-    background: var(--color-surface);
+    background: var(--gradient-secondary);
+    box-shadow: var(--shadow-inset-highlight);
     cursor: pointer;
-    padding: 0;
     transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out);
     flex-shrink: 0;
   }
 
   .pulseAction:active {
     transform: scale(0.96);
-    background: var(--color-bg-alt);
+    background: var(--gradient-secondary-hover);
   }
 
   .mobilePulseLottieBox {
@@ -304,6 +322,7 @@
     white-space: nowrap;
     flex: 1 1 auto;
   }
+  .summary .primary { --section-button-padding: var(--space-12); gap: var(--space-6); }
 
   .emergencyTitle {
     margin-inline: var(--space-4) auto;
@@ -318,6 +337,20 @@
     --section-button-padding: var(--space-20);
     flex: 0 0 auto;
   }
+}
+
+/* Small phones: three labelled actions need the room. The emergency title gives
+   way to its two actions (the dock region is already labelled "Emergency actions"),
+   and below 375px gaps, padding and type tighten (14px to 12px). */
+@media (max-width: 400px) {
+  .emergencyTitle { display: none; }
+  .summary .emergencyCall { flex: 1 1 auto; }
+}
+@media (max-width: 374px) {
+  .summary { gap: var(--space-6); padding: var(--space-8); }
+  .summary .primary { --section-button-padding: var(--space-8); --section-button-font-size: var(--font-size-xs); gap: var(--space-4); }
+  .summary .pulseAction { gap: var(--space-4); padding-inline: var(--space-6) var(--space-8); font-size: var(--font-size-xs); }
+  .summary .mobilePulseLottieBox { width: var(--space-20); height: var(--space-20); }
 }
 .floatingBoxItem .emergencyIcon { --shadow-rgb: var(--red-emergency-rgb); background: var(--red-emergency-dark); color: var(--color-text-inverse); box-shadow: var(--elevation-2); }
 .floatingBoxItem:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }

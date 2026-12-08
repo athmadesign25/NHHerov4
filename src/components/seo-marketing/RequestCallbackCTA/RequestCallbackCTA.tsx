@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { PhoneCall, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import styles from "./RequestCallbackCTA.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 export default function RequestCallbackCTA() {
   const [submitted, setSubmitted] = useState(false);
@@ -44,7 +45,7 @@ export default function RequestCallbackCTA() {
           />
         </div>
         <button type="submit" className={styles.btn}>
-          <PhoneCall size={16} />
+          <CallIcon size={16} />
           Request a Callback
         </button>
       </form>

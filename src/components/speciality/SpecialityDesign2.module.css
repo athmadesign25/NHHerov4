@@ -4501,3 +4501,11 @@
 @media (max-width: 768px) {
   .featuredCarouselArrows { display: none; }
 }
+
+/* The doctor rail scrolls sideways, and overflow-x forces overflow-y to clip,
+   so the hover lift was cut off along the top edge. Room for the lift inside
+   the scroller, pulled back up so the rail does not move. */
+.featuredDoctorsContainer {
+  padding-top: var(--space-8) !important;
+  margin-top: calc(-1 * var(--space-8)) !important;
+}

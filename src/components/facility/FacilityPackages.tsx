@@ -2,10 +2,11 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
-import { Phone, X } from "lucide-react";
+import { X } from "lucide-react";
 import FacilityHeading from "./FacilityHeading";
 import type { FacilityProfile } from "./profileTypes";
 import styles from "./FacilityProfile.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 type Package = FacilityProfile["packages"][number] & { detailUrl?: string };
 export default function FacilityPackages({ packages, phone, name }: { packages: Package[]; phone: string; name: string }) {
@@ -39,7 +40,7 @@ export default function FacilityPackages({ packages, phone, name }: { packages: 
         <div className={styles.dialogBody}>
           <p>{selected.description}</p>
           {selected.code && <p>Package code <strong>{selected.code}</strong></p>}
-          <a className={styles.primaryButton} href={call}><Phone size={16} /> Enquire about this package</a>
+          <a className={styles.primaryButton} href={call}><CallIcon size={16} /> Enquire about this package</a>
         </div>
       </>}
     </dialog>

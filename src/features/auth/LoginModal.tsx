@@ -404,24 +404,6 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
                 {termsError && <p id={`${termsId}-error`} className={styles.termsError} role="alert">Please agree to the Terms of Use and Privacy Notice to continue.</p>}
               </div>
 
-              {/* Divider */}
-              {purpose !== "history" && activeTab === "email" && <>
-              <div className={styles.methodDivider}>OR</div>
-
-              {/* Google Button */}
-              <button
-                type="button"
-                onClick={completeLogin}
-                className={styles.googleAction}
-
-              >
-                <img
-                  src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-                  alt=""
-                />
-                Sign in with Google
-              </button>
-              </>}
 
                 </>
               ) : (

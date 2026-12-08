@@ -7,6 +7,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import { useEdgeSnapDrag } from "./useEdgeSnapDrag";
 import styles from "./BookingSupportContact.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 const SUPPORT_NUMBER = "08067506836";
 const FEEDBACK_MS = 2000;
@@ -133,7 +134,7 @@ export default function BookingSupportContact({ combined = false, journey = fals
         </button>
         <a className={styles.combinedCall} href={`tel:${SUPPORT_NUMBER}`}
           aria-label="Call hospital support to book an appointment, 080 6750 6836" title="Call hospital support to book">
-          <Phone className={styles.combinedIcon} aria-hidden="true" />
+          <CallIcon className={styles.combinedIcon} aria-hidden="true" />
         </a>
       </div>
       <span className={styles.status} role="status">
@@ -176,7 +177,7 @@ export default function BookingSupportContact({ combined = false, journey = fals
           </motion.span>}
         </AnimatePresence>
         <motion.span layout={reduceMotion ? false : "position"} className={styles.phoneIcon} aria-hidden="true">
-          <Phone />
+          <CallIcon  />
         </motion.span>
       </motion.a>
       <span className={status === "error" ? styles.error : styles.status} role="status">

@@ -3,7 +3,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import LoginModal from "@/features/auth/NavbarLoginModal";
+import LoginModal from "@/features/auth/LoginModal";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import AccountMenu from "./AccountMenu";
 import HeroTopAtmosphere from "@/components/ui/HeroTopAtmosphere";
@@ -16,6 +16,7 @@ import { duration } from "@/lib/motion";
 import { isHomeRoute } from "@/lib/homeRoutes";
 import styles from "./Navbar.module.css";
 import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
+import CallIcon from "@/components/ui/icons/CallIcon";
 import { TriangleAlert } from "@/components/animate-ui/icons/hugeicons/triangle-alert";
 
 import MobileMegaMenu from "./navigation/MobileMegaMenu";
@@ -394,7 +395,7 @@ export default function Navbar() {
           <div className={styles.mobileActionGroup}>
             {!isMobileMenuOpen && <>
               <motion.a href="tel:08067506836" className={`${styles.desktopCallUs} ${styles.mobileCallUs}`} aria-label="Call 080 6750 6836" initial="initial" whileHover="animate" whileFocus="animate">
-                <PhoneCall animateOnHover />
+                <CallIcon />
                 <span className={styles.tabletPhoneNumber}>080 6750 6836</span>
               </motion.a>
               <Link href="/emergency" className={styles.mobileEmergency} aria-label="Emergency">
@@ -468,7 +469,7 @@ export default function Navbar() {
           </div>
         </div>
       )}
-      <LoginModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} onLoginSuccess={() => setIsLoggedIn(true)} />
+      <LoginModal isOpen={isLoginModalOpen} manageFocus previewOtp onClose={() => setIsLoginModalOpen(false)} onLoginSuccess={() => setIsLoggedIn(true)} />
     </nav>
   );
 

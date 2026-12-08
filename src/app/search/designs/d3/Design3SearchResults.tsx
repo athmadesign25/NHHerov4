@@ -28,7 +28,7 @@ import { AnimatePresence, cubicBezier, motion, useReducedMotion } from "framer-m
 import { duration, ease } from "@/lib/motion";
 import { useDiscoveryHeroMotion } from "../d21/useDiscoveryHeroMotion";
 import type Lenis from "lenis";
-import { ArrowRight,Funnel,Info,PhoneCall,X } from "lucide-react";
+import { ArrowRight, Funnel, Info, X } from "lucide-react";
 import { usePathname,useRouter,useSearchParams } from "next/navigation";
 import { useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore,type ComponentProps,type ComponentType,type MouseEvent } from "react";
 import DoctorFilters from "../../doctors/DoctorFilters";
@@ -57,6 +57,7 @@ import SearchDialog from "./SearchDialog";
 import SearchHeader from "./SearchHeader";
 import SearchState,{ ResultSkeletons } from "./SearchState";
 import SidebarDoctorFilters from "./SidebarDoctorFilters";
+import CallIcon from "@/components/ui/icons/CallIcon";
 const titles: Record<SearchTabId, string> = {
     doctors: "Find the right doctor", hospitals: "Find a hospital or clinic", specialties: "Explore our specialities",
     treatments: "Explore treatments & procedures", packages_tests: "Health packages & tests", articles: "Health articles & insights",
@@ -664,10 +665,10 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     </SearchDialog>}
     {doctorDetails && <SearchDialog key="doctor-details" title={doctorDetails.name} doctorPreview={doctorTab} onClose={() => setDoctorDetails(null)} footer={!live && doctorDetails.modes[mode] === true && directory.some(doctor => doctor.id === doctorDetails.id)
                 ? <button type="button" className={styles.primaryButton} onClick={event => book(event, doctorDetails, mode, false)}>Book appointment <ArrowRight size={16} aria-hidden/></button>
-                : <a className={styles.primaryButton} href={NH_HELPLINE.href}><PhoneCall size={16} aria-hidden/>Contact NH</a>}>
+                : <a className={styles.primaryButton} href={NH_HELPLINE.href}><CallIcon size={16} aria-hidden />Contact NH</a>}>
       {<Design17DoctorDetails doctor={doctorDetails} mode={mode}/>}
     </SearchDialog>}
-    {itemDetails && <SearchDialog key="item-details" title={itemDetails.name} onClose={() => setItemDetails(null)} footer={<a className={styles.primaryButton} href={NH_HELPLINE.href}><PhoneCall size={16} aria-hidden/>Contact NH</a>}>
+    {itemDetails && <SearchDialog key="item-details" title={itemDetails.name} onClose={() => setItemDetails(null)} footer={<a className={styles.primaryButton} href={NH_HELPLINE.href}><CallIcon size={16} aria-hidden />Contact NH</a>}>
       <p>{itemDetails.description || "Further details are currently unavailable."}</p>{itemDetails.hospital && <p>{itemDetails.hospital}</p>}
       {itemDetails.inclusions && <ul className={styles.detailList}>{itemDetails.inclusions.map((value) => <li key={value}>{value}</li>)}</ul>}
       {itemDetails.price && <p>Listed price: {itemDetails.price}. Please confirm with NH before booking.</p>}

@@ -6,18 +6,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
-import {
-  AlertTriangle,
-  Link as LinkIcon,
-  PhoneCall,
-  Calendar,
-  Plus,
-  Minus,
-  Check,
-  ShieldAlert,
-  Stethoscope,
-  Share2,
-} from "lucide-react";
+import { AlertTriangle, Link as LinkIcon, PhoneCall, Calendar, Plus, Minus, Check, ShieldAlert, Stethoscope, Share2 } from "lucide-react";
 import { getSymptomDetailData, SymptomDetailData } from "@/data/symptomsData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
@@ -46,6 +35,7 @@ import {
   DetailSimpleFactsRow,
 } from "@/components/ui/DetailReadingBlocks";
 import styles from "./SymptomDetail.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -311,7 +301,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                         textDecoration: "none",
                       }}
                     >
-                      <PhoneCall size={14} />
+                      <CallIcon size={14} />
                       <span>Call Emergency 24×7</span>
                     </a>
                   </div>

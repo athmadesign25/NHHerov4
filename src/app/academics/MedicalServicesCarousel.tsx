@@ -7,10 +7,11 @@ import CarouselPagination from "@/components/ui/CarouselPagination";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import { Mail, PhoneCall } from "lucide-react";
+import { Mail } from "lucide-react";
 import { HOSPITALS_DIRECTORY_DATA } from "@/data/hospitalsDirectoryData";
 import blog from "@/components/blog/MoreFromOurBlogCarousel.module.css";
 import styles from "./Academics.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 const DETAILS_URL = "https://www.narayanahealth.org/academics";
 const PHONE_DISPLAY = "+91 9844485485";
@@ -102,8 +103,8 @@ export default function MedicalServicesCarousel({ progress }: { progress: Motion
                           <div className={styles.msContactBlock}>
                             <h4 className={styles.msSubheading}>Contact Details</h4>
                             <ul className={styles.msContacts}>
-                              <li><a href={PHONE_HREF}><PhoneCall aria-hidden="true" />{PHONE_DISPLAY}</a></li>
-                              <li><a href={`mailto:${EMAIL}`}><Mail aria-hidden="true" />{EMAIL}</a></li>
+                              <li><a href={PHONE_HREF}><CallIcon aria-hidden="true" /><span>{PHONE_DISPLAY}</span></a></li>
+                              <li><a href={`mailto:${EMAIL}`}><Mail aria-hidden="true" /><span>{EMAIL}</span></a></li>
                             </ul>
                           </div>
                         </div>

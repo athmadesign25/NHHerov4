@@ -34,8 +34,8 @@
 .empty h2, .empty h3 { color: var(--color-text); font-size: var(--font-size-xl); line-height: var(--leading-snug); font-weight: 600; }
 .empty p { font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .catalogNote { margin-top: var(--space-24); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-body); }
-.primary { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-12); min-height: var(--space-48); padding: var(--space-12) var(--space-24); border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-text-inverse); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; cursor: pointer; transition: background var(--duration-fast); text-align: center; }
-.primary:hover { background: var(--color-primary-dark); }
+.primary { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-12); min-height: var(--space-48); padding: var(--space-12) var(--space-24); border: 0; border-radius: var(--radius-md); background: var(--gradient-primary); color: var(--color-text-inverse); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; cursor: pointer; transition: background var(--duration-fast); text-align: center; }
+.primary:hover { background: var(--gradient-primary-hover); }
 .primary:disabled { background: var(--color-primary-light); color: var(--color-text-secondary); cursor: default; }
 .textButton { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); min-height: calc(var(--space-40) + var(--space-4)); padding: var(--space-8) 0; border: 0; background: none; color: var(--color-primary); font-size: var(--font-size-sm); font-weight: 500; line-height: var(--leading-body); cursor: pointer; }
 .textButton:hover { color: var(--color-primary-dark); }

@@ -90,7 +90,7 @@
 @media (hover: hover) { .contactActions .callUs:hover { background: var(--section-action-hover-bg); border-color: var(--section-action-hover-border); } }
 
 .accountDock { position: relative; display: flex; flex-direction: column; gap: var(--space-8); justify-content: center; flex-shrink: 0; padding: var(--space-12) var(--space-20) max(var(--space-12), env(safe-area-inset-bottom)); border-top: var(--space-1) solid color-mix(in srgb, var(--red-500) 30%, var(--color-surface)); background: var(--color-surface); box-shadow: 0 calc(-1 * var(--space-4)) var(--space-16) rgba(var(--navy-900-rgb), 0.08); }
-.accountDock .login { width: 100%; min-width: 0; min-height: var(--space-48); padding: var(--space-12) var(--space-24); border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-text-inverse); }
+.accountDock .login { width: 100%; min-width: 0; min-height: var(--space-48); padding: var(--space-12) var(--space-24); border: 0; border-radius: var(--radius-md); background: var(--gradient-primary); color: var(--color-text-inverse); }
 .rootList > li + li { border-top: var(--space-1) solid var(--color-border); }
 .contactActions .callUs { border-width: calc(var(--space-1) * 1.5); border-color: var(--section-action-border); background: var(--section-action-bg); color: var(--section-action-text); }
 

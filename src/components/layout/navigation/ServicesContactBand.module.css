@@ -9,8 +9,8 @@
 .band a:hover .label::after, .band a:focus-visible .label::after { transform: scaleX(1); }
 .band .emergency { color: var(--red-emergency-dark); }
 .band .emergency:hover { color: var(--red-emergency); }
-.band .bookAppointment { min-height: var(--space-40); padding: var(--space-8) var(--space-16); border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-text-inverse); font-weight: 600; transition: background var(--duration-fast) var(--ease-out); }
-.band .bookAppointment:hover { background: var(--color-primary-dark); color: var(--color-text-inverse); }
+.band .bookAppointment { min-height: var(--space-40); padding: var(--space-8) var(--space-16); border-radius: var(--radius-md); background: var(--gradient-primary); color: var(--color-text-inverse); font-weight: 600; transition: background var(--duration-fast) var(--ease-out); }
+.band .bookAppointment:hover { background: var(--gradient-primary-hover); color: var(--color-text-inverse); }
 .band a:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); border-radius: var(--radius-sm); }
 .mobile { margin-top: var(--space-16); padding: var(--space-12); justify-content: space-between; flex-wrap: wrap; gap: var(--space-12); border-radius: var(--radius-md); }
 .mobile li:last-child { margin-left: auto; }

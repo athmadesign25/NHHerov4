@@ -5,7 +5,6 @@ import { useMemo } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import HospitalCarousel from "@/components/ui/HospitalCarousel";
 import { NearbySpecialistsCarousel } from "@/components/ui/NearbyClinicalCarousels";
 import { defaultDoctorListingUrl } from "@/features/design-preview/doctorJourney";
@@ -21,6 +20,7 @@ import { doctorProfilePath } from "@/features/search/doctorProfileUrl";
 import shared from "./EmergencyPage.module.css";
 import navStyles from "@/components/layout/Navbar.module.css";
 import styles from "./EmergencyLocationContent.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 const CALL = "tel:18003090309";
 const sectionCopy = (text: string) => text.trimEnd().replace(/,\/p>$/, "").replace(/[.。]+$/, "");
@@ -58,7 +58,7 @@ export default function EmergencyLocationContent({ location, cities }: { locatio
         image="/emergency/emergency-team-restored.webp" imageAlt="Narayana Health emergency medicine team"
         className={`${styles.introCard} ${shared.teamFeature}`} leadClassName={styles.introLead} copyClassName={styles.introCopy}>
         {location.intro.map(text => <p key={text}>{text}</p>)}
-        <motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${shared.callButton} ${styles.introCall}`} initial="initial" whileHover="animate" whileFocus="animate"><PhoneCall animateOnHover aria-hidden="true" /><span>Call emergency now</span></motion.a>
+        <motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${shared.callButton} ${styles.introCall}`} initial="initial" whileHover="animate" whileFocus="animate"><CallIcon aria-hidden="true" /><span>Call emergency now</span></motion.a>
       </EmergencyFeatureCard>
     </section>
 
@@ -71,7 +71,7 @@ export default function EmergencyLocationContent({ location, cities }: { locatio
     <div className={`${shared.section} ${shared.container} ${styles.followingSection} ${styles.doctorsSection}`}>
       {doctors.length > 0 ? <NearbySpecialistsCarousel id="emergency-location-doctors" title={sectionCopy(location.doctorTitle)}
         subtitle="Meet our emergency medicine team" doctors={doctors}
-        actionLabel="Call" actionIcon={<PhoneCall animateOnHover aria-hidden="true" />} hideCount sideControls sectionActions viewAllHref={doctorHref} />
+        actionLabel="Call" actionIcon={<CallIcon aria-hidden="true" />} hideCount sideControls sectionActions viewAllHref={doctorHref} />
         : <section aria-labelledby="emergency-city-doctors-title"><div className={shared.sectionHeader}><h2 id="emergency-city-doctors-title" className={shared.sectionTitle}>{sectionCopy(location.doctorTitle)}</h2></div><div className={shared.centerAction}><SectionLink href={doctorHref}>View all doctors</SectionLink></div></section>}
     </div>
 
@@ -92,7 +92,7 @@ export default function EmergencyLocationContent({ location, cities }: { locatio
         })}
       </div>
       <div className={styles.whyFooter}>{why.length > 1 && <p>{why[why.length - 1]}</p>}
-        <motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${shared.callButton}`} initial="initial" whileHover="animate" whileFocus="animate"><PhoneCall animateOnHover aria-hidden="true" /><span>Call emergency</span></motion.a>
+        <motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${shared.callButton}`} initial="initial" whileHover="animate" whileFocus="animate"><CallIcon aria-hidden="true" /><span>Call emergency</span></motion.a>
       </div>
     </section>
 
@@ -103,7 +103,7 @@ export default function EmergencyLocationContent({ location, cities }: { locatio
 
     <BlogCtaBanner sectionActions bg="transparent" className={shared.closingCta} eyebrow={null} title={`Emergency care in ${location.city}`}
       subtitle="Connect with our emergency team or find a specialist at Narayana Health"
-      primaryBtn={{ href: CALL, text: "Call emergency", icon: <PhoneCall aria-hidden="true" /> }}
+      primaryBtn={{ href: CALL, text: "Call emergency", icon: <CallIcon aria-hidden="true" /> }}
       secondaryBtn={{ href: doctorHref, text: "Find a doctor" }} phoneText="1800 309 0309" phoneHref={CALL} />
   </div>;
 }

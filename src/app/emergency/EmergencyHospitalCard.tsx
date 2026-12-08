@@ -3,8 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
-import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import styles from "./EmergencyPage.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 interface Hospital {
   id: number;
@@ -23,7 +23,7 @@ export default function EmergencyHospitalCard({ hospital }: { hospital: Hospital
     <div className={styles.photoCardCopy}>
       <h3><Link href={`https://www.narayanahealth.org/${hospital.slug}`}>{hospital.name}</Link></h3>
       <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(hospital.address || hospital.name)}`} target="_blank" rel="noopener noreferrer" className={styles.hospitalAddress}><MapPin aria-hidden="true" /><span>{hospital.address || hospital.city}</span></a>
-      <div className={styles.cardActions}><Link href={`/search?q=${encodeURIComponent(hospital.name)}`} className={styles.primaryButton}>Book Appointment</Link><a href="tel:18003090309" className={styles.glassIcon} aria-label={`Call emergency care at ${hospital.name}`}><PhoneCall animateOnHover /></a></div>
+      <div className={styles.cardActions}><Link href={`/search?q=${encodeURIComponent(hospital.name)}`} className={styles.primaryButton}>Book Appointment</Link><a href="tel:18003090309" className={styles.glassIcon} aria-label={`Call emergency care at ${hospital.name}`}><CallIcon /></a></div>
     </div>
   </article>;
 }

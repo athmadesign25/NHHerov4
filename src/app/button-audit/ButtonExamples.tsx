@@ -30,7 +30,7 @@ import dateCard from "@/app/search/designs/d20/DoctorCard.module.css";
 import close from "@/components/ui/SheetCloseButton.module.css";
 import video from "@/components/ui/DoctorOverviewCarousel.module.css";
 import share from "@/components/ui/ShareWidget.module.css";
-import auth from "@/features/auth/NavbarLoginModal.module.css";
+import auth from "@/features/auth/LoginModal.module.css";
 import booking from "@/features/booking/shared/BookingDockSurface.module.css";
 import outcome from "@/features/booking/shared/BookingOutcomeActions.module.css";
 import { DisclosureExample, FilterExample, RailExample, SegmentedExample } from "./ControlExamples";
@@ -143,15 +143,15 @@ export const buttonGroups: Group[] = [
   {
     id: "hero-cards",
     title: "Hero and card actions",
-    scope: "Share the filled and outlined primitives. Keep white for a single action over a scrim, and use a text action where a card has a secondary route.",
+    scope: "Share the filled and outlined primitives. White primary over a scrim, with the outlined glass secondary beside it where a card has a second route.",
     pages: [["Speciality detail", "/specialities/orthopaedics"], ["Symptom cards", "/symptoms"], ["Health articles", "/articles"], ["Hospitals", "/hospitals-clinics"]],
     examples: [
       example("White filled detail hero", "DetailHeroLink · heroButton", control(hero.heroButton, <>Find a specialist <ArrowRight aria-hidden="true" /></>), "media"),
       ...listingVariants.map(([name, label, className]) =>
         example(name, "ListingHeroSection · CTA variants", control(`${listingHero.ctaBtn} ${className}`, <>{label}<ChevronRight className={listingHero.ctaIcon} aria-hidden="true" /></>), "media")),
       example("White single card action", "LibraryPhotoCard · primary", control(photoCard.primary, "Read more"), "media"),
-      example("Pair on a scrim", "LibraryPhotoCard · primary + SectionLink", <div className={styles.controls}>
-        <SectionLink surface="media" className={photoCard.sectionAction}>Find doctors</SectionLink>{control(photoCard.primary, "Read more")}
+      example("Pair on a scrim", "LibraryPhotoCard · secondary + primary", <div className={styles.controls}>
+        {control(photoCard.secondary, "Find doctors")}{control(photoCard.primary, "Read more")}
       </div>, "media"),
       example("Glass card secondary", "LibraryPhotoCard · secondary", control(photoCard.secondary, <><Phone aria-hidden="true" /> Call</>), "media"),
       example("Hospital card primary", "HospitalCarousel · bookBtn", control(hospital.bookBtn, "Book Appointment"), "media"),
@@ -230,7 +230,7 @@ export const buttonGroups: Group[] = [
         {control("", <span className={emergency.tabLabel}>Overview</span>, { role: "tab", "aria-selected": true })}
         {control("", <span className={emergency.tabLabel}>Expertise</span>, { role: "tab", "aria-selected": false })}
       </div>),
-      example("Segmented sign-in method", "NavbarLoginModal · tabs", <SegmentedExample />),
+      example("Segmented sign-in method", "LoginModal · methodSwitch", <SegmentedExample />),
       example("Filter sheet actions", "ArticlesLibrary · sheetResetBtn / sheetApplyBtn", <div className={styles.controls}>
         {control(article.sheetResetBtn, "Reset")}{control(article.sheetApplyBtn, "Apply filters", { "aria-label": "Apply filters" })}
       </div>),
@@ -251,8 +251,7 @@ export const buttonGroups: Group[] = [
       </div>),
       example("Next available slot", "DoctorCard · nextAvailableCta", control(dateCard.nextAvailableCta, "See next available slot")),
       example("Add to calendar", "BookingOutcomeActions · secondary icon action", control(`${outcome.action} ${outcome.secondary}`, <><CalendarDays aria-hidden="true" /> Add to calendar</>)),
-      example("Authentication submit", "NavbarLoginModal · primary", control(auth.primary, "Get OTP")),
-      example("Authentication alternate", "NavbarLoginModal · secondary", control(auth.secondary, "Continue with Google")),
+      example("Authentication submit", "LoginModal · primaryAction", control(auth.primaryAction, "Continue")),
     ],
   },
   {

@@ -142,13 +142,12 @@ export const proposals: Proposal[] = [
     why: "Button is now a thin wrapper over the shared base, so every Button variant is the same rounded rectangle as the CTAs.",
     changes: [
       "Button radius pill → 10; secondary and outline → the light secondary",
-      "Sign-in primary / alternate: pill → 10, md, full width",
+      "Sign-in: the booking-flow login everywhere, 10px radius, no Google button",
       "Quick search option: pill → 10",
     ],
     members: [
       member("Full width", "primary fullWidth"),
       member("Authentication submit", "primary md fullWidth"),
-      member("Authentication alternate", "button md fullWidth"),
       member("Secondary fill", "button"),
       member("Blue outline", "button"),
       member("Emergency fill", "emergency"),

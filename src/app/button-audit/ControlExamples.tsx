@@ -5,7 +5,7 @@ import { ChevronRight, SlidersHorizontal } from "lucide-react";
 import RailScrollButton from "@/components/ui/RailScrollButton";
 import CarouselPagination from "@/components/ui/CarouselPagination";
 import chip from "@/components/ui/LibrarySubFilterTabs.module.css";
-import auth from "@/features/auth/NavbarLoginModal.module.css";
+import auth from "@/features/auth/LoginModal.module.css";
 import styles from "./ButtonAudit.module.css";
 
 export function RailExample({ placement, surface = "light" }: { placement: "top" | "edge"; surface?: "light" | "dark" }) {
@@ -27,9 +27,13 @@ export function FilterExample() {
 
 export function SegmentedExample() {
   const [email, setEmail] = useState(false);
-  return <div className={auth.tabs} role="group" aria-label="Sign-in method">
-    <button type="button" aria-pressed={!email} onClick={() => setEmail(false)}>Mobile</button>
-    <button type="button" aria-pressed={email} onClick={() => setEmail(true)}>Email</button>
+  return <div className={auth.methodSwitch} role="group" aria-label="Sign-in method">
+    {(["Mobile", "Email"] as const).map(method => {
+      const pressed = (method === "Email") === email;
+      return <button key={method} type="button" className={auth.methodOption} aria-pressed={pressed} onClick={() => setEmail(method === "Email")}>
+        {pressed && <span className={auth.methodFill} aria-hidden="true" />}<span>{method}</span>
+      </button>;
+    })}
   </div>;
 }
 

@@ -1474,24 +1474,27 @@
   text-shadow: 0 var(--space-2) var(--space-14) rgba(var(--black-rgb), 0.44);
 }
 
+/* The logo-to-links gap that lines "Find a doctor" up with the page text
+   column. Every page takes it, the homepage included; the values are the
+   derivative pages' --library-gutter less the logo and label padding. */
 @media (min-width: 1400px) {
-  .siteNav[data-align-to-page] .desktopBrandNav { gap: var(--space-48); }
+  .siteNav .desktopBrandNav { gap: var(--space-48); }
 }
 
 @media (min-width: 1200px) and (max-width: 1399px) {
-  .siteNav[data-align-to-page] .desktopBrandNav {
-    gap: calc(var(--library-gutter) - var(--space-24) - var(--space-128) - var(--space-6));
+  .siteNav .desktopBrandNav {
+    gap: calc(var(--space-64) - var(--space-24) - var(--space-6));
   }
-  .siteNav[data-align-to-page] .desktopCallUs { --section-button-padding: var(--space-12); }
-  .siteNav[data-align-to-page] .desktopLogin { padding-inline: var(--space-16); }
+  .siteNav .desktopCallUs { --section-button-padding: var(--space-12); }
+  .siteNav .desktopLogin { padding-inline: var(--space-16); }
 }
 
 @media (min-width: 1100px) and (max-width: 1199px) {
-  .siteNav[data-align-to-page] .desktopBrandNav {
-    gap: calc(var(--library-gutter) - var(--space-16) - var(--space-128) - var(--space-2));
+  .siteNav .desktopBrandNav {
+    gap: calc(var(--space-48) - var(--space-16) - var(--space-2));
   }
-  .siteNav[data-align-to-page] .desktopBrandNav .navLink { gap: var(--space-2); }
-  .siteNav[data-align-to-page] .desktopLogin { padding-inline: var(--space-8); }
+  .siteNav .desktopBrandNav .navLink { gap: var(--space-2); }
+  .siteNav .desktopLogin { padding-inline: var(--space-8); }
 }
 
 .tabletPhoneNumber { display: none; }

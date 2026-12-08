@@ -3,12 +3,13 @@
 import SectionLink from "@/components/ui/SectionLink";
 import { useState } from "react";
 import Link from "next/link";
-import { Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import { DetailParagraph } from "@/components/ui/DetailReadingBlocks";
 import FacilityGallery from "./FacilityGallery";
 import FacilityHeading from "./FacilityHeading";
 import type { FacilityProfile } from "./profileTypes";
 import styles from "./FacilityProfile.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 interface Props {
   kind: string;
@@ -32,12 +33,12 @@ export default function FacilityOverview({ name, kind, overview, gallery, contac
           <SectionLink aria-expanded={expanded} aria-controls="overview-more" onClick={() => setExpanded(!expanded)}>{expanded ? "Read less" : "Read more"}</SectionLink>
         </>}
         <address className={styles.contacts}>
-          <div><MapPin /><div>{contact.address}<br /><a className={styles.textLink} href={contact.directions} target="_blank" rel="noreferrer">Get directions</a></div></div>
-          {contact.email && <div><Mail /><a href={`mailto:${contact.email}`}>{contact.email}</a></div>}
+          <div><MapPin /><div>{contact.address}<br /><a className={styles.textLink} href={contact.directions} target="_blank" rel="noreferrer"><span>Get directions</span></a></div></div>
+          {contact.email && <div><Mail /><a href={`mailto:${contact.email}`}><span>{contact.email}</span></a></div>}
         </address>
         <div className={styles.actions}>
           <Link className={styles.primaryButton} href={booking}>Find a doctor</Link>
-          <a className={styles.secondaryButton} href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}><Phone size={16} />{contact.phone}</a>
+          <a className={styles.secondaryButton} href={`tel:${contact.phone.replace(/[^+\d]/g, "")}`}><CallIcon size={16} />{contact.phone}</a>
         </div>
       </div>
     </div>

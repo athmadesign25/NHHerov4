@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { Building2, Phone } from "lucide-react";
+import { Building2 } from "lucide-react";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
 import { buildCardHoverReading } from "@/components/ui/CardTitleText";
@@ -26,6 +26,7 @@ import type { SpecialityLocationData } from "@/data/specialityLocations";
 import sectionButton from "@/components/ui/SectionButton.module.css";
 import facilityStyles from "@/components/facility/FacilityProfile.module.css";
 import styles from "./SpecialityLocationPage.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 const TREATMENTS_SHOWN = 6;
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -84,7 +85,7 @@ export default function SpecialityLocationPage({ data }: { data: SpecialityLocat
             {data.summary.map(text => <DetailParagraph key={text}>{text}</DetailParagraph>)}
             <div className={`${facilityStyles.actions} ${styles.aboutActions}`}>
               <Link className={facilityStyles.primaryButton} href={data.doctorsHref}>Find a doctor</Link>
-              <a className={facilityStyles.secondaryButton} href="tel:18003090309"><Phone aria-hidden="true" />1800 309 0309</a>
+              <a className={facilityStyles.secondaryButton} href="tel:18003090309"><CallIcon aria-hidden="true" />1800 309 0309</a>
             </div>
           </motion.div>
         </div>

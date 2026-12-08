@@ -5,7 +5,7 @@ import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
 import DoctorFAQAccordion from "@/components/ui/DoctorFAQAccordion";
 import faqStyles from "@/components/ui/DoctorFAQAccordion.module.css";
-import { ChevronDown, MapPin, PhoneCall } from "lucide-react";
+import { ChevronDown, MapPin } from "lucide-react";
 import DoctorProfileAvailability from "./DoctorProfileAvailability";
 import DoctorProfileVideos from "./DoctorProfileVideos";
 import DoctorProfileCallback from "./DoctorProfileCallback";
@@ -14,6 +14,7 @@ import type { DoctorListingItem } from "@/features/search/doctorListing";
 import type { DoctorProfileContent } from "@/features/search/doctorProfileContent";
 import { getDesign16HospitalPreview } from "@/features/search/design16HospitalPreview";
 import styles from "./DoctorProfileDetails.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 interface Props { doctor: DoctorListingItem; content: DoctorProfileContent }
 
@@ -74,7 +75,7 @@ export default function DoctorProfileDetails({ doctor, content }: Props) {
 
     <aside className={styles.assistance} aria-label="Appointment assistance">
       <details className={styles.bookingHelp}><summary>Booking help<ChevronDown size={16} aria-hidden /></summary><p>Choose Book appointment to select your hospital, consultation type and time. Sign in when prompted, then choose the member and review your booking. You can edit the appointment before payment.</p></details>
-      <a href="tel:08067506836"><PhoneCall size={16} aria-hidden />Call 080 6750 6836</a>
+      <a href="tel:08067506836"><CallIcon size={16} aria-hidden />Call 080 6750 6836</a>
     </aside>
     <DoctorProfileCallback doctorName={doctor.name} />
   </div>;

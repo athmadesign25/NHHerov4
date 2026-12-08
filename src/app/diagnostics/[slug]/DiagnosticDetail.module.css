@@ -1895,14 +1895,14 @@
   font-size: var(--font-size-xs);
   font-weight: 600;
   color: var(--white);
-  background: var(--blue-brand);
+  background: var(--gradient-primary);
   border-radius: 8px;
   text-decoration: none;
   transition: background 0.18s ease;
 }
 
 .docBookBtn:hover {
-  background: var(--color-primary-dark);
+  background: var(--gradient-primary-hover);
 }
 
 .hospitalsGrid {

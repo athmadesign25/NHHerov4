@@ -1,8 +1,8 @@
 import React from "react";
 import Image from "next/image";
-import Link from "next/link";
+import SectionLink from "@/components/ui/SectionLink";
 import { doctorNameSlug } from "@/features/search/doctorProfileUrl";
-import { ChevronRight, ShieldCheck } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import styles from "@/features/clinical-library/components/ui/MedicallyReviewedBand.module.css";
 
 export interface DoctorReviewer {
@@ -96,10 +96,10 @@ export default function MedicallyReviewedBand({
                 <span className={styles.bullet} aria-hidden>•</span>
                 <span className={styles.department}>{reviewer.specialty}</span>
               </p>
-              <Link href={profileHref} className={styles.profileLink}
+              <SectionLink href={profileHref} className={styles.profileLink} surface={isLight ? "light" : "dark"}
                 aria-label={`View profile of ${reviewer.name}`}>
-                View profile <ChevronRight size={14} aria-hidden="true" />
-              </Link>
+                View profile
+              </SectionLink>
             </div>
           </div>
         </div>

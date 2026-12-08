@@ -6,7 +6,6 @@ import RailScrollButton from "./RailScrollButton";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
 import type { ReactNode } from "react";
 import SectionLink from "./SectionLink";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
@@ -191,19 +190,9 @@ export default function FeaturedDoctorsSection({
                           </span>
                         )}
                       </div>
-                      {hasTopControls ? (
-                        <SectionLink href={profileHref} aria-label={`View profile of ${doc.name}`}>
-                          View profile
-                        </SectionLink>
-                      ) : (
-                        <Link
-                          href={profileHref}
-                          className={specialityStyles.profileLink}
-                          aria-label={`View profile of ${doc.name}`}
-                        >
-                          View profile <ArrowRight size={14} aria-hidden="true" />
-                        </Link>
-                      )}
+                      <SectionLink href={profileHref} aria-label={`View profile of ${doc.name}`}>
+                        View profile
+                      </SectionLink>
                     </div>
                   </div>
                 </div>

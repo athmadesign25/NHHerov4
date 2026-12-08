@@ -105,6 +105,12 @@ section.dynSection { padding-top: var(--space-32); }
 
 .msDetails { margin: 0; font-size: var(--font-size-sm); color: rgba(var(--white-rgb), 0.86); text-shadow: 0 1px 3px rgba(var(--black-rgb), 0.6); }
 .msDetails a, .msContacts a { color: var(--sky-400); font-weight: 600; text-decoration: underline; text-underline-offset: var(--space-2); }
+.msContacts a { text-decoration: none; }
+.msContacts a > span {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% var(--space-1) no-repeat;
+  transition: background-size var(--duration-emphasis) var(--ease-spring);
+}
+.msContacts a:is(:hover, :focus-visible) > span { background-size: 100% var(--space-1); }
 .msDetails a:hover, .msContacts a:hover { color: var(--white); }
 .msDetails a:focus-visible, .msContacts a:focus-visible { outline: var(--space-2) solid var(--sky-400); outline-offset: var(--space-2); }
 
@@ -267,21 +273,12 @@ section.dynSection { padding-top: var(--space-32); }
 .programMeta span { display: inline-flex; align-items: center; gap: var(--space-6, 6px); }
 .programMeta svg { width: 14px; height: 14px; color: var(--slate-500); }
 
+/* The shared tracking link (SectionLink), pinned to the card foot at 14px. */
 .programLink {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-6, 6px);
+  --section-link-size: var(--font-size-sm);
+  align-self: flex-start;
   margin-top: auto;
-  padding-top: var(--space-8);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-primary);
-  text-decoration: none;
 }
-
-.programLink svg { width: 15px; height: 15px; transition: transform var(--duration-base) var(--ease-out); }
-.programLink:hover svg { transform: translateX(3px); }
-.programLink:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 
 @media (max-width: 640px) {
   .programCard { padding: var(--space-16); }

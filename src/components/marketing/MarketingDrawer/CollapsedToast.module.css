@@ -80,7 +80,7 @@
   padding: var(--space-10) var(--space-20);
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--color-primary);
+  background: var(--gradient-primary);
   color: var(--white);
   font-family: inherit;
   font-size: var(--font-size-sm);
@@ -92,7 +92,7 @@
   cursor: pointer;
   transition: background var(--duration-base) var(--ease-out);
 }
-.cta:hover { background: var(--blue-700); }
+.cta:hover { background: var(--gradient-primary-hover); }
 .dismiss {
   position: absolute;
   z-index: 2;

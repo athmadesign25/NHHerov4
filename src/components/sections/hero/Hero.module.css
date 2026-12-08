@@ -452,7 +452,7 @@
   height: 40px;
   border-radius: 10px;
   border: none;
-  background: var(--blue-brand);
+  background: var(--gradient-primary);
   color: var(--color-text-inverse);
   cursor: pointer;
   transition: background var(--duration-base) ease;

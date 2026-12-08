@@ -382,7 +382,7 @@
 }
 .bookNowBtn {
   margin-top: 6px; padding: 7px 14px;
-  background: var(--color-primary); color: #ffffff;
+  background: var(--gradient-primary); color: #ffffff;
   border: none; border-radius: 9999px; font-size: 12px; font-weight: 700;
   cursor: pointer; font-family: inherit; white-space: nowrap; transition: opacity 0.15s;
 }
@@ -2000,8 +2000,8 @@
   font-family: inherit; transition: opacity 0.15s;
 }
 .healthLoginBtn:hover { opacity: 0.92; }
-.healthLoginBtnSecondary { background: transparent; color: var(--blue-brand); border: 1.5px solid var(--blue-brand); }
-.healthLoginBtnSecondary:hover { background: rgba(var(--blue-brand-rgb), 0.06); opacity: 1; }
+.healthLoginBtnSecondary { background: var(--gradient-secondary); color: var(--blue-brand); border: var(--space-1) solid var(--color-secondary-outline); }
+.healthLoginBtnSecondary:hover { background: var(--gradient-secondary-hover); opacity: 1; }
 
 /* ─── UPLOAD BUBBLE ──────────────────────────────────────── */
 .uploadBubble {

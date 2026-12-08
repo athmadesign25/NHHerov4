@@ -3,13 +3,14 @@
    so a context (the nav, a mega menu) can retune them without new classes.
 
    Sizes:    sm 44 · md 48 · lg 52 (default)
-   Variants: button (secondary on light) · dark (secondary on dark: glass)
-             primary · white (lone action on a scrim) · emergency */
+   Variants: button (secondary on light: white to blue-grey gradient, outlined)
+             dark (secondary on dark: glass) · primary (blue to lighter blue gradient)
+             white (lone action on a scrim) · emergency */
 .button {
   --section-action-text: var(--color-primary);
-  --section-action-bg: rgba(var(--blue-brand-rgb), 0.03);
-  --section-action-border: rgba(var(--blue-brand-rgb), 0.25);
-  --section-action-hover-bg: rgba(var(--blue-brand-rgb), 0.08);
+  --section-action-bg: var(--gradient-secondary);
+  --section-action-border: var(--color-secondary-outline);
+  --section-action-hover-bg: var(--gradient-secondary-hover);
   --section-action-hover-border: var(--color-primary);
   --section-action-shadow: none;
   display: inline-flex;
@@ -56,10 +57,11 @@
 .primary {
   composes: button;
   --section-action-text: var(--color-text-inverse);
-  --section-action-bg: var(--color-primary);
-  --section-action-border: var(--color-primary);
-  --section-action-hover-bg: var(--color-primary-dark);
-  --section-action-hover-border: var(--color-primary-dark);
+  /* A transparent border lets the gradient run to the edge. */
+  --section-action-bg: var(--gradient-primary);
+  --section-action-border: transparent;
+  --section-action-hover-bg: var(--gradient-primary-hover);
+  --section-action-hover-border: transparent;
   --section-action-ring: var(--color-primary);
 }
 /* A single action over a scrim: solid white so it reads above any photo. */

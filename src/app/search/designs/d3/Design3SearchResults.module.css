@@ -97,7 +97,7 @@
 .primaryButton, .secondaryButton { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-1); min-height: var(--sp-6); padding: var(--sp-1) var(--sp-2); border-radius: var(--radius-full); font-size: var(--font-size-sm); font-weight: 600; text-decoration: none; text-align: center; transition: color var(--d3-ui-fast, var(--transition-fast)), background-color var(--d3-ui-fast, var(--transition-fast)), border-color var(--d3-ui-fast, var(--transition-fast)); }
 .primaryButton { color: var(--color-text-inverse); background: var(--d3-ui-action, var(--color-primary)); flex: 1; }
 
-.secondaryButton { color: var(--d3-ui-neutral-ink, var(--color-primary)); border: 1px solid var(--d3-ui-border, var(--color-border)); background: var(--color-bg-card); font-weight: 500; }
+.secondaryButton { color: var(--d3-ui-neutral-ink, var(--color-primary)); border: var(--space-1) solid var(--color-secondary-outline); background: var(--gradient-secondary); font-weight: 500; }
 .primaryButton:active { background: var(--d3-ui-action-pressed, var(--color-primary-dark)); }
 .secondaryButton:not(:disabled):active { color: var(--d3-ui-neutral-ink, var(--color-primary-dark)); background: var(--d3-ui-pressed, var(--color-primary-light)); }
 .secondaryButton:disabled { color: var(--color-text-muted); cursor: not-allowed; }

@@ -7,7 +7,6 @@ import HeroBottomBlur from "@/components/ui/HeroBottomBlur";
 import type Lenis from "lenis";
 import { motion, useReducedMotion } from "framer-motion";
 import { Activity, Award, Brain, Clock3, HeartPulse, LayoutList, MapPin, Play, ShieldCheck, Stethoscope, Users, X } from "lucide-react";
-import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import EmergencyCareExplorer from "./EmergencyCareExplorer";
 import EmergencyLocationContent from "./EmergencyLocationContent";
 import EmergencyLocationPicker from "./EmergencyLocationPicker";
@@ -28,6 +27,7 @@ import { duration, ease } from "@/lib/motion";
 import content from "./emergency-content.json";
 import playerStyles from "@/components/ui/DoctorOverviewCarousel.module.css";
 import styles from "./EmergencyPage.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 // Matches the visible number on NH's live banner and its condition callouts.
 // The live banner's underlying 0308 link disagrees with its printed 0309 number.
@@ -224,7 +224,7 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
       <HeroBottomBlur />
       <div className={`${styles.container} ${styles.heroInner}`}><div className={styles.nearLockup}>
         <h1 id="emergency-title" className={styles.nearTitle}><Image src="/emergency/near-campaign-v2.webp" alt="With you. NEAR you. Narayana Emergency Ambulance Response." fill sizes="(max-width: 768px) 384px, 576px" preload className={styles.nearArtwork} /></h1>
-        <div className={styles.heroPhone}><p>One number for every medical need</p><a className={styles.phoneNumber} href={CALL} aria-label={`Call ${PHONE}`}>{PHONE}</a><motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${styles.callButton}`} initial="initial" whileHover="animate" whileFocus="animate"><PhoneCall animateOnHover aria-hidden="true" /><span>Call Now</span></motion.a></div>
+        <div className={styles.heroPhone}><p>One number for every medical need</p><a className={styles.phoneNumber} href={CALL} aria-label={`Call ${PHONE}`}>{PHONE}</a><motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${styles.callButton}`} initial="initial" whileHover="animate" whileFocus="animate"><CallIcon aria-hidden="true" /><span>Call Now</span></motion.a></div>
       </div></div>
     </motion.section>
     </motion.div>

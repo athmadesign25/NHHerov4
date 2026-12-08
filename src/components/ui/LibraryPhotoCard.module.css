@@ -116,7 +116,7 @@
   display: flex;
   gap: var(--space-8);
 }
-/* Shared action button, sm: white for the lone action over the photo, glass (dark) beside it. */
+/* Shared action button, sm: white primary, outlined glass (dark) secondary beside it — the hospital card pair. */
 .primary { composes: white sm from "./SectionButton.module.css"; }
 .secondary { composes: dark sm from "./SectionButton.module.css"; }
 .actions :is(.primary, .secondary) { flex: 1 1 0; --section-button-padding: var(--space-8); }
@@ -198,9 +198,4 @@
 @media (prefers-reduced-motion: reduce) {
   .card, .card::before, .photo, .metadata, .reveal, .actions { transition: none; }
   .card:is(:hover, :focus-within), .card:is(:hover, :focus-within) .photo { transform: none; }
-}
-
-.sectionAction {
-  --section-link-size: var(--font-size-sm);
-  flex: 0 1 auto;
 }

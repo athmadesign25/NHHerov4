@@ -5,7 +5,7 @@ import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
-import { ChevronRight, ChevronLeft, ChevronDown, Check, Shield, Award, Star, Clock, MapPin, ArrowUpRight, ArrowRight, Stethoscope, Home } from "lucide-react";
+import { ChevronRight, ChevronLeft, ChevronDown, Check, Shield, Award, Star, Clock, MapPin, ArrowUpRight, Stethoscope, Home } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { MetricValueReveal } from "@/components/sections/hero/Hero";
@@ -2342,13 +2342,12 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                                     );
                                   })()}
                                 </div>
-                                <Link
+                                <SectionLink
                                   href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                                  className={styles.profileLink}
                                   aria-label={`View profile of ${doc.name}`}
                                 >
-                                  View profile <ArrowRight size={14} aria-hidden="true" />
-                                </Link>
+                                  View profile
+                                </SectionLink>
                               </div>
                             </div>
                           </motion.div>

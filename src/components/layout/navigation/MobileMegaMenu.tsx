@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, useIsPresent } from "framer-motion";
 import { ArrowLeft, ArrowRight, ChevronDown, User, TriangleAlert, Search } from "lucide-react";
-import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import { duration, ease } from "@/lib/motion";
 import { DESKTOP_NAV_ITEMS } from "./menu-data";
 import EditorialMegaMenu from "./EditorialMegaMenu";
@@ -18,6 +17,7 @@ import { mobileMenuLabel } from "./mobile-menu-label";
 import patterns from "./MobileMenuPatterns.module.css";
 import styles from "./MobileMegaMenu.module.css";
 import AccountMenu, { type AccountMember } from "../AccountMenu";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 type Page = "main" | "find-a-doctor" | "hospitals" | "specialities" | "health-library" | "about-us" | "specialty" | "city" | "condition" | "sunday" | "today" | "facility-hospitals" | "facility-clinics";
 const titles: Record<Page, string> = {
@@ -146,7 +146,7 @@ export default function MobileMegaMenu({ onClose, onLogin, loginOpen, isLoggedIn
     </div>
     <div className={styles.accountDock}>
       <div className={styles.contactActions}>
-        <a href="tel:18003090309" className={styles.callUs}><PhoneCall animate aria-hidden="true" />Call us</a>
+        <a href="tel:18003090309" className={styles.callUs}><CallIcon aria-hidden="true" />Call us</a>
         <Link href="/emergency" onClick={onClose} className={styles.emergency}><TriangleAlert aria-hidden="true" />Emergency</Link>
       </div>
       {isLoggedIn ? <AccountMenu mobile tone="light" memberId={memberId} members={members} memberLocked={memberLocked} onMemberChange={onMemberChange} onLogout={onLogout} onNavigate={onClose} /> : <button type="button" onClick={onLogin} className={styles.login}><User aria-hidden="true" />Login</button>}</div>

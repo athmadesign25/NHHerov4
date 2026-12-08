@@ -59,6 +59,13 @@
   --color-health-credit-start: color-mix(in srgb, var(--color-warning) 70%, var(--journey-paper-gold));
   --color-health-credit-end: color-mix(in srgb, var(--color-warning) 30%, var(--journey-paper-gold));
   --gradient-health-credit: linear-gradient(to bottom right, var(--color-health-credit-start), var(--color-health-credit-end));
+  /* Action surfaces. Primary runs brand blue into a lighter blue; secondary runs
+     white into a light blue-grey. Every filled action, icon tile and FAB uses these. */
+  --gradient-primary: linear-gradient(149deg, var(--color-primary) 0%, var(--color-primary-mid) 100%);
+  --gradient-primary-hover: linear-gradient(149deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
+  --gradient-secondary: linear-gradient(149deg, var(--white) 0%, color-mix(in srgb, var(--color-primary) 9%, var(--white)) 100%);
+  --gradient-secondary-hover: linear-gradient(149deg, color-mix(in srgb, var(--color-primary) 4%, var(--white)) 0%, color-mix(in srgb, var(--color-primary) 16%, var(--white)) 100%);
+  --color-secondary-outline: rgba(var(--blue-brand-rgb), 0.25);
   --font-size-5xl: 48px;
   --font-size-6xl: 60px;
   --font-size-7xl: 72px;

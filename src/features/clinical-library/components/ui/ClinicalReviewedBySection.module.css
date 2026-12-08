@@ -213,22 +213,11 @@
   margin: 4px 0 0 0;
 }
 
+/* The shared tracking link (SectionLink) at 14px. The negative block margin
+   keeps its 44px hit area without pushing the card taller. */
 .profileLink {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 6px;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-primary, var(--blue-brand));
-  text-decoration: none;
-  width: fit-content;
-  transition: transform var(--duration-base) ease, color var(--duration-base) ease;
-}
-
-.profileLink:hover {
-  color: var(--blue-900);
-  transform: translateX(2px);
+  --section-link-size: var(--font-size-sm);
+  margin-block: calc(-1 * var(--space-6)) calc(-1 * var(--space-10));
 }
 
 /* ─── EDITORIAL DEMO IMAGE GALLERY / FIGURE GRID ───────────────────────── */

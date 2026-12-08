@@ -597,7 +597,7 @@
     height: 48px;
     border: 0;
     border-radius: var(--radius-full);
-    background: var(--color-primary);
+    background: var(--gradient-primary);
     color: var(--color-text-inverse);
     font-family: inherit;
     font-size: var(--font-size-base);
@@ -608,7 +608,7 @@
   }
 
   .filterDrawerApply:hover {
-    background: var(--color-primary-dark);
+    background: var(--gradient-primary-hover);
   }
 
   .filterDrawerApply:active {

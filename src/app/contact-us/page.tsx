@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Mail, PhoneCall } from "lucide-react";
+import { Mail } from "lucide-react";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import ContactEnquiry from "./ContactEnquiry";
 import LocationFilters from "./LocationFilters";
 import styles from "./Contact.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 export const metadata: Metadata = {
   title: "Contact Us | Narayana Health",
@@ -19,8 +20,8 @@ const introduction = "If you have a question, need medical support, or want to c
 function ContactLinks() {
   return (
     <>
-      <a href="tel:18003090309"><PhoneCall aria-hidden="true" />1800 309 0309</a>
-      <a href={`mailto:${email}`}><Mail aria-hidden="true" />{email}</a>
+      <a href="tel:18003090309"><CallIcon aria-hidden="true" /><span>1800 309 0309</span></a>
+      <a href={`mailto:${email}`}><Mail aria-hidden="true" /><span>{email}</span></a>
     </>
   );
 }
