@@ -19,7 +19,7 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .titleSection {
     padding: var(--section-y) 0 var(--space-48);
   }
@@ -479,7 +479,7 @@
 
 
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .gridSection {
     padding: 0 var(--space-16);
   }
@@ -574,7 +574,7 @@
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .header {
     box-sizing: border-box;
     width: 100%;
@@ -582,7 +582,7 @@
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .centerContent {
     padding-inline: 0;
   }

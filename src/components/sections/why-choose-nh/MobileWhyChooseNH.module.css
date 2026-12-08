@@ -10,7 +10,7 @@
   overflow: hidden;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .section {
     padding: var(--section-y) 0 var(--section-y) 0;
   }
@@ -399,7 +399,7 @@
 }
 
 /* ─── Responsive Tablet + Mobile Bento Grid ───────────────────────────── */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .bentoGrid {
     display: grid !important;
     grid-template-columns: repeat(2, 1fr) !important;
@@ -502,7 +502,7 @@
 
 
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .header {
     box-sizing: border-box;
     width: 100%;

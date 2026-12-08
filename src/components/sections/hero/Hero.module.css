@@ -984,18 +984,6 @@
 @media (max-width: 768px) {
   .hero {
     --hero-width: calc(100vw - var(--sp-4));
-    /* 32px taller than the viewport so the dock drift below has somewhere to
-       travel: the section is pinned at top: 0, so sliding it up by up to
-       26px would otherwise pull its bottom edge clear of the screen and
-       expose a strip of the section behind. The overflow simply sits below
-       the fold. */
-    min-height: calc(100dvh + 32px);
-    height: calc(100dvh + 32px);
-    /* `transform: none !important` used to sit here, which killed the scale
-       AND left the hero completely static while the search composer flew out
-       of it. Scale is instead held at 1 from the component on mobile (see
-       Hero.tsx), leaving transform free for the drift alone. */
-    border-radius: 0 !important;
   }
 
   .headline {
@@ -2705,28 +2693,28 @@
      width and a gap. Without it a 1094x673 window put the search over the
      numbers; from ~1250px wide the 840px cap wins and nothing changes. The
      704px floor keeps the action row on one line; below it the rail yields. */
-  --hero-rail-lane: calc(max(4vw, 40px) + var(--space-128) + var(--space-24));
-  width: min(840px, calc(100vw - 48px), max(704px, calc(100vw - 2 * var(--hero-rail-lane))));
-  height: 132px;
-  margin-bottom: 64px;
+  --hero-rail-lane: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-24));
+  width: min(840px, calc(100vw - var(--space-48)), max(704px, calc(100vw - 2 * var(--hero-rail-lane))));
+  height: calc(var(--space-128) + var(--space-4));
+  margin-bottom: var(--space-64);
 }
 
 /* Short desktop/laptop windows (e.g. 1280x700, 1440x700): keep headline & search cleanly inside fold. */
 @media (min-width: 901px) and (max-height: 780px) {
   .heroStack {
-    gap: clamp(22px, 4.2vh, 44px);
+    gap: clamp(var(--space-24), 4.2vh, var(--booking-mobile-cta-height));
     transform: translateY(clamp(2vh, 5.5vh, 10vh));
   }
   .titleUnit {
-    margin-top: clamp(20px, 6.5vh, 96px);
-    margin-bottom: 6px;
+    margin-top: clamp(var(--space-20), 6.5vh, var(--space-96));
+    margin-bottom: var(--space-6);
   }
   .headline {
     font-size: clamp(28px, 3.6vw, 40px);
   }
   .searchAnchorDesktop {
-    height: 124px;
-    margin-bottom: 24px;
+    height: calc(var(--space-128) - var(--space-4));
+    margin-bottom: var(--space-24);
   }
 }
 
@@ -2736,7 +2724,7 @@
   .heroStack { width: 100%; max-width: 100%; gap: var(--space-48); transform: none; }
   .titleUnit { width: 100%; margin: 0; }
   .subHeadline { margin-bottom: 0; }
-  .searchAnchor { width: 100%; height: var(--space-96); margin-bottom: calc(var(--space-40) + var(--space-16)); }
+  .searchAnchor { width: 100%; height: var(--space-96); margin-bottom: calc(var(--booking-mobile-cta-height) + var(--space-16)); }
 }
 
 /* Landscape phones & ultra-short windows (e.g. 667x375, 844x390). */
@@ -2771,25 +2759,51 @@
   }
   .searchAnchor {
     width: 100%;
-    height: 84px;
-    margin-bottom: 44px;
+    height: calc(var(--space-80) + var(--space-4));
+    margin-bottom: calc(var(--booking-mobile-cta-height) + var(--space-8));
   }
 }
 
-/* Landing stats on phones: the same sideways ticker as the speciality heroes,
-   grouped with the title (24px under the subheadline, 48px above the search).
-   The desktop rail keeps rotating its two groups of four. Hidden on short
-   landscape screens, where the title and the search already fill the fold. */
-.mobileStats { display: none; }
+/* Landing stats on phones: the speciality heroes' sideways ticker, at the foot
+   of the hero under the search and its quick actions (24px below them), on the
+   same blurred dark fold the speciality heroes use. The desktop rail keeps
+   rotating its two groups of four. Hidden on short landscape screens, where
+   the title and the search already fill the fold. */
+.mobileStats,
+.mobileFold { display: none; }
 @media (max-width: 768px) {
   .mobileStats {
     display: block;
-    margin-top: var(--space-8);
-    /* The desktop rail's label tone: the landing video is lighter than the speciality scrims. */
+    width: 100%;
+    margin-top: calc(-1 * var(--space-24));
+    transition: opacity var(--duration-slow) var(--ease-spring), transform var(--duration-slow) var(--ease-spring);
+    /* The desktop rail's label tone. */
     --hero-parameter-label: rgba(var(--white-rgb), 0.85);
     --stat-divider-color: rgba(var(--white-rgb), 0.16);
   }
+  /* HeroParameters brings its own top margin for sitting under a title; here the stack sets the gap. */
+  .mobileStats [data-hero-parameters] { margin-block-start: 0; }
+
+  /* Bottom fold: dark fade plus a progressive blur, so the stats read over any frame of the video. */
+  .mobileFold {
+    display: block;
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 2;
+    height: 42%;
+    pointer-events: none;
+    background: linear-gradient(to bottom,
+      transparent 0%,
+      rgba(var(--navy-900-rgb), 0.35) 45%,
+      rgba(var(--navy-900-rgb), 0.85) 100%);
+    backdrop-filter: blur(var(--space-12));
+    -webkit-backdrop-filter: blur(var(--space-12));
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), 0.6) 35%, var(--black) 70%);
+    mask-image: linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), 0.6) 35%, var(--black) 70%);
+  }
 }
 @media (max-height: 520px) {
-  .mobileStats { display: none; }
+  .mobileStats,
+  .mobileFold { display: none; }
 }

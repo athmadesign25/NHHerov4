@@ -487,6 +487,7 @@
    height, so it automatically grows taller in lockstep as the card itself
    extends on hover — no extra rule needed for that). */
 .packageCardImage {
+  composes: artwork from "./PackageCardArtwork.module.css";
   position: absolute;
   top: 0;
   right: 0;
@@ -913,6 +914,10 @@
   height: 248px;
 }
 
+.packageCardCompact {
+  composes: compactCard from "./PackageCardArtwork.module.css";
+}
+
 .packageCardCompact,
 .packageCardCompact:hover,
 .packageCardCompact:focus-visible {
@@ -950,28 +955,26 @@
   white-space: nowrap;
 }
 
-/* Only a small bump — the direction 1 card's image appeared to grow a lot
-   simply because the card itself got taller under it. */
-.packageCardCompact .packageCardImage {
-  transition: width var(--duration-slow) var(--ease-spring);
-}
+/* The wide layout leaves room for an artwork bump on hover and focus. */
+@media (min-width: 1440px) {
+  .packageCardCompact .packageCardImage {
+    transition: width var(--duration-slow) var(--ease-spring);
+  }
 
-.packageCardCompact:hover .packageCardImage,
-.packageCardCompact:focus-visible .packageCardImage {
-  width: 228px;
-}
+  .packageCardCompact:hover .packageCardImage,
+  .packageCardCompact:focus-visible .packageCardImage {
+    width: 228px;
+  }
 
-/* The sized variants need their own hover widths: the shared 228px above
-   is a grow for the 208px default but a large shrink for these two, which
-   read as the image lurching on hover rather than easing. */
-.packageCardCompact:hover .packageCardImageTall,
-.packageCardCompact:focus-visible .packageCardImageTall {
-  width: 352px;
-}
+  .packageCardCompact:hover .packageCardImageTall,
+  .packageCardCompact:focus-visible .packageCardImageTall {
+    width: 352px;
+  }
 
-.packageCardCompact:hover .packageCardImageShort,
-.packageCardCompact:focus-visible .packageCardImageShort {
-  width: 249px;
+  .packageCardCompact:hover .packageCardImageShort,
+  .packageCardCompact:focus-visible .packageCardImageShort {
+    width: 249px;
+  }
 }
 
 /* White shimmer sweep across the card on hover — replaces the height
@@ -1099,37 +1102,13 @@
   }
 }
 
-/* ═══ Narrower desktops: keep title, facts and photo apart ═════════════════════
-   The compact card keeps its text 150px clear of a 208px photo, which only
-   holds on wide screens; below 1440px the title and the facts ran
-   under the artwork (measured up to 1366px). The title keeps its full-width row, the facts keep a
-   fixed text column, and the photo fills what is left below the title. */
-@media (max-width: 1439px) {
-  .packageCardCompact {
-    /* Left padding + fact icon + gap + "Reports within" + breathing room. */
-    --pkg-text: calc(var(--space-128) + var(--space-48));
-    --pkg-photo-top: calc(var(--space-64) + var(--space-8));
-  }
-  .packageCardCompact .packageCardImage,
-  .packageCardCompact:is(:hover, :focus-visible) :is(.packageCardImage, .packageCardImageTall, .packageCardImageShort) {
-    top: auto;
-    bottom: 0;
-    width: min(56%, calc(100% - var(--pkg-text)));
-    height: calc(100% - var(--pkg-photo-top));
-  }
+@media (width < 1440px) {
   .packageCardCompact .packageCardContent,
   .packageCardCompact:is(:hover, :focus-visible) .packageCardContent {
     max-width: 100%;
     padding-inline-end: var(--space-16);
   }
-  /* Diabetes and bone artwork sit on the right of their files (the diabetes
-     file's left quarter is clear), so a narrower box keeps that edge. */
-  .packageCardCompact :is(.packageCardImageTall, .packageCardImageShort) { object-position: right bottom; }
-  /* A short fade on the photo's left edge, so a cropped photograph never ends in a hard line. */
-  .packageCardCompact .packageCardImage {
-    -webkit-mask-image: linear-gradient(to right, transparent, var(--black) var(--space-24));
-    mask-image: linear-gradient(to right, transparent, var(--black) var(--space-24));
-  }
+  .packageCardCompact .packageCardTitle { white-space: normal; }
 }
 
 /* 901–1024px: three cards still fit one row. Two rows plus the stacked

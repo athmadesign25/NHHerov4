@@ -1761,17 +1761,18 @@
   caret-color: #00C4FF;
   position: relative;
   z-index: 2;
-  padding: 0 8px 0 0;
+  padding: 0;
+  padding-inline-end: var(--space-8);
   margin: 0;
   text-overflow: ellipsis;
 }
 
 .activeTextInputWithClear {
-  padding-right: 40px;
+  padding-inline-end: var(--space-40);
 }
 
 .activeTextInputWithLimit {
-  padding-right: 132px;
+  padding-inline-end: calc(var(--space-128) + var(--space-4));
 }
 
 .activeTextInput::placeholder {
@@ -4804,15 +4805,15 @@
   }
 
   .activeInputRow {
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   .activeTextInput {
-    font-size: 16px;
+    font-size: var(--font-size-base);
   }
 
   .activeTextInput::placeholder {
-    font-size: 14.5px;
+    font-size: var(--font-size-sm);
   }
 
   .landingBottomRow {
@@ -9102,10 +9103,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 12px;
+  gap: var(--space-6);
+  min-height: var(--booking-mobile-cta-height);
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-md);
   background: rgba(22, 28, 36, 0.28);
   backdrop-filter: blur(24px) saturate(125%);
   -webkit-backdrop-filter: blur(24px) saturate(125%);
@@ -9249,14 +9250,14 @@
 /* ── Narrow Phones (iPhone SE 320px/375px, compact Android 360px) ── */
 @media (max-width: 390px) {
   .mwebHeroActionsRow {
-    gap: 6px;
+    gap: var(--space-6);
   }
   .mwebHeroActionBtn {
     min-width: 0;
-    height: 42px;
-    padding: 0 8px;
-    gap: 5px;
-    font-size: 12px;
+    padding-inline: var(--space-8);
+    gap: var(--space-6);
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-normal);
   }
   .mwebHeroActionBtn span {
     overflow: hidden;
@@ -9294,9 +9295,9 @@
     font-size: 14px;
   }
   .mwebHeroActionBtn {
-    height: 36px;
-    padding: 0 10px;
-    font-size: 12.5px;
+    padding-inline: var(--space-10);
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-normal);
   }
   .stateActive,
   .stateResults,
