@@ -264,10 +264,14 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
         </div>
         {firstExecutiveTime && <ExecutiveSlotTag discovery selection={{ ...selection, time: firstExecutiveTime }} />}
       </div>
-      {needsReplacementTime && <p role="alert" className={styles.slotWarning}>
-        <TriangleAlert aria-hidden />
-        <span>That time is no longer available. Choose another time. Your other selections are saved.</span>
-      </p>}
+      <div className={styles.slotWarningRegion} aria-hidden={!needsReplacementTime}>
+        <div className={styles.slotWarningClip}>
+          <p role={needsReplacementTime ? "alert" : undefined} className={styles.slotWarning}>
+            <TriangleAlert aria-hidden />
+            <span>That time is no longer available. Choose another time. Your other selections are saved.</span>
+          </p>
+        </div>
+      </div>
       {waitingForPractice ? <div className={styles.pendingPractice}>
         <div inert aria-hidden>{timeOptions}</div>
         <p role="status">{practices && !selection.specialty

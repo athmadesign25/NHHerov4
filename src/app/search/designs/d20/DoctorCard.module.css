@@ -99,6 +99,20 @@
 .unavailableNotice { margin-top: var(--space-8); padding: var(--space-16); border-radius: var(--radius-md); background: var(--color-slot-unavailable-bg); color: var(--color-text); text-align: center; }
 .expandedNotice { display: grid; place-items: center; flex: 1 0 auto; margin: 0; }
 [data-date-row] + [role="status"] > .unavailableNotice { margin-top: var(--space-20); }
+.slotWarningRegion[aria-hidden="true"] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-centered-booking]) .slotWarningRegion {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: grid-template-rows var(--duration-emphasis) var(--ease-out), opacity var(--duration-base) var(--ease-out);
+  }
+  :global([data-centered-booking]) .slotWarningRegion[aria-hidden="true"] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  :global([data-centered-booking]) .slotWarningClip { min-block-size: 0; overflow: hidden; }
+}
 .slotWarning {
   display: flex;
   align-items: flex-start;
