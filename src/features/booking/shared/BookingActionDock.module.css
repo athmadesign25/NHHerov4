@@ -25,8 +25,14 @@
   scroll-padding-bottom: calc(var(--booking-action-clearance, var(--space-96)) + var(--space-12));
 }
 @media (min-width: 768px) {
-  /* Track where the inline actions would end without reserving space inside the receipt. */
-  .reserve[data-docked] .edge { bottom: calc(0px - var(--inline-action-height, 0px)); }
+  /* The real inline row sets the receipt height even as its copy floats. */
+  .inline {
+    transition: opacity var(--duration-moderate) var(--ease-out), transform var(--duration-moderate) var(--ease-out);
+  }
+  .inline[data-floating] {
+    opacity: 0;
+    transform: translateY(var(--space-4));
+  }
   .footer[data-docked] {
     grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--dock-actions-width, 50%), 75%));
     padding: var(--space-12);
@@ -37,4 +43,8 @@
     transform-origin: center bottom;
   }
   .footer[data-docked]::before { content: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inline, .inline[data-floating] { transition: none; transform: none; }
 }

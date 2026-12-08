@@ -6,6 +6,7 @@ import { getDesign20ProfileDoctor, getDesign20DirectoryDoctor } from "@/features
 import { design20ListingReturnTo } from "@/features/booking/design20/model";
 import { design20DoctorRecoveryUrl } from "@/features/search/design20BookingEntry";
 import { doctorProfilePath, doctorProfileQuery, doctorProfileSlug } from "@/features/search/doctorProfileUrl";
+import { getDiscoveryCardDoctor } from "@/features/search/discoveryCardDoctor";
 import { getDoctorProfileMetadata } from "@/features/search/doctorProfileMetadata";
 import { capturedProfileToDoctor, getCapturedDoctorProfile, getCapturedDoctorProfileBySlug } from "@/features/search/doctorProfileSource";
 import ProfileEntryScroll from "./ProfileEntryScroll";
@@ -21,7 +22,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   // Use the primary directory identity, not a query-selected hospital or user-supplied copy.
   const captured = getCapturedDoctorProfileBySlug(slug);
-  const doctor = getDesign20DirectoryDoctor(slug, captured ? null : doctorProfileQuery(query).get("name")) ?? (captured ? capturedProfileToDoctor(captured) : null);
+  const doctor = getDesign20DirectoryDoctor(slug, captured ? null : doctorProfileQuery(query).get("name")) ?? (captured ? capturedProfileToDoctor(captured) : await getDiscoveryCardDoctor(slug));
   return getDoctorProfileMetadata(doctor);
 }
 
@@ -30,7 +31,7 @@ export default async function DoctorPage({ params, searchParams }: Props) {
   const values = doctorProfileQuery(query);
   const captured = getCapturedDoctorProfileBySlug(slug);
   if (captured) values.delete("name");
-  const doctor = getDesign20ProfileDoctor(slug, values) ?? (captured ? capturedProfileToDoctor(captured) : null);
+  const doctor = getDesign20ProfileDoctor(slug, values) ?? (captured ? capturedProfileToDoctor(captured) : await getDiscoveryCardDoctor(slug, values.get("hospital") ?? ""));
   if (!doctor) return <main className={styles.page}><div className={styles.container}>
     <h1>Find your doctor</h1><Link href={design20DoctorRecoveryUrl(values)}>Browse doctors</Link>
   </div></main>;

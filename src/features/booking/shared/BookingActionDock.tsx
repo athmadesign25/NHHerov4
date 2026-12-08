@@ -9,7 +9,7 @@ import surface from "./BookingDockSurface.module.css";
 import styles from "./BookingActionDock.module.css";
 
 export default function BookingActionDock({ children, label, context, value, dockedMessage, obscured = false, dockRef, onDockChange }: {
-  children: ReactNode;
+  children: ReactNode | ((placement: "inline" | "docked") => ReactNode);
   label: string;
   context: string;
   value?: string;
@@ -27,21 +27,20 @@ export default function BookingActionDock({ children, label, context, value, doc
   const floating = !mobile && docked;
   const localRef = useRef<HTMLDivElement>(null);
   const footer = dockRef ?? localRef;
+  const inline = useRef<HTMLDivElement>(null);
   const reserve = useRef<HTMLDivElement>(null);
   const edge = useRef<HTMLSpanElement>(null);
   const restoreFocus = useRef(-1);
 
   useLayoutEffect(() => {
-    const space = reserve.current;
     const end = edge.current;
-    const row = footer.current;
-    if (!space || !end || !row || mobile) return;
+    if (!end || mobile) return;
     const check = () => {
       const next = end.getBoundingClientRect().bottom > document.documentElement.clientHeight;
       if (next === belowFold) return;
-      if (next && !docked) space.style.setProperty("--inline-action-height", `${space.offsetHeight}px`);
-      restoreFocus.current = Array.from(row.querySelectorAll("a,button")).indexOf(document.activeElement as Element);
-      setExiting(!next && !reduced && restoreFocus.current < 0);
+      const from = belowFold ? footer.current : inline.current;
+      restoreFocus.current = Array.from(from?.querySelectorAll("a,button") ?? []).indexOf(document.activeElement as Element);
+      setExiting(!next && !reduced);
       setBelowFold(next);
     };
     check();
@@ -50,7 +49,7 @@ export default function BookingActionDock({ children, label, context, value, doc
     observer.observe(end);
     window.addEventListener("resize", check);
     return () => { observer.disconnect(); window.removeEventListener("resize", check); };
-  }, [mobile, belowFold, docked, reduced, footer]);
+  }, [mobile, belowFold, reduced, footer]);
 
   useLayoutEffect(() => {
     const row = footer.current;
@@ -73,15 +72,17 @@ export default function BookingActionDock({ children, label, context, value, doc
   }, [floating, footer]);
 
   useLayoutEffect(() => {
-    const row = footer.current;
-    const space = reserve.current;
-    if (!row || !space) return;
     if (restoreFocus.current >= 0 && !obscured) {
-      row.querySelectorAll<HTMLElement>("a,button")[restoreFocus.current]?.focus({ preventScroll: true });
+      const destination = visible ? footer.current : inline.current;
+      destination?.querySelectorAll<HTMLElement>("a,button")[restoreFocus.current]?.focus({ preventScroll: true });
     }
     restoreFocus.current = -1;
+  }, [visible, obscured, footer]);
+
+  useLayoutEffect(() => {
     onDockChange?.(docked && !obscured);
-    if (!docked) return;
+    const row = footer.current;
+    if (!docked || !row) return;
     const root = document.documentElement;
     const measure = () => {
       root.style.setProperty("--booking-action-clearance", `${row.offsetHeight + (parseFloat(getComputedStyle(row).bottom) || 0)}px`);
@@ -92,22 +93,28 @@ export default function BookingActionDock({ children, label, context, value, doc
     return () => { size.disconnect(); root.style.removeProperty("--booking-action-clearance"); };
   }, [docked, mobile, obscured, footer, onDockChange]);
 
-  const interactive = !obscured && (!docked || visible);
+  const interactive = !obscured && visible;
+  const content = (placement: "inline" | "docked") => typeof children === "function" ? children(placement) : children;
   const hiddenPose = { y: "140%", scale: 0.96, opacity: 0 };
   const actions = <motion.div ref={footer} className={`${styles.footer} ${floating ? surface.bar : ""}`}
     initial={floating && !reduced ? hiddenPose : false}
-    animate={!floating || interactive ? "shown" : "hidden"}
+    animate={visible ? "shown" : "hidden"}
     variants={{ shown: { y: "0%", scale: 1, opacity: 1 }, hidden: hiddenPose }}
     transition={{ duration: reduced || !floating ? 0 : visible ? duration.slow : duration.moderate, ease: visible ? ease.out : ease.standard }}
-    onAnimationComplete={pose => { if (pose === "hidden") setExiting(false); }} role="region" aria-label={label}
-    data-enhanced={floating || undefined} data-booking-actions data-docked={docked || undefined}
+    onAnimationComplete={pose => { if (pose === "hidden" && !visible) setExiting(false); }} role="region" aria-label={label}
+    data-enhanced={floating || undefined} data-booking-actions data-docked
     data-obscured={obscured || undefined} inert={!interactive} aria-hidden={!interactive || undefined}>
-    {docked && (dockedMessage ?? (floating && <div className={surface.amount}><span>{context}</span>{value && <strong>{value}</strong>}</div>))}
-    <div className={styles.content}>{children}</div>
+    {dockedMessage ?? (floating && <div className={surface.amount}><span>{context}</span>{value && <strong>{value}</strong>}</div>)}
+    <div className={styles.content}>{content("docked")}</div>
   </motion.div>;
 
   return <div ref={reserve} className={styles.reserve} data-docked={docked || undefined}>
-    {docked ? createPortal(actions, document.body) : actions}
+    {!mobile && <div ref={inline} className={`${styles.footer} ${styles.inline}`} role="region" aria-label={label}
+      data-booking-actions={!docked || undefined} data-floating={belowFold || undefined}
+      inert={belowFold || obscured} aria-hidden={belowFold || obscured || undefined}>
+      <div className={styles.content}>{content("inline")}</div>
+    </div>}
+    {docked && createPortal(actions, document.body)}
     <span ref={edge} className={styles.edge} aria-hidden />
   </div>;
 }

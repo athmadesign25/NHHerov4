@@ -230,8 +230,10 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
       </div>;
   const emptyMessage = <>
     <h4>No slots available for this date</h4>
-    <p>Please select another date.</p>
-    {nextAvailableDate && <button type="button" className={styles.nextAvailableCta} onClick={chooseNextAvailableSlot}>See next available slot</button>}
+    <p>Please select another date to view available slots.</p>
+    {nextAvailableDate && <button type="button" className={styles.nextAvailableCta} onClick={chooseNextAvailableSlot}>
+      Next available: {formatBookingDate(nextAvailableDate, "short")}
+    </button>}
   </>;
   const inlineEmptyDate = !walkInFooter && <div id={`${id}-unavailable-date`} role="status" aria-atomic="true">
     {slots.length === 0 && <><div className={styles.unavailableNotice}>{emptyMessage}</div><WalkInContact /></>}

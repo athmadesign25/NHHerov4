@@ -58,12 +58,18 @@
 .supporting { composes: supporting from "../BookingTypography.module.css"; margin: var(--space-4) 0 0; overflow-wrap: anywhere; }
 .appointmentGroup .supporting { line-height: var(--space-20); }
 .detailRow { composes: detail from "../../shared/BookingRow.module.css"; }
+.detailRow[data-summary-location="hospital"] { align-items: center; }
 .detailIcon { composes: standard from "../BookingDetailIcon.module.css"; }
 .slotCopy { position: relative; }
 .editAction { display: flex; align-items: center; max-width: 100%; }
-/* Keep feedback in a reserved second grid row, outside the tile-aligned slot copy. */
-.detailRow[data-summary-slot] { row-gap: var(--space-4); }
-.detailRow[data-summary-slot][data-slot-expired] { align-items: start; }
+.detailRow[data-summary-slot]:not([data-slot-expired]) {
+  /* Equal outer tracks centre the calendar on the slot line, even while the message fades. */
+  grid-template-rows: 1fr auto 1fr;
+  & > .detailIcon { grid-area: 1 / 1 / -1 / 2; }
+  & > .slotCopy { grid-area: 2 / 2; }
+  & > .updateStatus { grid-row: 3; align-self: start; margin-block-start: var(--space-4); }
+}
+.detailRow[data-summary-slot][data-slot-expired] { align-items: start; row-gap: var(--space-4); }
 .updateStatus { grid-column: 2; min-height: var(--space-16); }
 
 .updated { display: flex; align-items: center; gap: var(--space-4); color: var(--journey-paper-success); font-size: var(--font-size-xs); line-height: var(--space-16); }
