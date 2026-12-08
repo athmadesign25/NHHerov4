@@ -1,0 +1,61 @@
+/* Speciality by city, e.g. /bangalore/cardiac-sciences.
+   Gutters match the treatment library and the emergency city pages. */
+.page {
+  --location-gutter: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-56));
+  background: var(--color-surface);
+  color: var(--color-text);
+  overflow-x: clip;
+}
+.content { background: var(--color-surface); padding-bottom: var(--section-y-sm); }
+.container { width: calc(100% - var(--location-gutter) * 2); margin-inline: auto; }
+.section { padding-top: var(--section-y); scroll-margin-top: calc(var(--nav-height) + var(--space-48)); }
+
+/* The city switcher sits beside the hero button. */
+.heroLocation > div { margin: 0; }
+
+.header { max-width: calc(var(--space-128) * 8); margin: 0 auto var(--space-32); text-align: center; }
+.title { margin: 0 0 var(--space-12); font-size: clamp(var(--font-size-3xl), 3vw, var(--font-size-display)); font-weight: 600; line-height: var(--leading-tight); letter-spacing: -0.025em; text-wrap: balance; }
+.subtitle { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-base); line-height: var(--leading-relaxed); }
+.subtitle + .subtitle { margin-top: var(--space-8); }
+
+/* About: the hospital profile's filmstrip and copy, set on this page's gutter. */
+.about {
+  --library-gutter: var(--location-gutter);
+  --facility-ink: var(--color-text);
+  --facility-secondary: var(--color-text-secondary);
+}
+.about > h2 { padding-inline: var(--location-gutter); }
+.about :is(a, button) > svg { width: var(--space-16); height: var(--space-16); flex: none; }
+.aboutCentres { list-style: none; padding-inline: 0; }
+.aboutCentres > li { display: flex; align-items: flex-start; gap: var(--space-12); color: var(--color-text-secondary); }
+.aboutCentres > li > div { display: grid; gap: var(--space-2); min-width: 0; }
+.aboutCentres span { font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.aboutCentres > .aboutMore { padding-inline-start: calc(var(--space-20) + var(--space-12)); }
+
+.treatmentGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-24); }
+.centerAction { display: flex; justify-content: center; margin-top: var(--space-32); }
+
+.doctors { overflow: visible; }
+/* The bento keeps a 16px inset of its own, so its cards land on the page gutter. */
+.bento { width: calc(100% - var(--location-gutter) * 2 + var(--space-16) * 2); margin-inline: auto; overflow: hidden; }
+
+.closingCta { padding-top: var(--section-y); }
+.closingCta > div { width: calc(100% - var(--location-gutter) * 2); max-width: none; margin-inline: auto; padding-inline: 0; }
+
+@media (max-width: 1100px) {
+  .page { --location-gutter: clamp(var(--space-16), 4vw, var(--space-32)); }
+}
+@media (max-width: 1024px) {
+  .treatmentGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .page { --location-gutter: var(--space-16); }
+  .title { font-size: clamp(var(--font-size-2xl), 5vw, var(--font-size-3xl)); }
+  .header { margin-bottom: var(--space-24); }
+  .heroLocation { width: 100%; }
+}
+@media (max-width: 640px) {
+  .treatmentGrid { grid-template-columns: minmax(0, 1fr); }
+  /* Three cards are enough on a phone; "View all" carries the rest. */
+  .treatmentGrid > :nth-child(n + 4) { display: none; }
+}
