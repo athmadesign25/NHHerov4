@@ -106,8 +106,10 @@ test('a held online payment offers retry and home until the slot expires', () =>
 });
 
 for (const scenario of [
-  { name: 'both methods, failed online payment', methods: ['online', 'hospital'], confirmed: true, pending: true,
-    title: 'Appointment confirmed', actions: ['Retry payment', 'Pay at hospital'], absent: ['Pay online', 'Back to home'] },
+  { name: 'optional online payment failed after hospital booking was confirmed', methods: ['online', 'hospital'], confirmed: true, pending: true,
+    title: 'Appointment confirmed', actions: ['Retry payment', 'Back to home'], absent: ['Pay online', 'Pay at hospital'] },
+  { name: 'online payment failed before confirmation with hospital payment available', methods: ['online', 'hospital'], confirmed: false,
+    title: 'Your appointment is reserved', actions: ['Retry payment', 'Pay at hospital'], absent: ['Pay online', 'Back to home'] },
   { name: 'hospital-only booking', methods: ['hospital'], confirmed: true,
     title: 'Appointment confirmed', actions: ['Back to home'], absent: ['Retry payment', 'Pay online', 'Pay at hospital'] },
   { name: 'online-only failed payment', methods: ['online'], confirmed: false,
@@ -132,7 +134,7 @@ for (const scenario of [
       receipt: scenario.confirmed ? { ref: 'NH-PREVIEW', selection, createdAt: 1796524200000, payment: scenario.payment ?? 'hospital', status: 'confirmed' } : null,
       confirmedPaymentPending: scenario.pending ? 'failed' : undefined,
     };
-    const recovery = scenario.confirmed ? undefined : { status: 'failed', seconds: scenario.expired ? 0 : 600, expired: Boolean(scenario.expired), busy: false, onRetry() {}, onChooseSlot() {} };
+    const recovery = scenario.confirmed ? undefined : { status: 'failed', seconds: scenario.expired ? 0 : 600, expired: Boolean(scenario.expired), busy: false, allowHospitalPayment: scenario.methods.includes('hospital'), onPayAtHospital() {}, onRetry() {}, onChooseSlot() {} };
     const markup = renderToStaticMarkup(createElement(AppointmentConfirmation8, {
       doctor, draft, pricing: design20Pricing(scenario.covered ? '₹250' : doctor.fee, 'NHCARE10', 'nh-staff', true),
       headingRef: { current: null }, recovery, confirmedRetrySeconds: 600, onPayOnline() {}, onPayAtHospital() {},
@@ -145,8 +147,8 @@ for (const scenario of [
       assert.match(markup, /data-outcome="confirmed"/);
       assert.doesNotMatch(markup, /countdownPill|to pay online/);
       assert.doesNotMatch(markup, /Your slot is reserved/);
-      assert.match(markup, /Payment is pending/);
-      assert.match(markup, /Payment pending/);
+      assert.match(markup, /Online payment not completed/);
+      assert.match(markup, /Your appointment is confirmed\. Retry payment or return home\./);
       assert.equal((markup.match(/role="timer"/g) ?? []).length, 0);
     }
     if (scenario.expired) {
@@ -156,7 +158,8 @@ for (const scenario of [
       assert.match(markup, /role="timer"/);
       assert.match(markup, /10:00/);
       assert.match(markup, /left to pay/);
-      assert.match(markup, /to confirm your appointment/);
+      if (scenario.methods.includes('hospital')) assert.match(markup, /choose to pay at the hospital before the timer ends/);
+      else assert.match(markup, /to confirm your appointment/);
     }
     if (scenario.confirmed && !scenario.pending) {
       assert.match(markup, /data-outcome="confirmed"/);

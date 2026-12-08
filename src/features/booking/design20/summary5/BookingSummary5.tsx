@@ -83,7 +83,7 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
   return <>
     <MotionConfig reducedMotion="user" transition={{ duration: duration.emphasis, ease: ease.out }}>
     <LayoutGroup id={id}>
-    <div ref={container} className={styles.layout} data-summary-design="5" aria-label="Booking summary">
+    <div ref={container} className={styles.layout} data-summary-design="5" data-booking-dock-frame aria-label="Booking summary">
       <section className={styles.appointmentGroup} aria-labelledby={`${id}-appointment-heading`}>
         <h2 id={`${id}-appointment-heading`}>Appointment details</h2>
         <motion.div className={styles.details} layout={reducedMotion ? false : "size"}>
@@ -124,7 +124,7 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
       </section>
       <div className={styles.payment}>
         <SummaryBenefits pricing={pricing} discountCode={draft.discountCode} useHealthCredits={Boolean(draft.useHealthCredits)} disabled={locked || choosingMember} onOpen={setBenefits} onToggleCredits={toggleCredits} />
-        <PaymentDetails pricing={pricing} mode={selection.mode} allowed={doctor.paymentMethods} busy={busy} disabled={locked || Boolean(feedback)} obscured={choosingMember || Boolean(benefits) || draft.stage === "payment"} feedback={feedback} memberFeedback={memberFeedback} onDismissMemberFeedback={dismissMemberFeedback} recovery={Boolean(draft.paymentRecovery)} onSubmit={payment => { void flow.submitReview(payment); }} />
+        <PaymentDetails pricing={pricing} mode={selection.mode} allowed={doctor.paymentMethods} busy={busy} disabled={locked || Boolean(feedback)} obscured={choosingMember || editor || Boolean(benefits) || draft.stage === "payment"} feedback={feedback} memberFeedback={memberFeedback} onDismissMemberFeedback={dismissMemberFeedback} recovery={Boolean(draft.paymentRecovery)} onSubmit={payment => { void flow.submitReview(payment); }} />
       </div>
     </div>
     </LayoutGroup>
