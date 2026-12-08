@@ -417,13 +417,17 @@
   position: relative;
   display: inline-flex;
   align-items: center;
+  margin-top: var(--space-4);
   font-family: var(--font-family);
-  font-size: var(--font-size-xs);
+  /* The site's small text link (SectionLink sm): 14/600, one step under the card title. */
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
   font-weight: 600;
   color: var(--color-text-inverse);
   opacity: 0;
-  transform: translateY(10px);
-  transition: all var(--duration-emphasis) var(--ease-spring);
+  transform: translateY(var(--space-10));
+  transition: opacity var(--duration-emphasis) var(--ease-spring),
+    transform var(--duration-emphasis) var(--ease-spring);
 }
 
 .specialityCard:hover .cardAction {
@@ -437,8 +441,8 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -3px;
-  height: 1.5px;
+  bottom: calc(-1 * var(--space-2));
+  height: var(--space-2);
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left center;

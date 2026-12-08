@@ -1098,3 +1098,47 @@
     height: calc(var(--space-128) + var(--space-64));
   }
 }
+
+/* ═══ Narrower desktops: keep title, facts and photo apart ═════════════════════
+   The compact card keeps its text 150px clear of a 208px photo, which only
+   holds on wide screens; below 1440px the title and the facts ran
+   under the artwork (measured up to 1366px). The title keeps its full-width row, the facts keep a
+   fixed text column, and the photo fills what is left below the title. */
+@media (max-width: 1439px) {
+  .packageCardCompact {
+    /* Left padding + fact icon + gap + "Reports within" + breathing room. */
+    --pkg-text: calc(var(--space-128) + var(--space-48));
+    --pkg-photo-top: calc(var(--space-64) + var(--space-8));
+  }
+  .packageCardCompact .packageCardImage,
+  .packageCardCompact:is(:hover, :focus-visible) :is(.packageCardImage, .packageCardImageTall, .packageCardImageShort) {
+    top: auto;
+    bottom: 0;
+    width: min(56%, calc(100% - var(--pkg-text)));
+    height: calc(100% - var(--pkg-photo-top));
+  }
+  .packageCardCompact .packageCardContent,
+  .packageCardCompact:is(:hover, :focus-visible) .packageCardContent {
+    max-width: 100%;
+    padding-inline-end: var(--space-16);
+  }
+  /* Diabetes and bone artwork sit on the right of their files (the diabetes
+     file's left quarter is clear), so a narrower box keeps that edge. */
+  .packageCardCompact :is(.packageCardImageTall, .packageCardImageShort) { object-position: right bottom; }
+  /* A short fade on the photo's left edge, so a cropped photograph never ends in a hard line. */
+  .packageCardCompact .packageCardImage {
+    -webkit-mask-image: linear-gradient(to right, transparent, var(--black) var(--space-24));
+    mask-image: linear-gradient(to right, transparent, var(--black) var(--space-24));
+  }
+}
+
+/* 901–1024px: three cards still fit one row. Two rows plus the stacked
+   benefits ran the third card into the search dock at the bottom of the
+   sticky frame. */
+@media (max-width: 1024px) {
+  .uspList { flex-direction: row; align-items: flex-start; gap: var(--space-32); }
+  .cardStack,
+  .cardStackCompact { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
+  .cardStack .packageCardSlot:last-child { grid-column: auto; max-width: none; justify-self: stretch; }
+  .packageCardCompact .packageCardTitle { font-size: var(--font-size-lg); }
+}
