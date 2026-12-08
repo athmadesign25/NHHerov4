@@ -1,5 +1,6 @@
 "use client";
 
+import { design17PatientAvatar } from "../design17/patients";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import type { SavedPatient } from "../design14/patients";
 import SlotBookingFooter from "./SlotBookingFooter";
@@ -68,6 +69,7 @@ export default function AppointmentBookingPanel({
   id, headingRef, actionRef, editActionRef, expanded = true, compactWhenEmpty = false, onOpen,
   secondaryAction, editingSlot = false, member, memberFeedback, onMemberChange, memberStep,
 }: AppointmentBookingPanelProps) {
+  const memberInHeader = showDoctorImage && !inMobileSheet && !!member;
   const identitySpecialty = selection.specialty ?? doctor.speciality;
   const generatedId = useId();
   const panelId = id ?? generatedId;
@@ -138,14 +140,18 @@ export default function AppointmentBookingPanel({
         initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : duration.base, ease: ease.out, layout: { duration: reduced ? 0 : duration.emphasis, ease: ease.out } }}>
         {!selectingMember && <header className={`${presentation.header} ${showDoctorImage ? styles.doctorHeader : ""}`} data-appointment-header data-booking-header={inMobileSheet ? "sheet" : "modal"}>
-          <div className={styles.headerIdentities}>
-          {showDoctorImage ? <div className={styles.identity}>
-            <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
-            <div className={styles.identityText}>
-              <h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>{doctor.name}</h2>
-              {identitySpecialty && <p title={identitySpecialty}>{identitySpecialty}</p>}
-            </div>
-          </div> : <div><h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>Choose your appointment</h2><p>{doctor.name}</p></div>}
+          <div className={styles.headerIdentities} data-member-in-header={memberInHeader || undefined}>
+            {showDoctorImage ? <div className={styles.identity}>
+              <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
+              <div className={styles.identityText}>
+                <h2 id={`${panelId}-heading`} ref={headingRef} title={doctor.name} tabIndex={-1}>{doctor.name}</h2>
+                {identitySpecialty && <p title={identitySpecialty}>{identitySpecialty}</p>}
+              </div>
+            </div> : <div><h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>Choose your appointment</h2><p>{doctor.name}</p></div>}
+            {memberInHeader && <div className={styles.identity}>
+              <BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials />
+              <AppointmentPatientRow inHeader patient={member.patient} feedback={memberFeedback} busy={busy || !loaded} onChange={onMemberChange} />
+            </div>}
           </div>
           <button type="button" className={presentation.collapse} onClick={onClose} aria-label={inMobileSheet ? editingSlot ? "Close edit slot" : "Close slot selection" : closeLabel}>
             <X aria-hidden />
@@ -158,7 +164,7 @@ export default function AppointmentBookingPanel({
               {memberStep?.content ?? <>
                 <AppointmentSelector key={member?.id} entryHospital={entryHospital} preserveModeHeight showHospitalDirections walkInFooter={!inMobileSheet} doctor={doctor} selection={selection}
                   now={now} onChange={changeSelection} availability={availability} autoSelectFirst={loaded && autoSelectFirst} needsReplacementTime={needsReplacementTime}
-                  patientDetails={member ? <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} /> : undefined} />
+                  patientDetails={member && !memberInHeader ? <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} /> : undefined} />
               </>}
             </div>
           </div>
