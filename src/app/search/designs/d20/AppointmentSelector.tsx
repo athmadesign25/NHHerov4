@@ -54,16 +54,10 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
   const hospitals = practices && selection.specialty && Object.hasOwn(practices, selection.specialty)
     ? practices[selection.specialty] : [];
   const visitLocations = practices ? locations.filter(location => hospitals.includes(location.name)) : locations;
-  const multipleHospitals = visitLocations.length > 1;
   const [specialtyClosing, setSpecialtyClosing] = useState(false);
   const showHospital = selection.mode === "hospital";
   const profile = getDesign20ProfileDoctor(doctor.id, new URLSearchParams({ hospital: selection.hospital }));
   const onlySpecialty = specialties.length === 1 ? specialties[0] : undefined;
-  const nearestVisitHospital = closestPreviewHospital(visitLocations.map(location => location.name), profile?.practiceLocations);
-  const needsHospitalChoice = Boolean(practices && specialties.length > 1 && selection.specialty && multipleHospitals);
-  const hospitalSelection = visitLocations.find(location => location.name === selection.hospital)
-    ?? visitLocations.find(location => location.name === nearestVisitHospital)
-    ?? visitLocations[0];
   const waitingForPractice = !hasBookablePractice(selection);
   const availableModes = schedule?.modes ?? (["hospital", "video"] as const).filter(mode => profile?.modes[mode] === true);
   const availableSlots = (date: string, mode = selection.mode, hospital = selection.hospital) => (schedule ? schedule.getSlots(date, mode, hospital, now) : getDesign3BookingSlots(doctor.id, date, mode, hospital, new Date(now), DESIGN16_BOOKING_DAYS, "d20")).filter(slot => slot.available);
@@ -285,7 +279,7 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
       aria-hidden={!showHospital || undefined} inert={!showHospital || undefined} aria-labelledby={`${id}-hospital-title`}>
       <h3 className={styles.fieldTitle} data-appointment-field-heading id={`${id}-hospital-title`}>Hospital</h3>
       <HospitalPicker key={selection.mode} doctor={profile} selectedDate={selection.date} now={now}
-        doctorName={doctor.name} value={selection.hospital} locations={needsHospitalChoice ? visitLocations : hospitalSelection ? [hospitalSelection] : []}
+        doctorName={doctor.name} value={selection.hospital} locations={visitLocations}
         showDirections={showHospitalDirections} distanceKm={profile?.practiceLocations?.find(location => location.hospital === selection.hospital)?.distanceKm}
         onChange={chooseHospital} />
     </section>;

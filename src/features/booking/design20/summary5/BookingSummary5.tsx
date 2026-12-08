@@ -33,7 +33,7 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
   doctor: BookingDoctorSummary;
   flow: ReturnType<typeof useDesign20Booking>;
   memberReviewRequest: number;
-  onEditingChange: (editing: boolean) => void;
+  onEditingChange?: (editing: boolean) => void;
 }) {
   const { draft, busy, expired } = flow;
   const { selection } = draft;
@@ -56,6 +56,7 @@ export default function BookingSummary5({ doctor, flow, memberReviewRequest, onE
   const { benefits, setBenefits, toggleCredits } = useBookingBenefits(flow, pricing);
   const locked = busy || draft.stage === "payment";
   useEffect(() => {
+    if (!onEditingChange) return;
     onEditingChange(choosingMember || editor || Boolean(benefits));
     return () => onEditingChange(false);
   }, [choosingMember, editor, benefits, onEditingChange]);
