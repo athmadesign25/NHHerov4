@@ -8,7 +8,6 @@ import Link from "next/link";
 import { ChevronDown } from "lucide-react";
 import { bookingMemberAvatar, chooseBookingMember, getBookingMemberSelection, getServerBookingMemberSelection, subscribeBookingMembers } from "@/features/booking/design20/memberSelection";
 import MemberAvatar from "@/features/booking/design17/MemberAvatar";
-import MemberSwitchCoachmark from "./MemberSwitchCoachmark";
 import DoctorDetailsSheet, { useDoctorDetailsSheet } from "@/app/search/designs/d20/DoctorDetailsSheet";
 import styles from "./BookingMemberMenu.module.css";
 
@@ -91,7 +90,7 @@ export default function BookingMemberMenu({ onLogout, confirmed: confirmationRou
   return <div ref={root} className={styles.root} data-booking-member-menu onKeyDown={onKeyDown} onBlur={event => {
     if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) close();
   }}>
-    <button ref={trigger} type="button" className={styles.trigger} aria-label={member ? `${confirmed ? "Booked" : "Booking"} for ${memberName}. ${confirmed ? "Your account" : "Change member"}` : "Your account"}
+    <button ref={trigger} data-member-tip-anchor type="button" className={styles.trigger} aria-label={member ? `${confirmed ? "Booked" : "Booking"} for ${memberName}. ${confirmed ? "Your account" : "Change member"}` : "Your account"}
       aria-haspopup={mobileSheet ? "dialog" : "menu"} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => open ? close() : openMenu()}>
       <MemberAvatar colorfulInitials src={member ? bookingMemberAvatar(member) : undefined} name={memberName} className={styles.triggerAvatar} />
       <span className={styles.triggerCopy}><strong>{memberName}</strong></span>
@@ -102,7 +101,6 @@ export default function BookingMemberMenu({ onLogout, confirmed: confirmationRou
     </DoctorDetailsSheet> : <div ref={popup} id={id} popover="manual" role="menu" aria-label="Booking member and account" className={styles.popup} data-lenis-prevent>
       {menuContents}
     </div>)}</AnimatePresence>
-    <MemberSwitchCoachmark anchor={trigger} enabled={Boolean(member) && !open && !confirmed} />
     <span className={styles.srOnly} role="status" aria-live="polite">{announcement}</span>
   </div>;
 }

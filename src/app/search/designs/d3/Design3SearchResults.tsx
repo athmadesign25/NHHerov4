@@ -2,6 +2,7 @@
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import LoginModal from "@/features/auth/LoginModal";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
+import MemberSwitchCoachmark from "@/components/layout/MemberSwitchCoachmark";
 import { isNewPatientDemoSession } from "@/features/auth/demo-session";
 import { getBookingMemberSelection, getServerBookingMemberSelection, subscribeBookingMembers } from "@/features/booking/design20/memberSelection";
 import { DESIGN16_BOOKING_DAYS,indiaDate } from "@/features/booking/appointmentTime";
@@ -528,6 +529,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     };
     const filterHeading = <div className={styles.filterHeading}><h2><Funnel size={16} aria-hidden/>Filters</h2>{(filterCount > 0) && <button type="button" disabled={filterCount === 0} aria-hidden={filterCount === 0} aria-label="Clear all filters" onClick={event => { const panel = event.currentTarget.closest("aside"); clearFilters(); setFilterQuery(""); panel?.querySelector<HTMLElement>("[data-filter-search] input")?.focus({ preventScroll: true }); }}><BookingActionLabel>Clear all</BookingActionLabel></button>}</div>;
     return <motion.div className={`${styles.page} ${doctorTab ? `${styles.doctorPage} ${ui.theme}` : ""}`} data-design={"d21"} data-doctor-listing={doctorTab || undefined} data-nav-theme="light" data-discovery-review={doctorTab && reviewDiscovery || undefined} style={discoveryHeroMotion.pageStyle}>
+    {doctorTab && isUserLoggedIn && historyMember.members.length > 0 && !historyMember.confirmed && <MemberSwitchCoachmark key={pathname} />}
     {doctorTab && <p id="d3-refinement-help" className={styles.srOnly}>{"Filters update matching doctors. Sort changes their order. Video consultation limits results to doctors offering video."}</p>}
     {(doctorTab ? <DoctorSearchTop onShowResults={requestListingTop} compactHeading={pagePreview === "v1"} heroMotionStyle={discoveryHeroMotion.heroStyle} reviewDiscovery={reviewDiscovery} compactMobile={true} hideTotal={true} allConsultationTypes={mode !== "video"} locationFirst={true} query={query} location={location} total={total} mode={mode} heading={doctorCopy.heading} summary={doctorCopy.summary} loading={loading} error={error} filterCount={filterCount} onOpenFilters={openFilters} onQuery={(value) => update((next) => { if (value)
             next.set("q", value);
