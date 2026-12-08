@@ -366,7 +366,8 @@
 
 @media (max-width: 767px) {
   .nextAvailableCta { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
-  .slotCountGroup { display: none; }
+  .timeHeading { flex-wrap: wrap; row-gap: var(--space-4); }
+  .timeHeadingText, .slotCountGroup { gap: var(--space-4); }
 }
 
 .practiceFields { display: grid; gap: var(--space-12); min-width: 0; }
