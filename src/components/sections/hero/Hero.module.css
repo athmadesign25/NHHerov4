@@ -2775,3 +2775,21 @@
     margin-bottom: 44px;
   }
 }
+
+/* Landing stats on phones: the same sideways ticker as the speciality heroes,
+   grouped with the title (24px under the subheadline, 48px above the search).
+   The desktop rail keeps rotating its two groups of four. Hidden on short
+   landscape screens, where the title and the search already fill the fold. */
+.mobileStats { display: none; }
+@media (max-width: 768px) {
+  .mobileStats {
+    display: block;
+    margin-top: var(--space-8);
+    /* The desktop rail's label tone: the landing video is lighter than the speciality scrims. */
+    --hero-parameter-label: rgba(var(--white-rgb), 0.85);
+    --stat-divider-color: rgba(var(--white-rgb), 0.16);
+  }
+}
+@media (max-height: 520px) {
+  .mobileStats { display: none; }
+}

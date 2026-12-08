@@ -1394,3 +1394,45 @@
   .stickyViewport { background: var(--navy-900); }
   .frame { width: 100%; }
 }
+
+/* ═══ Phone and tablet card geometry ═══════════════════════════════════════════
+   The compact rules above were written for the 3-up desktop rail and still
+   applied here: the 3-column minimum pushed the first card off screen at
+   tablet width, and the photo (a share of the card) sat under the title and
+   the facts. Here the title owns a full-width row, the facts keep a fixed
+   text column on the left, and the photo fills what is left below the title,
+   so text and photo never meet at any width. */
+@media (max-width: 1024px) {
+  .cardStackCompact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .packageCardCompact {
+    /* Left padding + fact icon + gap + "Reports within" + breathing room. */
+    --pkg-text: calc(var(--space-128) + var(--space-48));
+    /* Below the title line: the photo starts where the title row ends. */
+    --pkg-photo-top: var(--space-64);
+  }
+
+  .packageCardCompact .packageCardImage,
+  .packageCardCompact:is(:hover, :focus-visible) :is(.packageCardImage, .packageCardImageTall, .packageCardImageShort) {
+    top: auto;
+    bottom: 0;
+    width: min(52%, calc(100% - var(--pkg-text)));
+    height: calc(100% - var(--pkg-photo-top));
+  }
+
+  .packageCardCompact .packageCardContent,
+  .packageCardCompact:is(:hover, :focus-visible) .packageCardContent {
+    max-width: 100%;
+    padding-inline-end: var(--space-16);
+  }
+
+  .packageCardCompact .packageCardAudience { white-space: normal; max-width: calc(var(--pkg-text) - var(--space-16)); }
+  /* Diabetes and bone artwork sit on the right of their files (the diabetes
+     file's left quarter is clear), so a narrower box keeps that edge. */
+  .packageCardCompact :is(.packageCardImageTall, .packageCardImageShort) { object-position: right bottom; }
+  /* A short fade on the photo's left edge, so a cropped photograph never ends in a hard line. */
+  .packageCardCompact .packageCardImage {
+    -webkit-mask-image: linear-gradient(to right, transparent, var(--black) var(--space-24));
+    mask-image: linear-gradient(to right, transparent, var(--black) var(--space-24));
+  }
+}

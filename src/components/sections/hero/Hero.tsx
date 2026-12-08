@@ -12,6 +12,7 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import HeroParameters, { type HeroParameter } from "@/components/ui/HeroParameters";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import styles from "./Hero.module.css";
 import { NHSearchExperience } from "@/components/search/NHSearchExperience";
@@ -31,6 +32,33 @@ const STAT_GROUPS = [
     { value: 120000, suffix: "+", label: "Dialysis Sessions\nAnnually" },
   ],
 ];
+
+/** Mobile labels for the ticker: one line each, in the speciality heroes' style. */
+const MOBILE_LABELS: Record<string, string> = {
+  "Robotic Surgeries\nPerformed": "Robotic surgeries",
+  "Cardiac Consults\nAnnually": "Cardiac consults yearly",
+  "Image Guided\nProcedures": "Image-guided procedures",
+  "Solid Organ\nTransplants": "Organ transplants",
+  "Chemotherapy Sessions\nAnnually": "Chemotherapy sessions yearly",
+  "Joint Replacements\nPerformed": "Joint replacements",
+  "Bone Marrow\nTransplants": "Bone marrow transplants",
+  "Dialysis Sessions\nAnnually": "Dialysis sessions yearly",
+};
+
+/** 5000 → "5K", 550000 → "5.5L": the same units the desktop rail counts up to. */
+function compactStat(value: number) {
+  if (value >= 100000) return `${+(value / 100000).toFixed(1)}L`;
+  if (value >= 1000) return `${+(value / 1000).toFixed(1)}K`;
+  return String(value);
+}
+
+/** Every landing stat, for the mobile ticker (the desktop rail rotates them four at a time). */
+const MOBILE_STATS: HeroParameter[] = STAT_GROUPS.flat().map(({ value, suffix, label }) => ({
+  value: compactStat(value),
+  suffix,
+  label: label.replace("\n", " "),
+  shortLabel: MOBILE_LABELS[label],
+}));
 
 export function MetricValueReveal({ value, suffix = "" }: { value: number; suffix?: string }) {
   const ref = useRef(null);
@@ -317,6 +345,10 @@ export default function Hero({ islandActionsPreview }: { islandActionsPreview?: 
               >
                 Compassion Backed by Expertise
               </motion.p>
+              {/* Mobile only: the speciality heroes' sideways ticker, with all eight stats. */}
+              <div className={styles.mobileStats}>
+                <HeroParameters items={MOBILE_STATS} />
+              </div>
             </div>
 
             {/* Layout spacer reserving the search composer's position in the hero stack */}
