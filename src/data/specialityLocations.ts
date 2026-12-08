@@ -24,23 +24,38 @@ interface SpecialityLocationConfig {
   facilityMatch: RegExp;
   doctorMatch: RegExp;
   video: string;
+  /** Generic copy for cities without authored text: what the speciality covers, and who delivers it. */
+  services: string;
+  team: string;
   faqs?: readonly { question: string; answer: string }[];
 }
 
 const CONFIGS: readonly SpecialityLocationConfig[] = [
   { slug: "cardiac-sciences", name: "Cardiac Sciences", care: "cardiac care", specialitySlug: "cardiology",
     treatmentSlugs: ["cardiology"], facilityMatch: /cardi/i, doctorMatch: /cardi|heart/i,
-    video: "/Specialities icons/Cardiology.mp4", faqs: cardiacFaqs },
+    video: "/Specialities icons/Cardiology.mp4",
+    services: "Services range from heart check-ups and cardiac tests to angioplasty, bypass surgery, heart valve procedures, treatment for heart rhythm disorders and emergency care for heart attacks.",
+    team: "Cardiologists, cardiac surgeons and critical care teams work together to plan treatment and support recovery through cardiac rehabilitation and follow-up care.", faqs: cardiacFaqs },
   { slug: "neuro-sciences", name: "Neuro Sciences", care: "brain, spine and nerve care", specialitySlug: "neurology",
-    treatmentSlugs: ["neurology"], facilityMatch: /neuro/i, doctorMatch: /neuro/i, video: "/Specialities icons/Neurology.mp4" },
+    treatmentSlugs: ["neurology"], facilityMatch: /neuro/i, doctorMatch: /neuro/i, video: "/Specialities icons/Neurology.mp4",
+    services: "Care covers stroke, epilepsy, headaches, movement disorders, brain and spine tumours, and nerve and muscle conditions, from diagnosis and imaging to surgery and rehabilitation.",
+    team: "Neurologists, neurosurgeons and neuro-critical care teams work together on each treatment plan, with physiotherapy and follow-up care to support recovery." },
   { slug: "cancer-care", name: "Cancer Care", care: "cancer care", specialitySlug: "oncology",
-    treatmentSlugs: ["oncology"], facilityMatch: /cancer|onco/i, doctorMatch: /onco|cancer/i, video: "/Specialities icons/Cancer Care Detail.mp4" },
+    treatmentSlugs: ["oncology"], facilityMatch: /cancer|onco/i, doctorMatch: /onco|cancer/i, video: "/Specialities icons/Cancer Care Detail.mp4",
+    services: "Services span screening and diagnosis, surgical oncology, chemotherapy, radiation therapy and supportive care for adult and childhood cancers.",
+    team: "Medical, surgical and radiation oncologists review each case together in tumour boards, so every patient receives a coordinated treatment plan and follow-up." },
   { slug: "orthopaedics", name: "Orthopaedics", care: "bone and joint care", specialitySlug: "orthopaedics",
-    treatmentSlugs: ["orthopaedics"], facilityMatch: /ortho|spine/i, doctorMatch: /ortho|spine/i, video: "/Specialities icons/Orthopedics.mp4" },
+    treatmentSlugs: ["orthopaedics"], facilityMatch: /ortho|spine/i, doctorMatch: /ortho|spine/i, video: "/Specialities icons/Orthopedics.mp4",
+    services: "Care covers fractures and trauma, sports injuries, arthritis, joint replacement, spine conditions and paediatric orthopaedic problems.",
+    team: "Orthopaedic surgeons, physiotherapists and rehabilitation teams work together from diagnosis through surgery to recovery and a return to everyday movement." },
   { slug: "renal-sciences", name: "Renal Sciences", care: "kidney and urinary care", specialitySlug: "nephrology",
-    treatmentSlugs: ["nephrology", "urology"], facilityMatch: /renal|nephro|urolog/i, doctorMatch: /nephro|renal|urolog/i, video: "/Specialities icons/Nephrology.mp4" },
+    treatmentSlugs: ["nephrology", "urology"], facilityMatch: /renal|nephro|urolog/i, doctorMatch: /nephro|renal|urolog/i, video: "/Specialities icons/Nephrology.mp4",
+    services: "Services include treatment for kidney disease, dialysis, kidney stones, prostate and urinary conditions, and kidney transplant evaluation.",
+    team: "Nephrologists, urologists and transplant teams work together to plan treatment and support long-term kidney health through regular follow-up." },
   { slug: "gastro-sciences", name: "Gastro Sciences", care: "digestive and liver care", specialitySlug: "gastroenterology",
-    treatmentSlugs: ["gastroenterology"], facilityMatch: /gastro|hepat/i, doctorMatch: /gastro|hepat/i, video: "/Specialities icons/Gastroenterology.mp4" },
+    treatmentSlugs: ["gastroenterology"], facilityMatch: /gastro|hepat/i, doctorMatch: /gastro|hepat/i, video: "/Specialities icons/Gastroenterology.mp4",
+    services: "Care covers acid reflux, liver disease, pancreatic and bowel conditions, endoscopy and minimally invasive gastrointestinal surgery.",
+    team: "Gastroenterologists, hepatologists and gastrointestinal surgeons work together to diagnose, treat and follow up each patient, from the first consultation to recovery." },
 ];
 
 /** Copy from the live page, checked 8 Dec 2026. Other pairs use directory-derived copy until content is written. */
@@ -139,9 +154,15 @@ export function getSpecialityLocation(cityParam: string, specialityParam: string
   const authored = AUTHORED[`${citySlug(city)}/${config.slug}`];
   const emergency = emergencyLocations.find(item => item.slug === citySlug(city));
   const centres = [plural(hospitals.length, "hospital"), clinics.length ? plural(clinics.length, "clinic") : ""].filter(Boolean).join(" and ");
+  const names = listNames(hospitals.map(facility => facility.name));
+  const where = hospitals.length === 1 ? names : hospitals.length ? `its ${hospitals.length} hospitals in ${city}: ${names}` : `${plural(clinics.length, "clinic")} across ${city}`;
   const summary = authored?.summary ?? [
-    `Narayana Health provides ${config.care} in ${city} at ${centres}${hospitals.length ? `, including ${listNames(hospitals.map(facility => facility.name))}` : ""}.`,
-    `Specialists, nursing and critical care teams work together to diagnose, treat and follow up each patient, from the first consultation to recovery. Book a consultation with a ${config.name.toLowerCase()} specialist below, or call 1800 309 0309 for help choosing the right centre.`,
+    `Narayana Health provides ${config.care} in ${city} at ${where}. ${config.services}`,
+    [
+      config.team,
+      hospitals.length && clinics.length ? `Consultations are also available at ${plural(clinics.length, "Narayana Health clinic")} across ${city}, closer to where patients live.` : "",
+      `To book a consultation, choose a ${config.name.toLowerCase()} specialist below or call 1800 309 0309.`,
+    ].filter(Boolean).join(" "),
   ];
   const facilitiesList = authored?.facilities ?? emergency?.facilities ?? [];
   const faqs = [

@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
-import { Building2, MapPin, Phone } from "lucide-react";
+import { Building2, Phone } from "lucide-react";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
 import { buildCardHoverReading } from "@/components/ui/CardTitleText";
@@ -17,7 +17,6 @@ import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import FacilityGallery from "@/components/facility/FacilityGallery";
-import FacilityHeading from "@/components/facility/FacilityHeading";
 import { DetailParagraph } from "@/components/ui/DetailReadingBlocks";
 import EmergencyLocationPicker from "@/app/emergency/EmergencyLocationPicker";
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
@@ -29,8 +28,6 @@ import facilityStyles from "@/components/facility/FacilityProfile.module.css";
 import styles from "./SpecialityLocationPage.module.css";
 
 const TREATMENTS_SHOWN = 6;
-/** Centres listed under the About copy; the hospitals carousel below carries the rest. */
-const ABOUT_CENTRES = 3;
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 export default function SpecialityLocationPage({ data }: { data: SpecialityLocationData }) {
@@ -39,7 +36,6 @@ export default function SpecialityLocationPage({ data }: { data: SpecialityLocat
   const { containerRef, wrapperStyle, heroMotionStyle } = useHeroShrink("detail");
   const title = `${data.name} Hospital in ${data.city}`;
   const centres = [...data.hospitals, ...data.clinics];
-  const [expanded, setExpanded] = useState(false);
   const reveal = {
     initial: { opacity: calm ? 1 : 0, y: calm ? 0 : 24 },
     whileInView: { opacity: 1, y: 0 },
@@ -80,23 +76,13 @@ export default function SpecialityLocationPage({ data }: { data: SpecialityLocat
 
     <div className={styles.content} data-nav-theme="light">
       <section id="summary" className={`${styles.section} ${styles.about}`} aria-labelledby="location-summary-title">
-        <FacilityHeading id="location-summary-title" centered>{`About ${data.name} in ${data.city}`}</FacilityHeading>
         <div className={facilityStyles.split}>
           <FacilityGallery name={`${data.name} at Narayana Health, ${data.city}`} gallery={data.gallery} tour="" />
           <motion.div className={facilityStyles.overviewCopy} {...reveal}>
-            <DetailParagraph>{data.summary[0]}</DetailParagraph>
-            {data.summary.length > 1 && <>
-              <div id="location-summary-more" hidden={!expanded}>{data.summary.slice(1).map(text => <DetailParagraph key={text}>{text}</DetailParagraph>)}</div>
-              <button type="button" className={facilityStyles.textButton} aria-expanded={expanded} aria-controls="location-summary-more" onClick={() => setExpanded(!expanded)}>{expanded ? "Read less" : "Read more"}</button>
-            </>}
-            {centres.length > 0 && <ul className={`${facilityStyles.contacts} ${styles.aboutCentres}`} aria-label={`Narayana Health centres in ${data.city}`}>
-              {centres.slice(0, ABOUT_CENTRES).map(unit => <li key={unit.id}><MapPin aria-hidden="true" />
-                <div><Link href={unit.profilePath}>{unit.name}</Link><span>{unit.place}</span></div>
-              </li>)}
-              {centres.length > ABOUT_CENTRES && <li className={styles.aboutMore}><a className={facilityStyles.textLink} href="#hospitals">
-                View all {plural(centres.length, data.clinics.length ? "centre" : "hospital")} in {data.city}</a></li>}
-            </ul>}
-            <div className={facilityStyles.actions}>
+            <p className={styles.eyebrow}>{data.name} · {data.city}</p>
+            <h2 id="location-summary-title" className={styles.aboutTitle}>{data.name} at Narayana Health, {data.city}</h2>
+            {data.summary.map(text => <DetailParagraph key={text}>{text}</DetailParagraph>)}
+            <div className={`${facilityStyles.actions} ${styles.aboutActions}`}>
               <Link className={facilityStyles.primaryButton} href={data.doctorsHref}>Find a doctor</Link>
               <a className={facilityStyles.secondaryButton} href="tel:18003090309"><Phone aria-hidden="true" />1800 309 0309</a>
             </div>
