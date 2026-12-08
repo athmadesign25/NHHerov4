@@ -29,12 +29,11 @@ export default function AppointmentPatientRow({ patient, busy = false, feedback,
       <div className={styles.row} data-appointment-patient-row>
         <strong className={styles.name} title={patient.name}>{patient.name}</strong>
         {onChange && <button type="button" onClick={onChange} disabled={busy} aria-label={`Change member, currently ${patient.name}`}><BookingActionLabel>Change</BookingActionLabel></button>}
-        {!inHeader && status}
       </div>
-      {inHeader ? <div className={styles.details}>
+      <div className={styles.details}>
         <span className={styles.description}>{memberDescription(patient)}</span>
         {status}
-      </div> : <span className={styles.description}>{memberDescription(patient)}</span>}
+      </div>
     </div>
   );
 }

@@ -20,5 +20,5 @@
 .group[data-header-member] { flex: 1; gap: var(--booking-row-copy-gap); }
 .group[data-header-member] .row { line-height: var(--leading-snug); }
 .group[data-header-member] .name { font-size: var(--font-size-base); font-weight: 600; }
-.details { display: flex; align-items: baseline; gap: var(--space-8); line-height: var(--leading-normal); }
-.details .description { line-height: inherit; white-space: nowrap; }
+.details { display: flex; align-items: center; gap: var(--space-8); white-space: nowrap; }
+.group[data-header-member] .description { line-height: var(--leading-normal); }
