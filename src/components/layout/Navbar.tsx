@@ -381,6 +381,7 @@ export default function Navbar() {
 
             {/* Apple-Style Morphing 2-Line Animated Hamburger Button */}
             <button
+              data-member-tip-anchor
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className={styles.appleHamburgerBtn}
