@@ -222,7 +222,7 @@
 .headerIdentities[data-member-in-header]::before {
   content: "";
   grid-area: 1 / 2;
-  block-size: var(--booking-row-visual);
+  block-size: var(--space-40);
   border-inline-start: var(--space-1) dashed var(--slate-300);
 }
 .headerIdentities[data-member-in-header] .identityText :is(h2, p) {
