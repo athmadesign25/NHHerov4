@@ -63,13 +63,13 @@
   font: var(--listing-body-font);
 }
 
-.watch, .close, .next, .card {
+.watch, .next, .card {
   border: 0;
   font: inherit;
   cursor: pointer;
 }
 
-.watch, .next, .close {
+.watch, .next {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -168,10 +168,15 @@
 .playerMeta { margin: 0; }
 .playerMeta a { color: var(--white); text-decoration: underline; }
 .playerHeader h3 { margin: var(--space-4) 0 0; font-size: var(--font-size-2xl); line-height: var(--leading-snug); }
-.close, .next { color: var(--white); background: rgba(var(--white-rgb), .1); }
-.close { width: var(--space-48); flex: none; }
+.next { color: var(--white); background: rgba(var(--white-rgb), .1); }
+.close { composes: modalControl from "../../components/ui/SheetCloseButton.module.css"; }
+.player .close {
+  --close-disc: rgba(var(--white-rgb), .1);
+  --close-disc-hover: rgba(var(--white-rgb), .2);
+  color: var(--white);
+}
 .next { margin-top: var(--space-12); padding-inline: var(--space-16); }
-.close:hover, .next:hover { background: rgba(var(--white-rgb), .2); }
+.next:hover { background: rgba(var(--white-rgb), .2); }
 .video { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: 68dvh; background: var(--black); }
 
 @media (min-width: 640px) {

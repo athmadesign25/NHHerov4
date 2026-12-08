@@ -134,6 +134,9 @@ export default function FacilityDirectory({ facilities, initialType = "all" }: {
           counts={specialityCounts} selected={selectedSpecialities}
           organs={showOrganFilters ? organOptions : []} organ={organ} organPatterns={organs}
           onApply={(values, nextOrgan) => { setSelectedSpecialities(values); setOrgan(nextOrgan); setLetter(null); }}
+          countResults={(values, nextOrgan) => candidates.filter(({ facility }) =>
+            (!nextOrgan || facility.specialities.some(name => organs[nextOrgan]?.test(name)))
+            && (!values.length || facility.specialities.some(name => values.includes(name)))).length}
         />
       }
       appliedFilters={appliedFilters.length > 0 && (

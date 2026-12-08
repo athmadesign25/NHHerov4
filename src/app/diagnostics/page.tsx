@@ -44,6 +44,8 @@ export default function DiagnosticsLibraryPage() {
   const [selectedSubFilter, setSelectedSubFilter] = useState<string>("all");
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState<boolean>(false);
+  // The sheet edits a draft; "Apply Filter" commits it and closes the sheet.
+  const [draftOrgan, setDraftOrgan] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isApiLoading, setIsApiLoading] = useState<boolean>(false);
   const [isPageOpening, setIsPageOpening] = useState<boolean>(true);
@@ -220,7 +222,7 @@ export default function DiagnosticsLibraryPage() {
         selectedOrgan={selectedOrgan}
         onToggleOrgan={handleToggleOrgan}
         onClearOrgan={() => setSelectedOrgan(null)}
-        onOpenMobileFilters={() => setIsFilterSheetOpen(true)}
+        onOpenMobileFilters={() => { setDraftOrgan(selectedOrgan); setIsFilterSheetOpen(true); }}
         subFilterChips={DIAGNOSTICS_MODALITY_CHIPS}
         selectedSubFilter={selectedSubFilter}
         onSelectSubFilter={(id) => {
@@ -365,16 +367,17 @@ export default function DiagnosticsLibraryPage() {
               transition={{ type: "spring", damping: 28, stiffness: 280 }}
               onClick={(e) => e.stopPropagation()}
             >
-              <div className={styles.filterSheetHeader}>
+              <div className={styles.filterSheetHeader} data-booking-header="sheet">
 
                 <div className={styles.filterSheetTitleRow}>
-                  <h3 className={styles.filterSheetTitle}>Filter by Organ System</h3>
+                  <h3 className={styles.filterSheetTitle}>Filter by organ system</h3>
                   <button
+                    type="button"
                     className={styles.filterSheetCloseBtn}
                     onClick={() => setIsFilterSheetOpen(false)}
                     aria-label="Close filters"
                   >
-                    <X size={18} />
+                    <X size={20} aria-hidden />
                   </button>
                 </div>
               </div>
@@ -382,16 +385,14 @@ export default function DiagnosticsLibraryPage() {
               <div className={styles.filterSheetBody}>
                 <div className={styles.filterSheetGrid}>
                   {ORGAN_FILTER_OPTIONS.map((opt) => {
-                    const isActive = selectedOrgan === opt.value;
+                    const isActive = draftOrgan === opt.value;
                     return (
                       <button
                         key={opt.value}
                         type="button"
                         className={`${styles.filterSheetItem} ${isActive ? styles.filterSheetItemActive : ""}`}
-                        onClick={() => {
-                          handleToggleOrgan(opt.value);
-                          setIsFilterSheetOpen(false);
-                        }}
+                        aria-pressed={isActive}
+                        onClick={() => setDraftOrgan((prev) => (prev === opt.value ? null : opt.value))}
                       >
                         <div className={styles.filterSheetImgWrap}>
                           <Image
@@ -413,17 +414,18 @@ export default function DiagnosticsLibraryPage() {
                 <button
                   type="button"
                   className={styles.filterSheetResetBtn}
-                  onClick={() => {
-                    setSelectedOrgan(null);
-                    setIsFilterSheetOpen(false);
-                  }}
+                  onClick={() => setDraftOrgan(null)}
+                  disabled={!draftOrgan}
                 >
                   Reset
                 </button>
                 <button
                   type="button"
                   className={styles.filterSheetApplyBtn}
-                  onClick={() => setIsFilterSheetOpen(false)}
+                  onClick={() => {
+                    setSelectedOrgan(draftOrgan);
+                    setIsFilterSheetOpen(false);
+                  }}
                 >
                   Apply Filter
                 </button>

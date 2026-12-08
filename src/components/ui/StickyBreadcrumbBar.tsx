@@ -67,7 +67,7 @@ function resolveParentHref(parentLabel?: string, explicitHref?: string): string 
   if (label.includes("symptom")) return "/symptoms";
   if (label.includes("disease")) return "/diseases";
   if (label.includes("diagnostic")) return "/diagnostics";
-  if (label.includes("hospital")) return "/hospitals";
+  if (label.includes("hospital")) return "/hospitals-clinics";
   if (label.includes("clinic")) return "/hospitals-clinics";
   if (label.includes("specialit")) return "/specialities";
   if (label.includes("treatment") || label.includes("procedure")) return "/treatments";

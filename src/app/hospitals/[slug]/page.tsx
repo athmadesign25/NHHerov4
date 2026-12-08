@@ -166,7 +166,7 @@ export default function HospitalDetailPage({ params }: PageProps) {
           style={heroMotionStyle}
           image={detail.heroImage}
           rightFocal={false}
-          parent={{ label: "Hospitals & Clinics", href: "/hospitals" }}
+          parent={{ label: "Hospitals & Clinics", href: "/hospitals-clinics" }}
           title={detail.heroTitle}
           currentLabel={detail.name}
           introduction={detail.address}
@@ -178,11 +178,11 @@ export default function HospitalDetailPage({ params }: PageProps) {
       <DetailStickyBreadcrumb
         currentTitle={detail.name}
         parentLabel="Hospitals & Centres"
-        parentHref="/hospitals"
+        parentHref="/hospitals-clinics"
         siblingPages={[
           {
             label: "Hospitals & Care Centres",
-            href: "/hospitals",
+            href: "/hospitals-clinics",
             description: "All Narayana Health units",
           },
           ...HEALTH_LIBRARY_SIBLING_PAGES,
@@ -253,8 +253,8 @@ export default function HospitalDetailPage({ params }: PageProps) {
 
               {/* Share widget */}
               <div className={styles.shareWidgetBorderless}>
-                <span className={styles.shareTitle}>Share this hospital</span>
-                <div className={styles.shareRow}>
+                <span className={styles.shareWidgetTitle}>Share this hospital</span>
+                <div className={styles.shareIconsRow}>
                   <button
                     type="button"
                     onClick={handleCopyLink}
@@ -262,10 +262,10 @@ export default function HospitalDetailPage({ params }: PageProps) {
                     aria-label="Copy page link"
                     title="Copy Link"
                   >
-                    {copyToast ? <Check size={14} className={styles.copySuccessIcon} /> : <LinkIcon size={14} />}
+                    {copyToast ? <Check size={14} aria-hidden /> : <LinkIcon size={14} />}
                   </button>
                 </div>
-                {copyToast && <span className={styles.copyToastText}>Link copied to clipboard</span>}
+                {copyToast && <span className={styles.copyToastNotice} role="status">Link copied to clipboard</span>}
               </div>
 
               {/* 24×7 Care Helpline Contact Companion (Below Share on Index Side) */}

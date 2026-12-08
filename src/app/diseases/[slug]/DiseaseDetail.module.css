@@ -1,6 +1,6 @@
 .detailPageContainer {
   min-height: 100vh;
-  background: #ffffff;
+  background: var(--white);
   color: var(--color-text, var(--navy-ink));
   position: relative;
   overflow-x: clip;
@@ -73,7 +73,7 @@
     rgba(var(--navy-900-rgb, 6, 14, 27), 0.14) 24%,
     rgba(var(--navy-900-rgb, 6, 14, 27), 0.48) 54%,
     rgba(var(--navy-900-rgb, 6, 14, 27), 0.84) 80%,
-    var(--navy-900, #060e1b) 100%
+    var(--navy-900, var(--color-speciality-fold)) 100%
   );
   z-index: 2;
   pointer-events: none;
@@ -89,7 +89,7 @@
       rgba(var(--navy-900-rgb, 6, 14, 27), 0.38) 42%,
       rgba(var(--navy-900-rgb, 6, 14, 27), 0.72) 70%,
       rgba(var(--navy-900-rgb, 6, 14, 27), 0.94) 90%,
-      var(--navy-900, #060e1b) 100%
+      var(--navy-900, var(--color-speciality-fold)) 100%
     );
   }
 }
@@ -116,7 +116,7 @@
       rgba(var(--navy-900-rgb, 6, 14, 27), 0.82) 54%,
       rgba(var(--navy-900-rgb, 6, 14, 27), 0.94) 72%,
       rgba(var(--navy-900-rgb, 6, 14, 27), 0.99) 88%,
-      var(--navy-900, #060e1b) 100%
+      var(--navy-900, var(--color-speciality-fold)) 100%
     );
   }
 }
@@ -193,7 +193,7 @@
   font-family: var(--font-family, inherit);
   font-size: var(--font-size-3xl, 30px);
   font-weight: 700;
-  color: var(--color-text-inverse, #ffffff);
+  color: var(--color-text-inverse, var(--white));
   margin-bottom: var(--space-6, 6px);
   letter-spacing: -0.02em;
   line-height: var(--leading-none, 1);
@@ -371,7 +371,7 @@
   z-index: 2;
   margin-top: 0;
   border-radius: 0;
-  background: #ffffff;
+  background: var(--white);
   color: var(--slate-700);
   box-shadow: none;
 }
@@ -381,13 +381,13 @@
   margin-top: 0;
   border-radius: 0;
   box-shadow: none;
-  background: #ffffff;
+  background: var(--white);
 }
 
 .readingExperienceWrapperV2 .sectionHeading,
 .readingExperienceWrapperV2 .mainSectionTitle,
 .readingExperienceWrapperV2 .subSectionTitle {
-  color: var(--v2-heading, #111827);
+  color: var(--v2-heading, var(--slate-900));
 }
 
 .readingExperienceWrapperV2 .tocEyebrow,
@@ -402,7 +402,7 @@
 }
 
 .readingExperienceWrapperV2 .tocLink {
-  color: var(--v2-toc-link, var(--color-text-secondary, #4b5563));
+  color: var(--v2-toc-link, var(--color-text-secondary, var(--slate-600)));
   font-family: var(--font-family);
   font-size: var(--font-size-base, 16px);
   font-weight: 400;
@@ -466,7 +466,7 @@
 }
 
 .readingExperienceWrapperV2 .helpCardDesc {
-  color: var(--v2-body, #4b5563);
+  color: var(--v2-body, var(--slate-600));
 }
 
 /* ─── TWO COLUMN MAIN CONTENT BODY ───────────────────────────────────────── */
@@ -1273,7 +1273,7 @@
   flex-direction: column;
   justify-content: flex-end;
   border-radius: 14px;
-  background: #0B111E;
+  background: var(--navy-900);
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
@@ -1897,7 +1897,7 @@
 }
 
 .docBookBtn:hover {
-  background: #023D80;
+  background: var(--color-primary-dark);
 }
 
 .hospitalsGrid {
@@ -1945,7 +1945,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--slate-500, #64748b);
+  background: var(--slate-500, var(--slate-500));
 }
 
 .symptomCheckText {
@@ -2041,7 +2041,7 @@
   font-family: var(--font-family);
   font-size: var(--font-size-base, 16px);
   line-height: var(--leading-relaxed, 1.6);
-  color: var(--color-text-secondary, #374151);
+  color: var(--color-text-secondary, var(--slate-700));
   margin: 0;
 }
 

@@ -15,6 +15,7 @@ import {
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import { ALL_SPECIALITIES, type SpecialityMeta } from "@/data/specialities";
 import themeStyles from "../specialities/toolbar/DoctorSearchTheme.module.css";
@@ -157,6 +158,8 @@ function CentreOfExcellenceContent() {
           </div>
         )}
       </section>
+
+      <ClinicalFloatingSideActions />
     </motion.div>
   );
 }

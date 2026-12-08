@@ -52,6 +52,7 @@ import ui from "@/components/ui/search-location/SearchTheme.module.css";
 import DoctorSearchTop from "./DoctorSearchTop";
 import FilterScrollArea from "./FilterScrollArea";
 import ResultCard from "./ResultCard";
+import { NH_HELPLINE } from "@/lib/contact";
 import SearchDialog from "./SearchDialog";
 import SearchHeader from "./SearchHeader";
 import SearchState,{ ResultSkeletons } from "./SearchState";
@@ -663,10 +664,10 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     </SearchDialog>}
     {doctorDetails && <SearchDialog key="doctor-details" title={doctorDetails.name} doctorPreview={doctorTab} onClose={() => setDoctorDetails(null)} footer={!live && doctorDetails.modes[mode] === true && directory.some(doctor => doctor.id === doctorDetails.id)
                 ? <button type="button" className={styles.primaryButton} onClick={event => book(event, doctorDetails, mode, false)}>Book appointment <ArrowRight size={16} aria-hidden/></button>
-                : <a className={styles.primaryButton} href="tel:18602080208"><PhoneCall size={16} aria-hidden/>Contact NH</a>}>
+                : <a className={styles.primaryButton} href={NH_HELPLINE.href}><PhoneCall size={16} aria-hidden/>Contact NH</a>}>
       {<Design17DoctorDetails doctor={doctorDetails} mode={mode}/>}
     </SearchDialog>}
-    {itemDetails && <SearchDialog key="item-details" title={itemDetails.name} onClose={() => setItemDetails(null)} footer={<a className={styles.primaryButton} href="tel:18602080208"><PhoneCall size={16} aria-hidden/>Contact NH</a>}>
+    {itemDetails && <SearchDialog key="item-details" title={itemDetails.name} onClose={() => setItemDetails(null)} footer={<a className={styles.primaryButton} href={NH_HELPLINE.href}><PhoneCall size={16} aria-hidden/>Contact NH</a>}>
       <p>{itemDetails.description || "Further details are currently unavailable."}</p>{itemDetails.hospital && <p>{itemDetails.hospital}</p>}
       {itemDetails.inclusions && <ul className={styles.detailList}>{itemDetails.inclusions.map((value) => <li key={value}>{value}</li>)}</ul>}
       {itemDetails.price && <p>Listed price: {itemDetails.price}. Please confirm with NH before booking.</p>}

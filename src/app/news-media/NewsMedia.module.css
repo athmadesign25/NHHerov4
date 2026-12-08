@@ -48,8 +48,7 @@
   letter-spacing: .08em; text-transform: uppercase;
 }
 .storyLink:hover, .identityCopy a:hover { text-decoration: underline; text-underline-offset: var(--space-4); }
-.more, .dismiss, .tile { border: 0; font: inherit; cursor: pointer; }
-.dismiss { display: grid; place-items: center; border-radius: var(--radius-md); width: var(--space-48); height: var(--space-48); color: var(--white); background: transparent; }
+.more, .tile { border: 0; font: inherit; cursor: pointer; }
 .content { overflow-x: clip; }
 .location, .storyLink { display: inline-flex; align-items: center; gap: var(--space-8); }
 .location { color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-normal); }
@@ -160,14 +159,25 @@
 .viewerFrame { position: relative; background: var(--navy-900); aspect-ratio: 16 / 9; max-height: 57svh; }
 .viewerFrame > img { object-fit: contain; }
 .viewerFrame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.dismiss { position: absolute; top: var(--space-8); right: var(--space-8); background: rgba(var(--navy-900-rgb), .85); }
-.dismiss:hover { background: var(--navy-900); }
+.viewerClose {
+  composes: modalControl from "../../components/ui/SheetCloseButton.module.css";
+  position: absolute;
+  z-index: 1;
+  inset-block-start: var(--close-target-inset);
+  inset-inline-end: var(--close-target-inset);
+}
+.viewer .viewerClose {
+  --close-disc: rgba(var(--navy-900-rgb), .85);
+  --close-disc-hover: var(--navy-900);
+  color: var(--white);
+}
 .viewerCaption { padding: var(--space-24); }
 .viewerCaption > .eyebrow { color: var(--color-text-secondary); }
 .viewerCaption h2 { margin: var(--space-8) 0; font-size: clamp(var(--font-size-xl), 3vw, var(--font-size-3xl)); line-height: var(--leading-tight); }
 .viewerCaption p { color: var(--color-text-secondary); }
 .viewerFoot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-16); margin-top: var(--space-16); }
-.viewerFoot > div { margin-inline-start: auto; background: var(--navy-900); }
+.viewerFoot > div { background: var(--navy-900); }
+.viewerFoot > .storyLink { margin-inline-start: auto; }
 :where(.content, .newsSurface, .viewer) :is(button,a):focus-visible { outline: var(--space-2) solid var(--blue-brand); outline-offset: var(--space-2); }
 .content section:first-of-type :is(button,a):focus-visible { outline-color: currentColor; }
 

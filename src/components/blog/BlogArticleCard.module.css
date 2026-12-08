@@ -225,12 +225,12 @@
 .landscape .meta { flex-wrap: nowrap; }
 .landscape .category { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .landscape .date { flex-shrink: 0; }
-@media (max-width: 767px) {
+@media (max-width: 768px) {
   .landscape.video .play { position: relative; inset: auto; flex-shrink: 0; }
   .landscape .authorRow { display: none; }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 769px) {
   .landscape.video .content { position: static; }
   .landscape.video .titleRow,
   .landscape.video .authorRow { position: relative; z-index: 3; }
@@ -238,7 +238,7 @@
   .landscape { aspect-ratio: 16 / 9; }
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
+@media (min-width: 769px) and (max-width: 1023px) {
   .landscape.video .authorRow { display: none; }
 }
 

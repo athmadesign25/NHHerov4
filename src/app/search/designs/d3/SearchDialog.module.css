@@ -28,7 +28,7 @@
   .dialog:modal::backdrop { background: var(--scrim); -webkit-backdrop-filter: none; backdrop-filter: none; }
   .dialog[data-doctor-preview] .header { border-bottom: var(--booking-sheet-header-border); }
 }
-@media (min-width: 640px) { .dialog { --search-dialog-heading-size: var(--booking-modal-heading-size); margin: auto; } :where(.dialog) { border-radius: var(--radius-xl); } }
+@media (min-width: 769px) { .dialog { --search-dialog-heading-size: var(--booking-modal-heading-size); margin: auto; } :where(.dialog) { border-radius: var(--radius-xl); } }
 
 @media (prefers-reduced-motion: reduce) { .header > .dialogClose, .dialog[data-doctor-preview] .header > .dialogClose, .dialog[data-doctor-preview]::backdrop { transition: none; } .dialog[data-doctor-preview]::backdrop { animation: none; } }
 @media (prefers-reduced-transparency: reduce) { .dialog::backdrop { backdrop-filter: none; } }

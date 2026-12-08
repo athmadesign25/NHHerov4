@@ -31,9 +31,9 @@ export default function ChairmanPortrait({ film }: { film?: ChairmanFilm }) {
           onClose={() => setOpenModal(false)}
           onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>
           <div className={styles.filmStage}>
-            <header>
+            <header data-booking-header="modal">
               <h2 id="chairman-film-title">{film.title}</h2>
-              <button type="button" className={styles.filmClose} aria-label="Close dialog" onClick={() => dialog.current?.close()}><X size={20} /></button>
+              <button type="button" className={styles.filmClose} aria-label="Close film" onClick={() => dialog.current?.close()}><X size={20} aria-hidden /></button>
             </header>
             <div className={styles.filmPlaceholder}>
               <Image src={portrait} alt="Dr. Devi Prasad Shetty" width={640} height={420} className={styles.filmPlaceholderImg} />

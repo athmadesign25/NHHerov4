@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import { CLINICAL_RESEARCH_PAGES, getClinicalResearchHref, getClinicalResearchPage } from "@/data/clinicalResearchData";
@@ -87,6 +88,8 @@ export default function ClinicalResearchDetailPage({ params }: { params: Promise
         primaryBtn={{ href: "/book-an-appointment", text: "Find a Specialist" }}
         secondaryBtn={{ href: "tel:18003090309", text: "Call 1800 309 0309" }}
       />
+
+      <ClinicalFloatingSideActions />
     </motion.div>
   );
 }

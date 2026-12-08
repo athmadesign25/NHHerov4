@@ -175,10 +175,13 @@
 }
 .mediaHeader a:hover { text-decoration: underline; text-underline-offset: var(--space-4); }
 .mediaFormats { justify-content: center; }
-.dialog { width: min(calc(100% - var(--space-32)), calc(var(--space-128) * 4)); max-height: 80svh; margin: auto; border: 0; border-radius: var(--radius-xl); padding: var(--space-32); color: var(--color-text); }
+.dialog { width: min(calc(100% - var(--space-32)), calc(var(--space-128) * 4)); max-height: 80svh; margin: auto; border: 0; border-radius: var(--radius-xl); padding: 0; color: var(--color-text); }
 .dialog::backdrop { background: rgba(var(--navy-900-rgb), .7); }
-.close { float: right; display: grid; place-items: center; width: var(--space-48); height: var(--space-48); border: none; border-radius: var(--radius-md); cursor: pointer; }
-.dialog h3 { font-size: clamp(var(--font-size-2xl), 3vw, var(--font-size-4xl)); line-height: var(--leading-tight); margin-block: var(--space-16); letter-spacing: -.03em; }
+.dialogHeader { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-16); padding: var(--space-24) var(--space-32) var(--space-8); }
+.dialogHeader > div { min-width: 0; }
+.close { composes: modalControl from "../ui/SheetCloseButton.module.css"; }
+.dialogBody { padding: 0 var(--space-32) var(--space-32); }
+.dialog h3 { font-size: clamp(var(--font-size-2xl), 3vw, var(--font-size-4xl)); line-height: var(--leading-tight); margin-block: var(--space-4) 0; letter-spacing: -.03em; }
 .dialog span { font-size: var(--font-size-sm); line-height: var(--leading-body); color: var(--color-text-secondary); }
 .locationRow { margin-bottom: var(--space-24); }
 .locationRow p { max-width: 65ch; margin: 0; }
@@ -236,9 +239,11 @@
     max-width: none;
     max-height: 90dvh;
     border-radius: var(--radius-xl) var(--radius-xl) 0 0;
-    padding: var(--space-24) var(--space-20) max(var(--space-28), env(safe-area-inset-bottom));
+    padding: 0;
     overscroll-behavior: contain;
   }
+  .dialogHeader { padding: var(--space-16) var(--space-20) var(--space-8); }
+  .dialogBody { padding: 0 var(--space-20) max(var(--space-28), env(safe-area-inset-bottom)); }
   .dialog[open] { animation: facilitySheetRise var(--duration-moderate) var(--ease-spring); }
 }
 @keyframes facilitySheetRise {
