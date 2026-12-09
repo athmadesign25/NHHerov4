@@ -79,7 +79,6 @@ export default function SpecialityLocationPage({ data }: { data: SpecialityLocat
         <div className={facilityStyles.split}>
           <FacilityGallery name={`${data.name} at Narayana Health, ${data.city}`} gallery={data.gallery} tour="" />
           <motion.div className={facilityStyles.overviewCopy} {...reveal}>
-            <p className={styles.eyebrow}>{data.name} · {data.city}</p>
             <h2 id="location-summary-title" className={styles.aboutTitle}>{data.name} at Narayana Health, {data.city}</h2>
             {data.summary.map(text => <DetailParagraph key={text}>{text}</DetailParagraph>)}
             <div className={`${facilityStyles.actions} ${styles.aboutActions}`}>
