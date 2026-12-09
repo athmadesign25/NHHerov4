@@ -188,6 +188,8 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         <DetailReadingHero
           style={heroMotionStyle}
           image={warmClinicalImage(detail.heroImage, "hero")}
+          /* Every procedure hero is a warm NH-palette photo, including the ones kept outside the clinical library. */
+          warmPhoto
           parent={{ label: "Treatments & Procedures", href: "/treatments" }}
           title={detail.heroTitle}
           currentLabel={detail.shortTitle}
