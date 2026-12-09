@@ -327,7 +327,7 @@ export default function TreatmentsV2Library() {
                           heading="h2"
                           title={item.title}
                           category={item.speciality}
-                          image={warmClinicalImage(item.image, "card")}
+                          image={item.cardImage ?? warmClinicalImage(item.image, "card")}
                           description={buildCardHoverReading([
                             item.overview,
                             item.summary,

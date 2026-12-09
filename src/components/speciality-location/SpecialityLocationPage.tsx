@@ -101,7 +101,7 @@ export default function SpecialityLocationPage({ data }: { data: SpecialityLocat
             <LibraryPhotoCard
               title={item.title}
               category={item.speciality}
-              image={warmClinicalImage(item.image, "card")}
+              image={item.cardImage ?? warmClinicalImage(item.image, "card")}
               description={buildCardHoverReading([
                 item.overview,
                 item.summary,
