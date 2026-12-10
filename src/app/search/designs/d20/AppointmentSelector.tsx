@@ -30,7 +30,7 @@ const PREVIEW_SLOTS: TimeSlot[] = [
   ...["12:00 PM", "12:15 PM", "12:30 PM", "12:45 PM", "01:00 PM", "01:15 PM", "01:30 PM", "01:45 PM", "02:00 PM", "02:15 PM", "02:30 PM", "02:45 PM"].map(time => ({ time, available: true, period: "afternoon" as const })),
 ];
 
-export default function AppointmentSelector({ doctor, entryHospital, selection, now, onChange, availability: schedule, autoSelectFirst = false, needsReplacementTime = false, showHospitalDirections = false, preserveModeHeight = false, walkInFooter = false, patientDetails, portraitPanel = false }: {
+export default function AppointmentSelector({ doctor, entryHospital, selection, now, onChange, availability: schedule, autoSelectFirst = false, needsReplacementTime = false, showHospitalDirections = false, preserveModeHeight = false, walkInFooter = false, patientDetails, compactMobile = false, portraitPanel = false }: {
   doctor: BookingDoctorSummary;
   entryHospital?: string;
   selection: AppointmentSelection;
@@ -39,6 +39,7 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
   autoSelectFirst?: boolean;
   needsReplacementTime?: boolean;
   patientDetails?: ReactNode;
+  compactMobile?: boolean;
   portraitPanel?: boolean;
   showHospitalDirections?: boolean;
   preserveModeHeight?: boolean;
@@ -218,8 +219,8 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
     focusNextSlot.current = true;
     onChange({ ...selection, date: nextAvailableDate, time: nextSlot.time }, "available-slot");
   };
-  const timeOptions = <div key={availabilityKey} className={styles.scrollRow} data-appointment-time-body data-lenis-prevent-horizontal>
-        <div className={styles.times} ref={times} id={`${id}-times`} data-d20-times data-rows={slots.length > 4 ? 2 : 1} data-fade-start={timeEdges.start} data-fade-end={timeEdges.end} onScroll={updateTimeEdges} data-lenis-prevent-horizontal role="group" aria-labelledby={`${id}-time-title`}>
+  const timeOptions = <div key={availabilityKey} className={styles.scrollRow} data-appointment-time-body data-lenis-prevent-horizontal={!compactMobile || undefined}>
+        <div className={styles.times} ref={times} id={`${id}-times`} data-d20-times data-rows={slots.length > 4 ? 2 : 1} data-fade-start={timeEdges.start} data-fade-end={timeEdges.end} onScroll={updateTimeEdges} data-lenis-prevent-horizontal={!compactMobile || undefined} role="group" aria-labelledby={`${id}-time-title`}>
           {slots.map((slot, index) => {
             const selected = selection.time === slot.time;
             return <Fragment key={slot.time}>
@@ -234,7 +235,7 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
             </button></Fragment>;
           })}
         </div>
-        {scrollControls("times", timeEdges)}
+        {!compactMobile && scrollControls("times", timeEdges)}
       </div>;
   const emptyMessage = <>
     <h4>No slots available for this date</h4>
@@ -259,9 +260,9 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
         <span>{value.toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" })}</span><strong>{value.getUTCDate()}</strong>
       </button>;
     })}</div>)}</div><span className={styles.stickyMonth} data-appointment-sticky-month aria-hidden><span>{activeMonth}</span></span>{scrollControls("dates", dateEdges)}</div>
-      {!needsReplacementTime && inlineEmptyDate}
+      {!compactMobile && !needsReplacementTime && inlineEmptyDate}
     </section>
-    {(slots.length > 0 || needsReplacementTime) && <section className={styles.fieldset} aria-labelledby={`${id}-time-title`}>
+    {(slots.length > 0 || needsReplacementTime || compactMobile) && <section className={styles.fieldset} aria-labelledby={`${id}-time-title`}>
       <div className={styles.timeHeading} data-appointment-field-heading>
         <div className={styles.timeHeadingText}>
           <h3 id={`${id}-time-title`}>Select time</h3>
@@ -297,8 +298,8 @@ export default function AppointmentSelector({ doctor, entryHospital, selection, 
         showDirections={showHospitalDirections} distanceKm={profile?.practiceLocations?.find(location => location.hospital === selection.hospital)?.distanceKm}
         onChange={chooseHospital} />
     </section>;
-  const memberField = patientDetails && <section className={styles.fieldset} data-appointment-patient aria-labelledby={`${id}-patient-title`}>
-    <h3 className={styles.fieldTitle} data-appointment-field-heading id={`${id}-patient-title`}>Booking for</h3>
+  const memberField = patientDetails && <section className={styles.fieldset} data-appointment-patient aria-label={compactMobile ? "Selected booking member" : undefined} aria-labelledby={compactMobile ? undefined : `${id}-patient-title`}>
+    {!compactMobile && <h3 className={styles.fieldTitle} data-appointment-field-heading id={`${id}-patient-title`}>Booking for</h3>}
     {patientDetails}
   </section>;
   return <div className={styles.picker} data-appointment-selector data-no-slots={slots.length === 0 || undefined} data-preserve-mode-height={preserveModeHeight || undefined}>

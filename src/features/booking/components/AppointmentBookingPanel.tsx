@@ -152,14 +152,14 @@ export default function AppointmentBookingPanel({
 
   const memberIdentity = member && <div className={styles.identity} role="group" aria-label="Selected booking member">
     <BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials />
-    <AppointmentPatientRow changeLabel={portraitPanel ? "Change member" : "Change"} inHeader patient={member.patient} feedback={memberFeedback} busy={busy || !loaded} onChange={onMemberChange} />
+    <AppointmentPatientRow inlineAction={inMobileSheet} changeLabel={portraitPanel ? "Change member" : "Change"} inHeader patient={member.patient} feedback={memberFeedback} busy={busy || !loaded} onChange={onMemberChange} />
   </div>;
 
   const memberInSelector = !portraitPanel && !memberInHeader && member
-    ? <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} />
+    ? inMobileSheet ? memberIdentity : <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} />
     : undefined;
 
-  return <div ref={root} className={styles.root}
+  return <div ref={root} className={styles.root} data-compact-mobile={inMobileSheet && expanded && !selectingMember || undefined}
     onAnimationEnd={event => { if (event.target === event.currentTarget) delete event.currentTarget.dataset.slotReveal; }}
     data-appointment-booking-panel data-compact-empty={compactWhenEmpty && !expanded && !selection.time || undefined} data-expanded={expanded}>
     {editingSlot && <span id={`${panelId}-edit-title`} className={styles.srOnly}>Edit slot</span>}
@@ -191,7 +191,7 @@ export default function AppointmentBookingPanel({
               {memberStep?.content ?? <>
                 <AppointmentSelector key={member?.id} entryHospital={entryHospital} preserveModeHeight showHospitalDirections walkInFooter={!inMobileSheet} doctor={doctor} selection={selection}
                   now={now} onChange={changeSelection} availability={availability} autoSelectFirst={loaded && autoSelectFirst} needsReplacementTime={needsReplacementTime}
-                  portraitPanel={portraitPanel} patientDetails={memberInSelector} />
+                  compactMobile={inMobileSheet} portraitPanel={portraitPanel} patientDetails={memberInSelector} />
               </>}
             </div>
           </div>

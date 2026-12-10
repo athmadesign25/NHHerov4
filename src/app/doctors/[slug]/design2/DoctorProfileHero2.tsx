@@ -84,6 +84,7 @@ export default function DoctorProfileHero2({ doctor, cardContent, qualifications
         { label: "Doctors", href: returnTo },
         { label: doctor.name },
       ]} />
+      {doctor.isExecutive && <span className={styles.executiveBadge}>Executive</span>}
       <div className={styles.headingRow}>
         <h1 ref={nameRef} className={styles.name} id="doctor-profile-name">{doctor.name}</h1>
         {share && <div ref={shareRef} className={styles.share} data-profile-hero-share>{share}</div>}

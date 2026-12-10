@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { duration, ease } from "@/lib/motion";
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import BenefitConfetti from "./BenefitConfetti";
 import BenefitIcon, { type BenefitKind } from "./BenefitIcon";
 import type { SponsorshipId } from "./pricing";
@@ -60,7 +61,9 @@ export default function BenefitApplied({ offer, headingId, onClose }: {
         <p className={styles.appliedStatus}>{status}</p>
         <h2 className={styles.amount} id={headingId}>Saved {offer.saving}</h2>
         <p className={styles.description} id={`${headingId}-offer`}>{description}</p>
-        <button ref={done} data-benefit-done type="button" className={styles.done} onClick={onClose}>Done</button>
+        <button ref={done} data-benefit-done type="button" className={styles.done} onClick={onClose}>
+          <BookingActionLabel>Done</BookingActionLabel>
+        </button>
       </div>
     </div>
   </>;

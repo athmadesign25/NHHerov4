@@ -395,3 +395,120 @@
 .root[data-expanded="true"] .panel[data-compact-header] [data-appointment-scroll][data-scrollable] {
   padding-inline-end: calc(var(--appointment-panel-inset) + var(--close-clearance));
 }
+
+/* Compact mobile slot sheet. */
+.root[data-expanded="true"][data-compact-mobile] .doctorHeader[data-appointment-header] {
+  --booking-row-visual: clamp(var(--space-64), 21vw, var(--space-96));
+  padding-block: 0;
+  padding-inline-start: 0;
+  background: var(--grey-100);
+}
+.root[data-compact-mobile] .doctorHeader > button {
+  --close-disc: var(--slate-200);
+  --close-disc-hover: var(--slate-300);
+  color: var(--color-text-secondary);
+}
+.root[data-compact-mobile] .doctorHeader > button:focus-visible {
+  outline-color: var(--color-primary);
+}
+.root[data-compact-mobile] .doctorHeader .headerIdentities {
+  align-self: stretch;
+  display: flex;
+  /* Extend only the doctor identity into the inset reserved for Close. */
+  margin-block-start: calc(-1 * var(--close-target-inset));
+}
+.root[data-compact-mobile] .doctorHeader .identity {
+  position: relative;
+  padding-inline-start: calc(var(--booking-row-visual) + var(--space-12));
+  min-height: var(--booking-row-visual);
+}
+.root[data-compact-mobile] .doctorHeader .identity > :first-child {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  height: 100%;
+  border-radius: 0;
+  mask-image: linear-gradient(to right,
+    var(--white) 42%,
+    rgba(var(--white-rgb), .95) 52%,
+    rgba(var(--white-rgb), .75) 65%,
+    rgba(var(--white-rgb), .35) 80%,
+    rgba(var(--white-rgb), .08) 93%,
+    transparent);
+}
+.root[data-compact-mobile] .doctorHeader .identityText {
+  padding-block: var(--space-12);
+}
+.root[data-compact-mobile] .doctorHeader .identityText h2 {
+  color: var(--color-text);
+  text-wrap: balance;
+}
+.root[data-compact-mobile] .doctorHeader .identityText p {
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+.root[data-compact-mobile] [data-appointment-patient-row] {
+  display: block;
+  white-space: normal;
+}
+.root[data-compact-mobile] [data-appointment-patient-row] strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.root[data-compact-mobile] [data-appointment-patient-row] button {
+  font-weight: 500;
+}
+.root[data-compact-mobile] [data-appointment-patient] .identity {
+  --booking-row-visual: var(--space-40);
+  gap: var(--space-12);
+}
+.root[data-compact-mobile] .identityText :is(h2, p) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.root[data-compact-mobile] [data-appointment-patient] {
+  padding-block-end: var(--space-12);
+  border-block-end: var(--space-1) solid var(--color-border);
+}
+.root[data-compact-mobile] [data-appointment-mode] > * {
+  width: 100%;
+}
+.root[data-compact-mobile] [data-appointment-field-heading] {
+  flex-wrap: wrap;
+}
+.root[data-compact-mobile] [data-appointment-time-body] [data-d20-times] {
+  --slot-third: calc((100% - var(--space-8) * 2) / 3);
+  grid-template: none / repeat(auto-fill, minmax(min(100%, max(var(--slot-min, 10ch), var(--slot-third))), 1fr));
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  gap: var(--space-4) var(--space-8);
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  mask-image: none;
+}
+.root[data-compact-mobile] [data-d20-times] h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  font-weight: 500;
+  text-transform: capitalize;
+}
+.root[data-compact-mobile] [data-d20-times] h4:not(:first-child) {
+  margin-block-start: var(--space-8);
+}
+.root[data-compact-mobile] [data-d20-times] button {
+  width: 100%;
+  min-height: var(--target);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .root[data-compact-mobile] [data-appointment-availability] {
+    animation: revealSlots var(--duration-base) var(--ease-out);
+  }
+}
