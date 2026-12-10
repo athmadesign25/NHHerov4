@@ -75,6 +75,14 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+/* The caption and preloaded portrait fade in together as the member dialog widens. */
+@media (prefers-reduced-motion: no-preference) {
+  .root[data-slot-reveal]:has(> [data-portrait-panel]) {
+    animation-duration: var(--duration-slow);
+    animation-delay: var(--duration-instant);
+    animation-timing-function: var(--ease-standard);
+  }
+}
 .summary { flex-shrink: 0; }
 .mobileExecutive { display: none; }
 .slotLine { flex-wrap: wrap; align-items: baseline; row-gap: var(--space-4); }
@@ -302,4 +310,88 @@
 }
 .root[data-expanded="true"] [data-appointment-scroll]:has([data-appointment-members="add"]) {
   padding-block-start: 0;
+}
+
+/* Group the portrait and caption in one rail. The controls and checkout
+   share the second column, including when the empty-state footer replaces checkout. */
+.root:has(> [data-portrait-panel]) {
+  display: grid;
+  grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  overflow: clip;
+  border-radius: var(--booking-panel-radius);
+}
+.root > [data-portrait-panel] {
+  grid-column: 1;
+  grid-row: 1 / -1;
+}
+.root:has(> [data-portrait-panel]) > .panel {
+  position: relative;
+  grid-area: 1 / 2;
+  min-width: 0;
+}
+.root:has(> [data-portrait-panel]) > :is(.summary, .walkInFooter) {
+  grid-area: 2 / 2;
+  min-width: 0;
+}
+.root:has(> [data-portrait-panel]) .panel [data-appointment-header] {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-12);
+  padding-inline-start: var(--appointment-panel-inset);
+  padding-block-end: 0;
+  --booking-row-visual: var(--space-40);
+}
+.root:has(> [data-portrait-panel]) [data-appointment-header] > .identity {
+  padding-block-start: calc(var(--appointment-panel-inset) - var(--close-target-inset));
+}
+.root:has(> [data-portrait-panel]) [data-appointment-header]:has(> .identity)::after {
+  content: "";
+  position: absolute;
+  inset-inline: var(--appointment-panel-inset);
+  inset-block-end: 0;
+  border-block-start: var(--space-1) solid var(--color-border);
+}
+.root:has(> [data-portrait-panel]) .panel [data-appointment-header]:has(> .identity) {
+  padding-block-end: calc(var(--space-16) + var(--space-1));
+}
+.root:has(> [data-portrait-panel]) .panel [data-appointment-header] > button {
+  position: static;
+  grid-column: 2;
+}
+.root:has(> [data-portrait-panel]) .panel [data-appointment-header] + [data-appointment-scroll] {
+  min-height: 0;
+  padding-block: var(--space-16) var(--space-20);
+}
+.root:has(> [data-portrait-panel]) [data-appointment-selector] {
+  gap: var(--space-16);
+  --booking-row-visual: var(--space-40);
+}
+
+/* Without a member, Close shares the first control's row and retains its optical inset. */
+.root .panel[data-compact-header] [data-appointment-header] {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.panel[data-compact-header] [data-appointment-header] > button { pointer-events: auto; }
+.root:has(> [data-portrait-panel]) .panel[data-compact-header] [data-appointment-header] + [data-appointment-scroll] {
+  padding-block-start: var(--appointment-panel-inset);
+  --close-clearance: calc(var(--booking-close-target) + var(--space-8));
+}
+.panel[data-compact-header] [data-appointment-scroll]:not([data-scrollable]) :is(
+  [data-appointment-intrinsic] > [role="status"],
+  [data-appointment-selector] > :first-child:not([data-appointment-availability])
+) {
+  margin-inline-end: var(--close-clearance);
+}
+.panel[data-compact-header] [data-appointment-availability]:first-child > section:first-child > [data-appointment-field-heading] {
+  min-block-size: var(--booking-close-modal-disc);
+}
+.root[data-expanded="true"] .panel[data-compact-header] [data-appointment-scroll][data-scrollable] {
+  padding-inline-end: calc(var(--appointment-panel-inset) + var(--close-clearance));
 }

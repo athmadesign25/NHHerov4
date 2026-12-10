@@ -21,7 +21,7 @@ interface Props {
   qualificationsSection?: string;
   onSectionNavigate: (section: string, keyboard: boolean) => void;
   share?: ReactNode;
-  onBook?: () => void;
+  onBook?: (button: HTMLButtonElement) => void;
   bookable?: boolean;
 }
 

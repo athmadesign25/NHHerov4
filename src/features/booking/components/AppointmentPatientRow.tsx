@@ -6,9 +6,10 @@ import DrawnCheck from "@/features/booking/shared/DrawnCheck";
 import { duration, ease } from "@/lib/motion";
 import styles from "./AppointmentPatientRow.module.css";
 
-export default function AppointmentPatientRow({ patient, busy = false, feedback, onChange, inHeader = false }: {
+export default function AppointmentPatientRow({ patient, busy = false, feedback, onChange, changeLabel = "Change", inHeader = false }: {
   patient: PatientDraft;
   inHeader?: boolean;
+  changeLabel?: string;
   busy?: boolean;
   feedback?: string;
   onChange?: () => void;
@@ -28,7 +29,7 @@ export default function AppointmentPatientRow({ patient, busy = false, feedback,
     <div className={styles.group} data-header-member={inHeader || undefined}>
       <div className={styles.row} data-appointment-patient-row>
         <strong className={styles.name} title={patient.name}>{patient.name}</strong>
-        {onChange && <button type="button" onClick={onChange} disabled={busy} aria-label={`Change member, currently ${patient.name}`}><BookingActionLabel>Change</BookingActionLabel></button>}
+        {onChange && <button type="button" onClick={onChange} disabled={busy} aria-label={`Change member, currently ${patient.name}`}><BookingActionLabel>{changeLabel}</BookingActionLabel></button>}
       </div>
       <div className={styles.details}>
         <span className={styles.description}>{memberDescription(patient)}</span>

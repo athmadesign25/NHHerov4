@@ -1,5 +1,12 @@
 type Bounds = Pick<DOMRectReadOnly, "left" | "right" | "top" | "bottom">;
 
+/** Captured at activation, before focus, scrolling or dock motion can move the button. */
+export function bookingButtonOrigin(button: HTMLButtonElement) {
+  return { button, bounds: button.getBoundingClientRect() };
+}
+
+export type BookingButtonOrigin = ReturnType<typeof bookingButtonOrigin>;
+
 /** The visible part of the originating card, in viewport coordinates. */
 export function visibleBookingSource(source: Bounds, viewport: Bounds) {
   const left = Math.max(source.left, viewport.left);

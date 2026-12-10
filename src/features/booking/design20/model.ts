@@ -4,7 +4,7 @@ import type { BookingDoctorSummary } from "../types";
 import { appointmentDates, DESIGN16_BOOKING_DAYS } from "../appointmentTime";
 import { getDesign3BookingSlots, isDesign3BookingSlotAvailable } from "../design3Availability";
 import { confirmDesign15, failureHoldExpired, parseDesign15Draft, patientErrors, patientForIdentity, type Design15Draft, type Design15Step } from "../design15/model";
-import { hasBookablePractice, resolvePractice, specialtyPractices } from "./specialtyPractices";
+import { bookingSpecialties, hasBookablePractice, resolvePractice, specialtyPractices } from "./specialtyPractices";
 import type { BookingMemberSelection } from "./memberSelection";
 import { isNewPatientDemoIdentity, type AuthIdentity } from "../design15/auth";
 import { design17Patients } from "../design17/patients";
@@ -145,9 +145,11 @@ export function design20RequestedSelection(doctor: BookingDoctorSummary, params:
   const filteredHospitals = params.getAll("hospitals").filter(name => locations.some(location => location.name === name));
   const explicitHospital = params.has("bookingPractice") || params.has("step") || savedSpecialty ? requestedHospital
     : filteredHospitals.length === 1 ? filteredHospitals[0] : undefined;
-  const practice = practices && resolvePractice(practices, savedSpecialty ? [savedSpecialty]
-    : Object.keys(practices).filter(name => matchesDirectorySpecialty(name, params.getAll("specialties"))),
-    explicitHospital ?? "", mode === "video");
+  const choices = bookingSpecialties(doctor.id);
+  const matches = savedSpecialty ? choices.filter(name => name === savedSpecialty)
+    : choices.filter(name => matchesDirectorySpecialty(name, params.getAll("specialties")));
+  const practice = practices && resolvePractice(practices, matches, explicitHospital ?? "", mode === "video");
+  const specialty = practices ? practice?.specialty : matches.length === 1 ? matches[0] : undefined;
   const hospital = practices
     ? practice?.hospital || (practice?.specialty && mode === "hospital"
       ? closestPreviewHospital(practices[practice.specialty]) ?? ""
@@ -159,7 +161,7 @@ export function design20RequestedSelection(doctor: BookingDoctorSummary, params:
     : dates.find(day => getDesign3BookingSlots(doctor.id, day, mode, hospital || doctor.hospital, new Date(now), DESIGN16_BOOKING_DAYS, "d20").some(slot => slot.available)) ?? dates[0];
   return { doctorId: doctor.id, mode, hospital, date, time: "",
     ...(params.has("bookingPractice") && requestedHospital === hospital && mode === "hospital" ? { hospitalConfirmed: true } : {}),
-    ...(practice?.specialty ? { specialty: practice.specialty } : {}) };
+    ...(specialty ? { specialty } : {}) };
 }
 
 export function confirmDesign20(draft: Design20Draft, authenticated: boolean, paid: boolean, now = Date.now()): PreviewReceipt | null {
@@ -248,9 +250,9 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
   if (reservationSkipped && (!paymentRecovery || raw.stage !== "review")) return null;
   const selectionInput = raw.selection as Partial<AppointmentSelection> | null;
   const practices = specialtyPractices(raw.doctorId);
-  if (selectionInput?.specialty !== undefined && (!practices || typeof selectionInput.specialty !== "string"
-    || !Object.hasOwn(practices, selectionInput.specialty)
-    || (selectionInput.hospital && !practices[selectionInput.specialty].includes(selectionInput.hospital))
+  if (selectionInput?.specialty !== undefined && (typeof selectionInput.specialty !== "string"
+    || !bookingSpecialties(raw.doctorId).includes(selectionInput.specialty)
+    || (practices && selectionInput.hospital && !practices[selectionInput.specialty].includes(selectionInput.hospital))
     || (selectionInput.time && !selectionInput.hospital))) return null;
   if (raw.identity) {
     // An optional online attempt never changes the existing hospital receipt

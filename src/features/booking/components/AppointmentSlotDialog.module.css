@@ -41,17 +41,20 @@
   transform-origin: top left;
 }
 
-.surface {
+.surface, .perimeter {
   position: absolute;
   inset: 0;
-  border: var(--booking-panel-stroke);
   border-radius: inherit;
+  pointer-events: none;
+}
+.perimeter { z-index: 1; }
+.surface {
+  border: var(--booking-panel-stroke);
   color: var(--d17-lite-ink);
   background: var(--booking-dialog-fill);
   backdrop-filter: var(--booking-dialog-filter);
   -webkit-backdrop-filter: var(--booking-dialog-filter);
   box-shadow: var(--elevation-5);
-  pointer-events: none;
 }
 
 .content {
@@ -100,3 +103,9 @@
 @media (forced-colors: active) {
   .surface { background: Canvas; border-color: CanvasText; }
 }
+
+.positioner:has([data-portrait-panel]) {
+  width: min(calc(100% - var(--booking-dock-gutter) * 2), calc(var(--space-128) * 8));
+}
+.stage:has([data-portrait-panel]) :is(.surface, .perimeter) { inset: 0; }
+.stage:has([data-portrait-panel]) .surface { background: var(--color-bg-card); }

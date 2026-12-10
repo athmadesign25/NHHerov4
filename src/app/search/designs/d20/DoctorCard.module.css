@@ -77,7 +77,12 @@
 .content::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .content { flex: 1 1 0; min-height: 0; min-width: 0; overflow: auto; container: booking-content / size; scrollbar-width: none; padding: var(--sp-1) var(--sp-3) var(--sp-4); scroll-padding: var(--sp-1) 0 var(--sp-4); border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
 .picker { position: relative; display: grid; gap: var(--sp-2); min-width: 0; }
-.fieldTitle { margin: 0 0 calc(var(--sp-1) / 2); font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; }
+.fieldTitle, .timeHeading h3 {
+  font-size: var(--font-size-sm);
+  font-weight: var(--booking-heading-weight);
+  line-height: var(--leading-body);
+}
+.fieldTitle { margin: 0 0 var(--space-4); }
 .fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .fieldset legend { padding: 0; margin-bottom: calc(var(--sp-1) / 2); font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; }
 .fieldset legend > span { color: var(--d7-muted); font-size: var(--font-size-xs); font-weight: 400; margin-left: calc(var(--sp-1) / 2); }
@@ -264,7 +269,7 @@
 .scrollControls button:first-child { inset-inline-start: 0; }
 .scrollControls button:last-child { inset-inline-end: 0; }
 .scrollRow[data-date-row] .scrollControls button:first-child { inset-inline-start: var(--date-back-inset); }
-.timeHeading h3 { margin: 0; font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; }
+.timeHeading h3 { margin: 0; }
 .timeHeading h3 span { margin-left: calc(var(--sp-1) / 2); color: var(--d7-muted); font-size: var(--font-size-xs); font-weight: 400; }
 /* Reserve the summary in flow; only its soft upper edge overlaps the scroller.
    This keeps time-button hit areas clear while content still passes beneath glass. */

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import useProfileBookingEntry from "./useProfileBookingEntry";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
@@ -23,11 +24,11 @@ interface Props { doctor: DoctorListingItem; returnTo: string; initialMode: Cons
 /** A reading-first profile, with the shared appointment picker in its floating bar. */
 export default function DoctorProfileView({ doctor, returnTo, initialMode, date }: Props) {
   const [imageFailed, setImageFailed] = useState(false);
-  const [openRequest, setOpenRequest] = useState(0);
   const reduced = useReducedMotion();
   const profile = getDoctorProfileContent(doctor);
   const bookable = !!getDesign20BookingDoctor(doctor.id) && Object.values(doctor.modes).some(Boolean);
 
+  const [openRequest, requestBooking] = useProfileBookingEntry(bookable);
   const profileHref = design17ProfileUrl(doctor, initialMode, date, false, "d20", returnTo);
   const sections = [
     ...(profile.editorial?.summary.length || profile.expertise.length ? [["profile-overview", "Overview"]] : []),
@@ -53,7 +54,7 @@ export default function DoctorProfileView({ doctor, returnTo, initialMode, date 
             {!!doctor.languages?.length && <div><dt><Languages size={18} aria-hidden /><span>Languages spoken</span></dt><dd>{doctor.languages.join(" · ")}</dd></div>}
           </dl>
         </div>
-          <DoctorProfileHeroAction onBook={() => setOpenRequest(value => value + 1)} bookable={bookable} />
+          <DoctorProfileHeroAction onBook={requestBooking} bookable={bookable} />
           </div>
         </div>
       </motion.header>

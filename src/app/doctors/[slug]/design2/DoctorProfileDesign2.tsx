@@ -98,7 +98,7 @@ export default function DoctorProfileDesign2({ design = 2, doctor: originalDocto
         <Link className={styles.masterLink} href="/doctors/dr-nidhi-tandon"><BookingActionLabel>Detailed profile</BookingActionLabel><ArrowUpRight size={14} aria-hidden /></Link>
       </aside>}
     </div>
-    {master && openRequest > 0 && <MasterProfileBooking key={openRequest} doctor={doctor} />}
+    {master && openRequest && <MasterProfileBooking key={openRequest.id} buttonOrigin={openRequest.origin} doctor={doctor} />}
     {!master && <DoctorProfileBooking doctor={doctor} initialMode={initialMode} date={date} returnTo={returnTo} tone="light" bookingRequest={bookingRequest} openRequest={openRequest} />}
   </main>;
 }

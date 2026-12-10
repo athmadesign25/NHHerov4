@@ -14,8 +14,11 @@ import type { BookingDoctorSummary } from "@/features/booking/types";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { acquireBookingHistoryLease } from "./bookingHistoryLease";
 
+import type { BookingButtonOrigin } from "./sourceReveal";
+
 interface Props {
-  sourceCardRef: RefObject<HTMLDivElement | null>;
+  buttonOrigin?: BookingButtonOrigin;
+  sourceCardRef?: RefObject<HTMLDivElement | null>;
   returnFocusRef?: RefObject<HTMLElement | null>;
   doctor: BookingDoctorSummary;
   initialSelection: AppointmentSelection;
@@ -38,7 +41,7 @@ export default function ExpandingDoctorBooking(props: Props) {
   return mounted ? <ExpandedBooking {...props} /> : null;
 }
 
-function ExpandedBooking({ doctor, entryHospital, initialSelection, returnTo, resume, preserveEntry, onClose, onSelectionChange, sourceCardRef, returnFocusRef }: Props) {
+function ExpandedBooking({ doctor, entryHospital, initialSelection, returnTo, resume, preserveEntry, onClose, onSelectionChange, sourceCardRef, buttonOrigin, returnFocusRef }: Props) {
   const flow = useDesign20Booking(doctor, { initialSelection, returnTo, inline: true, resume, preserveEntry, onCancelBooking: onClose });
   const { draft } = flow;
   const mobile = useAppointmentSheetViewport();
@@ -74,7 +77,7 @@ function ExpandedBooking({ doctor, entryHospital, initialSelection, returnTo, re
   return <BookingAccessDialogs flow={flow} inlineMembers={!mobile}>{covered =>
     <AppointmentSlotDialog changingMember={flow.phase === "change-member"} mobile={mobile} doctorId={doctor.id} labelledBy={`${id}-heading`}
       onClose={dismiss} suspended={covered} showingMembers={choosingMember}
-      glowReplay={glowReplay} sourceCardRef={sourceCardRef} returnFocusRef={returnFocusRef}>
+      glowReplay={glowReplay} buttonOrigin={buttonOrigin} sourceCardRef={sourceCardRef} returnFocusRef={returnFocusRef}>
       {panel}
     </AppointmentSlotDialog>
   }</BookingAccessDialogs>;

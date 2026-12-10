@@ -72,7 +72,7 @@ export default function HospitalPicker({ doctor, doctorName, selectedDate, now, 
           {directions}
         </span>
       </div>
-      {!usedPicker && <BookingCoachmark getAnchor={getChevron} inSlotPicker label="Hospital selection tip" title="Choose another hospital here." />}
+      {!open && <BookingCoachmark autoShow={!usedPicker} getAnchor={getChevron} inSlotPicker label="Hospital selection tip" title="Choose another hospital here." />}
       <AnimatePresence>{open && <HospitalLocationMenu id={panelId} label={`Hospitals and clinics for ${doctorName}`}
         anchorRef={root} triggerRef={trigger} onClose={close}>
         {names.map(name => {
