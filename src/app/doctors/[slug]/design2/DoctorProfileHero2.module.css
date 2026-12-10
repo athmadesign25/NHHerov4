@@ -22,7 +22,7 @@
   min-height: var(--space-20);
   margin-bottom: var(--space-6);
   padding-inline: var(--space-8);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-full);
   background: var(--background-executive-badge);
   color: var(--color-text-inverse);
   font-size: var(--font-size-xs);
