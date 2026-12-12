@@ -23,6 +23,9 @@
   --color-executive-surface: color-mix(in srgb, var(--color-executive) 10%, transparent);
   --color-executive-slot-surface: var(--color-executive-surface);
   --color-executive-badge-surface: color-mix(in srgb, var(--color-executive) 10%, var(--color-bg-card));
+  --background-executive-badge: linear-gradient(to right,
+    color-mix(in srgb, var(--color-executive) 45%, var(--color-executive-text)),
+    color-mix(in srgb, var(--color-executive-text) 68%, var(--navy-ink)));
   --color-executive-surface-hover: color-mix(in srgb, var(--color-executive) 15%, transparent);
   --color-heading-wipe: #034EA1;
   /* Compatibility tokens required by the Design 21 booking journey. */
@@ -392,6 +395,9 @@
   --field-focus-width: var(--space-1);
   --booking-panel-stroke: var(--space-1) solid var(--color-border);
   --booking-panel-radius: var(--radius-xl);
+  --booking-backdrop-fill: rgba(var(--navy-900-rgb), 0.25);
+  --booking-portrait-surface: var(--color-bg-card);
+  --booking-portrait-shade: linear-gradient(to top, var(--navy-900), transparent 52%);
   --booking-sheet-heading-size: var(--font-size-base);
   --booking-modal-heading-size: var(--font-size-lg);
   --booking-popover-heading-size: var(--font-size-sm);
@@ -411,6 +417,8 @@
     color-mix(in srgb, color-mix(in srgb, var(--white) 60%, var(--color-primary-light)) 90%, transparent));
   --booking-dialog-filter: blur(var(--space-16)) saturate(110%);
   /* Shared booking and health-checkup docks retain one width in every state. */
+  --booking-dock-fill: radial-gradient(ellipse at 90% 100%, color-mix(in srgb, var(--color-primary) 5%, transparent), transparent 60%), color-mix(in srgb, var(--color-bg-card) 90%, transparent);
+  --booking-dock-shadow: var(--shadow-inset-highlight), var(--elevation-3);
   --booking-dock-max-width: calc(var(--space-128) * 7);
   --booking-dock-gutter: var(--space-16);
   --booking-dock-width: min(calc(100% - var(--booking-dock-gutter) * 2), var(--booking-dock-max-width));
@@ -527,6 +535,14 @@
   --doctor-card-enter-scale: 0.97;
   --doctor-card-enter-duration-desktop: 0.7s;
   --doctor-listing-surface: var(--slate-200);
+  --listing-toolbar-blur: var(--space-20);
+  --listing-toolbar-glass-mask: linear-gradient(to bottom,
+    transparent,
+    var(--white) var(--space-16),
+    var(--white) calc(100% - var(--space-24)),
+    rgba(var(--white-rgb), 0.8) calc(100% - var(--space-16)),
+    rgba(var(--white-rgb), 0.3) calc(100% - var(--space-8)),
+    transparent);
   --doctor-listing-background:
     radial-gradient(ellipse 85% calc(var(--space-128) * 4) at 0% 0%,
       color-mix(in srgb, var(--color-primary) 16%, transparent),
@@ -560,6 +576,9 @@
   --journey-paper-muted: #425976;
   --journey-paper-subtle: #586b84;
   --journey-paper-accent: #034ea2;
+  --library-tab-active-text: var(--journey-paper-accent);
+  --library-tab-track-shadow: 0 var(--space-4) var(--space-16) rgba(var(--black-rgb), .15);
+  --library-tab-active-shadow: 0 2px 12px rgba(var(--black-rgb), .28), 0 1px 3px rgba(var(--black-rgb), .12);
   --journey-paper-accent-soft: rgba(3, 78, 162, 0.075);
   --journey-paper-danger: #b22336;
   --color-slot-unavailable-bg: #E6EAF0;
@@ -761,7 +780,7 @@ button {
 
 /* The body also contains booking dialogs rendered through portals. Inherit
    an arrow on static copy while leaving text selection and touch gestures native. */
-:where(body:has([data-doctor-listing], [data-doctor-profile], [data-design17-booking])) {
+:where(body:has([data-doctor-listing], [data-doctor-profile], [data-health-profile], [data-design17-booking])) {
   cursor: default;
 
   & :where(a[href], summary, select:enabled, input:is([type="checkbox"], [type="radio"]):enabled) {
@@ -774,7 +793,7 @@ button {
 }
 
 @media (forced-colors: none) {
-  body:has([data-doctor-listing], [data-doctor-profile], [data-design17-booking])::selection {
+  body:has([data-doctor-listing], [data-doctor-profile], [data-health-profile], [data-design17-booking])::selection {
     background-color: var(--booking-text-highlight);
     color: var(--navy-ink);
   }

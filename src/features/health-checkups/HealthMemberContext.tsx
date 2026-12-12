@@ -1,10 +1,21 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { FacilityId } from "./catalog";
 
-export const HealthMemberContext = createContext<{ ready: boolean; confirmMember: () => void }>({
-  ready: false,
-  confirmMember: () => {},
-});
+export type HealthSelection = { facilityId: FacilityId; ids: string[]; memberId: string | null };
 
-export function useHealthMember() { return useContext(HealthMemberContext); }
+export const HealthMemberContext = createContext<{
+  rememberAddOrigin: (id: string, bounds: DOMRectReadOnly) => void;
+  takeAddOrigin: (id?: string) => DOMRectReadOnly | null;
+  ready: boolean;
+  confirmMember: () => void;
+  selection: HealthSelection | null;
+  rememberSelection: (selection: HealthSelection | null) => void;
+} | null>(null);
+
+export function useHealthMember() {
+  const context = useContext(HealthMemberContext);
+  if (!context) throw new Error("Health booking requires the health-checkup layout.");
+  return context;
+}

@@ -2,7 +2,7 @@ import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import type { DoctorProfilePreviewContent } from "@/features/search/doctorProfilePreview";
 import ProfileSampleLabel from "./ProfileSampleLabel";
-import styles from "./DoctorProfileDesign2.module.css";
+import styles from "@/components/ui/profile/ProfilePage.module.css";
 
 export default function DoctorProfileResearch2({ content, embedded = false }: { content: DoctorProfilePreviewContent; embedded?: boolean }) {
   const { publications, sampleFields } = content;

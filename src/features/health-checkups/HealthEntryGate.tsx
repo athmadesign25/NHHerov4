@@ -1,64 +1,47 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import Link from "next/link";
-import LoginModal from "@/features/auth/LoginModal";
-import { useAuthState } from "@/features/auth/hooks/useAuthState";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { HealthMemberContext } from "./HealthMemberContext";
-import HealthMemberSelection from "./HealthMemberSelection";
-import { scrollHealthToTop } from "./healthScroll";
-import JourneyHeading from "@/components/ui/JourneyHeading";
+import { useAuthState } from "@/features/auth/hooks/useAuthState";
+import { HealthMemberContext, type HealthSelection } from "./HealthMemberContext";
 import { clearHealthBookingHistory } from "./healthBookingHistory";
-import page from "./HealthCheckups.module.css";
-import styles from "./HealthEntryGate.module.css";
+import { scrollHealthToTop } from "./healthScroll";
 
-/** One entry check for listing, package/test deep links and checkout. */
 export default function HealthEntryGate({ children }: { children: ReactNode }) {
   const { isUserLoggedIn, isAuthReady } = useAuthState();
-  const pathname = usePathname();
+  const [wasSignedIn, setWasSignedIn] = useState(isUserLoggedIn);
+  const [visit, setVisit] = useState(0);
+  if (wasSignedIn !== isUserLoggedIn) {
+    setWasSignedIn(isUserLoggedIn);
+    // Signing in adopts the guest cart. Signing out starts a fresh visit.
+    if (!isUserLoggedIn) setVisit(visit + 1);
+  }
   useEffect(() => {
-    const frame = requestAnimationFrame(scrollHealthToTop);
-    return () => cancelAnimationFrame(frame);
-  }, [pathname, isAuthReady, isUserLoggedIn]);
-  if (!isAuthReady) return <div className={page.page} aria-busy="true" aria-label="Loading health checkups" />;
-  return isUserLoggedIn ? <MemberEntry>{children}</MemberEntry> : <SignInEntry />;
+    if (isAuthReady && !isUserLoggedIn) clearHealthBookingHistory();
+  }, [isAuthReady, isUserLoggedIn]);
+  return <HealthVisit key={visit}>{children}</HealthVisit>;
 }
 
-function SignInEntry() {
-  const [loginOpen, setLoginOpen] = useState(true);
-  useEffect(() => { clearHealthBookingHistory(); }, []);
-  return <div className={`${page.page} ${styles.page}`}>
-    <section className={styles.container} aria-labelledby="health-entry-title">
-      <header className={styles.header}>
-        <JourneyHeading id="health-entry-title" className={styles.heading}>Health checkups & lab tests</JourneyHeading>
-        <p>Sign in to choose who you’re booking for.</p>
-      </header>
-      <div className={styles.actions}>
-        <Link href="/" className={page.textButton}>Back to home</Link>
-        <button type="button" className={page.primary} onClick={() => setLoginOpen(true)}>Sign in</button>
-      </div>
-    </section>
-    {loginOpen && <LoginModal isOpen manageFocus previewOtp onClose={() => setLoginOpen(false)} />}
-  </div>;
-}
-
-function MemberEntry({ children }: { children: ReactNode }) {
-  // Keep the choice through detail and checkout routes; reset on module exit/logout.
+function HealthVisit({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
+  const [selection, rememberSelection] = useState<HealthSelection | null>(null);
   const pathname = usePathname();
-  const listing = pathname.replace(/\/$/, "") === "/health-checkups";
+  const detailAddOrigin = useRef<{ id: string; bounds: DOMRectReadOnly } | null>(null);
+  const rememberAddOrigin = useCallback((id: string, bounds: DOMRectReadOnly) => {
+    detailAddOrigin.current = { id, bounds };
+  }, []);
+  const takeAddOrigin = useCallback((id?: string) => {
+    const source = detailAddOrigin.current;
+    detailAddOrigin.current = null;
+    return source && source.id === id ? source.bounds : null;
+  }, []);
   useEffect(() => {
+    // Detail routes own their entry scroll and preserve links to specific sections.
+    if (pathname?.startsWith("/health-checkups/") && document.querySelector("[data-profile-hero-boundary]")) return;
     const frame = requestAnimationFrame(scrollHealthToTop);
     return () => cancelAnimationFrame(frame);
-  }, [ready]);
-
-  return <HealthMemberContext.Provider value={{ ready, confirmMember: () => setReady(true) }}>
-    {listing || ready ? children : <div className={page.page}>
-      <div className={page.container}>
-        <header className={page.intro}><JourneyHeading>Health checkups & lab tests</JourneyHeading></header>
-        <HealthMemberSelection />
-      </div>
-    </div>}
+  }, [pathname]);
+  return <HealthMemberContext.Provider value={{ rememberAddOrigin, takeAddOrigin, ready, confirmMember: () => setReady(true), selection, rememberSelection }}>
+    {children}
   </HealthMemberContext.Provider>;
 }

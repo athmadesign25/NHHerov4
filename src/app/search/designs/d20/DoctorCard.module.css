@@ -77,7 +77,12 @@
 .content::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .content { flex: 1 1 0; min-height: 0; min-width: 0; overflow: auto; container: booking-content / size; scrollbar-width: none; padding: var(--sp-1) var(--sp-3) var(--sp-4); scroll-padding: var(--sp-1) 0 var(--sp-4); border-radius: 0 0 var(--radius-xl) var(--radius-xl); }
 .picker { position: relative; display: grid; gap: var(--sp-2); min-width: 0; }
-.fieldTitle { margin: 0 0 calc(var(--sp-1) / 2); font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; }
+.fieldTitle, .timeHeading h3 {
+  font-size: var(--font-size-sm);
+  font-weight: var(--booking-heading-weight);
+  line-height: var(--leading-body);
+}
+.fieldTitle { margin: 0 0 var(--space-4); }
 .fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 .fieldset legend { padding: 0; margin-bottom: calc(var(--sp-1) / 2); font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; }
 .fieldset legend > span { color: var(--d7-muted); font-size: var(--font-size-xs); font-weight: 400; margin-left: calc(var(--sp-1) / 2); }
@@ -96,9 +101,23 @@
 .dates button[aria-disabled="true"] strong { background: transparent; text-decoration: none; }
 /* An inspected closed date stays distinct from the red, bookable selection. */
 .dates button[data-unavailable-active] strong { outline: var(--space-1) solid currentColor; outline-offset: calc(var(--space-1) * -1); }
-.unavailableNotice { margin-top: var(--space-8); padding: var(--space-16); border-radius: var(--radius-md); background: var(--color-slot-unavailable-bg); color: var(--color-text); text-align: center; }
+.unavailableNotice { composes: notice from "@/features/booking/shared/SlotAvailability.module.css"; }
 .expandedNotice { display: grid; place-items: center; flex: 1 0 auto; margin: 0; }
 [data-date-row] + [role="status"] > .unavailableNotice { margin-top: var(--space-20); }
+.slotWarningRegion[aria-hidden="true"] { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-centered-booking]) .slotWarningRegion {
+    display: grid;
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transition: grid-template-rows var(--duration-emphasis) var(--ease-out), opacity var(--duration-base) var(--ease-out);
+  }
+  :global([data-centered-booking]) .slotWarningRegion[aria-hidden="true"] {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  :global([data-centered-booking]) .slotWarningClip { min-block-size: 0; overflow: hidden; }
+}
 .slotWarning {
   display: flex;
   align-items: flex-start;
@@ -119,21 +138,12 @@
   margin-top: var(--space-2);
   color: var(--journey-paper-gold);
 }
-.unavailableNotice h4 { margin: 0; color: var(--color-slot-unavailable-heading); font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 600; }
-.unavailableNotice p { margin: var(--space-4) 0 0; font-size: var(--font-size-sm); line-height: var(--leading-body); }
 .walkInContact { margin: var(--space-16) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: 400; line-height: var(--leading-body); text-align: center; }
 .walkInContact a { display: inline-block; color: var(--color-primary); font-weight: inherit; white-space: nowrap; text-decoration: none; }
-.nextAvailableCta { display: inline-flex; align-items: center; justify-content: center; min-height: var(--space-48); margin-top: var(--space-12); padding: var(--space-12) var(--space-24); border: 0; border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-text-inverse); font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 600; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-out); }
-.nextAvailableCta:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
-@media (max-width: 639px) { .nextAvailableCta { width: 100%; } }
-@media (hover: hover) { .nextAvailableCta:hover { background: var(--color-primary-dark); } }
-@media (prefers-reduced-motion: reduce) { .nextAvailableCta { transition: none; } }
 .walkInContact a:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); border-radius: var(--radius-sm); }
 @media (hover: hover) { .walkInContact a:hover { color: var(--color-primary-dark); text-decoration: none; } }
 @media (forced-colors: active) {
   .dates button[aria-disabled="true"] { color: GrayText; }
-  .unavailableNotice { background: Canvas; color: CanvasText; }
-  .unavailableNotice h4 { color: CanvasText; }
 }
 .monthGroup { display: flex; flex: 0 0 auto; gap: calc(var(--sp-1) / 2); }
 .scrollRow[data-date-row] { --date-month-width: var(--space-32); --date-back-inset: calc(var(--date-month-width) + var(--space-4)); }
@@ -239,18 +249,15 @@
 .times[data-fade-end="true"] { --fade-end: var(--slot-arrow-fade); --fade-clear-end: var(--slot-arrow-clear); }
 .times button { min-width: 0; padding-inline: var(--sp-2); font-variant-numeric: tabular-nums; }
 .dates, .times { user-select: none; -webkit-user-select: none; }
-.timeHeading { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-1); min-height: 0; margin-bottom: calc(var(--sp-1) / 2); }
+.timeHeading { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-1); min-height: 0; margin-bottom: calc(var(--sp-1) / 2); }
 .timeHeadingText { display: flex; align-items: baseline; gap: var(--space-8); min-width: 0; }
-.slotCountGroup { display: inline-flex; align-items: baseline; gap: var(--space-8); white-space: nowrap; }
-.slotCountDivider { align-self: center; flex: none; width: var(--space-1); height: var(--space-12); background: var(--slate-400); }
-.availableSlotCount { color: var(--color-text-secondary); font-size: var(--font-size-xs); font-weight: 500; line-height: var(--space-16); white-space: nowrap; }
 .scrollRow { --slot-arrow-clear: var(--space-32); --slot-arrow-fade: var(--space-56); position: relative; min-width: 0; }
 .scrollControls { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
 .scrollControls button { position: absolute; inset-block: 0; margin-block: auto; }
 .scrollControls button:first-child { inset-inline-start: 0; }
 .scrollControls button:last-child { inset-inline-end: 0; }
 .scrollRow[data-date-row] .scrollControls button:first-child { inset-inline-start: var(--date-back-inset); }
-.timeHeading h3 { margin: 0; font-size: var(--font-size-sm); font-weight: 600; line-height: 1.5; }
+.timeHeading h3 { margin: 0; }
 .timeHeading h3 span { margin-left: calc(var(--sp-1) / 2); color: var(--d7-muted); font-size: var(--font-size-xs); font-weight: 400; }
 /* Reserve the summary in flow; only its soft upper edge overlaps the scroller.
    This keeps time-button hit areas clear while content still passes beneath glass. */
@@ -293,6 +300,10 @@
 
 /* Share the listing toggle's track, indicator, type and interactions. */
 .consultationControl { --d16-filter-width: 100%; --mode-label-padding: var(--sp-1); min-width: 0; }
+.fieldset[data-portrait-member] {
+  padding-block-end: var(--space-16);
+  border-block-end: var(--space-1) solid var(--color-border);
+}
 .textHeader { display: grid; grid-template-columns: var(--target) minmax(0, 1fr); align-items: center; gap: var(--sp-1); min-height: var(--sp-10); padding: var(--sp-2) var(--sp-2) var(--sp-1); }
 .textHeader .back { position: relative; top: auto; left: auto; align-self: start; }
 .textHeader .identity { margin-left: 0; }
@@ -351,8 +362,8 @@
 .member:active:not(:disabled) { background: var(--color-menu-pressed); }
 
 @media (max-width: 767px) {
-  .nextAvailableCta { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
-  .slotCountGroup { display: none; }
+  .timeHeading { flex-wrap: wrap; row-gap: var(--space-4); }
+  .timeHeadingText { gap: var(--space-4); }
 }
 
 .practiceFields { display: grid; gap: var(--space-12); min-width: 0; }
@@ -375,4 +386,69 @@
   :global([data-centered-booking]) :global([data-appointment-booking-panel]):has(.practiceFields) {
     height: var(--slot-dialog-height, auto);
   }
+}
+
+.previewMember { display: flex; gap: var(--space-8); align-items: center; min-width: 0; }
+.header[data-slot-card-header="2"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: var(--space-12); padding-inline-start: calc(var(--target) + var(--space-12)); }
+.header[data-slot-card-header="2"] .identity { margin: 0; }
+.header[data-slot-card-header="3"] { justify-content: center; padding-inline: var(--target); }
+.card:has([data-doctor-shape]) {
+  clip-path: var(--slot-silhouette);
+  border: 0;
+  background: var(--color-bg-card);
+}
+.header:has([data-doctor-shape]) {
+  display: block;
+  padding: 0 var(--space-48);
+}
+.header:has([data-doctor-shape]) .back {
+  position: absolute;
+  top: var(--space-40);
+  left: var(--space-4);
+}
+.header:has([data-doctor-shape])::before { content: none; }
+.header[data-slot-card-header="3"]:has([data-portrait-panel]) {
+  display: block;
+  padding: 0;
+}
+.header:has([data-portrait-panel]) .back {
+  position: absolute;
+  inset-block-start: var(--space-8);
+  inset-inline-start: var(--space-8);
+  background: var(--color-bg-card);
+}
+.header [data-portrait-panel] { height: var(--space-128); }
+.header [data-portrait-panel] > img { object-position: center 25%; }
+.header [data-portrait-panel] > div { padding-inline-start: calc(var(--target) + var(--space-16)); }
+
+.visitDisclosure {
+  min-width: 0;
+  background: var(--slate-50);
+  border: var(--space-1) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.visitDisclosure > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-12);
+  width: 100%;
+  min-height: var(--target);
+  padding: var(--space-8) var(--space-12);
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: var(--color-text);
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+.visitDisclosure > button > span { display: grid; gap: var(--space-2); min-width: 0; overflow-wrap: anywhere; }
+.visitDisclosure strong { font-size: var(--font-size-sm); line-height: var(--leading-normal); }
+.visitDisclosure > button span span { font-size: var(--font-size-xs); line-height: var(--leading-normal); color: var(--color-text-secondary); }
+.visitDisclosure > button svg { flex: none; color: var(--color-primary); }
+.visitDisclosure > button[aria-expanded="true"] svg { transform: rotate(180deg); }
+.visitDisclosure > div:not([hidden]) { display: grid; gap: var(--space-12); padding: var(--space-12); border-top: var(--space-1) solid var(--color-border); }
+@media (prefers-reduced-motion: no-preference) {
+  .visitDisclosure > button svg { transition: transform var(--duration-base) var(--ease-out); }
 }

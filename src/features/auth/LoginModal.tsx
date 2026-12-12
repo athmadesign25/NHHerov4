@@ -2,7 +2,7 @@
 
 import SelectionTick from "@/components/ui/SelectionTick";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
-import React, { useState, useEffect, useRef, useId } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef, useId } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
@@ -11,7 +11,7 @@ import { isNewPatientDemoSession, setDemoSession } from "./demo-session";
 import sheetClose from "@/components/ui/SheetCloseButton.module.css";
 import styles from "./LoginModal.module.css";
 import filterStyles from "@/app/search/doctors/DoctorFilters.module.css";
-import { useAppointmentSheetViewport } from "@/features/booking/components/useMobileBookingSheet";
+import { bookingSheetQuery, useAppointmentSheetViewport } from "@/features/booking/components/useMobileBookingSheet";
 import OtpResend from "./OtpResend";
 import CountryCodePicker from "@/components/ui/CountryCodePicker";
 import Image from "next/image";
@@ -64,6 +64,28 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
   const layerRef = useRef<HTMLDivElement>(null);
   const identityRef = useRef<HTMLInputElement>(null);
   const verified = useRef(false);
+  // Run once per opening, including portals mounted with isOpen already true.
+  useLayoutEffect(() => {
+    const panel = modalRef.current;
+    if (!mounted || !isOpen || !panel || reduced || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const sheet = window.matchMedia(bookingSheetQuery).matches;
+    const trigger = document.activeElement?.closest("button, a[href], [role=button]");
+    const bounds = panel.getBoundingClientRect();
+    let transformOrigin = "50% 50%";
+    if (!sheet && trigger && !panel.contains(trigger)) {
+      const source = trigger.getBoundingClientRect();
+      if (source.width && source.height) {
+        const x = Math.max(0, Math.min(bounds.width, source.left + source.width / 2 - bounds.left));
+        const y = Math.max(0, Math.min(bounds.height, source.top + source.height / 2 - bounds.top));
+        transformOrigin = `${x}px ${y}px`;
+      }
+    }
+    const entrance = panel.animate([
+      { opacity: sheet ? 1 : 0, transform: sheet ? "translateY(100%)" : "scale(0.94)", transformOrigin },
+      { opacity: 1, transform: "none", transformOrigin },
+    ], { duration: duration.slow * 1000, easing: `cubic-bezier(${ease.out.join(",")})` });
+    return () => entrance.cancel();
+  }, [mounted, isOpen, reduced]);
   const closeRef = useRef(onClose);
   useEffect(() => { closeRef.current = onClose; }, [onClose]);
   useEffect(() => {
@@ -270,8 +292,8 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
 
           {/* Modal */}
           <motion.div
-            initial={reduced ? false : mobile ? { y: "100%" } : { opacity: 0, scale: 0.98, y: 8 }}
-            animate={{ opacity: 1, scale: 1, y: mobile ? "0%" : 0 }}
+            initial={false}
+            animate={{ opacity: 1, y: 0 }}
             exit={mobile ? { y: "100%", transition: { duration: reduced ? 0 : duration.moderate, ease: ease.standard } } : { opacity: 0, transition: { duration: reduced ? 0 : duration.fast } }}
             transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }}
             ref={modalRef} tabIndex={-1}

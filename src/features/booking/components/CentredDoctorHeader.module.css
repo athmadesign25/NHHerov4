@@ -1,0 +1,106 @@
+.badge {
+  --booking-avatar-radius: var(--radius-full);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-16) var(--space-8) var(--space-8);
+  border: var(--booking-panel-stroke);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(115deg, var(--color-primary-light), var(--color-bg-card) 65%);
+  box-shadow: var(--elevation-2);
+}
+.badge > :first-child { outline: var(--space-2) solid var(--color-bg-card); }
+.badge[hidden] { display: none; }
+.copy { min-width: 0; text-align: start; }
+.badge .copy h2 { margin: 0; font-size: var(--font-size-base); font-weight: var(--booking-heading-weight); line-height: var(--leading-snug); overflow-wrap: anywhere; }
+.badge .copy p { margin: var(--space-2) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-normal); }
+@media (max-width: 639px) {
+  .badge { gap: var(--space-8); padding: var(--space-6) var(--space-10); }
+  .badge .copy h2 { font-size: var(--font-size-sm); }
+  .badge .copy p { font-size: var(--font-size-xs); }
+}
+
+/* The shell clips the portrait and its background against the same contour. */
+.badge[data-doctor-shape] {
+  display: grid;
+  grid-template-columns: min(28%, var(--space-96)) minmax(0, 1fr);
+  gap: var(--space-12);
+  min-height: var(--space-80);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.badge .portrait {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: stretch;
+  width: 100%;
+  height: var(--space-96);
+  border-radius: 0;
+  outline: 0;
+  object-fit: cover;
+  object-position: center 22%;
+  mask-image: linear-gradient(to right, transparent, var(--white) 14% 78%, transparent),
+    linear-gradient(to bottom, var(--white) 82%, transparent);
+  mask-composite: intersect;
+}
+.badge[data-doctor-shape] .copy {
+  grid-column: 2;
+  grid-row: 1;
+  padding-block: var(--space-16) var(--space-8);
+}
+
+.badge[data-portrait-panel] {
+  display: grid;
+  grid-template: 1fr / minmax(0, 1fr);
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--navy-900);
+}
+.badge[data-portrait-panel] .portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-height: min(100%, 165cqi);
+  min-height: 0;
+  object-position: 50% 24%;
+  mask-image: linear-gradient(to bottom, var(--white) 55%, transparent);
+  outline: 0;
+}
+.badge[data-portrait-panel]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--booking-portrait-shade);
+}
+.badge[data-portrait-panel] .copy {
+  position: relative;
+  z-index: 1;
+  align-self: end;
+  padding: var(--space-20);
+  text-wrap: pretty;
+}
+.badge[data-portrait-panel] .copy h2 { color: var(--white); font-size: var(--font-size-xl); line-height: var(--leading-tight); }
+.badge[data-portrait-panel] .copy p { color: var(--slate-100); margin-block-start: var(--space-8); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .badge[data-portrait-panel] img.portrait { transition: opacity var(--duration-moderate) var(--ease-out); }
+  .badge[data-portrait-panel] img[data-image-pending] { opacity: 0; }
+}

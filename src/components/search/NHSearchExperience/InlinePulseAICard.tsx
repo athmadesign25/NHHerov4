@@ -1,5 +1,6 @@
 "use client";
 
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -406,7 +407,7 @@ export default function InlinePulseAICard({
                             <span>Available Today</span>
                           </span>
                           <Link
-                            href={`/doctors/${encodeURIComponent(doc.id)}/book?hospital=${encodeURIComponent(doc.hospital)}&name=${encodeURIComponent(doc.name)}&city=${encodeURIComponent(selectedLocation)}`}
+                            href={doctorCardBookingHref(doc, selectedLocation)}
                             className={styles.pulseCuratedDocBookBtn}
                           >
                             <span>Book</span>

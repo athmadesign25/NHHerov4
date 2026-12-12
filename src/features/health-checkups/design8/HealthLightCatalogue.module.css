@@ -1,0 +1,47 @@
+/* A compact visual index sits alongside the type switch on desktop. */
+.focusRail { min-width: 0; }
+.focusRail > div { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0; }
+.focusRail header { grid-area: 1 / 2; min-height: 0; gap: 0; }
+.focusRail [role="list"][id][aria-labelledby] {
+  grid-area: 1 / 1; display: flex; gap: var(--space-8);
+  padding: var(--space-8) var(--space-4); margin: 0;
+}
+.focusRail [data-media-rail-item] { flex: 0 0 var(--space-80); }
+.focusRail [data-media-rail-item] > button {
+  gap: var(--space-6); padding: var(--space-4) 0;
+  color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-normal);
+}
+.focusRail button[aria-pressed] > span:first-child {
+  width: var(--space-48); background: var(--color-bg-alt);
+  outline-offset: var(--space-2);
+}
+.focusRail[data-kind="test"] img { object-fit: contain; padding: var(--space-8); }
+.focusRail button[aria-pressed="true"], .focusRail button[aria-pressed="true"]:hover { color: var(--color-primary); font-weight: 600; }
+.focusRail button[aria-pressed="true"] > span:first-child,
+.focusRail button[aria-pressed="true"]:hover > span:first-child { background-color: var(--color-primary-light); outline-color: var(--color-primary); }
+.focusRail button:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); border-radius: var(--radius-sm); }
+
+.resultCount { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8); min-height: var(--booking-close-target); margin-bottom: var(--space-4); }
+.resultCount h2 { margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; }
+.resultCount button {
+  display: inline-flex; align-items: center; justify-content: flex-start; min-height: var(--booking-close-target);
+  padding: 0; background: transparent; border: 0; color: var(--color-primary); text-decoration: none;
+  font: inherit; font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 500; cursor: pointer;
+}
+@media (min-width: 768px) {
+  .focusRail { border-inline-start: var(--space-1) solid var(--color-border); padding-inline-start: var(--space-16); }
+}
+@media (max-width: 767px) {
+  .focusRail [role="list"][id][aria-labelledby] { gap: var(--space-4); }
+  .focusRail [data-media-rail-item] { flex-basis: calc(var(--space-64) + var(--space-8)); }
+  .focusRail [data-media-rail-item] > button { font-size: var(--font-size-xs); }
+}
+@media (max-width: 767px) and (pointer: coarse) {
+  .focusRail header > div:has(button) { display: none; }
+}
+@media (hover: hover) {
+  .resultCount button:hover { text-decoration: underline; text-underline-offset: var(--space-2); }
+}
+@media (forced-colors: active) {
+  .focusRail button[aria-pressed="true"] > span:first-child { outline-color: Highlight; }
+}

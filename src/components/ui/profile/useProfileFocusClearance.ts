@@ -29,7 +29,7 @@ export default function useProfileFocusClearance() {
       const bounds = target.getBoundingClientRect();
       const dockBounds = dock.getBoundingClientRect();
       const navbar = document.querySelector<HTMLElement>("[data-site-nav]");
-      const picker = page.querySelector<HTMLElement>("[data-profile-section-picker]");
+      const picker = Array.from(page.querySelectorAll<HTMLElement>("[data-profile-section-picker]")).find(element => element.offsetHeight > 0);
       const navHeight = navbar?.offsetHeight ?? 0;
       const pickerBounds = picker?.getBoundingClientRect();
       const pickerCoversTarget = pickerBounds && bounds.left < pickerBounds.right && bounds.right > pickerBounds.left;

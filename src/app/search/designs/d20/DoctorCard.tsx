@@ -1,5 +1,9 @@
 "use client";
 
+import CentredDoctorHeader from "@/features/booking/components/CentredDoctorHeader";
+import SlotPreviewSwitch, { useSlotHeaderPreview } from "@/features/booking/components/SlotPreviewSwitch";
+import BookingAvatar from "@/features/booking/shared/BookingAvatar";
+import { design17PatientAvatar } from "@/features/booking/design17/patients";
 import SlotBookingFooter from "@/features/booking/components/SlotBookingFooter";
 import { getAppointmentFee } from "@/features/booking/executiveSlots";
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps } from "react";
@@ -145,6 +149,7 @@ function BookingCard({ doctor, initialSelection, returnTo, onClose, resume, onAu
   onAuthChange: (open: boolean) => void;
   onSelectionChange: (selection: AppointmentSelection) => void;
 }) {
+  const { layout, choose: setLayout, choice, shape, desktop } = useSlotHeaderPreview("1");
   const flow = useDesign20Booking(doctor, { initialSelection, returnTo, inline: true, resume, onCancelBooking: onClose });
   const reduced = useReducedMotion();
   const id = useId();
@@ -192,21 +197,29 @@ function BookingCard({ doctor, initialSelection, returnTo, onClose, resume, onAu
     return () => cancelAnimationFrame(frame);
   }, [flow.phase]);
 
+  const patient = flow.isUserLoggedIn && draft.memberSelectionComplete && member
+    ? <AppointmentPatientRow changeLabel={choice === "4" ? "Change member" : "Change"} inHeader={layout !== "1"} patient={member.patient} feedback={flow.memberFeedback}
+        busy={flow.busy} onChange={() => flow.openMemberSelection("change-member")} />
+    : null;
+  const memberIdentity = patient && member && <div className={styles.previewMember}>
+    <BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials />{patient}
+  </div>;
   return <><motion.article ref={cardRef} className={spotlight ? `${styles.card} ${styles.modalCard}` : styles.card} data-booking-focus data-doctor-card data-d20-booking-card={doctor.id} data-booking-card={doctor.id} aria-labelledby={`${id}-doctor`}
     role={spotlight ? "dialog" : "region"} aria-modal={spotlight || undefined} tabIndex={-1}
     onKeyDown={event => {
-      if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector(':popover-open, dialog[open], [role="dialog"][aria-modal="true"]:not([data-booking-focus])')) {
+      if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector(':popover-open:not([data-slot-preview-switch]), dialog[open], [role="dialog"][aria-modal="true"]:not([data-booking-focus])')) {
         event.preventDefault(); onClose();
       }
     }}
     exit={{ opacity: 0 }} transition={{ opacity: { duration: reduced ? 0 : duration.base } }}>
     {highlight && <BookingFocusGlow />}
-    <header className={`${styles.header} ${styles.textHeader}`}>
+    <header className={`${styles.header} ${styles.textHeader}`} data-slot-card-header={layout}>
       <button type="button" className={styles.back} onClick={onClose} aria-label="Back to details" title="Back to details"><ArrowLeft size={18} aria-hidden /></button>
-      <div className={styles.identity}>
+      {layout === "3" ? <CentredDoctorHeader portraitPanel={choice === "4"} shape={shape} name={doctor.name} image={doctor.img} specialty={draft.selection.specialty ?? doctor.speciality} id={`${id}-doctor`} headingRef={heading} /> : <div className={styles.identity}>
         <h2 id={`${id}-doctor`} ref={heading} tabIndex={-1}><motion.span layout={reduced ? false : "position"} layoutId={reduced ? undefined : `d20-name-${doctor.id}`} transition={{ layout: cardLayoutTransition }}>{doctor.name}</motion.span></h2>
         <motion.p layout={reduced ? false : "position"} layoutId={reduced ? undefined : `d20-speciality-${doctor.id}`} transition={{ layout: cardLayoutTransition }}>{doctor.speciality}</motion.p>
-      </div>
+      </div>}
+      {layout === "2" && memberIdentity}
     </header>
     <CardScrollArea viewportRef={content}>
     <motion.div layoutScroll ref={content} className={styles.content} tabIndex={0} role="region" aria-label="Appointment options" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : duration.base }}>
@@ -214,8 +227,9 @@ function BookingCard({ doctor, initialSelection, returnTo, onClose, resume, onAu
       {/* Reserve the final selector geometry immediately while saved choices load.
           Swapping a one-line loader for these rows during projection caused a jump. */}
       <div aria-busy={!flow.loaded} inert={!flow.loaded}>
-        <AppointmentSelector key={member?.id} needsReplacementTime={draft.needsReplacementTime} patientDetails={flow.isUserLoggedIn && draft.memberSelectionComplete && member ? <AppointmentPatientRow patient={member.patient} feedback={flow.memberFeedback} busy={flow.busy} onChange={() => flow.openMemberSelection("change-member")} /> : undefined} showHospitalDirections doctor={doctor} selection={draft.selection} now={flow.now} onChange={flow.selectTime} autoSelectFirst={flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired} />
+        <AppointmentSelector portraitPanel={choice === "4"} key={member?.id} needsReplacementTime={draft.needsReplacementTime} memberAboveHospital={layout === "3"} patientDetails={layout === "3" ? memberIdentity : layout === "1" ? patient : undefined} showHospitalDirections doctor={doctor} selection={draft.selection} now={flow.now} onChange={flow.selectTime} autoSelectFirst={flow.loaded && flow.phase === "slots" && !flow.busy && !flow.expired} />
       </div>
+      {!signingIn && <SlotPreviewSwitch desktop={desktop} value={choice} onChange={setLayout} />}
     </motion.div>
     </CardScrollArea>
     <SlotBookingFooter footerRef={footer} className={styles.footer}

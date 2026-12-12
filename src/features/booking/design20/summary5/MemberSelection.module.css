@@ -204,9 +204,21 @@
 }
 
 .notice {
-  composes: notice from "../../../../app/doctors/[slug]/DoctorProfileBooking.module.css";
+  composes: notice from "../../../../components/ui/profile/ProfileActionDock.module.css";
   margin-inline: var(--member-inset);
 }
 .inline[data-appointment-members="add"] .header {
   margin-inline-end: calc(-1 * var(--appointment-panel-inset));
+}
+
+/* The persistent checkout dialog supplies the surface and backdrop. */
+.dialog.hosted {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  backdrop-filter: none;
+  box-shadow: none;
 }

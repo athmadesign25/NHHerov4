@@ -181,6 +181,21 @@ test("visible Back retains the profile entry after refresh and summary edits", (
   assert.equal(edited.useHealthCredits, true);
 });
 
+test("slot header preview follows the booking into edit slot and back without replaying card entry", () => {
+  const listing = "/search/doctors?design=d21";
+  for (const preview of [null, "1", "2", "3", "3b", "3c", "3r", "4"]) {
+    const query = preview ? `&slotPreview=${preview}` : "";
+    for (const entry of [`/doctors/dr-1?startBooking=1${query}`, undefined]) {
+      const returnTo = entry ? listing : listing + query;
+      const summary = new URL(design20FlowUrl(member, returnTo, entry), "https://nh.local");
+      assert.equal(summary.searchParams.get("slotPreview"), preview);
+      const back = new URL(design20BackUrl(member, returnTo, summary.searchParams.get("bookingEntry")), "https://nh.local");
+      assert.equal(back.searchParams.get("slotPreview"), preview);
+      assert.equal(back.searchParams.has("startBooking"), false);
+    }
+  }
+});
+
 test("Back rejects external, nested and different-doctor entries and falls back to the filtered listing", () => {
   const returnTo = "/search/doctors?design=d21&location=Mumbai&languages=Hindi&mode=video";
   for (const entry of [undefined, null, "https://evil.test/doctors/dr-1", "//evil.test/doctors/dr-1", "/\\evil.test/doctors/dr-1", "javascript:alert(1)", "/doctors/dr-1/book", "/doctors/dr-ashley", "/doctors/unknown", "/doctors/%E0%A4%A", "/doctors/dr-1\n"]) {

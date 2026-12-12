@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type React from "react";
+import { libraryHeroControls } from "./libraryHeroControls";
 import {
   useMotionValue,
   useScroll,
@@ -298,7 +299,7 @@ export function useLibraryHeroBlendShrink() {
   const dynArrowHover = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#0f172a", "#0f172a"]);
   const dynFilterBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.22)", "rgba(255, 255, 255, 0.20)", "#cbd5e1", "#cbd5e1"]);
   const dynFilterBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.06)", "rgba(255, 255, 255, 0.08)", "#ffffff", "#ffffff"]);
-  const dynFilterText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.88)", "rgba(255, 255, 255, 0.82)", "#334155", "#334155"]);
+  const dynFilterText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], [libraryHeroControls["--dyn-filter-text"], "rgba(255, 255, 255, 0.82)", "#334155", "#334155"]);
   const dynFilterBgHover = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.12)", "rgba(255, 255, 255, 0.12)", "#f8fafc", "#f8fafc"]);
   const dynFilterTextHover = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#0f172a", "#0f172a"]);
   const dynRailAll = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.82)", "rgba(255, 255, 255, 0.76)", "#1e293b", "#1e293b"]);
@@ -306,12 +307,12 @@ export function useLibraryHeroBlendShrink() {
   const dynRailHoverBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.10)", "rgba(255, 255, 255, 0.10)", "rgba(15, 23, 42, 0.06)", "rgba(15, 23, 42, 0.06)"]);
   const dynRailHoverText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#0f172a", "#0f172a"]);
   const dynBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.14)", "rgba(255, 255, 255, 0.14)", "#e2e8f0", "#e2e8f0"]);
-  const dynSearchBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.08)", "rgba(255, 255, 255, 0.16)", "#ffffff", "#ffffff"]);
-  const dynSearchBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.26)", "rgba(255, 255, 255, 0.26)", "#cbd5e1", "#cbd5e1"]);
-  const dynSearchBorderHover = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.42)", "rgba(255, 255, 255, 0.38)", "#94a3b8", "#94a3b8"]);
-  const dynSearchBorderFocus = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.48)", "rgba(255, 255, 255, 0.45)", "#034EA2", "#034EA2"]);
+  const dynSearchBg = useTransform(smoothProgress, [0, 0.20, 0.52, 1], [libraryHeroControls["--dyn-search-bg"], "rgba(255, 255, 255, 0.16)", "#ffffff", "#ffffff"]);
+  const dynSearchBorder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], [libraryHeroControls["--dyn-search-border"], libraryHeroControls["--dyn-search-border"], "#cbd5e1", "#cbd5e1"]);
+  const dynSearchBorderHover = useTransform(smoothProgress, [0, 0.20, 0.52, 1], [libraryHeroControls["--dyn-search-border-hover"], "rgba(255, 255, 255, 0.38)", "#94a3b8", "#94a3b8"]);
+  const dynSearchBorderFocus = useTransform(smoothProgress, [0, 0.20, 0.52, 1], [libraryHeroControls["--dyn-search-border-focus"], "rgba(255, 255, 255, 0.45)", "#034EA2", "#034EA2"]);
   const dynSearchText = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["#ffffff", "#ffffff", "#0f172a", "#0f172a"]);
-  const dynSearchPlaceholder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], ["rgba(255, 255, 255, 0.78)", "rgba(255, 255, 255, 0.72)", "#475569", "#475569"]);
+  const dynSearchPlaceholder = useTransform(smoothProgress, [0, 0.20, 0.52, 1], [libraryHeroControls["--dyn-search-placeholder"], "rgba(255, 255, 255, 0.72)", "#475569", "#475569"]);
   const dynSearchOutlineOpacity = useTransform(smoothProgress, [0, 0.18, 0.46, 1], [0.38, 0.22, 0, 0]);
   const dynSearchOutlineHoverOpacity = useTransform(smoothProgress, [0, 0.18, 0.46, 1], [0.56, 0.32, 0, 0]);
   const dynSearchIconGradOpacity = useTransform(smoothProgress, [0, 0.20, 0.48, 1], [1, 0.5, 0, 0]);

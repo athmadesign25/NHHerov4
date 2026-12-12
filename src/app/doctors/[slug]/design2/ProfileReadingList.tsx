@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
-import styles from "./DoctorProfileDesign2.module.css";
+import styles from "@/components/ui/profile/ProfilePage.module.css";
 
 export default function ProfileReadingList({ items, kind }: {
   items: readonly string[];

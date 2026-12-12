@@ -7,10 +7,13 @@ import { duration, ease } from "@/lib/motion";
 import { BookingBackdrop, BookingFocusGlow } from "./BookingFocus";
 import MobileAppointmentSheet from "./MobileAppointmentSheet";
 import useBookingFocus from "./useBookingFocus";
-import useCardDialogMotion from "./useCardDialogMotion";
+import useCardDialogMotion, { BookingTriggerMotionContext } from "./useCardDialogMotion";
 import styles from "./AppointmentSlotDialog.module.css";
 
+import type { BookingButtonOrigin } from "../designA/sourceReveal";
+
 interface Props {
+  buttonOrigin?: BookingButtonOrigin;
   children: ReactNode;
   mobile: boolean;
   doctorId: string;
@@ -47,10 +50,10 @@ export default function AppointmentSlotDialog(props: Props) {
   return <LayoutGroup id={labelledBy}><DesktopDialog {...props} /></LayoutGroup>;
 }
 
-function DesktopDialog({ children, doctorId, labelledBy, onClose, suspended, showingMembers, glowReplay, sourceCardRef }: Props) {
+function DesktopDialog({ children, doctorId, labelledBy, onClose, suspended, showingMembers, glowReplay, sourceCardRef, buttonOrigin }: Props) {
   const frame = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  useCardDialogMotion(frame, stage, sourceCardRef);
+  const movingFromTrigger = useCardDialogMotion(frame, stage, sourceCardRef, buttonOrigin);
   const surface = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const present = useIsPresent();
@@ -66,26 +69,28 @@ function DesktopDialog({ children, doctorId, labelledBy, onClose, suspended, sho
       <BookingBackdrop open={present} onDismiss={() => { if (!suspended) onClose(); }} />
       <motion.div ref={frame} className={styles.positioner} data-centered-booking
         inert={suspended || !present || undefined} aria-hidden={suspended || undefined}
-        layout={!suspended && !reduced} layoutDependency={showingMembers ? undefined : "slots"} initial={false}
+        layout={!movingFromTrigger && !suspended && !reduced} layoutDependency={showingMembers ? undefined : "slots"} initial={false}
         animate={{ opacity: suspended ? 0 : 1 }}
         transition={{ duration: reduced ? 0 : duration.base, layout: { duration: duration.emphasis, ease: ease.out } }}>
-        <div className={styles.stage} ref={stage}>
-          <div className={styles.surface} data-booking-morph-surface aria-hidden="true">
-            {!showingMembers && <BookingFocusGlow key={glowReplay} />}
-          </div>
-          <motion.article ref={surface} className={styles.content} data-booking-focus data-lenis-prevent data-design-a-booking={doctorId}
+        <div className={styles.stage} ref={stage} data-slot-morph-stage>
+          <div className={styles.surface} data-booking-morph-surface aria-hidden="true" />
+          {!showingMembers && !suspended && <div className={styles.perimeter} aria-hidden="true">
+            <BookingFocusGlow key={glowReplay} />
+          </div>}
+          <motion.article layout={!movingFromTrigger && showingMembers !== undefined && !reduced && !suspended ? "position" : false}
+            layoutDependency={showingMembers} ref={surface} className={styles.content} data-booking-focus data-lenis-prevent data-design-a-booking={doctorId}
             inert={!present || undefined}
             role="dialog" aria-modal="true" aria-labelledby={labelledBy} tabIndex={-1}
             initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.fast } }}
             transition={{ duration: reduced ? 0 : duration.base, delay: reduced ? 0 : duration.instant, ease: ease.out }}
             onKeyDown={event => {
-              if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector(':popover-open, dialog[open], [role="dialog"][aria-modal="true"]:not([data-booking-focus])')) {
+              if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector(':popover-open:not([data-slot-preview-switch]), dialog[open], [role="dialog"][aria-modal="true"]:not([data-booking-focus])')) {
                 event.preventDefault();
                 onClose();
               }
             }}>
-            {children}
+            <BookingTriggerMotionContext.Provider value={movingFromTrigger}>{children}</BookingTriggerMotionContext.Provider>
           </motion.article>
         </div>
       </motion.div>

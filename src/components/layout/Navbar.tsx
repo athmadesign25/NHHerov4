@@ -187,6 +187,8 @@ export default function Navbar() {
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("nh:nav-surface-change", probeTheme);
+    window.addEventListener("resize", probeTheme);
     const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
     if (lenis && typeof lenis.on === "function") {
       lenis.on("scroll", handleScroll);
@@ -194,6 +196,8 @@ export default function Navbar() {
     handleScroll();
     return () => {
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("nh:nav-surface-change", probeTheme);
+      window.removeEventListener("resize", probeTheme);
       if (lenis && typeof lenis.off === "function") {
         lenis.off("scroll", handleScroll);
       }
@@ -213,6 +217,8 @@ export default function Navbar() {
   // Every route uses the same scroll, section-theme and menu behavior.
   const isNavbarActive = scrolled || isMobileMenuOpen || activeDropdown !== null;
   const isNavbarLight = isOverLightBackground || activeDropdown !== null;
+  const useWhiteForeground = isMobileMenuOpen || !isNavbarLight;
+  const navForeground = useWhiteForeground ? "var(--white)" : "var(--color-text)";
 
   useEffect(() => {
     if (typeof document !== "undefined") {
@@ -258,7 +264,8 @@ export default function Navbar() {
         // band's height drops to 0.
         transition:
           "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), top 0.35s cubic-bezier(0.22, 1, 0.36, 1)",
-        "--nav-fg-color": (!isMobileMenuOpen && isNavbarLight) ? "var(--color-text, var(--slate-900))" : "var(--white)"
+        "--nav-fg-color": isNavbarActive ? navForeground : `var(--nav-entrance-fg, ${navForeground})`,
+        "--nav-white-logo-opacity": isNavbarActive ? Number(useWhiteForeground) : "var(--nav-entrance-white-logo-opacity, 0)"
       } as React.CSSProperties}
     >
       <div
@@ -292,8 +299,8 @@ export default function Navbar() {
         <div className={`${styles.desktopOnly} ${styles.desktopBrandNav}`}>
           <Link aria-label="Narayana Health Home" style={{ flexShrink: 0 }} href="/">
             <div style={{ position: "relative", width: "140px", height: "44px", display: "flex", alignItems: "center" }}>
-              <Image alt="Narayana Health" width={140} height={44} style={{ position: "absolute", inset: 0, width: "70%", height: "100%", objectFit: "contain", opacity: (!isNavbarActive || isNavbarLight) ? 1 : 0, transition: "opacity 0.4s ease" }} src="/NH-logo.svg" priority />
-              <Image alt="Narayana Health" width={140} height={44} style={{ position: "absolute", inset: 0, width: "70%", height: "100%", objectFit: "contain", opacity: (!isNavbarActive || isNavbarLight) ? 0 : 1, transition: "opacity 0.4s ease" }} src="/NH-logo-white.svg" priority />
+              <Image alt="Narayana Health" className={styles.brandLogo} width={140} height={44} style={{ position: "absolute", inset: 0, width: "70%", height: "100%", objectFit: "contain", transition: "opacity 0.4s ease" }} src="/NH-logo.svg" priority />
+              <Image alt="" aria-hidden="true" className={styles.whiteLogo} width={140} height={44} style={{ position: "absolute", inset: 0, width: "70%", height: "100%", objectFit: "contain", transition: "opacity 0.4s ease" }} src="/NH-logo-white.svg" priority />
             </div>
           </Link>
           <ul className={styles.desktopNav} data-desktop-links>
@@ -340,17 +347,14 @@ export default function Navbar() {
         {/* Mobile navbar: logo, contact shortcuts and menu toggle. */}
         <div className={styles.mobileNav}>
           <Link aria-label="Narayana Health Home" href="/" className={styles.mobileLogoLink}>
-            <div
-              className={styles.mobileLogoContainer}
-              data-theme={!isMobileMenuOpen && (!isNavbarActive || isNavbarLight) ? "light" : "dark"}
-            >
+            <div className={styles.mobileLogoContainer}>
               <Image
                 alt="Narayana Health"
                 src="/NH-logo.svg"
                 width={84}
                 height={40}
                 sizes="96px"
-                className={`${styles.mobileLogoImg} ${styles.mobileLogoDefault}`}
+                className={`${styles.mobileLogoImg} ${styles.brandLogo}`}
                 priority
               />
               <Image
@@ -360,7 +364,7 @@ export default function Navbar() {
                 width={84}
                 height={40}
                 sizes="96px"
-                className={`${styles.mobileLogoImg} ${styles.mobileLogoWhite}`}
+                className={`${styles.mobileLogoImg} ${styles.whiteLogo}`}
                 priority
               />
             </div>
@@ -381,6 +385,7 @@ export default function Navbar() {
 
             {/* Apple-Style Morphing 2-Line Animated Hamburger Button */}
             <button
+              data-member-tip-anchor
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className={styles.appleHamburgerBtn}

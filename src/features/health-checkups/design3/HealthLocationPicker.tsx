@@ -10,11 +10,14 @@ import type { FacilityId, HealthFacility } from "../catalog";
 import { healthCityKey, healthFacilityServesCity } from "../healthFacilitySelection";
 import styles from "./HealthLocationPicker.module.css";
 import pickerStyles from "@/components/ui/search-location/SearchCityPicker.module.css";
+import sheetClose from "@/components/ui/SheetCloseButton.module.css";
+import SelectionMark from "@/components/ui/SelectionMark";
 import DirectionsPill from "@/components/ui/DirectionsPill";
 import CityPickerScrollbar from "@/components/ui/search-location/CityPickerScrollbar";
 
 interface Props {
   compact?: boolean;
+  appearance?: "hero";
   cities: readonly { value: string; label: string }[];
   facilities: readonly HealthFacility[];
   selectedFacility?: HealthFacility;
@@ -25,7 +28,7 @@ interface Props {
   onSelect: (id: FacilityId) => void;
 }
 
-const mobileQuery = "(max-width: 639px)";
+const mobileQuery = "(max-width: 767px)";
 function subscribeViewport(callback: () => void) {
   const media = window.matchMedia(mobileQuery);
   media.addEventListener("change", callback);
@@ -43,13 +46,14 @@ export default function HealthLocationPicker(props: Props) {
   const id = useId();
   const panel = open ? <LocationPanel {...props} key={mobile ? "sheet" : "popover"} mobile={mobile} id={id} trigger={trigger} root={root} /> : null;
 
-  return <div className={`${styles.location} ${compact ? styles.compact : ""}`} ref={root} data-health-location>
+  const onHero = props.appearance === "hero";
+  return <div className={`${styles.location} ${compact || onHero ? styles.compact : ""} ${onHero ? styles.onHero : ""}`} ref={root} data-health-location>
     <button ref={trigger} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined}
       aria-label={selectedFacility ? `Change location: ${selectedFacility.city}, ${selectedFacility.name}` : "Choose city and centre"}
       title={selectedFacility ? `${selectedFacility.city} · ${selectedFacility.name}` : undefined}
       onClick={open ? onClose : onOpen}>
       <MapPin className={styles.pin} aria-hidden />
-      <span className={styles.triggerText}><strong>{selectedFacility?.city ?? "Choose city"}</strong>{compact && <span className={styles.contextDot} aria-hidden>·</span>}<span>{selectedFacility?.name ?? "Hospital or clinic"}</span></span>
+      <span className={styles.triggerText}>{!onHero && <strong>{selectedFacility?.city ?? "Choose city"}</strong>}{compact && <span className={styles.contextDot} aria-hidden>·</span>}<span>{selectedFacility?.name ?? "Hospital or clinic"}</span></span>
       <ChevronDown className={styles.chevron} aria-hidden />
     </button>
     {mobile && panel ? createPortal(panel, document.body) : panel}
@@ -171,7 +175,7 @@ function LocationPanel({ cities, facilities, selectedFacility, initialCity, onCl
   function navigateOptions(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape" && !mobile && !inline) { event.preventDefault(); onClose(); return; }
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-    const buttons = [...options.current?.querySelectorAll<HTMLButtonElement>("button") ?? []];
+    const buttons = [...options.current?.querySelectorAll<HTMLButtonElement>("button:enabled") ?? []];
     if (!buttons.length) return;
     const active = buttons.indexOf(document.activeElement as HTMLButtonElement);
     // Home/End retain their usual text-editing behaviour in the search field.
@@ -182,15 +186,14 @@ function LocationPanel({ cities, facilities, selectedFacility, initialCity, onCl
   }
 
   const content = <>
-      <header className={pickerStyles.header}>
+      <header className={pickerStyles.header} data-booking-header={inline ? undefined : mobile ? "sheet" : "popover"}>
         <div className={styles.titleGroup}>
           {city && <button type="button" className={pickerStyles.iconButton} aria-label="Choose another city" onClick={() => changeCity(null)}><ArrowLeft aria-hidden /></button>}
           <h2 id={titleId} tabIndex={-1}>{city ? "Choose a centre" : "Choose a city"}</h2>
         </div>
-        {!inline && <button type="button" className={pickerStyles.iconButton} aria-label="Close location picker" onClick={onClose}><X aria-hidden /></button>}
+        {!inline && <button type="button" className={sheetClose.control} aria-label="Close location picker" onClick={onClose}><X aria-hidden /></button>}
       </header>
     <div ref={scrollViewport} className={pickerStyles.panelBody}>
-      {!city && <button type="button" className={styles.locateAction} onClick={locateCity} disabled={locating}><LocateFixed aria-hidden />{locating ? "Finding your city…" : "Use my location"}</button>}
       {locationMessage && <p className={styles.locationMessage} role="status">{locationMessage}</p>}
       {city && <button type="button" className={styles.cityContext} onClick={() => changeCity(null)} aria-label={`Change city, currently ${cityLabel}`}><MapPin aria-hidden /><span>{cityLabel}</span><ChevronDown aria-hidden /></button>}
       <div data-field-frame className={pickerStyles.search}>
@@ -201,18 +204,22 @@ function LocationPanel({ cities, facilities, selectedFacility, initialCity, onCl
       </div>
       <div className={pickerStyles.results}>
         <ul ref={options} className={pickerStyles.options} role={city ? "radiogroup" : undefined} aria-label={city ? `Hospitals and clinics in ${cityLabel}` : "Cities"}>
+          {!city && <li><button type="button" className={`${pickerStyles.option} ${styles.locateAction}`} onClick={locateCity} disabled={locating}>
+            <LocateFixed aria-hidden /><span>{locating ? "Finding your city…" : "Use my location"}</span>
+          </button></li>}
           {city ? visibleCentres.map(entry => {
             const travel = getDesign16HospitalPreview(entry.name);
             const distance = entry.distanceKm ?? travel?.distanceKm;
             const destination = travel?.directionsDestination ?? (entry.address || entry.name);
+            const selected = selectedFacility?.id === entry.id;
             return <li key={entry.id} role="none" className={styles.centreRow}>
-              <button type="button" className={pickerStyles.option} role="radio" aria-checked={selectedFacility?.id === entry.id} onClick={() => onSelect(entry.id)}>
-                <span className={styles.radio} aria-hidden />
+              <button type="button" className={pickerStyles.option} role="radio" aria-checked={selected} onClick={() => onSelect(entry.id)}>
+                <SelectionMark selected={selected} round />
                 <span className={styles.optionCopy}><strong>{entry.name}</strong></span>
               </button>
               <DirectionsPill location={entry.name} destination={destination} distanceKm={distance} className={styles.distancePill} />
             </li>;
-          }) : visibleCities.map(entry => <li key={entry.value}><button type="button" className={pickerStyles.option} onClick={() => changeCity(entry.value)}>
+          }) : visibleCities.map(entry => <li key={entry.value}><button type="button" className={`${pickerStyles.option} ${styles.cityOption}`} onClick={() => changeCity(entry.value)}>
             <MapPin className={styles.optionIcon} aria-hidden /><span className={styles.optionCopy}><strong>{entry.label}</strong></span><ChevronRight className={styles.rowChevron} aria-hidden />
           </button></li>)}
         </ul>
@@ -222,7 +229,7 @@ function LocationPanel({ cities, facilities, selectedFacility, initialCity, onCl
     <CityPickerScrollbar viewport={scrollViewport} />
   </>;
   if (inline) return <section id={id} className={`${pickerStyles.panel} ${styles.inlinePanel}`} aria-labelledby={titleId} onKeyDown={navigateOptions} data-lenis-prevent>{content}</section>;
-  return <dialog ref={dialog} id={id} open={mobile ? undefined : true} className={`${pickerStyles.panel} ${mobile ? pickerStyles.sheet : `${pickerStyles.popover} ${styles.popover}`}`}
+  return <dialog ref={dialog} id={id} open={mobile ? undefined : true} className={`${pickerStyles.panel} ${mobile ? `${pickerStyles.sheet} ${styles.mobilePanel}` : `${pickerStyles.popover} ${styles.popover}`}`}
     aria-labelledby={titleId} aria-modal={mobile || undefined} data-lenis-prevent onKeyDown={navigateOptions}
     onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => { if (mobile && event.target === event.currentTarget) onClose(); }}>
 {content}</dialog>;

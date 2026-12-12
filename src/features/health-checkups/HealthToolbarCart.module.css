@@ -1,0 +1,43 @@
+.trigger { position: relative;
+  grid-area: cart;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  min-width: var(--space-48);
+  min-height: var(--space-48);
+  padding: var(--space-6) var(--space-12);
+  border: var(--space-1) solid var(--color-border);
+  border-radius: var(--radius-full);
+  color: var(--color-primary);
+  background: var(--color-bg-card);
+  cursor: pointer;
+  transition: border-color var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out);
+}
+.bag { position: relative; display: grid; place-items: center; width: var(--space-32); height: var(--space-32); }
+.bag svg { width: var(--space-20); height: var(--space-20); }
+.count {
+  position: absolute;
+  top: calc(-1 * var(--space-2));
+  right: calc(-1 * var(--space-2));
+  padding-inline: var(--space-4);
+  min-width: var(--space-16);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-2xs);
+  line-height: var(--space-16);
+  font-weight: 600;
+}
+.summary { display: grid; text-align: start; color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-snug); font-variant-numeric: tabular-nums; }
+.summary strong { color: var(--color-text); font-size: var(--font-size-sm); line-height: var(--leading-normal); }
+.centre { margin: 0; padding-bottom: var(--space-16); border-bottom: var(--space-1) solid var(--color-border-light); font-size: var(--font-size-sm); line-height: var(--leading-body); color: var(--color-text-secondary); }
+.footer { display: grid; grid-template-columns: 1fr minmax(50%, auto); align-items: center; gap: var(--space-16); }
+.browse { composes: primary from "./HealthCartDock.module.css"; width: 100%; }
+@media (hover: hover) {
+  .trigger:hover { background: var(--color-bg-alt); border-color: var(--color-primary); }
+}
+@media (max-width: 767px) {
+  .trigger { padding: var(--space-6); }
+  .summary { display: none; }
+}

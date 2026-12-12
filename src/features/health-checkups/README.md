@@ -11,12 +11,11 @@ This feature owns the health-package/test listing, details, selection, checkout 
 
 Reuse member/payment/date behaviour through `src/features/booking/shared/`. Reuse the search surface from `src/components/ui/search-location/` and drag behaviour from `src/components/ui/useMouseDragScroll.ts`. Do not import implementations from `src/app/` or numbered Booking design folders.
 
-The route-level `HealthEntryGate` handles every entry, including package/test
-links: sign in when logged out → choose a member → catalogue. Member selection
-is required once per module visit and remains selected through detail navigation
-and checkout. Checkout shows that member with an optional Change action.
-Leaving the module or signing out resets the entry check. This is a prototype
-UI gate, not server-side authentication or authorization.
+The catalogue, package/test detail links and cart are public. Continue from the
+cart opens sign-in for guests, then asks who the checkup is for. Signed-in users
+skip sign-in. The first member choice keeps the cart, and the checkout validates
+package eligibility for that member. Selection is kept in memory across detail
+navigation. Leaving the module or signing out resets the visit.
 
 Design 6 is the default listing preview, with landing-page-style cards in
 `design6/` and the health-focus rail reused from Design 4. The shared listing

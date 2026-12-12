@@ -1,5 +1,6 @@
 "use client";
 
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -130,7 +131,7 @@ export default function PulseAIView({
       onNavigateOut(href);
     } else {
       onClose?.();
-      window.location.href = href;
+      window.location.assign(href);
     }
   };
 
@@ -883,7 +884,7 @@ export default function PulseAIView({
                                 </div>
                               </div>
                               {(() => {
-                                const bookHref = `/doctors/${encodeURIComponent(doc.id)}/book?hospital=${encodeURIComponent(doc.hospital)}&name=${encodeURIComponent(doc.name)}&city=${encodeURIComponent(selectedLocation)}${activeChip === "video" ? "&mode=video" : ""}`;
+                                const bookHref = doctorCardBookingHref(doc, selectedLocation, activeChip === "video" ? "video" : undefined);
                                 return (
                                   <Link
                                     href={bookHref}

@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { BriefcaseBusiness, GraduationCap } from "lucide-react";
 import ProfileReadingList from "./ProfileReadingList";
 import ProfileSampleLabel from "./ProfileSampleLabel";
-import styles from "./DoctorProfileDesign2.module.css";
+import styles from "@/components/ui/profile/ProfilePage.module.css";
 
 export default function DoctorProfileBackground({ role, qualifications, sampleQualifications, children }: {
   role?: string; qualifications: readonly string[]; sampleQualifications?: boolean; children: ReactNode;

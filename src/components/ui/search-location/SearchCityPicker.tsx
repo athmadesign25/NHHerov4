@@ -1,7 +1,7 @@
 "use client";
 
-import SelectionTick from "@/components/ui/SelectionTick";
-import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
+import SelectionMark from "@/components/ui/SelectionMark";
+import ActionLabel from "@/components/ui/ActionLabel";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, Loader2, MapPin, LocateFixed, Search, X } from "lucide-react";
@@ -163,10 +163,10 @@ function CityPanel({ cities, value, busy, showDeviceLocation, panelClassName = "
         <ul ref={options} className={styles.options} aria-label="Cities">
           {showDeviceLocation && !query.trim() && <li><button type="button" className={styles.option} disabled={busy} onClick={() => choose("__device")}><LocateFixed aria-hidden /><span className={styles.optionLabel}>Use my location</span></button></li>}
           {visibleCities.map(city => <li key={city.value}><button type="button" className={styles.option} role="checkbox" aria-checked={isSelected(city.value)} onClick={() => choose(city.value)}>
-            <span className={styles.check} aria-hidden><SelectionTick selected={isSelected(city.value)} /></span><span className={styles.optionLabel}>{city.label}</span>
+            <SelectionMark selected={isSelected(city.value)} /><span className={styles.optionLabel}>{city.label}</span>
           </button></li>)}
         </ul>
-        {!visibleCities.length && <div className={styles.empty} role="status"><p>No matching cities</p><button type="button" onClick={() => { setQuery(""); input.current?.focus(); }}><BookingActionLabel>Clear search</BookingActionLabel></button></div>}
+        {!visibleCities.length && <div className={styles.empty} role="status"><p>No matching cities</p><button type="button" onClick={() => { setQuery(""); input.current?.focus(); }}><ActionLabel>Clear search</ActionLabel></button></div>}
       </div>
     </div>
   <CityPickerScrollbar viewport={scrollViewport} /></dialog>;

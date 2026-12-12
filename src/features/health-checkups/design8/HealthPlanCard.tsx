@@ -1,0 +1,58 @@
+import { useId, type ReactNode } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { money, type HealthItem } from "../catalog";
+import { healthCardContent, healthPackageArtwork } from "../healthCardContent";
+import { healthItemDetailHref } from "../healthDetailTypes";
+import HealthTestHeader from "./HealthTestHeader";
+import styles from "./HealthVisitPlan.module.css";
+
+interface Props {
+  design: "8" | "9" | "10";
+  item: HealthItem;
+  selected: boolean;
+  included: boolean;
+  previouslyBooked: boolean;
+  eager: boolean;
+  action: ReactNode;
+  onDetails: () => void;
+  onTests: () => void;
+}
+
+export default function HealthPlanCard({ design, item, selected, included, previouslyBooked, eager, action, onDetails, onTests }: Props) {
+  const titleId = useId();
+  const { samples, preparation, reportTime, testCount, originalPrice } = healthCardContent(item);
+  const isPackage = item.kind === "package";
+  const href = healthItemDetailHref(item, design);
+  const price = Number.isFinite(item.price) && item.price >= 0 ? money(item.price) : "Price not listed";
+  const preparationNote = /confirm preparation instructions/i.test(preparation) ? "" : preparation;
+  const facts = [samples.length ? `Sample: ${samples.join(", ")}` : "", preparationNote, reportTime && `Reports: ${reportTime}`].filter(Boolean);
+  const showInclusions = testCount !== undefined && (isPackage || testCount > 1);
+  const testCountLabel = `${testCount} ${testCount === 1 ? "test" : "tests"}`;
+  const details = { href, onNavigate(event: { preventDefault: () => void }) { event.preventDefault(); onDetails(); } };
+
+  return <article data-health-item={item.id} className={styles.card} data-light-card={design !== "9" || undefined} data-kind={item.kind} data-selected={selected || included || undefined} aria-labelledby={titleId}>
+    {isPackage ? <header className={styles.cardHead}>
+      <span className={styles.artFrame}><Image className={styles.artwork} src={healthPackageArtwork(item)} alt="" fill
+        sizes="(min-width: 768px) 220px, 45vw" loading={eager ? "eager" : "lazy"} /></span>
+      <div>
+        {previouslyBooked && <p className={styles.meta}>Booked before</p>}
+        <h3 id={titleId}><Link {...details}>{item.name}</Link></h3>
+      </div>
+    </header> : <HealthTestHeader href={href} item={item} titleId={titleId} previouslyBooked={previouslyBooked} onDetails={onDetails} detailsLabel={design !== "9" ? "Test details" : undefined} />}
+    {(isPackage || item.description || facts.length > 0 || showInclusions) && <div className={styles.cardBody}>
+      {item.description && <p className={styles.description}>{item.description}</p>}
+      {facts.length > 0 && <p className={styles.facts}>{facts.join(" · ")}</p>}
+      {(isPackage || showInclusions) && <div className={styles.links}>
+        {showInclusions && <button type="button" onClick={onTests} aria-haspopup="dialog" aria-label={design !== "9" ? `View ${testCountLabel} included in ${item.name}` : `View included tests for ${item.name}`}>
+          {design !== "9" ? `View ${testCountLabel}` : `${testCountLabel} included`}
+        </button>}
+        {isPackage && <Link {...details} aria-label={design !== "9" ? `Package details for ${item.name}` : undefined}>{design !== "9" ? "Package details" : "View details"}</Link>}
+      </div>}
+    </div>}
+    <footer className={styles.cardFooter}>
+      <div className={styles.cardPrice}><strong>{price}</strong>{originalPrice !== undefined && <del aria-label={`Original price ${money(originalPrice)}`}>{money(originalPrice)}</del>}</div>
+      {action}
+    </footer>
+  </article>;
+}

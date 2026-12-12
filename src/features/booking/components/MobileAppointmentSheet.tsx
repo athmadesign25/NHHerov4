@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import { bookingScreenReady } from "../shared/bookingScreenMotion";
+import { BookingFocusGlow } from "./BookingFocus";
 import useBookingFocus from "./useBookingFocus";
 import styles from "./MobileAppointmentSheet.module.css";
 
@@ -54,10 +55,11 @@ export default function MobileAppointmentSheet({ children, labelledBy, onClose, 
       transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }}
       onKeyDown={event => {
         if (event.key === "Escape" && !event.defaultPrevented && !suspended
-          && !document.querySelector(':popover-open, dialog[open], [role="dialog"][aria-modal="true"]:not([data-booking-focus])')) {
+          && !document.querySelector(':popover-open:not([data-slot-preview-switch]), dialog[open], [role="dialog"][aria-modal="true"]:not([data-booking-focus])')) {
           event.preventDefault(); onClose();
         }
       }}>
+      {hasOpened && present && !suspended && <BookingFocusGlow />}
       {children}
     </motion.section>
     </>, document.body);

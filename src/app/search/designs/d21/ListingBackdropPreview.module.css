@@ -34,3 +34,7 @@
     max-height: calc(100dvh - var(--nav-height) - var(--space-128));
   }
 }
+
+@media (max-width: 767px), (pointer: coarse) and (orientation: landscape) and (max-height: 480px) {
+  .group.desktopGroup { display: none; }
+}

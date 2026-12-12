@@ -49,6 +49,20 @@ const item = { id: "test", name: "A long laboratory test name (including source 
 const render = entry => renderToStaticMarkup(createElement(HealthDetail, { item: entry, facility }));
 const text = markup => markup.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
 
+test("package and test profiles use the shared hero, reading navigation and dock with a facility-specific cart action", () => {
+  for (const kind of ["package", "test"]) {
+    const markup = render({ ...item, kind, description: "Source overview." });
+    assert.match(markup, /data-profile-hero-boundary/);
+    assert.match(markup, /data-profile-hero-share/);
+    assert.equal((markup.match(/<nav\b[^>]*data-profile-section-picker/g) ?? []).length, 2);
+    for (const start of ["data-profile-hero-action", "data-profile-booking"]) {
+      const controls = markup.slice(markup.indexOf(start)).split(start === "data-profile-booking" ? "</aside>" : "</header>")[0];
+      assert.ok(markup.includes(start));
+      assert.match(controls, /href="\/health-checkups\?hospital=test-centre[^"]*item=test&amp;add=1"/);
+    }
+  }
+});
+
 test("sparse source records keep genuine zero prices and do not invent clinical sections", () => {
   const markup = render(item);
   assert.match(text(markup), /₹0/);
@@ -123,7 +137,7 @@ test("source-backed sections and nested test descriptions render completely with
 
 test("detail navigation retains the chosen listing design for Back and Add", async () => {
   const { healthItemDetailHref } = await import("../src/features/health-checkups/healthDetailTypes.ts");
-  for (const design of ["1", "2", "3", "4", "5", "6"]) {
+  for (const design of ["1", "2", "3", "4", "5", "6", "7", "8"]) {
     const href = healthItemDetailHref({ ...item, unitCode: "6024", code: "T1" }, design);
     const query = new URL(href, "https://preview.example").searchParams;
     assert.equal(query.get("design"), design);
@@ -141,7 +155,7 @@ test("direct detail entries return and add to the current listing preview", () =
   const listingLinks = [...markup.matchAll(/href="(\/health-checkups\?[^\"]*)"/g)].map(match => new URL(match[1].replaceAll("&amp;", "&"), "https://preview.example"));
   assert.ok(listingLinks.length >= 2);
   for (const link of listingLinks) {
-    assert.equal(link.searchParams.get("design"), "6");
+    assert.equal(link.searchParams.get("design"), "8");
     assert.equal(link.searchParams.get("hospital"), facility.id);
     assert.equal(link.searchParams.get("tab"), "tests");
   }
@@ -280,4 +294,22 @@ test("similar medical names do not cross clinical families", () => {
   const service = withHealthDemoContent({ ...item, name: "Nebulisation" });
   assert.match(text(render(service)), /About this service/);
   assert.doesNotMatch(text(render(service)), /What is this test/);
+});
+
+test("checkup outcomes distinguish paid, covered and incomplete bookings on the booking ticket", async () => {
+  const { default: Outcome } = await import("../src/features/health-checkups/HealthConfirmation.tsx");
+  const { design20Pricing } = await import("../src/features/booking/shared/pricing.ts");
+  const member = { id: "demo", patient: { name: "Aarav", gender: "male", age: "6", relation: "child" } };
+  const props = { facility, member, items: [{ ...item, price: 150 }], date: "", time: "", pricing: design20Pricing("150") };
+  const outcome = (extra) => renderToStaticMarkup(createElement(Outcome, { ...props, ...extra }));
+  const confirmed = outcome({ outcome: "confirmed", onRestart() {} });
+  assert.match(confirmed, /data-confirmation-ticket/);
+  assert.match(confirmed, /data-confirmation-tear/);
+  assert.match(confirmed, /Paid online/);
+  const covered = outcome({ outcome: "confirmed", pricing: design20Pricing("0"), onRestart() {} });
+  assert.match(covered, /No payment due/);
+  const cancelled = outcome({ outcome: "cancelled", busy: false, paymentOpen: false, onReview() {}, onRetry() {} });
+  assert.match(cancelled, /Payment not completed/);
+  assert.match(cancelled, /Total payable/);
+  assert.doesNotMatch(cancelled, /left to pay|slot will be released|Paid online/);
 });

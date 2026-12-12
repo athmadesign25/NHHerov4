@@ -1,16 +1,27 @@
 "use client";
 
+import { useContext, useRef } from "react";
+import { HealthMemberContext } from "./HealthMemberContext";
 import Link from "next/link";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Building2, FlaskConical, ListChecks, ClipboardList, MapPin } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
-import { duration, ease } from "@/lib/motion";
 import { money, type HealthFacility, type HealthItem } from "./catalog";
-import type { HealthDetailSource } from "./healthDetailTypes";
+import { healthItemDetailHref, type HealthDetailSource } from "./healthDetailTypes";
 import { DEFAULT_HEALTH_DESIGN, type HealthDesign } from "./healthDesigns";
-import JourneyHeading from "@/components/ui/JourneyHeading";
+import ProfileIntroduction from "@/components/ui/profile/ProfileIntroduction";
+import ProfileContent from "@/components/ui/profile/ProfileContent";
+import type { ProfileSectionNavigation } from "@/components/ui/profile/ProfileSectionPicker";
+import ProfileActionDock from "@/components/ui/profile/ProfileActionDock";
+import ProfileChapter from "@/components/ui/profile/ProfileChapter";
+import useProfileFocusClearance from "@/components/ui/profile/useProfileFocusClearance";
+import layout from "@/components/ui/profile/ProfilePage.module.css";
+import dockStyles from "@/components/ui/profile/ProfileActionDock.module.css";
+import heroAction from "@/components/ui/profile/ProfileHeroAction.module.css";
+import HealthProfileHero from "./HealthProfileHero";
 import HealthTestGroups from "./HealthTestGroups";
+import { healthCardContent, healthPackageArtwork } from "./healthCardContent";
 import HealthDetailBooking from "./HealthDetailBooking";
+import HealthDetailCart, { type DetailCartControls } from "./HealthDetailCart";
 import styles from "./HealthDetail.module.css";
 
 interface Props { item: HealthItem & HealthDetailSource; facility: HealthFacility; design?: HealthDesign; relatedPackages?: HealthItem[] }
@@ -23,74 +34,114 @@ function officialSourceLink(value?: string): string | undefined {
   } catch { return undefined; }
 }
 
-export default function HealthDetail({ item, facility, design = DEFAULT_HEALTH_DESIGN, relatedPackages = [] }: Props) {
-  const reduced = useReducedMotion();
+export default function HealthDetail(props: Props) {
+  const design = props.design ?? DEFAULT_HEALTH_DESIGN;
+  if (design === "8" || design === "10") {
+    return <HealthDetailCart design={design} item={props.item} facility={props.facility}>
+      {cart => <HealthDetailContent {...props} cart={cart} />}
+    </HealthDetailCart>;
+  }
+  return <HealthDetailContent {...props} />;
+}
+
+function HealthDetailContent({ item, facility, design = DEFAULT_HEALTH_DESIGN, relatedPackages = [], cart }: Props & { cart?: DetailCartControls }) {
+  const page = useProfileFocusClearance();
+  const navigation = useRef<ProfileSectionNavigation>(null);
+  const visit = useContext(HealthMemberContext);
+  const dock = useRef<HTMLElement>(null);
   const detail = item.details;
+  const image = item.kind === "package" ? healthPackageArtwork(item)
+    : item.image ?? (detail?.contentType ? undefined : "/health-checkups/lab-tests-v1.webp");
   const contentLabel = item.kind === "package" ? "Health package" : detail?.contentType === "imaging" ? "Diagnostic imaging" : detail?.contentType === "service" ? "Health service" : "Lab test";
   const sourceAbout = detail?.about.filter(text => text.trim()) ?? [];
   const about = sourceAbout.length ? sourceAbout : item.description?.trim() ? [item.description.trim()] : [];
-  const samples = detail?.sampleRequired.filter(text => text.trim()) ?? [];
+  const catalogue = healthCardContent(item);
+  const samples = catalogue.samples;
   const groups = detail?.testGroups.filter(group => group.name.trim()) ?? [];
+  if (!groups.length && !detail?.profileTestGroups?.length && item.kind === "package") {
+    if (catalogue.groups.length) groups.push(...catalogue.groups);
+    else groups.push(...item.inclusions.filter(name => name.trim()).map(name => ({ name, parameters: [] })));
+  }
   const profiles = detail?.profileTestGroups?.filter(group => group.name.trim()) ?? [];
   const benefits = detail?.benefits?.filter(entry => entry.description.trim()) ?? [];
   const instructionGroups = detail?.instructionGroups?.map(group => ({ ...group, paragraphs: group.paragraphs.filter(text => text.trim()), items: group.items?.filter(text => text.trim()) })).filter(group => group.paragraphs.length || group.items?.length) ?? [];
   const sourceInstructions = detail?.instructions.filter(text => text.trim()) ?? [];
   const instructions = sourceInstructions.length ? sourceInstructions : !instructionGroups.length && item.preparation?.trim() ? [item.preparation.trim()] : [];
   const extraSections = detail?.sections?.filter(section => section.paragraphs.some(text => text.trim()) || section.items?.some(text => text.trim())) ?? [];
-  const hasTestCount = Number.isInteger(item.testCount) && item.testCount > 0;
+  const hasTestCount = item.kind === "package" && Number.isInteger(item.testCount) && item.testCount > 0;
   const reportTime = item.reportTime?.trim();
   const hasPrice = Number.isFinite(item.price) && item.price >= 0;
   const hasDetailContent = about.length || groups.length || profiles.length || benefits.length || instructionGroups.length || instructions.length || extraSections.length;
   const sourceLink = officialSourceLink(item.sourceUrl);
   const browseQuery = new URLSearchParams({ hospital: item.facilityId, design });
   if (item.kind === "test") browseQuery.set("tab", "tests");
+  const selectedIds = visit?.selection?.facilityId === facility.id ? visit.selection.ids : [];
+  const inCart = selectedIds.includes(item.id);
+  const included = relatedPackages.some(entry => selectedIds.includes(entry.id) && entry.includedTestIds.includes(item.id));
+  const cartQuery = new URLSearchParams(browseQuery);
+  cartQuery.set("cart", "open");
   const addQuery = new URLSearchParams(browseQuery);
   addQuery.set("item", item.id);
   addQuery.set("add", "1");
+  const groupHeading = item.kind === "package" ? "Tests included" : "Test details";
+  const facts = [
+    ...(hasTestCount ? [{ label: "Tests included", value: String(item.testCount) }] : []),
+    ...(samples.length ? [{ label: "Sample required", value: samples.join(", ") }] : []),
+    ...(reportTime ? [{ label: "Report availability", value: reportTime }] : []),
+  ];
   const availableSections = [
     ...(about.length ? [{ id: "about-package", label: "About" }] : []),
-    ...(groups.length || profiles.length ? [{ id: "included-tests", label: "Tests included" }] : []),
+    ...(benefits.length ? [{ id: "health-benefits", label: "Benefits" }] : []),
+    ...(groups.length || profiles.length ? [{ id: "included-tests", label: groupHeading }] : []),
     ...(instructions.length || instructionGroups.length ? [{ id: "checkup-instructions", label: "Preparation" }] : []),
     ...extraSections.map((section, index) => ({ id: `package-section-${index}`, label: section.title })),
     { id: "where-to-book", label: "Where to book" },
   ];
 
-  return <main className={styles.page}>
-    <div className={styles.container}>
-      <Link className={styles.back} href={`/health-checkups?${browseQuery}`}><ArrowLeft aria-hidden />Health checkups &amp; tests</Link>
-      <motion.header className={styles.hero} data-image={Boolean(item.image) || undefined} initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: duration.slow, ease: ease.out }}>
-        <div className={styles.identity}>
-          <p className={styles.type}>{contentLabel}</p>
-          {design === "1" ? <h1>{item.name}</h1> : <JourneyHeading>{item.name}</JourneyHeading>}
-          {detail?.subtitle && <p className={styles.subtitle}>{detail.subtitle}</p>}
-          <div className={styles.facility}><Building2 aria-hidden /><div><p>{facility.name}</p><span><MapPin aria-hidden />{facility.city}</span></div></div>
-          {(samples.length > 0 || hasTestCount || reportTime) && <dl className={styles.facts}>
-            {hasTestCount && <div><dt>Tests included</dt><dd>{item.testCount}</dd></div>}
-            {samples.length > 0 && <div><dt>Sample required</dt><dd>{samples.join(", ")}</dd></div>}
-            {reportTime && <div><dt>Report availability</dt><dd>{reportTime}</dd></div>}
-          </dl>}
-        </div>
-        {item.image && <div className={styles.image}><Image src={item.image} alt="" fill priority sizes="(min-width: 1024px) 30vw, (min-width: 640px) 40vw, 100vw" /></div>}
-      </motion.header>
-      {availableSections.length > 1 && <nav className={styles.sections} aria-label={`${item.kind === "package" ? "Package" : "Test"} details sections`}>{availableSections.map(section => <Link key={section.id} href={`#${section.id}`} scroll>{section.label}</Link>)}</nav>}
-      <div className={styles.content}>
-        {!hasDetailContent && <div className={styles.missingDetails}><p>For detailed information and preparation instructions, please contact the centre.</p>{sourceLink && <a className={styles.back} href={sourceLink} target="_blank" rel="noopener noreferrer">View on Narayana Health<ArrowUpRight aria-hidden /></a>}</div>}
-        {about.length > 0 && <section id="about-package" className={styles.section} aria-labelledby="about-package-heading"><div className={styles.sectionHeading}><span><FlaskConical aria-hidden /></span><h2 id="about-package-heading">{item.kind === "package" ? "About this package" : detail?.contentType === "service" ? "About this service" : "What is this test?"}</h2></div><div className={styles.prose}>{about.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div></section>}
-        {benefits.length > 0 && <section className={styles.section} aria-labelledby="package-benefits-heading"><h2 id="package-benefits-heading">{item.kind === "package" ? "Package benefits" : "Test benefits"}</h2><ul className={styles.instructions}>{benefits.map((benefit, index) => <li key={index}>{benefit.title && <strong>{benefit.title} </strong>}{benefit.description}</li>)}</ul></section>}
-        {(groups.length > 0 || profiles.length > 0) && <section id="included-tests" className={styles.section} aria-labelledby="included-tests-heading">
-          <div className={styles.sectionHeading}><span><ListChecks aria-hidden /></span><h2 id="included-tests-heading">Tests included</h2></div>
-          {groups.length > 0 && <HealthTestGroups key={`${item.id}-tests`} groups={groups} idPrefix="test-parameters" />}
-          {profiles.length > 0 && <div className={styles.profileTests}><h3>Detailed test list</h3><HealthTestGroups key={`${item.id}-profiles`} groups={profiles} idPrefix="profile-test-parameters" headingLevel={4} /></div>}
-        </section>}
-        {(instructions.length > 0 || instructionGroups.length > 0) && <section id="checkup-instructions" className={styles.section} aria-labelledby="checkup-instructions-heading">
-          <div className={styles.sectionHeading}><span><ClipboardList aria-hidden /></span><h2 id="checkup-instructions-heading">How to prepare</h2></div>
-          {instructionGroups.length > 0 ? <div className={styles.instructionGroups}>{instructionGroups.map((group, index) => <div key={`${group.title}-${index}`}><h3>{group.title}</h3>{group.paragraphs.length > 0 && <div className={styles.prose}>{group.paragraphs.map((text, textIndex) => <p key={textIndex}>{text}</p>)}</div>}{group.items?.length ? <ul className={styles.instructions}>{group.items.map((text, textIndex) => <li key={textIndex}>{text}</li>)}</ul> : null}</div>)}</div> : <ul className={styles.instructions}>{instructions.map((instruction, index) => <li key={index}>{instruction}</li>)}</ul>}
-        </section>}
-        {extraSections.map((section, index) => <section key={`${section.title}-${index}`} id={`package-section-${index}`} className={styles.section} aria-labelledby={`package-section-heading-${index}`}><h2 id={`package-section-heading-${index}`}>{section.title}</h2><div className={styles.prose}>{section.paragraphs.filter(Boolean).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</div>{section.items?.length ? <ul className={styles.instructions}>{section.items.map((text, itemIndex) => <li key={itemIndex}>{text}</li>)}</ul> : null}</section>)}
-        {detail?.editorial && <details className={styles.references}><summary>Information sources</summary><ul>{detail.editorial.sources.map(url => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{new URL(url).hostname.replace("www.", "")} — {decodeURIComponent(url.split("/").filter(Boolean).at(-1) || "Reference").replace(/\.html?$|\.pdf$/i, "").replace(/-/g, " ")}</a></li>)}</ul></details>}
-        <HealthDetailBooking item={item} facility={facility} design={design} relatedPackages={relatedPackages} />
+  const price = hasPrice ? money(item.price) : "Price not listed";
+  const priceCaption = cart?.status === "included" ? "In your package" : cart?.status === "selected" ? "In your cart" : `${contentLabel} price`;
+  const priceBlock = cart ? <span className={styles.detailPrice}>
+    <small>{priceCaption}</small><strong>{cart.status === "included" ? "Included" : price}</strong>
+  </span> : <strong>{price}</strong>;
+  const cartAction = (className: string) => hasPrice ? <Link className={className} href={`/health-checkups?${inCart || included ? cartQuery : addQuery}`}
+      onClick={event => {
+        if (!inCart && !included && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button === 0) {
+          visit?.rememberAddOrigin(item.id, event.currentTarget.getBoundingClientRect());
+        }
+      }}>{inCart || included ? "View cart" : "Add to cart"}</Link>
+    : <button className={className} type="button" disabled>Add to cart</button>;
+
+  const actions = cart?.purchase ?? cartAction;
+  return <main ref={page} className={layout.page} data-health-profile data-detail-cart={cart ? true : undefined} data-nav-theme="light">
+    <HealthProfileHero name={item.name} kind={contentLabel} subtitle={detail?.subtitle} image={image}
+      browseHref={`/health-checkups?${browseQuery}`} shareHref={healthItemDetailHref(item)} facility={facility.name} city={facility.city}
+      facts={facts} price={priceBlock} action={actions(heroAction.button)} onNavigate={keyboard => navigation.current?.navigate("where-to-book", keyboard)} />
+    <ProfileContent sections={availableSections.map(({ id, label }) => [id, label])} label={`${item.name} details`}
+      indexAccessory={cart && <div className={styles.railCart}>{cart.summary}</div>}
+      navigationLabel={`${item.kind === "package" ? "Package" : "Test"} details sections`} ref={navigation}>
+      {!hasDetailContent && <div className={styles.missingDetails}><p>For detailed information and preparation instructions, please contact the centre.</p>{sourceLink && <a className={styles.back} href={sourceLink} target="_blank" rel="noopener noreferrer">View on Narayana Health<ArrowUpRight aria-hidden /></a>}</div>}
+      {about.length > 0 && <ProfileChapter id="about-package" title={item.kind === "package" ? "About this package" : detail?.contentType === "service" ? "About this service" : "What is this test?"}><ProfileIntroduction paragraphs={about} id="health-introduction" expandLabel="Read more" /></ProfileChapter>}
+      {benefits.length > 0 && <ProfileChapter id="health-benefits" title={item.kind === "package" ? "Package benefits" : "Test benefits"}><ul className={styles.instructions}>{benefits.map((benefit, index) => <li key={index}>{benefit.title && <strong>{benefit.title} </strong>}{benefit.description}</li>)}</ul></ProfileChapter>}
+      {(groups.length > 0 || profiles.length > 0) && <ProfileChapter id="included-tests" title={groupHeading}>
+        {groups.length > 0 && <HealthTestGroups key={`${item.id}-tests`} groups={groups} idPrefix="test-parameters" />}
+        {profiles.length > 0 && <div className={styles.profileTests}><h3>Detailed test list</h3><HealthTestGroups key={`${item.id}-profiles`} groups={profiles} idPrefix="profile-test-parameters" headingLevel={4} /></div>}
+      </ProfileChapter>}
+      {(instructions.length > 0 || instructionGroups.length > 0) && <ProfileChapter id="checkup-instructions" title="How to prepare">
+        {instructionGroups.length > 0 ? <div className={styles.instructionGroups}>{instructionGroups.map((group, index) => <div key={`${group.title}-${index}`}><h3>{group.title}</h3>{group.paragraphs.length > 0 && <div className={layout.prose}>{group.paragraphs.map((text, textIndex) => <p key={textIndex}>{text}</p>)}</div>}{group.items?.length ? <ul className={styles.instructions}>{group.items.map((text, textIndex) => <li key={textIndex}>{text}</li>)}</ul> : null}</div>)}</div> : <ul className={styles.instructions}>{instructions.map((instruction, index) => <li key={index}>{instruction}</li>)}</ul>}
+      </ProfileChapter>}
+      {extraSections.map((section, index) => <ProfileChapter key={`${section.title}-${index}`} id={`package-section-${index}`} title={section.title}><div className={layout.prose}>{section.paragraphs.filter(Boolean).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</div>{section.items?.length ? <ul className={styles.instructions}>{section.items.map((text, itemIndex) => <li key={itemIndex}>{text}</li>)}</ul> : null}</ProfileChapter>)}
+      {detail?.editorial && <details className={layout.disclosure}><summary>Information sources<ChevronDown aria-hidden size={18} /></summary><ul className={layout.publications}>{detail.editorial.sources.map(url => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{new URL(url).hostname.replace("www.", "")} — {decodeURIComponent(url.split("/").filter(Boolean).at(-1) || "Reference").replace(/\.html?$|\.pdf$/i, "").replace(/-/g, " ")}</a></li>)}</ul></details>}
+      <HealthDetailBooking item={item} facility={facility} design={design} relatedPackages={relatedPackages} />
+    </ProfileContent>
+    <ProfileActionDock dockRef={dock} title={item.name} subtitle={facility.name} revealAfterHeroAction={Boolean(cart)}
+      persistentQuery={cart ? "(max-width: 960px), (max-height: 640px)" : undefined}
+      label={cart ? `Booking actions for ${item.name}` : `Select this ${contentLabel.toLowerCase()}`}
+      bookable={hasPrice} thumbnail={image && <Image className={styles.thumbnail} src={image} alt="" width={48} height={48} />}>
+      {cart && !cart.status && <div className={styles.dockCart}>{cart.summary}</div>}
+      <div className={styles.cartRow} data-cart-selected={cart?.status ? true : undefined}>
+        {cart?.status && <span className={styles.compactSubtotal}><small>Your cart · {cart.countLabel}</small><strong>{cart.subtotal}</strong></span>}
+        {priceBlock}{actions(dockStyles.primary)}
       </div>
-    </div>
-    <footer className={styles.dock} aria-label={`Select this ${item.kind === "test" ? "test" : "health package"}`}><div className={styles.dockInner}><div className={styles.dockContext}><strong>{item.name}</strong><span>{facility.name}</span></div><div className={styles.dockAction}><strong className={styles.price}>{hasPrice ? money(item.price) : "Price not listed"}</strong>{hasPrice ? <Link className={styles.primary} href={`/health-checkups?${addQuery}`}>Add to selection<ArrowRight aria-hidden /></Link> : <button className={styles.primary} type="button" disabled>Add to selection</button>}</div></div></footer>
+    </ProfileActionDock>
   </main>;
 }

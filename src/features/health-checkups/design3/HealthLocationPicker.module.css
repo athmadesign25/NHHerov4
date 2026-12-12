@@ -56,10 +56,7 @@
 .optionCopy { display: grid; gap: var(--space-4); flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .optionCopy strong { font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; color: var(--color-text); }
 .optionCopy small { color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-body); }
-.radio { display: grid; place-items: center; flex-shrink: 0; align-self: flex-start; margin-top: var(--space-2); width: var(--space-20); height: var(--space-20); border: var(--space-1) solid var(--color-text-muted); border-radius: var(--radius-full); background: transparent; }
-.radio::after { content: ""; width: var(--space-10); height: var(--space-10); border-radius: var(--radius-full); background: var(--red-500); opacity: 0; transition: opacity var(--duration-fast) var(--ease-out); }
-.centreRow [aria-checked="true"] .radio { border-color: var(--red-500); }
-.centreRow [aria-checked="true"] .radio::after { opacity: 1; }
+.radio.radio { width: var(--selection-circle-size); height: var(--selection-circle-size); border-radius: var(--radius-full); }
 .optionIcon { flex-shrink: 0; }
 .rowChevron { flex-shrink: 0; }
 .location :focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
@@ -83,7 +80,7 @@
   .centreRow:has(> button:hover) { background: var(--color-disclosure-hover); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .centreRow, .radio::after { transition: none; }
+  .centreRow { transition: none; }
 }
 
 .inlineRoot { width: 100%; min-width: 0; }
@@ -95,8 +92,27 @@
   .inlinePanel .distancePill { justify-self: start; margin: var(--space-10) 0 var(--space-2) calc(var(--space-8) + var(--space-20) + var(--space-8)); }
 }
 
-.locateAction { display: inline-flex; align-items: center; gap: var(--space-8); min-height: calc(var(--space-40) + var(--space-4)); margin-bottom: var(--space-8); padding: var(--space-8); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; cursor: pointer; }
-.locateAction svg { width: var(--space-16); height: var(--space-16); }
+/* All three presentations share the city row's leading icon and text columns. */
+.locateAction.locateAction { color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; }
 .locateAction:disabled { cursor: wait; }
-.locationMessage { padding: 0 var(--space-8) var(--space-12); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
-@media (hover: hover) { .locateAction:hover { color: var(--color-primary-dark); background: var(--color-disclosure-hover); } }
+.cityOption.cityOption { display: grid; grid-template-columns: var(--city-icon-size) minmax(0, 1fr) auto; }
+.locationMessage { padding: 0 var(--city-gutter) var(--space-12); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
+.cityContext { margin-inline-start: var(--city-gutter); padding-inline-start: calc(var(--city-row-inset) + var(--space-1)); }
+@media (max-width: 767px) {
+  .inlinePanel .centreRow, .centreRow { grid-template-columns: minmax(0, 1fr); }
+  .centreRow .distancePill { justify-self: start; margin: 0 0 var(--space-8) calc(var(--city-gutter) + var(--city-row-inset) + var(--space-1) + var(--space-20) + var(--space-8)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .popover[open] { animation: pickerIn var(--duration-base) var(--ease-out); }
+  .mobilePanel[open] { animation: pickerIn var(--duration-emphasis) var(--ease-out); }
+  @keyframes pickerIn { from { opacity: 0; translate: 0 var(--space-12); } }
+}
+
+.onHero.compact .trigger { color: var(--color-text-inverse); gap: var(--space-6); }
+.onHero.compact .triggerText > span { color: inherit; }
+.onHero .triggerText { flex: 0 1 auto; }
+.onHero .chevron { padding: var(--space-2); }
+.onHero .trigger:focus-visible { outline-color: var(--color-text-inverse); }
+@media (hover: hover) {
+  .onHero .trigger:hover .triggerText { text-decoration: underline; text-underline-offset: var(--space-2); }
+}

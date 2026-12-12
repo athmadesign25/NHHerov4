@@ -8,13 +8,13 @@ import useMouseDragScroll from "@/components/ui/useMouseDragScroll";
 import { duration, ease } from "@/lib/motion";
 import { DETAIL_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
 import procedure from "@/app/procedures/[slug]/ProcedureDetail.module.css";
-import styles from "./DoctorProfileSectionPicker.module.css";
+import styles from "./ProfileSectionPicker.module.css";
 
-export interface DoctorProfileSectionNavigation {
+export interface ProfileSectionNavigation {
   navigate: (section: string, keyboard: boolean) => void;
 }
 
-export default function DoctorProfileSectionPicker({ sections, tone = "light", indexView = false, ref }: { sections: string[][]; indexView?: boolean; tone?: "light" | "dark"; ref?: Ref<DoctorProfileSectionNavigation> }) {
+export default function ProfileSectionPicker({ sections, tone = "light", indexView = false, indexAccessory, label = "Doctor profile sections", className, ref }: { sections: string[][]; indexView?: boolean; indexAccessory?: React.ReactNode; label?: string; tone?: "light" | "dark"; className?: string; ref?: Ref<ProfileSectionNavigation> }) {
   const [active, setActive] = useState(sections[0]?.[0] ?? "");
   const [edges, setEdges] = useState({ overflow: false, start: false, end: false });
   const [navHidden, setNavHidden] = useState(false);
@@ -190,9 +190,8 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light", i
   };
   const scrollRail = (direction: number) => rail.current?.scrollBy({ left: direction * rail.current.clientWidth * .7, behavior: reduced ? "auto" : "smooth" });
   useImperativeHandle(ref, () => ({ navigate: choose }));
-  if (indexView) return <nav ref={nav} className={`${procedure.stickySidebar} ${styles.index}`} aria-label="On this page"
-    data-profile-section-picker style={DETAIL_WHITE_PAGE_VARS}>
-    <div className={procedure.tocSectionSelector}>
+  if (indexView) {
+    const sectionLinks = <div className={procedure.tocSectionSelector}>
       <div className={`${procedure.tocEyebrow} ${styles.indexHeading}`}>On this page</div>
       <div ref={rail} className={procedure.tocNavRail} data-lenis-prevent>
         <ul className={procedure.tocList}>{sections.map(([section, label]) => <li key={section} className={procedure.tocListItem}>
@@ -206,10 +205,16 @@ export default function DoctorProfileSectionPicker({ sections, tone = "light", i
           </a>
         </li>)}</ul>
       </div>
-    </div>
-  </nav>;
-  return <><div ref={anchor} className={styles.anchor} aria-hidden />
-  <motion.nav ref={nav} layout="position" transition={{ layout: { duration: reduced ? 0 : duration.slowest, ease: ease.spring } }} className={`${styles.picker} ${navHidden ? styles.navHidden : ""} ${pinned ? styles.pinned : ""}`} aria-label="Doctor profile sections" data-profile-section-picker data-tone={tone}>
+    </div>;
+    const Container = indexAccessory ? "aside" : "nav";
+    return <Container ref={nav} className={`${procedure.stickySidebar} ${styles.index} ${className ?? ""}`}
+      aria-label={indexAccessory ? undefined : "On this page"} data-profile-section-picker style={DETAIL_WHITE_PAGE_VARS}>
+      {indexAccessory}
+      {indexAccessory ? <nav aria-label="On this page">{sectionLinks}</nav> : sectionLinks}
+    </Container>;
+  }
+  return <><div ref={anchor} className={`${styles.anchor} ${className ?? ""}`} aria-hidden />
+  <motion.nav ref={nav} layout="position" transition={{ layout: { duration: reduced ? 0 : duration.slowest, ease: ease.spring } }} className={`${styles.picker} ${className ?? ""} ${navHidden ? styles.navHidden : ""} ${pinned ? styles.pinned : ""}`} aria-label={label} data-profile-section-picker data-tone={tone}>
     <div className={styles.track}>
       {edges.overflow && <button className={styles.arrow} type="button" disabled={!edges.start} aria-hidden={!edges.start} tabIndex={edges.start ? 0 : -1} onClick={() => scrollRail(-1)} aria-label="Earlier sections"><ChevronLeft size={16} aria-hidden /></button>}
       <div ref={rail} className={styles.rail} onScroll={measureEdges} data-lenis-prevent-horizontal data-fade-start={edges.start || undefined} data-fade-end={edges.end || undefined}>

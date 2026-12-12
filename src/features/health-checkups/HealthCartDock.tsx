@@ -1,11 +1,16 @@
 "use client";
 
+import HealthCartGlow from "./HealthCartGlow";
+
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
+
 import { useEffect, useId, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, ShoppingCart } from "lucide-react";
 import { BookingBackdrop, useBookingFocus } from "@/features/booking/shared/BookingFocus";
 import { duration, ease } from "@/lib/motion";
 import { cartTotal, money, type HealthItem } from "./catalog";
+import HealthCartItems from "./HealthCartItems";
 import styles from "./HealthCartDock.module.css";
 
 interface HealthCartDockProps {
@@ -13,7 +18,6 @@ interface HealthCartDockProps {
   centre: string;
   expanded: boolean;
   legacy?: boolean;
-  addition: number;
   onExpandedChange: (expanded: boolean) => void;
   onRemove: (id: string) => void;
   onContinue: () => void;
@@ -22,7 +26,7 @@ interface HealthCartDockProps {
 }
 
 /** The cart grows from the same bottom anchor as the doctor-profile booking bar. */
-export default function HealthCartDock({ items, centre, expanded, legacy, addition, onExpandedChange, onRemove, onContinue, onBrowse, onEmptyClose }: HealthCartDockProps) {
+export default function HealthCartDock({ items, centre, expanded, legacy, onExpandedChange, onRemove, onContinue, onBrowse, onEmptyClose }: HealthCartDockProps) {
   const reduced = useReducedMotion();
   const dock = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -44,15 +48,6 @@ export default function HealthCartDock({ items, centre, expanded, legacy, additi
     requestAnimationFrame(() => {
       if (trigger.current) trigger.current.focus({ preventScroll: true });
       else onEmptyClose();
-    });
-  }
-
-  function removeItem(id: string, index: number) {
-    onRemove(id);
-    requestAnimationFrame(() => {
-      const remaining = dock.current?.querySelectorAll<HTMLButtonElement>("[data-cart-remove]");
-      const next = remaining?.[Math.min(index, remaining.length - 1)];
-      (next ?? heading.current)?.focus({ preventScroll: true });
     });
   }
 
@@ -78,14 +73,8 @@ export default function HealthCartDock({ items, centre, expanded, legacy, additi
                 <button type="button" className={styles.collapse} onClick={collapse} aria-label="Collapse cart"><ChevronDown size={20} aria-hidden /></button>
               </header>
               <div className={styles.items} data-lenis-prevent>
-                {items.length ? <ul className={styles.list}>
-                  {items.map((item, index) => <li key={item.id} className={styles.item}>
-                    <div className={styles.itemInfo}><h3>{item.name}</h3><p>{item.kind === "package" ? "Health package" : "Lab test"}</p></div>
-                    <span className={styles.itemPrice}>{money(item.price)}</span>
-                    <button type="button" data-cart-remove className={styles.remove} aria-label={`Remove ${item.name}`} onClick={() => removeItem(item.id, index)}><Trash2 size={18} aria-hidden /></button>
-                  </li>)}
-                </ul> : <p className={styles.empty} role="status">Your cart is empty.</p>}
-                <button type="button" className={styles.browse} onClick={onBrowse}>{items.length ? "Add more packages & tests" : "Explore packages & tests"}</button>
+                <HealthCartItems items={items} onRemove={onRemove} />
+                <button type="button" className={styles.browse} onClick={onBrowse}><BookingActionLabel>{items.length ? "Add more packages & tests" : "Explore packages & tests"}</BookingActionLabel></button>
               </div>
             </motion.div>}
           </AnimatePresence>
@@ -93,16 +82,11 @@ export default function HealthCartDock({ items, centre, expanded, legacy, additi
             <button ref={trigger} type="button" className={styles.selection} aria-expanded={expanded}
               aria-controls={expanded ? panelId : undefined} aria-haspopup="dialog"
               onClick={() => expanded ? collapse() : onExpandedChange(true)}>
-              <span className={styles.bag}>
-                <span key={addition} className={addition > 0 ? styles.cartReceive : styles.cartGlyph}>
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M2.75 3a.75.75 0 0 0 0 1.5h1.63l2.14 10.7A2.25 2.25 0 0 0 8.73 17h10.52a.75.75 0 0 0 0-1.5H8.73a.75.75 0 0 1-.74-.6L7.81 14h10.42a2 2 0 0 0 1.94-1.52l1.3-5.18A1.05 1.05 0 0 0 20.45 6H6.21l-.48-2.4A.75.75 0 0 0 5 3H2.75Z" />
-                  <circle cx="9" cy="20" r="1.5" /><circle cx="18" cy="20" r="1.5" />
-                </svg>
+              <HealthCartGlow />
+              <span className={styles.bag} data-health-cart-target>
+                <span className={styles.cartGlyph}>
+                  <ShoppingCart size={24} aria-hidden />
                 </span>
-                {addition > 0 && <span key={`plus-${addition}`} className={styles.healthPlus} aria-hidden="true">
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M6 2h4v4h4v4h-4v4H6v-4H2V6h4V2Z" /></svg>
-                </span>}
               </span>
               <span className={styles.selectionText}>
                 <strong>{items.length} {items.length === 1 ? "item" : "items"}</strong>
@@ -112,7 +96,7 @@ export default function HealthCartDock({ items, centre, expanded, legacy, additi
             <div className={styles.total} aria-live="polite" aria-atomic="true"><span>Total payable</span><strong>{money(cartTotal(items))}</strong></div>
             <button type="button" className={styles.primary} disabled={!items.length}
               onClick={legacy && !expanded ? () => onExpandedChange(true) : onContinue}>
-              {legacy && !expanded ? "Review selection" : "Continue"}<ArrowRight size={16} aria-hidden />
+              {legacy && !expanded ? "Review selection" : "Continue"}
             </button>
           </motion.div>
         </div>

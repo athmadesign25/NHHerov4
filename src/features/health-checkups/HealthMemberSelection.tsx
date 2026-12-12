@@ -1,73 +1,98 @@
 "use client";
 
 import { useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
-import BookingMemberPicker from "@/features/booking/shared/BookingMemberPicker";
-import NewPatient from "@/features/booking/shared/NewPatient";
+import MemberSelection, { type MemberSelectionFlow, type MemberPickerHost } from "@/features/booking/shared/BookingMemberDialog";
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import MemberAvatar from "@/features/booking/shared/MemberAvatar";
 import { patientAvatar } from "@/features/booking/shared/patients";
-import { chooseBookingMember, getBookingMemberSelection, getServerBookingMemberSelection, rememberBookingMembers, subscribeBookingMembers } from "@/features/booking/shared/memberSelection";
-import type { AuthIdentity, SavedPatient } from "@/features/booking/shared/types";
+import { asSavedPatient, chooseBookingMember, getBookingMemberSelection, getServerBookingMemberSelection, rememberBookingMembers, subscribeBookingMembers } from "@/features/booking/shared/memberSelection";
+import { sessionAccount } from "@/features/booking/shared/sessionAccount";
+import type { AuthIdentity } from "@/features/booking/shared/types";
 import { useHealthMember } from "./HealthMemberContext";
 import HealthDialog from "./HealthDialog";
 import page from "./HealthCheckups.module.css";
 import styles from "./HealthMemberSelection.module.css";
 
-const ACCOUNT: AuthIdentity = { method: "email", value: "signed-in@nh.example" };
+interface Props {
+  identity?: AuthIdentity;
+  host?: MemberPickerHost;
+  cartHeader?: boolean;
+  hasCart?: boolean;
+  onSelected?: (id: string) => void;
+  onDismiss?: () => void;
+}
 
-export default function HealthMemberSelection({ hasCart = false }: { hasCart?: boolean }) {
-  const { ready, confirmMember } = useHealthMember();
+export default function HealthMemberSelection({ identity, hasCart, onSelected, onDismiss, host, cartHeader }: Props) {
+  const { confirmMember } = useHealthMember();
   const [expanded, setExpanded] = useState(false);
-  const [adding, setAdding] = useState(false);
-  const [pendingId, setPendingId] = useState<string | null>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [linkedId, setLinkedId] = useState<string | null>(null);
+  // Stage the choice while the picker animates or shows the MRN confirmation.
+  // Publishing a different member to the store clears that member's predecessor's cart.
+  const choice = useRef<string | null>(null);
   const preference = useSyncExternalStore(subscribeBookingMembers, getBookingMemberSelection, getServerBookingMemberSelection);
-  const members: SavedPatient[] = useMemo(() => preference.members.map(({ id, ...patient }) => ({
-    id, patient: { ...patient, phone: "", email: ACCOUNT.value },
-  })), [preference.members]);
+  const members = useMemo(() => preference.members.map(asSavedPatient), [preference.members]);
   const selected = members.find(member => member.id === preference.selectedId);
-  const open = !ready || expanded || !selected;
+  const open = Boolean(onDismiss) || expanded;
 
-  function select(id: string) {
-    if (hasCart && preference.selectedId !== id) { setPendingId(id); return; }
-    commit(id);
+  function resetChoice() {
+    choice.current = null;
+    setConfirmId(null);
+    setLinkedId(null);
   }
-  function commit(id: string) {
-    chooseBookingMember(id);
-    confirmMember();
+
+  function close() {
+    resetChoice();
     setExpanded(false);
-    setPendingId(null);
-    requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+    onDismiss?.();
   }
 
-  return <section className={ready ? styles.compact : styles.section} aria-label="Booking member">
-    {ready && selected && <button ref={trigger} type="button" className={styles.trigger} aria-expanded={open} aria-haspopup="dialog" aria-label={`Booking for ${selected.patient.name}. Change member`} onClick={() => setExpanded(value => !value)}>
-      <MemberAvatar src={patientAvatar(selected)} name={selected.patient.name} size={32} className={styles.avatar} />
-      <span><strong>{selected.patient.name}</strong></span>
-      <ChevronDown size={16} aria-hidden className={styles.chevron} data-open={open} />
-    </button>}
-    {open && (ready ? <HealthDialog title="Who is this checkup for?" onClose={() => setExpanded(false)}>
-      <div className={styles.memberChoices}>
-        <BookingMemberPicker showAllMembers patients={members} selectedId={preference.selectedId} busy={false} onSelect={select} onAdd={() => setAdding(true)} />
-      </div>
-    </HealthDialog> : <div id="health-members" className={styles.panel}>
-      <div className={styles.heading}><h2>Who is this checkup for?</h2></div>
-      <BookingMemberPicker showAllMembers patients={members} selectedId={null} busy={false} onSelect={select} onAdd={() => setAdding(true)} />
-    </div>)}
-    {adding && <HealthDialog title="Add new member" onClose={() => setAdding(false)}>
-      <NewPatient identity={ACCOUNT} onCancel={() => setAdding(false)} onSave={patient => {
-        const id = `health-member-${crypto.randomUUID()}`;
-        rememberBookingMembers([{ id, patient }]);
-        setAdding(false);
-        select(id);
-      }} />
-    </HealthDialog>}
-    {pendingId && <HealthDialog title="Change booking member?" onClose={() => setPendingId(null)}>
-      <p className={page.dialogSub}>Your cart will be cleared. Choose packages or tests again for {members.find(member => member.id === pendingId)?.patient.name}.</p>
+  function commit() {
+    if (!choice.current || getBookingMemberSelection().confirmed) return;
+    const selectedId = choice.current;
+    chooseBookingMember(selectedId);
+    confirmMember();
+    resetChoice();
+    setExpanded(false);
+    onSelected?.(selectedId);
+  }
+
+  const flow: MemberSelectionFlow = {
+    draft: { identity: identity ?? sessionAccount(), patients: members, selectedPatientId: linkedId ?? preference.selectedId },
+    busy: Boolean(preference.confirmed),
+    selectPatient: id => { choice.current = id; },
+    addPatient: (patient, registrationFeeDue = true, id = crypto.randomUUID()) => {
+      if (getBookingMemberSelection().confirmed) return null;
+      rememberBookingMembers([{ id, patient, registrationFeeDue }]);
+      choice.current = id;
+      setLinkedId(id);
+      return id;
+    },
+  };
+
+  const picker = <>
+    {open && !confirmId && <MemberSelection host={host} flow={flow} selectedId={preference.selectedId} onClose={close}
+      onContinue={() => {
+        if (hasCart && preference.selectedId && preference.selectedId !== choice.current) setConfirmId(choice.current);
+        else commit();
+      }} />}
+    {open && confirmId && <HealthDialog title="Change booking member?" onClose={close} onBack={resetChoice}>
+      <p className={page.dialogSub}>Your cart will be cleared. Choose packages or tests again for {members.find(member => member.id === confirmId)?.patient.name}.</p>
       <div className={page.modalActions}>
-        <button type="button" className={page.textButton} onClick={() => setPendingId(null)}>Keep current member</button>
-        <button type="button" className={page.primary} onClick={() => commit(pendingId)}>Change member</button>
+        <button type="button" className={page.textButton} onClick={resetChoice}><BookingActionLabel>Keep current member</BookingActionLabel></button>
+        <button type="button" className={page.primary} onClick={commit}>Change member</button>
       </div>
     </HealthDialog>}
+  </>;
+
+  return <section className={host ? undefined : cartHeader ? styles.headerMember : styles.compact} aria-label="Booking member">
+    {!onDismiss && selected && <button type="button" className={cartHeader ? styles.memberAction : styles.trigger} aria-expanded={open} aria-haspopup="dialog" aria-label={`Booking for ${selected.patient.name}. Change member`} onClick={() => setExpanded(true)}>
+      <MemberAvatar src={patientAvatar(selected)} name={selected.patient.name} size={cartHeader ? 24 : 32} className={styles.avatar} />
+      <span title={selected.patient.name} className={cartHeader ? styles.memberName : undefined}><strong>{selected.patient.name}</strong></span>
+      {cartHeader ? <BookingActionLabel className={styles.change}>Change member</BookingActionLabel> : <ChevronDown size={16} aria-hidden className={styles.chevron} data-open={open} />}
+    </button>}
+    {expanded && !onDismiss ? createPortal(picker, document.body) : picker}
   </section>;
 }

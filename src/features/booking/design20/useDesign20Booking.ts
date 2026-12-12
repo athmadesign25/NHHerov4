@@ -7,8 +7,8 @@ import { isNewPatientDemoSession } from "@/features/auth/demo-session";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import type { BookingDoctorSummary } from "../types";
 import type { AppointmentSelection, PatientDraft, PaymentChoice } from "../design7/model";
-import { remainingHoldSeconds, sameSelection } from "../design7/model";
-import { isNewPatientDemoIdentity, NEW_PATIENT_DEMO_PHONE, type AuthIdentity } from "../design15/auth";
+import { getOrCreateHold, remainingHoldSeconds, sameSelection } from "../design7/model";
+import { isNewPatientDemoIdentity, type AuthIdentity } from "../design15/auth";
 import { failureHoldExpired, patientErrors, type Design15Step } from "../design15/model";
 import { design20VisitPaymentMethods, getDesign20ProfileDoctor } from "@/features/search/design20Directory";
 import { defaultSponsorshipForPatient, isDesign20CouponEligible, isSponsorshipId, normalizeDesign20Coupon, type SponsorshipId } from "./pricing";
@@ -19,8 +19,8 @@ import { design20ConfirmedDraft, design20HasBookingMember, design20SelectionForM
 
 import { confirmDesign20AfterPaymentInterruption, interruptDesign20Payment, keepConfirmedHospitalPayment, settleDesign20ConfirmedPayment, skipDesign20Payment, startDesign20ConfirmedPayment } from "./paymentRecovery";
 
-const ACCOUNT: AuthIdentity = { method: "email", value: "signed-in@nh.example" };
-const sessionAccount = (): AuthIdentity => isNewPatientDemoSession() ? { method: "mobile", value: NEW_PATIENT_DEMO_PHONE } : ACCOUNT;
+import { sessionAccount } from "../shared/sessionAccount";
+
 export interface Design20BookingOptions {
   initialSelection?: AppointmentSelection;
   returnTo: string;
@@ -109,6 +109,9 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
       next = design20DefaultMember(design20WithBookingMember(next, getBookingMemberSelection()), authenticated.current);
       if (authenticated.current) rememberBookingMembers(next.patients, next.selectedPatientId);
       if (!next.receipt) next = reconcileCoupon(next);
+      if (next.stage === "review" && next.selection.time && !next.failureHold && !next.receipt) {
+        next = { ...next, failureHold: getOrCreateHold(null, next.selection) };
+      }
       const hasRecoveryOutcome = !options.inline && next.paymentRecovery && next.failureHold;
       if (!next.receipt && !hasRecoveryOutcome && !next.reservationSkipped && next.selection.time && (!design20Available(next.selection) || failureHoldExpired(next.failureHold, next.selection))) {
         next = design20SummaryDraft(next);
@@ -273,7 +276,9 @@ export default function useDesign20Booking(doctor: BookingDoctorSummary, options
   const openBookingSummary = async () => {
     if (busy || committing.current || reviewing.current || !validSlot() || !authenticated.current || !latest.current.identity) return;
     reviewing.current = true; setBusy(true);
-    const next: Design20Draft = { ...reconcileCoupon(design20WithBookingMember(latest.current, getBookingMemberSelection())), stage: options.inline ? "review" : "patient" };
+    const reviewedDraft = reconcileCoupon(design20WithBookingMember(latest.current, getBookingMemberSelection()));
+    const next: Design20Draft = { ...reviewedDraft, stage: options.inline ? "review" : "patient",
+      failureHold: getOrCreateHold(reviewedDraft.failureHold, reviewedDraft.selection) };
     update(next); changePhase(options.inline ? "slots" : "member"); setNotice("");
     const saved = await saveDesign20Draft(next);
     setRecoveryUnavailable(!saved);

@@ -4,12 +4,12 @@
   inset: auto;
   top: var(--hint-top);
   left: var(--hint-left);
-  width: var(--hint-width);
+  width: min(calc(var(--space-64) * 5), calc(100vw - var(--space-32)));
   margin: 0;
-  padding: var(--sp-2);
+  padding: var(--space-12) var(--space-16);
   display: flex;
   align-items: center;
-  gap: var(--sp-1);
+  gap: var(--space-12);
   overflow: visible;
   border: var(--booking-panel-stroke);
   --hint-pointer-fill: var(--booking-popover-fill);
@@ -29,11 +29,25 @@
   border-left: var(--booking-panel-stroke);
   transform: translateX(-50%) rotate(45deg);
 }
-.icon { display: grid; place-items: center; flex-shrink: 0; width: var(--sp-5); height: var(--sp-5); color: var(--color-primary); background: color-mix(in srgb, var(--color-bg-card) 70%, transparent); border-radius: var(--radius-lg); }
-.copy { display: grid; gap: calc(var(--sp-1) / 2); min-width: 0; flex: 1; }
-.copy strong { font-size: var(--font-size-sm); line-height: 1.4; font-weight: 600; }
-.copy span { font-size: var(--font-size-xs); line-height: 1.5; color: var(--color-text-secondary); }
-.dismiss { composes: control from "../ui/SheetCloseButton.module.css"; align-self: flex-start; }
+.copy { display: grid; gap: var(--space-4); min-width: 0; flex: 1; }
+.copy strong { font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 600; }
+.copy span { font-size: var(--font-size-xs); line-height: var(--leading-body); color: var(--color-text-secondary); }
+.dismiss {
+  flex: none;
+  min-inline-size: var(--booking-close-target);
+  min-block-size: var(--booking-close-target);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  font-weight: 600;
+  cursor: pointer;
+}
+.dismiss:focus-visible { outline: var(--space-2) solid currentColor; outline-offset: var(--space-2); border-radius: var(--radius-sm); }
+@media (hover: hover) { .dismiss:hover { text-decoration: underline; } }
 @media (max-width: 767px) {
   .coachmark {
     --hint-pointer-fill: var(--color-primary-light);
@@ -43,6 +57,7 @@
     -webkit-backdrop-filter: blur(var(--sp-2));
   }
 }
-@media (max-width: 640px) { .icon { width: var(--sp-4); height: var(--sp-4); } }
-@media (prefers-reduced-motion: reduce) { .dismiss { transition: none; } }
 @media (forced-colors: active) { .coachmark { background: Canvas; color: CanvasText; border-color: ButtonText; } .coachmark::before { background: Canvas; border-color: ButtonText; } }
+
+.coachmark[data-hospital-coachmark] { width: max-content; max-width: calc(100vw - var(--space-32)); }
+.coachmark[data-opens-above]::before { top: auto; bottom: calc(var(--space-4) * -1 - var(--space-1)); transform: translateX(-50%) rotate(225deg); }

@@ -39,6 +39,15 @@ export const HEALTH_CATEGORIES = [
 ] as const;
 export type HealthCategory = typeof HEALTH_CATEGORIES[number]["id"];
 
+const testArtwork: Partial<Record<HealthCategory, string>> = {
+  diabetes: "Diabetology", heart: "Cardiac Science", kidney: "Nephrology", thyroid: "Thyroid", women: "Gynaecology",
+};
+
+export function healthTestArtwork(category: HealthCategory | undefined) {
+  const icon = category && testArtwork[category];
+  return `/Specialities icons/${icon ?? "Lab test default icon"}.svg`;
+}
+
 /** Discovery labels only, never used to infer age/gender eligibility. */
 export function healthCategories(item: HealthItem): HealthCategory[] {
   const name = `${healthCardContent(item).catalogueName} ${item.name}`.toLowerCase();
@@ -60,4 +69,18 @@ export function healthCardTone(item: HealthItem) {
   if (category) return HEALTH_CATEGORIES.find(value => value.id === category)?.tone ?? "mint";
   const index = [...item.id].reduce((sum, char) => sum + char.charCodeAt(0), 0) % 4;
   return ["mint", "rose", "violet", "amber"][index];
+}
+
+/** Reuse the landing-page artwork where its subject matches the catalogue item. */
+export function healthPackageArtwork(item: HealthItem) {
+  const categories = healthCategories(item);
+  if (categories.includes("heart")) return "/healthy-heart-package-2.png";
+  if (categories.includes("diabetes")) return "/health-packages/diabetes.png";
+  if (categories.includes("thyroid")) return "/health-packages/thyroid.png";
+  if (/bone|calcium|vitamin d/i.test(item.name)) return "/bone-health-package.png";
+  if (item.image && item.image !== "/health-checkups/source/244d0a7c43bfee93d416c289.webp") return item.image;
+  if (categories.includes("senior")) return "/Health Checkup/Senior Citizen.png";
+  if (categories.includes("women")) return "/Health Checkup/Master health.png";
+  if (categories.includes("men")) return "/Health Checkup/Men's health.png";
+  return "/Health Checkup/Basic health.png";
 }

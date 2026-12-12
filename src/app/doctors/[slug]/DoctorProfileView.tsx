@@ -3,10 +3,11 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import useProfileBookingEntry from "./useProfileBookingEntry";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, Languages, Clock3, UserRound } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
-import ProfileShare from "@/app/search/designs/d20/ProfileShare";
+import ProfileShare from "@/components/ui/profile/ProfileShare";
 import type { ConsultationMode, DoctorListingItem } from "@/features/search/doctorListing";
 import { design17ProfileUrl } from "@/features/search/design17Profile";
 import { getDoctorProfileContent } from "@/features/search/doctorProfileContent";
@@ -15,7 +16,7 @@ import DoctorProfileHeroAction from "./DoctorProfileHeroAction";
 import DoctorProfileDetails from "./DoctorProfileDetails";
 import { hasDoctorProfileVideos } from "./DoctorProfileVideos";
 import DoctorProfileBooking from "./DoctorProfileBooking";
-import DoctorProfileSectionPicker from "./DoctorProfileSectionPicker";
+import DoctorProfileSectionPicker from "@/components/ui/profile/ProfileSectionPicker";
 import DoctorProfileDesignSwitch from "./DoctorProfileDesignSwitch";
 import styles from "./DoctorProfileView.module.css";
 
@@ -24,10 +25,10 @@ interface Props { doctor: DoctorListingItem; returnTo: string; initialMode: Cons
 /** A reading-first profile, with the shared appointment picker in its floating bar. */
 export default function DoctorProfileView({ doctor, returnTo, initialMode, date }: Props) {
   const [imageFailed, setImageFailed] = useState(false);
-  const [openRequest, setOpenRequest] = useState(0);
   const reduced = useReducedMotion();
   const profile = getDoctorProfileContent(doctor);
   const bookable = !!getDesign20BookingDoctor(doctor.id) && Object.values(doctor.modes).some(Boolean);
+  const [openRequest, requestBooking] = useProfileBookingEntry(bookable);
 
   const profileHref = design17ProfileUrl(doctor, initialMode, date, false, "d20", returnTo);
   const sections = [
@@ -54,7 +55,7 @@ export default function DoctorProfileView({ doctor, returnTo, initialMode, date 
             {!!doctor.languages?.length && <div><dt><Languages size={18} aria-hidden /><span>Languages spoken</span></dt><dd>{doctor.languages.join(" · ")}</dd></div>}
           </dl>
         </div>
-          <DoctorProfileHeroAction onBook={() => setOpenRequest(value => value + 1)} bookable={bookable} />
+          <DoctorProfileHeroAction onBook={requestBooking} bookable={bookable} />
           </div>
         </div>
       </motion.header>

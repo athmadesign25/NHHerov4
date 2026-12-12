@@ -24,6 +24,7 @@ import BookingMemberPicker from "./BookingMemberPicker";
 import BookingPaymentBar from "./BookingPaymentBar";
 import type useDesign20Booking from "./useDesign20Booking";
 import DrawnCheck from "@/features/booking/shared/DrawnCheck";
+import ExpiredSlotNotice from "./ExpiredSlotNotice";
 import styles from "./BookingSummary.module.css";
 
 export default function BookingSummary({ doctor, flow, onEditingChange }: { doctor: BookingDoctorSummary; flow: ReturnType<typeof useDesign20Booking>; onEditingChange?: (editing: boolean) => void }) {
@@ -39,7 +40,7 @@ export default function BookingSummary({ doctor, flow, onEditingChange }: { doct
     exit: { opacity: 0, y: reduced ? 0 : -4 },
     transition: { duration: reduced ? 0 : .16, layout: layoutTransition },
   };
-  const [editor, setEditor] = useState(() => !selection.time || expired);
+  const [editor, setEditor] = useState(() => !selection.time);
   const [addingMember, setAddingMember] = useState(false);
   useEffect(() => {
     onEditingChange?.(editor || addingMember);
@@ -93,7 +94,7 @@ export default function BookingSummary({ doctor, flow, onEditingChange }: { doct
         </section>
         <section className={styles.section} aria-labelledby={`${id}-appointment`}>
           <div className={styles.appointmentHeading}><h2 id={`${id}-appointment`}>Your appointment</h2>
-            {!editor && <button id={`${id}-appointment-edit`} type="button" className={styles.edit} disabled={busy} onClick={() => { setAppointmentUpdated(0); setEditor(true); }} aria-label="Edit appointment">Edit</button>}
+            {!editor && !expired && <button id={`${id}-appointment-edit`} type="button" className={styles.edit} disabled={busy} onClick={() => { setAppointmentUpdated(0); setEditor(true); }} aria-label="Edit appointment">Edit</button>}
           </div>
           <div className={styles.doctor}>
             {doctor.img && !imageFailed ? <Image src={doctor.img} alt="" width={40} height={40} sizes="40px" className={styles.doctorPhoto} onError={() => setImageFailed(true)} /> : <span className={styles.doctorPhoto}><UserRound size={20} aria-hidden /></span>}
@@ -116,7 +117,7 @@ export default function BookingSummary({ doctor, flow, onEditingChange }: { doct
               <div className={`${styles.detailRow} ${styles.updatedSlot}`}>
                 {appointmentUpdated > 0 && <motion.span key={appointmentUpdated} className={styles.slotHighlight} aria-hidden initial={{ opacity: reduced ? 0 : 0.7 }} animate={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 1.2, ease: [.22, 1, .36, 1] }} />}
                 <CalendarDays size={18} aria-hidden />
-                <div><span className={styles.label}>Date & time</span><div className={styles.slotDetails}><SlotSelectionValue selection={selection}><strong className={styles.selectedSlot}>{selection.time ? <><span>{formatBookingDate(selection.date, "short")}</span><span className={styles.slotTime}><span className={styles.slotSeparator} aria-hidden>·</span>{selection.time}</span></> : "Choose a time"}</strong></SlotSelectionValue></div><div className={styles.updateFeedback} aria-hidden="true"><AnimatePresence>{appointmentUpdated > 0 && <motion.span key={appointmentUpdated} initial={{ opacity: 0, y: reduced ? 0 : 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .32, ease: [.22, 1, .36, 1] }}><DrawnCheck size={14} />Appointment updated</motion.span>}</AnimatePresence></div></div>
+                <div><span className={styles.label}>Date & time</span><div className={styles.slotDetails}><SlotSelectionValue selection={selection}><strong className={styles.selectedSlot}>{selection.time ? <><span>{formatBookingDate(selection.date, "short")}</span><span className={styles.slotTime}><span className={styles.slotSeparator} aria-hidden>·</span>{selection.time}</span></> : "Choose a time"}</strong></SlotSelectionValue></div><div className={styles.updateFeedback} aria-hidden="true"><AnimatePresence>{appointmentUpdated > 0 && <motion.span key={appointmentUpdated} initial={{ opacity: 0, y: reduced ? 0 : 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .32, ease: [.22, 1, .36, 1] }}><DrawnCheck size={14} />Appointment updated</motion.span>}</AnimatePresence></div>{expired && <ExpiredSlotNotice onSelectSlot={() => { setAppointmentUpdated(0); setEditor(true); }} />}</div>
               </div>
             </div>}
         </section>

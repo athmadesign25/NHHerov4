@@ -6,7 +6,7 @@ import { getDesign20BookingDoctor } from "@/features/search/design20Directory";
 import { specialtyPractices } from "@/features/booking/design20/specialtyPractices";
 import { getDoctorProfileHospitalImage } from "@/features/search/doctorProfileHospitalImages";
 import DoctorProfileConsultationCard from "./DoctorProfileConsultationCard";
-import styles from "./DoctorProfileDesign2.module.css";
+import styles from "@/components/ui/profile/ProfilePage.module.css";
 
 interface Props {
   doctor: DoctorListingItem;

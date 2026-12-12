@@ -11,3 +11,9 @@
   width: 100%;
   max-width: none;
 }
+
+@media (max-width: 767px) {
+  .page.page:has([data-booking-dock-frame] [data-docked]) {
+    padding-bottom: max(var(--space-64), calc(var(--booking-action-clearance, 0px) + var(--space-16)));
+  }
+}

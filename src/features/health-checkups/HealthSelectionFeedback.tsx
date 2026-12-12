@@ -1,5 +1,6 @@
 "use client";
 
+import DrawnCheck from "@/features/booking/shared/DrawnCheck";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Info, X } from "lucide-react";
@@ -9,6 +10,7 @@ import styles from "./HealthSelectionFeedback.module.css";
 export interface SelectionNotice {
   id: number;
   text: string;
+  quiet?: boolean;
   tone: "success" | "info";
 }
 
@@ -24,7 +26,7 @@ export default function HealthSelectionFeedback({ notice, onDismiss }: { notice:
     return () => window.clearTimeout(timer);
   }, [notice, paused]);
   useEffect(() => {
-    if (!notice) return;
+    if (!notice || notice.quiet) return;
     const dock = document.querySelector<HTMLElement>("[data-health-selection-dock]");
     const measure = () => setDockHeight(dock ? Math.max(0, window.innerHeight - dock.getBoundingClientRect().top) : 0);
     measure();
@@ -34,6 +36,7 @@ export default function HealthSelectionFeedback({ notice, onDismiss }: { notice:
     return () => { observer.disconnect(); window.removeEventListener("resize", measure); };
   }, [notice]);
 
+  if (notice?.quiet) return <p className={styles.srOnly} role="status" aria-atomic="true">{notice.text}</p>;
   return <div className={styles.position} style={dockHeight === undefined ? undefined : { "--health-dock-clearance": `${dockHeight}px` } as CSSProperties}>
     <AnimatePresence>
       {notice && <motion.div key={notice.id} className={styles.notice} data-tone={notice.tone}
@@ -41,9 +44,7 @@ export default function HealthSelectionFeedback({ notice, onDismiss }: { notice:
         transition={{ duration: reduceMotion ? 0 : duration.emphasis, ease: ease.out }}
         onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
         onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)}>
-        <span className={styles.mark}>{notice.tone === "success" ? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <motion.path d="M5 12.5 9.5 17 19 7" initial={{ pathLength: reduceMotion ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduceMotion ? 0 : duration.emphasis, ease: ease.standard, delay: reduceMotion ? 0 : duration.fast }} />
-        </svg> : <Info aria-hidden />}</span>
+        <span className={styles.mark}>{notice.tone === "success" ? <DrawnCheck size={20} /> : <Info aria-hidden />}</span>
         <p role="status" aria-live="polite" aria-atomic="true">{notice.text}</p>
         <button type="button" aria-label="Dismiss message" onClick={() => { setPaused(false); onDismiss(); }}><X aria-hidden /></button>
       </motion.div>}

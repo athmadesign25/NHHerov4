@@ -1,5 +1,6 @@
 "use client";
 
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -475,7 +476,7 @@ export default function HospitalDetailPage({ params }: PageProps) {
                         <p className={styles.docDesig}>{doc.designation}</p>
                         <p className={styles.docExp}>{doc.experience} &bull; {detail.city}</p>
                         <Link
-                          href={hospitalBookingHref}
+                          href={doctorCardBookingHref(doc, detail.city)}
                           className={styles.docBookBtn}
                         >
                           <span>Consult Doctor</span>

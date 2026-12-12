@@ -1,6 +1,8 @@
 import { duration, ease } from "@/lib/motion";
 import { bookingSheetQuery } from "../components/useMobileBookingSheet";
 
+export { bookingSheetQuery };
+
 type BookingScreen = "slots" | "summary" | "outcome";
 type Arrival = { screen: BookingScreen; finish: (surface: HTMLElement | null) => void };
 let pending: Arrival | undefined;

@@ -2,90 +2,82 @@
 
 import { useId } from "react";
 import Image from "next/image";
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { Check, ChevronRight, Clock3, FlaskConical, History, ShoppingCart } from "lucide-react";
-import { duration, ease } from "@/lib/motion";
+import { Check, Clock3, FlaskConical, History } from "lucide-react";
 import { money, type HealthItem } from "../catalog";
-import { healthCardContent, healthCategories } from "../healthCardContent";
+import { healthCardContent, healthPackageArtwork } from "../healthCardContent";
 import { healthItemDetailHref } from "../healthDetailTypes";
+import { isHealthCatalogueDesign, type HealthDesign } from "../healthDesigns";
+import HealthPlanCard from "../design8/HealthPlanCard";
 import styles from "./HealthLandingCard.module.css";
 
 interface Props {
+  design: HealthDesign;
   item: HealthItem;
   eager?: boolean;
   selected: boolean;
   included: boolean;
-  onAdd: () => void;
+  switchPackage?: boolean;
+  onAdd: (source: HTMLElement) => void;
   onDetails: () => void;
   onTests: () => void;
   previouslyBooked?: boolean;
 }
 
-/** Reuse the landing-page artwork where its subject matches the catalogue item. */
-function itemArtwork(item: HealthItem) {
-  const categories = healthCategories(item);
-  if (categories.includes("heart")) return "/healthy-heart-package-2.png";
-  if (categories.includes("diabetes")) return "/health-packages/diabetes.png";
-  if (categories.includes("thyroid")) return "/health-packages/thyroid.png";
-  if (/bone|calcium|vitamin d/i.test(item.name)) return "/bone-health-package.png";
-  if (item.image && item.image !== "/health-checkups/source/244d0a7c43bfee93d416c289.webp") return item.image;
-  if (item.kind === "test") return "/health-checkups/lab-tests-v1.webp";
-  if (categories.includes("senior")) return "/Health Checkup/Senior Citizen.png";
-  if (categories.includes("women")) return "/Health Checkup/Master health.png";
-  if (categories.includes("men")) return "/Health Checkup/Men's health.png";
-  return "/Health Checkup/Basic health.png";
-}
-
-export default function HealthLandingCard({ item, eager = false, selected, included, onAdd, onDetails, onTests, previouslyBooked = false }: Props) {
+export default function HealthLandingCard({ item, design, eager = false, selected, included, switchPackage = false, onAdd, onDetails, onTests, previouslyBooked = false }: Props) {
   const titleId = useId();
-  const reducedMotion = useReducedMotion();
-  const { originalPrice, testCount, preparation, reportTime, samples, highlights } = healthCardContent(item);
   const hasPrice = Number.isFinite(item.price) && item.price >= 0;
-  const selectedLabel = included ? "Included" : selected ? "Added" : "Add";
+  const catalogue = isHealthCatalogueDesign(design);
+  const lightCatalogue = design === "8" || design === "10";
+  const addLabel = switchPackage ? "Switch package" : lightCatalogue ? "Add to cart" : "Add";
+  const includedLabel = lightCatalogue ? "In your package" : "Included";
+  const selectedLabel = included ? includedLabel : selected ? "Added" : addLabel;
+  const removeLabel = `Remove ${item.name} from cart`;
+  const selectionAction = <button type="button" className={styles.add} data-selected={selected || undefined} data-included={included || undefined}
+    aria-pressed={included ? undefined : selected} disabled={included || (!hasPrice && !selected)}
+    aria-label={selected && !included ? `Added. ${removeLabel}` : `${selectedLabel}, ${item.name}`}
+    title={selected && !included ? removeLabel : undefined}
+    onClick={event => onAdd(event.currentTarget)}>
+    {selected && !included && <Check className={styles.addedTick} aria-hidden />}
+    {selectedLabel}
+  </button>;
+
+  if (catalogue) {
+    return <HealthPlanCard design={design} item={item} selected={selected} included={included} eager={eager} previouslyBooked={previouslyBooked}
+      action={selectionAction} onDetails={onDetails} onTests={onTests} />;
+  }
+
+  const { originalPrice, testCount, groups, preparation, reportTime, samples, highlights } = healthCardContent(item);
+  const showInclusions = Boolean(testCount && (item.kind === "package" || testCount > 1 || groups[0]?.parameters.length || highlights.length));
   const usefulPreparation = /confirm preparation instructions/i.test(preparation) ? "" : preparation;
   const fact = usefulPreparation || (reportTime ? `Reports: ${reportTime}` : samples.join(", "));
   const FactIcon = usefulPreparation || reportTime ? Clock3 : FlaskConical;
 
-  return <motion.article className={styles.card} data-selected={selected || undefined} aria-labelledby={titleId}
-    initial={reducedMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
-    transition={{ duration: duration.emphasis, ease: ease.out }}>
+  return <article className={styles.card} data-kind={item.kind} data-selected={selected || undefined} aria-labelledby={titleId}>
     <div className={styles.body}>
-      <div className={styles.artwork} aria-hidden="true">
-        <Image src={itemArtwork(item)} alt="" fill sizes="(max-width: 640px) 45vw, (max-width: 1024px) 23vw, 200px" priority={eager} className={styles.image} />
-      </div>
       <div className={styles.content}>
-        {previouslyBooked && <span className={styles.history}><History aria-hidden="true" />Booked before</span>}
+        {previouslyBooked && <span className={styles.history}><History aria-hidden />Booked before</span>}
         <h3 id={titleId} className={styles.title}>
-          <Link href={healthItemDetailHref(item, "6")} onNavigate={event => { event.preventDefault(); onDetails(); }}>{item.name}</Link>
+          <Link href={healthItemDetailHref(item, design)} onNavigate={event => { event.preventDefault(); onDetails(); }}>{item.name}</Link>
         </h3>
-        <div className={styles.facts}>
-          {testCount ? <button type="button" className={styles.inclusions} onClick={onTests} aria-haspopup="dialog" aria-label={`View included tests for ${item.name}`}>
-            <span className={styles.factIcon}><FlaskConical aria-hidden="true" /></span>
-            <span>Includes {testCount} {testCount === 1 ? "test" : "tests"}</span><ChevronRight className={styles.chevron} aria-hidden="true" />
-          </button> : null}
-          {fact && <div className={styles.fact}>
-            <span className={styles.factIcon}><FactIcon aria-hidden="true" /></span>
-            <span>{fact}</span>
-          </div>}
-        </div>
-        <Link className={styles.details} href={healthItemDetailHref(item, "6")} onNavigate={event => { event.preventDefault(); onDetails(); }}>View details<ChevronRight aria-hidden="true" /></Link>
+        {showInclusions && <button type="button" className={styles.inclusions} onClick={onTests} aria-haspopup="dialog" aria-label={`View included tests for ${item.name}`}>
+          <BookingActionLabel>Includes {testCount} {testCount === 1 ? "test" : "tests"}</BookingActionLabel>
+        </button>}
+        <Link className={styles.details} href={healthItemDetailHref(item, design)} onNavigate={event => { event.preventDefault(); onDetails(); }}><BookingActionLabel>View details</BookingActionLabel></Link>
       </div>
+      {item.kind === "package" && <div className={styles.artwork}>
+        <Image src={healthPackageArtwork(item)} alt="" fill sizes="80px" priority={eager} className={styles.image} />
+      </div>}
     </div>
-    {highlights.length > 0 && <ul className={styles.highlights} aria-label="Package highlights">
-      {highlights.slice(0, 2).map(highlight => <li key={highlight}><span className={styles.highlightIcon}><Check aria-hidden="true" /></span><span>{highlight}</span></li>)}
-    </ul>}
+    {item.kind === "package" && highlights.length > 0 && <p className={styles.highlights}>{highlights.slice(0, 2).join(" · ")}</p>}
+    {fact && <p className={styles.fact}><FactIcon aria-hidden /><span>{fact}</span></p>}
     <footer className={styles.footer}>
       <div className={styles.prices}>
         {originalPrice !== undefined && <del aria-label={`Original price ${money(originalPrice)}`}>{money(originalPrice)}</del>}
         <strong className={hasPrice ? styles.price : styles.unpriced}>{hasPrice ? money(item.price) : "Price not listed"}</strong>
       </div>
-      <button type="button" className={styles.add} data-selected={selected || undefined} data-included={included || undefined}
-        aria-pressed={included ? undefined : selected} disabled={included || (!hasPrice && !selected)}
-        aria-label={included ? `${item.name} is included in your package` : selected ? `Remove ${item.name} from cart` : `Add ${item.name} to cart`}
-        onClick={onAdd}>
-        <span key={selectedLabel} className={styles.selectionIcon}>{included || selected ? <Check className={styles.check} aria-hidden="true" /> : <ShoppingCart aria-hidden="true" />}</span>{selectedLabel}
-      </button>
+      {selectionAction}
     </footer>
-  </motion.article>;
+  </article>;
 }

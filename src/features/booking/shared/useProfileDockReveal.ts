@@ -6,14 +6,14 @@ import { bookingSheetQuery } from "@/features/booking/components/useMobileBookin
 type Reveal = { visible: boolean; animate: boolean };
 
 /** Observe the hero's layout edge, independently of its image scale and the sticky navigation. */
-export default function useProfileDockReveal(dock: RefObject<HTMLElement | null>) {
+export default function useProfileDockReveal(dock: RefObject<HTMLElement | null>, boundarySelector = "[data-profile-hero-boundary]", persistentQuery = bookingSheetQuery) {
   const [reveal, setReveal] = useState<Reveal | null>(null);
   useLayoutEffect(() => {
     const bar = dock.current;
-    const page = bar?.closest("[data-doctor-profile]");
-    const hero = page?.querySelector<HTMLElement>("[data-profile-hero-boundary]");
+    const page = bar?.closest("main");
+    const hero = page?.querySelector<HTMLElement>(boundarySelector);
     if (!bar) return;
-    const mobile = window.matchMedia(bookingSheetQuery);
+    const persistent = window.matchMedia(persistentQuery);
     let observer: IntersectionObserver | undefined;
     const update = (visible: boolean, animate: boolean) => {
       if (!visible && bar.contains(document.activeElement)) {
@@ -23,7 +23,7 @@ export default function useProfileDockReveal(dock: RefObject<HTMLElement | null>
     };
     const observe = () => {
       observer?.disconnect();
-      if (mobile.matches || !hero) {
+      if (persistent.matches || !hero) {
         update(true, false);
         return;
       }
@@ -35,8 +35,8 @@ export default function useProfileDockReveal(dock: RefObject<HTMLElement | null>
       observer.observe(hero);
     };
     observe();
-    mobile.addEventListener("change", observe);
-    return () => { observer?.disconnect(); mobile.removeEventListener("change", observe); };
-  }, [dock]);
+    persistent.addEventListener("change", observe);
+    return () => { observer?.disconnect(); persistent.removeEventListener("change", observe); };
+  }, [dock, boundarySelector, persistentQuery]);
   return reveal;
 }

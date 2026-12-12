@@ -2,7 +2,7 @@ import DoctorFAQAccordion from "@/components/ui/DoctorFAQAccordion";
 import faqStyles from "@/components/ui/DoctorFAQAccordion.module.css";
 import type { DoctorListingItem } from "@/features/search/doctorListing";
 import type { DoctorProfileContent } from "@/features/search/doctorProfileContent";
-import styles from "./DoctorProfileDesign2.module.css";
+import styles from "@/components/ui/profile/ProfilePage.module.css";
 
 export default function DoctorProfileFaq2({ doctor, faqs }: { doctor: DoctorListingItem; faqs: DoctorProfileContent["faqs"] }) {
   if (!faqs.length) return null;

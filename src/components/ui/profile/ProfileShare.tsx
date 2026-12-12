@@ -4,9 +4,9 @@ import { AnimatePresence } from "framer-motion";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { Check, Copy, Share2 } from "lucide-react";
-import cardStyles from "./DefaultDoctorCard.module.css";
-import styles from "./ProfileShare.module.css";
-import DoctorDetailsSheet, { useDoctorDetailsSheet } from "./DoctorDetailsSheet";
+import cardStyles from "@/app/search/designs/d20/DefaultDoctorCard.module.css";
+import styles from "@/app/search/designs/d20/ProfileShare.module.css";
+import DoctorDetailsSheet, { useDoctorDetailsSheet } from "@/app/search/designs/d20/DoctorDetailsSheet";
 
 interface Props {
   doctorName?: string;
@@ -21,6 +21,12 @@ function cleanProfileUrl(value: string) {
   if (original.protocol !== "https:" && original.protocol !== "http:") return null;
   const clean = new URL(original.pathname, original.origin);
   if (original.searchParams.get("design") === "d20") clean.searchParams.set("design", "d20");
+  if (original.origin === window.location.origin && original.pathname.startsWith("/health-checkups/")) {
+    for (const key of ["unitCode", "code", "item"]) {
+      const value = original.searchParams.get(key);
+      if (value) clean.searchParams.set(key, value);
+    }
+  }
   return clean.href;
 }
 

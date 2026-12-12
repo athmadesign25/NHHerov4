@@ -39,7 +39,7 @@
 @media (prefers-reduced-motion: reduce) { .bar * { transition: none; animation: none; } }
 @media (prefers-reduced-transparency: reduce) { .bar { background: var(--color-bg-card); backdrop-filter: none; } }
 
-.bar[data-enhanced] { background: radial-gradient(ellipse at 90% 100%, color-mix(in srgb, var(--color-primary) 5%, transparent), transparent 60%), color-mix(in srgb, var(--color-bg-card) 90%, transparent); box-shadow: var(--shadow-inset-highlight), var(--elevation-3); }
+.bar[data-enhanced] { background: var(--booking-dock-fill); box-shadow: var(--booking-dock-shadow); }
 .bar[data-enhanced] .submit { transition: background-color var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out); }
 .bar[data-enhanced] .submit:active:not(:disabled) { transform: scale(.98); }
 @media (prefers-reduced-motion: reduce) { .bar[data-enhanced] .submit { transition: none; transform: none; } }

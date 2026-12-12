@@ -1,0 +1,318 @@
+:global(body):has(.catalogue) {
+  --nav-entrance-fg: var(--color-text-inverse);
+  --nav-entrance-white-logo-opacity: 1;
+}
+
+.catalogue {
+  --gutter: max(var(--space-24), calc((100% - var(--max-width)) / 2));
+  --catalogue-nav: calc(var(--space-64) + var(--space-4));
+  --pin-top: var(--catalogue-nav);
+  --rail-bottom: var(--space-16);
+  display: grid;
+  grid-template-columns: [bleed] var(--gutter) [content] minmax(0, 1fr) [actions] auto [edge] var(--gutter) [end];
+  grid-template-rows: [title] auto [search actions] auto [filters] auto [items] auto;
+  isolation: isolate;
+}
+.catalogue[data-nav-hidden] { --pin-top: 0rem; }
+
+.art {
+  grid-area: title / bleed / filters / end;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--navy-900);
+}
+.photoFrame { position: absolute; inset: 0; }
+.photo { object-fit: cover; object-position: center top; }
+.photo[data-lab] { object-position: center 35%; }
+.art::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  height: calc(var(--catalogue-nav) + var(--space-64));
+  background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), .8), rgba(var(--navy-900-rgb), .65) var(--catalogue-nav), transparent);
+}
+.art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(var(--navy-900-rgb), .95), rgba(var(--navy-900-rgb), .8) 30%, transparent 78%),
+    linear-gradient(0deg, rgba(var(--navy-900-rgb), .5), transparent 65%);
+}
+@media (min-width: 1024px) {
+  .photoFrame { inset-inline-start: 30%; mask-image: linear-gradient(90deg, transparent, var(--black) 28%); }
+}
+@media (max-width: 1099px) {
+  .catalogue { --catalogue-nav: var(--space-56); }
+}
+.heading {
+  grid-area: title / content / search / edge;
+  position: relative;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-20);
+  padding-block: calc(var(--catalogue-nav) + clamp(var(--space-24), 2vw, var(--space-40))) var(--space-4);
+}
+.heading > div { min-width: 0; }
+.heading h1 {
+  margin: 0;
+  color: var(--color-text-inverse);
+  font-size: clamp(var(--font-size-2xl), 3.2vw, var(--font-size-display));
+  line-height: var(--leading-tight);
+  font-weight: 600;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+.heading h1:focus { outline: none; }
+.heading:has([aria-expanded="true"]) { z-index: 6; }
+.catalogue:not([data-browsing]) .heading { padding-block: calc(var(--catalogue-nav) + var(--space-32)) var(--space-32); }
+
+.search, .actions, .railSurface {
+  position: sticky;
+  top: var(--pin-top);
+  align-self: stretch;
+}
+.search, .actions {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding-block: var(--rail-top, var(--space-8)) var(--rail-bottom);
+  z-index: 3;
+}
+.search {
+  grid-area: search / content / filters / actions;
+  --d3-control-surface: var(--color-bg-card);
+  margin-inline-end: var(--space-16);
+}
+.search input { font-size: var(--font-size-base); line-height: var(--leading-body); }
+.search:focus-within { z-index: 5; }
+.actions { grid-area: actions / actions / filters / edge; justify-content: end; }
+.railSurface { grid-area: actions / bleed / filters / end; z-index: 2; pointer-events: none; }
+.marker { grid-area: actions / bleed / filters / end; height: var(--space-1); align-self: start; pointer-events: none; }
+.catalogue:not(.blended)[data-pinned] .railSurface { background: var(--color-bg-card); box-shadow: var(--elevation-1); }
+.filterBar {
+  grid-area: filters / content / items / edge;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-24);
+  min-width: 0;
+  padding-block-start: var(--space-20);
+}
+.type { flex: none; min-width: 0; }
+.focus { flex: 1; min-width: 0; }
+.filterBar .focus > [role="group"] { margin: 0; }
+.items { grid-area: items / content / auto / edge; min-width: 0; padding-block-start: var(--space-12); }
+.catalogue[data-browsing] .items { padding-block-start: 0; }
+.items > [role="region"] { margin-block-start: var(--space-12); }
+.items > [role="region"] > h2:first-child { margin-block-start: 0; }
+/* The library's frosted controls sit on the photo; the pinned rail uses the
+   normal catalogue colours. Keep the autocomplete panel on its own surface. */
+@media not (forced-colors: active) {
+  .catalogue:not(:where(.blended)):not([data-pinned]) {
+    --hero-control-fill: var(--navy-900);
+    --hero-control-ink: var(--color-text-inverse);
+    --hero-selection-fill: var(--white);
+    --hero-selection-ink: var(--library-tab-active-text);
+    --hero-selection-shadow: var(--library-tab-active-shadow);
+    --hero-tab-ink: var(--dyn-filter-text);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @media not (prefers-reduced-transparency: reduce) {
+      .catalogue:not(:where(.blended)):not([data-pinned]) {
+        --hero-control-fill: var(--dyn-search-bg);
+        --hero-control-blur: blur(var(--space-20)) saturate(140%);
+      }
+      .catalogue:not(:where(.blended)):not([data-pinned]) :is(.actions, .type) {
+        --hero-control-blur: blur(var(--space-14)) saturate(140%);
+      }
+    }
+  }
+  .catalogue:not(:where(.blended)):not([data-pinned]) .search form,
+  .catalogue:not(:where(.blended)):not([data-pinned]) .actions > button {
+    background: var(--hero-control-fill);
+    color: var(--hero-control-ink);
+    border-color: var(--dyn-search-border);
+    -webkit-backdrop-filter: var(--hero-control-blur, none);
+    backdrop-filter: var(--hero-control-blur, none);
+  }
+  .catalogue:not(:where(.blended)):not([data-pinned]) .search form {
+    --search-hint-color: var(--dyn-search-placeholder);
+    --search-hint-accent: var(--hero-control-ink);
+    --d3-ui-focus: var(--hero-control-ink);
+    box-shadow: none;
+  }
+  .catalogue:not(:where(.blended)):not([data-pinned]) .search form :is(input, button) { color: inherit; }
+  .catalogue:not(:where(.blended)):not([data-pinned]) .actions button:focus-visible,
+  .catalogue:not(:where(.blended)):not([data-pinned]) .search form:focus-within {
+    outline: var(--space-2) solid var(--hero-control-ink);
+    outline-offset: var(--space-2);
+  }
+  @media (hover: hover) {
+    .catalogue:not(:where(.blended)):not([data-pinned]) .search form:hover,
+    .catalogue:not(:where(.blended)):not([data-pinned]) .actions > button:hover { border-color: var(--dyn-search-border-hover); }
+  }
+  .catalogue:not(:where(.blended)):not([data-pinned]) .search form:focus-within { border-color: var(--dyn-search-border-focus); }
+
+  @media (min-width: 768px) {
+    .type > [role="group"] {
+      --hero-tab-ink: var(--color-text-secondary);
+      --hero-control-ink: var(--color-text);
+      --hero-selection-fill: var(--white);
+      --hero-selection-ink: var(--library-tab-active-text);
+      --hero-selection-shadow: var(--elevation-1);
+      background: var(--slate-200);
+      border: var(--space-1) solid var(--color-border);
+    }
+  }
+  @media (max-width: 767px) {
+    .catalogue:not(:where(.blended)):not([data-pinned]) .type > [role="group"] {
+      border: var(--space-1) solid var(--dyn-search-border);
+      background: var(--hero-control-fill);
+      box-shadow: var(--library-tab-track-shadow);
+      -webkit-backdrop-filter: var(--hero-control-blur, none);
+      backdrop-filter: var(--hero-control-blur, none);
+    }
+    .catalogue:not(:where(.blended)):not([data-pinned]) .type button:focus-visible { outline-color: var(--hero-control-ink); }
+  }
+}
+/* A registered number can ease from its current value when scroll reverses. */
+@property --nh-health-rail-blend {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+/* The hero moves under the sticky row. Tint the controls with its travel,
+   and soften only the content passing behind them. */
+.blended {
+  --nh-health-rail-blend: 0;
+  --rail-top: var(--space-12);
+  --rail-feather: var(--space-32);
+  --rail-light: calc(var(--nh-health-rail-blend) * 100%);
+  /* Settle the lettering early so it stays legible as the glass lightens. */
+  --rail-text-mix: clamp(0%, calc(var(--nh-health-rail-blend) * 160%), 100%);
+  --rail-hero-fill: var(--navy-900);
+  --rail-light-fill: var(--color-bg-card);
+  --rail-fill: color-mix(in srgb, var(--rail-hero-fill), var(--rail-light-fill) var(--rail-light));
+  --rail-ink: color-mix(in srgb, var(--white), var(--color-text) var(--rail-text-mix));
+  --rail-line: color-mix(in srgb, var(--dyn-search-border), var(--color-border) var(--rail-light));
+}
+@media not (forced-colors: active) {
+  .blended .actions {
+    --cart-count-ink: var(--white);
+    --cart-count-fill: color-mix(in srgb, var(--color-selection-indicator-bg) 98%, var(--navy-ink));
+  }
+  .blended .search form, .blended .actions > button {
+    background: var(--rail-fill);
+    border-color: var(--rail-line);
+    color: var(--rail-ink);
+    box-shadow: none;
+  }
+  .blended .search form {
+    --search-hint-color: color-mix(in srgb, var(--dyn-search-placeholder), var(--color-text-secondary) var(--rail-text-mix));
+    --search-hint-accent: color-mix(in srgb, var(--white), var(--color-primary) var(--rail-text-mix));
+    --d3-ui-focus: var(--search-hint-accent);
+  }
+  .blended .search form :is(button, input) { color: inherit; }
+  .blended .search form button[type="submit"], .blended .actions > button {
+    color: color-mix(in srgb, var(--white), var(--slate-700) var(--rail-text-mix));
+  }
+  .blended .actions > button:focus-visible {
+    outline: var(--space-2) solid var(--rail-ink); outline-offset: var(--space-2);
+  }
+  @media (hover: hover) {
+    .blended .search form:hover, .blended .actions > button:hover { border-color: var(--rail-ink); }
+  }
+  .blended .search form:has(input:focus) {
+    border-color: var(--d3-ui-focus);
+    outline: none;
+  }
+  @media (max-width: 767px) {
+    .blended .type > [role="group"] {
+      --hero-tab-ink: var(--rail-ink);
+      --hero-selection-fill: var(--white);
+      --hero-selection-ink: var(--library-tab-active-text);
+      --hero-selection-shadow: var(--library-tab-active-shadow);
+      background: color-mix(in srgb, var(--rail-hero-fill), var(--slate-100) var(--rail-light));
+      border: var(--space-1) solid var(--rail-line);
+    }
+    .blended .type button:focus-visible { outline-color: var(--rail-ink); }
+  }
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+    .blended {
+      --rail-hero-fill: var(--dyn-search-bg);
+      --rail-light-fill: rgba(var(--white-rgb), .9);
+    }
+    .blended .search form, .blended .actions > button {
+      -webkit-backdrop-filter: blur(var(--space-20)) saturate(140%);
+      backdrop-filter: blur(var(--space-20)) saturate(140%);
+    }
+    .blended .railSurface::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 calc(-1 * var(--rail-feather));
+      -webkit-backdrop-filter: blur(var(--listing-toolbar-blur));
+      backdrop-filter: blur(var(--listing-toolbar-blur));
+      --rail-mask: linear-gradient(to bottom,
+        var(--black) calc(100% - var(--rail-feather) - var(--rail-bottom)),
+        rgba(var(--black-rgb), .85) calc(100% - var(--rail-feather)),
+        rgba(var(--black-rgb), .35) calc(100% - var(--rail-feather) / 2),
+        rgba(var(--black-rgb), .08) calc(100% - var(--rail-feather) / 4),
+        transparent);
+      -webkit-mask-image: var(--rail-mask);
+      mask-image: var(--rail-mask);
+      opacity: var(--nh-health-rail-blend);
+    }
+    @media (max-width: 767px) {
+      .blended .type > [role="group"] {
+        -webkit-backdrop-filter: blur(var(--space-14));
+        backdrop-filter: blur(var(--space-14));
+      }
+    }
+  }
+}
+@media (max-width: 767px) {
+  .catalogue {
+    --gutter: var(--space-16);
+    --rail-bottom: var(--space-12);
+    grid-template-rows: [title] auto [search] auto [actions] auto [filters] auto [items] auto;
+  }
+  .heading { padding-block-start: calc(var(--catalogue-nav) + var(--space-20)); }
+  .heading h1 { max-width: 20ch; font-size: var(--font-size-2xl); }
+  .photo { object-position: 68% center; }
+  .photo[data-lab] { object-position: 64% center; }
+  .art::after { background: linear-gradient(90deg, rgba(var(--navy-900-rgb), .95), rgba(var(--navy-900-rgb), .65) 60%, rgba(var(--navy-900-rgb), .2)); }
+  .search { grid-area: search / content / actions / edge; position: relative; top: auto; margin: 0; padding-block: var(--space-4) 0; }
+  .filterBar { display: contents; }
+  .type {
+    grid-area: actions / content / filters / actions;
+    position: sticky;
+    top: var(--pin-top);
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    margin-inline-end: var(--space-8);
+    padding-block: var(--rail-top, var(--space-8)) var(--rail-bottom);
+  }
+  .type > [role="group"] { width: 100%; max-width: calc(var(--space-128) * 3); }
+  .focus {
+    grid-area: filters / content / items / edge;
+    position: relative;
+    padding-block-start: var(--space-12);
+  }
+  .catalogue[data-browsing]:not(:has(.focus)) .items { padding-block-start: var(--space-16); }
+  .items { padding-block-start: var(--space-8); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .blended { transition: --nh-health-rail-blend var(--duration-base) var(--ease-out); }
+  .photo { animation: photoIn var(--duration-slow) var(--ease-out); }
+  .railSurface { transition: background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out); }
+  @keyframes photoIn { from { opacity: .65; } }
+}

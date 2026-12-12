@@ -13,6 +13,7 @@ export interface HealthFacility {
   /** Additional city search contexts where the live catalogue lists this unit. */
   serviceCities?: string[];
   address: string;
+  photoSrc?: string;
   distanceKm?: number;
   unitCode?: string;
 }

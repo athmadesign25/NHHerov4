@@ -1,7 +1,8 @@
 "use client";
 
 import useSelectionDismiss from "@/components/ui/useSelectionDismiss";
-import { useId, useRef } from "react";
+import BookingCoachmark from "@/components/layout/BookingCoachmark";
+import { useCallback, useId, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { getDesign16HospitalPreview, closestPreviewHospital, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
@@ -31,6 +32,9 @@ interface Props {
 /** Keeps a single practice location quiet, with a glass picker when there are choices. */
 export default function HospitalPicker({ doctor, doctorName, selectedDate, now, locations, value, onChange, showDirections = false, distanceKm }: Props) {
   const { trigger, open, close, toggle } = useBookingPicker(false);
+  const chevron = useRef<SVGSVGElement>(null);
+  const getChevron = useCallback(() => chevron.current, []);
+  const [usedPicker, setUsedPicker] = useState(false);
   const sheet = useDoctorDetailsSheet();
   const afterSelection = useSelectionDismiss(open);
   const root = useRef<HTMLDivElement>(null);
@@ -62,12 +66,13 @@ export default function HospitalPicker({ doctor, doctorName, selectedDate, now, 
           <button ref={trigger} type="button" id={`${panelId}-trigger`} data-appointment-hospital-control
             className={`${styles.hospital} ${styles.trigger}`} aria-expanded={open} aria-controls={panelId}
             aria-label={hospital ? `${hospital}. Change hospital or clinic for ${doctorName}` : "Choose hospital"}
-            onClick={toggle}>
-            <span><span className={styles.buttonPrefix}>{namePrefix}</span><span className={styles.nameEnd}>{nameEnd}<ChevronDown className={styles.chevron} size={14} aria-hidden /></span></span>
+            onClick={() => { setUsedPicker(true); toggle(); }}>
+            <span><span className={styles.buttonPrefix}>{namePrefix}</span><span className={styles.nameEnd}>{nameEnd}<ChevronDown ref={chevron} className={styles.chevron} size={14} aria-hidden /></span></span>
           </button>
           {directions}
         </span>
       </div>
+      {!open && <BookingCoachmark autoShow={!usedPicker} getAnchor={getChevron} inSlotPicker label="Hospital selection tip" title="Choose another hospital here." />}
       <AnimatePresence>{open && <HospitalLocationMenu id={panelId} label={`Hospitals and clinics for ${doctorName}`}
         anchorRef={root} triggerRef={trigger} onClose={close}>
         {names.map(name => {

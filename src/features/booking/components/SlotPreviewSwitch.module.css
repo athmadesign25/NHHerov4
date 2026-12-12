@@ -1,0 +1,13 @@
+.switcher {
+  composes: root from "../../design-preview/DesignPreview.module.css";
+  --preview-menu-width: calc(var(--space-128) + var(--space-40));
+  top: auto;
+  right: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+}
+.switcher > button { background: var(--journey-paper-raised); box-shadow: var(--elevation-2); }
+:global([inert]) .switcher { visibility: hidden; }

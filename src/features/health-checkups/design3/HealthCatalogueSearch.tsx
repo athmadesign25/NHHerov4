@@ -37,7 +37,7 @@ export default function HealthCatalogueSearch({ catalog, query, onQuery, onDetai
       event.preventDefault(); setOpen(false); onDetails(options[active]);
     }
   }
-  return <div ref={root} className={styles.root} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
+  return <div ref={root} className={styles.root} data-with-location={Boolean(locationControl) || undefined} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
     <SearchLocationUnit locationControl={locationControl} id="health-discovery-search" query={query} maxLength={120}
       onQuery={value => { onQuery(value); setOpen(true); setActive(-1); }}
       searchLabel="Find health packages and lab tests" inputLabel="Search health packages and lab tests at this centre"

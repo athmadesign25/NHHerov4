@@ -13,19 +13,23 @@
 
 /* Keep location and query together, including on narrow screens. */
 @media (max-width: 639px) {
-  .root > div:first-child {
+  .root[data-with-location] > div:first-child {
     display: flex;
     flex-direction: column;
     border: var(--space-1) solid var(--color-border);
     border-radius: var(--radius-xl);
     background: var(--d3-control-surface);
   }
-  .root > div:first-child:focus-within { border-color: var(--color-primary); }
-  .root form {
+  .root[data-with-location] > div:first-child:focus-within { border-color: var(--color-primary); }
+  .root[data-with-location] form {
     width: 100%;
     border: 0;
     border-top: var(--space-1) solid var(--color-border);
     border-radius: 0 0 var(--radius-xl) var(--radius-xl);
     background: transparent;
   }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dropdown { animation: suggestionsIn var(--duration-base) var(--ease-out); }
+  @keyframes suggestionsIn { from { opacity: 0; translate: 0 calc(-1 * var(--space-4)); } }
 }

@@ -13,3 +13,5 @@
 @media (prefers-reduced-transparency: reduce) { .notice { background: var(--color-surface); backdrop-filter: none; } }
 
 @media (max-width: 640px) { .notice { gap: var(--space-8); } }
+
+.srOnly { position: absolute; width: var(--space-1); height: var(--space-1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -1,0 +1,6 @@
+.indicator {
+  border: var(--space-1) solid var(--d3-ui-border, var(--color-border));
+  border-radius: var(--radius-full);
+  background: var(--color-bg-card);
+  pointer-events: none;
+}

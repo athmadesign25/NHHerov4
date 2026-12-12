@@ -23,7 +23,7 @@
 .footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-12); margin: var(--space-8) var(--space-20) var(--space-16); padding-top: var(--space-16); border-top: var(--space-1) solid var(--color-border); }
 .footer > strong { font-size: var(--font-size-base); line-height: var(--leading-snug); font-weight: 600; font-variant-numeric: tabular-nums; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-12); }
-.selected { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--journey-paper-success); font-size: var(--font-size-xs); }
+.selected { display: inline-flex; align-items: center; gap: var(--space-4); color: var(--color-text-secondary); font-size: var(--font-size-xs); }
 .add { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); min-height: calc(var(--space-40) + var(--space-4)); padding: var(--space-8) var(--space-16); border: var(--space-1) solid color-mix(in srgb, var(--color-primary) 30%, var(--color-border)); border-radius: var(--radius-full); background: var(--color-surface); color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; cursor: pointer; transition: background var(--duration-fast), color var(--duration-fast); }
 .add:hover { background: var(--color-primary-light); }
 .add:disabled { background: var(--color-primary-light); cursor: default; }

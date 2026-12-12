@@ -1,5 +1,6 @@
 "use client";
 
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -780,7 +781,7 @@ export default function CommunityRadioPage() {
                       </div>
                     </div>
 
-                    <Link href="/doctors" className={styles.refBookBtnWhite}>
+                    <Link href={doctorCardBookingHref({ ...doc, speciality: doc.role })} className={styles.refBookBtnWhite}>
                       Consult
                     </Link>
                   </div>

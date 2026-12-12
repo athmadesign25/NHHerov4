@@ -4,7 +4,7 @@ import { useId } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, Building2, CalendarDays, Check, ChevronRight, History, ShoppingCart } from "lucide-react";
+import { Building2, CalendarDays, History } from "lucide-react";
 import { duration, ease } from "@/lib/motion";
 import { money, type HealthItem } from "../catalog";
 import { healthCardContent } from "../healthCardContent";
@@ -16,7 +16,7 @@ interface Props {
   eager?: boolean;
   selected: boolean;
   included: boolean;
-  onAdd: () => void;
+  onAdd: (source: HTMLElement) => void;
   onDetails: () => void;
   onTests: () => void;
   previouslyBooked?: boolean;
@@ -55,9 +55,9 @@ export default function HealthDiscoveryCard({ item, eager = false, selected, inc
             }}>{item.name}</Link>
           </h3>
           {testCount ? <button type="button" className={styles.includes} onClick={onTests} aria-haspopup="dialog" aria-label={`View included tests for ${item.name}`}>
-            Includes {testCount} {testCount === 1 ? "test" : "tests"}<ChevronRight aria-hidden />
+            Includes {testCount} {testCount === 1 ? "test" : "tests"}
           </button> : <button type="button" className={styles.includes} onClick={onDetails} aria-label={`View details for ${item.name}`}>
-            View details<ArrowUpRight aria-hidden />
+            View details
           </button>}
         </div>
         <button type="button" className={styles.visual} onClick={onDetails} aria-label={`View ${item.name}`} tabIndex={-1}>
@@ -87,8 +87,8 @@ export default function HealthDiscoveryCard({ item, eager = false, selected, inc
         <button type="button" className={styles.select} data-selected={selected || undefined} data-included={included || undefined}
           aria-pressed={included ? undefined : selected} disabled={included || (!hasPrice && !selected)}
           aria-label={included ? `${item.name} is included in your package` : selected ? `Remove ${item.name} from cart` : `Add ${item.name} to cart`}
-          onClick={onAdd}>
-          <span key={selectedLabel} className={styles.selectionIcon}>{included || selected ? <Check aria-hidden className={styles.check} /> : <ShoppingCart aria-hidden />}</span>{selectedLabel}
+          onClick={event => onAdd(event.currentTarget)}>
+          {selectedLabel}
         </button>
     </footer>
   </motion.article>;

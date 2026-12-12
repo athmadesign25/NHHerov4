@@ -1,10 +1,10 @@
 import type { AppointmentSelection, PaymentChoice, PreviewReceipt } from "../design7/model";
-import { sameSelection } from "../design7/model";
+import { getOrCreateHold, holdIsActive, sameSelection } from "../design7/model";
 import type { BookingDoctorSummary } from "../types";
 import { appointmentDates, DESIGN16_BOOKING_DAYS } from "../appointmentTime";
 import { getDesign3BookingSlots, isDesign3BookingSlotAvailable } from "../design3Availability";
 import { confirmDesign15, failureHoldExpired, parseDesign15Draft, patientErrors, patientForIdentity, type Design15Draft, type Design15Step } from "../design15/model";
-import { hasBookablePractice, resolvePractice, specialtyPractices } from "./specialtyPractices";
+import { bookingSpecialties, hasBookablePractice, resolvePractice, specialtyPractices } from "./specialtyPractices";
 import type { BookingMemberSelection } from "./memberSelection";
 import { isNewPatientDemoIdentity, type AuthIdentity } from "../design15/auth";
 import { design17Patients } from "../design17/patients";
@@ -145,9 +145,11 @@ export function design20RequestedSelection(doctor: BookingDoctorSummary, params:
   const filteredHospitals = params.getAll("hospitals").filter(name => locations.some(location => location.name === name));
   const explicitHospital = params.has("bookingPractice") || params.has("step") || savedSpecialty ? requestedHospital
     : filteredHospitals.length === 1 ? filteredHospitals[0] : undefined;
-  const practice = practices && resolvePractice(practices, savedSpecialty ? [savedSpecialty]
-    : Object.keys(practices).filter(name => matchesDirectorySpecialty(name, params.getAll("specialties"))),
-    explicitHospital ?? "", mode === "video");
+  const choices = bookingSpecialties(doctor.id);
+  const matches = savedSpecialty ? choices.filter(name => name === savedSpecialty)
+    : choices.filter(name => matchesDirectorySpecialty(name, params.getAll("specialties")));
+  const practice = practices && resolvePractice(practices, matches, explicitHospital ?? "", mode === "video");
+  const specialty = practices ? practice?.specialty : matches.length === 1 ? matches[0] : undefined;
   const hospital = practices
     ? practice?.hospital || (practice?.specialty && mode === "hospital"
       ? closestPreviewHospital(practices[practice.specialty]) ?? ""
@@ -159,7 +161,7 @@ export function design20RequestedSelection(doctor: BookingDoctorSummary, params:
     : dates.find(day => getDesign3BookingSlots(doctor.id, day, mode, hospital || doctor.hospital, new Date(now), DESIGN16_BOOKING_DAYS, "d20").some(slot => slot.available)) ?? dates[0];
   return { doctorId: doctor.id, mode, hospital, date, time: "",
     ...(params.has("bookingPractice") && requestedHospital === hospital && mode === "hospital" ? { hospitalConfirmed: true } : {}),
-    ...(practice?.specialty ? { specialty: practice.specialty } : {}) };
+    ...(specialty ? { specialty } : {}) };
 }
 
 export function confirmDesign20(draft: Design20Draft, authenticated: boolean, paid: boolean, now = Date.now()): PreviewReceipt | null {
@@ -203,10 +205,10 @@ export function design20SummaryDraft(draft: Design20Draft, now = Date.now()): De
 /** Save an editor's complete appointment atomically, keeping member and discount choices. */
 export function design20SavedAppointment(draft: Design20Draft, selection: AppointmentSelection, authenticated: boolean, now = Date.now()): Design20Draft | null {
   if (!authenticated || !draft.identity || draft.receipt || selection.doctorId !== draft.doctorId || !design20Available(selection, now)) return null;
-  const failureHold = draft.failureHold && sameSelection(draft.failureHold.selection, selection) ? draft.failureHold : null;
-  if (failureHoldExpired(failureHold, selection, now)) return null;
+  const activeHold = draft.failureHold && holdIsActive(draft.failureHold, selection, now) ? draft.failureHold : null;
+  const failureHold = getOrCreateHold(activeHold, selection, now);
   return { ...draft, selection: { ...selection }, needsReplacementTime: undefined, failureHold, reservationSkipped: undefined,
-    paymentRecovery: failureHold ? draft.paymentRecovery : undefined,
+    paymentRecovery: activeHold ? draft.paymentRecovery : undefined,
     stage: draft.selectedPatientId ? "appointment" : "patient", payment: selection.mode === "video" ? "online" : draft.payment };
 }
 
@@ -248,9 +250,9 @@ export function parseDesign20Draft(value: unknown, expectedDoctorId?: string): D
   if (reservationSkipped && (!paymentRecovery || raw.stage !== "review")) return null;
   const selectionInput = raw.selection as Partial<AppointmentSelection> | null;
   const practices = specialtyPractices(raw.doctorId);
-  if (selectionInput?.specialty !== undefined && (!practices || typeof selectionInput.specialty !== "string"
-    || !Object.hasOwn(practices, selectionInput.specialty)
-    || (selectionInput.hospital && !practices[selectionInput.specialty].includes(selectionInput.hospital))
+  if (selectionInput?.specialty !== undefined && (typeof selectionInput.specialty !== "string"
+    || !bookingSpecialties(raw.doctorId).includes(selectionInput.specialty)
+    || (practices && selectionInput.hospital && !practices[selectionInput.specialty].includes(selectionInput.hospital))
     || (selectionInput.time && !selectionInput.hospital))) return null;
   if (raw.identity) {
     // An optional online attempt never changes the existing hospital receipt
@@ -332,7 +334,11 @@ export function design20ProfileEntryUrl(entry: string | null | undefined, doctor
     const source = match ? getDesign20DirectoryDoctor(decodeURIComponent(match[1])) : null;
     if (url.origin !== "https://nh.local" || !doctor || source?.id !== doctor.id) return undefined;
     const profileDesign = url.searchParams.get("profileDesign");
-    return `${doctorProfilePath(doctor)}${profileDesign === "1" || profileDesign === "2" ? `?profileDesign=${profileDesign}` : ""}`;
+    const preview = new URLSearchParams();
+    if (profileDesign === "1" || profileDesign === "2") preview.set("profileDesign", profileDesign);
+    const slotPreview = url.searchParams.get("slotPreview");
+    if (slotPreview === "1" || slotPreview === "2" || slotPreview === "3" || slotPreview === "3b" || slotPreview === "3c" || slotPreview === "3r" || slotPreview === "4" || slotPreview === "5" || slotPreview === "6") preview.set("slotPreview", slotPreview);
+    return doctorProfilePath(doctor) + (preview.size ? `?${preview}` : "");
   } catch { return undefined; }
 }
 
@@ -353,11 +359,15 @@ export function design20BackUrl(draft: Design15Draft, returnTo: string, bookingE
 }
 
 export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingEntry?: string | null, summaryDesign?: string | null): string {
-  const params = new URLSearchParams({ design: "d20", returnTo: design20ListingReturnTo(returnTo),
+  const listing = design20ListingReturnTo(returnTo);
+  const params = new URLSearchParams({ design: "d20", returnTo: listing,
     mode: draft.selection.mode, hospital: draft.selection.hospital, date: draft.selection.date });
   if (draft.selection.specialty) params.set("bookingSpecialty", draft.selection.specialty);
   const entry = design20ProfileEntryUrl(bookingEntry, draft.doctorId);
   if (entry) params.set("bookingEntry", entry);
+  const previewSource = new URL(entry ?? listing, "https://nh.local");
+  const slotPreview = previewSource.searchParams.get("slotPreview");
+  if (slotPreview === "1" || slotPreview === "2" || slotPreview === "3" || slotPreview === "3b" || slotPreview === "3c" || slotPreview === "3r" || slotPreview === "4" || slotPreview === "5" || slotPreview === "6") params.set("slotPreview", slotPreview);
   if (draft.receipt) {
     params.set("ref", draft.receipt.ref);
     return `/doctors/${encodeURIComponent(draft.doctorId)}/book/confirmation?${params}`;

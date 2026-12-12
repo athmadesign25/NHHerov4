@@ -17,7 +17,7 @@ interface Props {
   onCategory: (category: string) => void;
   onClear: () => void;
   onCentre: () => void;
-  onAdd: (item: HealthItem) => void;
+  onAdd: (item: HealthItem, source: HTMLElement) => void;
   onDetails: (item: HealthItem) => void;
 }
 
@@ -34,7 +34,7 @@ export default function HealthListing1({ catalog, tab, query, category, ids, inc
     </div>
     {categories.length > 1 && <div className={`${styles.categories} ${legacy.categories}`} aria-label="Filter by focus">{categories.map(value => <button type="button" key={value} aria-pressed={category === value} onClick={() => onCategory(value)}>{value}</button>)}</div>}
     <div aria-live="polite" aria-atomic="false">
-      {visible.length ? <div className={styles.grid}>{visible.map((item, index) => <HealthItemCard1 key={item.id} item={item} eager={index === 0} selected={ids.includes(item.id)} included={includedIds.includes(item.id)} onAdd={() => onAdd(item)} onDetails={() => onDetails(item)} />)}</div> : <div className={styles.empty}>
+      {visible.length ? <div className={styles.grid}>{visible.map((item, index) => <HealthItemCard1 key={item.id} item={item} eager={index === 0} selected={ids.includes(item.id)} included={includedIds.includes(item.id)} onAdd={source => onAdd(item, source)} onDetails={() => onDetails(item)} />)}</div> : <div className={styles.empty}>
         <Search size={28} aria-hidden />
         <h2>{current.length ? `No matching ${tab === "package" ? "packages" : "tests"}` : `No ${tab === "package" ? "packages" : "lab tests"} listed at this centre`}</h2>
         <p>{current.length ? "Try another name or clear your filters." : hasOtherKind ? "Choose another centre or explore the other listed services." : "Choose another centre to explore listed packages and tests."}</p>

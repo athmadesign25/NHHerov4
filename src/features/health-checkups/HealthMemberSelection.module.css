@@ -41,4 +41,42 @@
 @media (prefers-reduced-motion: reduce) { .trigger, .chevron { transition: none; } }
 
 .compact { min-width: 0; max-width: calc(var(--space-128) + var(--space-64)); }
-.memberChoices { --d7-action: var(--red-500); }
+
+.headerMember {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.headerMember::before {
+  content: "";
+  flex: none;
+  width: var(--space-1);
+  height: var(--space-16);
+  background: currentColor;
+  opacity: .35;
+}
+.memberAction {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--booking-close-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  cursor: pointer;
+}
+.memberAction .avatar { width: var(--space-24); height: var(--space-24); }
+.memberName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.memberName strong { font-weight: 600; }
+.change { flex: none; color: var(--cart-member-action, var(--color-primary)); white-space: nowrap; }
+
+@media (max-width: 640px) {
+  .headerMember, .memberAction { gap: var(--space-4); }
+}

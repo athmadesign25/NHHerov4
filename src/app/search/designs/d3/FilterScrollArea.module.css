@@ -22,3 +22,11 @@
   flex: none;
 }
 .fixedHeading > header { position: relative; z-index: 2; }
+
+.area[data-edge-fades][data-overflow="true"] .viewport {
+  --fade-top: min(var(--space-40), 25%, var(--scroll-above, 0px));
+  --fade-bottom: min(var(--space-40), 25%, var(--scroll-below, 0px));
+  mask-image: linear-gradient(to bottom, transparent, var(--white) var(--fade-top),
+    var(--white) calc(100% - var(--fade-bottom)), transparent);
+  scroll-padding-block: var(--fade-top) var(--fade-bottom);
+}

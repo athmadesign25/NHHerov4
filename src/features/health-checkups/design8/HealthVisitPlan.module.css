@@ -1,0 +1,156 @@
+.grid, .testGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--space-128) * 2 + var(--space-48))), 1fr)); gap: var(--space-16); }
+.card {
+  --inset: var(--space-16);
+  display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere;
+  border: var(--space-1) solid var(--color-border); border-radius: var(--radius-xl);
+  background: var(--color-bg-card); color: var(--color-text);
+  transition: border-color var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
+}
+.card[data-selected] { border-color: var(--color-primary); }
+.card[data-light-card] .cardBody { padding-top: var(--space-16); }
+.card[data-light-card] .links { padding-block-start: var(--space-4); }
+.card[data-light-card] .cardPrice { gap: var(--space-8); }
+.card[data-light-card] .cardPrice strong { white-space: nowrap; }
+.card[data-light-card][data-kind="package"] .artwork {
+  mask-image: linear-gradient(90deg, transparent, rgba(var(--black-rgb), .35) 24%, var(--black) 68%);
+}
+.card[data-light-card] .testHeader { border-radius: var(--radius-xl) var(--radius-xl) 0 0; }
+.card[data-light-card] .testIdentity { min-width: 0; }
+.cardHead { position: relative; isolation: isolate; }
+.card[data-kind="package"] .cardHead {
+  display: flex; align-items: flex-end; min-height: var(--space-128); overflow: hidden;
+  padding: var(--inset); border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  background: var(--color-primary-light);
+}
+.card[data-kind="package"] .cardHead > div { max-width: 63%; }
+.card h3 { margin: 0; font-size: var(--font-size-xl); line-height: var(--leading-snug); font-weight: 600; text-wrap: balance; }
+.card h3 a { color: inherit; text-decoration: none; }
+.artFrame { position: absolute; inset: 0 0 0 auto; width: 56%; z-index: -1; }
+.artwork { object-fit: cover; object-position: center 40%; mask-image: linear-gradient(90deg, transparent, black 53%); }
+.cardBody { display: grid; align-content: start; gap: var(--space-8); padding: var(--space-12) var(--inset) 0; }
+.card[data-kind="package"] .cardBody { display: flex; flex: 1; flex-direction: column; }
+.card[data-kind="package"] .links { margin-top: auto; }
+.card[data-kind="package"] .links a { margin-inline-start: auto; }
+.description, .facts, .meta { margin: 0; font-size: var(--font-size-sm); line-height: var(--leading-body); color: var(--color-text-secondary); }
+.meta { margin-bottom: var(--space-4); }
+.links { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--space-12); }
+.links button, .links a {
+  display: inline-flex; align-items: center; gap: var(--space-4); min-height: var(--booking-close-target);
+  padding: 0; border: 0; background: transparent; color: var(--color-primary);
+  font: inherit; font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 500;
+  text-decoration: none; cursor: pointer;
+}
+.cardFooter { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-8); margin: auto var(--inset) 0; padding-block: var(--space-12); border-top: var(--space-1) solid var(--color-border-light); }
+.cardPrice { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-6); font-variant-numeric: tabular-nums; }
+.cardPrice strong { font-size: var(--font-size-lg); line-height: var(--leading-snug); }
+.cardPrice del { color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
+.cardFooter button[data-selected] { color: var(--color-primary); background: var(--color-primary-light); }
+.card[data-kind="test"] { container-type: inline-size; }
+.testHeader {
+  --test-wash: var(--blue-tint-100);
+  background: radial-gradient(ellipse at top left, var(--test-wash), transparent 78%), var(--color-bg-card);
+  border-radius: inherit;
+}
+.testHeader[data-tone="rose"] { --test-wash: color-mix(in srgb, var(--pink-500) 12%, var(--color-bg-card)); }
+.testHeader[data-tone="violet"] { --test-wash: color-mix(in srgb, var(--violet-600) 10%, var(--color-bg-card)); }
+.testHeader[data-tone="amber"] { --test-wash: color-mix(in srgb, var(--amber-500) 14%, var(--color-bg-card)); }
+.testDetail {
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center; gap: var(--space-12); min-height: var(--space-96);
+  padding: var(--inset); border-radius: inherit; color: var(--color-text); text-decoration: none;
+}
+.testIllustration {
+  display: grid; place-items: center; width: var(--space-56); aspect-ratio: 1;
+  background: var(--catalogue-illustration-bg, var(--color-bg-card)); border-radius: var(--radius-full); box-shadow: var(--elevation-1);
+}
+.testIllustration img { width: var(--space-40); height: auto; }
+.testIdentity h3 { font-size: var(--font-size-lg); line-height: var(--leading-snug); text-wrap: initial; }
+.focusLabel { margin: 0 0 var(--space-4); color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
+.testIdentity .meta { margin: var(--space-4) 0 0; }
+.testDetailsHint {
+  display: inline-flex; align-items: center; align-self: start; gap: var(--space-2);
+  color: var(--color-primary); font-size: var(--font-size-xs); line-height: var(--leading-normal); font-weight: 500;
+}
+.card[data-kind="test"] .cardBody { padding: 0 var(--inset) var(--space-12); }
+@container (max-width: 15rem) {
+  .testDetail { grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-12) var(--space-4); padding: var(--space-12); }
+  .testIllustration { width: var(--space-40); }
+  .testIllustration img { width: var(--space-32); }
+  .testDetailsHint { grid-area: 1 / 2; align-self: center; }
+  .testIdentity { grid-column: 1 / -1; }
+  .testIdentity h3 { font-size: var(--font-size-base); line-height: var(--leading-normal); }
+  .cardFooter { flex-direction: column; align-items: stretch; margin-inline: var(--space-12); }
+  .cardFooter button { width: 100%; }
+}
+@media (max-width: 639px) {
+  .testGrid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, max(45%, calc(var(--space-128) + var(--space-32)))), 1fr));
+    gap: var(--space-12);
+  }
+}
+
+.planButton {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: var(--space-48);
+  block-size: var(--space-48);
+  padding: 0;
+  border: var(--space-1) solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-card);
+  color: var(--color-primary);
+  cursor: pointer;
+}
+.bag { display: grid; place-items: center; width: var(--space-24); height: var(--space-24); }
+.bagCount {
+  position: absolute;
+  inset-block-end: calc(50% + var(--space-12));
+  inset-inline-end: calc(-1 * var(--space-2));
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--space-20);
+  min-block-size: var(--space-20);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-full);
+  color: var(--cart-count-ink, var(--journey-paper-danger));
+  background: var(--cart-count-fill, var(--red-50));
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: var(--leading-none);
+  font-variant-numeric: tabular-nums;
+}
+@media (forced-colors: active) {
+  .bagCount { forced-color-adjust: none; background: ButtonText; color: ButtonFace; }
+}
+.centre {
+  display: flex; align-items: center; gap: var(--space-12); padding: var(--space-12) var(--space-16);
+  margin-bottom: var(--space-8); background: var(--color-bg-alt); border-radius: var(--radius-md);
+}
+.centre svg { flex: none; color: var(--color-text-secondary); }
+.centre span, .planFooter small { color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
+.centre p { margin: var(--space-2) 0 0; font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; overflow-wrap: anywhere; }
+.emptyCart { display: grid; justify-items: center; gap: var(--space-8); padding: var(--space-24) 0; text-align: center; }
+.emptyCart svg { box-sizing: content-box; color: var(--color-primary); background: var(--color-primary-light); border-radius: var(--radius-full); padding: var(--space-16); margin-bottom: var(--space-4); }
+.emptyCart h3 { color: var(--color-text); margin: 0; font-size: var(--font-size-lg); line-height: var(--leading-snug); }
+.emptyCart p { margin: 0; }
+.planFooter { display: grid; flex: none; gap: var(--space-12); }
+.planFooter > div { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-8); font-size: var(--font-size-base); line-height: var(--leading-body); }
+.planFooter strong { font-variant-numeric: tabular-nums; font-size: var(--font-size-lg); }
+.continue { composes: primary from "../HealthCartDock.module.css"; width: 100%; }
+.card :focus-visible, .planButton:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
+
+@media (min-width: 768px) {
+  .card { --inset: var(--space-20); }
+}
+@media (hover: hover) {
+  .card h3 a:hover, .links a:hover, .links button:hover { text-decoration: underline; }
+  .card:hover { box-shadow: var(--elevation-2); }
+  .testDetail:hover h3 { text-decoration: underline; text-underline-offset: var(--space-2); }
+  .planButton:hover { border-color: var(--color-primary); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card:nth-child(-n+6), .cartBody li { animation: arrive var(--duration-moderate) var(--ease-out) backwards; }
+  @keyframes arrive { from { opacity: 0; transform: translateY(var(--space-6)); } }
+}

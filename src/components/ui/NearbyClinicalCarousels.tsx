@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { procedureDoctorBookingHref } from "@/app/procedures/bookingLinks";
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HospitalCard } from "@/components/ui/HospitalCarousel";
 import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
@@ -154,9 +154,7 @@ export function NearbySpecialistsCarousel({
                   </div>
 
                   <Link
-                    href={
-                      procedureDoctorBookingHref(doc.name)
-                    }
+                    href={doctorCardBookingHref(doc)}
                     className={styles.bookBtn}
                   >
                     {actionLabel}

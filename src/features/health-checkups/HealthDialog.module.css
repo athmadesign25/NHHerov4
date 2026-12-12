@@ -1,10 +1,247 @@
-.dialog { width: min(calc(100% - var(--space-32)), calc(var(--space-128) * 4.5)); max-width: none; max-height: calc(100dvh - var(--space-48)); margin: auto; padding: 0; border: var(--space-1) solid var(--journey-paper-border); border-radius: var(--radius-xl); background: var(--journey-paper-glass); color: var(--color-text); backdrop-filter: blur(var(--space-20)); box-shadow: var(--elevation-5); overflow-y: auto; overscroll-behavior: contain; }
-.dialog::backdrop { background: rgba(var(--slate-900-rgb), .3); backdrop-filter: blur(var(--space-4)); }
+.dialog {
+  composes: modal from "../booking/shared/BookingOverlay.module.css";
+  --dialog-gutter: var(--space-24);
+  width: min(calc(100% - var(--space-32)), calc(var(--space-128) * 4.5));
+  max-width: none;
+  max-height: calc(100dvh - var(--space-48));
+  margin: auto;
+  padding: 0;
+  color: var(--color-text);
+  box-shadow: var(--elevation-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop { background: rgba(var(--navy-900-rgb), .5); backdrop-filter: blur(var(--space-8)); }
 .wide { width: min(calc(100% - var(--space-32)), var(--max-width)); }
-.body { padding: var(--space-24); }
-.header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-16); margin-bottom: var(--space-24); }
-.header h2 { font-size: var(--font-size-xl); line-height: var(--leading-snug); font-weight: 600; }
-.header button { display: grid; place-items: center; width: var(--space-40); height: var(--space-40); flex-shrink: 0; background: rgba(var(--white-rgb), .5); color: var(--color-text-secondary); border: 0; border-radius: var(--radius-full); cursor: pointer; transition: background var(--duration-fast); }
-.header button:hover { background: var(--color-surface); }
-.dialog :focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
-@media (max-width: 640px) { .body { padding: var(--space-16); } .header button { width: calc(var(--space-40) + var(--space-4)); height: calc(var(--space-40) + var(--space-4)); } }
+.dialog[data-slot-picker] { width: min(calc(100% - var(--space-32)), var(--booking-dock-max-width)); }
+.dialog[open]:has(.withFooter) { display: flex; flex-direction: column; overflow: hidden; }
+.withFooter { display: flex; flex-direction: column; min-height: 0; }
+.withFooter .content { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.footer { flex: none; padding: var(--space-16) var(--dialog-gutter); border-top: var(--space-1) solid var(--color-border-light); }
+.header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); padding: var(--space-16) var(--dialog-gutter); }
+.header h2 { margin: 0; min-width: 0; font-size: var(--booking-modal-heading-size); line-height: var(--leading-snug); font-weight: var(--booking-heading-weight); }
+.header h2:focus { outline: none; }
+.close { composes: modalControl from "../../components/ui/SheetCloseButton.module.css"; }
+.content { padding: 0 var(--dialog-gutter) var(--dialog-gutter); }
+.dialog :focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
+@media (max-width: 767px) {
+  .dialog, .dialog.wide, .dialog[data-slot-picker] {
+    --dialog-gutter: var(--space-20);
+    width: 100%;
+    max-height: calc(100dvh - var(--space-16));
+    margin: auto 0 0;
+    border: var(--booking-panel-stroke);
+    border-radius: var(--booking-panel-radius) var(--booking-panel-radius) 0 0;
+    background: var(--color-surface);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .dialog::backdrop { background: var(--scrim); backdrop-filter: none; }
+  .header { border-bottom: var(--booking-sheet-header-border); }
+  .header h2 { font-size: var(--booking-sheet-heading-size); }
+  .content { padding-top: var(--space-16); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .content { animation: reveal var(--duration-emphasis) var(--ease-out); }
+  .dialog::backdrop { animation: shade var(--duration-base) var(--ease-out); }
+  @keyframes reveal { from { opacity: 0; translate: 0 var(--space-6); } }
+  @keyframes shade { from { opacity: 0; } }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog { --booking-sheet-travel: var(--space-8); }
+  .dialog[data-sheet-exiting] { animation: dismiss var(--duration-base) var(--ease-standard) forwards; }
+  @keyframes dismiss { to { transform: translateY(var(--booking-sheet-travel)); opacity: 0; } }
+}
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .dialog { --booking-sheet-travel: 100%; }
+}
+@media (min-width: 768px) {
+  .dialog[data-side-panel] {
+    width: min(100%, calc(var(--space-128) * 3 + var(--space-64)));
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0 0 0 auto;
+    border-radius: 0;
+    background: var(--color-bg-card);
+  }
+  .dialog[data-side-panel] .withFooter,
+  .dialog[data-side-panel] .content { flex: 1; }
+}
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .dialog[data-side-panel][data-sheet-exiting] { animation-name: sideExit; }
+  @keyframes sideExit { to { translate: 100% 0; } }
+}
+
+.dialog[data-cart-sheet] {
+  --dialog-gutter: var(--space-20);
+  background: var(--color-bg-card);
+}
+.dialog[data-cart-sheet] .header {
+  justify-content: flex-start;
+  gap: var(--space-8);
+  padding: var(--space-12) var(--dialog-gutter);
+  border: 0;
+}
+.dialog[data-cart-sheet] .header h2 { flex: 1; }
+.dialog[data-cart-sheet] .content { padding-top: 0; }
+.dialog[data-cart-sheet] .footer { border: 0; padding: var(--space-12) var(--dialog-gutter) var(--space-20); }
+.cartBack {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--booking-close-target);
+  height: var(--booking-close-target);
+  margin-inline-start: calc(-1 * var(--space-12));
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  cursor: pointer;
+}
+.cartBack svg { width: var(--space-20); height: var(--space-20); }
+@media (min-width: 768px) {
+  .dialog[data-cart-sheet] {
+    width: min(100%, calc(var(--space-128) * 3 + var(--space-64) + var(--space-12)));
+    border: 0;
+  }
+}
+@media (hover: hover) {
+  .cartBack:hover { background: var(--color-bg-alt); }
+}
+
+.dialog[data-cart-sheet] .header[data-cart-cover] {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-block-size: clamp(var(--space-128), 22dvh, calc(var(--space-128) + var(--space-64)));
+  padding: var(--space-12) var(--dialog-gutter) var(--space-16);
+  overflow: hidden;
+  color: var(--color-text-inverse);
+  background: var(--navy-900);
+}
+.header[data-cart-cover]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to bottom, transparent, rgba(var(--navy-900-rgb), .12) 24%, rgba(var(--navy-900-rgb), .8) 64%, var(--navy-900));
+}
+.dialog[data-cart-sheet] .header[data-cart-cover] h2 {
+  flex: none;
+  margin-top: auto;
+  color: inherit;
+  font-size: var(--font-size-xl);
+  line-height: var(--leading-tight);
+}
+.header[data-cart-cover] .cartBack {
+  margin-inline-start: 0;
+  color: inherit;
+  background: rgba(var(--navy-900-rgb), .65);
+}
+.header[data-cart-cover] .cartBack:focus-visible { outline-color: currentColor; }
+@media (hover: hover) {
+  .header[data-cart-cover] .cartBack:hover { background: var(--navy-900); }
+}
+@media (forced-colors: active) {
+  .header[data-cart-cover] img, .header[data-cart-cover]::before { visibility: hidden; }
+}
+
+@media (min-width: 768px) {
+  .dialog[data-centred-cart] {
+    --dialog-gutter: calc(var(--booking-close-modal-inset) - var(--booking-chrome-stroke, var(--space-1)));
+    width: min(calc(100% - var(--booking-dock-gutter) * 2), var(--booking-dock-max-width));
+    height: fit-content;
+    max-height: calc(100dvh - var(--booking-dock-gutter) * 2);
+    margin: auto;
+    border: var(--booking-panel-stroke);
+    border-radius: var(--booking-panel-radius);
+    background: var(--booking-dialog-fill);
+  }
+  .dialog[data-centred-cart]:has([data-cart-cover]) { background: var(--booking-portrait-surface); }
+  .dialog[data-centred-cart]::backdrop {
+    background: var(--booking-backdrop-fill);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .dialog[data-centred-cart][open] { overflow: visible; }
+  .dialog[data-centred-cart]:not(:has([data-cart-cover])) { max-width: calc(var(--space-128) * 4); }
+  .dialog[data-centred-cart] .withFooter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    max-height: inherit;
+    border-radius: inherit;
+    overflow: hidden;
+  }
+  .dialog[data-centred-cart]:has([data-cart-cover]) .withFooter {
+    grid-template-columns: minmax(0, 32%) minmax(0, 1fr);
+  }
+  .dialog[data-centred-cart] .header,
+  .dialog[data-centred-cart] .header[data-cart-cover] { display: contents; color: var(--color-text); }
+  .dialog[data-centred-cart] .header::before { content: none; }
+  .dialog[data-centred-cart] .header > h2,
+  .dialog[data-centred-cart] .header[data-cart-cover] > h2,
+  .dialog[data-centred-cart] .header .titleRow {
+    grid-area: 1 / -2;
+    align-self: start;
+    margin: var(--dialog-gutter) calc(var(--booking-close-target) + var(--dialog-gutter)) var(--space-8) var(--dialog-gutter);
+    font-size: var(--booking-modal-heading-size);
+    line-height: var(--leading-snug);
+  }
+  .dialog[data-centred-cart] .content { grid-area: 2 / -2; }
+  .dialog[data-centred-cart] .footer {
+    grid-area: 3 / -2;
+    padding: var(--dialog-gutter);
+    border-top: var(--space-1) solid var(--color-border-light);
+  }
+  .dialog[data-centred-cart][data-cart-closing]::backdrop {
+    animation: shade var(--duration-emphasis) var(--ease-standard) reverse forwards;
+  }
+}
+
+.dialog[data-centred-cart] .content:has([data-edge-fades]) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dialog[data-cart-member] .withFooter[hidden] { display: none; }
+@media (min-width: 768px) {
+  .dialog[data-centred-cart][data-cart-member] {
+    width: min(calc(100% - var(--space-48)), calc(var(--space-128) * 4));
+    background: var(--booking-dialog-fill);
+  }
+  .dialog[data-cart-member]:has([data-cart-member-step="add"]) {
+    width: min(calc(100% - var(--space-48)), calc(var(--space-128) * 6));
+  }
+}
+
+@media (max-width: 767px) {
+  .dialog[data-centred-cart] { --dialog-gutter: calc(var(--booking-close-mobile-inset) - var(--booking-chrome-stroke)); }
+  .dialog[data-centred-cart] .footer { padding-block: var(--dialog-gutter); }
+  .dialog[data-centred-cart] .header,
+  .dialog[data-centred-cart] .header[data-cart-cover] { padding-block-start: var(--dialog-gutter); }
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  max-width: 100%;
+}
+.dialog[data-cart-sheet] .header .titleRow h2,
+.dialog .header .titleRow h2 {
+  flex: none;
+  margin: 0;
+}
+.header[data-cart-cover] .titleRow { margin-block-start: auto; }
+@media (max-width: 767px) {
+  .header[data-cart-cover] .titleRow { --cart-member-action: currentColor; }
+}
+@media (min-width: 768px) {
+  [data-side-panel]:not([data-centred-cart]) .header[data-cart-cover] .titleRow { --cart-member-action: currentColor; }
+}

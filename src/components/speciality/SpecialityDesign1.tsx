@@ -1,5 +1,6 @@
 "use client";
 
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -2451,7 +2452,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                         </div>
                       </div>
 
-                      <Link href={`/doctors/${doc.id}`} className={styles.refBookBtnWhite}>
+                      <Link href={doctorCardBookingHref({ ...doc, hospital: doc.loc, speciality: doc.spec })} className={styles.refBookBtnWhite}>
                         Book
                       </Link>
                     </div>

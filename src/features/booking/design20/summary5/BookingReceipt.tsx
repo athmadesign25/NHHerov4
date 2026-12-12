@@ -9,7 +9,7 @@ import type { design20Pricing } from "../pricing";
 import BookingAmount from "../previous/BookingAmount";
 import styles from "./BookingReceipt.module.css";
 
-export default function BookingReceipt({ pricing, headingId, payment, showHeading = true, defaultExpanded = false, collapsible = true, highlightSavings = false, savingsCopy }: { pricing: ReturnType<typeof design20Pricing>; headingId: string; showHeading?: boolean; defaultExpanded?: boolean; collapsible?: boolean; highlightSavings?: boolean; payment?: "online" | "hospital"; savingsCopy?: string }) {
+export default function BookingReceipt({ pricing, headingId, payment, showHeading = true, defaultExpanded = false, collapsible = true, highlightSavings = false, savingsCopy, feeLabel = "Consultation fee", coveredCopy = "Your appointment is fully covered." }: { pricing: ReturnType<typeof design20Pricing>; headingId: string; showHeading?: boolean; defaultExpanded?: boolean; collapsible?: boolean; highlightSavings?: boolean; payment?: "online" | "hospital"; savingsCopy?: string; feeLabel?: string; coveredCopy?: string }) {
   const reduced = useReducedMotion();
   const [disclosed, setExpanded] = useState(defaultExpanded);
   const expanded = !collapsible || disclosed;
@@ -58,7 +58,7 @@ export default function BookingReceipt({ pricing, headingId, payment, showHeadin
             transition={{ height: { duration: reduced ? 0 : duration.slow, ease: ease.out }, opacity: { duration: reduced ? 0 : duration.base, ease: ease.out } }}
             aria-hidden={!expanded} inert={!expanded}>
           <dl className={styles.breakdown} aria-label="Bill details">
-            <div><dt>Consultation fee</dt><dd>{pricing.base}</dd></div>
+            <div><dt>{feeLabel}</dt><dd>{pricing.base}</dd></div>
             {pricing.hasRegistrationFee && <div><dt>One-time registration fee</dt><dd>{pricing.registrationFee}</dd></div>}
             <AnimatePresence initial={false} mode="popLayout">
               {benefitRows.map(row => <motion.div key={row.id} layout={rowLayout} className={styles.saving}
@@ -87,7 +87,7 @@ export default function BookingReceipt({ pricing, headingId, payment, showHeadin
       >
         {highlightSavings && <span key={pricing.discount} className={styles.savingsShimmer} aria-hidden="true" />}
         <p className={styles.savingsRow}>{savingsCopy ?? <>{payment ? "You saved " : "You’re saving "}<BookingAmount value={pricing.discount} animated /> on this booking!</>}</p>
-        {covered && <p className={styles.coverage}>No payment required. {coveredBy ? `Covered by ${coveredBy}.` : "Your appointment is fully covered."}</p>}
+        {covered && <p className={styles.coverage}>No payment required. {coveredBy ? `Covered by ${coveredBy}.` : coveredCopy}</p>}
       </motion.div>}
     </AnimatePresence>
   </motion.div>;
