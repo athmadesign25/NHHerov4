@@ -48,7 +48,3 @@
   .title a:hover { text-decoration: underline; text-underline-offset: var(--space-2); }
   .add:hover:enabled { background: var(--color-primary); color: var(--color-text-inverse); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .card:nth-child(-n+6) { animation: arrive var(--duration-slow) var(--ease-out) backwards; }
-  @keyframes arrive { from { opacity: 0; transform: translateY(var(--space-12)); } }
-}

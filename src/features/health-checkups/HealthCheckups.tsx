@@ -1,5 +1,7 @@
 "use client";
 
+import ResultCardGrid from "@/components/ui/ResultCardGrid";
+
 import { bookingPageStyles, reviewPageStyles, guidedSummaryStyles } from "@/features/booking/shared/paymentStyles";
 import { outcomePageStyles } from "@/features/booking/shared/BookingConfirmation";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -296,6 +298,7 @@ export default function HealthCheckups() {
     showNotice(next.message ?? `${pendingPackage.name} added to your cart.`, next.ids.includes(pendingPackage.id), visitPlan && !next.message);
     setPendingPackage(null);
   }
+  const resultKey = JSON.stringify([facilityId, tab, category, query.trim()]);
   function renderItem(item: HealthItem, index: number) {
     return <HealthItemCard key={item.id} item={item} eager={index === 0} selected={ids.includes(item.id)} included={Boolean(selectedPackage?.includedTestIds.includes(item.id))} onAdd={source => add(item, source)} onDetails={() => openDetails(item)} />;
   }
@@ -428,8 +431,8 @@ export default function HealthCheckups() {
           {!searching && categories.length > 2 && <div className={`${styles.categories} ${styles.typeFilters}`} role="group" aria-label="Filter by focus">{categories.map(value => <button type="button" className={chip.chip} key={value} aria-pressed={category === value} onClick={() => setCategory(category === value ? "All" : value)}>{value}{value !== "All" && category === value && <X size={14} aria-hidden />}</button>)}</div>}
           <div className={styles.results} aria-live="polite" aria-atomic="false">
             {visible.length ? <>
-              {packages.length > 0 && <section aria-label="Health packages"><h2 className={searching ? styles.groupHeading : styles.srOnly}>Health packages</h2><div className={styles.grid}>{packages.map(renderItem)}</div></section>}
-              {tests.length > 0 && <section aria-label="Lab tests"><h2 className={searching ? styles.groupHeading : styles.srOnly}>Lab tests</h2><div className={styles.testList}>{tests.map(renderItem)}</div></section>}
+              {packages.length > 0 && <section aria-label="Health packages"><h2 className={searching ? styles.groupHeading : styles.srOnly}>Health packages</h2><ResultCardGrid resultKey={resultKey} className={styles.grid}>{packages.map(renderItem)}</ResultCardGrid></section>}
+              {tests.length > 0 && <section aria-label="Lab tests"><h2 className={searching ? styles.groupHeading : styles.srOnly}>Lab tests</h2><ResultCardGrid resultKey={resultKey} className={styles.testList}>{tests.map(renderItem)}</ResultCardGrid></section>}
             </> : <div className={styles.empty}><Search size={28} aria-hidden /><h2>{searching ? "No matching packages or tests" : `No ${tab === "package" ? "packages" : "lab tests"} listed at this centre`}</h2><p>{searching ? "Try a different name or clear your search." : "Explore the other services or choose another centre."}</p>{searching && <button type="button" className={styles.textButton} onClick={() => { setQuery(""); setCategory("All"); }}>Clear search</button>}<button type="button" className={styles.textButton} onClick={() => openFacilityPicker()}>Choose another centre</button></div>}
           </div>
           <p className={styles.catalogNote}>Packages and tests vary by centre. View details for inclusions and preparation.</p>

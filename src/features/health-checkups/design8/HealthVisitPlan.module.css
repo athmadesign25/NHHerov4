@@ -151,6 +151,6 @@
   .planButton:hover { border-color: var(--color-primary); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .card:nth-child(-n+6), .cartBody li { animation: arrive var(--duration-moderate) var(--ease-out) backwards; }
+  .cartBody li { animation: arrive var(--duration-moderate) var(--ease-out) backwards; }
   @keyframes arrive { from { opacity: 0; transform: translateY(var(--space-6)); } }
 }

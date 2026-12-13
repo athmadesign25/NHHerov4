@@ -1,5 +1,7 @@
 "use client";
 
+import ResultCardGrid from "@/components/ui/ResultCardGrid";
+
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { Building2, Search, X, History, Heart, Droplets, Sparkles, UserRound, Activity } from "lucide-react";
 import HealthCatalogueSearch from "./HealthCatalogueSearch";
@@ -79,6 +81,7 @@ export default function HealthListing3(props: Props) {
   const visible = catalog.filter(item => searching ? matchesHealthQuery(item, query) : item.kind === tab
     && (activeCategory === "All" || (activeCategory === "booked"
       ? bookedIds.includes(item.id) : healthCategories(item).some(value => value === activeCategory))));
+  const resultKey = JSON.stringify([facility?.id, tab, activeCategory, query.trim()]);
   const typeLabel = searching ? "packages and tests" : tab === "package" ? "health packages" : "lab tests";
 
   useEffect(() => {
@@ -148,8 +151,8 @@ export default function HealthListing3(props: Props) {
         <p className={styles.srOnly} role="status">{visible.length ? `${visible.length} ${typeLabel} available` : !catalog.length ? "Catalogue unavailable for this centre" : `No matching ${typeLabel}`}</p>
         {visible.length ? searching ? <div className={styles.resultGroups}>{(["package", "test"] as const).map(kind => {
           const matches = visible.filter(item => item.kind === kind);
-          return matches.length > 0 && <section key={kind} aria-labelledby={`${panelId}-${kind}`}><h3 id={`${panelId}-${kind}`} className={styles.groupHeading}>{kind === "package" ? "Health packages" : "Lab tests"}</h3><div className={kind === "test" ? testGrid : packageGrid}>{matches.map(renderItem)}</div></section>;
-        })}</div> : <div className={tab === "test" ? testGrid : packageGrid}>{visible.map(renderItem)}</div> : <section className={styles.empty}>
+          return matches.length > 0 && <section key={kind} aria-labelledby={`${panelId}-${kind}`}><h3 id={`${panelId}-${kind}`} className={styles.groupHeading}>{kind === "package" ? "Health packages" : "Lab tests"}</h3><ResultCardGrid resultKey={resultKey} className={kind === "test" ? testGrid : packageGrid}>{matches.map(renderItem)}</ResultCardGrid></section>;
+        })}</div> : <ResultCardGrid resultKey={resultKey} className={tab === "test" ? testGrid : packageGrid}>{visible.map(renderItem)}</ResultCardGrid> : <section className={styles.empty}>
           <Search aria-hidden /><h2>{!catalog.length ? "Catalogue unavailable for this centre" : searching || activeCategory !== "All" ? `No matching ${typeLabel}` : `No ${typeLabel} listed here`}</h2>
           <p>{!catalog.length ? "We can’t show packages and tests for this centre yet. Choose another centre to browse." : searching ? "Try a different name, or clear your search." : activeCategory !== "All" ? "Try another health focus or view all results." : "Try another centre or explore the other services."}</p>
           <div>{catalog.length > 0 && (activeCategory !== "All" ? <button type="button" className={styles.textAction} onClick={() => onCategory("All")}>Clear health focus</button> : searching ? <button type="button" className={styles.textAction} onClick={() => onQuery("")}>Clear search</button> : <button type="button" className={styles.textAction} onClick={() => browse(tab === "package" ? "test" : "package")}>{tab === "package" ? "Browse lab tests" : "Browse health packages"}</button>)}

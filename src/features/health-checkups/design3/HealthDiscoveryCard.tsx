@@ -3,9 +3,7 @@
 import { useId } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
 import { Building2, CalendarDays, History } from "lucide-react";
-import { duration, ease } from "@/lib/motion";
 import { money, type HealthItem } from "../catalog";
 import { healthCardContent } from "../healthCardContent";
 import { healthItemDetailHref } from "../healthDetailTypes";
@@ -36,14 +34,12 @@ function itemImage(item: HealthItem) {
 /** Source facts lead; imagery and the purchase action support the decision. */
 export default function HealthDiscoveryCard({ item, eager = false, selected, included, onAdd, onDetails, onTests, previouslyBooked = false }: Props) {
   const titleId = useId();
-  const reducedMotion = useReducedMotion();
   const hasPrice = Number.isFinite(item.price) && item.price >= 0;
   const { originalPrice, testCount, highlights, samples, preparation, reportTime } = healthCardContent(item);
   const shortDescription = !highlights.length && item.description.trim().length <= 110 ? item.description.trim() : "";
   const selectedLabel = included ? "Included" : selected ? "Added" : "Add";
 
-  return <motion.article className={styles.card} data-kind={item.kind} data-selected={selected || undefined} aria-labelledby={titleId}
-    initial={reducedMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: duration.emphasis, ease: ease.out }}>
+  return <article className={styles.card} data-kind={item.kind} data-selected={selected || undefined} aria-labelledby={titleId}>
     <div className={styles.content}>
       {previouslyBooked && <span className={styles.history}><History aria-hidden />Booked before</span>}
       <div className={styles.intro}>
@@ -91,5 +87,5 @@ export default function HealthDiscoveryCard({ item, eager = false, selected, inc
           {selectedLabel}
         </button>
     </footer>
-  </motion.article>;
+  </article>;
 }
