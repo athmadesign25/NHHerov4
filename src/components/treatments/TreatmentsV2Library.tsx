@@ -215,9 +215,9 @@ export default function TreatmentsV2Library() {
           { value: "100K+", label: "Complex Surgeries" },
         ]}
         rightFocal
-        backgroundImage="/images/clinical-library/nh-palette/warm/procedures.webp"
-        mobileBackgroundImage="/images/clinical-library/nh-palette/warm/procedures-mobile-portrait.webp"
-        imageAlt="A surgeon preparing for a procedure"
+        backgroundImage="/images/listings/heroes/procedures-hero-16x9.webp"
+        mobileBackgroundImage="/images/listings/phone/procedures-phone-9x16.webp"
+        imageAlt="The surgical team prepares an operating theatre before a case."
         fullFoldBelowId="procedures-directory"
       />
 

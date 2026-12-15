@@ -3,6 +3,8 @@
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
+import { getMedhaImages } from "@/data/medhaLibraryImages";
+import ProcedureInfographic from "@/components/ui/ProcedureInfographic";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -157,6 +159,8 @@ export default function DiseaseDetailPage({ params }: PageProps) {
     { value: "100K+", label: "Cases Treated" },
   ];
 
+  const media = getMedhaImages("diseases", detail.slug);
+
   return (
     <motion.div
       className={styles.detailPageContainer}
@@ -165,8 +169,10 @@ export default function DiseaseDetailPage({ params }: PageProps) {
       {/* ─── DETAIL HERO (ALIGNED TO PROCEDURE SOURCE OF TRUTH) ────────────── */}
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
         <DetailReadingHero
+          warmPhoto
           style={heroMotionStyle}
           image={warmClinicalImage(detail.heroImage, "hero")}
+          imageAlt={detail.heroCaption}
           parent={{ label: "Diseases & Conditions", href: "/diseases" }}
           title={detail.heroTitle}
           currentLabel={detail.shortTitle}
@@ -276,6 +282,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                     { label: "Care Approach", value: detail.metrics.treatmentApproach },
                   ]}
                 />
+                <ProcedureInfographic image={media?.panels["overview"]} />
               </section>
 
               {/* SECTION: Symptoms */}
@@ -285,6 +292,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                   Recognizing the clinical manifestations of {detail.shortTitle} allows for early intervention and better preservation of functional health:
                 </DetailParagraph>
                 <DetailBulletList items={detail.symptoms} marginTop="sm" />
+                <ProcedureInfographic image={media?.panels["symptoms"]} />
               </section>
 
               {/* SECTION: Causes & Risk Factors */}
@@ -301,6 +309,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                     </div>
                   ))}
                 </div>
+                <ProcedureInfographic image={media?.panels["risk-factors"]} />
               </section>
 
               {/* SECTION: Diagnostic Protocols */}
@@ -317,19 +326,20 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                 />
 
                 <ClinicalEditorialFigures
-                  items={[
+                  items={media?.figures ?? [
                     {
-                      src: warmClinicalImage(detail.heroImage, "hero") || "/images/procedures/procedure_mri.png",
-                      alt: `${detail.shortTitle} clinical overview`,
-                      caption: `Pathophysiology & Clinical Assessment · ${detail.shortTitle}`,
+                      src: warmClinicalImage(detail.heroImage, "hero"),
+                      alt: detail.heroCaption ?? `${detail.shortTitle} clinical overview`,
+                      caption: detail.heroCaption ?? `Pathophysiology & Clinical Assessment · ${detail.shortTitle}`,
                     },
-                    {
-                      src: "/images/procedures/procedure_mri.png",
-                      alt: `${detail.shortTitle} diagnostic imaging`,
-                      caption: `High-Resolution Diagnostic Staging & Multidisciplinary Review (${detail.speciality})`,
-                    },
+                    ...(detail.figureImage ? [{
+                      src: detail.figureImage,
+                      alt: detail.figureCaption ?? `${detail.shortTitle} diagnostic imaging`,
+                      caption: detail.figureCaption ?? `High-Resolution Diagnostic Staging & Multidisciplinary Review (${detail.speciality})`,
+                    }] : []),
                   ]}
                 />
+                <ProcedureInfographic image={media?.panels["diagnostics"]} />
               </section>
 
               {/* SECTION: Treatment Protocols */}
@@ -346,6 +356,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                     </div>
                   ))}
                 </div>
+                <ProcedureInfographic image={media?.panels["treatments"]} />
               </section>
 
               {/* SECTION: Recommended Specialists Carousel (Modular & Softened Gradient) */}

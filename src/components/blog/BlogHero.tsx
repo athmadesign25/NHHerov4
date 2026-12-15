@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import { getArticleSlotPhoto } from "@/data/articlesDirectoryData";
 import styles from "./BlogHero.module.css";
 
 interface SubBlogCard {
@@ -59,7 +60,7 @@ export default function BlogHero() {
       {/* Background Main Blog Image with Scrim */}
       <div className={styles.heroBg}>
         <Image
-          src={FEATURED_MAIN_BLOG.image}
+          src={getArticleSlotPhoto(FEATURED_MAIN_BLOG.slug, "heroImage", FEATURED_MAIN_BLOG.image)}
           alt={FEATURED_MAIN_BLOG.title}
           fill
           priority
@@ -148,7 +149,7 @@ export default function BlogHero() {
                 <Link href={`/blog/${card.slug}`} className={styles.procedureStyleCard}>
                   {/* Full Card Image Background */}
                   <Image
-                    src={card.image}
+                    src={getArticleSlotPhoto(card.slug, "cardImage", card.image)}
                     alt={card.title}
                     fill
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"

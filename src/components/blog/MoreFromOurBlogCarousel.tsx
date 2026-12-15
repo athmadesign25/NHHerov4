@@ -106,7 +106,7 @@ export default function MoreFromOurBlogCarousel({
     const selection = chosen.length >= 6 ? chosen : [...chosen, ...additional].slice(0, 8);
     return selection.map(item => ({
       href: `/blog/${item.slug}`, title: item.title, category: item.category,
-      image: warmClinicalImage(item.image || "/images/articles/blog_heart_health.png", "card"),
+      image: item.cardImage ?? warmClinicalImage(item.image || "/images/articles/blog_heart_health.png", "card"),
       publishedDate: item.publishedDate, author: item.author, authorAvatar: item.authorAvatar,
       description: buildCardHoverReading([item.overview, item.summary, item.sections?.[0]?.body]),
       action: "Read more",

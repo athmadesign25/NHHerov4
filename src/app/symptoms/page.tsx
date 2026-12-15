@@ -157,9 +157,9 @@ export default function SymptomsLibraryPage() {
         subtext="Identify warning signs, understand potential medical causes, and find the right specialist for early diagnosis and treatment across 24×7 Narayana Health care networks."
         parameters={HERO_ANALYTICS_PARAMETERS}
         rightFocal
-        backgroundImage="/images/clinical-library/nh-palette/warm/symptoms.webp"
-        mobileBackgroundImage="/images/clinical-library/nh-palette/warm/symptoms-mobile-portrait.webp"
-        imageAlt="A patient describing her symptoms at a consultation"
+        backgroundImage="/images/listings/heroes/symptoms-hero-16x9.webp"
+        mobileBackgroundImage="/images/listings/phone/symptoms-phone-9x16.webp"
+        imageAlt="A family physician listens to a woman and her daughter."
         fullFoldBelowId="symptoms-directory"
       />
 
@@ -262,7 +262,7 @@ export default function SymptomsLibraryPage() {
                           heading="h2"
                           title={item.title}
                           category={item.speciality}
-                          image={warmClinicalImage(item.image, "card")}
+                          image={item.cardImage ?? warmClinicalImage(item.image, "card")}
                           description={buildCardHoverReading([
                             item.overview,
                             item.summary,

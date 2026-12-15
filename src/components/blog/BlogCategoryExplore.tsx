@@ -241,7 +241,7 @@ export default function BlogCategoryExplore({
                   <LibraryPhotoCard
                     title={article.title}
                     category={article.category}
-                    image={warmClinicalImage(article.image || "/images/articles/blog_heart_health.png", "card")}
+                    image={article.cardImage ?? warmClinicalImage(article.image || "/images/articles/blog_heart_health.png", "card")}
                     description={buildCardHoverReading([article.overview, article.summary, article.sections?.[0]?.body])}
                     badge={article.publishedDate}
                     metadata={<CardAuthor name={article.author} avatar={article.authorAvatar} />}

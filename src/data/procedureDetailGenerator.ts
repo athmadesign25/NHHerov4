@@ -53,6 +53,14 @@ export interface ProcedureDetailData {
   speciality: string;
   specialitySlug: string;
   heroImage: string;
+  /** Complementary photograph shown in the editorial figure pair. */
+  figureImage?: string;
+  /** Description of the hero in the editorial figure pair. */
+  heroCaption?: string;
+  /** Description of the complementary editorial photograph. */
+  figureCaption?: string;
+  phoneImage?: string;
+  infographics?: import("./treatmentsProceduresData").ProcedureInfographics;
   heroTitle: string;
   heroSubtitle: string;
   leadParagraph: string;
@@ -472,6 +480,11 @@ export function getProcedureDetailData(slug: string): ProcedureDetailData {
       speciality: proc.speciality,
       specialitySlug: proc.specialitySlug,
       heroImage: proc.heroImage ?? proc.image,
+      figureImage: proc.figureImage,
+      heroCaption: proc.heroCaption,
+      figureCaption: proc.figureCaption,
+      phoneImage: proc.phoneImage,
+      infographics: proc.infographics,
       heroTitle: proc.title,
       heroSubtitle: proc.summary,
       leadParagraph: HEART_TRANSPLANT_DETAIL.leadParagraph,
@@ -581,7 +594,7 @@ export function getProcedureDetailData(slug: string): ProcedureDetailData {
       anesthesia: "General / Regional Anesthesia",
     };
   }
-  const symptomsList = SYMPTOMS_DICTIONARY[slug] || SYMPTOMS_DICTIONARY.default;
+  const symptomsList = SYMPTOMS_DICTIONARY[slug] || SYMPTOMS_DICTIONARY[proc.comparisonOf ?? ""] || SYMPTOMS_DICTIONARY.default;
   const baseDocsList = SPECIALTY_DOCTORS_MAP[proc.specialitySlug] || SPECIALTY_DOCTORS_MAP.default;
   const docsList =
     baseDocsList.length >= 6
@@ -610,6 +623,11 @@ export function getProcedureDetailData(slug: string): ProcedureDetailData {
     speciality: proc.speciality,
     specialitySlug: proc.specialitySlug,
     heroImage: proc.heroImage ?? proc.image,
+    figureImage: proc.figureImage,
+    heroCaption: proc.heroCaption,
+    figureCaption: proc.figureCaption,
+    phoneImage: proc.phoneImage,
+    infographics: proc.infographics,
     heroTitle: proc.title,
     heroSubtitle: proc.summary,
     leadParagraph: `${proc.overview} At Narayana Health, multidisciplinary surgical boards employ advanced minimally invasive technologies, high-precision imaging, and structured clinical pathways to achieve superior patient outcomes with rapid post-operative recovery.`,
