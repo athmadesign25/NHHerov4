@@ -149,9 +149,9 @@ export default function DiseasesLibraryPage() {
         subtext="Authoritative clinical guides to symptoms, causes, staging, and advanced surgical and medical interventions across Narayana Health&apos;s multidisciplinary centers of excellence."
         parameters={HERO_ANALYTICS_PARAMETERS}
         rightFocal
-        backgroundImage="/images/clinical-library/nh-palette/warm/diseases.webp"
-        mobileBackgroundImage="/images/clinical-library/nh-palette/warm/diseases-mobile-portrait.webp"
-        imageAlt="A physician discussing care with a patient"
+        backgroundImage="/images/listings/heroes/diseases-hero-16x9.webp"
+        mobileBackgroundImage="/images/listings/phone/diseases-phone-9x16.webp"
+        imageAlt="A specialist discusses a care plan with a couple."
         fullFoldBelowId="diseases-directory"
       />
 
@@ -254,7 +254,7 @@ export default function DiseasesLibraryPage() {
                           heading="h2"
                           title={item.title}
                           category={item.speciality}
-                          image={warmClinicalImage(item.image, "card")}
+                          image={item.cardImage ?? warmClinicalImage(item.image, "card")}
                           description={buildCardHoverReading([
                             item.overview,
                             item.summary,

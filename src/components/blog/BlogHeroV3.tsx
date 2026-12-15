@@ -31,8 +31,9 @@ export default function BlogHeroV3() {
         subtext="Explore peer-reviewed medical articles, preventive health checklists, symptom explainers, and recovery stories authored by senior Narayana Health specialists."
         parameters={BLOG_HERO_STATS}
         rightFocal
-        backgroundImage="/images/clinical-library/nh-palette/warm/report.webp"
-        imageAlt="Medical editor reviewing health journal articles"
+        backgroundImage="/images/listings/heroes/blog-hero-16x9.webp"
+        mobileBackgroundImage="/images/listings/phone/blog-phone-9x16.webp"
+        imageAlt="A woman reads on her tablet with a cup of tea beside her."
         fullFoldBelowId="featured-blogs"
       />
       <div

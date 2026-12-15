@@ -895,7 +895,7 @@ function SpecialityProcedureCard({ item }: { item: TreatmentProcedureItem }) {
       <img
         alt={item.shortTitle || item.title}
         loading="lazy"
-        src={item.image}
+        src={item.cardImage ?? item.image}
         className={styles.cardImage}
       />
       <div className={styles.cardOverlay} />

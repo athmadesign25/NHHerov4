@@ -1,3 +1,5 @@
+import { getSpecialityMeta, normalizeSpecialitySlug } from "@/data/specialities";
+
 // --- Types ---
 
 export interface ApiDoctor {
@@ -349,6 +351,8 @@ export function inferGender(doctorName: string | null | undefined): "male" | "fe
 
 function getSpecialityImage(specialityName: string): string {
   if (!specialityName) return DEFAULT_SPECIALITY_IMAGE;
+  const card = getSpecialityMeta(normalizeSpecialitySlug(slugify(specialityName)))?.cardImage;
+  if (card) return card;
   // Exact match
   if (SPECIALITY_JPEG_MAP[specialityName]) return SPECIALITY_JPEG_MAP[specialityName];
   // Case-insensitive keyword match

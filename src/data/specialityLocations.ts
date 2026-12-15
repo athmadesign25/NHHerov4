@@ -149,7 +149,7 @@ export function getSpecialityLocation(cityParam: string, specialityParam: string
       name: doctor.name, designation: doctor.designation, speciality: doctor.speciality, experience: doctor.experience,
       hospital: doctor.hospital, image: doctor.img, profileHref: doctorProfilePath(doctor),
     }));
-  const treatments = TREATMENTS_PROCEDURES_DATA.filter(item => config.treatmentSlugs.includes(item.specialitySlug));
+  const treatments = TREATMENTS_PROCEDURES_DATA.filter(item => config.treatmentSlugs.includes(item.specialitySlug) && !item.comparisonOf);
 
   const authored = AUTHORED[`${citySlug(city)}/${config.slug}`];
   const emergency = emergencyLocations.find(item => item.slug === citySlug(city));

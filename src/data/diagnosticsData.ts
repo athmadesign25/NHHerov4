@@ -26,6 +26,16 @@ export interface DiagnosticItem {
   summary: string;
   overview: string;
   image: string;
+  /** Portrait photo for listings and related cards. */
+  cardImage?: string;
+  /** Wide photo for the detail hero and lead figure. */
+  heroImage?: string;
+  /** Complementary photograph shown in the editorial figure pair. */
+  figureImage?: string;
+  /** Description of the hero in the editorial figure pair. */
+  heroCaption?: string;
+  /** Description of the complementary editorial photograph. */
+  figureCaption?: string;
   whyItIsDone: string[];
   preparationInstructions: string[];
   testProcedure: string;
@@ -49,6 +59,11 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     summary: "Instant high-definition radiographic imaging of lungs, heart silhouette, mediastinum, ribs, and diaphragm.",
     overview: "A digital chest X-ray is the fundamental frontline imaging test used to evaluate respiratory symptoms, rule out pneumonia, identify pleural effusion, assess cardiomegaly (enlarged heart), and screen for pulmonary tuberculosis.",
     image: "/images/clinical-library/nh-palette/xray.webp",
+    cardImage: "/images/diagnostics/cards/digital-chest-x-ray-card.webp",
+    heroImage: "/images/diagnostics/heroes/digital-chest-x-ray-hero-16x9.webp",
+    figureImage: "/images/diagnostics/figures/digital-chest-x-ray-figure-16x10.webp",
+    heroCaption: "A radiographer positions a patient against the upright chest X-ray detector.",
+    figureCaption: "A patient removes his necklace before a chest X-ray.",
     whyItIsDone: [
       "Investigating persistent cough, shortness of breath, or chest pain",
       "Screening for pneumonia, bronchitis, and lung infections",
@@ -80,6 +95,11 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     summary: "Ultra-high-definition non-radiation magnetic resonance imaging for neuro, spine, musculo-skeletal, and soft tissue anatomy.",
     overview: "Using a 3.0 Tesla magnetic field with zero ionizing radiation, this scan produces sub-millimeter anatomical cross-sections of the brain, spinal cord, soft tissue tumors, and joint cartilage with unmatched diagnostic clarity.",
     image: "/images/clinical-library/nh-palette/mri.webp",
+    cardImage: "/images/diagnostics/cards/3-tesla-multiparametric-mri-card.webp",
+    heroImage: "/images/diagnostics/heroes/3-tesla-multiparametric-mri-hero-16x9.webp",
+    figureImage: "/images/diagnostics/figures/3-tesla-multiparametric-mri-figure-16x10.webp",
+    heroCaption: "A radiographer checks the head coil as the patient lies on the MRI table.",
+    figureCaption: "A radiographer shows ear protection to a patient preparing for an MRI.",
     whyItIsDone: [
       "Diagnosing acute and old strokes, brain aneurysms, and tumors",
       "Detailed imaging of spinal disc herniations, cord compression, and sciatica",
@@ -111,6 +131,11 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     summary: "Non-invasive coronary artery imaging detecting arterial stenosis, soft plaque, and Agatston calcium score in 5 heartbeats.",
     overview: "Cardiac CT Angiography visualizes the coronary arteries non-invasively using ECG-gated ultrafast multi-slice scanning. It accurately rules out coronary blockages in low-to-intermediate risk chest pain patients without invasive catheterization.",
     image: "/images/clinical-library/nh-palette/chest-imaging.webp",
+    cardImage: "/images/diagnostics/cards/128-slice-cardiac-ct-angiography-card.webp",
+    heroImage: "/images/diagnostics/heroes/128-slice-cardiac-ct-angiography-hero-16x9.webp",
+    figureImage: "/images/diagnostics/figures/128-slice-cardiac-ct-angiography-figure-16x10.webp",
+    heroCaption: "A technologist checks the contrast connection before a cardiac CT scan.",
+    figureCaption: "A patient presses gauze to his arm after the contrast cannula is removed.",
     whyItIsDone: [
       "Evaluating atypical chest pain or unexplained shortness of breath",
       "Calculating Agatston coronary calcium score for preventive risk assessment",
@@ -142,6 +167,11 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     summary: "Sub-millimeter metabolic molecular PET combined with high-resolution anatomical CT for cancer detection and staging.",
     overview: "Digital PET-CT combines functional metabolic uptake of radiotracers like Fluorodeoxyglucose (18F-FDG) with cross-sectional anatomical CT to pinpoint active cellular malignancy, evaluate treatment response, and detect recurrent tumors.",
     image: "/images/clinical-library/nh-palette/pet-ct.webp",
+    cardImage: "/images/procedures/cards/pet-ct-molecular-imaging-card.webp",
+    heroImage: "/images/procedures/heroes/pet-ct-molecular-imaging-hero-16x9.webp",
+    figureImage: "/images/procedures/figures/pet-ct-molecular-imaging-figure-16x10.webp",
+    heroCaption: "A radiographer positions a patient on the PET-CT couch.",
+    figureCaption: "A technologist prepares the patient's tracer injection before the scan.",
     whyItIsDone: [
       "Accurate staging of known cancers before surgery or chemotherapy",
       "Assessing early metabolic response during chemotherapy or immunotherapy",
@@ -173,6 +203,11 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     summary: "Real-time ultrasound evaluation of heart chambers, ejection fraction (EF), cardiac valves, and blood flow velocity.",
     overview: "A 2D Echo uses harmless high-frequency ultrasound waves to measure left ventricular ejection fraction, detect valve regurgitation or stenosis, evaluate wall motion abnormalities, and detect pericardial effusion.",
     image: "/images/clinical-library/nh-palette/echo.webp",
+    cardImage: "/images/procedures/cards/echocardiography-card.webp",
+    heroImage: "/images/procedures/heroes/echocardiography-hero-16x9.webp",
+    figureImage: "/images/procedures/figures/echocardiography-figure-16x10.webp",
+    heroCaption: "A sonographer places an ultrasound probe on the patient's chest.",
+    figureCaption: "A patient wipes away ultrasound gel after the heart scan.",
     whyItIsDone: [
       "Assessing heart pumping efficiency and ejection fraction (normal 55-65%)",
       "Diagnosing heart valve diseases (mitral/aortic stenosis or regurgitation)",
@@ -204,6 +239,11 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     summary: "Direct visual examination of esophagus, stomach lining, and duodenum with optical zoom and targeted biopsy.",
     overview: "An upper endoscopy uses a slender, flexible tube with a high-definition camera to examine the upper digestive tract. It detects acid reflux damage, gastritis, peptic ulcers, H. pylori, and early tumors, with rapid tissue biopsy.",
     image: "/images/clinical-library/nh-palette/endoscopy.webp",
+    cardImage: "/images/diagnostics/cards/diagnostic-upper-gi-endoscopy-card.webp",
+    heroImage: "/images/diagnostics/heroes/diagnostic-upper-gi-endoscopy-hero-16x9.webp",
+    figureImage: "/images/diagnostics/figures/diagnostic-upper-gi-endoscopy-figure-16x10.webp",
+    heroCaption: "A nurse supports a patient lying on his side for an upper endoscopy.",
+    figureCaption: "A nurse shows a patient the mouth guard before gastroscopy.",
     whyItIsDone: [
       "Investigating persistent acidity, chronic heartburn, or indigestion",
       "Evaluating difficulty or pain during swallowing (dysphagia/odynophagia)",
@@ -235,6 +275,11 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     summary: "Precision serum creatinine, BUN, electrolytes (Na, K, Cl), and urine albumin-to-creatinine ratio (UACR).",
     overview: "This comprehensive biochemical profile calculates your exact estimated Glomerular Filtration Rate (eGFR) and detects microscopic kidney damage years before irreversible symptoms manifest.",
     image: "/images/clinical-library/nh-palette/kidney-panel.webp",
+    cardImage: "/images/diagnostics/cards/kidney-function-test-microalbumin-card.webp",
+    heroImage: "/images/diagnostics/heroes/kidney-function-test-microalbumin-hero-16x9.webp",
+    figureImage: "/images/diagnostics/figures/kidney-function-test-microalbumin-figure-16x10.webp",
+    heroCaption: "A scientist loads blood tubes beside a urine specimen at a chemistry analyser.",
+    figureCaption: "A patient hands over a sealed urine specimen after his blood draw.",
     whyItIsDone: [
       "Routine screening for all individuals with diabetes or hypertension",
       "Evaluating leg puffiness, facial edema, or dark frothy urine",
@@ -266,6 +311,11 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     summary: "Measurement of Total & Direct Bilirubin, SGOT/AST, SGPT/ALT, Alkaline Phosphatase (ALP), Total Protein, and Albumin.",
     overview: "The liver function test assesses hepatocyte integrity, biliary excretion, and synthetic capability. Elevated transaminases indicate liver inflammation or fatty liver, while elevated alkaline phosphatase suggests biliary tract obstruction.",
     image: "/images/clinical-library/nh-palette/liver-panel.webp",
+    cardImage: "/images/diagnostics/cards/liver-function-profile-lft-card.webp",
+    heroImage: "/images/diagnostics/heroes/liver-function-profile-lft-hero-16x9.webp",
+    figureImage: "/images/diagnostics/figures/liver-function-profile-lft-figure-16x10.webp",
+    heroCaption: "A phlebotomist draws blood from a seated woman's supported arm.",
+    figureCaption: "A clinician reviews the liver test results and medicines the patient brought in.",
     whyItIsDone: [
       "Investigating jaundice, dark urine, pale stools, or right upper belly pain",
       "Screening for Fatty Liver Disease (NAFLD / NASH) and metabolic syndrome",
@@ -297,6 +347,11 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     summary: "Ultra-thin 0.5mm to 1mm volumetric CT slices of lung parenchyma detecting early interstitial lung disease, COVID sequelae, and bronchiectasis.",
     overview: "HRCT Chest is the gold-standard modality for visualizing the fine architecture of lung tissue. It identifies ground-glass opacities, honeycombing, emphysematous bullae, and airway remodeling far beyond the sensitivity of standard X-rays.",
     image: "/images/clinical-library/nh-palette/chest-ct.webp",
+    cardImage: "/images/diagnostics/cards/high-resolution-ct-chest-hrct-card.webp",
+    heroImage: "/images/diagnostics/heroes/high-resolution-ct-chest-hrct-hero-16x9.webp",
+    figureImage: "/images/diagnostics/figures/high-resolution-ct-chest-hrct-figure-16x10.webp",
+    heroCaption: "A radiographer rests a hand on the patient's shoulder before a chest CT.",
+    figureCaption: "A pulmonologist listens at the patient’s lower ribs during follow-up after chest CT.",
     whyItIsDone: [
       "Diagnosing Interstitial Lung Disease (ILD) and Idiopathic Pulmonary Fibrosis",
       "Evaluating unexplained chronic dry cough or exertional oxygen desaturation",
@@ -328,6 +383,11 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     summary: "Precise T-score and Z-score bone mineral density measurement of lumbar spine, hip, and femoral neck for osteoporosis screening.",
     overview: "DEXA scanning is the globally accepted standard for quantifying bone mineral density. It classifies bone health into Normal, Osteopenia, or Osteoporosis, allowing early intervention to prevent catastrophic fragility fractures.",
     image: "/images/clinical-library/nh-palette/dexa.webp",
+    cardImage: "/images/diagnostics/cards/dexa-bone-mineral-density-scan-card.webp",
+    heroImage: "/images/diagnostics/heroes/dexa-bone-mineral-density-scan-hero-16x9.webp",
+    figureImage: "/images/diagnostics/figures/dexa-bone-mineral-density-scan-figure-16x10.webp",
+    heroCaption: "A technologist positions the DEXA arm above a patient with her legs supported.",
+    figureCaption: "A physiotherapist supervises a balance exercise beside a sturdy chair.",
     whyItIsDone: [
       "Screening for osteoporosis in postmenopausal women and men over 60",
       "Evaluating fracture risk in patients with prior low-trauma fractures",
@@ -359,6 +419,11 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     summary: "Massively parallel high-throughput DNA and RNA sequencing detecting actionable cancer driver mutations and biomarker matches.",
     overview: "NGS comprehensive genomic profiling analyzes over 500 genes simultaneously to identify driver mutations (EGFR, ALK, KRAS, BRAF, BRCA1/2, NTRK), Tumor Mutational Burden (TMB), and Microsatellite Instability (MSI) to guide targeted therapies.",
     image: "/images/clinical-library/nh-palette/gene-sequencing.webp",
+    cardImage: "/images/diagnostics/cards/next-generation-sequencing-genomics-card.webp",
+    heroImage: "/images/diagnostics/heroes/next-generation-sequencing-genomics-hero-16x9.webp",
+    figureImage: "/images/diagnostics/figures/next-generation-sequencing-genomics-figure-16x10.webp",
+    heroCaption: "A scientist loads a cartridge into a benchtop sequencer.",
+    figureCaption: "An oncologist shows a patient the biopsy cassette used for tumour profiling.",
     whyItIsDone: [
       "Selecting FDA-approved targeted therapies for solid tumors and lymphomas",
       "Determining patient eligibility for novel immunotherapy checkpoint inhibitors",
@@ -390,6 +455,11 @@ export const DIAGNOSTICS_DATA: DiagnosticItem[] = [
     summary: "High-definition endoscopic visualization of the entire large intestine and terminal ileum with on-table polyp removal.",
     overview: "Colonoscopy is both diagnostic and preventive. By identifying and removing precancerous adenomatous polyps in real-time, colonoscopy reduces the risk of colorectal cancer by up to 90%.",
     image: "/images/clinical-library/nh-palette/colonoscopy.webp",
+    cardImage: "/images/diagnostics/cards/colonoscopy-diagnostic-polypectomy-card.webp",
+    heroImage: "/images/diagnostics/heroes/colonoscopy-diagnostic-polypectomy-hero-16x9.webp",
+    figureImage: "/images/diagnostics/figures/colonoscopy-diagnostic-polypectomy-figure-16x10.webp",
+    heroCaption: "A patient lies on his side as the endoscopy team prepares the colonoscope.",
+    figureCaption: "A man measures his bowel preparation drink at home before colonoscopy.",
     whyItIsDone: [
       "Routine colorectal cancer screening starting at age 45 or earlier with family risk",
       "Investigating unexplained rectal bleeding, chronic diarrhea, or constipation",
@@ -419,6 +489,12 @@ export interface DiagnosticDetailData {
   turnaroundTime: string;
   sampleType: string;
   heroImage: string;
+  /** Complementary photograph shown in the editorial figure pair. */
+  figureImage?: string;
+  /** Description of the hero in the editorial figure pair. */
+  heroCaption?: string;
+  /** Description of the complementary editorial photograph. */
+  figureCaption?: string;
   heroTitle: string;
   heroSubtitle: string;
   leadParagraph: string;
@@ -467,7 +543,10 @@ export function getDiagnosticDetailData(slug: string): DiagnosticDetailData {
     preparation: match.preparation,
     turnaroundTime: match.turnaroundTime,
     sampleType: match.sampleType,
-    heroImage: match.image,
+    heroImage: match.heroImage ?? match.image,
+    figureImage: match.figureImage,
+    heroCaption: match.heroCaption,
+    figureCaption: match.figureCaption,
     heroTitle: match.title,
     heroSubtitle: match.summary,
     leadParagraph: match.overview,
@@ -482,7 +561,6 @@ export function getDiagnosticDetailData(slug: string): DiagnosticDetailData {
       { id: "why-done", label: "Clinical Indications" },
       { id: "preparation", label: "Preparation & Fasting" },
       { id: "procedure", label: "Procedure & Experience" },
-      { id: "specialists", label: "Consult Specialists" },
       { id: "centers", label: "Accredited Centers" },
       { id: "faqs", label: "Frequently Asked Questions" },
     ],

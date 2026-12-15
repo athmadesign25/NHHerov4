@@ -107,7 +107,7 @@ function SpecialityCardItem({ spec, screenMode = "desktop" }: { spec: typeof SPE
       <img
         alt={spec.name}
         loading="lazy"
-        src={spec.img}
+        src={spec.cardImage ?? spec.img}
         className={styles.cardImage}
       />
       {spec.video && (

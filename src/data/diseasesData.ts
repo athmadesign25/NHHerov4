@@ -23,6 +23,16 @@ export interface DiseaseItem {
   summary: string;
   overview: string;
   image: string;
+  /** Portrait photo for listings and related cards. */
+  cardImage?: string;
+  /** Wide photo for the detail hero and lead figure. */
+  heroImage?: string;
+  /** Complementary photograph shown in the editorial figure pair. */
+  figureImage?: string;
+  /** Description of the hero in the editorial figure pair. */
+  heroCaption?: string;
+  /** Description of the complementary editorial photograph. */
+  figureCaption?: string;
   symptoms: string[];
   riskFactors: string[];
   diagnosticProcedures: string[];
@@ -44,6 +54,11 @@ export const DISEASES_DATA: DiseaseItem[] = [
     summary: "Narrowing or blockage of coronary arteries by atherosclerotic plaque restricting oxygen supply to heart muscle.",
     overview: "Coronary Artery Disease is the leading cardiovascular condition globally. Plaque buildup can cause angina, ischemia, or sudden myocardial infarction (heart attack). Multidisciplinary heart teams provide medical therapy, angioplasty, or CABG surgery.",
     image: "/images/clinical-library/nh-palette/heart.webp",
+    cardImage: "/images/diseases/cards/coronary-artery-disease-card.webp",
+    heroImage: "/images/diseases/heroes/coronary-artery-disease-hero-16x9.webp",
+    figureImage: "/images/diseases/figures/coronary-artery-disease-figure-16x10.webp",
+    heroCaption: "A heart model shows a narrowing in a coronary artery.",
+    figureCaption: "A dietitian shows a couple how to measure oil and portion a meal.",
     symptoms: ["Chest pressure radiating to arm or jaw", "Exertional breathlessness", "Extreme fatigue during mild exertion", "Cold sweats and nausea"],
     riskFactors: ["Hypertension", "Dyslipidemia (High LDL)", "Diabetes Mellitus", "Smoking & Sedentary Lifestyle", "Family History of CAD"],
     diagnosticProcedures: ["Coronary Angiogram", "Cardiac CT Angiography", "Treadmill Stress Test (TMT)", "2D Echocardiogram"],
@@ -63,6 +78,11 @@ export const DISEASES_DATA: DiseaseItem[] = [
     summary: "Narrowing of aortic valve orifice restricting blood flow from the left ventricle into the systemic circulation.",
     overview: "Severe calcific aortic stenosis increases heart workload and can lead to syncope, heart failure, and sudden death. Minimally invasive catheter-based TAVR allows valve replacement without opening the chest.",
     image: "/images/clinical-library/nh-palette/vascular.webp",
+    cardImage: "/images/diseases/cards/aortic-valve-stenosis-card.webp",
+    heroImage: "/images/diseases/heroes/aortic-valve-stenosis-hero-16x9.webp",
+    figureImage: "/images/diseases/figures/aortic-valve-stenosis-figure-16x10.webp",
+    heroCaption: "A man rests on a park bench with one hand on his chest as his wife offers water.",
+    figureCaption: "A sonographer places a Doppler probe on the upper chest to assess the aortic valve.",
     symptoms: ["Chest tightness during walking", "Episodes of lightheadedness or syncope (blackouts)", "Shortness of breath on lying down", "Heart murmur heard on stethoscope"],
     riskFactors: ["Aging & Valve Calcification", "Bicuspid Aortic Valve (Congenital)", "History of Rheumatic Heart Disease", "Chronic Renal Failure"],
     diagnosticProcedures: ["Transthoracic Echocardiogram (TTE / TEE)", "Cardiac Catheterization", "Cardiac MRI", "CT Aorta TAVR Protocol"],
@@ -82,6 +102,11 @@ export const DISEASES_DATA: DiseaseItem[] = [
     summary: "Sudden neurological deficit caused by blood clot occluding a cerebral artery supplying brain tissue.",
     overview: "Time is brain—millions of neurons die each minute of arterial occlusion. Immediate intravenous thrombolysis (clot buster) and mechanical thrombectomy within the golden window can reverse paralysis completely.",
     image: "/images/clinical-library/nh-palette/neuro.webp",
+    cardImage: "/images/diseases/cards/ischemic-stroke-card.webp",
+    heroImage: "/images/diseases/heroes/ischemic-stroke-hero-16x9.webp",
+    figureImage: "/images/diseases/figures/ischemic-stroke-figure-16x10.webp",
+    heroCaption: "A stroke team moves a patient from a trolley onto the CT table.",
+    figureCaption: "A speech therapist asks a patient recovering from stroke to name a familiar object.",
     symptoms: ["Face drooping on one side", "Arm or leg weakness / paralysis", "Slurred or unintelligible speech (dysphasia)", "Sudden loss of balance or double vision"],
     riskFactors: ["Hypertension", "Atrial Fibrillation (Cardiac Clots)", "Carotid Artery Atherosclerosis", "Diabetes & High Cholesterol", "Smoking"],
     diagnosticProcedures: ["Hyperacute CT Brain / CT Perfusion", "MRI Brain Stroke Protocol (DWI/FLAIR)", "Carotid & Vertebral Doppler Ultrasound", "Digital Subtraction Angiography (DSA)"],
@@ -101,6 +126,11 @@ export const DISEASES_DATA: DiseaseItem[] = [
     summary: "Progressive, irreversible loss of renal function resulting in fluid retention, electrolyte imbalances, and toxin accumulation.",
     overview: "CKD develops silently over years due to diabetes and hypertension. Early nephrology management slows progression; advanced stage 5 is treated with hemodialysis, peritoneal dialysis, or kidney transplantation.",
     image: "/images/clinical-library/nh-palette/renal.webp",
+    cardImage: "/images/diseases/cards/chronic-kidney-disease-card.webp",
+    heroImage: "/images/diseases/heroes/chronic-kidney-disease-hero-16x9.webp",
+    figureImage: "/images/diseases/figures/chronic-kidney-disease-figure-16x10.webp",
+    heroCaption: "A dietitian discusses salt and fluid portions with a patient.",
+    figureCaption: "A nurse shows a patient the fluid bag and cycler used for peritoneal dialysis.",
     symptoms: ["Bilateral ankle and leg swelling", "Nausea, metallic taste, and loss of appetite", "Foamy urine or altered frequency", "Severe fatigue from anemia"],
     riskFactors: ["Longstanding Type 2 Diabetes", "Uncontrolled Hypertension", "Chronic Glomerulonephritis", "Polycystic Kidney Disease (PKD)", "NSAID Overuse"],
     diagnosticProcedures: ["Serum Creatinine & eGFR Calculation", "Urine Albumin-to-Creatinine Ratio (UACR)", "Renal Ultrasound with Doppler", "Renal Core Needle Biopsy"],
@@ -120,6 +150,11 @@ export const DISEASES_DATA: DiseaseItem[] = [
     summary: "Late-stage fibrosis (scarring) of the liver caused by chronic liver diseases, impeding vital metabolic function and portal blood flow.",
     overview: "Cirrhosis leads to portal hypertension, ascites (fluid in abdomen), variceal bleeding, and hepatic encephalopathy. Living donor liver transplantation is the definitive cure for end-stage liver failure.",
     image: "/images/clinical-library/nh-palette/liver.webp",
+    cardImage: "/images/diseases/cards/liver-cirrhosis-card.webp",
+    heroImage: "/images/diseases/heroes/liver-cirrhosis-hero-16x9.webp",
+    figureImage: "/images/diseases/figures/liver-cirrhosis-figure-16x10.webp",
+    heroCaption: "A clinician holds a liver stiffness probe against the patient's right side.",
+    figureCaption: "A liver nurse measures the patient’s abdominal girth with a tape.",
     symptoms: ["Abdominal swelling (ascites)", "Deep jaundice (yellow eyes and skin)", "Vomiting blood (esophageal varices)", "Mental confusion and disorientation (encephalopathy)"],
     riskFactors: ["Chronic Hepatitis B or C Infection", "Non-Alcoholic Steatohepatitis (NASH / MASH)", "Chronic Alcohol Consumption", "Autoimmune Hepatitis", "Wilson's Disease"],
     diagnosticProcedures: ["FibroScan (Transient Elastography)", "Triple Phase Liver CT / MRI", "Upper GI Endoscopy for Varices", "Serum Alpha-Fetoprotein (AFP) Screen"],
@@ -139,6 +174,11 @@ export const DISEASES_DATA: DiseaseItem[] = [
     summary: "Chronic progressive lung disease causing airflow limitation, airway inflammation, and alveolar destruction.",
     overview: "COPD encompasses chronic bronchitis and emphysema. Symptoms include chronic cough with sputum, wheezing, and progressive dyspnoea. Comprehensive management includes modern bronchodilators, oxygen therapy, and pulmonary rehab.",
     image: "/images/clinical-library/nh-palette/lungs.webp",
+    cardImage: "/images/diseases/cards/copd-chronic-bronchitis-card.webp",
+    heroImage: "/images/diseases/heroes/copd-chronic-bronchitis-hero-16x9.webp",
+    figureImage: "/images/diseases/figures/copd-chronic-bronchitis-figure-16x10.webp",
+    heroCaption: "A pulmonologist helps a patient use an inhaler with a spacer.",
+    figureCaption: "A therapist checks the tubing from a patient’s nasal cannula to his oxygen concentrator.",
     symptoms: ["Progressive shortness of breath on climbing stairs", "Chronic morning productive cough", "Frequent chest infections", "Tightness across chest and wheezing"],
     riskFactors: ["Tobacco Smoking (Cigarettes/Bidis)", "Biomass Fuel Smoke Exposure", "Occupational Dust & Chemical Fumes", "Alpha-1 Antitrypsin Deficiency"],
     diagnosticProcedures: ["Post-Bronchodilator Spirometry", "High-Resolution CT Chest (HRCT)", "Arterial Blood Gas Analysis (ABG)", "6-Minute Walk Test (6MWT)"],
@@ -158,6 +198,11 @@ export const DISEASES_DATA: DiseaseItem[] = [
     summary: "Gradual breakdown of protective articular knee cartilage resulting in bone friction, pain, and angular deformity.",
     overview: "Knee osteoarthritis causes stiffness, crepitus (grating sound), and bowing of legs. Advanced stage 4 bone-on-bone arthritis is permanently relieved with precision robotic total or partial knee replacement.",
     image: "/images/clinical-library/nh-palette/joint.webp",
+    cardImage: "/images/diseases/cards/knee-osteoarthritis-card.webp",
+    heroImage: "/images/diseases/heroes/knee-osteoarthritis-hero-16x9.webp",
+    figureImage: "/images/diseases/figures/knee-osteoarthritis-figure-16x10.webp",
+    heroCaption: "A woman holds the handrail as she climbs steps at home.",
+    figureCaption: "A radiographer positions the detector for a standing knee X-ray.",
     symptoms: ["Deep aching knee pain aggravated by weight-bearing", "Morning stiffness lasting 15-30 minutes", "Crepitus or grinding feeling when bending knee", "Bowing of knees (varus deformity)"],
     riskFactors: ["Age over 50 years", "Obesity & Excess Joint Load", "Prior Meniscus or ACL Ligament Tears", "Occupations Requiring Repetitive Squatting"],
     diagnosticProcedures: ["Weight-Bearing Standing Knee X-Rays", "3T MRI Knee for Cartilage Mapping", "CT Bone Scan for Robotic Alignment"],
@@ -177,6 +222,11 @@ export const DISEASES_DATA: DiseaseItem[] = [
     summary: "Malignant growth originating in breast ductal or lobular epithelium with potential for lymphatic spread.",
     overview: "Breast cancer is the most common cancer in women. When caught early through digital mammography, 5-year survival exceeds 90%. Comprehensive care integrates breast-conserving surgery, targeted therapies, and precision immunotherapy.",
     image: "/images/clinical-library/nh-palette/infusion.webp",
+    cardImage: "/images/diseases/cards/breast-cancer-card.webp",
+    heroImage: "/images/diseases/heroes/breast-cancer-hero-16x9.webp",
+    figureImage: "/images/diseases/figures/breast-cancer-figure-16x10.webp",
+    heroCaption: "A sonographer examines the side of a patient's chest with an ultrasound probe.",
+    figureCaption: "A physiotherapist guides a shoulder wall exercise after breast surgery.",
     symptoms: ["Painless firm lump in breast or underarm armpit", "Skin dimpling resembling orange peel (peau d'orange)", "Nipple retraction or bloody discharge", "Persistent focal breast tenderness or swelling"],
     riskFactors: ["BRCA1 or BRCA2 Genetic Mutations", "Increasing Age and Female Gender", "Dense Breast Tissue", "Family History of Breast or Ovarian Cancer", "Late Menopause / Early Menarche"],
     diagnosticProcedures: ["Digital 3D Breast Tomosynthesis (Mammogram)", "High-Resolution Breast Ultrasound", "Image-Guided Core Needle Biopsy", "IHC Biomarker Assay (ER/PR/HER2/Ki-67)"],
@@ -196,6 +246,11 @@ export const DISEASES_DATA: DiseaseItem[] = [
     summary: "Chronic neurological disorder characterized by recurrent unprovoked seizures due to abnormal cortical electrical activity.",
     overview: "Epilepsy affects over 50 million people worldwide. For drug-resistant epilepsy, robotic stereotactic neurosurgery, Vagus Nerve Stimulation (VNS), and ketogenic dietary therapies offer seizure freedom.",
     image: "/images/clinical-library/nh-palette/neuro.webp",
+    cardImage: "/images/diseases/cards/epilepsy-disorders-card.webp",
+    heroImage: "/images/diseases/heroes/epilepsy-disorders-hero-16x9.webp",
+    figureImage: "/images/diseases/figures/epilepsy-disorders-figure-16x10.webp",
+    heroCaption: "A technician adjusts a wired EEG cap on a resting patient.",
+    figureCaption: "A nurse shows a patient where to hold her vagus nerve stimulator magnet.",
     symptoms: ["Involuntary jerking of limbs", "Transient loss of consciousness or blank staring", "Aura of unusual smell, taste, or rising epigastric sensation", "Post-ictal confusion, headache, and drowsiness"],
     riskFactors: ["Past Traumatic Brain Injury (TBI)", "Birth Asphyxia & Neonatal Infections", "Mesial Temporal Sclerosis", "Cerebral Cavernous Malformations", "Genetic Predisposition"],
     diagnosticProcedures: ["Video Electroencephalography (Video EEG)", "Epilepsy-Protocol 3.0T Brain MRI", "Functional MRI (fMRI) & PET-CT Brain", "Neuropsychological Cognitive Mapping"],
@@ -215,6 +270,11 @@ export const DISEASES_DATA: DiseaseItem[] = [
     summary: "Hardened deposits of digestive fluid and cholesterol in the gallbladder causing acute inflammation or biliary duct blockages.",
     overview: "Gallstones can cause severe right upper quadrant colic after fatty meals. If a stone blocks the cystic or common bile duct, acute cholecystitis, pancreatitis, or cholangitis can occur. Laparoscopic cholecystectomy is the gold standard cure.",
     image: "/images/clinical-library/nh-palette/digestive.webp",
+    cardImage: "/images/diseases/cards/gallstone-disease-cholecystitis-card.webp",
+    heroImage: "/images/diseases/heroes/gallstone-disease-cholecystitis-hero-16x9.webp",
+    figureImage: "/images/diseases/figures/gallstone-disease-cholecystitis-figure-16x10.webp",
+    heroCaption: "A woman holds her right side beside a plate of food.",
+    figureCaption: "A sonographer scans beneath the patient’s right ribs to examine the gallbladder.",
     symptoms: ["Sudden intense pain in upper right abdomen", "Pain radiating to right shoulder blade or back", "Nausea, vomiting, and bloating after oily meals", "Low-grade fever with chills in acute inflammation"],
     riskFactors: ["Female Gender, Forty, Fertile, Fair (4 Fs)", "Rapid Weight Loss or Obesity", "High-Cholesterol Diet", "Diabetes Mellitus", "Family History"],
     diagnosticProcedures: ["Abdominal Ultrasound (98% Sensitivity)", "MRCP (Magnetic Resonance Cholangiopancreatography)", "Serum Bilirubin, Amylase & Lipase", "Liver Function Panel"],
@@ -234,6 +294,11 @@ export const DISEASES_DATA: DiseaseItem[] = [
     summary: "Chronic metabolic condition characterized by insulin resistance and relative insulin deficiency resulting in chronic hyperglycemia.",
     overview: "Uncontrolled diabetes damages microvascular and macrovascular beds leading to diabetic nephropathy, retinopathy, neuropathy, and accelerated coronary disease. Modern diabetes management emphasizes cardio-renal metabolic protection.",
     image: "/images/clinical-library/nh-palette/diabetes.webp",
+    cardImage: "/images/diseases/cards/type-2-diabetes-mellitus-card.webp",
+    heroImage: "/images/diseases/heroes/type-2-diabetes-mellitus-hero-16x9.webp",
+    figureImage: "/images/diseases/figures/type-2-diabetes-mellitus-figure-16x10.webp",
+    heroCaption: "A nurse collects a fingertip sample beside a small blood analyser.",
+    figureCaption: "A nurse shows a patient how to scan the glucose sensor on her upper arm.",
     symptoms: ["Frequent urination, especially at night (polyuria)", "Excessive thirst and dry mouth (polydipsia)", "Unexplained weight loss despite constant hunger", "Tingling, burning, or numbness in feet (neuropathy)"],
     riskFactors: ["Obesity and Visceral Abdominal Fat", "Sedentary Physical Inactivity", "Family History of Diabetes", "Polycystic Ovary Syndrome (PCOS)", "History of Gestational Diabetes"],
     diagnosticProcedures: ["Fasting Plasma Glucose (FPG)", "Glycated Hemoglobin (HbA1c Test)", "Oral Glucose Tolerance Test (OGTT)", "Urine Microalbumin & eGFR Screen"],
@@ -253,6 +318,11 @@ export const DISEASES_DATA: DiseaseItem[] = [
     summary: "Structural heart anomalies present at birth affecting the heart walls, valves, or great arteries.",
     overview: "Narayana Health is a global pioneer in paediatric cardiac surgery. Defects like Ventricular Septal Defect (VSD), Atrial Septal Defect (ASD), and Tetralogy of Fallot (TOF) are corrected with high success rates using minimally invasive catheter devices or open-heart surgery.",
     image: "/images/clinical-library/nh-palette/pediatric.webp",
+    cardImage: "/images/diseases/cards/congenital-heart-defects-children-card.webp",
+    heroImage: "/images/diseases/heroes/congenital-heart-defects-children-hero-16x9.webp",
+    figureImage: "/images/diseases/figures/congenital-heart-defects-children-figure-16x10.webp",
+    heroCaption: "A sonographer scans a child's heart while the mother holds the child's hand.",
+    figureCaption: "A child uses a breathing exerciser with her mother and therapist beside her.",
     symptoms: ["Poor feeding, sweating during feeds, and failure to gain weight", "Bluish tint to skin, lips, or fingernails (cyanosis)", "Rapid breathing or recurrent chest infections", "Heart murmur detected on routine examination"],
     riskFactors: ["Maternal Rubella or Diabetes During Pregnancy", "Chromosomal Abnormalities (Down Syndrome)", "Maternal Medications or Alcohol Exposure", "Family History of Congenital Heart Defects"],
     diagnosticProcedures: ["Paediatric Transthoracic Echocardiogram (TTE)", "Fetal Echocardiography during Pregnancy", "Cardiac MRI & CT Angiography", "Diagnostic Cardiac Catheterization"],
@@ -270,6 +340,12 @@ export interface DiseaseDetailData {
   organ: string;
   stageOrType: string;
   heroImage: string;
+  /** Complementary photograph shown in the editorial figure pair. */
+  figureImage?: string;
+  /** Description of the hero in the editorial figure pair. */
+  heroCaption?: string;
+  /** Description of the complementary editorial photograph. */
+  figureCaption?: string;
   heroTitle: string;
   heroSubtitle: string;
   leadParagraph: string;
@@ -402,7 +478,10 @@ export function getDiseaseDetailData(slug: string): DiseaseDetailData {
     specialitySlug: match.specialitySlug,
     organ: match.organ,
     stageOrType: match.stageOrType,
-    heroImage: match.image,
+    heroImage: match.heroImage ?? match.image,
+    figureImage: match.figureImage,
+    heroCaption: match.heroCaption,
+    figureCaption: match.figureCaption,
     heroTitle: match.title,
     heroSubtitle: match.summary,
     leadParagraph: match.overview,
