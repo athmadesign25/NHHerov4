@@ -95,12 +95,12 @@ export default function BookingSummary({
       {/* Patient details */}
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
-          <span className={styles.sectionTitle}>Patient Details</span>
+          <span className={styles.sectionTitle}>Member details</span>
           <button
             type="button"
             onClick={onEditStep2}
             className={styles.editBtn}
-            aria-label="Edit patient details"
+            aria-label="Edit member details"
           >
             <Edit2 size={12} aria-hidden />
             Edit
@@ -111,7 +111,7 @@ export default function BookingSummary({
           <li className={styles.detailItem}>
             <User size={15} className={styles.detailIcon} aria-hidden />
             <div>
-              <span className={styles.detailLabel}>Patient</span>
+              <span className={styles.detailLabel}>Member</span>
               <span className={styles.detailValue}>
                 {patient.name || "—"}
                 {patient.age ? `, ${patient.age} yrs` : ""}

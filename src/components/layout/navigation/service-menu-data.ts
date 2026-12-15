@@ -13,7 +13,7 @@ export const SERVICE_CENTRES = [
   { label: "Orthopaedics", icon: Bone, href: "/centre-of-excellence/orthopaedics" },
   { label: "Image Guided Therapy", icon: ScanLine, href: "/centre-of-excellence/image-guided-therapy" },
   { label: "Robotic Surgery", icon: Bot, href: "/centre-of-excellence/robotic-surgery" },
-  { label: "Solid-Organ & Bone Marrow Transplant", icon: Dna, href: "/centre-of-excellence/haematology-bmt" },
+  { label: "Solid-Organ & Bone Marrow Transplant", lines: ["Solid-Organ &", "Bone Marrow Transplant"], icon: Dna, href: "/centre-of-excellence/haematology-bmt" },
   { label: "Renal Sciences", icon: Bean, href: "/centre-of-excellence/nephrology" },
 ];
 export const SERVICE_TILES = [
@@ -21,7 +21,7 @@ export const SERVICE_TILES = [
   { label: "Book Health Checkup", lines: ["Book Health", "Checkup"], href: "/health-checkups", image: "/health-packages/diabetes.png", tone: "checkup" },
   { label: "Diagnostics and tests", lines: ["Diagnostics", "and tests"], href: "/diagnostics", image: "/images/procedures/procedure_mri.png", tone: "diagnostics" },
   { label: "Aarogyam", lines: ["Aarogyam"], href: "/health-checkups?hospital=prestige", image: "/health-checkup-consultation.jpg", tone: "wellness" },
-  { label: "Clinical Specialties", lines: ["Clinical", "Specialties"], href: "/specialities", image: "/pulse_find_doctor_banner.png", tone: "clinical" },
+  { label: "Clinical Specialities", lines: ["Clinical", "Specialities"], href: "/specialities", image: "/pulse_find_doctor_banner.png", tone: "clinical" },
   { label: "Health Insurance", lines: ["Health", "Insurance"], href: "https://www.narayanahealth.insurance/", image: "/doctor_patient.png", tone: "insurance" },
 ];
 
@@ -32,7 +32,7 @@ interface ServiceMenuSection {
   imageSizes?: string;
   alt: string;
   groups: { title: string; links: { label: string; href: string; icon?: LucideIcon; lines?: string[]; image?: string; imageTreatment?: "cutout" | "portrait" | "ambulance" | "diagnostics" | "clinical"; tag?: string }[] }[];
-  brands?: { label: string; href: string; logo: string; background: string; logoShape?: "wide" | "portrait"; descriptor?: string; tag?: string }[];
+  brands?: { label: string; href: string; logo: string; logoShape?: "wide" | "portrait"; descriptor?: string; tag?: string }[];
   notice?: string;
   footer?: { label: string; href: string };
 }
@@ -45,8 +45,8 @@ export const SERVICE_MENU_SECTIONS: ServiceMenuSection[] = [
       { title: "Health checkups", links: [{ label: "Book Health Checkup", href: SERVICE_TILES[1].href, lines: SERVICE_TILES[1].lines, image: "/health-packages/diabetes.png", imageTreatment: "cutout" }] },
     ],
     brands: [
-      { label: "Aarogyam", href: SERVICE_TILES[3].href, logo: "/navigation/services/aarogyam-logo.svg", background: "/navigation/services/aarogyam-clinic.webp", logoShape: "wide", tag: "Clinic" },
-      { label: "Narayana One Health", href: "/search?q=One%20Health", logo: "/navigation/services/one-health-logo.svg", background: "/navigation/services/one-health-clinic.webp", logoShape: "portrait", tag: "Clinic" },
+      { label: "Aarogyam", href: SERVICE_TILES[3].href, logo: "/navigation/services/aarogyam-logo.svg", logoShape: "wide", tag: "Clinic" },
+      { label: "Narayana One Health", href: "/search?q=One%20Health", logo: "/navigation/services/one-health-logo.svg", logoShape: "portrait", tag: "Membership" },
     ],
   },
   {
@@ -59,7 +59,7 @@ export const SERVICE_MENU_SECTIONS: ServiceMenuSection[] = [
   {
     id: "services", label: "Care & Services", image: "/health-checkup-consultation.jpg", alt: "Narayana Health services",
     groups: [{ title: "Care and services", links: [
-      { label: "Clinical Specialties", lines: ["Clinical", "Specialties"], href: SERVICE_TILES[4].href, image: "/health-packages/heart.png", imageTreatment: "clinical" },
+      { label: "Clinical Specialities", lines: ["Clinical", "Specialities"], href: SERVICE_TILES[4].href, icon: Stethoscope, image: "/health-packages/heart.png", imageTreatment: "clinical" },
       { label: "Diagnostics", href: SERVICE_TILES[2].href, image: "/bone-health-package.png", imageTreatment: "diagnostics" },
       { label: "Ambulance & Emergency", href: SERVICE_TILES[0].href, lines: ["Ambulance &", "Emergency"], image: "/navigation/services/nh-ambulance-cutout-v2.webp", imageTreatment: "ambulance" },
     ] }],

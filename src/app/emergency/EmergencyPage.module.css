@@ -7,7 +7,15 @@
 .hero { min-height: 100svh; position: relative; isolation: isolate; display: grid; align-items: center; overflow: hidden; background: var(--navy-900); color: var(--white); }
 .hero > picture { position: absolute; inset: 0; z-index: -3; }
 .heroPhoto { object-fit: cover; object-position: 65% 50%; z-index: -3; }
-.heroShade { position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, rgba(var(--navy-900-rgb), 0.4), transparent 65%), linear-gradient(0deg, var(--navy-900), transparent 30%), linear-gradient(180deg, rgba(var(--navy-900-rgb), 0.3), transparent 25%); }
+.heroShade {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(var(--black-rgb), 0.2), transparent 65%),
+    linear-gradient(180deg, rgba(var(--white-rgb), 0.1), transparent 35%);
+}
 .heroInner { display: flex; align-items: center; padding-top: calc(var(--nav-height) + var(--space-32)); padding-bottom: var(--space-80); }
 .nearLockup { width: min(100%, calc(var(--space-128) * 3 + var(--space-64))); }
 .nearTitle { position: relative; width: min(100%, clamp(calc(var(--space-128) + var(--space-96)), 38svh, calc(var(--space-128) * 3))); aspect-ratio: 1; margin: 0 auto; }
@@ -126,9 +134,11 @@
 .citySwitcher { width: fit-content; max-width: 100%; margin: var(--space-24) auto 0; }
 /* Location picker follows the article section switcher's glass pill and menu. */
 .citySwitcher { position: relative; z-index: 3; }
-.cityTrigger { display: inline-flex; align-items: center; gap: var(--space-12); min-height: var(--space-48); padding: var(--space-8) var(--space-16); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); background: rgba(var(--white-rgb), 0.9); color: var(--color-text); font: inherit; font-size: var(--font-size-base); line-height: var(--leading-body); box-shadow: var(--elevation-1); backdrop-filter: blur(var(--blur-md)); cursor: pointer; transition: background var(--duration-base) var(--ease-out); }
-.cityTrigger:hover, .cityTrigger[aria-expanded="true"] { background: var(--color-bg-alt); }
-.cityTrigger > svg { width: var(--space-16); height: var(--space-16); color: var(--color-text-secondary); }
+.cityTrigger { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); min-height: var(--space-48); padding: var(--space-12) var(--space-16); border: var(--space-1) solid var(--color-secondary-outline); border-radius: var(--radius-md); background: var(--gradient-secondary); color: var(--blue-brand); font: inherit; font-size: var(--font-size-sm); font-weight: 600; line-height: var(--leading-normal); cursor: pointer; transition: transform var(--duration-base) var(--ease-out), background var(--duration-base) var(--ease-out); }
+.cityTrigger:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
+.cityTrigger[aria-expanded="true"] { background: var(--gradient-secondary-hover); }
+@media (hover: hover) { .cityTrigger:hover { background: var(--gradient-secondary-hover); transform: translateY(calc(-1 * var(--space-2))); } }
+.cityTrigger > svg { width: var(--space-20); height: var(--space-20); color: currentColor; }
 .cityTrigger > svg:last-child { transition: transform var(--duration-base) var(--ease-out); }
 .cityTrigger[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
 .cityDropdown { position: absolute; top: calc(100% + var(--space-8)); left: 50%; transform: translateX(-50%); width: min(calc(var(--space-128) * 2 + var(--space-32)), calc(100vw - var(--space-32))); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-lg); background: rgba(var(--white-rgb), 0.95); backdrop-filter: blur(var(--blur-lg)); -webkit-backdrop-filter: blur(var(--blur-lg)); box-shadow: var(--elevation-4); overflow: hidden; text-align: left; }
@@ -174,12 +184,13 @@
 .videoPlay:hover { box-shadow: var(--elevation-4); }
 .videoPlay svg { width: var(--space-32); height: var(--space-32); }
 .emergencyVideo button:not(.videoPlay) svg { width: var(--space-20); height: var(--space-20); }
-.primaryButton, .glassIcon { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); min-height: var(--space-48); padding: var(--space-12) var(--space-20); border: var(--space-1) solid transparent; border-radius: var(--radius-md); background: var(--blue-brand); color: var(--white); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; text-decoration: none; transition: background var(--duration-base) var(--ease-out); }
-.primaryButton:hover { background: var(--blue-900); }
+.glassIcon { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); min-height: var(--space-48); padding: var(--space-12) var(--space-20); border: var(--space-1) solid transparent; border-radius: var(--radius-md); background: var(--blue-brand); color: var(--white); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 600; text-decoration: none; transition: background var(--duration-base) var(--ease-out); }
+/* Shared action button: primary, md. .page sets --section-button-weight: 500 for this route. */
+.primaryButton { composes: primary md from "../../components/ui/SectionButton.module.css"; }
 .glassIcon { background: rgba(var(--white-rgb), 0.12); border-color: rgba(var(--white-rgb), 0.3); backdrop-filter: blur(var(--blur-sm)); }
 .glassIcon:hover { background: rgba(var(--white-rgb), 0.25); }
 .glassIcon { padding: var(--space-12); }
-.primaryButton svg, .glassIcon svg { width: var(--space-20); height: var(--space-20); }
+.glassIcon svg { width: var(--space-20); height: var(--space-20); }
 .srOnly { position: absolute; width: var(--space-1); height: var(--space-1); padding: 0; margin: calc(var(--space-1) * -1); overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .mobileCall { display: none; }
 .page :is(a, button, select, summary, [tabindex]):focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
@@ -198,7 +209,7 @@
   .nearLockup { width: min(100%, calc(var(--space-128) * 2 + var(--space-32))); }
   .nearTitle { width: clamp(calc(var(--space-128) + var(--space-64)), 30svh, calc(var(--space-128) * 2)); }
   .heroPhoto { object-position: 50% 50%; }
-  .heroShade { background: linear-gradient(0deg, var(--navy-900), transparent 65%), linear-gradient(90deg, rgba(var(--navy-900-rgb), 0.5), transparent); }
+  .heroShade { background: linear-gradient(180deg, rgba(var(--white-rgb), 0.08), transparent 35%); }
   .phoneNumber { font-size: var(--font-size-2xl); line-height: var(--leading-tight); margin-bottom: var(--space-20); }
   .page .callButton { min-height: var(--space-48); padding: var(--space-12) var(--space-24); font-size: var(--font-size-sm); line-height: var(--leading-body); }
   .tabList { width: calc(100% - var(--emergency-gutter) * 2); }
@@ -223,7 +234,7 @@
   .photoCardCopy { padding: var(--space-24); }
   .photoCardCopy h3 { font-size: var(--font-size-xl); line-height: var(--leading-snug); }
   .cardActions { gap: var(--space-8); }
-  .cardActions .primaryButton { padding-inline: var(--space-12); }
+  .cardActions .primaryButton { --section-button-padding: var(--space-12); }
 
 
 
@@ -271,7 +282,7 @@
   .compactAccordion summary { min-height: var(--space-48); }
   .conditionPanel { gap: var(--space-20); }
   .resultCount { margin-block: var(--space-16) var(--space-24); }
-  .photoRail [role="list"] { grid-auto-columns: calc(100% - var(--space-32)); }
+
   .photoCard { min-height: calc(var(--space-128) * 3); }
   .photoCardCopy { padding: var(--space-20); }
   .photoCardCopy h3 { font-size: var(--font-size-lg); line-height: var(--leading-snug); margin-bottom: var(--space-12); }
@@ -316,8 +327,7 @@
 
 
 /* Photo tracks start and finish at the page edge, including their initial state. */
-.photoRail [role="list"] { padding-inline: 0; scroll-padding-inline: 0; }
-.photoRail button[aria-controls]:disabled { visibility: visible; opacity: 0.35; }
+
 
 /* The same glass custom picker serves section selection and location selection. */
 .mobileTabs { display: none; }
@@ -339,8 +349,8 @@
 .sharedJourney > .section { padding-top: 0; }
 .hospitalsSection { --v2-heading: var(--color-text); --v2-body: var(--color-text-secondary); }
 .hospitalsSection .citySwitcher { margin: 0; }
-.photoRail [role="list"] { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
-.photoRail [role="list"] { grid-auto-columns: calc((100% - var(--space-48)) / 3); }
+
+
 .newsletterGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-20); }
 .newsletterGrid .newsletterCard { min-width: 0; min-height: calc(var(--space-128) * 3); padding: var(--space-20); }
 .newsletterGrid .newsletterCard h3 { font-size: var(--font-size-lg); line-height: var(--leading-snug); }
@@ -362,7 +372,7 @@
   .overviewCopy { width: 100%; }
   .overviewLayout { gap: var(--space-24); }
   .tabExperience { padding-bottom: 0; }
-  .photoRail [role="list"] { grid-auto-columns: 85%; }
+
   .newsletterCard { min-height: calc(var(--space-128) * 3); padding: var(--space-20); }
 }
 
@@ -376,10 +386,10 @@
 .hospitalsSection .hospitalHeader .citySwitcher { margin: var(--space-24) auto 0; }
 .hospitalsSection > .centerAction { margin-top: var(--space-24); }
 @media (max-width: 1024px) {
-  .photoRail [role="list"] { grid-auto-columns: calc((100% - var(--space-24)) / 2); }
+
 }
 @media (max-width: 768px) {
-  .photoRail [role="list"] { grid-auto-columns: 85%; }
+
   .photoRail .photoCard { min-height: calc(var(--space-128) * 3); }
 }
 
@@ -435,7 +445,8 @@
   .photoRail .photoCardCopy { padding: var(--space-20); }
   .photoRail .photoCardCopy h3 { font-size: var(--font-size-xl); line-height: var(--leading-snug); }
   .newsletterGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
-  .newsletterGrid article > a { min-height: calc(var(--space-128) * 2); padding: var(--space-12); }
+  .newsletterGrid article > a { min-height: calc(var(--space-128) * 2); }
+  .newsletterReading { --reading-card-padding: var(--space-12); }
   .newsletterGrid .newsletterReading h3 { font-size: var(--font-size-base); line-height: var(--leading-snug); }
 }
 
@@ -470,6 +481,7 @@
 }
 .cityTrigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cityTrigger > svg { flex-shrink: 0; }
+/* Height matches the Book Appointment button (SectionButton md): 48px at every width. */
 
 /* Mobile proximity: copy, content and its action form one group;
    the larger section gap separates that group from the next story. */
@@ -481,32 +493,6 @@
   .page .hospitalsSection > .centerAction { margin-top: 0; }
 }
 
-/* Reading actions stay compact, while the linked card supplies the touch target. */
-.page [data-section-action] {
-  --section-button-weight: 500;
-}
-.readingCard [data-section-action] {
-  --section-button-height: var(--space-40);
-  padding-block: var(--space-8);
-}
-.guideCard {
-  --reading-overlay-mask: linear-gradient(to bottom, transparent 42%, var(--black) 58%);
-}
-@media (hover: hover) and (pointer: fine) {
-  .guideCard:has(img):hover {
-    --reading-overlay-opacity: 0;
-  }
-  .guideCard:has(img):hover h3 > span {
-    background: rgba(var(--navy-900-rgb), 0.75);
-    border-radius: var(--radius-sm);
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-  }
-  .guideCard:has(img):hover [data-section-action] {
-    --section-action-bg: rgba(var(--navy-900-rgb), 0.75);
-    --section-action-hover-bg: rgba(var(--navy-900-rgb), 0.85);
-  }
-}
 @media (max-width: 768px) {
   .mainTabs:not(.tabsPinned)::before { display: none; }
 }
@@ -656,3 +642,6 @@
   mask-image: linear-gradient(to top, var(--black) 40%, rgba(var(--black-rgb), 0.8) 60%, rgba(var(--black-rgb), 0.3) 85%, transparent);
   -webkit-mask-image: linear-gradient(to top, var(--black) 40%, rgba(var(--black-rgb), 0.8) 60%, rgba(var(--black-rgb), 0.3) 85%, transparent);
 }
+
+
+.fullBleedRail { margin-inline: calc(-1 * var(--emergency-gutter)); }

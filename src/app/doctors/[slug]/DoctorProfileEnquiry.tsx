@@ -1,8 +1,13 @@
 "use client";
 
 import { useId, useRef, useState, type FormEvent } from "react";
+import { ChevronDown } from "lucide-react";
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
+import loginStyles from "@/features/auth/LoginModal.module.css";
+import CountryCodePicker from "@/components/ui/CountryCodePicker";
 import SuccessMark from "@/features/booking/design20/confirmation3/SuccessMark";
 import styles from "./DoctorProfileEnquiry.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 type Field = "fullName" | "email" | "mobile" | "query" | "consent";
 type Errors = Partial<Record<Field, string>>;
@@ -33,7 +38,9 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
     const value = (name: string) => String(fields.get(name) ?? "").trim();
     const nextErrors: Errors = {};
     if (!value("fullName")) nextErrors.fullName = "Enter your full name.";
-    if (!/^\d{10}$/.test(value("mobile").replace(/[\s()-]/g, ""))) nextErrors.mobile = "Enter a 10-digit mobile number.";
+    const mobile = value("mobile").replace(/[\s()-]/g, "");
+    const validMobile = value("countryCode") === "+880" ? /^(?:0?1)\d{9}$/.test(mobile) : /^\d{10}$/.test(mobile);
+    if (!validMobile) nextErrors.mobile = value("countryCode") === "+880" ? "Enter a valid Bangladesh mobile number." : "Enter a 10-digit mobile number.";
     if (value("email") && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value("email"))) nextErrors.email = "Enter a valid email address.";
     if (fields.get("consent") !== "on") nextErrors.consent = "Please agree to the terms and privacy policy to continue.";
     setErrors(nextErrors);
@@ -60,8 +67,8 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
     </header>}
     {complete ? <div ref={confirmation} className={styles.confirmation} tabIndex={-1} role="status">
       <SuccessMark />
-      <h3>Callback requested</h3>
-      <p>Our team will contact you on the number provided.</p>
+      <h3>Demo request complete</h3>
+      <p>No callback has been submitted. Call our booking team for assistance.</p>
       <button type="button" className={styles.secondaryButton} onClick={() => {
         setComplete(false);
         requestAnimationFrame(() => {
@@ -71,6 +78,7 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
       }}>Request another callback</button>
     </div> : <form ref={form} className={styles.form} onSubmit={submit} noValidate onChange={event => {
       const input = event.target;
+      if (input instanceof HTMLSelectElement && input.name === "countryCode") setErrors(previous => ({ ...previous, mobile: undefined }));
       if (input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement) {
         const name = input.name as Field;
         if (errors[name]) setErrors(previous => ({ ...previous, [name]: undefined }));
@@ -83,8 +91,12 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
       </div>
       <div className={styles.field}>
         <label htmlFor={fieldId("mobile")}>Mobile number</label>
-        <div className={styles.phoneField} data-invalid={!!errors.mobile}>
-          <span aria-hidden>+91</span>
+        <div data-field-frame className={styles.phoneField} data-invalid={!!errors.mobile}>
+          <div className={styles.countryCode}>
+            <CountryCodePicker name="countryCode" className={loginStyles.countrySelect}
+              onChange={() => setErrors(previous => ({ ...previous, mobile: undefined }))} />
+            <ChevronDown size={16} aria-hidden />
+          </div>
           <input id={fieldId("mobile")} name="mobile" type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={15} aria-invalid={!!errors.mobile} aria-describedby={describedBy("mobile")} />
         </div>
         {error("mobile")}
@@ -107,11 +119,12 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
         <div className={styles.consentGroup}>
           <div className={styles.consent}>
             <input id={fieldId("consent")} name="consent" type="checkbox" required aria-invalid={!!errors.consent} aria-describedby={describedBy("consent")} />
-            <label htmlFor={fieldId("consent")}>I agree to the <a href={policyUrls.terms} target="_blank" rel="noopener noreferrer">Terms of use<span className={styles.srOnly}> (opens in a new tab)</span></a> and <a href={policyUrls.privacy} target="_blank" rel="noopener noreferrer">Privacy policy<span className={styles.srOnly}> (opens in a new tab)</span></a>.</label>
+            <label htmlFor={fieldId("consent")}>I agree to the <a className={styles.textLink} href={policyUrls.terms} target="_blank" rel="noopener noreferrer"><BookingActionLabel>Terms of use</BookingActionLabel><span className={styles.srOnly}> (opens in a new tab)</span></a> and <a className={styles.textLink} href={policyUrls.privacy} target="_blank" rel="noopener noreferrer"><BookingActionLabel>Privacy policy</BookingActionLabel><span className={styles.srOnly}> (opens in a new tab)</span></a>.</label>
           </div>
           {error("consent")}
         </div>
         <div className={styles.actions}>
+          {isBanner && <a className={styles.secondaryButton} href="tel:08067506836"><CallIcon size={16} aria-hidden />Call 08067506836</a>}
           <button type="submit" className={styles.primaryButton}>Request a callback</button>
         </div>
       </div>

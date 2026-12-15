@@ -75,8 +75,7 @@
 @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
 
 .centreRow { border-radius: var(--radius-md); transition: background-color var(--duration-fast) var(--ease-out); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-4); }
-.distancePill { composes: distancePill from "../../booking/design20/BookingSummary.module.css"; --d7-muted: var(--color-text-secondary); margin: var(--space-8) var(--space-8) 0 0; }
-.distancePill::before { inset: 0; }
+.distancePill { margin: var(--space-10) var(--space-8); }
 
 /* One hover surface for selection; the directions link remains its own action. */
 .centreRow > button:hover { background: transparent; }
@@ -93,7 +92,7 @@
 @media (max-width: 639px) {
   .inlineRoot .inlinePanel { --city-heading-height: var(--space-56); }
   .inlinePanel .centreRow { grid-template-columns: minmax(0, 1fr); gap: 0; padding-bottom: var(--space-8); }
-  .inlinePanel .distancePill { justify-self: start; margin: 0 0 0 calc(var(--space-8) + var(--space-20) + var(--space-8)); }
+  .inlinePanel .distancePill { justify-self: start; margin: var(--space-10) 0 var(--space-2) calc(var(--space-8) + var(--space-20) + var(--space-8)); }
 }
 
 .locateAction { display: inline-flex; align-items: center; gap: var(--space-8); min-height: calc(var(--space-40) + var(--space-4)); margin-bottom: var(--space-8); padding: var(--space-8); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; cursor: pointer; }

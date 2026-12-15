@@ -31,7 +31,7 @@ function SampleVideoDialog({ doctor, title, onClose }: { doctor: DoctorListingIt
     const bounds = event.currentTarget.getBoundingClientRect();
     if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
   }}>
-    <header className={videoStyles.dialogHeader}><div><span>Sample video</span><h2 id="sample-video-title">{title}</h2></div><button ref={close} type="button" onClick={onClose} aria-label="Close sample video"><X size={20} aria-hidden /></button></header>
+    <header className={videoStyles.dialogHeader} data-booking-header="modal"><div className={videoStyles.titleRow}><h2 id="sample-video-title">{title}</h2><button ref={close} className={videoStyles.close} type="button" onClick={onClose} aria-label="Close sample video"><X size={20} aria-hidden /></button></div><span>Sample video</span></header>
     <SamplePoster doctor={doctor} />
     <div className={styles.description}><p id="sample-video-description">Sample video — content will be added.</p><p>This preview shows the video layout. It is not a recording by {doctor.name}.</p></div>
   </dialog>;

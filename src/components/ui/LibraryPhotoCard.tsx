@@ -69,7 +69,14 @@ export default function LibraryPhotoCard({
 
   return (
     <article className={styles.card}>
-      <Image className={styles.photo} src={image} alt={imageAlt} fill sizes={imageSizes} />
+      <Image
+        className={styles.photo}
+        src={image}
+        alt={imageAlt}
+        fill
+        sizes={imageSizes}
+        loading={placement === "rail" ? "eager" : undefined}
+      />
       <div className={styles.scrim} aria-hidden="true" />
       {badge && <span
         className={badgeColor ? `${styles.badge} ${styles.tintedBadge}` : styles.badge}

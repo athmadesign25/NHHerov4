@@ -34,9 +34,10 @@ function MedalFace({ item }: { item: MedalItem }) {
   );
 }
 
-export default function AboutHonoursSection({ sectionRef, items: honours = ABOUT_HONOURS_ITEMS, heading = "Honours and Recognition", centeredHeading = false }: {
+export default function AboutHonoursSection({ sectionRef, items, heading = "Honours and Recognition", centeredHeading = false }: {
   sectionRef?: RefObject<HTMLElement | null>; items?: MedalItem[]; heading?: string; centeredHeading?: boolean;
 }) {
+  const honours = items ?? ABOUT_HONOURS_ITEMS;
   const internalRef = useRef<HTMLElement>(null);
   const ref = sectionRef ?? internalRef;
   const tabs = useRef<HTMLDivElement>(null);

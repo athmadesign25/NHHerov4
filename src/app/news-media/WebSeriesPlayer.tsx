@@ -37,7 +37,7 @@ export default function WebSeriesPlayer({ index, onSelect, onClose }: Props) {
             <p className={styles.playerMeta}>{webSeries.title} · Preview {index + 1} of {webSeries.previews.length}</p>
             <h3 id="web-series-player-title">{preview.title}</h3>
           </div>
-          <button type="button" className={styles.close} onClick={dismiss} aria-label="Close player"><X /></button>
+          <button type="button" className={styles.close} onClick={dismiss} aria-label="Close player"><X size={20} aria-hidden /></button>
         </header>
         <video key={preview.src} className={styles.video} controls playsInline autoPlay preload="metadata"
           src={preview.src} poster={preview.poster} aria-label={preview.title}

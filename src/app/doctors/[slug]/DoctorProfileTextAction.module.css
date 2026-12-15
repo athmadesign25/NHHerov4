@@ -1,0 +1,19 @@
+/* Shared by reading actions; their containers retain their own layout. */
+.action {
+  color: var(--profile-action-color, var(--color-primary));
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color var(--duration-base) var(--ease-out);
+}
+.action:active, .action:focus-visible { color: var(--profile-action-hover, var(--color-primary-dark)); }
+.action:focus-visible { outline: var(--space-2) solid currentColor; outline-offset: var(--space-4); border-radius: var(--radius-sm); }
+.action:active > span { background-size: 100% var(--space-1); }
+@media (hover: hover) and (pointer: fine) {
+  .action:hover { color: var(--profile-action-hover, var(--color-primary-dark)); }
+}
+@media (prefers-reduced-motion: reduce) { .action { transition: none; } }
+@media (forced-colors: active) { .action { color: LinkText; } .action:focus-visible { outline-color: Highlight; } }

@@ -97,10 +97,12 @@
 @media (max-width: 768px) {
   .answerText {
     padding-right: 0;
+    font-size: var(--font-size-base);
+    line-height: var(--leading-relaxed);
   }
 
   .questionText {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-base);
   }
 }
 

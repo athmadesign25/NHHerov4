@@ -1,0 +1,11 @@
+/* Set --row-divider-content on rows that follow another item in the same list. */
+.row { --row-divider-content: none; position: relative; }
+.row::before {
+  content: var(--row-divider-content);
+  position: absolute;
+  grid-column: var(--row-divider-columns, 2 / -1);
+  inset-block-start: 0;
+  inset-inline: var(--row-divider-start, 0) var(--row-divider-end, 0);
+  border-block-start: var(--space-1) solid var(--color-sheet-row-divider);
+  pointer-events: none;
+}

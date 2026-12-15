@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { ArrowUpDown, Filter, History, Video, X } from "lucide-react";
+import { ArrowUpDown, Funnel, History, Video, X } from "lucide-react";
 import type { ConsultationMode, DoctorFilters, DoctorSort } from "@/features/search/doctorListing";
 import { DoctorConsultationToggle } from "../../doctors/DoctorListingControls";
 import DoctorRefinementRow from "../d3/DoctorRefinementRow";
@@ -47,7 +47,7 @@ export default function Design16Refinements(props: Props) {
       {props.compactMobile && props.onOpenFilters && <button type="button" className={`${chip.chip} ${styles.filterButton}`}
         data-selected={Boolean(props.filterCount) || undefined} aria-haspopup="dialog" title="Filters"
         aria-label={`Open filters${props.filterCount ? `, ${props.filterCount} applied` : ""}`} onClick={props.onOpenFilters}>
-        <Filter size={18} aria-hidden />
+        <Funnel size={18} aria-hidden />
         {Boolean(props.filterCount) && <span className={styles.filterCount} aria-hidden>{props.filterCount}</span>}
       </button>}
       <DoctorRefinementRow>

@@ -1,0 +1,36 @@
+/* Frost the scrolling rows with one pane behind the fixed heading. */
+.surface {
+  --filter-glass-surface: color-mix(in srgb, var(--color-text) 5%, var(--color-bg-card));
+  --filter-glass-fill: color-mix(in srgb, var(--filter-glass-surface) 56%, transparent);
+  --filter-glass-blur: var(--space-12);
+}
+.surface::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  pointer-events: none;
+  height: var(--filter-glass-height);
+  border-radius: calc(var(--radius-xl) - var(--space-1)) calc(var(--radius-xl) - var(--space-1)) 0 0;
+  background: var(--filter-glass-surface);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .surface::before {
+    height: calc(var(--filter-glass-height) + var(--filter-glass-tail, var(--space-8)));
+    background: var(--filter-glass-fill);
+    -webkit-backdrop-filter: blur(var(--filter-glass-blur));
+    backdrop-filter: blur(var(--filter-glass-blur));
+    -webkit-mask-image: linear-gradient(to bottom, var(--color-text-inverse) calc(var(--filter-glass-height) - var(--space-8)), transparent);
+    mask-image: linear-gradient(to bottom, var(--color-text-inverse) calc(var(--filter-glass-height) - var(--space-8)), transparent);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .surface::before {
+    height: var(--filter-glass-height);
+    background: var(--filter-glass-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}

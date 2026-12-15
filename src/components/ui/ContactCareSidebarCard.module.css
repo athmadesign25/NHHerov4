@@ -9,7 +9,7 @@
 }
 
 .helplineEyebrow {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-2xs);
   font-weight: 700;
   text-transform: uppercase;
@@ -22,7 +22,7 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   text-decoration: none;
@@ -40,7 +40,7 @@
 }
 
 .helplineSubtext {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   line-height: var(--leading-normal);
   transition: color var(--duration-fast, 0.15s) ease;

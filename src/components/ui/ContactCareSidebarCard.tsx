@@ -1,8 +1,9 @@
 "use client";
 
 import React from "react";
-import { PhoneCall } from "lucide-react";
+
 import styles from "./ContactCareSidebarCard.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 interface ContactCareSidebarCardProps {
   phone?: string;
@@ -35,7 +36,7 @@ export default function ContactCareSidebarCard({
         title={`Call ${displayPhone}`}
         aria-label={`Call ${title} at ${displayPhone}`}
       >
-        <PhoneCall size={13} className={styles.phoneIcon} />
+        <CallIcon size={13} className={styles.phoneIcon} />
         <span>{displayPhone}</span>
       </a>
       {subtitle && <span className={styles.helplineSubtext}>{subtitle}</span>}

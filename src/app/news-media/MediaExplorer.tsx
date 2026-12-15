@@ -115,24 +115,26 @@ export default function MediaExplorer({ entries, onOpen, galleries }: Props) {
 
   const filterControls = (
     <div className={styles.controls}>
-      <LibrarySubFilterTabs className={styles.viewToggle}
-        tabs={[{ id: "location", label: "By location", icon: <MapPin size={14} /> }, { id: "content", label: "By content", icon: <LayoutGrid size={14} /> }]}
-        activeTab={byLocation ? "location" : "content"} onTabChange={id => selectView(id === "location")}
-        ariaLabel="Browse media" allowDeselect={false} />
-      {!byLocation && (
-        <button
-          type="button"
-          className={`${styles.mobileFilterBtn} ${category !== "All" ? styles.mobileFilterBtnActive : ""}`}
-          onClick={() => setIsFilterSheetOpen(true)}
-          aria-haspopup="dialog"
-          aria-label="Filter media categories"
-          aria-expanded={isFilterSheetOpen}
-        >
-          <SlidersHorizontal size={14} aria-hidden="true" />
-          <span>{category === "All" ? "Filter" : category}</span>
-          {category !== "All" && <span className={styles.mobileFilterDot} aria-hidden="true" />}
-        </button>
-      )}
+      <div className={styles.viewsRow}>
+        <LibrarySubFilterTabs
+          tabs={[{ id: "location", label: "By location", icon: <MapPin size={14} /> }, { id: "content", label: "By content", icon: <LayoutGrid size={14} /> }]}
+          activeTab={byLocation ? "location" : "content"} onTabChange={id => selectView(id === "location")}
+          ariaLabel="Browse media" allowDeselect={false} />
+        {!byLocation && (
+          <button
+            type="button"
+            className={`${styles.mobileFilterBtn} ${category !== "All" ? styles.mobileFilterBtnActive : ""}`}
+            onClick={() => setIsFilterSheetOpen(true)}
+            aria-haspopup="dialog"
+            aria-label="Filter media categories"
+            aria-expanded={isFilterSheetOpen}
+          >
+            <SlidersHorizontal size={14} aria-hidden="true" />
+            <span>{category === "All" ? "Filter" : category}</span>
+            {category !== "All" && <span className={styles.mobileFilterDot} aria-hidden="true" />}
+          </button>
+        )}
+      </div>
       {!byLocation && (
         <div className={styles.filters} role="group" aria-label="Filter media by category">
           {categories.map(name => {

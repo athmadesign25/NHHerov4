@@ -167,18 +167,18 @@ function WhyNHToFooterBackground() {
     <div style={{ position: "relative", width: "100%", background: "linear-gradient(180deg, #FCFCFC 50.97%, #E0ECFF 97.06%)" }}>
       <div style={{ position: "relative", zIndex: 1 }}>
         <div data-nav-theme="light">
-          <div className="hideOnMobile">
+          <div className={styles.desktopLayout}>
             <WhyChooseNH />
           </div>
-          <div className="hideOnDesktop">
+          <div className={styles.compactLayout}>
             <MobileWhyChooseNH />
           </div>
         </div>
         <div data-nav-theme="light">
-          <div className={styles.desktopApp}>
+          <div className={styles.desktopLayout}>
             <AppDownloadBanner />
           </div>
-          <div className={styles.compactApp}>
+          <div className={styles.compactLayout}>
             <MobileAppDownloadBanner />
           </div>
         </div>
@@ -193,7 +193,13 @@ function WhyNHToFooterBackground() {
  * `/` has no banner, `/L1banner` adds the modal/L3/L4 demo, and
  * `/L2banner` adds the top band. All three share the same homepage.
  */
-export default function HomeComposition({ children }: { children?: React.ReactNode }) {
+export default function HomeComposition({
+  children,
+  islandActionsPreview,
+}: {
+  children?: React.ReactNode;
+  islandActionsPreview?: boolean;
+}) {
   return (
     <LayoutGroup>
       <div className={styles.home} style={{ position: "relative", width: "100%", overflowX: "clip", background: "transparent" }}>
@@ -202,7 +208,7 @@ export default function HomeComposition({ children }: { children?: React.ReactNo
 
         {/* Hero section with floating scaled card */}
         <div data-nav-theme="dark">
-          <Hero />
+          <Hero islandActionsPreview={islandActionsPreview} />
         </div>
 
         {/* CentreOfExcellence section with pinned title sequence & animated grid reveal.
@@ -218,10 +224,10 @@ export default function HomeComposition({ children }: { children?: React.ReactNo
         </div>
       </div>
 
-      <div className="hideOnMobile">
+      <div className={styles.desktopLayout}>
         <HealthPackages />
       </div>
-      <div className="hideOnDesktop">
+      <div className={styles.compactLayout}>
         <MobileHealthPackages />
       </div>
 

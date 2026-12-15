@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import dropdownAffordance from "./DropdownAffordance.module.css";
 import Navbar from "@/components/layout/Navbar";
 import FooterRevealWrapper from "@/components/layout/FooterRevealWrapper";
 import SmoothScroll from "@/components/ui/SmoothScroll";
-import ScrollProgress from "@/components/ui/ScrollProgress";
+import PageScrollbar from "@/components/ui/PageScrollbar";
 
-const inter = Inter({
-  subsets: ["latin"],
+const inter = localFont({
+  src: "./fonts/InterVariable.woff2",
+  weight: "100 900",
   variable: "--font-inter",
   display: "swap",
 });
@@ -36,11 +37,11 @@ export default function RootLayout({
       <body className={dropdownAffordance.root} suppressHydrationWarning>
         {/* Global UI interactions */}
         <SmoothScroll />
-        <ScrollProgress />
 
         {/* Layout */}
         <div data-site-header><Navbar /></div>
         <FooterRevealWrapper>{children}</FooterRevealWrapper>
+        <PageScrollbar />
       </body>
     </html>
   );

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Minus } from "lucide-react";
 import styles from "./SpecialityFAQ.module.css";
@@ -14,6 +14,7 @@ export interface FAQItem {
 
 export interface SpecialityFAQProps {
   faqs: FAQItem[];
+  idPrefix?: string;
   theme?: "light" | "dark";
   fluid?: boolean;
   accent?: "blue" | "red";
@@ -21,7 +22,9 @@ export interface SpecialityFAQProps {
   defaultOpenIndex?: number | null;
 }
 
-export function SpecialityFAQ({ faqs, theme = "dark", fluid = false, accent = "blue", className = "", defaultOpenIndex = 0 }: SpecialityFAQProps) {
+export function SpecialityFAQ({ faqs, theme = "dark", fluid = false, accent = "blue", className = "", defaultOpenIndex = 0, idPrefix }: SpecialityFAQProps) {
+  const generatedId = useId();
+  const faqId = idPrefix ?? generatedId;
   const [openIndex, setOpenIndex] = useState<number | null>(defaultOpenIndex);
 
   const toggle = (i: number) => setOpenIndex(openIndex === i ? null : i);
@@ -71,8 +74,8 @@ export function SpecialityFAQ({ faqs, theme = "dark", fluid = false, accent = "b
               className={styles.faqQuestion}
               onClick={() => toggle(i)}
               aria-expanded={isOpen}
-              aria-controls={`faq-answer-${i}`}
-              id={`faq-question-${i}`}
+              aria-controls={`${faqId}-answer-${i}`}
+              id={`${faqId}-question-${i}`}
             >
               <span className={styles.questionText}>{faq.question || faq.q}</span>
               <motion.span
@@ -92,9 +95,9 @@ export function SpecialityFAQ({ faqs, theme = "dark", fluid = false, accent = "b
             <AnimatePresence initial={false}>
               {isOpen && (
                 <motion.div
-                  id={`faq-answer-${i}`}
+                  id={`${faqId}-answer-${i}`}
                   role="region"
-                  aria-labelledby={`faq-question-${i}`}
+                  aria-labelledby={`${faqId}-question-${i}`}
                   className={styles.faqAnswer}
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}

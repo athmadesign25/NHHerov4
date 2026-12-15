@@ -6,19 +6,33 @@
   left: var(--menu-panel-inset);
   right: var(--menu-panel-inset);
   height: min(calc(var(--space-128) * 4 + var(--space-32)), calc(100dvh - var(--nav-height) - var(--band-height, 0px) - var(--space-32)));
+  z-index: 5;
+}
+
+/* Keep hit testing stable while the panel's visual surface reveals. */
+.shell::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  height: var(--space-12);
+}
+
+.surface {
+  container: desktop-nav / inline-size;
+  position: relative;
+  height: 100%;
   overflow: hidden;
   isolation: isolate;
   border-radius: var(--radius-md);
   background: var(--color-surface);
   box-shadow: var(--elevation-5);
-  z-index: 5;
   animation: menuReveal var(--duration-slower) var(--ease-out) backwards;
 }
 .slide { position: relative; height: 100%; min-height: 100%; }
 .body { height: 100%; min-height: 100%; overflow-y: auto; overscroll-behavior: contain; }
 .body:has([data-doctor-availability-menu]) { overflow: visible; }
 .body:has([data-hospital-menu]) { overflow: hidden; }
-@media (max-width: 1099px) { .shell { display: none; } }
+@media (width < 1100px) { .shell { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .slide { transform: none !important; opacity: 1 !important; }
   .body[inert] { visibility: hidden; }
@@ -64,5 +78,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shell { animation: none; }
+  .surface { animation: none; }
+}
+
+/* Keep enough room for the menu columns at compact desktop widths. */
+:global([data-site-nav][data-align-to-page]) .shell {
+  --menu-panel-inset: var(--library-gutter);
+  --menu-panel-end: min(var(--library-gutter), max(var(--space-16), calc(100vw - var(--library-gutter) - var(--space-128) * 7)));
+  --menu-usable-width: calc(100vw - var(--menu-panel-inset) - var(--menu-panel-end));
+  right: var(--menu-panel-end);
 }

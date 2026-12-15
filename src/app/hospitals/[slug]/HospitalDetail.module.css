@@ -1,6 +1,6 @@
 .detailPageContainer {
   min-height: 100vh;
-  background: #ffffff;
+  background: var(--white);
   color: var(--color-text, var(--navy-ink));
   position: relative;
   overflow-x: clip;
@@ -73,7 +73,7 @@
     rgba(var(--navy-900-rgb, 6, 14, 27), 0.14) 24%,
     rgba(var(--navy-900-rgb, 6, 14, 27), 0.48) 54%,
     rgba(var(--navy-900-rgb, 6, 14, 27), 0.84) 80%,
-    var(--navy-900, #060e1b) 100%
+    var(--navy-900, var(--color-speciality-fold)) 100%
   );
   z-index: 2;
   pointer-events: none;
@@ -89,38 +89,34 @@
       rgba(var(--navy-900-rgb, 6, 14, 27), 0.38) 42%,
       rgba(var(--navy-900-rgb, 6, 14, 27), 0.72) 70%,
       rgba(var(--navy-900-rgb, 6, 14, 27), 0.94) 90%,
-      var(--navy-900, #060e1b) 100%
+      var(--navy-900, var(--color-speciality-fold)) 100%
     );
   }
 }
 
 @media (max-width: 768px) {
+  /* Standard mobile hero: overlay only at the bottom so title & subtext stay readable */
   .heroBg::before {
     opacity: 0;
   }
 
   .heroBg::after {
-    height: 16vh;
-    background: linear-gradient(
-      to bottom,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.55) 0%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.16) 55%,
-      transparent 100%
-    );
+    height: 10vh;
+    background: linear-gradient(to bottom, rgba(var(--navy-900-rgb, 6, 14, 27), 0.25), transparent);
   }
 
   .heroBottomFade {
-    height: clamp(560px, 76vh, 800px);
+    height: clamp(560px, 78vh, 760px);
     background: linear-gradient(
       to bottom,
       transparent 0%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.18) 12%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.52) 26%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.78) 42%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.90) 58%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.97) 74%,
-      var(--navy-900, #060e1b) 90%,
-      var(--navy-900, #060e1b) 100%
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.12) 10%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.35) 22%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.62) 38%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.82) 54%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.94) 72%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.99) 88%,
+      var(--navy-900, var(--color-speciality-fold)) 100%
     );
   }
 }
@@ -243,7 +239,7 @@
   font-family: var(--font-family, inherit);
   font-size: var(--font-size-3xl, 30px);
   font-weight: 700;
-  color: var(--color-text-inverse, #ffffff);
+  color: var(--color-text-inverse, var(--white));
   margin-bottom: var(--space-6, 6px);
   letter-spacing: -0.02em;
   line-height: var(--leading-none, 1);
@@ -420,7 +416,7 @@
   z-index: 2;
   margin-top: 0;
   border-radius: 0;
-  background: #ffffff;
+  background: var(--white);
   color: var(--slate-700);
   box-shadow: none;
 }
@@ -429,12 +425,12 @@
   margin-top: 0;
   border-radius: 0;
   box-shadow: none;
-  background: #ffffff;
+  background: var(--white);
 }
 
 .readingExperienceWrapperV2 .mainSectionTitle,
 .readingExperienceWrapperV2 .subSectionTitle {
-  color: var(--v2-heading, #111827);
+  color: var(--v2-heading, var(--slate-900));
 }
 
 .readingExperienceWrapperV2 .tocEyebrow,
@@ -449,7 +445,7 @@
 }
 
 .readingExperienceWrapperV2 .tocLink {
-  color: var(--v2-toc-link, #4b5563);
+  color: var(--v2-toc-link, var(--slate-600));
 }
 
 .readingExperienceWrapperV2 .tocLinkActive {
@@ -734,7 +730,7 @@
 
 /* ─── RIGHT CONTENT AREA (UNBOXED EDITORIAL FLOW ON WHITE CANVAS) ───────── */
 .articleContent {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   display: flex;
   flex-direction: column;
   gap: 48px;
@@ -874,7 +870,7 @@
 }
 
 .symptomTriageName {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -937,7 +933,7 @@
 }
 
 .conditionDossierTitle {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -976,7 +972,7 @@
 }
 
 .eligibilityHeading {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -996,7 +992,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   line-height: var(--leading-relaxed);
   color: var(--slate-700);
@@ -1029,7 +1025,7 @@
 }
 
 .stepBadge {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-primary, var(--blue-brand));
@@ -1048,7 +1044,7 @@
 }
 
 .stepTitle {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1085,7 +1081,7 @@
 }
 
 .recoveryTrackTitle {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1125,7 +1121,7 @@
 }
 
 .milestoneNum {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 700;
   color: var(--color-primary, var(--blue-brand));
@@ -1140,7 +1136,7 @@
 }
 
 .milestoneName {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1193,7 +1189,7 @@
 }
 
 .costEstimateText {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(24px, 3.4vw, 34px);
   font-weight: 700;
   color: var(--slate-900);
@@ -1274,7 +1270,7 @@
   flex-direction: column;
   justify-content: flex-end;
   border-radius: 14px;
-  background: #0B111E;
+  background: var(--navy-900);
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
@@ -1572,7 +1568,7 @@
 }
 
 .boxLabel {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 600;
   line-height: 1.25;
@@ -1821,7 +1817,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--slate-500, #64748b);
+  background: var(--slate-500, var(--slate-500));
 }
 
 .checkText {
@@ -1961,14 +1957,14 @@
   font-size: var(--font-size-xs);
   font-weight: 600;
   color: var(--white);
-  background: var(--blue-brand);
+  background: var(--gradient-primary);
   border-radius: 8px;
   text-decoration: none;
   transition: background var(--duration-base) ease;
 }
 
 .docBookBtn:hover {
-  background: #023D80;
+  background: var(--gradient-primary-hover);
 }
 
 .hospitalsGrid {

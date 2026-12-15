@@ -4,9 +4,9 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronUp } from "lucide-react";
 import styles from "./BookingDesignSwitcher.module.css";
 
-export type ConfirmationDesign = 1 | 2 | 3 | 4 | 5 | 6 | 7;
+export type ConfirmationDesign = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
-const designLabels: Record<ConfirmationDesign, string> = { 1: "Original", 2: "Celebration", 3: "Refined", 4: "Combined", 5: "Patient first", 6: "Consistent journey", 7: "Green celebration" };
+const designLabels: Record<ConfirmationDesign, string> = { 1: "Original", 2: "Celebration", 3: "Refined", 4: "Combined", 5: "Member first", 6: "Consistent journey", 7: "Green celebration", 8: "Appointment ticket" };
 
 /** Comparison changes presentation only; the confirmed receipt stays untouched. */
 export default function ConfirmationDesignSwitcher({ active, onChange }: {
@@ -54,7 +54,7 @@ export default function ConfirmationDesignSwitcher({ active, onChange }: {
     if (event.relatedTarget instanceof Node && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
   }}>
     {open && <div id={id} className={styles.options} role="group" aria-label="Appointment confirmation design">
-      {([1, 2, 3, 4, 5, 6, 7] as const).map(design => <button key={design} type="button" aria-pressed={active === design} onClick={() => {
+      {([1, 2, 3, 4, 5, 6, 7, 8] as const).map(design => <button key={design} type="button" aria-pressed={active === design} onClick={() => {
         onChange(design); setOpen(false); trigger.current?.focus({ preventScroll: true });
       }}><span><strong>Design {design}</strong><small>{designLabels[design]}</small></span>{active === design && <Check size={16} aria-hidden />}</button>)}
     </div>}

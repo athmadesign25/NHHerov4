@@ -8,21 +8,36 @@
   --section-button-weight: 500;
 }
 
-.desktopApp {
+.desktopLayout {
   display: block;
 }
 
-.compactApp {
+.compactLayout {
   display: none;
 }
 
-/* Match the app section's animation breakpoint, including landscape tablets. */
-@media (max-width: 1024px) {
-  .desktopApp {
+/* Touch tablets keep the compact layout in landscape. */
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
+  .desktopLayout {
     display: none;
   }
 
-  .compactApp {
+  .compactLayout {
     display: block;
+  }
+}
+
+@media (640px < width <= 1024px), (1024px < width <= 1366px) and (pointer: coarse) {
+  .home :global(.mobile-section-title) {
+    font-size: var(--font-size-4xl) !important;
+    font-weight: 800;
+    line-height: var(--leading-tight) !important;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .home :global(.mobile-section-subtitle) {
+    font-size: var(--font-size-base) !important;
+    line-height: var(--leading-body) !important;
   }
 }

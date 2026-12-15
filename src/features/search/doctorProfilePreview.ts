@@ -114,10 +114,10 @@ export function getDoctorProfilePreviewContent(doctor: DoctorListingItem): Docto
   // Existing doctor-specific clinical answers stay unchanged.
   const faqs = [...source.faqs, {
     question: `How can I book an appointment with ${doctor.name}?`,
-    answer: "Choose Book appointment, select your consultation type, location and time, then continue to choose the patient and review the booking.",
+    answer: "Choose Book appointment, select your consultation type, location and time, then continue to choose the member and review the booking.",
   }, {
     question: "Can I review my appointment before payment?",
-    answer: "Yes. The booking summary shows your selected patient, doctor, location, date and time. You can edit the appointment before continuing to payment.",
+    answer: "Yes. The booking summary shows your selected member, doctor, location, date and time. You can edit the appointment before continuing to payment.",
   }];
   const sampleFields = [...sampled];
   const sampleSections = (Object.keys(sectionFields) as DoctorProfileSampleSection[])

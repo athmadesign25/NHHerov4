@@ -1,0 +1,45 @@
+/* Call options above the profile's phone CTA (desktop). The surface and rows
+   are the profile Share popover's own (ProfileShare), composed rather than
+   copied, so the two menus stay identical as either evolves. */
+.root {
+  display: grid;
+  min-width: 0;
+}
+
+.popover {
+  composes: locationsPopover from "../../search/designs/d20/DefaultDoctorCard.module.css";
+  composes: popover from "../../search/designs/d20/ProfileShare.module.css";
+}
+
+.option {
+  composes: option from "../../search/designs/d20/ProfileShare.module.css";
+}
+.option > span { white-space: nowrap; }
+
+/* Solid phone, in the Share rows' grey. */
+.solid { fill: currentColor; stroke-width: 0; }
+/* Copied: the same tick and green as "Member added" in the booking flow,
+   with the label in the same green. The tick draws itself in (shared
+   DrawnCheck), and the label fades up just behind it. */
+.option .done { color: var(--journey-paper-success); }
+.copied { color: var(--journey-paper-success); }
+@media (prefers-reduced-motion: no-preference) {
+  .copied { animation: copiedIn var(--duration-moderate) var(--ease-out) var(--duration-instant) both; }
+}
+@keyframes copiedIn {
+  from { opacity: 0; transform: translateX(calc(var(--space-4) * -1)); }
+  to { opacity: 1; transform: none; }
+}
+
+.number {
+  /* Text exactly as in the Share rows (size, weight, colour); only the digits
+     are evenly spaced. */
+  font-variant-numeric: tabular-nums;
+}
+
+.option:focus-visible {
+  outline: var(--space-2) solid var(--color-primary);
+  outline-offset: calc(var(--space-2) * -1);
+}
+
+.srOnly { position: absolute; width: var(--space-1); height: var(--space-1); padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

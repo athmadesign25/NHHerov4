@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import { CLINICAL_RESEARCH_PAGES, getClinicalResearchHref, getClinicalResearchPage } from "@/data/clinicalResearchData";
@@ -36,49 +37,47 @@ export default function ClinicalResearchDetailPage({ params }: { params: Promise
       />
 
       <div id="clinical-research-detail-body" className={styles.detailBody}>
-        <div className={styles.detailCard}>
-          {page.sections.map((section) => (
-            <section key={section.heading} className={styles.detailSection}>
-              <h2 className={styles.detailHeading}>{section.heading}</h2>
-              {section.body && <p className={styles.detailText}>{section.body}</p>}
-              {section.people && (
-                <ul className={styles.pointList}>
-                  {section.people.map((person) => (
-                    <li key={person.name} className={`${styles.pointItem} ${styles.personItem}`}>
-                      <span className={styles.personName}>{person.name}</span>
-                      <span className={styles.personRole}>{person.role}</span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {section.points && (
-                <ul className={styles.pointList}>
-                  {section.points.map((point) => (
-                    <li key={point} className={styles.pointItem}>{point}</li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          ))}
-
-          <section className={styles.detailSection}>
-            <h2 className={styles.detailHeading}>Explore more</h2>
-            <div className={styles.triageList}>
-              {CLINICAL_RESEARCH_PAGES.filter((p) => p.slug !== page.slug).map((p) => (
-                <Link key={p.slug} href={getClinicalResearchHref(p)} className={styles.triageItem} title={`Explore ${p.title}`}>
-                  <div className={styles.triageIndicator}>
-                    <span className={styles.triageDot} />
-                  </div>
-                  <div className={styles.triageContent}>
-                    <span className={styles.triageName}>{p.title}</span>
-                    <span className={styles.triageDesc}>— {p.summary}</span>
-                  </div>
-                  <ArrowUpRight size={15} className={styles.triageArrow} aria-hidden="true" />
-                </Link>
-              ))}
-            </div>
+        {page.sections.map((section) => (
+          <section key={section.heading} className={styles.detailSection}>
+            <h2 className={styles.detailHeading}>{section.heading}</h2>
+            {section.body && <p className={styles.detailText}>{section.body}</p>}
+            {section.people && (
+              <ul className={styles.pointList}>
+                {section.people.map((person) => (
+                  <li key={person.name} className={`${styles.pointItem} ${styles.personItem}`}>
+                    <span className={styles.personName}>{person.name}</span>
+                    <span className={styles.personRole}>{person.role}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {section.points && (
+              <ul className={styles.pointList}>
+                {section.points.map((point) => (
+                  <li key={point} className={styles.pointItem}>{point}</li>
+                ))}
+              </ul>
+            )}
           </section>
-        </div>
+        ))}
+
+        <section className={`${styles.detailSection} ${styles.detailSectionFull}`}>
+          <h2 className={styles.detailHeading}>Explore more</h2>
+          <div className={styles.triageList}>
+            {CLINICAL_RESEARCH_PAGES.filter((p) => p.slug !== page.slug).map((p) => (
+              <Link key={p.slug} href={getClinicalResearchHref(p)} className={styles.triageItem} title={`Explore ${p.title}`}>
+                <div className={styles.triageIndicator}>
+                  <span className={styles.triageDot} />
+                </div>
+                <div className={styles.triageContent}>
+                  <span className={styles.triageName}>{p.title}</span>
+                  <span className={styles.triageDesc}>— {p.summary}</span>
+                </div>
+                <ArrowUpRight size={15} className={styles.triageArrow} aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
 
       <BlogCtaBanner
@@ -89,6 +88,8 @@ export default function ClinicalResearchDetailPage({ params }: { params: Promise
         primaryBtn={{ href: "/book-an-appointment", text: "Find a Specialist" }}
         secondaryBtn={{ href: "tel:18003090309", text: "Call 1800 309 0309" }}
       />
+
+      <ClinicalFloatingSideActions />
     </motion.div>
   );
 }

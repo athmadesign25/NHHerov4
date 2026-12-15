@@ -1,0 +1,30 @@
+/* Mask the cards so the section's own background stays visible through the fade. */
+.viewport {
+  --carousel-edge-inset: clamp(var(--space-16), 4vw, var(--space-64));
+  --carousel-edge-feather: clamp(var(--space-12), 3vw, var(--space-48));
+  position: relative;
+  min-width: 0;
+}
+
+.track {
+  --carousel-fade-start: var(--carousel-edge-feather);
+  --carousel-fade-end: var(--carousel-edge-feather);
+  mask-image: linear-gradient(to right, transparent,
+    var(--black) var(--carousel-fade-start),
+    var(--black) calc(100% - var(--carousel-fade-end)), transparent);
+}
+
+.track[data-fade-left="false"] { --carousel-fade-start: 0%; }
+.track[data-fade-right="false"] { --carousel-fade-end: 0%; }
+
+.arrow {
+  position: absolute;
+  inset-block-start: 50%;
+  z-index: 2;
+  translate: 0 -50%;
+}
+
+.arrow[data-direction="previous"] { inset-inline-start: var(--space-8); }
+.arrow[data-direction="next"] { inset-inline-end: var(--space-8); }
+
+@media (forced-colors: active) { .track { mask-image: none; } }

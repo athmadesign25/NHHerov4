@@ -1,5 +1,8 @@
+import { design20VisitPaymentMethods } from "@/features/booking/design20/visitPaymentMethods";
+export { design20VisitPaymentMethods };
 import { searchDoctorsData } from "@/app/search/mockDoctors";
 import { allSearchDataDoctors } from "@/components/search/NHSearchExperience/searchData";
+import { specialtyPractices } from "@/features/booking/design20/specialtyPractices";
 import { getBookingDoctor } from "@/features/booking/doctors";
 import type { BookingDoctorSummary } from "@/features/booking/types";
 import { getCityId } from "@/lib/searchService";
@@ -34,6 +37,10 @@ const specialtyNavigationTerms: Readonly<Record<string, readonly string[]>> = {
   "Dermatology": ["Dermatologist"], "Pulmonology": ["Pulmonologist"], "Urology": ["Urologist"],
   "Endocrinology": ["Endocrinologist"], "E.N.T": ["ENT Specialist"],
 };
+
+export function matchesDirectorySpecialty(specialty: string, terms: readonly string[]) {
+  return terms.includes(specialty) || specialtyNavigationTerms[specialty]?.some(term => terms.includes(term)) === true;
+}
 
 /** Public clinical details stay separate from the clearly documented booking simulation. */
 export const design20BangaloreDoctors: DoctorListingItem[] = design20DirectorySource.doctors.map((doctor, index) => ({
@@ -74,6 +81,10 @@ export const design20Directory = withDoctorProfileSlugs([
   ...design20BangaloreDoctors,
   ...legacyDirectory.filter(doctor => getCityId(doctor.city) !== getCityId("Bangalore")),
 ].map(withPreviewExperience).map(doctor => {
+  const practices = specialtyPractices(doctor.id);
+  if (practices) doctor = { ...doctor, speciality: Object.keys(practices).join(", ") };
+  // Stakeholder demo: show both the Executive and booking-history states on this card.
+  if (doctor.id === "d20-dr-abhishek-s" || doctor.id === "d20-dr-aditi-rao") doctor = { ...doctor, isExecutive: true };
   // Requested preview-only location swap; keep source clinical data and all other fields intact.
   const locationSource = previewLocations.get(doctor.id);
   if (!locationSource) return doctor;
@@ -86,11 +97,20 @@ export const design20SearchableIds = new Set(design20Directory.map(doctor => doc
 const doctorNameKey = (name: string) => name.toLowerCase().replace(/^dr[.\s-]*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const featuredLegacySlugs = new Set(["dr-rajiv-menon", "dr-priya-sharma", "dr-arun-krishnan"]);
 
+const DOCTOR_ID_ALIASES: Record<string, string> = {
+  "dr-devi-shetty": "dr-devi-prasad-shetty",
+  "devi-shetty": "dr-devi-prasad-shetty",
+  "dr-ashley-dsouza": "dr-ashley-d-souza",
+  "dr-ashley": "dr-ashley-d-souza",
+  "ashley-dsouza": "dr-ashley-d-souza",
+};
+
 /** Older public profile URLs keep their clinician identity when entering the current journey. */
 export function getDesign20DirectoryDoctor(id: string, requestedName?: string | null): DoctorListingItem | null {
-  const slugMatch = design20Directory.find(doctor => doctor.profileSlug === id);
+  const resolvedId = DOCTOR_ID_ALIASES[id] ?? id;
+  const slugMatch = design20Directory.find(doctor => doctor.profileSlug === resolvedId || doctor.profileSlug === id);
   if (slugMatch && (!requestedName || doctorNameKey(slugMatch.name) === doctorNameKey(requestedName))) return slugMatch;
-  const direct = design20Directory.find(doctor => doctor.id === id);
+  const direct = design20Directory.find(doctor => doctor.id === resolvedId || doctor.id === id);
   if (requestedName) {
     const requestedKey = doctorNameKey(requestedName);
     const byName = design20Directory.find(doctor => doctorNameKey(doctor.name) === requestedKey);
@@ -144,6 +164,7 @@ export function getDesign20BookingDoctor(id: string, name?: string | null): Book
   return {
     id: doctor.id, name: presentationDoctorName(doctor.name), speciality: doctor.speciality,
     subSpeciality: doctor.degrees, hospital: doctor.hospital, city: doctor.city,
+    paymentMethods: design20VisitPaymentMethods(doctor, "hospital"),
     locations: [...new Set([doctor.hospital, ...(doctor.hospitals ?? [])])].map(name => ({ name, city: doctor.city })),
     experienceYears: doctor.experience, rating: doctor.rating, reviews: doctor.reviews,
     img: doctor.img, fee: doctor.fee, languages: [...(doctor.languages ?? [])],

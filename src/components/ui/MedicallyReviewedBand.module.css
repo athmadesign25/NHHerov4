@@ -63,6 +63,7 @@
   width: 100%;
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-24, 24px);
   padding: var(--space-20, 20px);
@@ -275,6 +276,7 @@
 @media (max-width: 900px) {
   .sleekBar {
     flex-direction: column;
+    flex-wrap: nowrap;
     align-items: flex-start;
     gap: var(--space-12, 12px);
     padding: var(--space-20, 20px) var(--space-16, 16px);
@@ -298,6 +300,7 @@
 
   .doctorSide {
     width: 100%;
+    align-items: flex-start;
   }
 
   .docRole {
@@ -388,17 +391,94 @@
   opacity: 0.6;
 }
 
+/* The shared tracking link (SectionLink) at 14px. The negative block margin
+   keeps its 44px hit area without pushing the card taller. */
 .profileLink {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  width: fit-content;
-  color: var(--white);
-  font-size: var(--font-size-sm);
-  line-height: var(--leading-normal);
-  font-weight: 600;
+  --section-link-size: var(--font-size-sm);
+  margin-block: calc(-1 * var(--space-10));
 }
 
-.bandWrapperLight .profileLink { color: var(--color-primary); }
-.profileLink:hover { text-decoration: underline; }
-.profileLink:focus-visible { outline: var(--space-2) solid currentColor; }
+/* Clinical review statement under the bar */
+.reviewNote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+  padding-top: var(--space-16);
+  border-top: 1px solid rgba(var(--white-rgb), 0.1);
+}
+
+.bandWrapperLight .reviewNote {
+  border-top-color: rgba(var(--black-rgb), 0.1);
+}
+
+.reviewStatement {
+  margin: 0;
+  max-width: none;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  color: var(--slate-300);
+}
+
+.reviewMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  color: var(--slate-300);
+}
+
+.bandWrapperLight .reviewStatement,
+.bandWrapperLight .reviewMeta {
+  color: var(--color-text-secondary);
+}
+
+.reviewProcessLink {
+  --section-link-size: var(--font-size-sm);
+  margin-block: calc(-1 * var(--space-10));
+}
+
+/* Reviewer credentials under the name: designation and department, unit, qualifications and experience. */
+.docCredentials {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  color: var(--slate-300);
+}
+
+.bandWrapperLight .docCredentials {
+  color: var(--color-text-secondary);
+}
+
+.docCredentials li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-8);
+}
+
+.credentialDivider {
+  width: 1px;
+  height: var(--space-12);
+  background: currentColor;
+  opacity: 0.35;
+  flex-shrink: 0;
+}
+
+/* Name and "View profile" share the first line. */
+.nameRow {
+  align-items: center;
+  column-gap: var(--space-16);
+}
+
+@media (max-width: 900px) {
+  .doctorDetails { gap: var(--space-2); }
+}

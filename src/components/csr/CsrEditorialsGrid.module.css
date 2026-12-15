@@ -20,13 +20,12 @@
 .container {
   width: 100%;
   max-width: 100%;
-  padding-left: calc(max(4vw, 40px) + 184px);
-  padding-right: calc(max(4vw, 40px) + 184px);
+  padding-inline: var(--library-gutter);
   margin-inline: auto;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: var(--space-40);
 }
 
 @media (max-width: 1100px) {
@@ -123,3 +122,5 @@
   color: var(--sky-400, #38bdf8);
   flex-shrink: 0;
 }
+
+.sectionWrapper > [data-carousel-layout="edge"] { margin-top: var(--space-32); }

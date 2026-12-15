@@ -5,6 +5,7 @@ import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import Link from "next/link";
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import {
   Link as LinkIcon,
@@ -26,7 +27,7 @@ import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/components/ui/ClinicalReviewedBySection";
+} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
 import { NearbySpecialistsCarousel } from "@/components/ui/NearbyClinicalCarousels";
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
@@ -242,6 +243,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
               <span>{copyToast ? "Link Copied!" : "Share Article"}</span>
             </button>
           }
+          languageSwitcher
           metrics={statsList}
         />
       </div>

@@ -2,10 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
-import DetailReadingHero from "@/components/ui/DetailReadingHero";
-import controls from "@/components/ui/ListingControls.module.css";
-import carouselStyles from "@/components/blog/MoreFromOurBlogCarousel.module.css";
-import blogHeroStyles from "@/components/blog/BlogHeroV3.module.css";
+import EditorialListingHero from "@/components/blog/EditorialListingHero";
 import PhotoControls from "@/components/facility/PhotoControls";
 import { HERO_DARK_SURFACE_VARS } from "@/lib/useHeroShrink";
 import type { MediaStory } from "./media";
@@ -36,7 +33,7 @@ export default function MediaHero({ slides, children }: { slides: FeaturedStory[
     const hero = strip.current?.closest("section");
     if (!hero) return;
     const timer = window.setInterval(() => {
-      if (!document.hidden && !hero.querySelector("a:is(:focus, :hover), button:not([data-playback]):is(:focus, :hover)")) {
+      if (!document.hidden && !hero.querySelector("a:is(:focus, :hover), button:is(:focus, :hover)")) {
         select(current => (current + 1) % slides.length);
       }
     }, slideIntervalMs);
@@ -56,41 +53,38 @@ export default function MediaHero({ slides, children }: { slides: FeaturedStory[
 
   return (
     <div className={styles.content} style={heroFlowStyle}>
-      <DetailReadingHero
-        id="news-hero"
-        style={{ position: "relative", zIndex: 1, overflow: "hidden" }}
+      <EditorialListingHero
+        heroId="news-hero"
+        featuredId="latest"
+        featuredNavTheme="dark"
+        shrinkOnScroll={false}
         image={images[0]}
         mobileImage={story.mobileHeroImage}
-        slides={images}
-        activeIndex={activeIndex}
         imageAlt={story.title}
-        rightFocal
-        languageSwitcher={false}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Media and News" }]}
         title={story.title}
-        titleHref={story.href}
-        currentLabel="Media and News"
-        introduction={`${story.kind} · ${story.source}`}
-        primaryAction={{ href: story.href, label: "Explore story" }}
-        secondaryAction={
-          <div className={styles.previews}>
-            <div ref={strip} className={styles.previewStrip}>
-              <PhotoControls
-                label="featured story"
-                images={images}
-                imageLabels={slides.map(slide => slide.title)}
-                count={slides.length}
-                index={activeIndex}
-                select={select}
-              />
+        subtitle={`${story.kind} · ${story.source}`}
+        storyCarousel={{
+          href: story.href, images, index: activeIndex,
+          controls: (
+            <div className={styles.previews}>
+              <div ref={strip} className={styles.previewStrip}>
+                <PhotoControls
+                  label="featured story"
+                  images={images}
+                  imageLabels={slides.map(slide => slide.title)}
+                  count={slides.length}
+                  index={activeIndex}
+                  select={select}
+                />
+              </div>
             </div>
-          </div>
-        }
-        bottomBlend="var(--news-surface)"
-      />
-      <div id="news-breadcrumb-start" aria-hidden="true" />
-      <div id="latest" className={`${blogHeroStyles.featuredCarouselWrapper} ${carouselStyles.editorialFeatured} ${controls.sectionTarget}`} data-nav-theme="dark">
+          ),
+        }}
+        afterHero={<div id="news-breadcrumb-start" aria-hidden="true" />}
+      >
         {children}
-      </div>
+      </EditorialListingHero>
     </div>
   );
 }

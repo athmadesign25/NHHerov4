@@ -1,9 +1,13 @@
 import { getDesign20BookingDoctor } from "@/features/search/design20Directory";
 import { Design15DraftStore } from "../design15/serverDraftStore";
-import { parseDesign20Draft } from "./model";
+import { specialtyPractices } from "./specialtyPractices";
+import { parseDesign20Draft, type Design20Draft } from "./model";
 
 /** D20 owns its own recovery store; real-directory IDs never enter the D15/D19 store. */
 export class Design20DraftStore extends Design15DraftStore {
+  protected allowsPendingHospital(draft: Design20Draft) {
+    return !!specialtyPractices(draft.doctorId) && !draft.selection.time && !draft.receipt && !draft.failureHold;
+  }
   protected resolveDoctor(doctorId: string) { return getDesign20BookingDoctor(doctorId); }
   protected parseDraft(value: unknown, doctorId: string) { return parseDesign20Draft(value, doctorId); }
   get(token: string, doctorId: string) {

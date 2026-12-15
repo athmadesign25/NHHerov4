@@ -9,82 +9,82 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "Mazumdar Shaw Medical Centre",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/mazumdar-shaw-medical-centre-bommasandra",
+        "href": "/hospitals-clinics/bangalore/mazumdar-shaw-medical-centre-bommasandra",
         "locality": "Bommasandra"
       },
       {
         "label": "Narayana Institute of Cardiac Sciences",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-institute-cardiac-sciences-bommasandra",
+        "href": "/hospitals-clinics/bangalore/narayana-institute-cardiac-sciences-bommasandra",
         "locality": "Bommasandra"
       },
       {
         "label": "Narayana Hospital - Banashankari",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-hospital-banashankari-bangalore",
+        "href": "/hospitals-clinics/bangalore/narayana-hospital-banashankari-bangalore",
         "locality": "Banashankari"
       },
       {
         "label": "Narayana Multispeciality Hospital, HSR Bangalore",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-multispeciality-hospital-hsr-bangalore",
+        "href": "/hospitals-clinics/bangalore/narayana-multispeciality-hospital-hsr-bangalore",
         "locality": "HSR Layout"
       },
       {
         "label": "Narayana Health City, International Wing",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-health-city-international-wing",
+        "href": "/hospitals-clinics/bangalore/narayana-health-city-international-wing",
         "locality": "Bommasandra"
       },
       {
         "label": "Narayana Aarogyam, Prestige Tech Park",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-wellness-hub-prestige-tech-park",
+        "href": "/hospitals-clinics/bangalore/narayana-wellness-hub-prestige-tech-park",
         "locality": "Kadubeesanahalli"
       },
       {
         "label": "Narayana Clinic, Chandapura",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-clinicchandapura",
+        "href": "/hospitals-clinics/bangalore/narayana-clinicchandapura",
         "locality": "Chandapura"
       },
       {
         "label": "Narayana Clinic, Electronic City",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-multispeciality-clinic-electronic-city-niladri-road",
+        "href": "/hospitals-clinics/bangalore/narayana-multispeciality-clinic-electronic-city-niladri-road",
         "locality": "Electronic City"
       },
       {
         "label": "Narayana Clinic, HSR Layout",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-clinic-hsr-layout",
+        "href": "/hospitals-clinics/bangalore/narayana-clinic-hsr-layout",
         "locality": "HSR Layout"
       },
       {
         "label": "Narayana Clinic, Harlur Road",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-clinic-harlur-road",
+        "href": "/hospitals-clinics/bangalore/narayana-clinic-harlur-road",
         "locality": "Harlur Road"
       },
       {
         "label": "Narayana Clinic, JP Nagar",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-clinic-jp-nagar",
+        "href": "/hospitals-clinics/bangalore/narayana-clinic-jp-nagar",
         "locality": "JP Nagar"
       },
       {
         "label": "Narayana Clinic, Jayanagar",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-multispeciality-clinic-jayanagar",
+        "href": "/hospitals-clinics/bangalore/narayana-multispeciality-clinic-jayanagar",
         "locality": "Jayanagar"
       },
       {
         "label": "Narayana Clinic, Kanakapura Road",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-clinic-kanakapura",
+        "href": "/hospitals-clinics/bangalore/narayana-clinic-kanakapura",
         "locality": "Kanakapura Road"
       },
       {
         "label": "Narayana Clinic, Manipal County",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-clinic-manipal-county",
+        "href": "/hospitals-clinics/bangalore/narayana-clinic-manipal-county",
         "locality": "Manipal County"
       },
       {
         "label": "Narayana Clinic, Nagarabhavi",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-clinic-nagarabhavi",
+        "href": "/hospitals-clinics/bangalore/narayana-clinic-nagarabhavi",
         "locality": "Nagarabhavi"
       },
       {
         "label": "Narayana Clinic, Sarjapur",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/bangalore/narayana-multispeciality-clinic-sarjapura",
+        "href": "/hospitals-clinics/bangalore/narayana-multispeciality-clinic-sarjapura",
         "locality": "Sarjapur Road"
       }
     ]
@@ -96,7 +96,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "Narayana Multispeciality Hospital",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/ahmedabad/narayana-multispeciality-hospital-ahmedabad",
+        "href": "/hospitals-clinics/ahmedabad/narayana-multispeciality-hospital-ahmedabad",
         "locality": "Rakhial"
       }
     ]
@@ -108,7 +108,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "Narayana Multispeciality Hospital",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/barasat/narayana-multispeciality-hospital-barasat",
+        "href": "/hospitals-clinics/barasat/narayana-multispeciality-hospital-barasat",
         "locality": "Jessore Road"
       }
     ]
@@ -120,7 +120,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "SS Narayana Health Super Specialty Center",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/davangere/ss-narayana-health-super-specialty-center",
+        "href": "/hospitals-clinics/davangere/ss-narayana-health-super-specialty-center",
         "locality": "NH-4 Bypass Road"
       }
     ]
@@ -132,7 +132,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "Dharamshila Narayana Superspeciality Hospital",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/delhi/dharamshila-narayana-superspeciality-hospital",
+        "href": "/hospitals-clinics/delhi/dharamshila-narayana-superspeciality-hospital",
         "locality": "Vasundhara Enclave"
       }
     ]
@@ -144,7 +144,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "SDM Narayana Heart Centre",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/dharwad/sdm-narayana-heart-centre-dharwad",
+        "href": "/hospitals-clinics/dharwad/sdm-narayana-heart-centre-dharwad",
         "locality": "Sattur"
       }
     ]
@@ -156,7 +156,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "Narayana Superspeciality Hospital",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/gurugram/narayana-superspeciality-hospital-gurugram",
+        "href": "/hospitals-clinics/gurugram/narayana-superspeciality-hospital-gurugram",
         "locality": "DLF Phase III"
       }
     ]
@@ -168,7 +168,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "Narayana Superspeciality Hospital",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/guwahati/narayana-superspeciality-hospital-guwahati",
+        "href": "/hospitals-clinics/guwahati/narayana-superspeciality-hospital-guwahati",
         "locality": "Amingaon"
       }
     ]
@@ -180,7 +180,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "Narayana Multispeciality Clinic",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/hosur/narayana-multispeciality-clinic-hosur",
+        "href": "/hospitals-clinics/hosur/narayana-clinic-hosur",
         "locality": "Shanthi Nagar East"
       }
     ]
@@ -192,12 +192,12 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "Narayana Multispeciality Hospital",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/howrah/narayana-multispeciality-hospital-howrah",
+        "href": "/hospitals-clinics/howrah/narayana-multispeciality-hospital-howrah",
         "locality": "Chunabati"
       },
       {
         "label": "Narayana Superspeciality Hospital",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/howrah/narayana-superspeciality-hospital-howrah",
+        "href": "/hospitals-clinics/howrah/narayana-superspeciality-hospital-howrah",
         "locality": "Shibpur"
       }
     ]
@@ -209,7 +209,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "NH-Jaipur Health City",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/jaipur/narayana-multispeciality-hospital-jaipur",
+        "href": "/hospitals-clinics/jaipur/narayana-multispeciality-hospital-jaipur",
         "locality": "Pratap Nagar"
       }
     ]
@@ -226,7 +226,7 @@ export const HOSPITAL_CITIES = [
       },
       {
         "label": "Brahmananda Narayana Multispeciality Hospital",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/jamshedpur/brahmananda-narayana-multispeciality-hospital",
+        "href": "/hospitals-clinics/jamshedpur/brahmananda-narayana-multispeciality-hospital",
         "locality": "Tamolia"
       }
     ]
@@ -238,7 +238,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "RL Jalappa Narayana Heart Centre",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/kolar/rl-jalappa-narayana-heart-centre-kolar",
+        "href": "/hospitals-clinics/kolar/rl-jalappa-narayana-heart-centre-kolar",
         "locality": "Tamaka"
       }
     ]
@@ -255,12 +255,12 @@ export const HOSPITAL_CITIES = [
       },
       {
         "label": "Narayana Kasba Clinic",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/kolkata/narayana-kasba-clinic",
+        "href": "/hospitals-clinics/kolkata/narayana-kasba-clinic",
         "locality": "Kasba"
       },
       {
         "label": "Rabindranath Tagore International Institute of Cardiac Sciences",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/kolkata/rabindranath-tagore-international-institute-cardiac-sciences",
+        "href": "/hospitals-clinics/kolkata/rabindranath-tagore-international-institute-cardiac-sciences",
         "locality": "Mukundapur"
       },
       {
@@ -277,7 +277,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "SRCC Children's Hospital, Managed by Narayana Health",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/mumbai/srcc-childrens-hospital",
+        "href": "/hospitals-clinics/mumbai/srcc-childrens-hospital",
         "locality": "Mahalaxmi"
       }
     ]
@@ -289,7 +289,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "Narayana Multispeciality Hospital",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/mysore/narayana-multispeciality-hospital-mysore",
+        "href": "/hospitals-clinics/mysore/narayana-multispeciality-hospital-mysore",
         "locality": "Devanur"
       }
     ]
@@ -301,7 +301,7 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "MMI Narayana Multispeciality Hospital",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/raipur/mmi-narayana-multispeciality-hospital-raipur",
+        "href": "/hospitals-clinics/raipur/mmi-narayana-multispeciality-hospital-raipur",
         "locality": "Lalpur"
       }
     ]
@@ -313,17 +313,17 @@ export const HOSPITAL_CITIES = [
     "hospitals": [
       {
         "label": "Narayana Medical Center, Gopala",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/shimoga/narayana-medical-center-gopala",
+        "href": "/hospitals-clinics/shimoga/narayana-medical-center-gopala",
         "locality": "Gopala Gowda Extension"
       },
       {
         "label": "Narayana Multispeciality Clinic",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/shimoga/narayana-multispeciality-clinic-shimoga",
+        "href": "/hospitals-clinics/shimoga/narayana-multispeciality-clinic-shimoga",
         "locality": "Durgigudi"
       },
       {
         "label": "Sahyadri Narayana Multispeciality Hospital",
-        "href": "https://www.narayanahealth.org/hospitals-clinics/shimoga/sahyadri-narayana-multispeciality-hospital",
+        "href": "/hospitals-clinics/shimoga/sahyadri-narayana-multispeciality-hospital",
         "locality": "Harakere"
       }
     ]

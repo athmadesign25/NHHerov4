@@ -13,3 +13,12 @@
 @media (hover: none) { .area[data-overflow="true"]:not(:has(.viewport:focus-visible)) .rail { display: none; } }
 @media (prefers-reduced-motion: reduce) { .rail, .thumb { transition: none; } }
 @media (forced-colors: active) { .viewport:focus-visible { outline-color: Highlight; } }
+
+.fixedHeading {
+  composes: surface from "../../../../components/ui/ScrollHeaderGlass.module.css";
+  --filter-glass-height: var(--filter-header-height, 0px);
+  position: relative;
+  z-index: 2;
+  flex: none;
+}
+.fixedHeading > header { position: relative; z-index: 2; }

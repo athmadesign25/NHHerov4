@@ -1,5 +1,6 @@
 "use client";
 
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -20,6 +21,7 @@ import {
   PhoneCall,
   Sparkles
 } from "lucide-react";
+import { NH_HELPLINE } from "@/lib/contact";
 import styles from "./NHSearchExperience.module.css";
 import { DoctorCardData, ProximityTier } from "./searchData";
 import PulseAIAvatar from "./PulseAIAvatar";
@@ -141,7 +143,7 @@ export default function PrimaryResults({
 
         {/* Minimal helpline */}
         <div className={styles.openHelplineRow}>
-          <span>24/7 Helpline: 1860 208 0208 • Emergency: 1062</span>
+          <span>24/7 Helpline: {NH_HELPLINE.number} • Emergency: {NH_HELPLINE.emergencyNumber}</span>
         </div>
       </div>
     );
@@ -223,7 +225,7 @@ export default function PrimaryResults({
 
         {/* Minimal clean helpline */}
         <div className={styles.openHelplineRow}>
-          <span>24/7 Helpline: 1860 208 0208 • Emergency: 1062</span>
+          <span>24/7 Helpline: {NH_HELPLINE.number} • Emergency: {NH_HELPLINE.emergencyNumber}</span>
         </div>
       </div>
     );
@@ -311,9 +313,6 @@ export default function PrimaryResults({
                   </div>
                 )}
 
-                {/* Gradient overlay darkening smoothly towards the bottom */}
-                <div className={styles.refDocFullGradient} />
-
                 {/* Doctor Information directly over the gradient overlay at the bottom */}
                 <div className={styles.refDocOverlayContent}>
                   <div className={styles.refDocBottomFlex}>
@@ -345,7 +344,7 @@ export default function PrimaryResults({
 
                     {/* Right Side: White Book Button */}
                     <Link
-                      href={`/doctors/${encodeURIComponent(doc.id)}/book?hospital=${encodeURIComponent(doc.hospital)}&name=${encodeURIComponent(doc.name)}&city=${encodeURIComponent(selectedLocation)}`}
+                      href={doctorCardBookingHref(doc, selectedLocation, isVcDoctor ? "video" : undefined)}
                       className={styles.refBookBtnWhite}
                     >
                       Book

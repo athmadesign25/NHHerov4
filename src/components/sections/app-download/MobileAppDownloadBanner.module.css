@@ -558,7 +558,7 @@
 
 /* Compact layout stays in document flow: neither badges nor the feature
    caption borrow space from the phone artwork. */
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .section {
     --app-gutter: clamp(var(--space-16), 4vw, var(--space-32));
   }
@@ -786,59 +786,28 @@
   }
 }
 
-@media (min-width: 640px) and (max-width: 1024px) {
+@media (640px < width <= 1024px), (1024px < width <= 1366px) and (pointer: coarse) {
   .mobileTrustStack {
-    grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
-    gap: var(--space-16);
+    grid-template-columns: minmax(0, 1fr);
+    max-width: calc(var(--space-128) * 3 + var(--space-32));
     margin-top: var(--space-32);
   }
 
-  .mobileTrustItem:first-child {
-    grid-column: auto;
-  }
-
-  .bottomRow {
-    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-    grid-template-rows: 1fr 1fr;
-    column-gap: var(--space-32);
-    row-gap: var(--space-24);
-    max-width: calc(var(--space-128) * 7);
-  }
-
-  .phoneMaskWrapper {
-    order: 0;
-    grid-column: 1;
-    grid-row: 1 / 3;
-    width: calc(100% + var(--app-gutter));
-    justify-self: end;
-  }
-
-  .captionSlot {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: end;
-    margin-bottom: 0;
-    min-height: calc(var(--font-size-base) * var(--leading-body) * 2 + var(--space-24));
-  }
-
-  .mobileCaption {
-    padding: var(--space-12) var(--space-20);
-    font-size: var(--font-size-base);
+  .mobileTrustItem {
+    justify-content: flex-start;
+    padding-inline: var(--space-16);
   }
 
   .storesColPosition {
-    grid-column: 2;
-    grid-row: 2;
-    align-self: start;
-    margin-bottom: 0;
+    max-width: calc(var(--space-128) * 2 + var(--space-64));
   }
 
-  .storesCol {
-    flex-wrap: wrap;
+  .phoneMaskWrapper {
+    max-width: calc(var(--space-128) * 4);
   }
 
-  .storeBadge {
-    flex: 1 1 calc(var(--space-128) + var(--space-12));
+  .mobileCaption {
+    font-size: var(--font-size-base);
   }
 }
 

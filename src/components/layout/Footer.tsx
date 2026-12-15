@@ -4,13 +4,13 @@ import { Phone, Mail, MapPin, Share2, MessageSquare, Link2, Play, Camera } from 
 import styles from "./Footer.module.css";
 import { footerLinks } from "@/data/navigation";
 
-export default function Footer() {
+export default function Footer({ alignToPage = false }: { alignToPage?: boolean }) {
   return (
-    <footer className={styles.footer} data-nav-theme="dark">
+    <footer className={styles.footer} data-nav-theme="dark" data-align-to-page={alignToPage || undefined}>
 
       {/* Main Footer */}
       <div className={styles.main}>
-        <div className="container">
+        <div className={`container ${styles.content}`}>
           <div className={styles.grid}>
             {/* Brand Column */}
             <div className={styles.brandCol}>
@@ -29,16 +29,16 @@ export default function Footer() {
                 </div>
                 <p className={styles.brandDesc}>
                   Delivering affordable, world-class healthcare to every corner of India and beyond. 
-                  Trusted by 2.5M+ patients across 30+ specialities.
+                  Trusted by 2.5M+ patients across 30+ specialties.
                 </p>
                 <div className={styles.contact}>
                   <a href="tel:18003090309" className={styles.contactItem} id="footer-phone">
                     <Phone size={14} />
-                    1800-309-0309
+                    <span className={styles.linkLabel}>1800-309-0309</span>
                   </a>
                   <a href="mailto:info@narayanahealth.org" className={styles.contactItem} id="footer-email">
                     <Mail size={14} />
-                    info@narayanahealth.org
+                    <span className={styles.linkLabel}>info@narayanahealth.org</span>
                   </a>
                   <div className={styles.contactItem}>
                     <MapPin size={14} />
@@ -83,7 +83,7 @@ export default function Footer() {
                   {links.map((link) => (
                     <li key={link.label}>
                       <Link href={link.href} className={styles.link} id={`footer-link-${link.label.toLowerCase().replace(/\s+/g, "-")}`}>
-                        {link.label}
+                        <span className={styles.linkLabel}>{link.label}</span>
                       </Link>
                     </li>
                   ))}
@@ -96,7 +96,7 @@ export default function Footer() {
 
       {/* Bottom Bar */}
       <div className={styles.bottom}>
-        <div className="container">
+        <div className={`container ${styles.content}`}>
           <div className={styles.bottomInner}>
             <p className={styles.copyright}>
               © {new Date().getFullYear()} Narayana Health. All rights reserved.
@@ -104,13 +104,13 @@ export default function Footer() {
             <div className={styles.bottomLinks}>
               {[
                 { label: "Disclaimer", href: "/disclaimer" },
-                { label: "Privacy Policy", href: "/privacy-policy" },
+                { label: "Privacy Policy", href: "/" },
                 { label: "Terms of Use", href: "/disclaimer#liability" },
-                { label: "Cookie Policy", href: "/cookie-policy" },
-                { label: "Sitemap", href: "/sitemap" },
+                { label: "Cookie Policy", href: "/" },
+                { label: "Sitemap", href: "/" },
               ].map((item) => (
                 <Link key={item.label} href={item.href} className={styles.bottomLink} id={`footer-${item.label.toLowerCase().replace(/\s+/g, "-")}`}>
-                  {item.label}
+                  <span className={styles.linkLabel}>{item.label}</span>
                 </Link>
               ))}
             </div>

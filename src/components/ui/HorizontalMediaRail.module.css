@@ -125,3 +125,26 @@
   .circles .controls { top: var(--space-32); }
   .circles .rail { grid-auto-columns: var(--space-80); gap: var(--space-12); }
 }
+
+.edge { gap: 0; }
+.edge .header:empty { display: none; }
+.edge .header { min-height: 0; }
+.edgeTrackWrapper { position: relative; min-width: 0; }
+
+.edge .rail {
+  grid-auto-columns: clamp(calc(var(--space-128) * 2 + var(--space-48)), 29vw, calc(var(--space-128) * 3 + var(--space-24)));
+  padding: var(--space-8) var(--carousel-edge-inset) var(--space-16);
+  margin: 0;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--carousel-edge-inset);
+}
+
+.edge .item { scroll-snap-align: start; }
+.edge .item > * { height: 100%; }
+.edge .rail:not([data-overflow]) { justify-content: center; }
+.edge .rail:has(.item:only-child) { grid-auto-columns: min(100%, calc(var(--space-128) * 3 + var(--space-24))); }
+
+@media (max-width: 768px) {
+  .edge .rail { grid-auto-columns: min(82vw, calc(var(--space-128) * 3)); gap: var(--space-16); }
+  .edgeTrackWrapper > button { display: none; }
+}

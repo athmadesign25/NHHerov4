@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useRef, useCallback } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { motion, MotionValue, AnimatePresence } from "framer-motion";
 import { Paperclip, Mic, ArrowRight, User, Heart, X, Square, Pause, FileText, Check, Clock } from "lucide-react";
@@ -114,6 +114,7 @@ export default function DefaultSearchPrompt({
   controlsOverflow,
 }: DefaultSearchPromptProps) {
   const router = useRouter();
+  const isLandingPage = usePathname() === "/";
   const isWhite = searchTheme === "white";
 
   // Voice Interaction Machine (records inline on landing composer, then transitions to Active Search with transcript)
@@ -488,9 +489,17 @@ export default function DefaultSearchPrompt({
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
-              style={{ width: "100%", display: "flex", alignItems: "center" }}
+              style={{
+                width: "100%",
+                minWidth: 0,
+                maxWidth: "100%",
+                overflow: "hidden",
+                display: "flex",
+                alignItems: "center",
+              }}
             >
               <TypewriterPrompt
+                compact={isMobile}
                 className={styles.landingPlaceholder}
                 style={isWhite ? { color: "rgba(15, 23, 42, 0.65)", fontWeight: 400, letterSpacing: "-0.01em", textShadow: "none" } : undefined}
               />
@@ -656,6 +665,7 @@ export default function DefaultSearchPrompt({
 
               {/* Location Context Selector - the ONLY outlined contextual control */}
               <LocationSelector
+                filledPin={isLandingPage}
                 selectedLocation={selectedLocation}
                 onSelectLocation={onSelectLocation}
               />

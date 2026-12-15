@@ -1,6 +1,8 @@
 import type { NormalizedDoctor } from "@/lib/searchService";
 import { advertisedAppointmentTimestamp, indiaAppointmentTimestamp, indiaClock, indiaDate } from "@/features/booking/appointmentTime";
 
+import { isOneClinicLocation } from "./clinicLocations";
+
 export type ConsultationMode = "hospital" | "video";
 export type DoctorSort = "relevance" | "earliest" | "nearest" | "experience" | "fee_asc" | "fee_desc";
 export type AvailabilityFilter = "any" | "today" | "tomorrow" | "week";
@@ -51,9 +53,10 @@ export interface DoctorFilters {
   genders: string[];
   expertise: string[];
   availability: AvailabilityFilter;
+  oneClinic?: boolean;
 }
 
-export type DoctorMultiFilterKey = Exclude<keyof DoctorFilters, "availability">;
+export type DoctorMultiFilterKey = Exclude<keyof DoctorFilters, "availability" | "oneClinic">;
 
 export function doctorFilterValues(doctor: DoctorListingItem, key: DoctorMultiFilterKey): readonly string[] {
   switch (key) {
@@ -78,7 +81,7 @@ export function doctorFilterOptions(doctors: readonly DoctorListingItem[], filte
 }
 
 export const emptyDoctorFilters = (): DoctorFilters => ({
-  specialties: [], hospitals: [], languages: [], genders: [], expertise: [], availability: "any",
+  specialties: [], hospitals: [], languages: [], genders: [], expertise: [], availability: "any", oneClinic: false,
 });
 
 type DirectoryDoctor = Omit<DoctorListingItem, "modes"> & { available?: string };
@@ -133,6 +136,7 @@ export function filterDoctors(doctors: readonly DoctorListingItem[], filters: Do
   const week = start + 7 * 24 * 60 * 60 * 1000;
   return doctors.filter((doctor) => {
     if (mode === "all" ? doctor.modes.hospital === false && doctor.modes.video === false : doctor.modes[mode] === false) return false;
+    if (filters.oneClinic && !doctorHospitals(doctor).some(location => isOneClinicLocation(location) && (!filters.hospitals.length || filters.hospitals.includes(location)))) return false;
     for (const key of ["specialties", "hospitals", "languages", "genders", "expertise"] as const) {
       const values = key === "specialties" ? [...doctorFilterValues(doctor, key), ...(doctor.specialityAliases ?? [])] : doctorFilterValues(doctor, key);
       if (filters[key].length && !values.some((value) => filters[key].includes(value))) return false;
@@ -183,7 +187,7 @@ export const availabilityLabels: Record<AvailabilityFilter, string> = {
 
 export function activeFilterCount(filters: DoctorFilters) {
   return filters.specialties.length + filters.hospitals.length + filters.languages.length +
-    filters.genders.length + filters.expertise.length + Number(filters.availability !== "any");
+    filters.genders.length + filters.expertise.length + Number(filters.availability !== "any") + Number(Boolean(filters.oneClinic));
 }
 
 export function readListingParams(params: URLSearchParams) {
@@ -191,6 +195,7 @@ export function readListingParams(params: URLSearchParams) {
   for (const key of ["specialties", "hospitals", "languages", "genders", "expertise"] as const) {
     filters[key] = [...new Set(params.getAll(key).filter(Boolean))];
   }
+  filters.oneClinic = params.get("oneClinic") === "true";
   const availability = params.get("availability");
   if (availability && Object.hasOwn(availabilityLabels, availability)) filters.availability = availability as AvailabilityFilter;
   const sort = params.get("sort");

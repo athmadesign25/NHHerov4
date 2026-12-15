@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Loader2, Navigation, X } from "lucide-react";
+import { Loader2, Navigation } from "lucide-react";
 import { requestDoctorPosition } from "@/features/search/doctorPosition";
 import { getDesign16NearbyCity } from "@/features/search/design16NearbyCity";
+import DoctorShortcutButton, { DoctorShortcutClear } from "../../doctors/DoctorShortcutButton";
 import chip from "../../doctors/DoctorControlChip.module.css";
 import styles from "./NearMeLocation.module.css";
 
@@ -51,11 +52,11 @@ export default function NearMeLocation({ location, selected, showSelectionClear 
     } else onFeedback(result.error);
   };
 
-  return <button type="button" className={chip.chip} data-near-me disabled={detecting || disabled} aria-busy={detecting} aria-pressed={selected}
+  return <DoctorShortcutButton animateLayout={reserveSelectionClear} type="button" className={chip.chip} data-near-me disabled={detecting || disabled} aria-busy={detecting} aria-pressed={selected}
     aria-label={detecting ? "Finding your city" : label ?? (cityOnly ? "Use my location" : "Near me")} title={selected ? (cityOnly ? "Clear detected city" : "Remove nearby ordering") : "Find doctors in your nearest available city"}
     onClick={() => { void detect(); }}>
     {detecting ? <Loader2 size={16} className={styles.spinner} aria-hidden /> : <Navigation size={16} aria-hidden />}
     {detecting ? "Locating…" : label ?? (cityOnly ? "Use my location" : "Near me")}
-    {showSelectionClear && (selected || reserveSelectionClear) && <span className={chip.selectionClear} data-selected={selected} aria-hidden><X size={14} /></span>}
-  </button>;
+    {showSelectionClear && <DoctorShortcutClear selected={selected} />}
+  </DoctorShortcutButton>;
 }

@@ -1,10 +1,10 @@
 "use client";
 
+import SectionLink from "@/components/ui/SectionLink";
 import controls from "@/components/ui/ListingControls.module.css";
 
 import { useState } from "react";
-import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarDays, Camera, Headphones, Newspaper, Play, Radio } from "lucide-react";
+import { BookOpen, CalendarDays, Camera, Headphones, Newspaper, Play, Radio } from "lucide-react";
 import GalleryViewer from "@/app/news-media/GalleryViewer";
 import MediaTile from "@/app/news-media/MediaTile";
 import type { MediaStory } from "@/app/news-media/media";
@@ -27,7 +27,7 @@ export default function FacilityMedia({ items }: { items: MediaStory[] }) {
   return <section id="media-gallery" aria-labelledby="facility-gallery-heading" className={`${profile.container} ${profile.section} ${styles.archive}`}>
     <div id="media" className={profile.mediaHeader}>
       <FacilityHeading id="facility-gallery-heading" centered>Media gallery</FacilityHeading>
-      <Link href="/news-media" className={controls.link}>All Narayana news <ArrowRight size={16} /></Link>
+      <SectionLink href="/news-media">All Narayana news</SectionLink>
     </div>
     {formats.length > 2 && (
       <div className={`${styles.formats} ${profile.mediaFormats}`} role="group" aria-label="Filter gallery by format">

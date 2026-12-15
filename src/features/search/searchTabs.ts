@@ -39,7 +39,7 @@ export const SEARCH_TABS = [
   {
     id: "specialties",
     slug: "specialities",
-    label: "Specialty",
+    label: "Specialities",
     countKey: "specialties",
     metaTitle: "Specialities",
     metaDescription:

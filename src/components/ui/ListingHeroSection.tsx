@@ -5,8 +5,7 @@ import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import FullFoldLibraryBackdrop from "./FullFoldLibraryBackdrop";
 import React from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { motion, useReducedMotion, type MotionStyle } from "framer-motion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import HeroParameters, { type HeroParameter } from "./HeroParameters";
@@ -45,12 +44,24 @@ export interface ListingHeroSectionProps {
   children?: React.ReactNode;
   id?: string;
   shrinkOnScroll?: boolean;
+  imagePosition?: string;
+  heroMotionStyle?: MotionStyle;
   hideBackdropMedia?: boolean;
   fullFoldBelowId?: string;
   warmPhoto?: boolean;
 }
 
-export default function ListingHeroSection({
+export default function ListingHeroSection(props: ListingHeroSectionProps) {
+  if (props.heroMotionStyle || props.shrinkOnScroll === false) return <ListingHeroContent {...props} />;
+  return <ShrinkingListingHero {...props} />;
+}
+
+function ShrinkingListingHero(props: ListingHeroSectionProps) {
+  const { heroMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
+  return <ListingHeroContent {...props} heroMotionStyle={heroMotionStyle} isFullFoldStage={isFullFoldStage} />;
+}
+
+function ListingHeroContent({
   breadcrumbs,
   title,
   titleSweepMs = 2400,
@@ -68,16 +79,16 @@ export default function ListingHeroSection({
   className = "",
   children,
   id,
-  shrinkOnScroll = true,
+  imagePosition,
+  heroMotionStyle,
   hideBackdropMedia = false,
   fullFoldBelowId,
   warmPhoto,
-}: ListingHeroSectionProps) {
+  isFullFoldStage = false,
+}: ListingHeroSectionProps & { isFullFoldStage?: boolean }) {
   const version = useClinicalScrim();
   const reduceMotion = useReducedMotion();
   const heroTheme = version === "v1" ? "light" : "dark";
-  const { heroMotionStyle, isFullFoldStage } = useLibraryHeroBlendShrink();
-  const heroShrinkStyle = shrinkOnScroll ? heroMotionStyle : undefined;
   // Title content helper (TextSweepEffect or plain text)
   const titleWords = Array.isArray(title) ? title : [title];
 
@@ -101,7 +112,7 @@ export default function ListingHeroSection({
         ? styles.ctaBtnOutline
         : ctaConfig.variant === "ghost"
         ? styles.ctaBtnGhost
-        : ""; // Default is white hero button
+        : styles.ctaBtnWhite; // Default is white hero button
 
     const content = (
       <>
@@ -170,7 +181,7 @@ export default function ListingHeroSection({
         data-scrim-mode={version}
         data-listing-hero
         id={id}
-        style={heroShrinkStyle}
+        style={heroMotionStyle}
       >
         {/* ── 1. BACKGROUND LAYERS & PARALLAX IMAGE ── */}
       <ClinicalHeroBackdrop
@@ -181,11 +192,12 @@ export default function ListingHeroSection({
         priority={imagePriority}
         rightFocal={rightFocal}
         warmPhoto={warmPhoto}
+        imagePosition={imagePosition}
         showMedia={!hideBackdropMedia && !(fullFoldBelowId && isFullFoldStage)}
       />
 
       {/* ── 2. FOREGROUND CONTENT (MATCHING BLOG LIBRARY ENTRANCE) ── */}
-      <div className={styles.heroInner}>
+      <div className={styles.heroInner} data-listing-hero-content>
         <motion.div
           className={styles.heroContent}
           initial={reduceMotion ? false : { opacity: 0, scale: 0.97, y: 14 }}
@@ -237,4 +249,3 @@ export default function ListingHeroSection({
   </>
 );
 }
-

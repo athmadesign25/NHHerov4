@@ -1,6 +1,6 @@
 .detailPageContainer {
   min-height: 100vh;
-  background: #ffffff;
+  background: var(--white);
   color: var(--color-text, var(--navy-ink));
   position: relative;
   overflow-x: clip;
@@ -73,7 +73,7 @@
     rgba(var(--navy-900-rgb, 6, 14, 27), 0.14) 24%,
     rgba(var(--navy-900-rgb, 6, 14, 27), 0.48) 54%,
     rgba(var(--navy-900-rgb, 6, 14, 27), 0.84) 80%,
-    var(--navy-900, #060e1b) 100%
+    var(--navy-900, var(--color-speciality-fold)) 100%
   );
   z-index: 2;
   pointer-events: none;
@@ -89,38 +89,34 @@
       rgba(var(--navy-900-rgb, 6, 14, 27), 0.38) 42%,
       rgba(var(--navy-900-rgb, 6, 14, 27), 0.72) 70%,
       rgba(var(--navy-900-rgb, 6, 14, 27), 0.94) 90%,
-      var(--navy-900, #060e1b) 100%
+      var(--navy-900, var(--color-speciality-fold)) 100%
     );
   }
 }
 
 @media (max-width: 768px) {
+  /* Standard mobile hero: overlay only at the bottom so title & subtext stay readable */
   .heroBg::before {
     opacity: 0;
   }
 
   .heroBg::after {
-    height: 16vh;
-    background: linear-gradient(
-      to bottom,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.55) 0%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.16) 55%,
-      transparent 100%
-    );
+    height: 10vh;
+    background: linear-gradient(to bottom, rgba(var(--navy-900-rgb, 6, 14, 27), 0.25), transparent);
   }
 
   .heroBottomFade {
-    height: clamp(560px, 76vh, 800px);
+    height: clamp(560px, 78vh, 760px);
     background: linear-gradient(
       to bottom,
       transparent 0%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.18) 12%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.52) 26%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.78) 42%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.90) 58%,
-      rgba(var(--navy-900-rgb, 6, 14, 27), 0.97) 74%,
-      var(--navy-900, #060e1b) 90%,
-      var(--navy-900, #060e1b) 100%
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.12) 10%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.35) 22%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.62) 38%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.82) 54%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.94) 72%,
+      rgba(var(--navy-900-rgb, 6, 14, 27), 0.99) 88%,
+      var(--navy-900, var(--color-speciality-fold)) 100%
     );
   }
 }
@@ -197,7 +193,7 @@
   font-family: var(--font-family, inherit);
   font-size: var(--font-size-3xl, 30px);
   font-weight: 700;
-  color: var(--color-text-inverse, #ffffff);
+  color: var(--color-text-inverse, var(--white));
   margin-bottom: var(--space-6, 6px);
   letter-spacing: -0.02em;
   line-height: var(--leading-none, 1);
@@ -374,7 +370,7 @@
   z-index: 2;
   margin-top: 0;
   border-radius: 0;
-  background: #ffffff;
+  background: var(--white);
   color: var(--slate-700);
   box-shadow: none;
 }
@@ -384,13 +380,13 @@
   margin-top: 0;
   border-radius: 0;
   box-shadow: none;
-  background: #ffffff;
+  background: var(--white);
 }
 
 .readingExperienceWrapperV2 .sectionHeading,
 .readingExperienceWrapperV2 .mainSectionTitle,
 .readingExperienceWrapperV2 .subSectionTitle {
-  color: var(--v2-heading, #111827);
+  color: var(--v2-heading, var(--slate-900));
 }
 
 .readingExperienceWrapperV2 .tocEyebrow,
@@ -406,7 +402,7 @@
 }
 
 .readingExperienceWrapperV2 .tocLink {
-  color: var(--v2-toc-link, var(--color-text-secondary, #4b5563));
+  color: var(--v2-toc-link, var(--color-text-secondary, var(--slate-600)));
   font-family: var(--font-family);
   font-size: var(--font-size-base, 16px);
   font-weight: 400;
@@ -470,7 +466,7 @@
 }
 
 .readingExperienceWrapperV2 .helpCardDesc {
-  color: var(--v2-body, #4b5563);
+  color: var(--v2-body, var(--slate-600));
 }
 
 /* ─── TWO COLUMN MAIN CONTENT BODY ───────────────────────────────────────── */
@@ -595,7 +591,7 @@
   font-size: var(--font-size-base, 16px);
   font-weight: 400;
   line-height: var(--leading-snug, 1.3);
-  color: var(--color-text-secondary, #4b5563);
+  color: var(--color-text-secondary, var(--slate-600));
   padding: 6px 10px;
   border-radius: 6px;
   text-decoration: none;
@@ -721,7 +717,7 @@
 
 .helpCardDesc {
   font-size: var(--font-size-xs);
-  color: #4b5563;
+  color: var(--slate-600);
   line-height: 1.45;
   margin: 0;
 }
@@ -745,7 +741,7 @@
 
 /* ─── RIGHT CONTENT AREA (UNBOXED EDITORIAL FLOW ON WHITE CANVAS) ───────── */
 .articleContent {
-  font-family: var(--font-inter, "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
+  font-family: var(--font-family);
   display: flex;
   flex-direction: column;
   gap: 48px;
@@ -766,7 +762,7 @@
   font-weight: 700;
   line-height: var(--leading-snug, 1.3);
   letter-spacing: -0.015em;
-  color: var(--color-text, var(--slate-900, #0f172a));
+  color: var(--color-text, var(--slate-900, var(--slate-900)));
   margin: 0 0 var(--space-16, 16px) 0;
 }
 
@@ -785,7 +781,7 @@
   font-weight: 700;
   line-height: var(--leading-snug, 1.3);
   letter-spacing: -0.01em;
-  color: var(--color-text, var(--slate-900, #0f172a));
+  color: var(--color-text, var(--slate-900, var(--slate-900)));
   margin: 0 0 var(--space-12, 12px) 0;
 }
 
@@ -802,7 +798,7 @@
   border-radius: var(--radius-lg, 12px);
   overflow: hidden;
   border: 1px solid var(--slate-200, var(--slate-200));
-  background: #091322;
+  background: var(--color-speciality-fold);
   position: relative;
 }
 
@@ -1024,7 +1020,7 @@
 }
 
 .eligibilityHeading {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1084,7 +1080,7 @@
 }
 
 .stepBadge {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-primary, var(--blue-brand));
@@ -1155,7 +1151,7 @@
 }
 
 .recoveryTrackTitle {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-base);
   font-weight: 600;
   color: var(--slate-900);
@@ -1195,7 +1191,7 @@
 }
 
 .milestoneNum {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-xs);
   font-weight: 700;
   color: var(--color-primary, var(--blue-brand));
@@ -1280,7 +1276,7 @@
 }
 
 .costEstimateText {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(24px, 3.4vw, 34px);
   font-weight: 700;
   color: var(--slate-900);
@@ -1393,7 +1389,7 @@
   flex-direction: column;
   justify-content: flex-end;
   border-radius: 14px;
-  background: #0B111E;
+  background: var(--navy-900);
   border: none !important;
   outline: none !important;
   box-shadow: none !important;
@@ -1514,7 +1510,7 @@
 }
 
 .refBookBtnWhite:hover {
-  background: #f0f7ff;
+  background: var(--blue-tint-100);
   transform: translateY(-1px);
 }
 
@@ -1579,7 +1575,7 @@
   padding: 0 24px 20px;
   font-size: var(--font-size-base);
   line-height: var(--leading-relaxed);
-  color: var(--color-text-secondary, #4a5568);
+  color: var(--color-text-secondary, var(--slate-600));
 }
 
 /* ─── FLOATING ACTION BOXES (FAB GROUP ON RIGHT MID-HEIGHT) ───────── */
@@ -1691,7 +1687,7 @@
 }
 
 .boxLabel {
-  font-family: var(--font-inter, "Inter"), sans-serif;
+  font-family: var(--font-family);
   font-size: var(--font-size-2xs);
   font-weight: 600;
   line-height: 1.25;
@@ -1760,7 +1756,7 @@
   font-weight: 700;
   line-height: var(--leading-snug, 1.3);
   letter-spacing: -0.015em;
-  color: var(--color-text, var(--slate-900, #0f172a));
+  color: var(--color-text, var(--slate-900, var(--slate-900)));
   margin: 0 0 var(--space-16, 16px) 0;
 }
 
@@ -1946,7 +1942,7 @@
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 9999px;
-  background: #EFF6FF;
+  background: var(--blue-tint-100);
   color: var(--blue-brand);
   border: 1px solid #BFDBFE;
 }
@@ -2109,14 +2105,14 @@
   font-size: var(--font-size-xs);
   font-weight: 600;
   color: var(--white);
-  background: var(--blue-brand);
+  background: var(--gradient-primary);
   border-radius: 8px;
   text-decoration: none;
   transition: background 0.18s ease;
 }
 
 .docBookBtn:hover {
-  background: #023D80;
+  background: var(--gradient-primary-hover);
 }
 
 .hospitalsGrid {
@@ -2252,7 +2248,7 @@
 }
 
 .protocolNum {
-  font-family: var(--font-family, var(--font-inter, "Inter"), sans-serif);
+  font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--red-600);
@@ -2287,7 +2283,7 @@
   font-family: var(--font-family);
   font-size: var(--font-size-base, 16px);
   line-height: var(--leading-relaxed, 1.6);
-  color: var(--color-text-secondary, #374151);
+  color: var(--color-text-secondary, var(--slate-700));
   margin: 0;
   font-weight: 400;
 }

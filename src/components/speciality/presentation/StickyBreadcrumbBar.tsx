@@ -18,7 +18,58 @@ export interface BreadcrumbTitleOption {
   description?: string;
 }
 
-export const HEALTH_LIBRARY_SIBLING_PAGES: BreadcrumbSiblingPage[] = [];
+export const HEALTH_LIBRARY_SIBLING_PAGES: BreadcrumbSiblingPage[] = [
+  {
+    label: "Treatments & Procedures",
+    href: "/treatments",
+    description: "Surgical & clinical procedures",
+  },
+  {
+    label: "Diseases & Conditions",
+    href: "/diseases",
+    description: "Medical conditions guide",
+  },
+  {
+    label: "Symptoms Directory",
+    href: "/symptoms",
+    description: "Warning signs & evaluation",
+  },
+  {
+    label: "Diagnostics & Lab Tests",
+    href: "/diagnostics",
+    description: "Scans, blood panels & NABL labs",
+  },
+  {
+    label: "Health Articles & Guides",
+    href: "/articles",
+    description: "Doctor-reviewed medical insights",
+  },
+  {
+    label: "Medical Specialities",
+    href: "/specialities",
+    description: "Explore clinical departments",
+  },
+  {
+    label: "Find a Doctor",
+    href: "/doctors",
+    description: "Book appointments with specialists",
+  },
+];
+
+function resolveParentHref(parentLabel?: string, explicitHref?: string): string {
+  if (explicitHref) return explicitHref;
+  const label = (parentLabel || "").toLowerCase();
+  if (label.includes("blog") || label.includes("article")) return "/articles";
+  if (label.includes("symptom")) return "/symptoms";
+  if (label.includes("disease")) return "/diseases";
+  if (label.includes("diagnostic")) return "/diagnostics";
+  if (label.includes("hospital")) return "/hospitals-clinics";
+  if (label.includes("specialit")) return "/specialities";
+  if (label.includes("treatment") || label.includes("procedure")) return "/treatments";
+  if (label.includes("csr")) return "/csr";
+  if (label.includes("radio")) return "/community-radioprogram";
+  return "/articles";
+}
 
 interface StickyBreadcrumbBarProps {
   currentTitle: string;

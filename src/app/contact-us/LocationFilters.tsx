@@ -1,12 +1,13 @@
 "use client";
 
 import { Fragment, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { Check, ChevronDown, Mail, MapPin, PhoneCall, Siren } from "lucide-react";
+import { Check, ChevronDown, Mail, MapPin, Siren } from "lucide-react";
 import FilterScrollArea from "../specialities/filters/FilterScrollArea";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { HOSPITALS_DIRECTORY_DATA } from "@/data/hospitalsDirectoryData";
 import styles from "../careers/Careers.module.css";
 import contact from "./Contact.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 // Tapping anywhere on a card selects it. On desktop the contact links stay inert
 // (no mailto:/tel: launch); on touch devices they still dial/compose.
@@ -186,7 +187,7 @@ export default function LocationFilters({ email }: { email: string }) {
                     <h3 className={contact.locationName}>{h.name}</h3>
                     <p className={contact.locationLine}><MapPin aria-hidden="true" /><span className={contact.locationAddress} title={h.address}>{h.address}</span></p>
                     <a className={contact.locationLine} href={`tel:${h.phone.replace(/\s/g, "")}`} onClick={followLink}>
-                      <PhoneCall aria-hidden="true" />{h.phone}
+                      <CallIcon aria-hidden="true" />{h.phone}
                     </a>
                     <a className={contact.locationLine} href={`mailto:${email}`} onClick={followLink}>
                       <Mail aria-hidden="true" />{email}

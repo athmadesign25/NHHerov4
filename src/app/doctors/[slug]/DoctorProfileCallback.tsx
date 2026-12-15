@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUpRight, Check, PhoneCall, X } from "lucide-react";
+import { ArrowUpRight, Check, X } from "lucide-react";
 import styles from "./DoctorProfileCallback.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 function CallbackDialog({ doctorName, tone, onClose }: { doctorName?: string; tone: "light" | "dark"; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -57,9 +58,11 @@ function CallbackDialog({ doctorName, tone, onClose }: { doctorName?: string; to
       if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
     }}
   >
-    <button type="button" className={styles.close} onClick={onClose} aria-label="Close callback form"><X aria-hidden /></button>
-    <span className={styles.dialogIcon} aria-hidden>{previewed ? <Check /> : <PhoneCall />}</span>
-    <h2 id="callback-dialog-title">{previewed ? "Callback preview complete" : "Request a Callback"}</h2>
+    <header className={styles.dialogHeader} data-booking-header="modal">
+      <span className={styles.dialogIcon} aria-hidden>{previewed ? <Check /> : <CallIcon  />}</span>
+      <h2 id="callback-dialog-title">{previewed ? "Callback preview complete" : "Request a Callback"}</h2>
+      <button type="button" className={styles.close} onClick={onClose} aria-label="Close callback form"><X aria-hidden /></button>
+    </header>
     {previewed ? <div className={styles.confirmation}>
       <p id="callback-dialog-description" role="status">This is a demo. No callback request was sent and your number hasn’t been saved.</p>
       <button ref={doneButton} type="button" className={styles.primaryButton} onClick={onClose}>Done</button>
@@ -67,7 +70,7 @@ function CallbackDialog({ doctorName, tone, onClose }: { doctorName?: string; to
       <p id="callback-dialog-description">{doctorName ? `Get help with your appointment with ${doctorName}.` : "Get help with your appointment."}</p>
       <form onSubmit={submit} noValidate className={styles.form}>
         <label htmlFor="callback-mobile">Mobile number</label>
-        <div className={styles.phoneField} data-invalid={!!error}>
+        <div data-field-frame className={styles.phoneField} data-invalid={!!error}>
           <span aria-hidden>+91</span>
           <input
             ref={phoneInput}
@@ -101,7 +104,7 @@ export default function DoctorProfileCallback({ doctorName, tone = "light", pres
   return <>
     <section id="profile-callback" className={`${styles.section} ${tone === "dark" ? styles.dark : ""} ${presentation === "editorial" ? styles.editorial : ""}`} aria-labelledby="profile-callback-heading">
       <div className={styles.copy}>
-        <span className={styles.icon} aria-hidden><PhoneCall /></span>
+        <span className={styles.icon} aria-hidden><CallIcon  /></span>
         <div><h2 id="profile-callback-heading">Need help with your appointment?</h2><p>Get support choosing a location or planning your visit.</p></div>
       </div>
       <button type="button" className={styles.requestButton} onClick={() => setOpen(true)} aria-haspopup="dialog">Request a Callback{(tone === "dark" || presentation === "editorial") && <ArrowUpRight size={18} aria-hidden />}</button>

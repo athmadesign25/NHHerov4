@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useTransform, useMotionValue, MotionValue } from "framer-motion";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/features/clinical-library/components/ui/TextSweepEffect";
 import styles from "./BlogBentoGrid.module.css";
 
 const ROTATING_STATS = [

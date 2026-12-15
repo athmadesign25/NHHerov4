@@ -22,7 +22,7 @@
 
 .stage {
   min-height: var(--honours-stage-height, min(90svh, calc(var(--space-128) * 8)));
-  padding-block: var(--section-y-sm);
+  padding-block: var(--honours-pad-y, var(--section-y-sm));
   display: grid;
   align-items: stretch;
   background: radial-gradient(ellipse closest-side at 32% 50%, rgba(var(--blue-brand-rgb), 0.05), transparent);
@@ -54,7 +54,7 @@
   align-items: center;
   align-content: center;
   gap: var(--space-24);
-  padding-block: var(--space-24);
+  padding-block: var(--honours-pad-y, var(--space-24));
 }
 
 .art {
@@ -244,7 +244,7 @@
 
 
 @media (max-width: 767px) {
-  .stage { min-height: 0; padding-block: var(--space-24); }
+  .stage { min-height: 0; padding-block: var(--honours-pad-y, var(--space-24)); }
   .copy { text-align: center; }
   .copy h3 { margin-inline: auto; font-size: var(--font-size-2xl); }
   .summary { margin: var(--space-16) auto 0; }

@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, ChevronDown, Clock, Filter, GraduationCap, MapPin, Search, Users, X } from "lucide-react";
+import { Check, ChevronDown, Clock, Filter, GraduationCap, MapPin, Search, Users, X } from "lucide-react";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import SectionLink from "@/components/ui/SectionLink";
 import SearchDialog from "@/app/search/designs/d3/SearchDialog";
 import chip from "@/app/search/doctors/DoctorControlChip.module.css";
 import doctor from "@/app/search/doctors/DoctorFilters.module.css";
@@ -15,6 +16,7 @@ import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import RewriteHeadingText from "@/components/ui/RewriteHeadingText";
 import MedicalServicesCarousel from "./MedicalServicesCarousel";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import {
   ACADEMIC_LEVELS,
   ACADEMIC_PROGRAMS,
@@ -328,9 +330,7 @@ export default function AcademicsPage() {
                   <span><Clock aria-hidden="true" />{p.duration}</span>
                   <span><Users aria-hidden="true" />{p.audience}</span>
                 </div>
-                <Link href={`/academics/${p.id}`} className={styles.programLink}>
-                  View details <ArrowRight aria-hidden="true" />
-                </Link>
+                <SectionLink href={`/academics/${p.id}`} className={styles.programLink}>View details</SectionLink>
               </li>
             ))}
           </ul>
@@ -344,6 +344,8 @@ export default function AcademicsPage() {
         primaryBtn={{ href: "/contact-us", text: "Contact Academics" }}
         secondaryBtn={{ href: "/careers", text: "Explore Careers" }}
       />
+
+      <ClinicalFloatingSideActions />
     </motion.div>
   );
 }

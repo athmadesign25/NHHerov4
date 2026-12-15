@@ -1,11 +1,13 @@
 "use client";
 
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
+
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { useHeroShrink } from "@/lib/useHeroShrink";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import {
   Link as LinkIcon,
@@ -22,8 +24,8 @@ import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/components/ui/ClinicalReviewedBySection";
-import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
+import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import {
   NearbySpecialistsCarousel,
   NearbyCareCentresCarousel,
@@ -178,7 +180,6 @@ export default function DiseaseDetailPage({ params }: PageProps) {
         currentTitle={detail.shortTitle}
         parentLabel="Diseases & Conditions"
         parentHref="/diseases"
-        showLanguageChanger
         motionKey={`disease-sticky-breadcrumb-${detail.slug}`}
       />
 
@@ -403,7 +404,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
         title="Need an Expert Second Opinion on a Complex Diagnosis?"
         subtitle="Our institutional clinical boards review imaging, histology, and molecular staging to formulate personalized treatment protocols with transparent care pathways."
         primaryBtn={{
-          href: `/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`,
+          href: specialityBookingEntry(detail.specialitySlug),
           text: "Book Clinical Consultation",
         }}
         secondaryBtn={{
@@ -416,7 +417,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
-        consultHref={`/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`}
+        consultHref={specialityBookingEntry(detail.specialitySlug)}
         consultLabel={"Book\nConsultation"}
         conditionTitle={detail.shortTitle}
         pulseQuery={`I want to know about ${detail.heroTitle}: clinical guidance, diagnosis, and treatment options.`}

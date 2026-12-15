@@ -15,6 +15,7 @@ interface BreadcrumbsProps {
   theme?: "light" | "dark";
   className?: string;
   hideOnMobile?: boolean;
+  placement?: "page-heading";
 }
 
 export default function Breadcrumbs({
@@ -22,18 +23,13 @@ export default function Breadcrumbs({
   theme = "dark",
   className = "",
   hideOnMobile = false,
+  placement,
 }: BreadcrumbsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
   const isDark = theme === "dark";
-  const inactiveColor = isDark
-    ? "var(--dyn-muted, var(--v2-muted, rgba(255, 255, 255, 0.7)))"
-    : "var(--color-text-muted)";
-  const activeColor = isDark
-    ? "var(--dyn-heading, var(--v2-heading, #ffffff))"
-    : "var(--color-text)";
-  const arrowColor = isDark
-    ? "var(--dyn-muted, var(--v2-muted, rgba(255, 255, 255, 0.4)))"
-    : "var(--color-border)";
+  const inactiveColor = isDark ? "var(--dyn-muted, var(--v2-muted, rgba(var(--white-rgb), 0.7)))" : "var(--color-text-muted)";
+  const activeColor = isDark ? "var(--dyn-heading, var(--v2-heading, var(--white)))" : "var(--color-text)";
+  const arrowColor = isDark ? "var(--dyn-muted, var(--v2-muted, rgba(var(--white-rgb), 0.4)))" : "var(--color-border)";
 
   // On mobile, if there are more than 3 items and not expanded, collapse middle items into '...'
   const shouldCollapse = items.length > 3 && !isExpanded;
@@ -41,6 +37,7 @@ export default function Breadcrumbs({
   return (
     <nav
       aria-label="Breadcrumb"
+      data-placement={placement}
       className={`${styles.nav} ${hideOnMobile ? styles.hideOnMobile : ""} ${className}`}
     >
       <ol className={styles.list}>
@@ -88,7 +85,7 @@ export default function Breadcrumbs({
                   {item.label}
                 </Link>
               ) : (
-                <span style={{ color: activeColor }}>
+                <span aria-current={isLast ? "page" : undefined} style={{ color: activeColor }}>
                   {item.label}
                 </span>
               )}

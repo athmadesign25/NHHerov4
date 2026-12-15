@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import ResponsiveHeroPhoto from "./ResponsiveHeroPhoto";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import styles from "./CrossfadePhoto.module.css";
 
 interface Props {
@@ -12,10 +12,11 @@ interface Props {
   prioritySrc?: string;
   sizes: string;
   className: string;
+  style?: CSSProperties;
 }
 
 /** Retain the previous photograph while its replacement loads and fades in. */
-export default function CrossfadePhoto({ src, mobileSrc, alt = "", prioritySrc, sizes, className }: Props) {
+export default function CrossfadePhoto({ src, mobileSrc, alt = "", prioritySrc, sizes, className, style }: Props) {
   const [current, setCurrent] = useState({ src, mobileSrc });
   const [decoded, setDecoded] = useState("");
   const frames = current.src === src ? [{ src, mobileSrc }] : [current, { src, mobileSrc }];
@@ -27,6 +28,7 @@ export default function CrossfadePhoto({ src, mobileSrc, alt = "", prioritySrc, 
       src: frame.src,
       alt: frame.src === src ? alt : "",
       sizes,
+      style,
       priority,
       loading: priority ? undefined : "eager" as const,
       className: `${styles.photo} ${className}`,
@@ -37,6 +39,6 @@ export default function CrossfadePhoto({ src, mobileSrc, alt = "", prioritySrc, 
     };
     return frame.mobileSrc
       ? <ResponsiveHeroPhoto key={frame.src} {...props} mobileSrc={frame.mobileSrc} />
-      : <Image key={frame.src} {...props} fill />;
+      : <Image key={frame.src} {...props} alt={props.alt} fill />;
   });
 }

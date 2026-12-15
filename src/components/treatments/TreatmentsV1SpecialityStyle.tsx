@@ -26,8 +26,8 @@ import {
 import {
   TREATMENTS_PROCEDURES_DATA,
   TreatmentProcedureItem
-} from "@/data/treatmentsProceduresData";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+} from "@/features/clinical-library/data/treatmentsProceduresData";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import { NH_CITIES } from "@/lib/searchService";
 import styles from "./TreatmentsV1SpecialityStyle.module.css";
@@ -756,7 +756,7 @@ export default function TreatmentsV1SpecialityStyle({
           text: "Find a Specialist",
         }}
         secondaryBtn={{
-          href: "/health-packages",
+          href: "/health-checkups",
           text: "Explore Health Packages",
         }}
         phoneText="Surgical Helpline: 1800 309 0309"
@@ -930,4 +930,3 @@ function SpecialityProcedureCard({ item }: { item: TreatmentProcedureItem }) {
     </Link>
   );
 }
-

@@ -4,19 +4,9 @@ import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence, useMotionValue, useTransform } from "framer-motion";
-import {
-  AlertTriangle,
-  Link as LinkIcon,
-  PhoneCall,
-  Calendar,
-  Plus,
-  Minus,
-  Check,
-  ShieldAlert,
-  Stethoscope,
-  Share2,
-} from "lucide-react";
+import { AlertTriangle, Link as LinkIcon, PhoneCall, Calendar, Plus, Minus, Check, ShieldAlert, Stethoscope, Share2 } from "lucide-react";
 import { getSymptomDetailData, SymptomDetailData } from "@/data/symptomsData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
@@ -24,7 +14,7 @@ import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/components/ui/ClinicalReviewedBySection";
+} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
 import {
   NearbySpecialistsCarousel,
   NearbyCareCentresCarousel,
@@ -37,7 +27,7 @@ import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import { useHeroShrink } from "@/lib/useHeroShrink";
 import MedicallyReviewedBand, {
   DoctorReviewer,
-} from "@/components/ui/MedicallyReviewedBand";
+} from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import {
   DetailParagraph,
   DetailBulletList,
@@ -45,6 +35,7 @@ import {
   DetailSimpleFactsRow,
 } from "@/components/ui/DetailReadingBlocks";
 import styles from "./SymptomDetail.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -186,7 +177,6 @@ export default function SymptomDetailPage({ params }: PageProps) {
         currentTitle={detail.shortTitle}
         parentLabel="Symptoms"
         parentHref="/symptoms"
-        showLanguageChanger
         motionKey={`symptom-sticky-breadcrumb-${detail.slug}`}
       />
 
@@ -311,7 +301,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                         textDecoration: "none",
                       }}
                     >
-                      <PhoneCall size={14} />
+                      <CallIcon size={14} />
                       <span>Call Emergency 24×7</span>
                     </a>
                   </div>
@@ -432,7 +422,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
         title="Experiencing Severe or Sudden Symptoms?"
         subtitle="Don't ignore critical warning signs. Our emergency care units and rapid triage helpline are available 24×7 with state-of-the-art ambulances, cath labs, and trauma specialists."
         primaryBtn={{
-          href: `/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`,
+          href: specialityBookingEntry(detail.specialitySlug),
           text: "Consult a Specialist Now",
         }}
         secondaryBtn={{
@@ -445,7 +435,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
-        consultHref={`/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`}
+        consultHref={specialityBookingEntry(detail.specialitySlug)}
         consultLabel={"Book\nConsultation"}
         conditionTitle={detail.shortTitle}
         pulseQuery={`I want to know about symptoms of ${detail.heroTitle}: possible causes, emergency signs, and consultation options.`}

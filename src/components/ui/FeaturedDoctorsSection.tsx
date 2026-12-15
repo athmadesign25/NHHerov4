@@ -1,11 +1,14 @@
 "use client";
 
+import CarouselPagination from "@/components/ui/CarouselPagination";
+import edgeStyles from "./EdgeCarousel.module.css";
+import RailScrollButton from "./RailScrollButton";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { ReactNode } from "react";
+import SectionLink from "./SectionLink";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { ease } from "@/lib/motion";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import { useFeaturedDoctorsCarousel } from "@/lib/useFeaturedDoctorsCarousel";
 import specialityStyles from "@/components/speciality/SpecialityDesign2.module.css";
@@ -30,13 +33,17 @@ interface FeaturedDoctorsSectionProps {
   title?: string;
   titleColor?: string;
   showExperience?: boolean;
+  hideHeader?: boolean;
+  heading?: ReactNode;
 }
 
-/** Shared Featured Doctors showcase matching Procedure Detail page cards and Health Blog carousel rhythm. */
+/** Shared Featured Doctors showcase matching Procedure Detail, Speciality, and Facility profiles. */
 export default function FeaturedDoctorsSection({
   doctors,
   subtitle,
-  showExperience = false,
+  showExperience = true,
+  hideHeader = false,
+  heading,
   dependencyKey,
   id = "featured-doctors",
   title = "Featured Doctors",
@@ -60,81 +67,83 @@ export default function FeaturedDoctorsSection({
 
   const isSingle = doctors.length === 1;
   const isMulti = doctors.length > 2;
+  const hasTopControls = heading != null;
+  const showEdgeArrows = isMulti && !hasTopControls;
+  const viewportClass = hasTopControls
+    ? isMulti ? specialityStyles.edgeFadeWrap : ""
+    : edgeStyles.viewport;
+  const trackClass = hasTopControls ? "" : `${edgeStyles.track} ${styles.edgeTrack}`;
 
-  return (
-    <section className={styles.topDoctorsSection} id={id} aria-label={title}>
-      <div className={styles.topDoctorsHeader}>
-        <h2 className={styles.topDoctorsTitle}>
-          <TextSweepEffect
-            words={[title]}
-            sweepMs={1500}
-            sweepColor="#034EA2"
-            sweepHighlightColor="#ED1C24"
-            finalColor={titleColor}
-          />
-        </h2>
-        {subtitle && (
-          <motion.p
-            className={styles.topDoctorsSubtitle}
-            initial={{ opacity: 0, y: 12 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
-            {subtitle}
-          </motion.p>
-        )}
-      </div>
-
-      <div className={specialityStyles.featuredDoctorsCarouselWrapper}>
-        {isMulti && (
-          <>
-            <div
-              className={`${specialityStyles.featuredEdgeFadeLeft} ${canScrollLeft ? specialityStyles.featuredEdgeFadeVisible : ""}`}
-              aria-hidden="true"
+  const content = (
+    <>
+      {hasTopControls && (
+        <header className={specialityStyles.featuredCarouselHeader} data-carousel-layout="top">
+          <div>{heading}</div>
+          {isMulti && (
+            <div className={specialityStyles.featuredCarouselArrows}>
+              <RailScrollButton direction="previous" placement="top" aria-label="Previous featured doctors"
+                disabled={!canScrollLeft} onClick={scrollPrev} />
+              <RailScrollButton direction="next" placement="top" aria-label="Next featured doctors"
+                disabled={!canScrollRight} onClick={() => scrollNext(doctors.length)} />
+            </div>
+          )}
+        </header>
+      )}
+      {!hideHeader && !hasTopControls && (
+        <div className={styles.topDoctorsHeader}>
+          <h2 className={styles.topDoctorsTitle}>
+            <TextSweepEffect
+              words={[title]}
+              sweepMs={1500}
+              sweepColor="#034EA2"
+              sweepHighlightColor="#ED1C24"
+              finalColor={titleColor}
             />
-            <button
-              type="button"
-              className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnLeft} ${specialityStyles.desktopOnly}`}
-              onClick={scrollPrev}
-              disabled={!canScrollLeft && activeIndex === 0}
-              aria-label="Previous featured doctors"
+          </h2>
+          {subtitle && (
+            <motion.p
+              className={styles.topDoctorsSubtitle}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.6, delay: 0.1 }}
             >
-              <ChevronLeft size={22} strokeWidth={2} />
-            </button>
-          </>
-        )}
+              {subtitle}
+            </motion.p>
+          )}
+        </div>
+      )}
+
+      <div className={`${specialityStyles.featuredDoctorsCarouselWrapper} ${viewportClass}`}
+        data-carousel-layout={hasTopControls ? undefined : "edge"}>
+        {showEdgeArrows && <RailScrollButton direction="previous" placement="edge" className={edgeStyles.arrow}
+          onClick={scrollPrev} disabled={!canScrollLeft} aria-label="Previous featured doctors" />}
 
         <div
-          className={`${specialityStyles.featuredDoctorsContainer} ${isSingle ? specialityStyles.featuredDoctorsContainerSingle : ""} ${isMulti ? specialityStyles.featuredDoctorsContainerCarousel : ""}`}
+          className={`${specialityStyles.featuredDoctorsContainer} ${isSingle ? specialityStyles.featuredDoctorsContainerSingle : ""} ${isMulti ? `${specialityStyles.featuredDoctorsContainerCarousel} ${trackClass}` : ""}`}
           ref={trackRef}
           onScroll={handleScroll}
+          data-lenis-prevent-horizontal={canScrollLeft || canScrollRight || undefined}
           data-fade-left={canScrollLeft ? "true" : "false"}
           data-fade-right={canScrollRight ? "true" : "false"}
         >
           <div className={`${specialityStyles.topDoctorsGrid} ${isSingle ? specialityStyles.topDoctorsGridSingle : ""} ${isMulti ? specialityStyles.topDoctorsGridCarousel : ""}`}>
             {doctors.map((doc, idx) => {
               const slug = doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-              const experience = showExperience ? doc.experience?.trim() : undefined;
-              const experienceLabel = experience && /^\d+(?:\.\d+)?\+?$/.test(experience)
-                ? `${experience} ${experience === "1" ? "year" : "years"}`
-                : experience;
+              const rawExperience = showExperience
+                ? doc.experience?.trim() || (doc.profileSlug === "dr-devi-prasad-shetty" ? "40+ yrs" : "")
+                : "";
+              const years = rawExperience.match(/\d+(?:\.\d+)?/)?.[0];
+              const experienceLabel = years ? `${years}+ yrs` : rawExperience;
+              const experienceAria = years ? `${years}+ years experience` : rawExperience ? `${rawExperience} experience` : undefined;
               const profileHref = `/doctors/${slug}`;
               return (
-                <motion.div
+                <div
                   key={`${doc.name}-${idx}`}
                   ref={(el) => {
                     cardRefs.current[idx] = el;
                   }}
                   className={`${specialityStyles.doctorBlendCard} ${isSingle ? specialityStyles.doctorBlendCardSingle : ""}`}
-                  initial={{ opacity: 0, y: 24, filter: "blur(6px)" }}
-                  whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{
-                    duration: 0.6,
-                    delay: 0.1 * Math.min(idx, 5),
-                    ease: ease.spring,
-                  }}
                 >
                   <Link
                     href={profileHref}
@@ -147,6 +156,7 @@ export default function FeaturedDoctorsSection({
                       fill
                       sizes="(max-width: 640px) 260px, (max-width: 1024px) 340px, 420px"
                       className={specialityStyles.doctorBlendImg}
+                      loading="eager"
                     />
                   </Link>
 
@@ -174,63 +184,40 @@ export default function FeaturedDoctorsSection({
                           </span>
                         </div>
                         {experienceLabel && (
-                          <span className={specialityStyles.experience}>
+                          <span className={specialityStyles.experience} aria-label={experienceAria}>
                             <span className={specialityStyles.metaSeparator} aria-hidden="true">·</span>
                             <strong>{experienceLabel}</strong>
                           </span>
                         )}
                       </div>
-                      <Link
-                        href={profileHref}
-                        className={specialityStyles.profileLink}
-                        aria-label={`View profile of ${doc.name}`}
-                      >
+                      <SectionLink href={profileHref} aria-label={`View profile of ${doc.name}`}>
                         View profile
-                      </Link>
+                      </SectionLink>
                     </div>
                   </div>
-                </motion.div>
+                </div>
               );
             })}
           </div>
         </div>
 
-        {isMulti && (
-          <>
-            <div
-              className={`${specialityStyles.featuredEdgeFadeRight} ${canScrollRight ? specialityStyles.featuredEdgeFadeVisible : ""}`}
-              aria-hidden="true"
-            />
-            <button
-              type="button"
-              className={`${specialityStyles.arrowBtn} ${specialityStyles.arrowBtnRight} ${specialityStyles.desktopOnly}`}
-              onClick={() => scrollNext(doctors.length)}
-              disabled={!canScrollRight}
-              aria-label="Next featured doctors"
-            >
-              <ChevronRight size={22} strokeWidth={2} />
-            </button>
-          </>
-        )}
+        {showEdgeArrows && <RailScrollButton direction="next" placement="edge" className={edgeStyles.arrow}
+          onClick={() => scrollNext(doctors.length)} disabled={!canScrollRight} aria-label="Next featured doctors" />}
       </div>
 
       {doctors.length > 1 && (
         <div className={`${specialityStyles.featuredDoctorCarouselControls} ${isMulti ? specialityStyles.featuredDoctorCarouselControlsWeb : ""}`}>
-          <div className={specialityStyles.doctorCarouselDots} role="tablist" aria-label="Featured doctors carousel pagination">
-            {doctors.map((_, idx) => (
-              <button
-                key={idx}
-                type="button"
-                role="tab"
-                aria-selected={activeIndex === idx}
-                aria-label={`Featured Doctor ${idx + 1} of ${doctors.length}`}
-                className={`${specialityStyles.doctorCarouselDot} ${activeIndex === idx ? specialityStyles.doctorActiveDot : ""}`}
-                onClick={() => scrollTo(idx)}
-              />
-            ))}
-          </div>
+          <CarouselPagination count={doctors.length} activeIndex={activeIndex} onSelect={scrollTo} label="Featured doctor" />
         </div>
       )}
+    </>
+  );
+
+  if (hideHeader) return content;
+
+  return (
+    <section className={styles.topDoctorsSection} id={id} aria-label={title}>
+      {content}
     </section>
   );
 }

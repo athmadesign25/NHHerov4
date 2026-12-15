@@ -3,6 +3,7 @@ import type { PatientDraft } from "../design7/model";
 export interface SavedPatient {
   id: string;
   patient: PatientDraft;
+  registrationFeeDue?: boolean;
 }
 
 /** Local fixture identities; the contact number belongs to the current account. */

@@ -24,6 +24,7 @@ import {
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import { ALL_SPECIALITIES, SPECIALITY_CATEGORIES, type SpecialityMeta } from "@/data/specialities";
@@ -298,7 +299,7 @@ function SpecialitiesContent() {
       data-design="d20"
       data-nav-theme="light"
       data-specialities-page="true"
-      style={pageMotionStyle}
+      style={{ position: "relative", ...pageMotionStyle }}
     >
       {/* ── 1. CONFIGURABLE LISTING HERO SECTION ── */}
       <ListingHeroSection
@@ -323,15 +324,15 @@ function SpecialitiesContent() {
       />
 
       {/* ── 2. SPECIALITIES DIRECTORY & FILTERS (Clean padding-based layout matching Treatments & Blog) ── */}
-      <section aria-label="Medical specialities results">
+      <section aria-label="Medical specialities results" style={{ position: "relative", zIndex: 2 }}>
         <LibraryDiscoveryDock
             followsHero
             id="specialities-directory"
             defaultAlphaOpen
-            currentTitle="Medical Specialties"
-            parentLabel="Medical Specialties"
-            searchPlaceholder="Search medical specialties..."
-            searchAriaLabel="Search medical specialties"
+            currentTitle="Medical Specialities"
+            parentLabel="Medical Specialities"
+            searchPlaceholder="Search medical specialities..."
+            searchAriaLabel="Search medical specialities"
             searchQuery={search}
             onSearchChange={setSearch}
             gradId="nhSearchPillGradSpecialities"
@@ -403,6 +404,8 @@ function SpecialitiesContent() {
           onClose={() => setMobileFilterOpen(false)}
         />
       )}
+
+      <ClinicalFloatingSideActions />
     </motion.div>
   );
 }

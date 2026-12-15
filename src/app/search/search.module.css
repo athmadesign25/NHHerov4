@@ -597,7 +597,7 @@
     height: 48px;
     border: 0;
     border-radius: var(--radius-full);
-    background: var(--color-primary);
+    background: var(--gradient-primary);
     color: var(--color-text-inverse);
     font-family: inherit;
     font-size: var(--font-size-base);
@@ -608,7 +608,7 @@
   }
 
   .filterDrawerApply:hover {
-    background: var(--color-primary-dark);
+    background: var(--gradient-primary-hover);
   }
 
   .filterDrawerApply:active {
@@ -618,6 +618,8 @@
 
 /* Mobile: bottom sheet */
 @media (max-width: 640px) {
+  .filterDrawerOpen .filterPanelHeader { border-bottom: var(--booking-sheet-header-border); }
+  .filterDrawerOpen :is(.filterGroup, .filterAccordionItem) { border-bottom-color: var(--color-sheet-row-divider); }
   .filterPanel.filterDrawerOpen {
     top: auto;
     left: 0;

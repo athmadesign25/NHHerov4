@@ -7,7 +7,7 @@ import BlogHeroV3 from "@/components/blog/BlogHeroV3";
 import BlogCategoryExplore from "@/components/blog/BlogCategoryExplore";
 import BlogMedicalExperts from "@/components/blog/BlogMedicalExperts";
 import BlogBentoGrid from "@/components/blog/BlogBentoGrid";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import FloatingTOC, { TOCItem } from "@/components/ui/FloatingTOC";
 import { ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";

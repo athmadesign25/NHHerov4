@@ -113,7 +113,7 @@
 
 /* Stats appear together with the title reveal (no waiting for the subtext). */
 @keyframes parametersIn {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(var(--font-size-xs)); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .parameters { animation: parametersIn .45s var(--ease-out, ease-out) .15s backwards; }

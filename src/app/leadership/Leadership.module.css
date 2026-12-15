@@ -77,7 +77,6 @@
 .team > h2 { text-align: center; }
 
 .teamSwitcher { align-items: center; margin-block: var(--space-24) var(--space-40); }
-.close { font: inherit; cursor: pointer; min-height: calc(var(--space-40) + var(--space-4)); }
 
 .grid {
   display: grid;
@@ -207,18 +206,12 @@
 .reading cite { display: block; font-size: var(--font-size-sm); }
 .profileHeading { align-self: center; padding: var(--space-32); }
 .close {
+  composes: modalControl from "../../components/ui/SheetCloseButton.module.css";
   position: absolute;
-  top: var(--space-12);
-  right: var(--space-12);
-  display: grid;
-  place-items: center;
-  width: calc(var(--space-40) + var(--space-4));
-  border: 0;
-  border-radius: var(--radius-md);
-  background: var(--white);
-  color: var(--color-text);
+  z-index: 1;
+  inset-block-start: var(--close-target-inset);
+  inset-inline-end: var(--close-target-inset);
 }
-.close:hover { background: var(--slate-200); }
 .reading { padding: var(--space-32) clamp(var(--space-24), 5vw, var(--space-64)); }
 .reading h3 { font-size: var(--font-size-xl); line-height: var(--leading-snug); color: var(--color-text); margin-bottom: var(--space-12); }
 .reading p + p { margin-top: var(--space-12); }
@@ -239,6 +232,25 @@
   .chairmanCopy { padding: var(--space-24); }
   .grid { gap: var(--space-16); }
   .cardCopy { padding: var(--space-20); }
+  .dialog,
+  .filmDialog {
+    inset: auto 0 0;
+    margin: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: 90dvh;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .dialog[open],
+  .filmDialog[open] {
+    animation: leadershipSheetRise var(--duration-moderate) var(--ease-spring);
+  }
+  .filmPlaceholder { width: 100%; }
+}
+@keyframes leadershipSheetRise {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
 }
 @media (max-width: 640px) {
   .grid { grid-template-columns: 1fr; }
@@ -250,9 +262,10 @@
 @media (prefers-reduced-motion: reduce) {
   .grid { animation: none; }
   .card *, .card::after { transition: none; }
+  .dialog[open], .filmDialog[open] { animation: none; }
 }
 
-.filmTrigger, .filmClose {
+.filmTrigger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -274,7 +287,7 @@
   font-size: var(--font-size-sm);
   font-weight: 600;
 }
-.filmTrigger:hover, .filmClose:hover { background: var(--navy-900); }
+.filmTrigger:hover { background: var(--navy-900); }
 .filmDialog {
   position: fixed;
   inset: 0;
@@ -299,7 +312,12 @@
   padding: var(--space-8) var(--space-12);
 }
 .filmStage h2 { font-size: var(--font-size-base); line-height: var(--leading-snug); }
-.filmClose { flex-shrink: 0; width: calc(var(--space-40) + var(--space-4)); background: rgba(var(--white-rgb), .1); }
+.filmClose { composes: modalControl from "../../components/ui/SheetCloseButton.module.css"; }
+.filmDialog .filmClose {
+  --close-disc: rgba(var(--white-rgb), .1);
+  --close-disc-hover: rgba(var(--white-rgb), .2);
+  color: var(--white);
+}
 .filmStage video {
   display: block;
   width: auto;
@@ -309,6 +327,45 @@
   margin-inline: auto;
   background: var(--black);
 }
+.filmPlaceholder {
+  position: relative;
+  width: min(90vw, calc(var(--space-128) * 5));
+  background: var(--navy-900);
+}
+.filmPlaceholderImg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 58dvh;
+  object-fit: cover;
+  object-position: center top;
+  opacity: 0.72;
+}
+.filmPlaceholderCaption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-20) var(--space-24);
+  text-align: center;
+}
+.filmPlaceholderCaption p {
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-sm);
+  color: rgba(var(--white-rgb), 0.84);
+}
+.filmPlaceholderBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-4) var(--space-12);
+  border-radius: var(--radius-full);
+  background: rgba(var(--white-rgb), 0.12);
+  color: var(--white);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
 .filmStage p { padding: var(--space-16); }
 .filmStage a { color: inherit; text-decoration: underline; }
-.filmTrigger:focus-visible, .filmClose:focus-visible { outline: var(--space-2) solid var(--blue-brand); outline-offset: var(--space-2); }
+.filmTrigger:focus-visible { outline: var(--space-2) solid var(--blue-brand); outline-offset: var(--space-2); }

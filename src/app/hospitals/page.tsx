@@ -142,11 +142,11 @@ export default function HospitalsLibraryPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.48, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
             >
-              <TextSweepEffect 
-                words={["Hospitals & Clinics Network"]} 
-                sweepMs={2400} 
-                delayMs={80} 
-                finalColor="#FFFFFF" 
+              <TextSweepEffect
+                words={["Hospitals & Clinics Network"]}
+                sweepMs={2400}
+                delayMs={80}
+                finalColor="#FFFFFF"
               />
             </motion.h1>
 
@@ -284,7 +284,7 @@ export default function HospitalsLibraryPage() {
           text: "Find a Specialist",
         }}
         secondaryBtn={{
-          href: "/health-packages",
+          href: "/health-checkups",
           text: "Explore Health Packages",
         }}
         phoneText="Emergency Helpline: 1800 309 0309"

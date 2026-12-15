@@ -1,7 +1,8 @@
 "use client";
 
+import SelectionTick from "@/components/ui/SelectionTick";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Check, Search, X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import { design21FilterSearchGroups, type FilterSearchOption } from "@/features/search/design21FilterSearch";
 import type { DoctorFilters } from "@/features/search/doctorListing";
 import styles from "./FilterSearch.module.css";
@@ -46,6 +47,7 @@ export default function FilterSearch({ value, onChange, filters, onFiltersChange
       const below = Math.max(0, bottom - rect.bottom - gap * 2);
       const above = Math.max(0, rect.top - top - gap * 2);
       const flip = below < preferredHeight && above > below;
+      menu.toggleAttribute("data-opens-above", flip);
       Object.assign(menu.style, { left: `${rect.left}px`, width: `${rect.width}px`,
         top: flip ? "auto" : `${rect.bottom + gap}px`,
         bottom: flip ? `${window.innerHeight - rect.top + gap}px` : "auto",
@@ -106,7 +108,7 @@ export default function FilterSearch({ value, onChange, filters, onFiltersChange
     }
   };
 
-  return <div ref={root} className={styles.search} data-filter-search onKeyDown={event => {
+  return <div ref={root} data-field-frame className={styles.search} data-filter-search onKeyDown={event => {
     if (event.key === "Escape" && expanded) {
       event.preventDefault(); event.stopPropagation(); setOpen(false); setActive(null);
     }
@@ -132,7 +134,7 @@ export default function FilterSearch({ value, onChange, filters, onFiltersChange
           {group.options.map(option => <div key={option.id} id={optionId(options.indexOf(option))} role="option"
             aria-selected={option.selected} className={styles.option} data-active={active === option.id || undefined}
             onMouseDown={event => event.preventDefault()} onClick={() => select(option)}>
-            <span className={styles.check} aria-hidden>{option.selected && <Check size={14} strokeWidth={2} />}</span>
+            <span className={styles.check} aria-hidden><SelectionTick selected={option.selected} /></span>
             <span className={styles.optionLabel}>{option.label}</span>
           </div>)}
         </div>)}

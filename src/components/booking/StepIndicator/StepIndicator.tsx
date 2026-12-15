@@ -12,7 +12,7 @@ interface Step {
 
 const STEPS: Step[] = [
   { number: 1, label: "Date & Time" },
-  { number: 2, label: "Patient Details" },
+  { number: 2, label: "Member details" },
   { number: 3, label: "Review & Confirm" },
 ];
 

@@ -1,6 +1,11 @@
 "use client";
 
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
+import { MOCK_DOCTORS, type Doctor } from "./doctorCards";
+import LoginModal from "@/features/auth/LoginModal";
+
 import React, { useState, useRef, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   X, Send, Mic, Plus, Calendar, FileText, Heart,
@@ -15,6 +20,8 @@ import {
 import styles from "./PulseAIWorkspace.module.css";
 import lottie from "lottie-web";
 import PixelRipple from "@/components/ui/effects/PixelRipple";
+import { design20BookingEntryUrl } from "@/features/search/design20BookingEntry";
+import { getDesign20DirectoryDoctor } from "@/features/search/design20Directory";
 
 function LottieAnimation({ animationPath, width = 60, height = 60 }: { animationPath: string; width?: number; height?: number }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -44,12 +51,6 @@ type RespType =
   | "find_doctor_options" | "symptom_selector"
   | "inline_phone_input" | "inline_otp_input"
   | "tutorial_welcome" | "tutorial_step_report" | "tutorial_completed";
-
-interface Doctor {
-  id: string; name: string; qualification: string;
-  speciality: string; hospital: string; plusHospitals?: number;
-  slot: string; price: string; rating: number; photo: string;
-}
 
 interface ReportItem {
   name: string; value: string;
@@ -137,45 +138,6 @@ interface Convo {
 }
 
 /* ─── MOCK DATA ───────────────────────────────────────────── */
-const MOCK_DOCTORS: Doctor[] = [
-  {
-    id: "d1", name: "Dr. Pradeep R Kumar", qualification: "MBBS, MD",
-    speciality: "General Physician", hospital: "Mazumdar Shaw Medical Centre",
-    plusHospitals: 1, slot: "Tomorrow, 02:30 PM", price: "₹800",
-    rating: 4.9, photo: "/assets/doctor_1.png",
-  },
-  {
-    id: "d2", name: "Dr. Ananya Krishnan", qualification: "MBBS, DM (Cardiology)",
-    speciality: "Cardiologist", hospital: "Narayana Institute of Cardiac Sciences",
-    slot: "Today, 05:00 PM", price: "₹1,200",
-    rating: 4.8, photo: "/assets/doctor_2.png",
-  },
-  {
-    id: "d3", name: "Dr. Rajiv Menon", qualification: "MBBS, MS, MCh",
-    speciality: "Cardiac Surgeon", hospital: "Mazumdar Shaw Medical Centre",
-    plusHospitals: 2, slot: "Thu, 10:00 AM", price: "₹1,500",
-    rating: 4.95, photo: "/assets/doctor_1.png",
-  },
-  {
-    id: "d4", name: "Dr. Vikas Yadav", qualification: "MBBS, MD (Nephrology)",
-    speciality: "Nephrologist", hospital: "Mazumdar Shaw Medical Centre",
-    slot: "Today, 04:00 PM", price: "₹1,000",
-    rating: 4.85, photo: "/assets/doctor_1.png",
-  },
-  {
-    id: "d5", name: "Dr. Rammaya Murthey", qualification: "MBBS, MD, FNB",
-    speciality: "General Physician", hospital: "Narayana Institute of Cardiac Sciences",
-    slot: "Tomorrow, 11:30 AM", price: "₹900",
-    rating: 4.9, photo: "/assets/doctor_2.png",
-  },
-  {
-    id: "d6", name: "Dr. Sonakshi Sinha", qualification: "MBBS, MD, DM (Cardiology)",
-    speciality: "Cardiologist", hospital: "Narayana Institute of Cardiac Sciences",
-    slot: "Tomorrow, 02:00 PM", price: "₹1,100",
-    rating: 4.85, photo: "/assets/doctor_2.png",
-  },
-];
-
 const MOCK_REPORT: ReportItem[] = [
   { name: "Hemoglobin",            value: "13.2", unit: "g/dL",  status: "normal",     range: "12.0 – 17.0" },
   { name: "Blood Sugar (Fasting)", value: "112",  unit: "mg/dL", status: "borderline", range: "70 – 100"    },
@@ -347,7 +309,7 @@ const HISTORY: Convo[] = [
 ];
 
 const QUICK_PROMPTS = [
-  { icon: Calendar,  label: "Book Appointment",  prompt: "Book appointment",               color: "#4f46e5" },
+  { icon: Calendar,  label: "Book Appointment",  prompt: "Book appointment",               color: "#034EA1" },
   { icon: FileText,  label: "Summarise Report",  prompt: "Summarise my blood report",      color: "#0891b2" },
   { icon: Heart,     label: "Know Your Health",  prompt: "How is my health",               color: "#e11d48" },
 ];
@@ -735,14 +697,14 @@ function SparkleIcon({ size = 28 }: { size?: number }) {
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none">
       <defs>
         <linearGradient id="sg" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%"   stopColor="#8b5cf6" />
+          <stop offset="0%"   stopColor="#034EA1" />
           <stop offset="50%"  stopColor="#06b6d4" />
-          <stop offset="100%" stopColor="#8b5cf6" />
+          <stop offset="100%" stopColor="#0284C7" />
         </linearGradient>
       </defs>
       <path d="M16 2 L19 13 L30 16 L19 19 L16 30 L13 19 L2 16 L13 13 Z" fill="url(#sg)" />
       <circle cx="25" cy="7" r="3" fill="#06b6d4" opacity="0.7" />
-      <circle cx="8"  cy="6" r="2" fill="#8b5cf6" opacity="0.5" />
+      <circle cx="8"  cy="6" r="2" fill="#034EA1" opacity="0.5" />
     </svg>
   );
 }
@@ -1323,7 +1285,8 @@ function OverallHealthGlance({ userName = "Omkar" }: { userName?: string }) {
 }
 
 /* ─── NO DATA ORGAN CARD ────────────────────────────────────── */
-function NoDataOrganCard({ organName, onConsult }: { organName: string; onConsult: () => void }) {
+function NoDataOrganCard({ organName }: { organName: string }) {
+  const router = useRouter();
   return (
     <div className={styles.noDataCard}>
       <div className={styles.noDataIllustration}>🩺</div>
@@ -1356,7 +1319,7 @@ function NoDataOrganCard({ organName, onConsult }: { organName: string; onConsul
         <div className={styles.specialistRecNote}>
           Complete a health checkup or upload your reports to get personalized insights for {organName}.
         </div>
-        <button className={styles.consultBtn} onClick={onConsult}>Consult</button>
+        <button className={styles.consultBtn} onClick={() => router.push("/health-checkups")}>Explore packages</button>
       </div>
     </div>
   );
@@ -1368,6 +1331,7 @@ function OrganCard({ organ, onViewFindings, onConsult }: {
   onViewFindings: (o: OrganHealth) => void;
   onConsult: () => void;
 }) {
+  const router = useRouter();
   const isAttention = organ.status === "needs_attention";
   const isModerate  = organ.status === "moderate";
   const isGood      = organ.status === "doing_good";
@@ -1381,7 +1345,7 @@ function OrganCard({ organ, onViewFindings, onConsult }: {
   const svgSrc         = organIconMap[organ.id];
 
   if (hasNoData) {
-    return <NoDataOrganCard organName={organ.name} onConsult={onConsult} />;
+    return <NoDataOrganCard organName={organ.name} />;
   }
 
   return (
@@ -1449,7 +1413,7 @@ function OrganCard({ organ, onViewFindings, onConsult }: {
             </div>
           </div>
           <div className={styles.specialistRecNote}>{organ.recommendation}</div>
-          <button className={styles.consultBtn} onClick={onConsult}>Consult</button>
+          <button className={styles.consultBtn} onClick={isGood ? () => router.push("/health-checkups") : onConsult}>{isGood ? "Explore packages" : "Consult"}</button>
         </div>
       </div>
     </div>
@@ -1632,7 +1596,7 @@ function UploadStateBubble({ stage, fileName }: { stage: "uploading" | "analyzin
   return (
     <div className={styles.uploadBubble}>
       <div className={styles.uploadThumb}>
-        <FileText size={28} color="#8b5cf6" />
+        <FileText size={28} color="#034EA1" />
         {stage === "uploading" && (
           <div className={styles.uploadProgressRing}>
             <motion.div className={styles.uploadProgressFill}
@@ -1740,104 +1704,6 @@ function RegisterModal({ onClose, onRegister, onLoginInstead }: {
           By continuing, you agree to our{" "}
           <a href="#" className={styles.modalLink}>Terms of Service</a> &amp;{" "}
           <a href="#" className={styles.modalLink}>Privacy Policy</a>
-        </p>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-/* ─── LOGIN MODAL ─────────────────────────────────────────── */
-function LoginModal({ onClose, onLogin }: { onClose: () => void; onLogin: () => void }) {
-  const [phone, setPhone] = useState("");
-  const [step, setStep]   = useState<"phone" | "otp">("phone");
-  const [otp, setOtp]     = useState(["", "", "", ""]);
-  const [error, setError] = useState<string | null>(null);
-  const otpRefs = [useRef<HTMLInputElement>(null), useRef<HTMLInputElement>(null),
-                   useRef<HTMLInputElement>(null), useRef<HTMLInputElement>(null)];
-
-  const handleOtpChange = (i: number, val: string) => {
-    if (!/^\d?$/.test(val)) return;
-    setError(null);
-    const next = [...otp]; next[i] = val; setOtp(next);
-    if (val && i < 3) otpRefs[i + 1].current?.focus();
-  };
-  const handleOtpKey = (i: number, e: React.KeyboardEvent) => {
-    if (e.key === "Backspace" && !otp[i] && i > 0) otpRefs[i - 1].current?.focus();
-  };
-
-  const handleVerify = () => {
-    const enteredOtp = otp.join("");
-    if (enteredOtp !== "9999") {
-      setError("Invalid OTP. Please use code 9999.");
-      return;
-    }
-    setError(null);
-    onLogin();
-  };
-
-  const canProceed = step === "phone" ? phone.length === 10 : otp.every(d => d !== "");
-
-  return (
-    <motion.div className={styles.modalBackdrop}
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose}>
-      <motion.div className={styles.loginModal}
-        initial={{ opacity: 0, scale: 0.9, y: 24 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.9, y: 24 }}
-        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-        onClick={e => e.stopPropagation()}>
-        <button className={styles.modalCloseBtn} onClick={onClose} aria-label="Close"><X size={18} /></button>
-        <div className={styles.modalBrand}>
-          <div className={styles.modalBrandLogo}><Heart size={22} color="#fff" fill="#fff" /></div>
-          <span className={styles.modalBrandName}>Narayana Health</span>
-        </div>
-        <h2 className={styles.modalTitle}>{step === "phone" ? "Login to continue" : "Verify your number"}</h2>
-        <p className={styles.modalSubtitle}>
-          {step === "phone" ? "Sign in to book appointments, tests & health checkups" : `Enter the 4-digit OTP sent to +91 ${phone}`}
-        </p>
-        {step === "phone" ? (
-          <div className={styles.modalForm}>
-            <div className={styles.phoneInputWrap}>
-              <span className={styles.phonePrefix}><Phone size={14} /> +91</span>
-              <input type="tel" placeholder="Enter 10-digit mobile number" value={phone} maxLength={10}
-                onChange={e => {
-                  const val = e.target.value.replace(/\D/g, "").slice(0, 10);
-                  setPhone(val);
-                }}
-                className={styles.phoneInput} autoFocus />
-            </div>
-            <button className={styles.modalCtaBtn} onClick={() => {
-              if (canProceed) {
-                setStep("otp");
-                setError(null);
-                if (phone === "9999999999") {
-                  setOtp(["9", "9", "9", "9"]);
-                }
-              }
-            }} disabled={!canProceed}>
-              Send OTP <ArrowUpRight size={16} />
-            </button>
-          </div>
-        ) : (
-          <div className={styles.modalForm}>
-            <div className={styles.otpRow}>
-              {otp.map((d, i) => (
-                <input key={i} ref={otpRefs[i]} type="text" inputMode="numeric" maxLength={1} value={d}
-                  onChange={e => handleOtpChange(i, e.target.value)} onKeyDown={e => handleOtpKey(i, e)}
-                  className={styles.otpBox} autoFocus={i === 0} />
-              ))}
-            </div>
-            {error && <div className={styles.otpErrorMsg}>{error}</div>}
-            <button className={styles.modalCtaBtn} onClick={handleVerify} disabled={!canProceed}>
-              <CheckCircle size={16} /> Verify & Proceed
-            </button>
-            <button className={styles.modalChangeLink} onClick={() => { setStep("phone"); setOtp(["","","",""]); setError(null); }}>
-              Change number
-            </button>
-          </div>
-        )}
-        <p className={styles.modalDisclaimer}>
-          By continuing, you agree to our <a href="#" className={styles.modalLink}>Terms</a> &amp; <a href="#" className={styles.modalLink}>Privacy Policy</a>
         </p>
       </motion.div>
     </motion.div>
@@ -2414,11 +2280,11 @@ function SymptomSelector({ text, onAction }: { text?: string; onAction: (type: s
                 gap: "5px",
                 padding: "7px 13px",
                 borderRadius: "20px",
-                border: isSelected ? "1.5px solid #7c3aed" : "1.5px solid #e2e8f0",
+                border: isSelected ? "1.5px solid #034EA1" : "1.5px solid #e2e8f0",
                 background: isSelected
                   ? "linear-gradient(135deg, #ede9fe 0%, #fae8ff 100%)"
                   : "#f8fafc",
-                color: isSelected ? "#7c3aed" : "#475569",
+                color: isSelected ? "#034EA1" : "#475569",
                 fontSize: "13px",
                 fontWeight: isSelected ? 600 : 500,
                 cursor: "pointer",
@@ -2481,7 +2347,7 @@ function SymptomSelector({ text, onAction }: { text?: string; onAction: (type: s
           disabled={!hasAny}
           style={{
             background: hasAny
-              ? "linear-gradient(135deg, #7c3aed 0%, #db2777 100%)"
+              ? "linear-gradient(135deg, #034EA1 0%, #0284C7 100%)"
               : "#cbd5e1",
             color: "#ffffff",
             border: "none",
@@ -2808,7 +2674,7 @@ function MsgBubble({ msg, onAction, onPrefill, activeChipId, userName = "Omkar",
         <p className={styles.aiText} style={{ marginBottom: "12px" }}>{msg.text}</p>
         <button onClick={() => onAction("prefill_report")}
           className={tutorialStep === "report_prefilled" ? styles.pulsePurpleBtn : ""}
-          style={{ display: "flex", alignItems: "center", gap: "8px", background: "linear-gradient(135deg, #ede9fe, #dbeafe)", border: "1.5px dashed #a78bfa", color: "#7c3aed", fontWeight: 700, fontSize: "13px", padding: "10px 20px", borderRadius: "24px", cursor: "pointer", transition: "all 0.2s", alignSelf: "flex-start" }}>
+          style={{ display: "flex", alignItems: "center", gap: "8px", background: "linear-gradient(135deg, #eff6ff, #dbeafe)", border: "1.5px dashed #60a5fa", color: "#034EA1", fontWeight: 700, fontSize: "13px", padding: "10px 20px", borderRadius: "24px", cursor: "pointer", transition: "all 0.2s", alignSelf: "flex-start" }}>
           📎 Simulate Report Attachment
         </button>
       </div>
@@ -3662,7 +3528,7 @@ function AnimatedPlaceholder({ visible }: { visible: boolean }) {
           display: "inline-block",
           width: "1.5px",
           height: "14px",
-          background: "linear-gradient(180deg, #8b5cf6, #06b6d4)",
+          background: "linear-gradient(180deg, #034EA1, #0284C7)",
           marginLeft: "1px",
           verticalAlign: "middle",
           animation: "cursorBlink 1s step-end infinite"
@@ -3694,6 +3560,7 @@ function Workspace({
   isMaximized?: boolean;
   onToggleMaximize?: () => void;
 }) {
+  const router = useRouter();
   // Associated Accounts Profiles selector
   const [activeProfile, setActiveProfile] = useState(ASSOCIATED_PROFILES[0]);
   const [showProfileDropdown, setShowProfileDropdown] = useState(false);
@@ -3910,13 +3777,36 @@ function Workspace({
       return;
     }
 
+    // Explicit checkup/test booking intent opens its own journey.
+    if (/\b(book|explore|find)\b.*\b(health[ -]?checkups?|health packages?|lab tests?)\b/i.test(text)) {
+      router.push(/\blab tests?\b/i.test(text) ? "/health-checkups?tab=tests" : "/health-checkups");
+      return;
+    }
+
     // Default regular message route
     const userMsg: Message = { id: `u-${Date.now()}`, role: "user", text: text.trim(), ts: new Date() };
     setMsgs(prev => [...prev, userMsg]);
     setInput("");
     const resp = aiResponse(text, isLoggedIn, activeProfile.name);
     injectAI(resp);
-  }, [isThinking, isLoggedIn, injectAI, tutorialStep, activeProfile]);
+  }, [isThinking, isLoggedIn, injectAI, tutorialStep, activeProfile, router]);
+
+  const openDoctorBooking = useCallback((doctor: Doctor, mode: "hospital" | "video" = "hospital") => {
+    // Pulse's private mock IDs overlap other directories. Resolve the clinician by name.
+    const doctorSlug = `dr-${doctor.name.toLowerCase().replace(/^dr[.\s]*/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+    const matchedDoctor = getDesign20DirectoryDoctor(doctorSlug);
+    const listingParams = new URLSearchParams({ design: "d21", location: matchedDoctor?.city || "Bangalore", mode });
+    if (!matchedDoctor) {
+      const speciality = doctor.speciality.split("·")[0].trim();
+      listingParams.set("specialties", speciality === "General Physician" ? "General Medicine" : speciality);
+    }
+    const listing = `/search/doctors?${listingParams}`;
+    const destination = matchedDoctor
+      ? design20BookingEntryUrl(matchedDoctor, mode, "", listing)
+      : listing;
+    onClose();
+    router.push(destination);
+  }, [onClose, router]);
 
   const handleAction = useCallback((type: string, data?: unknown) => {
     switch (type) {
@@ -3950,38 +3840,17 @@ function Workspace({
         break;
       }
       case "book_now": {
-        const doc = data as Doctor;
-        const slotMsg: Message = { id: `slot-${Date.now()}`, role: "ai", text: `Great choice! Select a date and time to see ${doc.name}.`, ts: new Date(), rtype: "slot_picker", slotDoctor: doc };
-        setMsgs(prev => [...prev, slotMsg]);
+        onClose();
+        router.push(doctorCardBookingHref(data as Doctor));
         break;
       }
       case "confirm_slot": {
-        const { doctor, slot, type: vtype, clinic, fee } = (data || {}) as {
-          doctor?: Doctor; slot?: string; type?: string; clinic?: string; fee?: number;
+        const { doctor, type: vtype } = (data || {}) as {
+          doctor?: Doctor; type?: string;
         };
         const lastSlotMsg = msgs.slice().reverse().find(m => m.rtype === "slot_picker");
         const doc = doctor || lastSlotMsg?.slotDoctor || MOCK_DOCTORS[0];
-        const finalClinic = clinic || (vtype === "video" ? "Narayana Tele-Health" : doc.hospital || "Mazumdar Shaw Medical Centre");
-
-        if (!isLoggedIn) {
-          setPendingAction({ type: "confirm_slot", data });
-          injectAI({
-            text: "To finalize your booking, please enter your mobile number to sign in or register:",
-            rtype: "inline_phone_input"
-          }, 300);
-        } else {
-          injectAI({
-            text: `Here is your order summary for **${doc.name}** at **${finalClinic}**. Please review your member discount, apply coupons, and complete payment:`,
-            rtype: "order_summary",
-            orderSummaryData: {
-              doctor: doc,
-              slot: slot || "Tomorrow, 09:15 AM",
-              visitType: vtype || "hospital",
-              clinicName: finalClinic,
-              fee: fee || 800
-            }
-          }, 500);
-        }
+        openDoctorBooking(doc, vtype === "video" ? "video" : "hospital");
         break;
       }
       case "submit_inline_phone": {
@@ -4078,7 +3947,7 @@ function Workspace({
       default:
         break;
     }
-  }, [isLoggedIn, injectAI, sendMessage, activeProfile]);
+  }, [isLoggedIn, injectAI, sendMessage, activeProfile, msgs, openDoctorBooking, onClose, router]);
 
 
   // After login, resume pending action
@@ -4511,7 +4380,7 @@ function Workspace({
                     exit={{ opacity: 0, y: 8, scale: 0.96 }}
                     transition={{ duration: 0.18 }}>
                     <button className={styles.plusMenuItem} onClick={() => fileRef.current?.click()}>
-                      <FileText size={20} color="#8b5cf6" />
+                      <FileText size={20} color="#034EA1" />
                       <div>
                         <div className={styles.plusMenuLabel}>Files</div>
                         <div className={styles.plusMenuSub}>Supported: PDF · File size less than 10 MB</div>
@@ -4666,7 +4535,7 @@ function Workspace({
 
       {/* LOGIN MODAL */}
       <AnimatePresence>
-        {showLogin && <LoginModal onClose={() => setShowLogin(false)} onLogin={handleLogin} />}
+        {showLogin && <LoginModal isOpen manageFocus previewOtp onClose={() => setShowLogin(false)} onLoginSuccess={handleLogin} />}
       </AnimatePresence>
 
       {/* REGISTER MODAL */}
@@ -4744,7 +4613,7 @@ function PulseTrigger({ onClick }: { onClick: () => void }) {
         alignItems: "center",
         height: "56px",
         borderRadius: "28px",
-        background: "linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%)",
+        background: "linear-gradient(135deg, #034EA1 0%, #0284C7 100%)",
         boxShadow: "0 8px 32px rgba(139,92,246,0.35), 0 2px 8px rgba(0,0,0,0.15)",
         border: "none",
         cursor: "pointer",
@@ -4837,7 +4706,7 @@ const SHOWCASE_SLIDES = [
     title: "Instant Booking Pathways",
     desc: "Match recommended care guidelines directly to slot bookings inside your chat.",
     icon: Calendar,
-    color: "#8b5cf6",
+    color: "#034EA1",
     badge: "CARE PATHWAYS"
   }
 ];

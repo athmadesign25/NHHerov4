@@ -1,9 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { isBookingJourney } from "@/features/booking/bookingJourneyRoutes";
+import { isHomeRoute } from "@/lib/homeRoutes";
 import Footer from "./Footer";
 import SeoLinksBand from "./SeoLinksBand";
+
+function WebsiteFooter() {
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const isDoctorProfile = /^\/doctors\/[^/]+\/?$/.test(pathname);
+  if (!isDoctorProfile && isBookingJourney(pathname, params.get("tab"))) return null;
+  const alignToPage = !isHomeRoute(pathname);
+  return <><Footer alignToPage={alignToPage} /><SeoLinksBand alignToPage={alignToPage} /></>;
+}
 
 /**
  * Homepage-only curtain-reveal footer. Inner pages use normal document flow.
@@ -75,7 +86,7 @@ export default function FooterRevealWrapper({ children }: { children: React.Reac
   const [pinned, setPinned] = useState(false);
 
   const pathname = usePathname();
-  const isHomePage = pathname === "/" || /^\/L[12]banner\/?$/.test(pathname);
+  const isHomePage = isHomeRoute(pathname) || pathname === "/services-v2" || pathname === "/services-v3" || /^\/L[12]banner\/?$/.test(pathname);
   const revealFooter = isHomePage && pinned;
 
   useEffect(() => {
@@ -123,8 +134,7 @@ export default function FooterRevealWrapper({ children }: { children: React.Reac
             : undefined
         }
       >
-        <Footer />
-        <SeoLinksBand />
+        <Suspense fallback={null}><WebsiteFooter /></Suspense>
       </div>
     </>
   );

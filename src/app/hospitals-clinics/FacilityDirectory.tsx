@@ -28,11 +28,13 @@ const facilityTypes = [
 ] as const;
 const nearbyRadiusKm = 25;
 
-export default function FacilityDirectory({ facilities }: { facilities: DirectoryFacility[] }) {
+export default function FacilityDirectory({ facilities, initialType = "all" }: {
+  facilities: DirectoryFacility[]; initialType?: DirectoryFacility["type"] | "all";
+}) {
   const { pageMotionStyle } = useLibraryHeroBlendShrink();
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("All");
-  const [kind, setKind] = useState("all");
+  const [kind, setKind] = useState<string>(initialType);
   const [selectedSpecialities, setSelectedSpecialities] = useState<string[]>([]);
   const reducedMotion = useReducedMotion();
   const { showOrganFilters, organ, setOrgan } = useFacilityOrganFilter();
@@ -132,6 +134,9 @@ export default function FacilityDirectory({ facilities }: { facilities: Director
           counts={specialityCounts} selected={selectedSpecialities}
           organs={showOrganFilters ? organOptions : []} organ={organ} organPatterns={organs}
           onApply={(values, nextOrgan) => { setSelectedSpecialities(values); setOrgan(nextOrgan); setLetter(null); }}
+          countResults={(values, nextOrgan) => candidates.filter(({ facility }) =>
+            (!nextOrgan || facility.specialities.some(name => organs[nextOrgan]?.test(name)))
+            && (!values.length || facility.specialities.some(name => values.includes(name)))).length}
         />
       }
       appliedFilters={appliedFilters.length > 0 && (

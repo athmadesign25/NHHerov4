@@ -1,9 +1,10 @@
 import {
   BookCheck, Stethoscope, Gauge, HeartHandshake, Play, BookOpen,
-  FileText, NotebookPen, Cpu, ScrollText, Users, GraduationCap, Radio,
+  FileText, NotebookPen, Cpu, ScrollText, Users, GraduationCap,
   ChartNoAxesCombined, Waypoints, BriefcaseBusiness, Newspaper, Handshake,
   type LucideIcon,
 } from "lucide-react";
+import { NH_HELPLINE } from "@/lib/contact";
 import GermIcon from "./GermIcon";
 import healthLibraryImage from "../../../../public/navigation/portraits/health-library-v5.webp";
 
@@ -14,6 +15,7 @@ export interface EditorialLink {
   href: string;
   description: string;
   icon: LucideIcon;
+  comingSoon?: boolean;
   visual?: { src: string; kind: "photo" | "logo" };
 }
 
@@ -32,7 +34,7 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
         { label: "Symptoms Guide", href: "/symptoms", description: "Check what your symptoms could mean", icon: BookCheck },
         { label: "Diseases & Conditions", href: "/diseases", description: "Causes, signs and treatment options", icon: GermIcon },
         { label: "Treatments & Procedures", href: "/treatments", description: "What to expect before and after", icon: Stethoscope },
-        { label: "Health Calculators", href: "/health-library/health-calculators", description: "BMI, risk scores and more", icon: Gauge },
+        { label: "Health Calculators", href: "/health-library/health-calculators", description: "BMI, risk scores and more", icon: Gauge, comingSoon: true },
       ],
     },
     {
@@ -59,14 +61,13 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
         { label: "Narayana Health Story", href: "/about-us", description: "How we started and where we're going", icon: ScrollText },
         { label: "Leadership", href: "/leadership", description: "The people behind Narayana Health", icon: Users },
         { label: "CSR & Sustainability", href: "/csr", description: "Our commitment to communities", icon: HeartHandshake },
-        { label: "Community Radio (90.4 FM)", href: "/community-radioprogram", description: "Namma Naadi grassroots health broadcasts", icon: Radio },
       ],
     },
     {
       id: "work-with-us", label: "Work with us",
       links: [
         { label: "Careers", href: "/careers", description: "Join our teams", icon: BriefcaseBusiness },
-        { label: "News & Articles", href: "https://www.narayanahealth.org/news-and-media-relations", description: "Press releases and media", icon: Newspaper },
+        { label: "News & Articles", href: "/news-media", description: "Press releases and media", icon: Newspaper },
         { label: "Stakeholder Relations", href: "/stakeholder-relations", description: "Reports and disclosures", icon: Handshake },
       ],
     },
@@ -98,6 +99,6 @@ export const EDITORIAL_FEATURES = {
 
 // Same contact number and destinations as the existing desktop/mobile nav.
 export const EDITORIAL_CONTACT = {
-  href: "/contact-us", phoneHref: "tel:18003090309", phoneLabel: "1800 309 0309",
-  emergencyHref: "/emergency",
+  href: "/contact-us", phoneHref: NH_HELPLINE.href, phoneLabel: NH_HELPLINE.number,
+  emergencyHref: NH_HELPLINE.emergencyHref,
 } as const;

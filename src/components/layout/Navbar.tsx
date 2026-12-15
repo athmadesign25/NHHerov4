@@ -3,16 +3,20 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
-import LoginModal from "@/features/auth/NavbarLoginModal";
+import LoginModal from "@/features/auth/LoginModal";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import AccountMenu from "./AccountMenu";
+import HeroTopAtmosphere from "@/components/ui/HeroTopAtmosphere";
+import HeroLogoSpotlight, { hasHeroLogoSpotlight } from "./HeroLogoSpotlight";
 import { chooseBookingMember, getBookingMemberSelection, getServerBookingMemberSelection, resetBookingMemberSelection, subscribeBookingMembers } from "@/features/booking/shared/memberSelection";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Search, Menu, X } from "lucide-react";
+import { duration } from "@/lib/motion";
+import { isHomeRoute } from "@/lib/homeRoutes";
 import styles from "./Navbar.module.css";
 import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
+import CallIcon from "@/components/ui/icons/CallIcon";
 import { TriangleAlert } from "@/components/animate-ui/icons/hugeicons/triangle-alert";
 
 import MobileMegaMenu from "./navigation/MobileMegaMenu";
@@ -23,13 +27,31 @@ const MotionLink = motion.create(Link);
 
 export default function Navbar() {
   const pathname = usePathname();
-  const scrimVersion = useClinicalScrim();
+  const preservePageNavigation = isHomeRoute(pathname) || pathname.startsWith("/emergency") || pathname.endsWith("/emergency-medicine");
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const lastMenuIndex = useRef(0);
   const [menuDirection, setMenuDirection] = useState(1);
+  const dropdownCloseTimer = useRef<number | null>(null);
+  const cancelDropdownClose = useCallback(() => {
+    if (dropdownCloseTimer.current === null) return;
+    window.clearTimeout(dropdownCloseTimer.current);
+    dropdownCloseTimer.current = null;
+  }, []);
+  const closeDropdown = useCallback(() => {
+    cancelDropdownClose();
+    setActiveDropdown(null);
+  }, [cancelDropdownClose]);
+  const scheduleDropdownClose = () => {
+    if (!activeDropdown || dropdownCloseTimer.current !== null) return;
+    dropdownCloseTimer.current = window.setTimeout(closeDropdown, duration.base * 1000);
+  };
+
+  useEffect(() => cancelDropdownClose, [cancelDropdownClose, pathname]);
+
   const openDropdown = (key: string) => {
+    cancelDropdownClose();
     if (activeDropdown === key) return;
     const index = DESKTOP_NAV_ITEMS.findIndex((item) => item.id === key);
     setMenuDirection(index >= lastMenuIndex.current ? 1 : -1);
@@ -46,7 +68,7 @@ export default function Navbar() {
   useLayoutEffect(() => {
     const findDoctorLabel = navRef.current?.querySelector<HTMLElement>('[data-menu-trigger="find-a-doctor"] [data-nav-label]');
     const syncBreadcrumbInset = () => {
-      if (findDoctorLabel?.getClientRects().length) {
+      if (!preservePageNavigation && findDoctorLabel?.getClientRects().length) {
         document.documentElement.style.setProperty("--pinned-breadcrumb-inset", `${findDoctorLabel.getBoundingClientRect().left}px`);
       }
     };
@@ -57,7 +79,7 @@ export default function Navbar() {
       if (!nav || !firstLink) return;
       const inset = firstLink.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(firstLink).paddingLeft);
       nav.style.setProperty("--desktop-menu-inset", `${inset}px`);
-      if (window.innerWidth < 1100) setActiveDropdown(null);
+      if (window.matchMedia("(width < 1100px)").matches) closeDropdown();
       else setIsMobileMenuOpen(false);
     };
     measure();
@@ -69,7 +91,7 @@ export default function Navbar() {
       window.removeEventListener("resize", measure);
       document.documentElement.style.removeProperty("--pinned-breadcrumb-inset");
     };
-  }, []);
+  }, [closeDropdown, preservePageNavigation]);
   useEffect(() => {
     if (!activeDropdown) return;
     const dismiss = (event: globalThis.KeyboardEvent) => {
@@ -77,11 +99,11 @@ export default function Navbar() {
       event.preventDefault();
       const trigger = navRef.current?.querySelector<HTMLElement>('[data-desktop-links] > li > [data-menu-trigger][aria-expanded="true"]');
       trigger?.focus();
-      setActiveDropdown(null);
+      closeDropdown();
     };
     document.addEventListener("keydown", dismiss);
     return () => document.removeEventListener("keydown", dismiss);
-  }, [activeDropdown]);
+  }, [activeDropdown, closeDropdown]);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), [setIsMobileMenuOpen]);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
@@ -128,7 +150,7 @@ export default function Navbar() {
         }
       }
       const light = theme !== "dark";
-      if (light !== lastLight) {
+      if (preservePageNavigation || light !== lastLight) {
         lastLight = light;
         setIsOverLightBackground(light);
       }
@@ -144,12 +166,32 @@ export default function Navbar() {
       }
 
 
+      // An open desktop menu keeps the header and its attached bars in place.
+      if (navRef.current?.classList.contains(styles.menuOpen)) {
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
+      // Profile tab/hero links own their scroll destination. Keep the current
+      // navbar state until they arrive, including when moving upwards.
+      if (document.querySelector("[data-profile-section-picker][data-profile-navigating]")) {
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
       // Always show navbar near the top
       if (currentScrollY < 120) {
         setIsVisible(true);
         if (typeof document !== "undefined") {
           document.documentElement.setAttribute("data-nav-visible", "true");
         }
+        lastScrollY.current = currentScrollY;
+        return;
+      }
+
+      // A page may briefly lock the nav state while it repositions scroll itself (e.g. tab switches
+      // under a pinned bar) so the nav — and anything docked to it — does not slide.
+      if (typeof document !== "undefined" && document.documentElement.dataset.navLock === "true") {
         lastScrollY.current = currentScrollY;
         return;
       }
@@ -179,9 +221,16 @@ export default function Navbar() {
       lastScrollY.current = currentScrollY;
     };
 
+    // Lets a page ask for the nav to be revealed without the page itself moving
+    const showNav = () => {
+      setIsVisible(true);
+      document.documentElement.setAttribute("data-nav-visible", "true");
+    };
+    window.addEventListener("nh:show-nav", showNav);
     // Scroll events can fire several times per frame: do the (layout-reading) work once per frame.
     let scrollFrame = 0;
     const handleScroll = () => {
+      if (preservePageNavigation) { runScroll(); return; }
       if (scrollFrame) return;
       scrollFrame = window.requestAnimationFrame(() => {
         scrollFrame = 0;
@@ -197,6 +246,7 @@ export default function Navbar() {
     }
     runScroll();
     return () => {
+      window.removeEventListener("nh:show-nav", showNav);
       window.cancelAnimationFrame(scrollFrame);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", probeTheme);
@@ -204,7 +254,7 @@ export default function Navbar() {
         lenis.off("scroll", handleScroll);
       }
     };
-  }, [pathname, scrimVersion]);
+  }, [pathname]);
 
   // Sync navbar visibility to <html> so child elements (like pinned breadcrumb bars)
   // know whether to dock directly below the navbar using --nav-height on scroll-up
@@ -217,16 +267,20 @@ export default function Navbar() {
   }, [isNavActuallyVisible]);
 
   // The closed header follows the section beneath it on every screen size.
-  const isNavbarActive = scrolled || isMobileMenuOpen || activeDropdown !== null;
-  const isNavbarLight = isOverLightBackground || isMobileMenuOpen || activeDropdown !== null;
+  const isMenuOpen = isMobileMenuOpen || activeDropdown !== null;
+  const isNavbarActive = scrolled || isMenuOpen;
+  const isNavbarLight = isOverLightBackground || isMenuOpen;
+  const hasHeroSpotlight = hasHeroLogoSpotlight(pathname);
+  const showPrimaryLogo = isNavbarLight || (!isNavbarActive && hasHeroSpotlight);
   useEffect(() => {
     document.documentElement.setAttribute("data-nav-theme-active", isNavbarLight ? "light" : "dark");
   }, [isNavbarLight]);
 
-  return (
+  const navigation = (
     <nav
       ref={navRef}
       data-site-nav
+      data-align-to-page={!isHomeRoute(pathname) || undefined}
       data-nav-hidden={!isVisible && !activeDropdown ? "true" : "false"}
       role={isMobileMenuOpen ? "dialog" : undefined}
       aria-modal={isMobileMenuOpen || undefined}
@@ -236,8 +290,9 @@ export default function Navbar() {
       data-scrolled={scrolled || undefined}
       data-nav-tone={isNavbarLight ? "light" : "dark"}
       data-nav-active={isNavbarActive || undefined}
-      onMouseLeave={() => setActiveDropdown(null)}
-      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setActiveDropdown(null); }}
+      onMouseEnter={cancelDropdownClose}
+      onMouseLeave={scheduleDropdownClose}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) closeDropdown(); }}
       onKeyDown={(event) => {
         const trigger = (event.target as HTMLElement).closest<HTMLElement>("[data-menu-trigger]");
         if (event.key !== "ArrowDown" || !trigger) return;
@@ -250,7 +305,7 @@ export default function Navbar() {
           if (key) openDropdown(key);
         }
       }}
-      onClick={(event) => { if ((event.target as HTMLElement).closest("a")) setActiveDropdown(null); }}
+      onClick={(event) => { if ((event.target as HTMLElement).closest("a")) closeDropdown(); }}
       style={{
         position: "fixed",
         // An announcement band, where one is present, publishes its measured
@@ -269,15 +324,15 @@ export default function Navbar() {
       } as React.CSSProperties}
     >
       <div className={styles.navAtmosphere} aria-hidden="true" />
+      {hasHeroSpotlight && <HeroLogoSpotlight key={pathname} visible={!isNavbarActive && isVisible} />}
       <div className={styles.navBackdrop} aria-hidden="true" />
-      {activeDropdown && <>
+      {activeDropdown && (
         <button type="button" className={styles.navMenuOverlay} aria-label="Close navigation menu"
-          tabIndex={-1} onMouseEnter={() => setActiveDropdown(null)} onClick={() => setActiveDropdown(null)} />
-        <div className={styles.menuBridge} aria-hidden="true" />
-      </>}
+          tabIndex={-1} onMouseEnter={scheduleDropdownClose} onClick={closeDropdown} />
+      )}
       <div className={`container ${styles.navContainer}`}>
         <div className={`${styles.desktopOnly} ${styles.desktopBrandNav}`}>
-          <Link aria-label="Narayana Health Home" href="/" className={styles.desktopLogoLink} data-logo-tone={!isNavbarActive || isNavbarLight ? "colour" : "white"}>
+          <Link aria-label="Narayana Health Home" href="/" className={styles.desktopLogoLink} data-logo-tone={showPrimaryLogo ? "colour" : "white"}>
             <Image alt="Narayana Health" width={140} height={44} className={`${styles.desktopLogoImg} ${styles.desktopLogoColour}`} src="/NH-logo.svg" priority />
             <Image alt="" aria-hidden="true" width={140} height={44} className={`${styles.desktopLogoImg} ${styles.desktopLogoWhite}`} src="/NH-logo-white.svg" priority />
           </Link>
@@ -295,7 +350,7 @@ export default function Navbar() {
             ))}
           </ul>
         </div>
-        <div className={`${styles.desktopOnly} ${styles.desktopActions}`} onMouseEnter={() => setActiveDropdown(null)}>
+        <div className={`${styles.desktopOnly} ${styles.desktopActions}`} onMouseEnter={scheduleDropdownClose}>
           <motion.a href="tel:08067506836" className={styles.desktopCallUs} aria-label="Call 080 6750 6836" initial="initial" whileHover="animate" whileFocus="animate">
             <PhoneCall animateOnHover />
             <span>080 6750 6836</span>
@@ -316,10 +371,10 @@ export default function Navbar() {
 
           {isLoggedIn ? (
             <AccountMenu memberId={activeUserId} onMemberChange={chooseBookingMember} members={bookingMembers.members} memberLocked={!!bookingMembers.confirmed} onLogout={signOut}
-              tone={isNavbarLight ? "light" : "dark"} onOpen={() => setActiveDropdown(null)} />
+              tone={isNavbarLight ? "light" : "dark"} onOpen={closeDropdown} />
           ) : (
             <button type="button" className={`${styles.loginBtnResponsive} ${styles.desktopLogin}`}
-              onClick={() => { setActiveDropdown(null); setIsLoginModalOpen(true); }}>Login</button>
+              onClick={() => { closeDropdown(); setIsLoginModalOpen(true); }}>Login</button>
           )}
           <button onClick={() => setIsMobileMenuOpen(true)} aria-label="Open navigation menu" style={{ color: "var(--nav-fg-color)", padding: "8px", display: "none", cursor: "pointer", background: "none", border: "none", transition: "color 0.4s ease" }} className="mobile-menu-btn">
             <Menu size={24} />
@@ -329,7 +384,7 @@ export default function Navbar() {
         {/* Mobile navbar: logo, contact shortcuts and menu toggle. */}
         <div className={styles.mobileNav}>
           <Link aria-label="Narayana Health Home" href="/" className={styles.mobileLogoLink}>
-            <div className={styles.mobileLogoContainer} data-theme={!isNavbarActive || isNavbarLight ? "light" : "dark"}>
+            <div className={styles.mobileLogoContainer} data-theme={showPrimaryLogo ? "light" : "dark"}>
               <Image alt="Narayana Health" src="/NH-logo.svg" width={84} height={40}
                 sizes="116px" className={`${styles.mobileLogoImg} ${styles.mobileLogoDefault}`} priority />
               <Image alt="" aria-hidden="true" src="/NH-logo-white.svg" width={84} height={40}
@@ -340,7 +395,8 @@ export default function Navbar() {
           <div className={styles.mobileActionGroup}>
             {!isMobileMenuOpen && <>
               <motion.a href="tel:08067506836" className={`${styles.desktopCallUs} ${styles.mobileCallUs}`} aria-label="Call 080 6750 6836" initial="initial" whileHover="animate" whileFocus="animate">
-                <PhoneCall animateOnHover />
+                <CallIcon />
+                <span className={styles.tabletPhoneNumber}>080 6750 6836</span>
               </motion.a>
               <Link href="/emergency" className={styles.mobileEmergency} aria-label="Emergency">
                 <TriangleAlert size={16} /><span>Emergency</span>
@@ -352,6 +408,7 @@ export default function Navbar() {
 
             {/* Apple-Style Morphing 2-Line Animated Hamburger Button */}
             <button
+              data-member-tip-anchor
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className={styles.appleHamburgerBtn}
@@ -366,7 +423,8 @@ export default function Navbar() {
         </div>
       </div>
 
-      {activeDropdown && <DesktopMegaMenu activeMenu={activeDropdown} direction={menuDirection} onNavigate={() => setActiveDropdown(null)} />}
+      {activeDropdown && <DesktopMegaMenu activeMenu={activeDropdown} direction={menuDirection}
+        onPointerEnter={cancelDropdownClose} onNavigate={closeDropdown} />}
 
       {/* Local mobile-menu exploration; the closed navbar stays unchanged. */}
       <AnimatePresence>
@@ -412,7 +470,12 @@ export default function Navbar() {
           </div>
         </div>
       )}
-      <LoginModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} onLoginSuccess={() => setIsLoggedIn(true)} />
+      <LoginModal isOpen={isLoginModalOpen} manageFocus previewOtp onClose={() => setIsLoginModalOpen(false)} onLoginSuccess={() => setIsLoggedIn(true)} />
     </nav>
   );
+
+  return <>
+    {hasHeroSpotlight && <HeroTopAtmosphere key={pathname} suppressed={isMenuOpen} />}
+    {navigation}
+  </>;
 }

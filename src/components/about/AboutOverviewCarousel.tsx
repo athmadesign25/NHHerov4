@@ -1,15 +1,15 @@
 "use client";
 
+import RailScrollButton from "@/components/ui/RailScrollButton";
+import edgeStyles from "@/components/ui/EdgeCarousel.module.css";
+import CarouselPagination from "@/components/ui/CarouselPagination";
 import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import { useAboutReducedMotion } from "./useAboutReducedMotion";
 import React, { useRef, useState, useEffect, useCallback } from "react";
 import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
-import { motion } from "framer-motion";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { ABOUT_OVERVIEW_STORIES } from "@/data/aboutUsData";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
-import { duration, ease } from "@/lib/motion";
 import styles from "./AboutOverviewCarousel.module.css";
 
 export default function AboutOverviewCarousel() {
@@ -89,40 +89,19 @@ export default function AboutOverviewCarousel() {
       </div>
 
       <div className={styles.carouselShell}>
-        <div className={styles.trackViewport}>
-          <div
-            className={`${styles.edgeFade} ${styles.edgeFadeLeft} ${canLeft ? styles.edgeFadeVisible : ""}`}
-            aria-hidden="true"
-          />
-
-          <button
-            type="button"
-            className={`${styles.desktopArrowBtn} ${styles.arrowLeft} ${!canLeft ? styles.arrowDisabled : ""}`}
-            onClick={() => scrollByDir("left")}
-            disabled={!canLeft}
-            aria-label="Previous overview story"
-          >
-            <ChevronLeft size={22} strokeWidth={2} />
-          </button>
-
+        <div className={`${styles.trackViewport} ${edgeStyles.viewport}`} data-carousel-layout="edge">
+          <RailScrollButton direction="previous" placement="edge" className={edgeStyles.arrow}
+            onClick={() => scrollByDir("left")} disabled={!canLeft} aria-label="Previous overview story" />
           <div
             ref={trackRef}
-            className={styles.track}
+            className={`${styles.track} ${edgeStyles.track}`}
             data-fade-left={canLeft ? "true" : "false"}
             data-fade-right={canRight ? "true" : "false"}
           >
-            {ABOUT_OVERVIEW_STORIES.map((story, idx) => (
-              <motion.div
+            {ABOUT_OVERVIEW_STORIES.map((story) => (
+              <div
                 key={story.id}
                 className={styles.cardSlot}
-                initial={reduced ? undefined : { opacity: 0, y: 24 }}
-                whileInView={reduced ? undefined : { opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{
-                  duration: duration.moderate,
-                  delay: Math.min(idx * 0.08, 0.25),
-                  ease: ease.spring,
-                }}
               >
                 <LibraryPhotoCard
                   placement="rail"
@@ -134,39 +113,15 @@ export default function AboutOverviewCarousel() {
                   metadata={story.readTime}
                   primary={{ href: `/about-us/${story.slug}`, label: "Read more" }}
                 />
-              </motion.div>
+              </div>
             ))}
           </div>
 
-          <div
-            className={`${styles.edgeFade} ${styles.edgeFadeRight} ${canRight ? styles.edgeFadeVisible : ""}`}
-            aria-hidden="true"
-          />
-
-          <button
-            type="button"
-            className={`${styles.desktopArrowBtn} ${styles.arrowRight} ${!canRight ? styles.arrowDisabled : ""}`}
-            onClick={() => scrollByDir("right")}
-            disabled={!canRight}
-            aria-label="Next overview story"
-          >
-            <ChevronRight size={22} strokeWidth={2} />
-          </button>
+          <RailScrollButton direction="next" placement="edge" className={edgeStyles.arrow}
+            onClick={() => scrollByDir("right")} disabled={!canRight} aria-label="Next overview story" />
         </div>
-
-        <div className={styles.dotsRow} role="tablist" aria-label="Overview story slides">
-          {ABOUT_OVERVIEW_STORIES.map((story, idx) => (
-            <button
-              key={`dot-${story.id}`}
-              type="button"
-              role="tab"
-              aria-selected={idx === activeIndex}
-              aria-label={`Scroll to ${story.title}`}
-              onClick={() => scrollToIndex(idx)}
-              className={`${styles.dotBtn} ${idx === activeIndex ? styles.dotBtnActive : ""}`}
-            />
-          ))}
-        </div>
+        <CarouselPagination className={styles.dotsRow} count={ABOUT_OVERVIEW_STORIES.length} activeIndex={activeIndex}
+          onSelect={scrollToIndex} label="Overview story" />
       </div>
     </section>
   );

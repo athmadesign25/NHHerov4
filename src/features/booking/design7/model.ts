@@ -4,6 +4,9 @@ export const HOLD_DURATION_MS = 15 * 60 * 1000;
 export const DEMO_VERIFICATION_CODE = "123456";
 
 export interface AppointmentSelection {
+  specialty?: string;
+  /** The visitor chose this hospital for the current speciality. */
+  hospitalConfirmed?: true;
   doctorId: string;
   mode: ConsultationType;
   hospital: string;
@@ -18,6 +21,8 @@ export interface PatientDraft {
   relation: PatientRelation;
   phone: string;
   email: string;
+  dateOfBirth?: string;
+  pincode?: string;
 }
 
 export const EMPTY_PATIENT: PatientDraft = {
@@ -51,7 +56,7 @@ export interface StoredCheckout {
 
 export const sameSelection = (a: AppointmentSelection, b: AppointmentSelection): boolean =>
   a.doctorId === b.doctorId && a.mode === b.mode && a.hospital === b.hospital &&
-  a.date === b.date && a.time === b.time;
+  a.date === b.date && a.time === b.time && a.specialty === b.specialty;
 
 export const holdIsActive = (hold: SlotHold | null, selection: AppointmentSelection, now = Date.now()): boolean =>
   Boolean(hold && sameSelection(hold.selection, selection) && now >= hold.createdAt && now < hold.expiresAt);
@@ -81,9 +86,9 @@ export function createPreviewReceipt(
 
 export function validatePatient(patient: PatientDraft, verifiedPhone: string): Record<string, string> {
   const errors: Record<string, string> = {};
-  if (patient.name.trim().length < 2 || patient.name.trim().length > 80) errors.name = "Enter the patient's full name (2–80 characters).";
+  if (patient.name.trim().length < 2 || patient.name.trim().length > 80) errors.name = "Enter the member’s full name (2–80 characters).";
   if (!/^\d{1,3}$/.test(patient.age) || Number(patient.age) > 120) errors.age = "Enter an age from 0 to 120.";
-  if (!["male", "female", "other"].includes(patient.gender)) errors.gender = "Select the patient's gender.";
+  if (!["male", "female", "other"].includes(patient.gender)) errors.gender = "Select the member’s gender.";
   if (!["self", "spouse", "child", "parent", "other"].includes(patient.relation)) errors.relation = "Choose who the appointment is for.";
   if (!/^[6-9]\d{9}$/.test(patient.phone)) errors.phone = "Enter a valid 10-digit Indian mobile number.";
   else if (patient.phone !== verifiedPhone) errors.phone = "Complete the demo mobile verification to continue.";
@@ -103,7 +108,10 @@ function parseSelection(value: unknown): AppointmentSelection | null {
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
   const [hours, minutes] = value.time.slice(0, 5).split(":").map(Number);
   if (hours < 1 || hours > 12 || minutes > 59) return null;
-  return { doctorId: value.doctorId, mode: value.mode, hospital: value.hospital, date: value.date, time: value.time };
+  if (value.specialty !== undefined && (!string(value.specialty) || !value.specialty.trim())) return null;
+  return { doctorId: value.doctorId, mode: value.mode, hospital: value.hospital, date: value.date, time: value.time,
+    ...(value.hospitalConfirmed === true && value.hospital ? { hospitalConfirmed: true } : {}),
+    ...(value.specialty ? { specialty: value.specialty } : {}) };
 }
 
 /** Rebuild the allowlisted shape; extra fields can never be copied into storage. */

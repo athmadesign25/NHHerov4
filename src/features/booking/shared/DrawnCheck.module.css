@@ -1,0 +1,14 @@
+/* The path is normalised to a length of 1 (pathLength="1"), so one dash
+   covers the whole tick at any size; offsetting it by 1 hides it, and
+   animating the offset to 0 draws it from the start of the path. */
+.check { flex-shrink: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .check path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: tickDraw var(--duration-slow) var(--ease-out) var(--duration-instant) forwards;
+  }
+}
+
+@keyframes tickDraw { to { stroke-dashoffset: 0; } }

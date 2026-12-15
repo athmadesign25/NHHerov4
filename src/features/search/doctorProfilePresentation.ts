@@ -1,3 +1,4 @@
+import { specialtyPractices } from "@/features/booking/design20/specialtyPractices";
 import type { DoctorListingItem } from "./doctorListing";
 import { getDoctorProfileContent } from "./doctorProfileContent";
 import type { DoctorProfilePreviewContent } from "./doctorProfilePreview";
@@ -13,7 +14,7 @@ export function getDoctorProfilePresentation(doctor: DoctorListingItem, source?:
     ...doctor,
     name: source.name,
     designation: source.overview.designation,
-    speciality: source.overview.mainSpecialties.join(" · ") || doctor.speciality,
+    speciality: specialtyPractices(doctor.id) ? doctor.speciality : source.overview.mainSpecialties.join(" · ") || doctor.speciality,
     degrees: source.overview.qualifications.join("; "),
     hospital,
     hospitals: sourceHospitals,

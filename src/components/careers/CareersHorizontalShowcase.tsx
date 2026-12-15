@@ -216,7 +216,6 @@ export default function CareersHorizontalShowcase({
           <motion.div
             ref={trackRef}
             className={styles.horizontalTrack}
-            
           >
             {CAREERS_SHOWCASE_CARDS.map((card) => (
               <div
@@ -265,10 +264,7 @@ export default function CareersHorizontalShowcase({
                       className={styles.coverImage}
                       loading="lazy"
                     />
-                    <div className={styles.heroOverlays} aria-hidden="true">
-                      <div className={styles.bottomGlassOverlay} />
-                      <div className={styles.bottomScrimOverlay} />
-                    </div>
+                    <div className={styles.mediaScrim} aria-hidden="true" />
                   </div>
                 </article>
               </div>

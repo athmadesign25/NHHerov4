@@ -487,6 +487,7 @@
    height, so it automatically grows taller in lockstep as the card itself
    extends on hover — no extra rule needed for that). */
 .packageCardImage {
+  composes: artwork from "./PackageCardArtwork.module.css";
   position: absolute;
   top: 0;
   right: 0;
@@ -913,6 +914,10 @@
   height: 248px;
 }
 
+.packageCardCompact {
+  composes: compactCard from "./PackageCardArtwork.module.css";
+}
+
 .packageCardCompact,
 .packageCardCompact:hover,
 .packageCardCompact:focus-visible {
@@ -950,28 +955,26 @@
   white-space: nowrap;
 }
 
-/* Only a small bump — the direction 1 card's image appeared to grow a lot
-   simply because the card itself got taller under it. */
-.packageCardCompact .packageCardImage {
-  transition: width var(--duration-slow) var(--ease-spring);
-}
+/* The wide layout leaves room for an artwork bump on hover and focus. */
+@media (min-width: 1440px) {
+  .packageCardCompact .packageCardImage {
+    transition: width var(--duration-slow) var(--ease-spring);
+  }
 
-.packageCardCompact:hover .packageCardImage,
-.packageCardCompact:focus-visible .packageCardImage {
-  width: 228px;
-}
+  .packageCardCompact:hover .packageCardImage,
+  .packageCardCompact:focus-visible .packageCardImage {
+    width: 228px;
+  }
 
-/* The sized variants need their own hover widths: the shared 228px above
-   is a grow for the 208px default but a large shrink for these two, which
-   read as the image lurching on hover rather than easing. */
-.packageCardCompact:hover .packageCardImageTall,
-.packageCardCompact:focus-visible .packageCardImageTall {
-  width: 352px;
-}
+  .packageCardCompact:hover .packageCardImageTall,
+  .packageCardCompact:focus-visible .packageCardImageTall {
+    width: 352px;
+  }
 
-.packageCardCompact:hover .packageCardImageShort,
-.packageCardCompact:focus-visible .packageCardImageShort {
-  width: 249px;
+  .packageCardCompact:hover .packageCardImageShort,
+  .packageCardCompact:focus-visible .packageCardImageShort {
+    width: 249px;
+  }
 }
 
 /* White shimmer sweep across the card on hover — replaces the height
@@ -1097,4 +1100,24 @@
   .packageCardCompact:focus-visible {
     height: calc(var(--space-128) + var(--space-64));
   }
+}
+
+@media (width < 1440px) {
+  .packageCardCompact .packageCardContent,
+  .packageCardCompact:is(:hover, :focus-visible) .packageCardContent {
+    max-width: 100%;
+    padding-inline-end: var(--space-16);
+  }
+  .packageCardCompact .packageCardTitle { white-space: normal; }
+}
+
+/* 901–1024px: three cards still fit one row. Two rows plus the stacked
+   benefits ran the third card into the search dock at the bottom of the
+   sticky frame. */
+@media (max-width: 1024px) {
+  .uspList { flex-direction: row; align-items: flex-start; gap: var(--space-32); }
+  .cardStack,
+  .cardStackCompact { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
+  .cardStack .packageCardSlot:last-child { grid-column: auto; max-width: none; justify-self: stretch; }
+  .packageCardCompact .packageCardTitle { font-size: var(--font-size-lg); }
 }

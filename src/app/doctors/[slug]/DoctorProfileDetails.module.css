@@ -2,7 +2,7 @@
 .details > * + * { border-top: 1px solid var(--color-border-light); }
 .panel { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: var(--sp-3) var(--sp-4); min-width: 0; padding: var(--profile-section-gap) var(--profile-gutter); scroll-margin-top: var(--profile-scroll-offset); }
 .sectionHeading { min-width: 0; }
-.sectionHeading h2 { margin: 0; font-size: clamp(var(--font-size-xl), 2.6vw, var(--font-size-2xl)); font-weight: 600; line-height: 1.35; letter-spacing: -.02em; text-wrap: balance; }
+.sectionHeading h2 { margin: 0; font-size: clamp(var(--font-size-xl), 2vw, var(--font-size-2xl)); font-weight: 600; line-height: 1.35; letter-spacing: -.02em; text-wrap: balance; }
 .panel p, .panel li { font-size: var(--font-size-base); line-height: 1.65; }
 .panel p { margin: 0; color: var(--color-text-secondary); }
 .panel ul { margin: 0; padding: 0; list-style: none; }
@@ -20,7 +20,7 @@
 .historyList li { display: grid; gap: calc(var(--sp-1) / 2); }
 .historyList small { font-size: var(--font-size-sm); color: var(--color-text-secondary); line-height: 1.5; }
 .panel:has(.locationList) { border-radius: var(--radius-xl); border-top: 0; background: linear-gradient(120deg, color-mix(in srgb, var(--color-primary-light) 45%, transparent), color-mix(in srgb, var(--color-bg-card) 60%, transparent)); }
-.locationList { display: grid; min-width: 0; gap: var(--sp-3); }
+.locationList { display: grid; grid-auto-rows: 1fr; min-width: 0; gap: var(--sp-3); }
 .locationList > li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: var(--sp-1) var(--sp-2); }
 .locationList > li + li { padding-top: var(--sp-3); border-top: 1px solid var(--color-border-light); }
 .locationList > li > :is(svg, img) { margin-top: calc(var(--sp-1) / 4); color: var(--color-text-secondary); }

@@ -10,7 +10,7 @@ import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import AboutTimelineSection from "@/components/about/AboutTimelineSection";
 import AboutOverviewCarousel from "@/components/about/AboutOverviewCarousel";
 import AboutHonoursSection from "@/components/about/AboutHonoursSection";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import { useHeroShrink } from "@/lib/useHeroShrink";
 import { ABOUT_HERO_STATS } from "@/data/aboutUsData";

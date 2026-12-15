@@ -1,0 +1,36 @@
+.surface {
+  --ticket-radius: var(--radius-lg);
+  --ticket-notch: var(--space-6);
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.outline {
+  fill: var(--ticket-paper, var(--color-surface));
+  stroke: var(--ticket-stroke, var(--color-border));
+  stroke-width: var(--ticket-line, var(--space-1));
+  transition: stroke var(--duration-fast) var(--ease-out), stroke-width var(--duration-fast) var(--ease-out);
+}
+.gradientInk { stop-color: var(--benefit-accent); }
+.gradientInk:first-child {
+  stop-color: var(--ticket-gradient-start-color, var(--benefit-accent));
+  stop-opacity: var(--ticket-gradient-start-opacity, 0.08);
+}
+.gradientInk:nth-child(2) {
+  stop-color: var(--ticket-gradient-mid-color, var(--benefit-accent));
+  stop-opacity: var(--ticket-gradient-mid-opacity, 0.03);
+}
+.gradientInk:last-child {
+  stop-color: var(--ticket-gradient-end-color, var(--benefit-accent));
+  stop-opacity: var(--ticket-gradient-end-opacity, 0);
+}
+@media (forced-colors: active) {
+  .outline { fill: Canvas; stroke: CanvasText; }
+  .gradient { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .outline { transition: none; } }

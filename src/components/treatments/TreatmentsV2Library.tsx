@@ -1,5 +1,7 @@
 "use client";
 
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
+
 import { matchesTreatmentOrgan, matchesTreatmentQuery } from "@/lib/treatmentFilters";
 import controls from "@/components/ui/ListingControls.module.css";
 import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
@@ -311,7 +313,7 @@ export default function TreatmentsV2Library() {
                 <AnimatePresence mode="popLayout">
                   {displayedItems.map((item, idx) => {
                     const detailUrl = `/procedures/${item.slug}`;
-                    const doctorsUrl = `/doctors?speciality=${encodeURIComponent(item.specialitySlug)}`;
+                    const doctorsUrl = specialityBookingEntry(item.specialitySlug);
 
                     return (
                       <motion.div
@@ -361,7 +363,7 @@ export default function TreatmentsV2Library() {
           text: "Find a Specialist",
         }}
         secondaryBtn={{
-          href: "/health-packages",
+          href: "/health-checkups",
           text: "Explore Health Packages",
         }}
         phoneText="Surgical Helpline: 1800 309 0309"

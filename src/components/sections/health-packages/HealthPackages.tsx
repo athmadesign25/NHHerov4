@@ -760,7 +760,7 @@ export default function HealthPackages() {
                 </>
               ) : (
                 <Link
-                  href="/hospitals"
+                  href="/hospitals-clinics"
                   ref={(el) => { railItemRefs.current[railSlots.indexOf("explore")] = el; }}
                   className={styles.exploreRow}
                 >

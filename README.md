@@ -1,3 +1,10 @@
+# Narayana Health website
+
+The `aditya_final2` branch contains the final doctor discovery and booking flow
+on top of the team's `demo-no-tokens` baseline. See the
+[handoff and future update guide](docs/aditya-final2-handoff.md) for the selected
+screens, validation commands and instructions for merging updates.
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

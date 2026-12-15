@@ -5,8 +5,9 @@ import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
-import { useHeroShrink } from "@/lib/useHeroShrink";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import FeaturedDoctorsSection from "@/components/ui/FeaturedDoctorsSection";
 import {
@@ -28,8 +29,8 @@ import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/components/ui/ClinicalReviewedBySection";
-import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
+import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import {
   NearbySpecialistsCarousel,
   NearbyCareCentresCarousel,
@@ -200,7 +201,6 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         currentTitle={detail.shortTitle}
         parentLabel="Treatments & Procedures"
         parentHref="/treatments"
-        showLanguageChanger
         motionKey={`proc-sticky-breadcrumb-${detail.slug}`}
       />
 
@@ -601,11 +601,11 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         title="Looking for a Surgical Second Opinion or Cost Estimate?"
         subtitle="Our senior surgical boards review complex diagnoses, imaging reports, and recommend minimally invasive surgical alternatives with transparent, all-inclusive pricing."
         primaryBtn={{
-          href: `/doctors?speciality=${encodeURIComponent(detail.speciality)}`,
+          href: specialityBookingEntry(detail.specialitySlug),
           text: "Book Procedure Consultation",
         }}
         secondaryBtn={{
-          href: "/health-packages",
+          href: "/health-checkups",
           text: "Explore Health Packages",
         }}
         phoneText="Surgical Helpline: 1800 309 0309"
@@ -614,7 +614,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
-        consultHref={`/doctors?speciality=${encodeURIComponent(detail.speciality)}`}
+        consultHref={specialityBookingEntry(detail.specialitySlug)}
         consultLabel={"Book\nConsultation"}
         conditionTitle={detail.shortTitle}
         pulseQuery={`I want to know about ${detail.title}: procedure details, eligibility, and expected recovery.`}

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CheckCircle2, Download } from "lucide-react";
+import { Download } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { ACADEMIC_PROGRAMS } from "@/data/academicsData";
@@ -51,20 +51,6 @@ export default async function AcademicDetailPage({ params }: { params: Promise<P
               {program.details?.map((para) => (
                 <p key={para} className={detail.purposeText}>{para}</p>
               ))}
-            </section>
-
-            <section className={detail.editorialSection} aria-labelledby="program-areas-heading">
-              <h2 id="program-areas-heading" className={detail.sectionHeading}>
-                Areas covered
-              </h2>
-              <ul className={detail.bulletList}>
-                {program.areas.map((area) => (
-                  <li key={area} className={detail.bulletItem}>
-                    <CheckCircle2 size={17} className={detail.bulletIcon} aria-hidden="true" />
-                    <span>{area}</span>
-                  </li>
-                ))}
-              </ul>
             </section>
 
             {program.pdfUrl && (

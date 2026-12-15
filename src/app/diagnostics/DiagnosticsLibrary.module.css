@@ -609,7 +609,7 @@
   border: none;
   background: transparent;
   color: rgba(var(--white-rgb), 0.72);
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 500;
   padding: 4px 10px;
@@ -628,7 +628,7 @@
   border: none;
   background: #ffffff !important;
   color: var(--blue-brand, #034EA2) !important;
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 11.5px;
   font-weight: 600;
   padding: 4px 10px;
@@ -675,7 +675,7 @@
 }
 
 .compactStatNumber {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(20px, 2.6vw, 24px);
   font-weight: 500;
   color: rgba(var(--white-rgb), 0.78);
@@ -759,7 +759,7 @@
 }
 
 .glassDeckNumber {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(20px, 2.6vw, 24px);
   font-weight: 500;
   color: rgba(var(--white-rgb), 0.82);
@@ -822,7 +822,7 @@
 }
 
 .floatingStatsLabel {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 10.5px;
   font-weight: 700;
   color: rgba(var(--white-rgb), 0.55);
@@ -841,7 +841,7 @@
   border: none;
   background: transparent;
   color: rgba(var(--white-rgb), 0.70);
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: 11px;
   font-weight: 500;
   padding: 3px 9px;
@@ -1645,14 +1645,6 @@
   flex-direction: column;
 }
 
-.filterSheetHandle {
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--slate-300);
-  margin: 0 auto 10px;
-}
-
 .filterSheetTitleRow {
   display: flex;
   align-items: center;
@@ -1661,27 +1653,14 @@
 
 .filterSheetTitle {
   font-size: var(--font-size-base);
-  font-weight: 700;
+  line-height: var(--leading-snug);
+  font-weight: 600;
   color: var(--slate-900);
   margin: 0;
 }
 
 .filterSheetCloseBtn {
-  background: var(--slate-100);
-  border: 1px solid var(--slate-200);
-  color: var(--slate-600);
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background var(--duration-fast) ease;
-}
-
-.filterSheetCloseBtn:hover {
-  background: var(--slate-200);
+  composes: control from "../../components/ui/SheetCloseButton.module.css";
 }
 
 .filterSheetBody {
@@ -1764,6 +1743,8 @@
   padding: 8px 12px;
 }
 
+.filterSheetResetBtn:disabled { opacity: 0.4; cursor: default; }
+
 .filterSheetApplyBtn {
   background: var(--color-primary, var(--blue-brand));
   color: var(--white);
@@ -1785,9 +1766,7 @@
 .sheetBackdrop {
   position: fixed;
   inset: 0;
-  background: rgba(var(--slate-900-rgb), 0.45);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  background: var(--scrim);
   z-index: 9998;
 }
 
@@ -1806,14 +1785,6 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-}
-
-.sheetDragHandle {
-  width: 36px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--slate-300);
-  margin: 12px auto 6px;
 }
 
 .sheetHeader {
@@ -2193,7 +2164,7 @@
   }
 
   .mobileFeedbackText {
-    font-family: Inter, var(--font-sans), sans-serif !important;
+    font-family: var(--font-family) !important;
     font-size: 13.5px !important;
     font-weight: 500 !important;
     color: #b7bec7 !important;

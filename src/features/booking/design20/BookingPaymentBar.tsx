@@ -4,6 +4,7 @@ import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
+import { summaryPaymentActions } from "./summary5/presentation";
 import type { PaymentChoice } from "../design7/model";
 import type { design20Pricing } from "./pricing";
 import styles from "./BookingPaymentBar.module.css";
@@ -11,6 +12,7 @@ import styles from "./BookingPaymentBar.module.css";
 type Props = {
   pricing: ReturnType<typeof design20Pricing>;
   hospitalVisit: boolean;
+  allowed?: readonly PaymentChoice[];
   disabled: boolean;
   busy: boolean;
   feedback?: string;
@@ -29,7 +31,7 @@ const subscribeMobile = (listener: () => void) => {
 const getMobileSnapshot = () => window.matchMedia(mobileQuery).matches;
 const getServerSnapshot = () => false;
 
-export default function BookingPaymentBar({ pricing, hospitalVisit, disabled, busy, feedback, paymentRecovery = false, skipDisabled = false, onSkip, onSubmit }: Props) {
+export default function BookingPaymentBar({ pricing, hospitalVisit, allowed, disabled, busy, feedback, paymentRecovery = false, skipDisabled = false, onSkip, onSubmit }: Props) {
   const [submitting, setSubmitting] = useState<PaymentChoice | null>(null);
   const feedbackId = useId();
   const reserve = useRef<HTMLDivElement>(null);
@@ -38,6 +40,7 @@ export default function BookingPaymentBar({ pricing, hospitalVisit, disabled, bu
   const reduced = useReducedMotion();
   const layout = { duration: reduced ? 0 : duration.emphasis, ease: ease.out };
   const covered = pricing.amounts.total === 0;
+  const actions = summaryPaymentActions(pricing.minorUnits.total, hospitalVisit ? "hospital" : "video", allowed, paymentRecovery);
   const submit = (payment: PaymentChoice) => { setSubmitting(payment); onSubmit(payment); };
 
   useLayoutEffect(() => {
@@ -59,12 +62,9 @@ export default function BookingPaymentBar({ pricing, hospitalVisit, disabled, bu
       <AnimatePresence initial={false} mode="popLayout">{feedback && <motion.p id={feedbackId} key="feedback" layout="position" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.fast, layout }} className={styles.feedback} role="status">{feedback}</motion.p>}</AnimatePresence>
       <motion.div layout={reduced ? false : "position"} transition={{ layout }} className={styles.actions}>
         {paymentRecovery && !covered && onSkip && <button className={`${styles.submit} ${styles.secondary}`} type="button" disabled={skipDisabled || busy} onClick={onSkip}>Skip</button>}
-        {!paymentRecovery && hospitalVisit && !covered && <button className={`${styles.submit} ${styles.secondary}`} type="button" disabled={disabled || busy} aria-describedby={feedback ? feedbackId : undefined} onClick={() => submit("hospital")}>
-          {busy && submitting === "hospital" ? "Confirming…" : "Pay at hospital"}
-        </button>}
-        <button className={styles.submit} type="button" disabled={disabled || busy} aria-describedby={feedback ? feedbackId : undefined} onClick={() => submit("online")}>
-          {busy && submitting === "online" ? "Preparing…" : covered ? "Confirm appointment" : paymentRecovery ? "Retry payment" : "Pay online"}
-        </button>
+        {[...actions].reverse().map(action => <button key={action.payment} className={action.payment === actions[0].payment ? styles.submit : `${styles.submit} ${styles.secondary}`} type="button" disabled={disabled || busy} aria-describedby={feedback ? feedbackId : undefined} onClick={() => submit(action.payment)}>
+          {busy && submitting === action.payment ? action.payment === "hospital" ? "Confirming…" : "Preparing…" : covered ? "Confirm appointment" : action.label}
+        </button>)}
       </motion.div>
     </motion.section>;
 

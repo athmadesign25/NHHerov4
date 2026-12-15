@@ -2,11 +2,12 @@
 
 import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { bannerCollapse } from "@/components/marketing/MarketingDrawer/bannerCollapse";
 import AnnouncementCenter from "@/components/marketing/AnnouncementCenter/AnnouncementCenter";
 import { announcementStore } from "@/components/marketing/AnnouncementCenter/announcementStore";
+import { isHomeRoute } from "@/lib/homeRoutes";
 import { searchDockProgress } from "./dockProgress";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion, useMotionValue, useTransform, useMotionValueEvent, MotionValue } from "framer-motion";
@@ -64,6 +65,7 @@ export interface NHSearchExperienceProps {
   scrollProgress?: MotionValue<number>;
   /** Optional anchor rect from hero spacer */
   anchorRect?: AnchorRect;
+  islandActionsPreview?: boolean;
 }
 
 export default function NHSearchExperience({
@@ -73,6 +75,7 @@ export default function NHSearchExperience({
   onOpenPulseAI,
   scrollProgress,
   anchorRect,
+  islandActionsPreview = false,
 }: NHSearchExperienceProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -94,14 +97,29 @@ export default function NHSearchExperience({
     setWinSize({ w: window.innerWidth, h: window.innerHeight });
 
     const handleResize = () => {
-      setWinSize({ w: window.innerWidth, h: window.innerHeight });
+      const vv = window.visualViewport;
+      setWinSize({
+        w: Math.round(vv?.width ?? window.innerWidth),
+        h: Math.round(vv?.height ?? window.innerHeight),
+      });
     };
+    handleResize();
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    window.visualViewport?.addEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      window.visualViewport?.removeEventListener("resize", handleResize);
+    };
   }, []);
 
-  const isMobile = winSize.w <= 900;
+  const isPhone = winSize.w <= 640;
+  const isNarrowPhone = winSize.w <= 390;
+  const isLandscapePhone = winSize.h > 0 && winSize.h <= 520;
+  const isMobile = winSize.w <= 900 || isLandscapePhone;
+  const isMiniTab = !isPhone && !isLandscapePhone && winSize.w <= 900;
+  const isShortDesktop = !isMobile && winSize.h > 0 && winSize.h <= 760;
   const router = useRouter();
+  const hasHomeIslandFeather = isHomeRoute(usePathname());
 
   // Floating search / Pulse AI modal state (when triggered from docked control in fold 2+)
   const [isDocked, setIsDocked] = useState(false);
@@ -128,33 +146,49 @@ export default function NHSearchExperience({
   }, [activeProgress]);
 
   // Starting dimensions (Hero anchor)
-  const isPhone = winSize.w <= 640;
-  const startWidth = isMobile ? Math.min(winSize.w - 32, 600) : (anchorRect?.width || Math.min(840, winSize.w - 48));
-  const startHeight = isMobile ? 96 : (anchorRect ? Math.max(132, anchorRect.height) : 132);
+  const startWidth = isMobile
+    ? Math.min(winSize.w - (isNarrowPhone ? 24 : 32), isLandscapePhone ? 560 : 620)
+    : (anchorRect?.width || Math.min(840, winSize.w - 48));
+  const startHeight = isLandscapePhone
+    ? 84
+    : isMobile
+    ? 96
+    : (anchorRect ? Math.max(isShortDesktop ? 120 : 132, anchorRect.height) : 132);
   const startTop = isMobile
-    ? (anchorRect?.top ?? (winSize.h > 0 ? winSize.h - 116 - startHeight : 420))
+    ? (anchorRect?.top ?? (winSize.h > 0 ? Math.max(76, winSize.h - (isLandscapePhone ? 68 : 116) - startHeight) : 420))
     : (anchorRect ? anchorRect.top : (winSize.h > 0 ? winSize.h / 2 - 72 : 300));
   const startLeft = isMobile ? Math.round((winSize.w - startWidth) / 2) : (anchorRect?.left || Math.round((winSize.w - startWidth) / 2));
 
   // Apple Spotlight Bottom Floating Island Dimensions
-  const bubbleGap = isPhone ? 8 : 10;
-  const bubbleWidth1 = 65;
-  const bubbleWidth2 = 65;
-  const bubbleWidth3 = 46;
+  const bubbleGap = isNarrowPhone ? 6 : (isPhone || isLandscapePhone) ? 8 : 10;
+  const defaultActionWidth = isNarrowPhone ? 58 : 65;
+  const showInlineActions = islandActionsPreview && !isMobile;
+  const appointmentExtraWidth = islandActionsPreview && isMobile ? 16 : 0;
+  const bubbleWidth1 = showInlineActions ? 164 : defaultActionWidth + appointmentExtraWidth;
+  const bubbleWidth2 = showInlineActions ? 146 : defaultActionWidth;
+  const appointmentLabel = showInlineActions ? "Book Appointment" : islandActionsPreview ? "Appointments" : "Book Appt";
+  const checkupsLabel = showInlineActions ? "Health Checkups" : "Checkups";
+  const bubbleWidth3 = isNarrowPhone ? 42 : 46;
   const bubblesCount = bannerBubble ? 3 : 2;
   const bubblesTotalWidth = bubbleWidth1 + bubbleWidth2 + (bannerBubble ? bubbleWidth3 : 0) + bubbleGap * (bubblesCount - 1);
+  const dockOuterPadding = isNarrowPhone ? 16 : isPhone ? 24 : 32;
+  const mobileSpotlightMaxWidth = (isMiniTab || isLandscapePhone ? 280 : 210) - appointmentExtraWidth;
 
   const spotlightWidth = isMobile
-    ? Math.max(96, Math.min(192, winSize.w - 24 - bubblesTotalWidth - bubbleGap))
-    : 360;
-  const spotlightHeight = isPhone ? 46 : 46;
+    ? Math.max(108, Math.min(mobileSpotlightMaxWidth, winSize.w - dockOuterPadding - bubblesTotalWidth - bubbleGap))
+    : Math.min(360, Math.max(240, winSize.w - 48 - bubblesTotalWidth - bubbleGap));
+  const spotlightHeight = isLandscapePhone ? 42 : 46;
   const islandTotalWidth = spotlightWidth + bubbleGap + bubblesTotalWidth;
-  const islandLeft = Math.round((winSize.w - islandTotalWidth) / 2);
+  const islandLeft = Math.max(8, Math.round((winSize.w - islandTotalWidth) / 2));
 
   // Raised above the bottom edge by the height of the compact search for an elevated floating dock
-  const dockClearance = (isMobile ? 32 : 56) / 2;
+  const baseDockClearance = isLandscapePhone ? 10 : isMobile ? 16 : isShortDesktop ? 18 : 28;
+  // Island actions preview: the desktop dock sits 30% closer to the viewport edge.
+  const dockClearance = islandActionsPreview && !isMobile ? Math.round(baseDockClearance * 0.7) : baseDockClearance;
   const bottomClearance = dockClearance;
-  const targetTop = winSize.h > 0 ? winSize.h - bottomClearance - spotlightHeight : 600;
+  // Preview blur ends at the island's mid-height on desktop and at its top edge on mobile.
+  const atmosphereHeight = bottomClearance + (islandActionsPreview && isMobile ? spotlightHeight : spotlightHeight / 2);
+  const targetTop = winSize.h > 0 ? Math.max(8, winSize.h - bottomClearance - spotlightHeight) : 600;
   const targetLeft = islandLeft;
 
   // Hero Outside Buttons Dimensions & Starting Coordinates
@@ -252,7 +286,14 @@ export default function NHSearchExperience({
   );
 
   // Section-aware contextual placeholder for docked Spotlight Search
-  const [dockedPlaceholder, setDockedPlaceholder] = useState(isMobile ? "Search doctors, tests..." : "Search doctors, symptoms, packages...");
+  const shortDockedCopy = isMobile && !islandActionsPreview;
+  const narrowDockedCopy = shortDockedCopy && isNarrowPhone;
+  const defaultDockedPlaceholder = narrowDockedCopy
+    ? "Search..."
+    : shortDockedCopy
+    ? "Search doctors, tests..."
+    : "Search doctors, symptoms, packages...";
+  const [dockedPlaceholder, setDockedPlaceholder] = useState(defaultDockedPlaceholder);
 
   // Section theme detection: probes what section is directly underneath the docked island
   const [isDockOverDark, setIsDockOverDark] = useState(false);
@@ -271,29 +312,25 @@ export default function NHSearchExperience({
       const exitTop = exitSection ? Math.max(exitSection.getBoundingClientRect().top, main?.getBoundingClientRect().bottom ?? -Infinity) : Infinity;
       setIsDockExitVisible(exitTop < vh);
 
-      const coeEl = document.getElementById("centre-of-excellence") || document.querySelector('[class*="gridSection"]');
-      const healthEl = document.getElementById("health-packages");
-      const whyEl = document.getElementById("WhyChooseNH_section");
+      const isAnyInView = (selector: string) =>
+        Array.from(document.querySelectorAll(selector)).some((el) => {
+          const rect = el.getBoundingClientRect();
+          return rect.height > 0 && rect.top <= vh * 0.65 && rect.bottom >= vh * 0.25;
+        });
 
-      const isElementInView = (el: Element | null) => {
-        if (!el) return false;
-        const rect = el.getBoundingClientRect();
-        return rect.top <= vh * 0.65 && rect.bottom >= vh * 0.25;
-      };
-
-      if (isElementInView(whyEl)) {
-        setDockedPlaceholder(isMobile ? "Hospitals & care..." : "Search hospitals & network...");
-      } else if (isElementInView(healthEl)) {
-        setDockedPlaceholder(isMobile ? "Checkups & tests..." : "Search health checkups & tests...");
-      } else if (isElementInView(coeEl)) {
-        setDockedPlaceholder(isMobile ? "Specialties..." : "Search by specialty...");
+      if (isAnyInView('[id="WhyChooseNH_section"]')) {
+        setDockedPlaceholder(narrowDockedCopy ? "Hospitals..." : shortDockedCopy ? "Hospitals & care..." : "Search hospitals & network...");
+      } else if (isAnyInView('[id="health-packages"]')) {
+        setDockedPlaceholder(narrowDockedCopy ? "Checkups..." : shortDockedCopy ? "Checkups & tests..." : "Search health checkups & tests...");
+      } else if (isAnyInView('[id="centre-of-excellence"], [class*="gridSection"]')) {
+        setDockedPlaceholder(shortDockedCopy ? "Specialities..." : "Search by speciality...");
       } else {
-        setDockedPlaceholder(isMobile ? "Search doctors, tests..." : "Search doctors, symptoms, packages...");
+        setDockedPlaceholder(defaultDockedPlaceholder);
       }
 
       // Sample theme at the exact center of the docked floating island
       const probeX = Math.round(window.innerWidth / 2);
-      const probeY = Math.round(window.innerHeight - (isMobile ? 32 : 56) / 2 - 23);
+      const probeY = Math.round(window.innerHeight - dockClearance - spotlightHeight / 2);
       const elements = document.elementsFromPoint(probeX, probeY);
       let detectedTheme = "light";
 
@@ -333,7 +370,7 @@ export default function NHSearchExperience({
       resizeObserver.disconnect();
       if (rafId !== null) cancelAnimationFrame(rafId);
     };
-  }, [isMobile]);
+  }, [isMobile, narrowDockedCopy, shortDockedCopy, defaultDockedPlaceholder, dockClearance, spotlightHeight]);
 
   const morphShellOpacity = useTransform(activeProgress, [0.84, 0.88], [1, 1]);
   const composerOverflow = useTransform(activeProgress, (latest) => (latest > 0.02 ? "hidden" : "visible"));
@@ -732,6 +769,7 @@ export default function NHSearchExperience({
       className={`${styles.searchExperienceWrapper} ${searchTheme === "white" ? styles.themeWhite : styles.themeDark}`}
       data-search-theme={searchTheme}
       data-search-island={isIslandReady}
+      data-island-actions={islandActionsPreview ? (showInlineActions ? "inline" : "stacked") : undefined}
       ref={containerRef}
       style={
         hasScroll
@@ -749,7 +787,10 @@ export default function NHSearchExperience({
     >
       {hasScroll && searchState === "landing" && <motion.div
         className={styles.islandAtmosphere} data-island-atmosphere aria-hidden="true"
-        style={{ height: bottomClearance + spotlightHeight / 2, opacity: atmosphereOpacity }}
+        data-island-feather={hasHomeIslandFeather || undefined}
+        data-dock-theme={isDockOverDark ? "dark" : "light"}
+        data-island-blur={islandActionsPreview ? (isMobile ? "mobile" : "desktop") : undefined}
+        style={{ height: atmosphereHeight, opacity: atmosphereOpacity }}
       />}
       {/* Landing / Hero search composer (morphs to floating dock on scroll) */}
       <motion.div
@@ -920,12 +961,12 @@ export default function NHSearchExperience({
               e.stopPropagation();
               router.push(`/search/doctors?design=d21&location=${encodeURIComponent(selectedLocation)}`);
             }}
-            aria-label="Book Appointment"
+            aria-label={islandActionsPreview ? appointmentLabel : "Book Appointment"}
           >
             <div className={styles.morphingActionIcon}>
               <Image src="/navigation/island/book-appointment.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.dockActionIcon} />
             </div>
-            <span className={styles.dockedBtnText}>Book Appt</span>
+            <span className={styles.dockedBtnText}>{appointmentLabel}</span>
           </motion.button>
 
           {/* Water-Bubble 2: Book Tests & Checkups -> Ejects out into Docked Bubble 2 */}
@@ -958,7 +999,7 @@ export default function NHSearchExperience({
             <div className={styles.morphingActionIcon}>
               <Image src="/navigation/island/checkups.svg" alt="" aria-hidden="true" width={18} height={18} sizes="18px" className={styles.dockActionIcon} />
             </div>
-            <span className={styles.dockedBtnText}>Checkups</span>
+            <span className={styles.dockedBtnText}>{checkupsLabel}</span>
           </motion.button>
 
           {bannerBubble && isIslandReady && !hideDockForFooter && <AnnouncementCenter entries={announcements} top={targetTop} left={dockBtn3Left} size={bubbleWidth3} mobile={isMobile} docked={isDocked} emphasized={collapseMode === "island"}
@@ -973,7 +1014,7 @@ export default function NHSearchExperience({
           className={styles.mwebHeroActionsRow}
           style={{
             position: "fixed",
-            top: startTop + startHeight + 12,
+            top: Math.min(startTop + startHeight + (isLandscapePhone ? 8 : 12), Math.max(8, winSize.h - 50)),
             left: startLeft,
             width: startWidth,
             opacity: controlsOpacity,
@@ -1011,32 +1052,37 @@ export default function NHSearchExperience({
       {mounted && createPortal(
         <AnimatePresence>
           {searchState !== "landing" && (() => {
-            const isPhone = winSize.w <= 640;
-            const isShortViewport = !isPhone && winSize.h <= 820;
+            const isCompactViewport = isPhone || isLandscapePhone;
+            const isShortViewport = !isCompactViewport && winSize.h <= 820;
             const isCompactModal = searchState === "results" || searchState === "skeleton" || searchState === "pulse";
             const modalTargetTop = typeof window !== "undefined"
-              ? (isPhone
-                  ? (isCompactModal ? 10 : 16)
+              ? (isCompactViewport
+                  ? (isCompactModal || isLandscapePhone ? 8 : 12)
                   : isShortViewport
-                  ? (isCompactModal ? 8 : Math.max(24, window.innerHeight * 0.06))
-                  : (isCompactModal ? Math.max(16, window.innerHeight * 0.02) : Math.max(60, window.innerHeight * 0.12)))
+                  ? (isCompactModal ? 8 : Math.max(16, Math.round(winSize.h * 0.04)))
+                  : (isCompactModal ? Math.max(16, Math.round(winSize.h * 0.02)) : Math.max(52, Math.round(winSize.h * 0.1))))
               : 100;
             const modalTargetWidth = typeof window !== "undefined"
               ? (isPhone
                   ? Math.min(600, winSize.w - 16)
+                  : isLandscapePhone
+                  ? Math.min(760, winSize.w - 24)
                   : Math.min(
                       searchState === "pulse" ? 1040 : (searchState === "results" || searchState === "skeleton") ? (isShortViewport ? 1140 : 1120) : 880,
                       winSize.w - 32
                     ))
               : 880;
-            const expandedModalHeight = isPhone
-              ? "calc(100dvh - 20px)"
+            const safeMaxPx = winSize.h > 0 ? Math.max(260, winSize.h - modalTargetTop - 12) : undefined;
+            const expandedModalHeight = isCompactViewport
+              ? (safeMaxPx ? `${safeMaxPx}px` : "calc(100dvh - 16px)")
               : isShortViewport
-              ? "calc(100dvh - 16px)"
-              : "min(920px, 94vh)";
-            const expandedModalMaxHeight = isCompactModal
-              ? (isPhone || isShortViewport ? "calc(100dvh - 16px)" : "95vh")
-              : (isPhone ? "calc(100dvh - 24px)" : "90vh");
+              ? (safeMaxPx ? `${safeMaxPx}px` : "calc(100dvh - 16px)")
+              : "min(920px, 94dvh)";
+            const expandedModalMaxHeight = safeMaxPx
+              ? `${safeMaxPx}px`
+              : isCompactModal
+              ? (isCompactViewport || isShortViewport ? "calc(100dvh - 16px)" : "95dvh")
+              : (isCompactViewport ? "calc(100dvh - 20px)" : "90dvh");
 
             const originDeltaY = originRect ? Math.round(originRect.top - modalTargetTop) : 0;
             const originScale = originRect && modalTargetWidth > 0
@@ -1055,12 +1101,8 @@ export default function NHSearchExperience({
                   display: "flex",
                   alignItems: "flex-start",
                   justifyContent: "center",
-                  paddingTop: isPhone
-                    ? (isCompactModal ? "8px" : "16px")
-                    : isShortViewport
-                    ? (isCompactModal ? "8px" : "max(24px, 6vh)")
-                    : (isCompactModal ? "max(14px, 2vh)" : "max(60px, 12vh)"),
-                  paddingBottom: isPhone || isShortViewport ? "8px" : "18px",
+                  paddingTop: `${modalTargetTop}px`,
+                  paddingBottom: isCompactViewport || isShortViewport ? "8px" : "18px",
                   paddingLeft: isPhone ? "8px" : "16px",
                   paddingRight: isPhone ? "8px" : "16px",
                   boxSizing: "border-box",
@@ -1176,7 +1218,7 @@ export default function NHSearchExperience({
                       width: "100%",
                       height: isCompactModal ? expandedModalHeight : undefined,
                       maxHeight: expandedModalMaxHeight,
-                      display: isCompactModal ? "flex" : undefined,
+                      display: "flex",
                       flexDirection: "column",
                       overflow: "hidden",
                       overscrollBehavior: "contain",
@@ -1193,7 +1235,16 @@ export default function NHSearchExperience({
                           animate={{ opacity: 1 }}
                           exit={{ opacity: 0 }}
                           transition={{ duration: 0.25, ease: "easeOut" }}
-                          style={{ width: "100%" }}
+                          style={{
+                            width: "100%",
+                            flex: "1 1 auto",
+                            minHeight: 0,
+                            maxHeight: "100%",
+                            overflowY: "auto",
+                            overflowX: "hidden",
+                            WebkitOverflowScrolling: "touch",
+                            overscrollBehavior: "contain",
+                          }}
                         >
                           <ActiveSearchCanvas
                             query={query}

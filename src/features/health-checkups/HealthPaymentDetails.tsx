@@ -3,8 +3,8 @@
 import { useId } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
-import { design20Pricing } from "@/features/booking/design20/pricing";
-import shared from "@/features/booking/design20/previous/BookingSummary.module.css";
+import { design20Pricing } from "@/features/booking/shared/pricing";
+import { paymentStyles as shared } from "@/features/booking/shared/paymentStyles";
 import styles from "./HealthCheckoutBenefits.module.css";
 
 export type HealthPricing = ReturnType<typeof design20Pricing>;

@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import AdvanceTestsCarousel from "@/components/ui/AdvanceTestsCarousel";
 import Link from "next/link";
-import AdvanceTestsCarousel from "@/components/speciality/presentation/AdvanceTestsCarousel";
 import { ArrowRight } from "lucide-react";
 import styles from "./AdvanceTechnology.module.css";
 
@@ -69,29 +69,41 @@ export const ADVANCE_TECHNOLOGY_ITEMS: TechnologyItem[] = [
 
 interface AdvanceTechnologyProps {
   technologies?: TechnologyItem[];
+  mobileCarousel?: boolean;
   contained?: boolean;
 }
 
 export default function AdvanceTechnology({
-  technologies = ADVANCE_TECHNOLOGY_ITEMS, contained = false,
+  technologies = ADVANCE_TECHNOLOGY_ITEMS,
+  mobileCarousel = true,
+  contained = false,
 }: AdvanceTechnologyProps) {
-  const [mobile, setMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
   useEffect(() => {
+    if (!mobileCarousel) return;
     const query = window.matchMedia("(max-width: 768px)");
-    const sync = () => setMobile(query.matches);
+    const sync = () => setIsMobile(query.matches);
     sync();
     query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
-  }, []);
+  }, [mobileCarousel]);
 
   if (!technologies.length) return null;
-  if (mobile) {
-    return <AdvanceTestsCarousel tests={technologies.map(item => ({ ...item, link: item.ctaLink ?? null }))} />;
+  if (mobileCarousel && isMobile) {
+    return (
+      <AdvanceTestsCarousel
+        tests={technologies.map(item => ({
+          ...item,
+          link: item.ctaLink ?? null,
+        }))}
+      />
+    );
   }
-  return <TechnologyShowcase technologies={technologies} contained={contained} />;
+  return <TechnologyShowcase technologies={technologies} mobileCarousel={mobileCarousel} contained={contained} />;
 }
 
-function TechnologyShowcase({ technologies, contained }: { technologies: TechnologyItem[]; contained: boolean }) {
+function TechnologyShowcase({ technologies, mobileCarousel, contained }: { technologies: TechnologyItem[]; mobileCarousel: boolean; contained: boolean }) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -123,7 +135,9 @@ function TechnologyShowcase({ technologies, contained }: { technologies: Technol
 
   return (
     <div
-      className={styles.wrapper} data-contained={contained || undefined}
+      className={styles.wrapper}
+      data-mobile-carousel={mobileCarousel || undefined}
+      data-contained={contained || undefined}
       ref={containerRef}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}

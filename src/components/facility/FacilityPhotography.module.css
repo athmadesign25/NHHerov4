@@ -19,6 +19,11 @@
   --clinical-photo-position: 45% 22%;
 }
 
+/* The navbar supplies the upper atmosphere for this hero; retain its lower tint. */
+.softTop {
+  --clinical-top-shade: linear-gradient(transparent, transparent);
+}
+
 @media (min-width: 901px) and (min-aspect-ratio: 4/3) {
   .facilityPhotography {
     /* Keep the photograph's open left side in the wide hero crop. */
@@ -38,7 +43,7 @@
       rgba(var(--black-rgb), .30) 38%,
       rgba(var(--black-rgb), .14) 60%,
       transparent 78%),
-      linear-gradient(to bottom, rgba(var(--black-rgb), .22), transparent 16%);
+      var(--clinical-top-shade, linear-gradient(to bottom, rgba(var(--black-rgb), .22), transparent 16%));
     --clinical-mobile-foot-filter: blur(var(--space-4));
   }
 }

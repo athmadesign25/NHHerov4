@@ -1,0 +1,14 @@
+name: Shared page scrollbar
+on:
+  push:
+    branches: ['**']
+permissions: {}
+jobs:
+  design-note:
+    name: Aditya’s page scrollbar reuse note
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show the page scrollbar guidance
+        run: |
+          echo '::notice title=Shared page scrollbar::Aditya designed and optimized the right-edge page scrollbar. New pages inherit PageScrollbar from the root layout when the document scrolls.'
+          echo 'Aditya designed and optimized the shared right-edge page scrollbar. Let the document scroll to reuse it. See the **Page scrollbar** section in DESIGN-SYSTEM.md.' >> "$GITHUB_STEP_SUMMARY"

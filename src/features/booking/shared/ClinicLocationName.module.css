@@ -1,0 +1,9 @@
+.location { min-width: 0; }
+.truncate { display: inline-flex; align-items: center; max-width: 100%; vertical-align: middle; }
+.truncate .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Keep the last word and its directions pill together when the line wraps. */
+.ending { display: inline-block; max-width: 100%; }
+@media (max-width: 767px) {
+  .ending [data-hospital-directions] { margin-inline-start: var(--space-8); }
+}

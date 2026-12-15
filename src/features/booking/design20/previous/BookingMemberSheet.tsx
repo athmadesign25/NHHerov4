@@ -38,7 +38,7 @@ export default function BookingMemberSheet({ children, headingId, onClose }: { c
     onPointerDown={event => { onBackdrop.current = event.target === event.currentTarget; }}
     onClick={event => { if (onBackdrop.current && event.target === event.currentTarget) onClose(); }}>
     <motion.div className={styles.sheetSurface} initial={reduced ? false : { y: 24 }} animate={{ y: 0 }} exit={{ y: 16 }} transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }}>
-      <header className={styles.sheetHeader}><h2 id={headingId}>Choose a member</h2><button type="button" className={styles.sheetClose} aria-label="Close member selection" onClick={onClose}><X size={20} aria-hidden /></button></header>
+      <header className={styles.sheetHeader} data-booking-header="sheet"><h2 id={headingId}>Choose a member</h2><button type="button" className={styles.sheetClose} aria-label="Close member selection" onClick={onClose}><X size={20} aria-hidden /></button></header>
       {children}
     </motion.div>
   </motion.dialog>;

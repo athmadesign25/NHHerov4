@@ -12,11 +12,10 @@
   overflow-x: clip;
 }
 
-/* Desktop Stage: natural fluid height determined by active card, revealing peeking side cards without vertical cropping */
+/* Three complete cards with room for navigation on either side. */
 .desktopStage {
-  --side-peek-space: calc(max(4vw, 40px) + 184px);
-  --card-w: calc(100% - (var(--side-peek-space) * 2));
-  --card-gap: 28px;
+  --card-scale: 0.9;
+  --card-gap: var(--space-8);
   position: relative;
   width: 100%;
   overflow: visible;
@@ -27,18 +26,17 @@
   margin-bottom: -20px;
 }
 
-@media (max-width: 1100px) and (min-width: 769px) {
-  .desktopStage {
-    --side-peek-space: clamp(40px, 8vw, 80px);
-    --card-gap: 20px;
-  }
-}
-
 .desktopCardFrame {
   position: relative;
-  width: var(--card-w);
-  margin: 0 auto;
-  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--card-gap);
+  margin-inline: var(--space-48);
+}
+
+.desktopCardFrame .videoCard {
+  zoom: var(--card-scale);
+  container-type: inline-size;
 }
 
 .centerMotionCard {
@@ -47,20 +45,32 @@
 }
 
 .sideCardSlot {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 100%;
-  box-sizing: border-box;
-  z-index: 2;
+  position: relative;
+  min-width: 0;
 }
 
-.leftCardSlot {
-  right: calc(100% + var(--card-gap));
+.desktopCardFrame .doctorHospital {
+  flex-wrap: wrap;
 }
 
-.rightCardSlot {
-  left: calc(100% + var(--card-gap));
+
+@container (max-width: 24rem) {
+  .videoCard .playButton {
+    top: var(--space-8);
+    left: var(--space-12);
+    width: var(--space-48);
+    height: var(--space-48);
+  }
+
+  .videoCard .videoBottomContent {
+    inset-inline: var(--space-12);
+    bottom: var(--space-8);
+  }
+
+  .videoCard .videoTitle {
+    font-size: var(--font-size-base);
+    line-height: var(--leading-snug);
+  }
 }
 
 /* Edge fades disabled to avoid shadow clipping and color overlay */
@@ -93,11 +103,11 @@
 }
 
 .arrowBtnLeft {
-  left: 28px;
+  left: var(--space-4);
 }
 
 .arrowBtnRight {
-  right: 28px;
+  right: var(--space-4);
 }
 
 .arrowBtn:hover {
@@ -428,7 +438,7 @@
   border-radius: var(--radius-full, 9999px);
   object-fit: cover;
   border: 2px solid var(--color-border-light, #EEF2F7);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+  box-shadow: none;
   flex-shrink: 0;
   background: var(--color-border-light, #EEF2F7);
 }

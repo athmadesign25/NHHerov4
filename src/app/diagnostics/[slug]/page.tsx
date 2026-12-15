@@ -5,7 +5,7 @@ import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { useHeroShrink } from "@/lib/useHeroShrink";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import {
   Link as LinkIcon,
@@ -16,16 +16,16 @@ import {
   Share2
 } from "lucide-react";
 import { getDiagnosticDetailData, DiagnosticDetailData } from "@/data/diagnosticsData";
-import { HospitalCard } from "@/components/ui/HospitalCarousel";
-import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
+import { HospitalCard } from "@/features/clinical-library/components/ui/HospitalCarousel";
+import carouselStyles from "@/features/clinical-library/components/ui/HospitalCarousel.module.css";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
-} from "@/components/ui/ClinicalReviewedBySection";
-import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+} from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
+import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import {
   NearbySpecialistsCarousel,
   NearbyCareCentresCarousel,
@@ -182,7 +182,6 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
         currentTitle={detail.shortTitle}
         parentLabel="Diagnostics & Lab Tests"
         parentHref="/diagnostics"
-        showLanguageChanger
         motionKey={`diag-sticky-breadcrumb-${detail.slug}`}
       />
 
@@ -388,7 +387,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
           text: "Call for home collection",
         }}
         secondaryBtn={{
-          href: "/health-packages",
+          href: "/health-checkups",
           text: "Explore Health Packages",
         }}
         phoneText="Diagnostics Helpline: 1800 309 0309"

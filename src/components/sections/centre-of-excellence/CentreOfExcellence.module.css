@@ -19,7 +19,7 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .titleSection {
     padding: var(--section-y) 0 var(--space-48);
   }
@@ -174,6 +174,285 @@
   padding-top: clamp(90px, 10vw, 165px);
 }
 
+.specialityCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: 10px;
+  overflow: hidden;
+  text-decoration: none;
+  background: #090d16;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform var(--duration-emphasis) ease;
+}
+
+.specialityCard:hover {
+  z-index: 2;
+}
+
+.cardImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: brightness(1.05) saturate(85%);
+  transition: transform var(--duration-slower) var(--ease-spring), opacity var(--duration-slow) ease, filter var(--duration-emphasis) ease;
+  z-index: 1;
+}
+
+.specialityCard:hover .cardImage {
+  transform: scale(1.05);
+  filter: brightness(1.12) saturate(100%);
+}
+
+.cardVideo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  filter: brightness(1.05) saturate(85%);
+  transition: opacity var(--duration-emphasis) ease, transform var(--duration-slower) var(--ease-spring), filter var(--duration-emphasis) ease;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.specialityCard:hover .cardVideo,
+.cardVideoActive {
+  opacity: 1;
+  transform: scale(1.05);
+  filter: brightness(1.12) saturate(100%);
+}
+
+/* The shade tracks the actual copy height, including wrapped metrics.
+   Two layers: ::after carries the dark tint (for legibility), ::before the blur.
+   The blur eases out bottom to top and reaches zero where the text starts,
+   so the top padding stays sharp. --coe-text-pad is that padding. */
+.cardTextWrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top,
+    rgba(var(--black-rgb), 0.76),
+    rgba(var(--black-rgb), 0.5) 58%,
+    transparent);
+  mask-image: linear-gradient(to bottom, transparent, var(--black) var(--space-40));
+  -webkit-mask-image: linear-gradient(to bottom, transparent, var(--black) var(--space-40));
+  pointer-events: none;
+}
+
+.cardTextWrap::before {
+  --coe-fade-end: calc(100% - var(--coe-text-pad));
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  backdrop-filter: blur(var(--space-4));
+  -webkit-backdrop-filter: blur(var(--space-4));
+  mask-image: linear-gradient(to top,
+    var(--black),
+    rgba(var(--black-rgb), 0.85) calc(var(--coe-fade-end) * 0.25),
+    rgba(var(--black-rgb), 0.6) calc(var(--coe-fade-end) * 0.45),
+    rgba(var(--black-rgb), 0.35) calc(var(--coe-fade-end) * 0.62),
+    rgba(var(--black-rgb), 0.16) calc(var(--coe-fade-end) * 0.76),
+    rgba(var(--black-rgb), 0.05) calc(var(--coe-fade-end) * 0.9),
+    transparent var(--coe-fade-end));
+  -webkit-mask-image: linear-gradient(to top,
+    var(--black),
+    rgba(var(--black-rgb), 0.85) calc(var(--coe-fade-end) * 0.25),
+    rgba(var(--black-rgb), 0.6) calc(var(--coe-fade-end) * 0.45),
+    rgba(var(--black-rgb), 0.35) calc(var(--coe-fade-end) * 0.62),
+    rgba(var(--black-rgb), 0.16) calc(var(--coe-fade-end) * 0.76),
+    rgba(var(--black-rgb), 0.05) calc(var(--coe-fade-end) * 0.9),
+    transparent var(--coe-fade-end));
+  pointer-events: none;
+}
+
+/* Fast, smooth white shimmer sweep across card on hover */
+.specialityCard::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(115deg,
+      transparent 0%,
+      rgba(var(--white-rgb), 0.03) 25%,
+      rgba(var(--white-rgb), 0.3) 50%,
+      rgba(var(--white-rgb), 0.03) 75%,
+      transparent 100%);
+  transform: skewX(-20deg);
+  z-index: 5;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.specialityCard:hover::before {
+  animation: cardShimmer 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cardShimmer {
+  0% {
+    left: -100%;
+    opacity: 0.9;
+  }
+
+  100% {
+    left: 175%;
+    opacity: 0;
+  }
+}
+
+/* Subtle white glass overlay on hover */
+.specialityCard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--white-rgb), 0.10);
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-emphasis) ease;
+}
+
+.specialityCard:hover::after {
+  opacity: 1;
+}
+
+.cardTextWrap {
+  --coe-text-pad: var(--space-24);
+  position: relative;
+  z-index: 4;
+  padding: var(--coe-text-pad);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-6);
+  width: 100%;
+}
+
+/* Metric stats visible upfront with transparent/grey normal state -> white/current grey on hover */
+.cardStats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: 8px;
+}
+
+.metricValue {
+  font-family: var(--font-family);
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  color: rgba(var(--white-rgb), 0.7);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+  transition: color var(--duration-emphasis) ease;
+}
+
+.specialityCard:hover .metricValue {
+  color: var(--color-text-inverse);
+}
+
+.metricLabel {
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: rgba(var(--white-rgb), 0.7);
+  line-height: var(--leading-snug);
+  transition: color var(--duration-emphasis) ease;
+}
+
+.specialityCard:hover .metricLabel {
+  color: rgba(var(--white-rgb), 0.95);
+}
+
+.specialityNameRow {
+  display: flex;
+  align-items: flex-end;
+  /* Align to the bottom of the text if it wraps */
+  justify-content: space-between;
+  /* Push arrow to the far right consistently */
+  align-self: stretch;
+  /* Force row to span the full width of the card */
+  gap: var(--space-8);
+  width: 100%;
+}
+
+.specialityName {
+  font-family: var(--font-family);
+  font-size: clamp(18px, 1.8vw, 22px);
+  font-weight: 700;
+  color: var(--color-text-inverse);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+  transition: transform var(--duration-emphasis) ease;
+}
+
+.nameArrow {
+  color: var(--color-text-inverse);
+  opacity: 0;
+  transform: translateX(-4px);
+  transition: opacity var(--duration-emphasis) ease, transform var(--duration-emphasis) ease;
+  display: none;
+  /* Hidden on desktop by default */
+  flex-shrink: 0;
+  /* Prevents the arrow from squishing when text is long */
+  margin-bottom: 2px;
+  /* Slight visual adjustment to match baseline */
+}
+
+.specialityCard:hover .specialityName {
+  transform: translateY(-2px);
+}
+
+.cardAction {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--space-4);
+  font-family: var(--font-family);
+  /* The site's small text link (SectionLink sm): 14/600, one step under the card title. */
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  font-weight: 600;
+  color: var(--color-text-inverse);
+  opacity: 0;
+  transform: translateY(var(--space-10));
+  transition: opacity var(--duration-emphasis) var(--ease-spring),
+    transform var(--duration-emphasis) var(--ease-spring);
+}
+
+.specialityCard:hover .cardAction {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Underline sweeps in left-to-right on hover, same affordance as
+   HealthPackages' "View Details" link, replacing the old chevron. */
+.actionUnderline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * var(--space-2));
+  height: var(--space-2);
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--duration-emphasis) var(--ease-spring);
+}
+
+.specialityCard:hover .actionUnderline {
+  transform: scaleX(1);
+}
+
 /* Transparent Extension at Bottom of Grid (handoff plate below provides seamless bg transition).
    Extra bottom padding gives the handoff plate room to reach full solid opacity
    before Patient Stories' own background surfaces, avoiding a visible hard edge. */
@@ -200,7 +479,7 @@
 
 
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .gridSection {
     padding: 0 var(--space-16);
   }
@@ -248,7 +527,10 @@
     transform: translateX(0) !important;
   }
 
-
+  /* Disable hover transform on card image for mobile */
+  .specialityCard:active .cardImage {
+    transform: scale(1.02);
+  }
 }
 
 @media (max-width: 640px) {
@@ -284,14 +566,15 @@
 
   .specialityCard {
     aspect-ratio: 4 / 5;
+    border-radius: 10px;
   }
 
   .cardTextWrap {
-    padding: var(--space-12);
+    --coe-text-pad: var(--space-12);
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .header {
     box-sizing: border-box;
     width: 100%;
@@ -299,7 +582,7 @@
   }
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .centerContent {
     padding-inline: 0;
   }

@@ -13,12 +13,14 @@ interface LocationSelectorProps {
   selectedLocation: string;
   onSelectLocation: (location: string) => void;
   className?: string;
+  filledPin?: boolean;
 }
 
 export default function LocationSelector({
   selectedLocation,
   onSelectLocation,
   className = "",
+  filledPin = false,
 }: LocationSelectorProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [openUpward, setOpenUpward] = useState(false);
@@ -178,7 +180,11 @@ export default function LocationSelector({
         aria-expanded={isOpen}
         aria-label={`Current location: ${selectedLocation}. Click to change location.`}
       >
-        <MapPin size={13} className={styles.locationPinIcon} />
+        {filledPin ? (
+          <svg width="13" height="13" viewBox="0 0 24 24" className={styles.locationPinIcon} aria-hidden="true">
+            <path fill="currentColor" fillRule="evenodd" d="M12 2a8 8 0 0 0-8 8c0 5.2 6.7 11.3 7.5 12a.75.75 0 0 0 1 0C13.3 21.3 20 15.2 20 10a8 8 0 0 0-8-8Zm0 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+          </svg>
+        ) : <MapPin size={13} className={styles.locationPinIcon} />}
         <span>{selectedLocation}</span>
         <ChevronDown
           size={12}

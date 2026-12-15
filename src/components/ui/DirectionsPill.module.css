@@ -1,0 +1,35 @@
+/* Inline names use this gap. Flex and grid rows can supply their own spacing. */
+:where(.pill) { margin-inline-start: var(--space-8); }
+.pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: var(--space-4);
+  min-height: var(--space-24);
+  padding-inline: var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-distance-pill-bg);
+  color: var(--color-distance-pill-text);
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  line-height: var(--leading-body);
+  vertical-align: middle;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.pill > svg { width: var(--space-16); height: var(--space-16); flex-shrink: 0; }
+.pill::before { content: ""; position: absolute; inset: calc(var(--space-10) * -1) 0; }
+@media (pointer: coarse), (max-width: 767px) {
+  .pill { min-width: var(--space-48); }
+  .pill::before { inset-block: calc(-1 * var(--space-12)); }
+}
+.pill:active { background: var(--color-distance-pill-interactive-bg); }
+@media (hover: hover) and (pointer: fine) {
+  .pill { transition: background-color var(--duration-fast) var(--ease-out); }
+  .pill:hover { background: var(--color-distance-pill-interactive-bg); }
+}
+.pill:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
+@media (prefers-reduced-motion: reduce) { .pill { transition: none; } }
+@media (forced-colors: active) { .pill { outline: var(--space-1) solid LinkText; color: LinkText; } }

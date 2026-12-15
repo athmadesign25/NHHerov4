@@ -1,0 +1,63 @@
+.offer {
+  --benefit-accent: var(--color-surface);
+  --ticket-paper: var(--color-surface);
+  --ticket-stroke: var(--color-border);
+  --offer-inset: var(--space-20);
+  --offer-icon-size: var(--space-40);
+  --offer-copy-gap: var(--space-12);
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  padding-inline: var(--offer-inset);
+  color: var(--color-text);
+}
+.offer[data-selected] {
+  --benefit-accent: var(--journey-paper-success);
+  --ticket-stroke: color-mix(in srgb, var(--benefit-accent) 50%, var(--color-surface));
+}
+.offer[data-kind="sponsorship"][data-selected] { --benefit-accent: var(--sky-600); }
+.header {
+  display: grid;
+  grid-template-columns: var(--offer-icon-size) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--offer-copy-gap);
+  padding-block: var(--space-12);
+}
+.mark { display: grid; place-items: center; }
+.value { min-width: 0; }
+.value h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  line-height: var(--space-24);
+  font-weight: var(--booking-heading-weight);
+  font-variant-numeric: tabular-nums;
+}
+.name, .terms { composes: supporting from "./BookingTypography.module.css"; line-height: var(--space-20); }
+.name { margin: var(--space-2) 0 0; overflow-wrap: anywhere; font-weight: 500; }
+.offer .name { color: var(--color-text); }
+.offer[data-selected] .name { color: var(--journey-paper-success); font-weight: var(--booking-heading-weight); }
+.terms { margin: 0; padding: var(--space-10) 0 var(--space-12); padding-inline-start: calc(var(--offer-icon-size) + var(--offer-copy-gap)); border-top: var(--space-1) dashed var(--color-border); }
+.action {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--booking-mobile-cta-height);
+  min-height: var(--booking-mobile-cta-height);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  line-height: var(--space-20);
+  font-weight: var(--booking-heading-weight);
+  cursor: pointer;
+}
+.offer[data-selected] .action { color: var(--red-600); }
+.action:enabled:active { opacity: 0.8; }
+.unavailable { color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--space-16); }
+
+@media (max-width: 639px) {
+  .offer { --offer-inset: var(--space-16); --offer-icon-size: var(--space-32); --offer-copy-gap: var(--space-8); }
+}

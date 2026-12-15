@@ -1,0 +1,87 @@
+.clip {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.corner {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  display: flex;
+}
+.executive, .consulted {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+.executive {
+  height: var(--doctor-card-tag-height);
+  padding-inline: var(--space-32) var(--space-16);
+  -webkit-mask: url("/icons/doctor-card/executive-ribbon.svg") center / 100% 100% no-repeat;
+  mask: url("/icons/doctor-card/executive-ribbon.svg") center / 100% 100% no-repeat;
+  font-weight: 600;
+  color: var(--color-text-inverse);
+  background: linear-gradient(to right,
+    color-mix(in srgb, var(--color-executive) 45%, var(--color-executive-text)),
+    color-mix(in srgb, var(--color-executive-text) 68%, var(--navy-ink)));
+}
+/* Collapse the gap if the pill wraps to its own line. */
+.nameGap { font-size: 0; letter-spacing: var(--space-6); }
+.consulted {
+  justify-content: center;
+  gap: var(--space-4);
+  height: var(--space-20);
+  padding-inline: var(--space-8);
+  vertical-align: middle;
+  border-radius: var(--radius-full);
+  font-weight: 400;
+  color: var(--color-booked-text);
+  background: var(--color-booked-badge-surface);
+}
+.consulted > svg { flex: none; width: var(--space-14); height: var(--space-14); }
+@supports ((backdrop-filter: blur(0)) or (-webkit-backdrop-filter: blur(0))) {
+  .consulted {
+    background: color-mix(in srgb, var(--color-booked-badge-surface) 85%, transparent);
+    -webkit-backdrop-filter: blur(var(--blur-sm));
+    backdrop-filter: blur(var(--blur-sm));
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .consulted { background: var(--color-booked-badge-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+.clearance.clearance { display: none; }
+@media (min-width: 768px) {
+  .nameGap { display: none; }
+  .headingBadge {
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-end: calc(100% + var(--consulted-name-gap));
+  }
+}
+@media (max-width: 767px) {
+  :global([data-design="d21"]) h2 :is(.nameGap, .consulted) { display: none; }
+  :global([data-design="d21"]) .clearance.clearance {
+    /* Match the visible tags intrinsically, reserving only their overlap with
+       the first line. Subsequent lines use the full name width. */
+    display: flex;
+    float: right;
+    width: max-content;
+    max-width: calc(100% + var(--card-content-inset) - var(--space-8));
+    height: calc(var(--doctor-card-tag-height) - var(--space-12) + var(--space-4));
+    margin-inline-start: var(--space-8);
+    margin-inline-end: calc(var(--card-content-inset) * -1);
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+@media (forced-colors: active) {
+  .executive { -webkit-mask: none; mask: none; }
+  .executive, .consulted { color: CanvasText; background: Canvas; outline: var(--space-1) solid CanvasText; outline-offset: calc(var(--space-1) * -1); }
+}

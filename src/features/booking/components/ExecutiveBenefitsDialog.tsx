@@ -1,5 +1,6 @@
 "use client";
 
+import { dismissBookingSheet } from "../shared/dismissBookingSheet";
 import { useEffect, useId, useRef } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
@@ -16,6 +17,7 @@ const benefits = [
 export default function ExecutiveBenefitsDialog({ onClose }: { onClose: () => void }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  const close = () => dismissBookingSheet(dialog.current, onClose);
   const startedOnBackdrop = useRef(false);
 
   useEffect(() => {
@@ -38,16 +40,16 @@ export default function ExecutiveBenefitsDialog({ onClose }: { onClose: () => vo
 
   return <dialog ref={dialog} className={styles.dialog} aria-labelledby={`${id}-title`} data-executive-benefits data-lenis-prevent
     onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}
-    onCancel={event => { event.preventDefault(); onClose(); }}
+    onCancel={event => { event.preventDefault(); close(); }}
     onPointerDown={event => { startedOnBackdrop.current = event.target === event.currentTarget; }}
-    onClick={event => { if (startedOnBackdrop.current && event.target === event.currentTarget) onClose(); }}>
+    onClick={event => { if (startedOnBackdrop.current && event.target === event.currentTarget) close(); }}>
     <div className={styles.surface}>
-      <header className={styles.header}>
+      <header className={styles.header} data-booking-header="modal">
         <span className={styles.headingIcon}><ExecutiveIcon /></span>
         <h2 id={`${id}-title`}>Executive slot benefits</h2>
-        <button type="button" className={styles.close} aria-label="Close executive benefits" onClick={onClose}><X aria-hidden /></button>
+        <button type="button" className={styles.close} aria-label="Close executive benefits" onClick={close}><X aria-hidden /></button>
       </header>
-      <ul className={styles.benefits}>{benefits.map(benefit => <li key={benefit.icon}>
+      <ul className={styles.benefits}>{benefits.map(benefit => <li className={styles.benefitRow} key={benefit.icon}>
         <Image src={`/booking/executive/${benefit.icon}.svg`} width={32} height={32} sizes="32px" alt="" />
         <div><h3>{benefit.title}</h3><p>{benefit.description}</p></div>
       </li>)}</ul>

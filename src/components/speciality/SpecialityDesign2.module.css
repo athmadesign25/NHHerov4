@@ -51,8 +51,8 @@
   height: 100%;
   background: linear-gradient(
     to bottom,
-    rgba(var(--navy-900-rgb), 0.32) 0%,
-    rgba(var(--navy-900-rgb), 0.12) 35%,
+    rgba(var(--navy-900-rgb), 0.08) 0%,
+    rgba(var(--navy-900-rgb), 0.05) 35%,
     transparent 65%
   );
   z-index: 1;
@@ -123,27 +123,8 @@
   display: none !important;
 }
 
-.heroBg::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 25vh;
-  background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), 0.75), transparent);
-  z-index: 1;
-  pointer-events: none;
-}
-
 @media (max-width: 768px) {
-  .heroBg::before {
-    opacity: 0.2;
-  }
-
-  .heroBg::after {
-    height: 10vh;
-    background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), 0.25), transparent);
-  }
+  .heroBg::before { opacity: 0.2; }
 }
 
 .heroRightBlur {
@@ -166,8 +147,7 @@
   z-index: 2;
   width: 100%;
   box-sizing: border-box;
-  padding-left: calc(max(4vw, 40px) + 184px);
-  padding-right: calc(max(4vw, 40px) + 184px);
+  padding-inline: var(--library-gutter);
   padding-bottom: 0;
 }
 
@@ -223,7 +203,7 @@
   font-size: clamp(28px, 3.2vw, 44px);
   font-weight: 800;
   color: var(--color-text-inverse);
-  line-height: 1.18;
+  line-height: var(--leading-tight);
   letter-spacing: -0.025em;
   margin-bottom: 16px;
   max-width: 820px;
@@ -418,8 +398,7 @@
     justify-content: flex-end;
   }
 
-  .heroInner,
-  .subConditionsContainer {
+  .heroInner {
     padding-left: clamp(16px, 4vw, 48px);
     padding-right: clamp(16px, 4vw, 48px);
   }
@@ -1153,7 +1132,7 @@
   .pinnedBreadcrumbRowSpeciality {
     gap: 6px;
   }
-  
+
   .pinnedBreadcrumbRowSpeciality .breadcrumbLink {
     font-size: var(--font-size-xs, 12px);
     padding: 2px 4px 2px 0;
@@ -2479,7 +2458,7 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--sp-4);
 }
 
@@ -2498,8 +2477,6 @@
   transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   cursor: pointer;
   overflow: hidden;
-  text-decoration: none;
-  color: inherit;
 }
 
 .subConditionCard:hover {
@@ -2600,8 +2577,8 @@
 
 @media (max-width: 1024px) {
   .statsGrid { grid-template-columns: repeat(2, 1fr); }
-  .subConditionsGrid { 
-    grid-template-columns: repeat(2, 1fr);
+  .subConditionsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
   }
 }
@@ -2682,8 +2659,8 @@
     line-height: var(--leading-normal);
   }
   .accordionItem:not(.active) .accordionTitle { writing-mode: horizontal-tb; transform: none; }
-  .subConditionsGrid { 
-    grid-template-columns: 1fr; 
+  .subConditionsGrid {
+    grid-template-columns: 1fr;
     gap: var(--space-14, 14px);
   }
   .subConditionCard {
@@ -2909,7 +2886,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   background: var(--navy-900);
   border: none;
   box-shadow: none;
@@ -2918,15 +2895,15 @@
   width: 100%;
   touch-action: pan-x pan-y;
   overscroll-behavior-x: contain;
-  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.22s ease;
+  transition: transform var(--duration-moderate) var(--ease-spring),
+              box-shadow var(--duration-moderate) var(--ease-out);
   box-sizing: border-box;
 }
 
 .refDoctorCard:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   border: none;
-  box-shadow: 0 16px 36px -6px rgba(var(--black-rgb), 0.6);
+  box-shadow: var(--elevation-4);
 }
 
 .refDocFullImage {
@@ -2953,16 +2930,18 @@
 .refDocFullGradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(var(--navy-900-rgb), 0.86) 0%,
-    rgba(var(--navy-900-rgb), 0.65) 24%,
-    rgba(var(--navy-900-rgb), 0.32) 42%,
-    rgba(var(--navy-900-rgb), 0.06) 55%,
-    rgba(var(--black-rgb), 0) 68%
-  );
+  background: var(--card-doctor-scrim);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-doctor-mask);
+  mask-image: var(--card-doctor-mask);
   pointer-events: none;
   z-index: 1;
+  transition: background var(--duration-base) var(--ease-out);
+}
+
+.refDoctorCard:hover .refDocFullGradient {
+  background: var(--card-scrim-hover);
 }
 
 .refDocOverlayContent {
@@ -3238,6 +3217,37 @@
 
 .featuredDoctorCarouselControls {
   display: none;
+}
+
+.doctorCarouselDots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+}
+
+.doctorCarouselDot {
+  width: var(--space-6);
+  height: var(--space-6);
+  border-radius: var(--radius-full);
+  background: var(--slate-300);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: width var(--duration-base) var(--ease-out), background var(--duration-base) var(--ease-out);
+  flex-shrink: 0;
+}
+
+.doctorCarouselDot:hover:not(.doctorActiveDot) {
+  background: var(--slate-400);
+}
+
+.doctorActiveDot,
+.doctorCarouselDot.doctorActiveDot {
+  background: var(--blue-brand);
+  width: calc(var(--space-16) + var(--space-4));
+  height: var(--space-6);
+  border-radius: var(--radius-full);
 }
 
 .doctorBlendCard {
@@ -3557,20 +3567,22 @@
 
   .topDoctorsGrid {
     gap: 12px;
+    align-items: flex-start;
   }
 
   .doctorBlendCard {
     display: grid !important;
     grid-template-columns: auto 1fr !important;
-    grid-template-rows: auto auto !important;
+    grid-template-rows: max-content 1fr !important;
     grid-template-areas:
       "photo identity"
       "bio   bio" !important;
     align-items: start !important;
+    align-content: start !important;
     flex: 0 0 clamp(300px, calc(100vw - 64px), 440px) !important;
     width: clamp(300px, calc(100vw - 64px), 440px) !important;
     max-width: 440px !important;
-    min-height: auto !important;
+    min-height: 296px !important;
     padding: 16px 18px !important;
     gap: 14px 14px !important;
     border-radius: 20px !important;
@@ -3695,9 +3707,10 @@
     font-size: 13.5px !important;
     line-height: 1.6 !important;
     color: #334155 !important;
-    display: block !important;
-    -webkit-line-clamp: unset !important;
-    overflow: visible !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 5 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
     margin: 0 !important;
   }
 }
@@ -3812,8 +3825,55 @@
   width: 100%;
 }
 
+.featuredEdgeFadeLeft,
+.featuredEdgeFadeRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(96px, 14vw, 232px);
+  pointer-events: none;
+  z-index: 20;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.featuredEdgeFadeLeft {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    var(--white) 0%,
+    rgba(var(--white-rgb), 0.92) 34%,
+    rgba(var(--white-rgb), 0.45) 68%,
+    transparent 100%
+  );
+}
+
+.featuredEdgeFadeRight {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    var(--white) 0%,
+    rgba(var(--white-rgb), 0.92) 34%,
+    rgba(var(--white-rgb), 0.45) 68%,
+    transparent 100%
+  );
+}
+
+.featuredEdgeFadeVisible {
+  opacity: 1;
+}
+
+@media (max-width: 768px) {
+  .featuredEdgeFadeLeft,
+  .featuredEdgeFadeRight {
+    display: none;
+  }
+}
+
 @media (min-width: 1025px) {
   .featuredDoctorsContainerCarousel {
+    --fd-fade-left: 0px;
+    --fd-fade-right: 0px;
     overflow-x: auto !important;
     overflow-y: hidden !important;
     scroll-snap-type: x mandatory !important;
@@ -3823,6 +3883,31 @@
     padding-right: calc(max(4vw, 40px) + 184px) !important;
     scroll-padding-left: calc(max(4vw, 40px) + 184px) !important;
     scroll-padding-right: calc(max(4vw, 40px) + 184px) !important;
+  }
+
+  .featuredDoctorsContainerCarousel[data-fade-left="true"] {
+    --fd-fade-left: clamp(64px, 10vw, 180px);
+  }
+
+  .featuredDoctorsContainerCarousel[data-fade-right="true"] {
+    --fd-fade-right: clamp(64px, 10vw, 180px);
+  }
+
+  .featuredDoctorsContainerCarousel:is([data-fade-left="true"], [data-fade-right="true"]) {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--black) var(--fd-fade-left),
+      var(--black) calc(100% - var(--fd-fade-right)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      var(--black) var(--fd-fade-left),
+      var(--black) calc(100% - var(--fd-fade-right)),
+      transparent 100%
+    );
   }
 
   .featuredDoctorsContainerCarousel::-webkit-scrollbar {
@@ -3858,9 +3943,10 @@
   .topDoctorsGridCarousel .doctorCardBio {
     font-size: clamp(13.5px, 1.05vw, 14.5px) !important;
     line-height: 1.6 !important;
-    display: block !important;
-    -webkit-line-clamp: unset !important;
-    overflow: visible !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 7 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
   }
 
   .topDoctorsGridCarousel .name {
@@ -4053,9 +4139,99 @@
   }
 }
 
+/* ── Carousel Outer Margin Gradient Edge Fades (Featured Doctors) ── */
+.featuredEdgeFadeLeft,
+.featuredEdgeFadeRight {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(64px, 13vw, 224px);
+  z-index: 20;
+  pointer-events: none;
+  opacity: 0;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: opacity 0.3s ease;
+}
 
+.featuredEdgeFadeLeft {
+  left: 0;
+  background: linear-gradient(
+    to right,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.82) 42%,
+    rgba(255, 255, 255, 0.24) 76%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 54%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 54%, transparent 100%);
+}
 
+.featuredEdgeFadeRight {
+  right: 0;
+  background: linear-gradient(
+    to left,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.82) 42%,
+    rgba(255, 255, 255, 0.24) 76%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(to left, #000 0%, #000 54%, transparent 100%);
+  mask-image: linear-gradient(to left, #000 0%, #000 54%, transparent 100%);
+}
 
+.featuredEdgeFadeVisible {
+  opacity: 1;
+}
+
+@media (max-width: 1180px) {
+  .featuredDoctorsContainerCarousel[data-fade-left="true"] {
+    --featured-fade-left: 36px;
+  }
+
+  .featuredDoctorsContainerCarousel[data-fade-right="true"] {
+    --featured-fade-right: 44px;
+  }
+
+  .featuredEdgeFadeLeft,
+  .featuredEdgeFadeRight {
+    width: clamp(32px, 5vw, 56px);
+  }
+}
+
+@media (max-width: 1024px) {
+  .featuredEdgeFadeLeft,
+  .featuredEdgeFadeRight {
+    display: none;
+  }
+
+  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle) {
+    --featured-fade-left: 0px;
+    --featured-fade-right: 0px;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 var(--featured-fade-left),
+      #000 calc(100% - var(--featured-fade-right)),
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 var(--featured-fade-left),
+      #000 calc(100% - var(--featured-fade-right)),
+      transparent 100%
+    );
+  }
+
+  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle)[data-fade-left="true"] {
+    --featured-fade-left: 16px;
+  }
+
+  .featuredDoctorsContainer:not(.featuredDoctorsContainerSingle)[data-fade-right="true"] {
+    --featured-fade-right: 28px;
+  }
+}
 
 @media (max-width: 768px) {
   /* Anchor the menu to the pinned bar, outside the scrolling breadcrumb row. */
@@ -4128,15 +4304,15 @@
 
 /* ─── Section rhythm (Specialty + COE detail): 80px of white space between sections on web, 60px on mobile ───
    Each section keeps (gap − 24px) above its content; the trailing space inside a section is trimmed to 24px so the two add up. */
-.pageContainer { --section-gap: 80px; --section-pt: calc(var(--section-gap) - 24px); }
+.pageContainer { --section-gap: var(--space-80); --section-pt: calc(var(--section-gap) - var(--space-24)); }
 @media (max-width: 768px) {
-  .pageContainer { --section-gap: 60px; }
+  .pageContainer { --section-gap: calc(var(--space-56) + var(--space-4)); }
 }
 
-.doctorsSection { padding: var(--section-pt) 0 var(--space-24, 24px); }
-.treatmentsSection { padding-top: var(--section-gap); padding-bottom: var(--space-24, 24px); }
+.doctorsSection { padding: var(--section-pt) 0 var(--space-24); }
+.treatmentsSection { padding-top: var(--section-gap); padding-bottom: var(--space-24); }
 .pinnedProceduresSticky { padding: var(--section-pt) 0 0; }
-.faqSection { padding-top: var(--section-pt); padding-bottom: var(--space-24, 24px); }
+.faqSection { padding-top: var(--section-pt); padding-bottom: var(--space-24); }
 
 /* Sections whose content already ends 24px+ above their bottom edge: no extra bottom padding */
 .doctorsSection[id="featured-doctors"],
@@ -4148,30 +4324,30 @@
 .doctorsSection[id="why-us"],
 .doctorsSection[id="about-speciality"] { padding-bottom: 0; }
 .doctorsSection[id="featured-doctors"] { padding-top: var(--section-gap); }
-.doctorsSection[id="why-us"] { margin-bottom: -8px; }
-.doctorsSection[id="about-speciality"] { margin-bottom: -81px; }
-.doctorsSection[id="technology"] { margin-bottom: -54px; }
+.doctorsSection[id="why-us"] { margin-bottom: calc(-1 * (var(--space-8))); }
+.doctorsSection[id="about-speciality"] { margin-bottom: calc(-1 * (var(--space-80) + var(--space-1))); }
+.doctorsSection[id="technology"] { margin-bottom: calc(-1 * (var(--space-48) + var(--space-6))); }
 
 /* Patient stories carry their own large top/bottom space */
-.storiesRhythm { margin-top: calc(var(--section-gap) - 66px); margin-bottom: -170px; }
+.storiesRhythm { margin-top: calc(var(--section-gap) - calc(var(--space-64) + var(--space-2))); margin-bottom: calc(-1 * (var(--space-128) + var(--space-40) + var(--space-2))); }
 
 @media (max-width: 768px) {
-  .doctorsSection[id="why-us"] { margin-bottom: -6px; }
-  .doctorsSection[id="about-speciality"] { margin-bottom: -37px; }
+  .doctorsSection[id="why-us"] { margin-bottom: calc(-1 * (var(--space-6))); }
+  .doctorsSection[id="about-speciality"] { margin-bottom: calc(-1 * (var(--space-32) + var(--space-4) + var(--space-1))); }
   .doctorsSection[id="technology"] { margin-bottom: 0; }
-  .doctorsSection[id="featured-doctors"] { padding-bottom: 4px; }
-  .storiesRhythm { margin-top: calc(var(--section-gap) - 62px); margin-bottom: -118px; }
+  .doctorsSection[id="featured-doctors"] { padding-bottom: var(--space-4); }
+  .storiesRhythm { margin-top: calc(var(--section-gap) - calc(var(--space-56) + var(--space-6))); margin-bottom: calc(-1 * (var(--space-96) + var(--space-20) + var(--space-2))); }
 }
 
 /* ─── Specialty detail only: the same heading → content gap in every section (64px web, 24px mobile) ─── */
 .pageContainer[data-specialty-detail] {
-  --stories-header-trim: -44px;
+  --stories-header-trim: calc(-1 * (var(--space-40) + var(--space-4)));
   --speciality-heading-size: clamp(var(--font-size-3xl), 4.2vw, calc(var(--font-size-display) + var(--space-2)));
 }
 
 .pageContainer[data-specialty-detail] :is(.sectionTitle, .storiesRhythm h2) {
   font-size: var(--speciality-heading-size);
-  line-height: 1.18;
+  line-height: var(--leading-tight);
   letter-spacing: -0.025em;
 }
 
@@ -4185,55 +4361,55 @@
     min-block-size: 100svh;
   }
 }
-.pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] .sectionHeader { margin-bottom: 26px; }
-.pageContainer[data-specialty-detail] .doctorsSection[id="doctors"] .sectionHeader { margin-bottom: 90px; }
-.pageContainer[data-specialty-detail] .doctorsSection[id="doctor-overview"] .sectionHeader { margin-bottom: 48px; }
-.pageContainer[data-specialty-detail] .doctorsSection[id="related-tests"] .sectionHeader { margin-bottom: 40px; }
-.pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] .sectionHeader { margin-bottom: 32px; }
-.pageContainer[data-specialty-detail] .doctorsSection[id="hospitals"] .sectionHeader { margin-bottom: 40px; }
-.pageContainer[data-specialty-detail] .doctorsSection[id="faqs"] .sectionHeader { margin-bottom: 63px; }
+.pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] .sectionHeader { margin-bottom: calc(var(--space-24) + var(--space-2)); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="doctors"] .sectionHeader { margin-bottom: calc(var(--space-80) + var(--space-8) + var(--space-2)); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="doctor-overview"] .sectionHeader { margin-bottom: var(--space-48); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="related-tests"] .sectionHeader { margin-bottom: var(--space-40); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] .sectionHeader { margin-bottom: var(--space-32); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="hospitals"] .sectionHeader { margin-bottom: var(--space-40); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="faqs"] .sectionHeader { margin-bottom: calc(var(--space-56) + var(--space-6) + var(--space-1)); }
 @media (max-width: 768px) {
-  .pageContainer[data-specialty-detail] { --stories-header-trim: 0px; }
+  .pageContainer[data-specialty-detail] { --stories-header-trim: 0; }
   .pageContainer[data-specialty-detail] .doctorsSection[id="featured-doctors"] .sectionHeader,
   .pageContainer[data-specialty-detail] .doctorsSection[id="related-treatments"] .sectionHeader,
   .pageContainer[data-specialty-detail] .doctorsSection[id="doctor-overview"] .sectionHeader,
-  .pageContainer[data-specialty-detail] .doctorsSection[id="related-tests"] .sectionHeader { margin-bottom: 24px; }
-  .pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] .sectionHeader { margin-bottom: 12px; }
-  .pageContainer[data-specialty-detail] .doctorsSection[id="doctors"] .sectionHeader { margin-bottom: 18px; }
-  .pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] .sectionHeader { margin-bottom: -6px; }
-  .pageContainer[data-specialty-detail] .doctorsSection[id="hospitals"] .sectionHeader { margin-bottom: 12px; }
-  .pageContainer[data-specialty-detail] .doctorsSection[id="faqs"] .sectionHeader { margin-bottom: 23px; }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="related-tests"] .sectionHeader { margin-bottom: var(--space-24); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] .sectionHeader { margin-bottom: var(--space-12); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="doctors"] .sectionHeader { margin-bottom: calc(var(--space-16) + var(--space-2)); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] .sectionHeader { margin-bottom: calc(-1 * (var(--space-6))); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="hospitals"] .sectionHeader { margin-bottom: var(--space-12); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="faqs"] .sectionHeader { margin-bottom: calc(var(--space-20) + calc(var(--space-2) + var(--space-1))); }
 }
 
 /* ─── Specialty detail only: every section has 40px padding above and below its content ───
    (the trailing space some sections carry inside is trimmed so content ends exactly at the padding) */
-.pageContainer[data-specialty-detail] .doctorsSection { padding: 40px 0; margin-bottom: 0; }
-.pageContainer[data-specialty-detail] .doctorsSection[id="featured-doctors"] { margin-bottom: -25px; }
-.pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] { margin-bottom: -105px; }
+.pageContainer[data-specialty-detail] .doctorsSection { padding: var(--space-40) 0; margin-bottom: 0; }
+.pageContainer[data-specialty-detail] .doctorsSection[id="featured-doctors"] { margin-bottom: calc(-1 * (var(--space-24) + var(--space-1))); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] { margin-bottom: calc(-1 * (var(--space-96) + var(--space-8) + var(--space-1))); }
 .pageContainer[data-specialty-detail] .doctorsSection[id="doctor-overview"],
 .pageContainer[data-specialty-detail] .doctorsSection[id="related-tests"],
-.pageContainer[data-specialty-detail] .doctorsSection[id="hospitals"] { margin-bottom: -24px; }
-.pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] { margin-bottom: -32px; }
-.pageContainer[data-specialty-detail] .storiesRhythm { margin-top: -2px; margin-bottom: -154px; }
+.pageContainer[data-specialty-detail] .doctorsSection[id="hospitals"] { margin-bottom: calc(-1 * (var(--space-24))); }
+.pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] { margin-bottom: calc(-1 * (var(--space-32))); }
+.pageContainer[data-specialty-detail] .storiesRhythm { margin-top: calc(-1 * (var(--space-2))); margin-bottom: calc(-1 * (var(--space-128) + var(--space-24) + var(--space-2))); }
 @media (max-width: 768px) {
-  .pageContainer[data-specialty-detail] .doctorsSection[id="featured-doctors"] { margin-bottom: -20px; }
-  .pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] { margin-bottom: -61px; }
-  .pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] { margin-bottom: -30px; }
-  .pageContainer[data-specialty-detail] .storiesRhythm { margin-top: 2px; margin-bottom: -102px; }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="featured-doctors"] { margin-bottom: calc(-1 * (var(--space-20))); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] { margin-bottom: calc(-1 * (var(--space-56) + var(--space-4) + var(--space-1))); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] { margin-bottom: calc(-1 * (var(--space-24) + var(--space-6))); }
+  .pageContainer[data-specialty-detail] .storiesRhythm { margin-top: var(--space-2); margin-bottom: calc(-1 * (var(--space-96) + var(--space-6))); }
 }
 
 /* ─── Specialty detail only: the same space between a section's subtitle and the component below it ───
    (28px web, 18px mobile, measured to the component's own box) */
-.pageContainer[data-specialty-detail] { --stories-header-trim: -20px; }
-.pageContainer[data-specialty-detail] .doctorsSection[id] .sectionHeader { margin-bottom: 28px; }
+.pageContainer[data-specialty-detail] { --stories-header-trim: calc(-1 * (var(--space-20))); }
+.pageContainer[data-specialty-detail] .doctorsSection[id] .sectionHeader { margin-bottom: calc(var(--space-24) + var(--space-4)); }
 @media (max-width: 768px) {
-  .pageContainer[data-specialty-detail] { --stories-header-trim: -6px; }
-  .pageContainer[data-specialty-detail] .doctorsSection[id] .sectionHeader { margin-bottom: 18px; }
+  .pageContainer[data-specialty-detail] { --stories-header-trim: calc(-1 * (var(--space-6))); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id] .sectionHeader { margin-bottom: calc(var(--space-16) + var(--space-2)); }
 }
 
 /* Specialty detail, web only: 80px more space between Featured Doctors and About Speciality (80px → 160px) */
 @media (min-width: 769px) {
-  .pageContainer[data-specialty-detail] .doctorsSection[id="featured-doctors"] { margin-bottom: 55px; }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="featured-doctors"] { margin-bottom: calc(var(--space-48) + var(--space-6) + var(--space-1)); }
 }
 
 @media (min-width: 1100px) {
@@ -4247,63 +4423,89 @@
 
 /* Specialty detail, web only: 180px between About Speciality and Related Treatments (was 80px) */
 @media (min-width: 769px) {
-  .pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] { margin-bottom: -5px; }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="about-speciality"] { margin-bottom: calc(-1 * (var(--space-4) + var(--space-1))); }
 }
 
 /* Specialty detail, web only: 160px between Related Treatments and Our Doctors (was 80px) */
 @media (min-width: 769px) {
-  .pageContainer[data-specialty-detail] .doctorsSection[id="related-treatments"] { margin-bottom: 80px; }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="related-treatments"] { margin-bottom: var(--space-80); }
 }
 
 /* Specialty detail, web only: 160px between Our Doctors and Doctor Video Insights (was 80px) */
 @media (min-width: 769px) {
-  .pageContainer[data-specialty-detail] .doctorsSection[id="doctors"] { margin-bottom: 80px; }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="doctors"] { margin-bottom: var(--space-80); }
 }
 
 /* Specialty detail, web only: 160px between Doctor Video Insights and Related Tests (was 80px) */
 @media (min-width: 769px) {
-  .pageContainer[data-specialty-detail] .doctorsSection[id="doctor-overview"] { margin-bottom: 56px; }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="doctor-overview"] { margin-bottom: var(--space-56); }
 }
 
 /* Specialty detail, web only: 160px between the remaining sections (was 80px) */
 @media (min-width: 769px) {
-  .pageContainer[data-specialty-detail] .doctorsSection[id="related-tests"] { margin-bottom: 56px; }
-  .pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] { margin-bottom: 48px; }
-  .pageContainer[data-specialty-detail] .storiesRhythm { margin-bottom: -74px; }
-  .pageContainer[data-specialty-detail] .doctorsSection[id="hospitals"] { margin-bottom: 56px; }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="related-tests"] { margin-bottom: var(--space-56); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] { margin-bottom: var(--space-48); }
+  .pageContainer[data-specialty-detail] .storiesRhythm { margin-bottom: calc(-1 * (var(--space-64) + var(--space-8) + var(--space-2))); }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="hospitals"] { margin-bottom: var(--space-56); }
 }
 
 /* Specialty detail, web only: 240px between Patient Stories and Hospitals (was 160px) */
 @media (min-width: 769px) {
-  .pageContainer[data-specialty-detail] .storiesRhythm { margin-bottom: 6px; }
+  .pageContainer[data-specialty-detail] .storiesRhythm { margin-bottom: var(--space-6); }
 }
 
 /* Specialty detail, mobile only: +18px between Why Choose Us → Patient Stories, and Patient Stories → Hospitals (80px → 98px) */
 @media (max-width: 768px) {
-  .pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] { margin-bottom: -12px; }
-  .pageContainer[data-specialty-detail] .storiesRhythm { margin-bottom: -84px; }
+  .pageContainer[data-specialty-detail] .doctorsSection[id="why-us"] { margin-bottom: calc(-1 * (var(--space-12))); }
+  .pageContainer[data-specialty-detail] .storiesRhythm { margin-bottom: calc(-1 * (var(--space-80) + var(--space-4))); }
 }
 
 /* COE detail, web only: 160px between every section from Treatments downward (was 80px) */
 @media (min-width: 769px) {
-  .pageContainer[data-coe-detail] .treatmentsSection { padding-bottom: 104px; }
-  .pageContainer[data-coe-detail] .pinnedProceduresSticky { padding-bottom: 80px; }
-  .pageContainer[data-coe-detail] .doctorsSection[id="technology"] { margin-bottom: 26px; }
-  .pageContainer[data-coe-detail] .doctorsSection[id="tests"] { margin-bottom: 80px; }
-  .pageContainer[data-coe-detail] .storiesRhythm { margin-bottom: -10px; } /* Patient Stories → Hospitals: 240px, same as Specialty */
+  .pageContainer[data-coe-detail] .treatmentsSection { padding-bottom: calc(var(--space-96) + var(--space-8)); }
+  .pageContainer[data-coe-detail] .pinnedProceduresSticky { padding-bottom: var(--space-80); }
+  .pageContainer[data-coe-detail] .doctorsSection[id="technology"] { margin-bottom: calc(var(--space-24) + var(--space-2)); }
+  .pageContainer[data-coe-detail] .doctorsSection[id="tests"] { margin-bottom: var(--space-80); }
+  .pageContainer[data-coe-detail] .storiesRhythm { margin-bottom: calc(-1 * (var(--space-8) + var(--space-2))); } /* Patient Stories → Hospitals: calc(var(--space-128) + var(--space-96) + var(--space-16)), same as Specialty */
 }
 
 /* COE detail, mobile only: 80px between every section from Treatments downward (was 60px) */
 @media (max-width: 768px) {
-  .pageContainer[data-coe-detail] .treatmentsSection { padding-bottom: 44px; }
-  .pageContainer[data-coe-detail] .pinnedProceduresSticky { padding-bottom: 20px; }
-  .pageContainer[data-coe-detail] .doctorsSection[id="technology"] { margin-bottom: 20px; }
-  .pageContainer[data-coe-detail] .doctorsSection[id="tests"] { margin-bottom: 20px; }
-  .pageContainer[data-coe-detail] .storiesRhythm { margin-bottom: -80px; } /* Patient Stories → Hospitals: 98px, same as Specialty */
+  .pageContainer[data-coe-detail] .treatmentsSection { padding-bottom: calc(var(--space-40) + var(--space-4)); }
+  .pageContainer[data-coe-detail] .pinnedProceduresSticky { padding-bottom: var(--space-20); }
+  .pageContainer[data-coe-detail] .doctorsSection[id="technology"] { margin-bottom: var(--space-20); }
+  .pageContainer[data-coe-detail] .doctorsSection[id="tests"] { margin-bottom: var(--space-20); }
+  .pageContainer[data-coe-detail] .storiesRhythm { margin-bottom: calc(-1 * (var(--space-80))); } /* Patient Stories → Hospitals: calc(var(--space-96) + var(--space-2)), same as Specialty */
 }
 
 /* COE detail, web only: 60px from the subtitle to the first card in Diagnostics & Tests and Hospitals (was 88px) */
 @media (min-width: 769px) {
   .pageContainer[data-coe-detail] .doctorsSection[id="tests"] .sectionHeader,
-  .pageContainer[data-coe-detail] .doctorsSection[id="hospitals"] .sectionHeader { margin-bottom: 36px; }
+  .pageContainer[data-coe-detail] .doctorsSection[id="hospitals"] .sectionHeader { margin-bottom: calc(var(--space-32) + var(--space-4)); }
+}
+
+.technologyContent { width: 100%; min-width: 0; padding-inline: var(--library-gutter); }
+
+.featuredCarouselHeader {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-20);
+  padding-inline: var(--library-gutter);
+  margin-bottom: var(--space-24);
+}
+
+.featuredCarouselHeader :is(.sectionTitle, .sectionDesc) { text-align: start; margin-inline: 0; }
+.featuredCarouselArrows { display: flex; flex: none; gap: var(--space-8); }
+
+@media (max-width: 768px) {
+  .featuredCarouselArrows { display: none; }
+}
+
+/* The doctor rail scrolls sideways, and overflow-x forces overflow-y to clip,
+   so the hover lift was cut off along the top edge. Room for the lift inside
+   the scroller, pulled back up so the rail does not move. */
+.featuredDoctorsContainer {
+  padding-top: var(--space-8) !important;
+  margin-top: calc(-1 * var(--space-8)) !important;
 }

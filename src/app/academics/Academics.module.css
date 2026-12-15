@@ -29,8 +29,8 @@ section.dynSection { padding-top: var(--space-32); }
   display: flex;
   gap: var(--space-24);
   margin: 0;
-  padding: var(--space-4) var(--ms-gutter) var(--space-24);
-  scroll-padding-inline: var(--ms-gutter);
+  padding: var(--space-4) var(--carousel-edge-inset) var(--space-24);
+  scroll-padding-inline: var(--carousel-edge-inset);
   list-style: none;
   overflow-x: auto;
   overflow-y: hidden;
@@ -60,7 +60,6 @@ section.dynSection { padding-top: var(--space-32); }
 .msCard:hover { filter: brightness(1.06); transform: translateY(-4px); }
 
 .msImage { object-fit: cover; z-index: 1; transition: transform 0.7s var(--ease-spring); }
-.msProgramImage { object-position: 72% center; }
 .msCard:hover .msImage { transform: scale(1.05); }
 
 .msFallback {
@@ -106,6 +105,12 @@ section.dynSection { padding-top: var(--space-32); }
 
 .msDetails { margin: 0; font-size: var(--font-size-sm); color: rgba(var(--white-rgb), 0.86); text-shadow: 0 1px 3px rgba(var(--black-rgb), 0.6); }
 .msDetails a, .msContacts a { color: var(--sky-400); font-weight: 600; text-decoration: underline; text-underline-offset: var(--space-2); }
+.msContacts a { text-decoration: none; }
+.msContacts a > span {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% var(--space-1) no-repeat;
+  transition: background-size var(--duration-emphasis) var(--ease-spring);
+}
+.msContacts a:is(:hover, :focus-visible) > span { background-size: 100% var(--space-1); }
 .msDetails a:hover, .msContacts a:hover { color: var(--white); }
 .msDetails a:focus-visible, .msContacts a:focus-visible { outline: var(--space-2) solid var(--sky-400); outline-offset: var(--space-2); }
 
@@ -268,21 +273,12 @@ section.dynSection { padding-top: var(--space-32); }
 .programMeta span { display: inline-flex; align-items: center; gap: var(--space-6, 6px); }
 .programMeta svg { width: 14px; height: 14px; color: var(--slate-500); }
 
+/* The shared tracking link (SectionLink), pinned to the card foot at 14px. */
 .programLink {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-6, 6px);
+  --section-link-size: var(--font-size-sm);
+  align-self: flex-start;
   margin-top: auto;
-  padding-top: var(--space-8);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  color: var(--color-primary);
-  text-decoration: none;
 }
-
-.programLink svg { width: 15px; height: 15px; transition: transform var(--duration-base) var(--ease-out); }
-.programLink:hover svg { transform: translateX(3px); }
-.programLink:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 
 @media (max-width: 640px) {
   .programCard { padding: var(--space-16); }
@@ -295,7 +291,7 @@ section.dynSection { padding-top: var(--space-32); }
   --card-scrim-mask: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.24) 16%, rgba(var(--black-rgb), 0.68) 36%, rgba(var(--black-rgb), 0.94) 54%, var(--black) 72%);
   --card-scrim-hover-mask: linear-gradient(180deg, transparent 0%, rgba(var(--black-rgb), 0.04) 16%, rgba(var(--black-rgb), 0.18) 32%, rgba(var(--black-rgb), 0.48) 46%, rgba(var(--black-rgb), 0.84) 60%, var(--black) 74%);
   inset: auto 0 0;
-  height: 250px;
+  height: var(--library-card-scrim-height);
   max-height: 100%;
   background: var(--card-scrim-rest);
   backdrop-filter: blur(var(--space-6));
@@ -322,11 +318,11 @@ section.dynSection { padding-top: var(--space-32); }
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 38px;
+  height: var(--library-card-action-height);
   margin-top: var(--space-12, 12px);
-  padding: 0 12px;
-  border-radius: 8px;
-  border: 1px solid var(--white);
+  padding: 0 var(--font-size-xs);
+  border-radius: var(--space-8);
+  border: var(--space-1) solid var(--white);
   background: var(--white);
   color: var(--color-primary, var(--blue-brand));
   font-size: 13px;
@@ -335,10 +331,10 @@ section.dynSection { padding-top: var(--space-32); }
   text-decoration: none;
   white-space: nowrap;
   box-sizing: border-box;
-  box-shadow: 0 2px 8px rgba(var(--black-rgb), 0.2);
+  box-shadow: 0 var(--space-2) var(--space-8) rgba(var(--black-rgb), 0.2);
   transition: background var(--duration-base) var(--ease-spring), box-shadow var(--duration-base) var(--ease-spring), opacity 0.28s ease, transform 0.36s var(--ease-spring);
 }
-.msViewBtn:hover { background: var(--slate-100); border-color: var(--slate-100); color: #023877; box-shadow: 0 4px 14px rgba(var(--black-rgb), 0.28); }
+.msViewBtn:hover { background: var(--slate-100); border-color: var(--slate-100); color: #023877; box-shadow: 0 var(--space-4) var(--space-14) rgba(var(--black-rgb), 0.28); }
 .msViewBtn:focus-visible { outline: var(--space-2) solid var(--sky-400); outline-offset: var(--space-2); }
 
 @media (min-width: 1025px) and (hover: hover) {
@@ -348,14 +344,14 @@ section.dynSection { padding-top: var(--space-32); }
     margin-top: 0;
     width: 100%;
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(var(--space-6));
     pointer-events: none;
   }
 
   /* Reserve room for the button so the contact details glide up to make space. */
   .msCard:hover .msSlot,
   .msCard:focus-within .msSlot {
-    padding-bottom: calc(38px + var(--space-12, 12px));
+    padding-bottom: calc(var(--library-card-action-height) + var(--space-12, 12px));
   }
 
   .msCard:hover .msViewBtn,
@@ -390,5 +386,5 @@ section.dynSection {
   z-index: 2;
 }
 @media (max-width: 768px) {
-  section.dynSection { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - 48px - var(--hero-no-stats-trim)); }
+  section.dynSection { margin-top: calc(var(--hero-content-gap) - var(--hero-pad-bottom) - var(--library-hero-extension, 0px) - var(--space-48) - var(--hero-no-stats-trim)); }
 }

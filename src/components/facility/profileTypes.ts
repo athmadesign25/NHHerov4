@@ -1,4 +1,4 @@
-import type { TechnologyItem } from "@/components/sections/advance-technology/AdvanceTechnology";
+import type { TechnologyItem } from "@/features/hospital-directory/components/sections/advance-technology/AdvanceTechnology";
 
 export interface FacilityPublication {
   kind: string;

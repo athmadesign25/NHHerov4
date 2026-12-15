@@ -11,7 +11,7 @@ export default function ResponsiveHeroPhoto({ mobileSrc, sizes = "100vw", priori
   return (
     <picture>
       <source media="(max-width: 768px) and (orientation: portrait)" sizes={sizes} srcSet={mobile.props.srcSet} />
-      <Image {...photo} fill sizes={sizes} loading={loading ?? (priority ? "eager" : "lazy")} fetchPriority={priority ? "high" : undefined} />
+      <Image {...photo} alt={photo.alt} fill sizes={sizes} loading={loading ?? (priority ? "eager" : "lazy")} fetchPriority={priority ? "high" : undefined} />
     </picture>
   );
 }

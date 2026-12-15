@@ -1,0 +1,12 @@
+/* Outer content gutters shared with the procedure and treatments pages. */
+.gutters {
+  --journey-page-gutter: calc(max(4vw, var(--space-40)) + var(--space-128) + var(--space-48) + var(--space-8));
+}
+
+@media (max-width: 1100px) {
+  .gutters { --journey-page-gutter: clamp(var(--space-16), 4vw, var(--space-32)); }
+}
+
+@media (max-width: 960px) {
+  .gutters { --journey-page-gutter: clamp(var(--space-16), 4vw, var(--space-24)); }
+}

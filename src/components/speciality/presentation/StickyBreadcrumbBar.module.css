@@ -597,26 +597,10 @@
   }
 }
 
-/* MOBILE: no page switcher in the pinned breadcrumb — just the current page title. */
+/* Shared mobile breadcrumb presentation. */
 @media (max-width: 768px) {
-  .dropdownToggleBtn,
-  .dropdownMenu {
-    display: none;
-  }
-
-  /* Text only — no pill/box around the title. */
-  .combinedTriggerRow,
-  .combinedTriggerRow:hover {
-    padding: 0;
-    gap: 0;
-    background: none;
-    border: 0;
-    border-radius: 0;
-  }
+  .dropdownToggleBtn, .dropdownMenu { display: none; }
+  .combinedTriggerRow, .combinedTriggerRow:hover { padding: 0; gap: 0; background: none; border: 0; border-radius: 0; }
 }
 
-@media (min-width: 1100px) {
-  .breadcrumbInner {
-    padding-left: var(--pinned-breadcrumb-inset, var(--library-gutter));
-  }
-}
+.breadcrumbInner { padding-inline: var(--library-gutter); }

@@ -34,7 +34,7 @@
 }
 .copy h2:focus { outline: none; }
 .copy p {
-  margin: var(--space-4) 0 0;
+  margin: var(--space-8) 0 0;
   font-size: var(--font-size-sm);
   line-height: var(--leading-body);
   color: var(--color-text);

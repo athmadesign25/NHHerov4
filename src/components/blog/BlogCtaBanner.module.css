@@ -19,7 +19,7 @@
 }
 
 .bgDark {
-  background-color: #060e1b;
+  background-color: var(--color-speciality-scrim);
 }
 
 .bgTransparent {
@@ -62,7 +62,7 @@
 .ctaCard {
   position: relative;
   border-radius: var(--radius-2xl, 24px);
-  background: linear-gradient(135deg, #0b1a33 0%, var(--blue-brand) 55%, #022d61 100%);
+  background: var(--background-care-banner);
   color: var(--white);
   padding: 56px 48px;
   overflow: hidden;
@@ -98,7 +98,7 @@
 }
 
 .ctaTitle {
-  font-family: Inter, var(--font-sans), sans-serif;
+  font-family: var(--font-family);
   font-size: clamp(var(--font-size-3xl), 4.1vw, var(--font-size-display));
   font-weight: 800;
   letter-spacing: -0.025em;
@@ -232,3 +232,8 @@
   }
 }
 
+.compact.compact { padding-block: var(--space-32) 0; scroll-margin-top: var(--profile-scroll-offset); }
+.compact .container { padding-inline: 0; }
+.compact .ctaCard { padding: var(--space-24); border-radius: var(--radius-xl); }
+.compact .ctaCard > :not(.glowRadial) { position: relative; }
+@media (min-width: 768px) { .compact .ctaCard { padding: var(--space-32); } }

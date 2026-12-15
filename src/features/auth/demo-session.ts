@@ -3,6 +3,20 @@
 // No phone numbers, OTPs, identities or patient details are persisted here.
 let signedIn = false;
 let restored = false;
+const SCENARIO_KEY = "nh:demo-account";
+let newPatientDemo = false;
+
+/** Persist only a scenario flag, never the entered mobile number or member details. */
+export function isNewPatientDemoSession(): boolean {
+  if (!getDemoSession()) return false;
+  for (const key of ["sessionStorage", "localStorage"] as const) {
+    try {
+      const scenario = window[key].getItem(SCENARIO_KEY);
+      if (scenario !== null) return scenario === "new-patient";
+    } catch { /* Use the in-memory scenario when storage is unavailable. */ }
+  }
+  return newPatientDemo;
+}
 
 function storedSession(): boolean | null {
   let value = false;
@@ -23,13 +37,19 @@ export function getDemoSession() {
   return signedIn;
 }
 
-export function setDemoSession(next: boolean) {
+export function setDemoSession(next: boolean, firstMemberDemo?: boolean) {
+  if (!next) newPatientDemo = false;
+  else if (firstMemberDemo !== undefined) newPatientDemo = firstMemberDemo;
+  else newPatientDemo = isNewPatientDemoSession();
   restored = true;
   signedIn = next;
   for (const key of ["localStorage", "sessionStorage"] as const) {
     try {
-      if (next) window[key].setItem("isLoggedIn", "true");
-      else { window[key].removeItem("isLoggedIn"); window[key].removeItem("userName"); }
+      if (next) {
+        window[key].setItem("isLoggedIn", "true");
+        window[key].setItem(SCENARIO_KEY, newPatientDemo ? "new-patient" : "returning");
+      }
+      else { window[key].removeItem("isLoggedIn"); window[key].removeItem("userName"); window[key].removeItem(SCENARIO_KEY); }
     } catch { /* The current tab's in-memory sign-in remains available. */ }
   }
   window.dispatchEvent(new CustomEvent("login-state-changed", { detail: { signedIn: next } }));

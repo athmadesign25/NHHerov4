@@ -1,0 +1,40 @@
+{
+  "tool": "Built-in image_gen; imagegen skill",
+  "reference_assets": [
+    "nh-ambulance-night-v2.webp",
+    "nh-ambulance-night-mobile-v2.webp"
+  ],
+  "note": "AI restoration and lighting edit of existing AI-generated NH campaign assets. Original photos retained. The image tool preserved source dimensions; delivery assets are Lanczos3 upscaled WebP exports, not native 4K captures.",
+  "assets": [
+    {
+      "file": "nh-ambulance-cinematic-v3.webp",
+      "restored_size": [
+        1672,
+        941
+      ],
+      "delivery_size": [
+        3840,
+        2160
+      ],
+      "prompt": "Use case: lighting-weather / faithful high-resolution restoration. Edit target: the supplied NH ambulance night-road photograph. Produce a high-resolution 3840x2160 landscape restoration for a full-bleed healthcare website hero. Preserve EXACT scene composition, viewing angle, vehicle position in the right half, van geometry and size, wheel positions, red roof stripe, blue roof beacons, side branding and all existing vehicle lettering. Keep the left 40% uncluttered for live white campaign text added by the website. Restore real fine detail in the ambulance panels, wheels, grille and road; remove blockiness and compression artifacts without crunchy sharpening or invented markings. Lighten ONLY the upper sky smoothly: lift the dark blue top into a restrained, atmospheric blue-gray dusk, brightest very gently along the top edge, gradually returning to the existing deep teal near the horizon. No white overlay patch or visible gradient boundary; do not turn this into daytime. Give it premium cinematic depth: ambulance remains crisply in focus, background tree line and far light trails gently out of focus, foreground asphalt becomes subtly soft toward the lower edge, believable lens falloff rather than artificial tilt-shift. Preserve the bottom road colors and exposure closely; the website already adds its own bottom gradient and blur. Retain exact blue 'Narayana' and red 'Health' branding, red emergency lettering on hood, authentic photo realism, no new text, people, objects, vehicles, watermarks, UI, frames or heavy vignette."
+    },
+    {
+      "file": "nh-ambulance-cinematic-mobile-v3.webp",
+      "restored_size": [
+        941,
+        1672
+      ],
+      "delivery_size": [
+        2160,
+        3840
+      ],
+      "prompt": "Use case: lighting-weather / faithful high-resolution restoration. Edit target: the supplied PORTRAIT NH ambulance night-road photograph. Produce a high-resolution 2160x3840 portrait restoration for a mobile healthcare hero. Preserve EXACT portrait framing, camera angle, van geometry, wheels fully visible, ambulance size and placement across the LOWER THIRD, road and existing light trail positions. Keep upper two thirds spacious and uncluttered for separate live white campaign artwork and phone CTA. Restore fine detail on van, grille, wheels, exact existing blue 'Narayana' and red 'Health' side branding, red hood emergency lettering and road; remove pixelation and compression without oversharpening or invented lettering. Lighten the upper sky gradually into restrained atmospheric blue-gray dusk: very softly lighter at the top, returning seamlessly to deep teal toward the low horizon. Keep the upper central area dark enough for WHITE campaign text, no bright white patch, no obvious gradient boundary, not daytime. Cinematic depth through a sharply focused ambulance with gently defocused distant tree line and lights and softly defocused extreme foreground asphalt; natural lens falloff, not a tilt-shift band or strong vignette. Preserve bottom road exposure/color closely because CSS already supplies lower blur and gradient. No new objects, people, vehicles, lettering, text overlay, watermarks, frames, or UI. Maintain exactly the same recognizable NH ambulance and calm photorealism."
+    }
+  ],
+  "export": {
+    "resize": "Lanczos3 cover, no added sharpening",
+    "webp_quality": 90,
+    "next_image_quality": 85
+  },
+  "integration": "Shared EmergencyPage hero, including all city emergency medicine routes. Existing lower CSS blur and gradient unchanged."
+}

@@ -10,6 +10,7 @@ import type { FacilityId, HealthFacility } from "../catalog";
 import { healthCityKey, healthFacilityServesCity } from "../healthFacilitySelection";
 import styles from "./HealthLocationPicker.module.css";
 import pickerStyles from "@/components/ui/search-location/SearchCityPicker.module.css";
+import DirectionsPill from "@/components/ui/DirectionsPill";
 import CityPickerScrollbar from "@/components/ui/search-location/CityPickerScrollbar";
 
 interface Props {
@@ -192,7 +193,7 @@ function LocationPanel({ cities, facilities, selectedFacility, initialCity, onCl
       {!city && <button type="button" className={styles.locateAction} onClick={locateCity} disabled={locating}><LocateFixed aria-hidden />{locating ? "Finding your city…" : "Use my location"}</button>}
       {locationMessage && <p className={styles.locationMessage} role="status">{locationMessage}</p>}
       {city && <button type="button" className={styles.cityContext} onClick={() => changeCity(null)} aria-label={`Change city, currently ${cityLabel}`}><MapPin aria-hidden /><span>{cityLabel}</span><ChevronDown aria-hidden /></button>}
-      <div className={pickerStyles.search}>
+      <div data-field-frame className={pickerStyles.search}>
         <Search aria-hidden />
         <label className={pickerStyles.srOnly} htmlFor={searchId}>{city ? "Search hospitals and clinics" : "Search cities"}</label>
         <input ref={input} id={searchId} type="search" placeholder={city ? "Search hospitals and clinics" : "Search cities"} value={query} autoComplete="off" maxLength={120} onChange={event => setQuery(event.target.value)} />
@@ -203,14 +204,13 @@ function LocationPanel({ cities, facilities, selectedFacility, initialCity, onCl
           {city ? visibleCentres.map(entry => {
             const travel = getDesign16HospitalPreview(entry.name);
             const distance = entry.distanceKm ?? travel?.distanceKm;
-            const label = distance !== undefined ? `${distance.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km` : "Directions";
-            const href = travel?.directionsUrl ?? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(entry.address || entry.name)}`;
+            const destination = travel?.directionsDestination ?? (entry.address || entry.name);
             return <li key={entry.id} role="none" className={styles.centreRow}>
               <button type="button" className={pickerStyles.option} role="radio" aria-checked={selectedFacility?.id === entry.id} onClick={() => onSelect(entry.id)}>
                 <span className={styles.radio} aria-hidden />
                 <span className={styles.optionCopy}><strong>{entry.name}</strong></span>
               </button>
-              <a className={styles.distancePill} href={href} target="_blank" rel="noopener noreferrer" title="Get directions" aria-label={`Get directions to ${entry.name} (opens in a new tab)`}>{label}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m10.6 2.6-8 8a2 2 0 0 0 0 2.8l8 8a2 2 0 0 0 2.8 0l8-8a2 2 0 0 0 0-2.8l-8-8a2 2 0 0 0-2.8 0Z" /><path d="M8.5 15v-4h7m-3-3 3 3-3 3" /></svg></a>
+              <DirectionsPill location={entry.name} destination={destination} distanceKm={distance} className={styles.distancePill} />
             </li>;
           }) : visibleCities.map(entry => <li key={entry.value}><button type="button" className={pickerStyles.option} onClick={() => changeCity(entry.value)}>
             <MapPin className={styles.optionIcon} aria-hidden /><span className={styles.optionCopy}><strong>{entry.label}</strong></span><ChevronRight className={styles.rowChevron} aria-hidden />

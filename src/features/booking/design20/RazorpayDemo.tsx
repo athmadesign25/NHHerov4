@@ -50,9 +50,11 @@ function DemoQr() {
 export default function RazorpayDemo({ fee, busy, expired, onPay, onClose }: Props) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  const closePayment = useRef<HTMLButtonElement>(null);
   const paymentHeading = useRef<HTMLHeadingElement>(null);
   const exitHeading = useRef<HTMLHeadingElement>(null);
   const [view, setView] = useState<CheckoutView>("payment");
+  const requestedExit = useRef(false);
   const [method, setMethod] = useState<PaymentMethod>("upi");
   const [option, setOption] = useState(0);
   const [showOffers, setShowOffers] = useState(false);
@@ -76,12 +78,13 @@ export default function RazorpayDemo({ fee, busy, expired, onPay, onClose }: Pro
   }, []);
 
   useEffect(() => {
-    const target = view === "exit" ? exitHeading.current : paymentHeading.current;
+    const target = view === "exit" ? exitHeading.current : requestedExit.current ? closePayment.current : paymentHeading.current;
     target?.focus({ preventScroll: true });
   }, [view]);
 
   function requestExit() {
     if (busy) return;
+    requestedExit.current = true;
     setView("exit");
   }
 
@@ -107,7 +110,7 @@ export default function RazorpayDemo({ fee, busy, expired, onPay, onClose }: Pro
       </aside>
 
       <div className={styles.paymentShell}>
-        <header className={styles.paymentHeader}><h2 ref={paymentHeading} tabIndex={-1} id={`${id}-payment-heading`}>Payment Options</h2><button className={styles.close} type="button" aria-label="Close payment" onClick={requestExit} disabled={busy}><X size={22} aria-hidden /></button></header>
+        <header className={styles.paymentHeader}><h2 ref={paymentHeading} tabIndex={-1} id={`${id}-payment-heading`}>Payment Options</h2><button ref={closePayment} className={styles.close} data-booking-corner type="button" aria-label="Close payment" onClick={requestExit} disabled={busy}><X size={20} aria-hidden /></button></header>
         <div className={styles.paymentBody}>
           <div className={styles.methods} role="tablist" aria-label="Payment methods" aria-orientation="vertical">
             {METHODS.map(({ id: methodId, label, hint, Icon }, index) => <button type="button" role="tab" key={methodId} id={`${id}-${methodId}-tab`} aria-controls={`${id}-payment-panel`} aria-selected={method === methodId} tabIndex={method === methodId ? 0 : -1} disabled={busy} className={styles.method} onClick={() => selectMethod(methodId)} onKeyDown={event => {
@@ -144,12 +147,14 @@ export default function RazorpayDemo({ fee, busy, expired, onPay, onClose }: Pro
 
     {view !== "payment" && <div className={styles.overlay}>
       <section className={styles.sheet} aria-labelledby={`${id}-${view}-heading`}>
-        <button type="button" className={styles.sheetClose} aria-label="Continue to payment" onClick={() => setView("payment")}><X size={22} aria-hidden /></button>
         <div className={styles.exitContent}>
+          <header className={styles.exitHeader}>
+            <h2 ref={exitHeading} tabIndex={-1} id={`${id}-exit-heading`}>Are you sure you want to exit?</h2>
+            <button type="button" className={styles.sheetClose} data-booking-corner aria-label="Close exit confirmation" onClick={() => setView("payment")}><X size={20} aria-hidden /></button>
+          </header>
           <div className={styles.exitArt}><DoorOpen size={68} strokeWidth={1.3} aria-hidden /></div>
-          <h2 ref={exitHeading} tabIndex={-1} id={`${id}-exit-heading`}>Are you sure you want to exit?</h2>
           <p>You will be taken back to Narayana Health.</p>
-          <div className={styles.exitActions}><button type="button" className={styles.secondary} onClick={() => setView("payment")}>Continue to payment</button><button type="button" className={styles.primary} onClick={onClose}>Yes, exit</button></div>
+          <div className={styles.exitActions}><button type="button" className={styles.secondary} onClick={() => setView("payment")}>Continue payment</button><button type="button" className={styles.primary} onClick={onClose}>Exit payment</button></div>
         </div>
       </section>
     </div>}

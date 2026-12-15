@@ -103,18 +103,22 @@
 .apply {
   flex: 1;
   padding-inline: var(--sp-3, 24px);
-  background: var(--color-primary);
+  background: var(--gradient-primary);
   color: var(--color-text-inverse, #ffffff);
   transition: background-color var(--transition-fast, 0.15s);
 }
 
 .apply:hover {
-  background: var(--color-primary-dark);
+  background: var(--gradient-primary-hover);
 }
 
 .dialog button:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 3px;
+}
+
+@media (max-width: 639px) {
+  .dialog::backdrop { background: var(--scrim); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 
 @media (min-width: 640px) {

@@ -1,0 +1,25 @@
+.tick {
+  display: block;
+  flex: none;
+  width: var(--space-14);
+  height: var(--space-14);
+  pointer-events: none;
+}
+
+.tick path { visibility: hidden; }
+.tick[data-tick-checked="true"] path,
+input:checked + .tick path { visibility: visible; }
+
+@keyframes checkIn {
+  from { transform: scale(.9); }
+  to { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tick[data-tick-checked="true"] path,
+  input:checked + .tick path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: checkIn var(--duration-instant) var(--ease-out);
+  }
+}

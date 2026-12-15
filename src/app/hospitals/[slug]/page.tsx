@@ -4,8 +4,10 @@ import React, { useState, useEffect } from "react";
 import { NearbySpecialistsCarousel } from "@/components/ui/NearbyClinicalCarousels";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import Link from "next/link";
+import { defaultDoctorListingUrl } from "@/features/design-preview/doctorJourney";
+import { design20Directory } from "@/features/search/design20Directory";
 import { motion, AnimatePresence } from "framer-motion";
-import { useHeroShrink } from "@/lib/useHeroShrink";
+import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
 import {
   Link as LinkIcon,
@@ -21,7 +23,7 @@ import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import ShareWidget from "@/components/ui/ShareWidget";
-import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import {
@@ -30,7 +32,7 @@ import {
   DetailSimpleFactsRow,
 } from "@/components/ui/DetailReadingBlocks";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
-import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
+import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/features/clinical-library/components/ui/StickyBreadcrumbBar";
 import styles from "./HospitalDetail.module.css";
 
 interface PageProps {
@@ -40,6 +42,10 @@ interface PageProps {
 export default function HospitalDetailPage({ params }: PageProps) {
   const { slug } = React.use(params);
   const detail: HospitalDetailData = getHospitalDetailData(slug);
+  const hospitalBookingParams = new URLSearchParams({ location: detail.city });
+  const knownHospitalFacets = new Set(design20Directory.flatMap(doctor => [doctor.hospital, ...(doctor.hospitals ?? [])]));
+  if (knownHospitalFacets.has(detail.name)) hospitalBookingParams.set("hospitals", detail.name);
+  const hospitalBookingHref = defaultDoctorListingUrl(hospitalBookingParams);
 
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [copyToast, setCopyToast] = useState(false);
@@ -160,7 +166,7 @@ export default function HospitalDetailPage({ params }: PageProps) {
           style={heroMotionStyle}
           image={detail.heroImage}
           rightFocal={false}
-          parent={{ label: "Hospitals & Clinics", href: "/hospitals" }}
+          parent={{ label: "Hospitals & Clinics", href: "/hospitals-clinics" }}
           title={detail.heroTitle}
           currentLabel={detail.name}
           introduction={detail.address}
@@ -172,12 +178,11 @@ export default function HospitalDetailPage({ params }: PageProps) {
       <DetailStickyBreadcrumb
         currentTitle={detail.name}
         parentLabel="Hospitals & Centres"
-        parentHref="/hospitals"
-        showLanguageChanger
+        parentHref="/hospitals-clinics"
         siblingPages={[
           {
             label: "Hospitals & Care Centres",
-            href: "/hospitals",
+            href: "/hospitals-clinics",
             description: "All Narayana Health units",
           },
           ...HEALTH_LIBRARY_SIBLING_PAGES,
@@ -248,8 +253,8 @@ export default function HospitalDetailPage({ params }: PageProps) {
 
               {/* Share widget */}
               <div className={styles.shareWidgetBorderless}>
-                <span className={styles.shareTitle}>Share this hospital</span>
-                <div className={styles.shareRow}>
+                <span className={styles.shareWidgetTitle}>Share this hospital</span>
+                <div className={styles.shareIconsRow}>
                   <button
                     type="button"
                     onClick={handleCopyLink}
@@ -257,14 +262,14 @@ export default function HospitalDetailPage({ params }: PageProps) {
                     aria-label="Copy page link"
                     title="Copy Link"
                   >
-                    {copyToast ? <Check size={14} className={styles.copySuccessIcon} /> : <LinkIcon size={14} />}
+                    {copyToast ? <Check size={14} aria-hidden /> : <LinkIcon size={14} />}
                   </button>
                 </div>
-                {copyToast && <span className={styles.copyToastText}>Link copied to clipboard</span>}
+                {copyToast && <span className={styles.copyToastNotice} role="status">Link copied to clipboard</span>}
               </div>
 
               {/* 24×7 Care Helpline Contact Companion (Below Share on Index Side) */}
-              <ContactCareSidebarCard 
+              <ContactCareSidebarCard
                 title={`${detail.city} Care Helpline`}
                 subtitle="Direct contact with unit patient coordinators for OPD slots, admissions & emergency transfers."
               />
@@ -393,11 +398,11 @@ export default function HospitalDetailPage({ params }: PageProps) {
         title="Emergency Admission or Ambulance Dispatch?"
         subtitle={`Connect directly with ${detail.name} emergency trauma desk, stroke unit, and cath lab coordination team.`}
         primaryBtn={{
-          href: `/doctors?location=${encodeURIComponent(detail.city)}`,
+          href: hospitalBookingHref,
           text: "Book Doctor Appointment",
         }}
         secondaryBtn={{
-          href: "/health-packages",
+          href: "/health-checkups",
           text: "Explore Health Packages",
         }}
         phoneText={`Emergency Helpline: ${detail.emergencyPhone || "1800 309 0309"}`}

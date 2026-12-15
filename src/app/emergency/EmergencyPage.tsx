@@ -1,25 +1,25 @@
 "use client";
 
+import SectionLink from "@/components/ui/SectionLink";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image, { getImageProps } from "next/image";
+import HeroBottomBlur from "@/components/ui/HeroBottomBlur";
 import type Lenis from "lenis";
 import { motion, useReducedMotion } from "framer-motion";
 import { Activity, Award, Brain, Clock3, HeartPulse, LayoutList, MapPin, Play, ShieldCheck, Stethoscope, Users, X } from "lucide-react";
-import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import EmergencyCareExplorer from "./EmergencyCareExplorer";
 import EmergencyLocationContent from "./EmergencyLocationContent";
 import EmergencyLocationPicker from "./EmergencyLocationPicker";
 import type { EmergencyCityLink, EmergencyLocation } from "./location-data";
 import EmergencyGuideCarousel from "./EmergencyGuideCarousel";
+import { emergencyHospitalPhoto } from "./hospital-photos";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
-import HospitalCarousel from "@/components/speciality/presentation/HospitalCarousel";
-import Link from "next/link";
+import HospitalCarousel from "@/components/ui/HospitalCarousel";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import BlogArticleCard from "@/components/blog/BlogArticleCard";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
-import WholeCardCarousel from "@/components/ui/WholeCardCarousel";
-import sectionButton from "@/components/ui/SectionButton.module.css";
+import HorizontalMediaRail from "@/components/ui/HorizontalMediaRail";
 import EmergencyCardStats from "./EmergencyCardStats";
 import EmergencyFeatureCard from "./EmergencyFeatureCard";
 import navStyles from "@/components/layout/Navbar.module.css";
@@ -27,6 +27,7 @@ import { duration, ease } from "@/lib/motion";
 import content from "./emergency-content.json";
 import playerStyles from "@/components/ui/DoctorOverviewCarousel.module.css";
 import styles from "./EmergencyPage.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 // Matches the visible number on NH's live banner and its condition callouts.
 // The live banner's underlying 0308 link disagrees with its printed 0309 number.
@@ -40,7 +41,8 @@ const sections = [
   { id: "procedures", label: "Emergency Procedures" },
   { id: "hospitals", label: "Hospitals with 24x7 Emergency" },
 ];
-const mobileHero = getImageProps({ src: "/emergency/nh-ambulance-night-mobile-v2.webp", alt: "", fill: true, sizes: "100vw" }).props;
+// Match the image's cover crop, including tall screens where height sets its width.
+const mobileHero = getImageProps({ src: "/emergency/nh-ambulance-cinematic-mobile-v3.webp", alt: "", fill: true, quality: 85, sizes: "(max-aspect-ratio: 9/16) 56.25svh, 100vw" }).props;
 // Reuses the image-circle vocabulary of the demo Diseases & Conditions directory.
 const conditionCategories = [
   { label: "Trauma & accidents", image: "/Specialities icons/Orthopedics.jpeg" },
@@ -90,7 +92,7 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
   const [showCall, setShowCall] = useState(false);
   const hospitals = (hospitalCities.find(item => item.label === city)?.hospitals ?? []).map(hospital => ({
     id: String(hospital.id), name: hospital.name, address: hospital.address || hospital.city,
-    image: hospital.id === 38 ? "/emergency/mazumdar-shaw.webp" : hospital.id === 32 ? "/emergency/hsr-hospital.webp" : `/emergency/hospital-${hospital.id}.webp`,
+    image: emergencyHospitalPhoto(hospital.id),
     href: `https://www.narayanahealth.org/${hospital.slug}`,
     appointmentHref: `/search?q=${encodeURIComponent(hospital.name)}`, phone: "18003090309",
   }));
@@ -217,11 +219,12 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
   return <div ref={root} className={styles.page} data-emergency-page data-emergency-appearance="light">
     <motion.div ref={heroFrame} className={styles.heroStage}>
     <motion.section className={styles.hero} style={heroMotionStyle} data-nav-theme="dark" aria-labelledby="emergency-title">
-      <picture><source media="(max-width: 768px)" srcSet={mobileHero.srcSet} sizes="100vw" /><Image src="/emergency/nh-ambulance-night-v2.webp" alt="A Narayana Health ambulance on a night road with emergency lights and traffic light trails" fill sizes="100vw" loading="eager" fetchPriority="high" className={styles.heroPhoto} /></picture>
+      <picture><source media="(max-width: 768px)" srcSet={mobileHero.srcSet} sizes={mobileHero.sizes} /><Image src="/emergency/nh-ambulance-cinematic-v3.webp" alt="A Narayana Health ambulance on a night road with emergency lights and traffic light trails" fill sizes="(max-aspect-ratio: 16/9) 177.78svh, 100vw" quality={85} loading="eager" fetchPriority="high" className={styles.heroPhoto} /></picture>
       <div className={styles.heroShade} aria-hidden="true" />
+      <HeroBottomBlur />
       <div className={`${styles.container} ${styles.heroInner}`}><div className={styles.nearLockup}>
         <h1 id="emergency-title" className={styles.nearTitle}><Image src="/emergency/near-campaign-v2.webp" alt="With you. NEAR you. Narayana Emergency Ambulance Response." fill sizes="(max-width: 768px) 384px, 576px" preload className={styles.nearArtwork} /></h1>
-        <div className={styles.heroPhone}><p>One number for every medical need</p><a className={styles.phoneNumber} href={CALL} aria-label={`Call ${PHONE}`}>{PHONE}</a><motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${styles.callButton}`} initial="initial" whileHover="animate" whileFocus="animate"><PhoneCall animateOnHover aria-hidden="true" /><span>Call Now</span></motion.a></div>
+        <div className={styles.heroPhone}><p>One number for every medical need</p><a className={styles.phoneNumber} href={CALL} aria-label={`Call ${PHONE}`}>{PHONE}</a><motion.a href={CALL} className={`${navStyles.emergencyBtn} ${navStyles.emergencyBtnSolid} ${styles.callButton}`} initial="initial" whileHover="animate" whileFocus="animate"><CallIcon aria-hidden="true" /><span>Call Now</span></motion.a></div>
       </div></div>
     </motion.section>
     </motion.div>
@@ -245,14 +248,14 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
     {(active === "overview" || active === "expertise") && <section id="expertise" className={`${styles.section} ${styles.container}`} aria-labelledby="expertise-title">
       <motion.div {...reveal} className={styles.sectionHeader}><h2 id="expertise-title" className={styles.sectionTitle}>{content.team.title}</h2><p className={styles.subtitle}>{content.team.subtitle}</p></motion.div>
       <div className={styles.teamGrid}>{content.team.items.slice(0, active === "expertise" ? content.team.items.length : 6).map((item, index) => { const Icon = teamIcons[index]; return <motion.article {...reveal} key={item.title} className={styles.teamCard}><span key="icon" className={styles.iconBox}><Icon aria-hidden="true" /></span><div key="copy"><h3>{item.title}</h3><p>{item.subtitle}</p></div></motion.article>; })}</div>
-      {active === "overview" && <div className={styles.centerAction}><button type="button" className={sectionButton.button} data-section-action onClick={() => changeTab("expertise")}>Explore our expertise</button></div>}
+      {active === "overview" && <div className={styles.centerAction}><SectionLink onClick={() => changeTab("expertise")}>Explore our expertise</SectionLink></div>}
     </section>}
 
     {active === "expertise" && <>
       <section className={styles.section} aria-labelledby="protocol-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="protocol-title" className={styles.sectionTitle}>{content.protocols.title}</h2><p className={styles.subtitle}>{content.protocols.subtitle}</p></motion.div>
-        <div className={`${styles.container} ${styles.photoRail}`}><WholeCardCarousel label="Emergency protocols" labelledBy="protocol-title" staticMotion={calm}>
+        <div className={styles.photoRail}><HorizontalMediaRail id="emergency-protocols" itemLabel="protocols" labelledBy="protocol-title" variant="edge" pagination>
           {content.protocols.items.map((item, index) => <motion.article {...reveal} key={item.title} className={styles.photoCard}><Image key="photo" src={`/emergency/protocol-${index}.webp`} alt="" fill sizes="(max-width: 768px) 85vw, 512px" /><div key="shade" className={styles.photoCardShade} aria-hidden="true" /><div key="copy" className={styles.photoCardCopy}><h3>{item.title}</h3><p className={styles.protocolHeading}>{item.heading}</p><p>{item.description}</p></div></motion.article>)}
-        </WholeCardCarousel></div>
+        </HorizontalMediaRail></div>
       </section>
       <section className={`${styles.performanceSection} ${styles.container}`} aria-labelledby="performance-title">
         <EmergencyFeatureCard appearance="immersive" titleId="performance-title" title={content.performance.title}
@@ -275,8 +278,8 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
           <p className={styles.subtitle}>Round-the-clock emergency care across our hospitals</p>
           <EmergencyLocationPicker value={city} options={hospitalCities.map(item => ({ value: item.label, label: item.label }))} onChange={setCity} />
         </motion.div>
-        <HospitalCarousel key={city} hospitals={hospitals} theme="light" compact />
-        <div className={styles.centerAction}><Link href="/hospitals-clinics" className={sectionButton.button} data-section-action>Explore all care centres</Link></div>
+        <div className={styles.fullBleedRail}><HospitalCarousel key={city} hospitals={hospitals} theme="light" compact edgeLabelledBy="hospitals-title" /></div>
+        <div className={styles.centerAction}><SectionLink href="/hospitals-clinics">Explore our care centres</SectionLink></div>
         {hospitals.length === 0 && <p className={styles.empty}>No locations are listed for this city on the current directory. <a href={CALL}>Call {PHONE}</a> for assistance.</p>}
       </div>
     </section>}
@@ -333,13 +336,13 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
       </motion.div></section>
 
 <section className={styles.section} aria-labelledby="guide-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="guide-title" className={styles.sectionTitle}>{content.articles.title}</h2><p className={styles.subtitle}>{content.articles.subtitle}</p></motion.div>
-      <motion.div {...appear} className={styles.container}><EmergencyGuideCarousel items={content.articles.items} labelledBy="guide-title" staticMotion={calm} /></motion.div>
+      <motion.div {...reveal}><EmergencyGuideCarousel items={content.articles.items} labelledBy="guide-title" /></motion.div>
     </section>
 
 <section className={styles.section} aria-labelledby="newsletter-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="newsletter-title" className={styles.sectionTitle}>{content.newsletters.title}</h2><p className={styles.subtitle}>{content.newsletters.subtitle}</p></motion.div>
       <motion.div {...appear} className={`${styles.container} ${styles.newsletterGrid}`}>
           {content.newsletters.items.map((item, index) => <motion.div {...cardBlur(index)} key={item.title}>
-            <BlogArticleCard title={item.title} href={item.cta_link} image={item.image} external readingPreview sectionActions className={`${styles.newsletterReading} ${styles.readingCard}`}
+            <BlogArticleCard title={item.title} href={item.cta_link} image={item.image} external readingPreview className={styles.newsletterReading}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
           </motion.div>)}
       </motion.div>
@@ -353,6 +356,7 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
         changeTab("hospitals");
       }
     }}><BlogCtaBanner sectionActions bg="transparent" className={styles.closingCta}
+      eyebrow="24×7 EMERGENCY CARE ACROSS INDIA"
       title="Looking for Expert Medical Care?"
       subtitle="Your health matters. That’s why we make finding and booking the right doctor easy."
       primaryBtn={{ href: "/doctors", text: "Book Appointment" }}

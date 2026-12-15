@@ -1,17 +1,23 @@
 "use client";
 
+import HorizontalMediaRail from "./HorizontalMediaRail";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { Phone, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HospitalItem } from "@/data/hospitalsData";
+import WholeCardCarousel from "./WholeCardCarousel";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./HospitalCarousel.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 interface HospitalCarouselProps {
   hospitals: HospitalItem[];
   theme?: "dark" | "light";
+  compact?: boolean;
+  edgeLabelledBy?: string;
 }
 
 const CARD_STEP = 572; // 528px card width + 44px gap
@@ -25,17 +31,33 @@ export interface HospitalCardProps {
 }
 
 export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = false, className }: HospitalCardProps) {
+  const pathname = usePathname();
+  const autoRotate = pathname === "/" || pathname.startsWith("/emergency") || pathname.endsWith("/emergency-medicine");
   const images = hosp.images && hosp.images.length > 0 ? hosp.images : [hosp.image];
   const [currentImgIndex, setCurrentImgIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
 
   // Reset image index when hospital changes
   useEffect(() => {
     setCurrentImgIndex(0);
   }, [hosp.id]);
 
+  // Automatic image rotation (changes every 3.5s, pauses on user hover)
+  useEffect(() => {
+    if (!autoRotate || images.length <= 1 || isHovered) return;
+
+    const timer = setInterval(() => {
+      setCurrentImgIndex((prev) => (prev + 1) % images.length);
+    }, 3500);
+
+    return () => clearInterval(timer);
+  }, [autoRotate, images.length, isHovered]);
+
   return (
     <div
       className={`${styles.card} ${isLight ? styles.cardLight : ""} ${className || ""}`}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
     >
       <div className={styles.imageWrap}>
         <AnimatePresence initial={false}>
@@ -54,6 +76,7 @@ export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = 
               sizes="(max-width: 768px) 85vw, 528px"
               className={styles.image}
               priority={priority}
+              loading={priority ? undefined : "eager"}
             />
           </motion.div>
         </AnimatePresence>
@@ -122,7 +145,7 @@ export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = 
               className={styles.callBtn}
               aria-label={`Call ${hosp.name}`}
             >
-              <Phone size={18} />
+              <CallIcon size={18} />
             </a>
           </div>
         </div>
@@ -131,7 +154,20 @@ export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = 
   );
 }
 
-export default function HospitalCarousel({ hospitals, theme = "dark" }: HospitalCarouselProps) {
+/** Native, compact variation of the specialty hospital carousel. */
+function CompactHospitalCarousel({ hospitals, theme, edgeLabelledBy }: HospitalCarouselProps) {
+  if (!hospitals.length) return null;
+  const cards = hospitals.map(hospital => <HospitalCard key={hospital.id} hosp={hospital} isLight={theme === "light"} className={styles.cardCompact} />);
+  return edgeLabelledBy
+    ? <HorizontalMediaRail id={`${edgeLabelledBy}-rail`} itemLabel="hospitals" labelledBy={edgeLabelledBy} variant="edge" pagination>{cards}</HorizontalMediaRail>
+    : <WholeCardCarousel label="Hospitals">{cards}</WholeCardCarousel>;
+}
+
+export default function HospitalCarousel(props: HospitalCarouselProps) {
+  return props.compact ? <CompactHospitalCarousel {...props} /> : <SpecialtyHospitalCarousel {...props} />;
+}
+
+function SpecialtyHospitalCarousel({ hospitals, theme = "dark" }: HospitalCarouselProps) {
   const isLight = theme === "light";
   const cardsCount = hospitals.length;
   // By default, card 1 (2nd card) sits at center slot (slot 2)

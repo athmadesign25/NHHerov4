@@ -1,8 +1,10 @@
 "use client";
 
+import CarouselPagination from "@/components/ui/CarouselPagination";
 import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, AnimatePresence, useInView } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { AdvanceTestItem, ADVANCE_TESTS_DATA } from "@/data/advanceTestsData";
@@ -17,43 +19,46 @@ interface AdvanceTestsCarouselProps {
 const CARD_STEP = 572; // 528px card width + 44px gap
 
 function AdvanceTestCard({ test }: { test: AdvanceTestItem }) {
-  return (
-    <div className={styles.card}>
-      {/* Full Photographic Image with Zoom */}
-      <div className={styles.imageWrap}>
-        <Image
-          src={clinicalCardImage(test.image)}
-          alt={test.name}
-          fill
-          sizes="(max-width: 768px) 85vw, 528px"
-          className={styles.image}
-          loading="lazy"
-        />
-      </div>
+  const targetLink = test.link === undefined ? `/procedures/${test.id}` : test.link;
 
-      {/* Top and Bottom Gradient Overlays */}
-      <div className={styles.topOverlay} />
-      <div className={styles.bottomOverlay} />
+  const card = (
+      <div className={styles.card}>
+        {/* Full Photographic Image with Zoom */}
+        <div className={styles.imageWrap}>
+          <Image
+            src={test.image}
+            alt={test.name}
+            fill
+            sizes="(max-width: 768px) 85vw, 528px"
+            className={styles.image}
+            loading="eager"
+          />
+        </div>
 
-      {/* Card Body Layered over Image */}
-      <div className={styles.cardBody}>
-        <div className={styles.bottomContent}>
-          <div className={styles.cardContent}>
-            <span className={styles.cardAction}>
-              Explore
-              <span className={styles.actionUnderline} aria-hidden />
-            </span>
-            <h3 className={styles.testTitle} title={test.name}>
-              {test.name}
-            </h3>
-            <p className={styles.testDesc} title={test.desc}>
-              {test.desc}
-            </p>
+        {/* Top and Bottom Gradient Overlays */}
+        <div className={styles.topOverlay} />
+        <div className={styles.bottomOverlay} />
+
+        {/* Card Body Layered over Image */}
+        <div className={styles.cardBody}>
+          <div className={styles.bottomContent}>
+            <div className={styles.cardContent}>
+              {targetLink && <span className={styles.cardAction}>
+                Explore
+                <span className={styles.actionUnderline} aria-hidden />
+              </span>}
+              <h3 className={styles.testTitle} title={test.name}>
+                {test.name}
+              </h3>
+              <p className={styles.testDesc} title={test.desc}>
+                {test.desc}
+              </p>
+            </div>
           </div>
         </div>
       </div>
-    </div>
   );
+  return targetLink ? <Link href={targetLink} className={styles.cardLink}>{card}</Link> : <div className={styles.cardLink}>{card}</div>;
 }
 
 /**
@@ -84,7 +89,7 @@ function MobileAdvanceTestCard({
   );
 }
 
-export default function AdvanceTestsCarousel({ 
+export default function AdvanceTestsCarousel({
   tests = ADVANCE_TESTS_DATA,
   theme = "light"
 }: AdvanceTestsCarouselProps) {
@@ -221,18 +226,7 @@ export default function AdvanceTestsCarousel({
 
       {/* DESKTOP CAROUSEL INDICATOR */}
       <div className={`${styles.desktopNavigator} ${styles.desktopOnly}`}>
-        {tests.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            className={`${styles.navDot} ${isLight ? styles.navDotLight : ""} ${
-              i === centerIndex ? `${styles.navDotActive} ${isLight ? styles.navDotActiveLight : ""}` : ""
-            }`}
-            onClick={() => goToIndex(i)}
-            aria-label={`Go to test ${i + 1}`}
-            aria-current={i === centerIndex ? "true" : undefined}
-          />
-        ))}
+        <CarouselPagination count={tests.length} activeIndex={centerIndex} onSelect={goToIndex} label="Test" surface={isLight ? "light" : "dark"} />
       </div>
 
       {/* MOBILE / TABLET NATIVE SWIPE LAYOUT */}
@@ -252,18 +246,7 @@ export default function AdvanceTestsCarousel({
       </div>
 
       <div className={`${styles.mobileNavigator} ${styles.mobileOnly}`}>
-        {tests.map((_, i) => (
-          <button
-            key={i}
-            type="button"
-            className={`${styles.navDot} ${isLight ? styles.navDotLight : ""} ${
-              i === mobileActiveIndex ? `${styles.navDotActive} ${isLight ? styles.navDotActiveLight : ""}` : ""
-            }`}
-            onClick={() => scrollToMobileCard(i)}
-            aria-label={`Go to test ${i + 1}`}
-            aria-current={i === mobileActiveIndex ? "true" : undefined}
-          />
-        ))}
+        <CarouselPagination count={tests.length} activeIndex={mobileActiveIndex} onSelect={scrollToMobileCard} label="Test" surface={isLight ? "light" : "dark"} />
       </div>
     </div>
   );

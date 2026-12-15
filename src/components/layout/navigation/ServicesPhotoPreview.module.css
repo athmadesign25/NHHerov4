@@ -117,13 +117,13 @@
 }
 
 .menu .aarogyamLogo {
-  width: calc(var(--space-96) - var(--space-4));
-  height: var(--space-40);
+  width: calc((var(--space-96) - var(--space-4)) * 1.1);
+  height: calc(var(--space-40) * 1.1);
 }
 
 .menu .oneLogo {
-  width: calc(var(--space-64) + var(--space-4));
-  height: calc(var(--space-56) + var(--space-2));
+  width: calc((var(--space-64) + var(--space-4)) * 1.2);
+  height: calc((var(--space-56) + var(--space-2)) * 1.2);
 }
 
 .menu .tag {
@@ -147,13 +147,6 @@
 
 .coeList li + li {
   margin-top: var(--space-8);
-}
-
-.menu .iconBox,
-.menu .icon {
-  flex-basis: var(--space-20);
-  width: var(--space-20);
-  height: var(--space-20);
 }
 
 @media (min-width: 1100px) and (max-width: 1280px) {

@@ -122,9 +122,8 @@ export default function LeadershipPage() {
       <div className={styles.container} data-nav-theme="light">
         <section id="chairman" className={styles.chairman} aria-labelledby="chairman-name">
           <ChairmanPortrait film={{
-            src: "/images/leadership/chairman-portrait.mp4",
-            title: "Dr. Devi Prasad Shetty · Motion portrait",
-            buttonLabel: "Play portrait",
+            title: "Dr. Devi Prasad Shetty · Chairman’s message",
+            buttonLabel: "Watch message",
           }} />
           <div className={styles.chairmanCopy}>
             <p className={styles.role}>Founder and Chairman</p>

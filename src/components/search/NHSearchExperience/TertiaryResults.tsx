@@ -6,10 +6,11 @@ import { useRouter } from "next/navigation";
 import { 
   Heart, Activity, ChevronRight, BookOpen, AlertCircle, Shield, ArrowRight 
 } from "lucide-react";
+import { NH_HELPLINE } from "@/lib/contact";
 import styles from "./NHSearchExperience.module.css";
 import { TreatmentItemData, ArticleItemData } from "./searchData";
 
-import { TREATMENTS_PROCEDURES_DATA } from "@/data/treatmentsProceduresData";
+import { TREATMENTS_PROCEDURES_DATA } from "@/features/clinical-library/data/treatmentsProceduresData";
 
 import PulseAIAvatar from "./PulseAIAvatar";
 
@@ -200,14 +201,14 @@ export default function TertiaryResults({
             <span className={styles.sectionEyebrowTitle}>24/7 CARE HELPLINE</span>
           </div>
           <div className={styles.editorialList}>
-            <a href="tel:18602080208" className={styles.editorialItem}>
+            <a href={NH_HELPLINE.href} className={styles.editorialItem}>
               <div className={styles.editorialItemLeft}>
                 <span className={styles.editorialIconBox}>
                   <AlertCircle size={15} className={styles.editorialIconMono} />
                 </span>
                 <div className={styles.editorialMeta}>
                   <div className={styles.editorialItemTitle}>Hospital Helpline</div>
-                  <div className={styles.editorialItemSub}>1860 208 0208 • 24x7 Available</div>
+                  <div className={styles.editorialItemSub}>{NH_HELPLINE.number} • 24x7 Available</div>
                 </div>
               </div>
               <ChevronRight size={14} className={styles.editorialChevron} />
@@ -274,7 +275,7 @@ export default function TertiaryResults({
       {effectiveSpecialties.length > 0 && (
         <div className={styles.editorialSection}>
           <div className={styles.editorialHeadingRow}>
-            <span className={styles.sectionEyebrowTitle}>RELATED SPECIALTIES &amp; CARE</span>
+            <span className={styles.sectionEyebrowTitle}>RELATED SPECIALITIES &amp; CARE</span>
             <Link
               href="/specialities"
               className={`${styles.editorialHeaderViewAll} ${expandingId === "specialties-all" ? styles.viewAllExpanding : ""}`}

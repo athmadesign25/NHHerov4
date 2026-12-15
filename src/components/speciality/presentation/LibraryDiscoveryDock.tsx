@@ -2,10 +2,11 @@
 
 import React, { useState, useEffect, useRef, useMemo, ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, X, ArrowDownAZ, SlidersHorizontal } from "lucide-react";
-import OrganSystemChipsCarousel, { OrganFilterOption } from "./OrganSystemChipsCarousel";
-import StickyBreadcrumbBar, { BreadcrumbTitleOption } from "./StickyBreadcrumbBar";
-import PinnedStickyShell from "./PinnedStickyShell";
+import { Search, X, ArrowDownAZ, SlidersHorizontal, RotateCcw } from "lucide-react";
+import OrganSystemChipsCarousel, { OrganFilterOption } from "@/components/ui/OrganSystemChipsCarousel";
+import StickyBreadcrumbBar, { BreadcrumbSiblingPage, BreadcrumbTitleOption } from "@/features/clinical-library/components/ui/StickyBreadcrumbBar";
+import PinnedStickyShell from "@/components/ui/PinnedStickyShell";
+import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
 import RewriteHeadingText from "@/components/ui/RewriteHeadingText";
 import styles from "./LibraryDiscoveryDock.module.css";
 
@@ -17,6 +18,7 @@ export interface SubFilterChipOption {
 }
 
 interface LibraryDiscoveryDockProps {
+  followsHero?: boolean;
   defaultAlphaOpen?: boolean;
   id?: string;
   currentTitle: string;
@@ -58,6 +60,7 @@ interface LibraryDiscoveryDockProps {
  * and docks a zero-jump blurred sticky bar with StickyBreadcrumbBar + Mini-Circle Organ Pills.
  */
 export default function LibraryDiscoveryDock({
+  followsHero = false,
   defaultAlphaOpen = false,
   id = "library-directory",
   currentTitle,
@@ -92,6 +95,7 @@ export default function LibraryDiscoveryDock({
   alwaysPinOnScroll = false,
   children,
 }: LibraryDiscoveryDockProps) {
+  const scrim = useClinicalScrim();
   const [isF5AlphaOpen, setIsF5AlphaOpen] = useState(defaultAlphaOpen);
   const [isSecondaryRevealed, setIsSecondaryRevealed] = useState(false);
   const [isStickyPinned, setIsStickyPinned] = useState(false);
@@ -326,9 +330,10 @@ export default function LibraryDiscoveryDock({
   return (
     <div id={id} className={styles.directoryStickyScope} data-nav-theme="light">
       {topSlot}
-      {/* ─── IN-FLOW FILTERS SECTION (NEVER CHANGES DIMENSIONS ON STICKY PIN -> 0PX CARD JUMP) ─── */}
-      <div className={styles.inFlowFilterHeader}>
-        <div className={styles.stickyFilterHeaderInner}>
+
+      {/* ─── IN-FLOW FILTERS SECTION (ZERO CARD JUMP ON STICKY PIN) ─── */}
+      <div className={styles.inFlowFilterHeader} data-hero-search={followsHero ? scrim : undefined}>
+        <div className={styles.stickyFilterHeaderInner} data-secondary-revealed={isSecondaryRevealed}>
           {/* Level 1 Row: Search + Unified Filter Toolbar (Organs + Browse A–Z + Sub-Filter Chips) */}
           <div className={styles.filterBlockUnit}>
             <div className={styles.topUnifiedBar}>

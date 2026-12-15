@@ -1,5 +1,8 @@
 "use client";
 
+import CarouselPagination from "@/components/ui/CarouselPagination";
+import SectionLink from "@/components/ui/SectionLink";
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -17,13 +20,13 @@ import WhyChooseNHBento from "@/components/sections/why-choose-nh/WhyChooseNHBen
 import FloatingTOC, { TOCItem } from "@/components/ui/FloatingTOC";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import HospitalCarousel from "@/components/speciality/presentation/HospitalCarousel";
-import AdvanceTechnology from "@/components/speciality/presentation/AdvanceTechnology";
-import AdvanceTestsCarousel from "@/components/speciality/presentation/AdvanceTestsCarousel";
-import DoctorOverviewCarousel from "@/components/speciality/presentation/DoctorOverviewCarousel";
+import AdvanceTechnology from "@/components/sections/advance-technology/AdvanceTechnology";
+import AdvanceTestsCarousel from "@/components/ui/AdvanceTestsCarousel";
+import DoctorOverviewCarousel from "@/components/ui/DoctorOverviewCarousel";
 import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+import { getSpecialityReviewer } from "@/data/specialityReviewers";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import AboutSpecialitySection from "./AboutSpecialitySection";
-import SpecialityMobileBookingFAB from "./SpecialityMobileBookingFAB";
 import SpecialityFeaturedDoctors from "./SpecialityFeaturedDoctors";
 import { duration, ease } from "@/lib/motion";
 import { useHeroShrink } from "@/lib/useHeroShrink";
@@ -86,8 +89,8 @@ export interface RelatedTreatmentItem {
 }
 
 export function getSpecialityRelatedTreatments(
-  slug: string, 
-  isCardiac: boolean, 
+  slug: string,
+  isCardiac: boolean,
   currentSpec?: any
 ): RelatedTreatmentItem[] {
   if (isCardiac) {
@@ -1151,7 +1154,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
   const tocItems = isCoE ? COE_TOC_ITEMS : NON_COE_TOC_ITEMS;
   const title = isCardiac ? "Cardiology & Cardiac Surgery" : (currentSpec?.name || 'Cancer Care');
   const videoSrc = isCardiac ? "/Specialities icons/Cardiology.mp4" : (currentSpec?.detailVideo || currentSpec?.video || "/videos/Hero-Video-New.mp4");
-  
+
   const adultCategories: SpecialityCategoryItem[] = isCardiac ? cardiacAdultCategories : adultCancerCategories;
   const paediatricCategories: SpecialityCategoryItem[] = isCardiac ? cardiacPaediatricCategories : paediatricCancerCategories;
 
@@ -1430,10 +1433,17 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
   const subArrowColor = useTransform(bgHandoffProgress, [0, 1], ["#ffffff", "#034EA2"]);
 
 
+  const registerDoctorCard = (index: number, element: HTMLDivElement | null) => {
+    doctorCardRefs.current[index] = element;
+  };
+  const preventDraggedDoctorClick = (event: React.MouseEvent) => {
+    if (hasDraggedRef.current) event.preventDefault();
+  };
+
   const pinnedBreadcrumb = (
       <AnimatePresence>
         {isTabsPinned && (isCoE || !isNearFooter) && (
-          <motion.div 
+          <motion.div
             key="pinned-programme-bar"
             data-theme={navTheme}
             className={`${styles.programmeTabsWrapper} ${styles.programmeTabsWrapperPinned} ${navTheme === "light" ? styles.programmeTabsWrapperLight : styles.programmeTabsWrapperDark} ${isCoE && isNearFooter ? styles.programmeTabsWrapperHidden : ""}`}
@@ -1749,7 +1759,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
         <section id="treatments" className={styles.treatmentsSection} data-nav-theme="dark">
         <div className="container">
           <div className={styles.sectionHeader}>
-            <motion.h2 
+            <motion.h2
               className={styles.sectionTitle}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
@@ -1763,7 +1773,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 finalColor="#FFFFFF"
               />
             </motion.h2>
-            <motion.p 
+            <motion.p
               className={styles.sectionDesc}
               initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
               whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -1776,7 +1786,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             </motion.p>
           </div>
 
-          <motion.div 
+          <motion.div
             className={styles.toggleContainer}
             initial={{ opacity: 0, y: 20, filter: "blur(10px)" }}
             whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -1809,7 +1819,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
         </div>
 
         {/* Circular Programme Navigation Tabs - Visible in page flow; smoothly hides when top bar appears */}
-        <motion.div 
+        <motion.div
           className={styles.programmeTabsWrapper}
           animate={{
             opacity: isTabsPinned ? 0 : 1,
@@ -1839,9 +1849,9 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                       onClick={() => handleCategorySelect(cat.id)}
                     >
                       <span className={styles.programmeTabImageWrap}>
-                        <img 
-                          src={cat.icon} 
-                          alt={cat.programmeTitle || cat.title} 
+                        <img
+                          src={cat.icon}
+                          alt={cat.programmeTitle || cat.title}
                           className={styles.programmeTabImage}
                           loading="lazy"
                           width={72}
@@ -1868,7 +1878,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
           const selectedCat = currentCategories.find(c => c.id === activeCategory) || currentCategories[0];
           const prevCat = currentCategories.find(c => c.id === prevCategory) || selectedCat;
           return (
-            <motion.div 
+            <motion.div
               className={styles.accordionContainerFullWidth}
               initial={{ opacity: 0, y: 30, filter: "blur(10px)" }}
               whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -1877,7 +1887,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             >
               <div className={styles.selectedProgrammeHero}>
                 {/* HeroWipeSlideshow mask-wipe transition between background images */}
-                <div 
+                <div
                   className={styles.selectedProgrammeBgImage}
                   style={{ backgroundImage: `url("${prevCat.bg}")`, zIndex: 1 }}
                 />
@@ -1885,7 +1895,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                   <motion.div
                     key={`${prevCategory}->${activeCategory}`}
                     className={styles.selectedProgrammeBgImage}
-                    style={{ 
+                    style={{
                       backgroundImage: `url("${selectedCat.bg}")`,
                       zIndex: 2,
                       transformOrigin: "50% 50%",
@@ -1893,8 +1903,8 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                       backfaceVisibility: "hidden"
                     }}
                     initial={{
-                      clipPath: wipeDirection === "rightToLeft" 
-                        ? "inset(0% 0% 0% 100%)" 
+                      clipPath: wipeDirection === "rightToLeft"
+                        ? "inset(0% 0% 0% 100%)"
                         : "inset(0% 100% 0% 0%)",
                       scale: 1.025
                     }}
@@ -1917,7 +1927,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
 
                 {/* Right / Main Programme Details */}
                 <AnimatePresence initial={false}>
-                  <motion.div 
+                  <motion.div
                     key={selectedCat.id}
                     className={styles.selectedProgrammeContent}
                     initial={{ opacity: 0, y: 10 }}
@@ -1955,7 +1965,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
         <div className={styles.subConditionsContainer} data-nav-theme="light">
           <AnimatePresence mode="wait">
             {currentCategories.find(c => c.id === activeCategory)?.subConditions?.length ? (
-              <motion.div 
+              <motion.div
                 key={activeCategory}
                 className={styles.subConditionsGrid}
                 initial="hidden"
@@ -1982,7 +1992,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                       href={diseaseUrl}
                       style={{ textDecoration: "none", display: "block" }}
                     >
-                      <motion.div 
+                      <motion.div
                         className={styles.subConditionCard}
                         style={{
                           backgroundColor: subCardBg,
@@ -2046,9 +2056,9 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                   />
                 </h2>
                 <AnimatePresence mode="wait">
-                  <motion.p 
+                  <motion.p
                     key={activeCategory}
-                    className={styles.sectionDesc} 
+                    className={styles.sectionDesc}
                     style={{ color: "var(--color-text-secondary)" }}
                     initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -2060,7 +2070,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 </AnimatePresence>
               </div>
             </div>
-              
+
             <div
               style={{
                 width: "100%",
@@ -2099,23 +2109,29 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             { id: "hospitals", title: activeHospitalsInfo.title, desc: activeHospitalsInfo.desc },
           ]
         : [
-            { 
-              id: "featured-doctors", 
-              title: "Featured Doctors", 
-              desc: `Meet our renowned clinical directors, department chairs, and senior pioneer specialists for ${title.toLowerCase()}.` 
+            {
+              id: "featured-doctors",
+              title: "Featured Doctors",
+              desc: `Meet our renowned clinical directors, department chairs, and senior pioneer specialists for ${title.toLowerCase()}.`
             },
             { id: "about-speciality", title: "About Speciality", desc: `Comprehensive guide to clinical conditions, modern treatment indications, and patient pathways for ${title}.` },
-            { 
-              id: "related-treatments", 
-              title: "Related Treatments", 
-              desc: `Specialized treatment procedures, medical therapies, and targeted interventions available for ${title.toLowerCase()}.` 
+            {
+              id: "related-treatments",
+              title: "Related Treatments",
+              desc: `Specialized treatment procedures, medical therapies, and targeted interventions available for ${title.toLowerCase()}.`
             },
-            { id: "doctors", title: `Our Doctors & Specialists for ${title}`, desc: `Consult our multidisciplinary team of senior specialists delivering advanced, personalized care for ${title.toLowerCase()}.` },
+            {
+              id: "doctors",
+              title: `Our Doctors & Specialists for ${title}`,
+              desc: slug === "liver-transplant"
+                ? "Meet the liver transplant and HPB team.\nDiscuss your surgical options."
+                : `Consult our multidisciplinary team of senior specialists delivering advanced, personalized care for ${title.toLowerCase()}.`,
+            },
             { id: "doctor-overview", title: activeDoctorVideosInfo.title, desc: activeDoctorVideosInfo.desc },
-            { 
-              id: "related-tests", 
-              title: `Related Tests for ${title}`, 
-              desc: `Comprehensive diagnostic evaluations, specialized laboratory assays, and advanced imaging protocols for accurate assessment and targeted management of ${title.toLowerCase()}.` 
+            {
+              id: "related-tests",
+              title: `Related Tests for ${title}`,
+              desc: `Comprehensive diagnostic evaluations, specialized laboratory assays, and advanced imaging protocols for accurate assessment and targeted management of ${title.toLowerCase()}.`
             },
             { id: "why-us", title: activeWhyUsInfo.title, desc: activeWhyUsInfo.desc },
             { id: "patient-stories", title: activePatientStoriesInfo.title, desc: activePatientStoriesInfo.desc },
@@ -2141,34 +2157,33 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
         const isHospitals = section.id === "hospitals";
         const isFaqs = section.id === "faqs";
         const isDarkTheme = isWhyUs;
-        
+
         let sectionBg = "var(--white)";
         if (section.id === "about-speciality") {
           sectionBg = "transparent";
         } else if (isHospitals || isFaqs) {
           sectionBg = "var(--white)";
         }
-        
+
         const isDarkSection = false;
         const titleColor = isDarkSection ? "var(--white)" : "var(--color-text)";
         const descColor = isDarkSection ? "rgba(var(--white-rgb), 0.75)" : "var(--color-text-secondary)";
 
         return (
-        <section 
-          key={idx} 
-          id={section.id} 
-          className={`${styles.doctorsSection} ${isFaqs ? styles.faqSection : ""} ${isHospitals ? styles.hospitalsSection : ""}`} 
-          data-nav-theme={isDarkTheme ? "dark" : "light"} 
-          style={{ 
+        <section
+          key={idx}
+          id={section.id}
+          className={`${styles.doctorsSection} ${isFaqs ? styles.faqSection : ""} ${isHospitals ? styles.hospitalsSection : ""}`}
+          data-nav-theme={isDarkTheme ? "dark" : "light"}
+          style={{
             background: sectionBg,
             position: "relative"
           }}
         >
-          <div className="container">
+          {section.id !== "featured-doctors" && <div className="container">
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle} style={{ color: titleColor }}>
-                {section.id === "featured-doctors" ? section.title : (
-                  <TextSweepEffect
+                <TextSweepEffect
                     key={
                       section.id === "technology" || section.id === "tests" || section.id === "related-tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals"
                         ? `${section.id}-${activeCategory}`
@@ -2179,15 +2194,12 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                     delayMs={80}
                     finalColor={titleColor}
                   />
-                )}
               </h2>
-              {section.id === "featured-doctors" ? (
-                <p className={styles.sectionDesc} style={{ color: descColor }}>{section.desc}</p>
-              ) : section.id === "technology" || section.id === "tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals" ? (
+              {section.id === "technology" || section.id === "tests" || section.id === "doctor-overview" || section.id === "why-us" || section.id === "hospitals" ? (
                 <AnimatePresence mode="wait">
-                  <motion.p 
+                  <motion.p
                     key={activeCategory}
-                    className={styles.sectionDesc} 
+                    className={styles.sectionDesc}
                     style={{ color: descColor }}
                     initial={{ opacity: 0, y: 14, filter: "blur(6px)" }}
                     animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
@@ -2198,9 +2210,9 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                   </motion.p>
                 </AnimatePresence>
               ) : (
-                <motion.p 
-                  className={styles.sectionDesc} 
-                  style={{ color: descColor }}
+                <motion.p
+                  className={styles.sectionDesc}
+                  style={{ color: descColor, whiteSpace: "pre-line" }}
                   initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
                   whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   viewport={{ once: true, margin: "-100px" }}
@@ -2210,9 +2222,12 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 </motion.p>
               )}
             </div>
-          </div>
+          </div>}
           {section.id === "featured-doctors" ? (
-            <SpecialityFeaturedDoctors key={slug} slug={slug} isCardiac={isCardiac} />
+            <SpecialityFeaturedDoctors key={slug} slug={slug} isCardiac={isCardiac} heading={<>
+              <h2 className={styles.sectionTitle}>{section.title}</h2>
+              <p className={styles.sectionDesc}>{section.desc}</p>
+            </>} />
           ) : section.id === "related-treatments" ? (
             <div className={styles.subConditionsContainer} data-nav-theme="light">
               <div className={styles.subConditionsGrid}>
@@ -2263,8 +2278,8 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
               </div>
             </div>
           ) : section.id === "technology" ? (
-            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
-              <AdvanceTechnology mobileCarousel={isCoE} />
+            <div className={styles.technologyContent}>
+              <AdvanceTechnology mobileCarousel={isCoE} contained />
             </div>
           ) : section.id === "tests" || section.id === "related-tests" ? (
             <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
@@ -2290,7 +2305,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 const doctorList = isCardiac ? cardiacDoctorsData : doctors;
                 return (
                   <>
-                    <motion.div 
+                    <motion.div
                       ref={doctorsTrackRef}
                       className={styles.doctorsGridWrapper}
                       initial={{ opacity: 0, y: 20 }}
@@ -2307,20 +2322,21 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                     >
                       <div className={styles.refDoctorsGrid}>
                         {doctorList.map((doc, i) => (
-                          <div 
-                            key={i} 
-                            ref={(el) => { doctorCardRefs.current[i] = el; }}
+                          <div
+                            key={i}
+                            ref={(element) => registerDoctorCard(i, element)}
                             className={styles.refDoctorCard}
                           >
-                            <Image 
-                              src={doc.img} 
-                              alt={doc.name} 
-                              fill 
+                            <Image
+                              src={doc.img}
+                              alt={doc.name}
+                              fill
                               className={styles.refDocFullImage}
                               sizes="(max-width: 640px) 85vw, (max-width: 1024px) 50vw, (max-width: 1440px) 33vw, 25vw"
+                              loading="eager"
                             />
                             <div className={styles.refDocFullGradient} />
-                            
+
                             <div className={styles.refDocOverlayContent}>
                               <div className={styles.refDocBottomFlex}>
                                 <div className={styles.refDocTextCol}>
@@ -2338,15 +2354,11 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                                     {doc.loc}
                                   </div>
                                 </div>
-                                
-                                <Link 
-                                  href={`/doctors/${doc.id}`} 
+
+                                <Link
+                                  href={doctorCardBookingHref({ ...doc, hospital: doc.loc, speciality: doc.spec })}
                                   className={styles.refBookBtnWhite}
-                                  onClick={(e) => {
-                                    if (hasDraggedRef.current) {
-                                      e.preventDefault();
-                                    }
-                                  }}
+                                  onClick={preventDraggedDoctorClick}
                                 >
                                   Book
                                 </Link>
@@ -2359,36 +2371,20 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
 
                     {/* Responsive Carousel Controls (< 768px) - Patient Stories Nav Dots style */}
                     <div className={styles.doctorCarouselControls}>
-                      <div className={styles.doctorCarouselDots} role="tablist" aria-label="Doctors carousel pagination">
-                        {doctorList.map((_, idx) => (
-                          <button
-                            key={idx}
-                            type="button"
-                            role="tab"
-                            aria-selected={activeDoctorIndex === idx}
-                            aria-label={`Doctor ${idx + 1} of ${doctorList.length}`}
-                            className={`${styles.doctorCarouselDot} ${activeDoctorIndex === idx ? styles.doctorActiveDot : ""}`}
-                            onClick={() => scrollToDoctor(idx)}
-                          />
-                        ))}
-                      </div>
+                      <CarouselPagination count={doctorList.length} activeIndex={activeDoctorIndex} onSelect={scrollToDoctor} label="Doctor" />
                     </div>
                   </>
                 );
               })()}
 
-              <motion.div 
+              <motion.div
                 className={styles.doctorsViewMoreWrapper}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.5, delay: 0.2 }}
               >
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Link href="/doctors" className={styles.secondaryButton}>
-                    View all
-                  </Link>
-                </motion.div>
+                <SectionLink href="/doctors">View all doctors</SectionLink>
               </motion.div>
             </>
           ) : section.id === "doctor-overview" ? (
@@ -2399,7 +2395,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
               >
-                <div className={styles.edgeFadeWrap}><DoctorOverviewCarousel videos={isCardiac ? cardiacDoctorVideosList : undefined} /></div>
+                <DoctorOverviewCarousel videos={isCardiac ? cardiacDoctorVideosList : undefined} />
               </motion.div>
             </div>
           ) : section.id === "why-us" ? (
@@ -2421,15 +2417,15 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
             </div>
           ) : (
             <div className="container">
-              <motion.div 
-                style={{ 
-                  width: "100%", 
-                  height: "280px", 
-                  borderRadius: "var(--radius-xl)", 
-                  background: "var(--color-border-light)", 
-                  display: "flex", 
-                  alignItems: "center", 
-                  justifyContent: "center", 
+              <motion.div
+                style={{
+                  width: "100%",
+                  height: "280px",
+                  borderRadius: "var(--radius-xl)",
+                  background: "var(--color-border-light)",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
                   color: "var(--color-text-muted)",
                   fontSize: "var(--font-size-lg)",
                   fontWeight: 500,
@@ -2449,26 +2445,18 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
       })}
 
       {/* Sleek Medically Reviewed Band above footer */}
-      <MedicallyReviewedBand specialityName={currentSpec?.name || "Cancer Care / Oncology"} theme="light" />
+      <MedicallyReviewedBand specialityName={currentSpec?.name || "Cancer Care / Oncology"} reviewer={getSpecialityReviewer(resolvedSlug)} theme="light" />
 
       {/* Footer sentinel for hiding pinned bar */}
       <div ref={footerSentinelRef} style={{ height: "0px", width: "100%", pointerEvents: "none", opacity: 0 }} />
       </motion.div>
 
-      {/* Desktop quick clinical actions shared by speciality and COE detail pages */}
       <ClinicalFloatingSideActions
         consultHref="/book-an-appointment"
         conditionTitle={title}
-        hideOnMobile
-      />
-
-      {/* Mobile / MWeb Floating Action Dock */}
-      <SpecialityMobileBookingFAB
-        title={title}
-        subtitle="Expert clinical care"
-        phone="08067506836"
-        findSpecialistHref="/doctors"
-        isVisible={isFabVisible}
+        supportPhone="08067506836"
+        mobileConsultHref="/doctors"
+        mobileVisible={isFabVisible}
       />
     </div>
   );

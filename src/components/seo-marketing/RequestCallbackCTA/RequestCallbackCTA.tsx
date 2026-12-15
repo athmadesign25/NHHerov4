@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { PhoneCall, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import styles from "./RequestCallbackCTA.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 export default function RequestCallbackCTA() {
   const [submitted, setSubmitted] = useState(false);
@@ -35,16 +36,16 @@ export default function RequestCallbackCTA() {
       <form onSubmit={handleSubmit} className={styles.form}>
         <div className={styles.inputGroup}>
           <span className={styles.prefix}>+91</span>
-          <input 
-            type="tel" 
-            className={styles.input} 
-            placeholder="Enter mobile number" 
+          <input
+            type="tel"
+            className={styles.input}
+            placeholder="Enter mobile number"
             pattern="[0-9]{10}"
-            required 
+            required
           />
         </div>
         <button type="submit" className={styles.btn}>
-          <PhoneCall size={16} />
+          <CallIcon size={16} />
           Request a Callback
         </button>
       </form>

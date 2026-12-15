@@ -1598,7 +1598,7 @@
 
 @media (max-width: 1024px) {
   .statsGrid { grid-template-columns: repeat(2, 1fr); }
-  .subConditionsGrid { 
+  .subConditionsGrid {
     grid-template-columns: repeat(2, 1fr);
     gap: 16px;
   }
@@ -1633,7 +1633,7 @@
   .accordionItem { height: 80px; }
   .accordionItem.active { height: 400px; }
   .accordionItem:not(.active) .accordionTitle { writing-mode: horizontal-tb; transform: none; }
-  .subConditionsGrid { 
+  .subConditionsGrid {
     grid-template-columns: 1fr;
     gap: var(--space-14, 14px);
   }
@@ -1713,7 +1713,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  border-radius: 8px;
+  border-radius: var(--radius-lg);
   background: var(--navy-900);
   border: none;
   box-shadow: none;
@@ -1727,7 +1727,7 @@
 }
 
 .refDoctorCard:hover {
-  transform: translateY(-3px);
+  transform: translateY(-4px);
   border: none;
   box-shadow: 0 16px 36px -6px rgba(var(--black-rgb), 0.6);
 }
@@ -1756,16 +1756,18 @@
 .refDocFullGradient {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(var(--navy-900-rgb), 0.86) 0%,
-    rgba(var(--navy-900-rgb), 0.65) 24%,
-    rgba(var(--navy-900-rgb), 0.32) 42%,
-    rgba(var(--navy-900-rgb), 0.06) 55%,
-    rgba(var(--black-rgb), 0) 68%
-  );
+  background: var(--card-doctor-scrim);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+  -webkit-mask-image: var(--card-doctor-mask);
+  mask-image: var(--card-doctor-mask);
   pointer-events: none;
   z-index: 1;
+  transition: background var(--duration-base) var(--ease-out);
+}
+
+.refDoctorCard:hover .refDocFullGradient {
+  background: var(--card-scrim-hover);
 }
 
 .refDocOverlayContent {
@@ -2757,3 +2759,4 @@
   }
 }
 
+.technologyContent { width: 100%; min-width: 0; padding-inline: var(--library-gutter); }

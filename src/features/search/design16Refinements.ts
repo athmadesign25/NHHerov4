@@ -1,10 +1,11 @@
+import { isOneClinicLocation } from "./clinicLocations";
 import { searchDoctorsData } from "@/app/search/mockDoctors";
 import { appointmentDates, DESIGN16_BOOKING_DAYS, indiaAppointmentTimestamp, indiaClock, indiaDate } from "@/features/booking/appointmentTime";
 import { getDesign3BookingSlots } from "@/features/booking/design3Availability";
 import { design3CityDoctors } from "./design3CityDoctors";
 import { getCityId } from "@/lib/searchService";
 import { getDesign16HospitalPreview } from "./design16HospitalPreview";
-import { getDesign20VerifiedDoctor } from "./design20Directory";
+import { getDesign20VerifiedDoctor } from "@/features/clinical-library/features/search/design20Directory";
 import {
   doctorHospitals, filterDoctors, nextSlot, sortDoctors, withSelectedDoctorHospital,
   type ConsultationMode, type DoctorFilters, type DoctorListingItem, type DoctorSort,
@@ -45,7 +46,13 @@ function candidates(
 ) {
   return filterDoctors(doctors, { ...filters, availability: "any" }, mode, now)
     .filter((doctor) => !previouslyBooked || bookedIds.has(doctor.id))
-    .map((doctor) => withSelectedDoctorHospital(doctor, filters.hospitals));
+    .map((doctor) => {
+      if (!filters.oneClinic) return withSelectedDoctorHospital(doctor, filters.hospitals);
+      const hospitals = doctorHospitals(doctor).filter(location => isOneClinicLocation(location)
+        && (!filters.hospitals.length || filters.hospitals.includes(location)));
+      return { ...doctor, hospital: hospitals.includes(doctor.hospital) ? doctor.hospital : hospitals[0], hospitals,
+        practiceLocations: doctor.practiceLocations?.filter(location => hospitals.includes(location.hospital)) };
+    });
 }
 
 /** Unknown IDs retain only their advertised slot; a preview grid never supplies live availability. */

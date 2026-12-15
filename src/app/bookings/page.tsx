@@ -1,5 +1,6 @@
 "use client";
 
+import BookingAvatar from "@/features/booking/shared/BookingAvatar";
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -111,9 +112,7 @@ export default function BookingsPage() {
 
                 <div className={styles.cardBody}>
                   <div className={styles.doctorInfo}>
-                    <div className={styles.docAvatar}>
-                      {booking.doctor.charAt(4)}
-                    </div>
+                    <BookingAvatar name={booking.doctor} kind="doctor" />
                     <div>
                       <h3 className={styles.docName}>{booking.doctor}</h3>
                       <p className={styles.docSpec}>{booking.speciality}</p>

@@ -1,5 +1,7 @@
 "use client";
 
+import { compactLandingQuery } from "@/lib/landingLayout";
+
 import React, { useRef, useEffect, useState } from "react";
 import {
   motion,
@@ -8,8 +10,6 @@ import {
   animate,
   useInView,
 } from "framer-motion";
-import Image from "next/image";
-import cardStyles from "@/app/specialities/page.module.css";
 import styles from "./CentreOfExcellence.module.css";
 import { COE_SPECIALITIES as SPECIALITIES } from "@/data/specialities";
 
@@ -101,45 +101,41 @@ function SpecialityCardItem({ spec, screenMode = "desktop" }: { spec: typeof SPE
     <a
       ref={ref}
       aria-label={spec.name}
-      className={`${cardStyles.specialityCard} ${styles.specialityCard}`}
+      className={styles.specialityCard}
       href={spec.href}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <Image
-        fill
-        sizes="(max-width: 1024px) 50vw, 25vw"
+      <img
         alt={spec.name}
         loading="lazy"
         src={spec.img}
-        className={cardStyles.cardImage}
+        className={styles.cardImage}
       />
       {spec.video && (
         <video
           ref={videoRef}
           src={spec.video}
-          className={`${cardStyles.cardVideo} ${isHovered ? cardStyles.cardVideoActive : ""}`}
+          className={`${styles.cardVideo} ${isHovered ? styles.cardVideoActive : ""}`}
           muted
           loop
           playsInline
         />
       )}
-      <div className={cardStyles.cardOverlay} />
-
-      <div className={`${cardStyles.cardTextWrap} ${styles.cardTextWrap}`}>
+      <div className={styles.cardTextWrap}>
         {spec.stats && (
-          <div className={`${cardStyles.cardStats} ${styles.cardStats}`}>
-            <div className={cardStyles.metricValue}>{spec.stats.value}</div>
-            <div className={cardStyles.metricLabel}>{spec.stats.label}</div>
+          <div className={styles.cardStats}>
+            <div className={styles.metricValue}>{spec.stats.value}</div>
+            <div className={styles.metricLabel}>{spec.stats.label}</div>
           </div>
         )}
-        <div className={cardStyles.specialityNameRow}>
-          <span className={cardStyles.specialityName}>{spec.name}</span>
-          <ArrowRight className={`${cardStyles.nameArrow} ${styles.nameArrow}`} size={16} strokeWidth={2.5} />
+        <div className={styles.specialityNameRow}>
+          <span className={styles.specialityName}>{spec.name}</span>
+          <ArrowRight className={styles.nameArrow} size={16} strokeWidth={2.5} />
         </div>
-        <span className={`${cardStyles.cardAction} ${styles.cardAction}`}>
+        <span className={styles.cardAction}>
           Explore
-          <span className={cardStyles.actionUnderline} aria-hidden />
+          <span className={styles.actionUnderline} aria-hidden />
         </span>
       </div>
     </a>
@@ -220,8 +216,8 @@ export default function CentreOfExcellence() {
   useEffect(() => {
     const updateScreen = () => {
       const w = window.innerWidth;
-      if (w < 640) setScreenMode("mobile");
-      else if (w < 1024) setScreenMode("tablet");
+      if (w <= 640) setScreenMode("mobile");
+      else if (window.matchMedia(compactLandingQuery).matches) setScreenMode("tablet");
       else setScreenMode("desktop");
     };
     updateScreen();

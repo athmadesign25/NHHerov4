@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion, useIsPresent } from "framer-motion";
 import { ArrowLeft, ArrowRight, ChevronDown, User, TriangleAlert, Search } from "lucide-react";
-import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
 import { duration, ease } from "@/lib/motion";
 import { DESKTOP_NAV_ITEMS } from "./menu-data";
 import EditorialMegaMenu from "./EditorialMegaMenu";
@@ -18,18 +17,19 @@ import { mobileMenuLabel } from "./mobile-menu-label";
 import patterns from "./MobileMenuPatterns.module.css";
 import styles from "./MobileMegaMenu.module.css";
 import AccountMenu, { type AccountMember } from "../AccountMenu";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 type Page = "main" | "find-a-doctor" | "hospitals" | "specialities" | "health-library" | "about-us" | "specialty" | "city" | "condition" | "sunday" | "today" | "facility-hospitals" | "facility-clinics";
 const titles: Record<Page, string> = {
   main: "Navigation menu", "find-a-doctor": "Find a doctor", hospitals: "Hospitals & clinics", specialities: "Services",
   "health-library": "Health library", "about-us": "About us",
-  specialty: "Find a doctor by specialty", city: "Find a doctor by location", condition: "Find a doctor by disease / condition",
+  specialty: "Find a doctor by speciality", city: "Find a doctor by location", condition: "Find a doctor by disease / condition",
   sunday: "Find a doctor available on Sunday", today: "Find a doctor available today",
   "facility-hospitals": "Hospitals by location", "facility-clinics": "Clinics by location",
 };
-const descriptions = ["By specialty, city or condition", "Explore hospitals and clinics by city", "Specialist care, tests and more", "Articles, stories and videos", "Our people and our purpose"];
+const descriptions = ["By speciality, city or condition", "Explore hospitals and clinics by city", "Specialist care, tests and more", "Articles, stories and videos", "Our people and our purpose"];
 const doctorChoices: { page: Page; label: string }[] = [
-  { page: "specialty", label: "By specialty" }, { page: "city", label: "By location" },
+  { page: "specialty", label: "By speciality" }, { page: "city", label: "By location" },
   { page: "condition", label: "By disease / condition" }, { page: "sunday", label: "Doctors available on Sunday" },
   { page: "today", label: "Doctors available today" },
 ];
@@ -93,14 +93,14 @@ export default function MobileMegaMenu({ onClose, onLogin, loginOpen, isLoggedIn
     if (cityName) target.searchParams.set("location", cityName);
     return `${target.pathname}?${target.searchParams}`;
   };
-  const searchPlaceholder = directory ? "Search city or locality" : `Search ${page === "specialty" ? "specialties" : page === "condition" ? "conditions" : "cities"}`;
+  const searchPlaceholder = directory ? "Search city or locality" : `Search ${page === "specialty" ? "specialities" : page === "condition" ? "conditions" : "cities"}`;
 
   return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }} className={styles.menu} inert={!present} id="mobile-navigation-menu" data-lenis-prevent>
     {page !== "main" ? <div className={`${styles.heading} ${page === "hospitals" || page.startsWith("facility-") ? styles.facilityHeading : ""}`}>
       <button type="button" className={styles.back} onClick={back} aria-label="Back to previous menu"><ArrowLeft aria-hidden="true" /></button>
       <h2 ref={title} tabIndex={-1} id="mobile-menu-title">{titles[page]}</h2>
     </div> : <h2 ref={title} tabIndex={-1} id="mobile-menu-title" className={styles.visuallyHidden}>{titles.main}</h2>}
-    {searchable && <label className={styles.search}><Search aria-hidden="true" /><input aria-label={searchPlaceholder} placeholder={searchPlaceholder} value={query} onChange={e => setQuery(e.target.value)} /></label>}
+    {searchable && <label data-field-frame className={styles.search}><Search aria-hidden="true" /><input aria-label={searchPlaceholder} placeholder={searchPlaceholder} value={query} onChange={e => setQuery(e.target.value)} /></label>}
     <div className={styles.scroll} ref={panel}>
       <AnimatePresence initial={false} mode="wait" custom={direction}>
         <motion.div key={page} custom={direction} variants={{ enter: (d: number) => ({ opacity: 0, x: reduced ? 0 : d * 20 }), show: { opacity: 1, x: 0 }, exit: (d: number) => ({ opacity: 0, x: reduced ? 0 : d * -20 }) }} initial="enter" animate="show" exit="exit" transition={{ duration: reduced ? 0 : duration.base, ease: ease.out }}>
@@ -114,7 +114,7 @@ export default function MobileMegaMenu({ onClose, onLogin, loginOpen, isLoggedIn
             {labels.some(matches) ? <ul className={patterns.surface}>
               {labels.filter(matches).map(label => <li key={label}><Link className={patterns.link} href={doctorNavUrl(page === "specialty" ? "specialty" : page === "city" ? "location" : "condition", label)} onClick={onClose}>{page === "city" ? label : mobileMenuLabel(label)}</Link></li>)}
             </ul> : <p className={styles.empty}>No matches. Try another name.</p>}
-            <Link href={doctorNavUrl()} onClick={onClose} className={styles.viewAll}>View all {page === "specialty" ? "specialties" : "doctors"}</Link>
+            <Link href={doctorNavUrl()} onClick={onClose} className={styles.viewAll}>View all {page === "specialty" ? "specialities" : "doctors"}</Link>
           </>}
           {directory && <>
             <ul className={styles.list} aria-label={availability ? `${availabilityQuery} by city and locality` : "Hospitals by city and locality"}>
@@ -146,7 +146,7 @@ export default function MobileMegaMenu({ onClose, onLogin, loginOpen, isLoggedIn
     </div>
     <div className={styles.accountDock}>
       <div className={styles.contactActions}>
-        <a href="tel:18003090309" className={styles.callUs}><PhoneCall animate aria-hidden="true" />Call us</a>
+        <a href="tel:18003090309" className={styles.callUs}><CallIcon aria-hidden="true" />Call us</a>
         <Link href="/emergency" onClick={onClose} className={styles.emergency}><TriangleAlert aria-hidden="true" />Emergency</Link>
       </div>
       {isLoggedIn ? <AccountMenu mobile tone="light" memberId={memberId} members={members} memberLocked={memberLocked} onMemberChange={onMemberChange} onLogout={onLogout} onNavigate={onClose} /> : <button type="button" onClick={onLogin} className={styles.login}><User aria-hidden="true" />Login</button>}</div>

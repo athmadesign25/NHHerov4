@@ -1,49 +1,60 @@
 "use client";
 
+import SectionLink from "@/components/ui/SectionLink";
+import CarouselPagination from "@/components/ui/CarouselPagination";
+import RailScrollButton from "./RailScrollButton";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { useReducedMotion } from "framer-motion";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import { facilityCarouselSlides } from "@/components/facility/facilityCarouselSlides";
 import { HospitalCard } from "@/components/ui/HospitalCarousel";
 import carouselStyles from "@/components/ui/HospitalCarousel.module.css";
 import { HospitalItem } from "@/data/hospitalsData";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "./NearbyClinicalCarousels.module.css";
+import HorizontalMediaRail from "./HorizontalMediaRail";
 
-function useCarouselState(total: number, trackRef: React.RefObject<HTMLDivElement | null>) {
+function useCarouselShowingCount(total: number, trackRef: React.RefObject<HTMLDivElement | null>) {
+  const [shownCount, setShownCount] = useState(() => Math.min(3, total));
   const [activeIndex, setActiveIndex] = useState(0);
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
 
-  const syncActiveIndex = useCallback(() => {
+  const syncVisibleCount = useCallback(() => {
     const track = trackRef.current;
-    if (!track || total < 2) {
-      setActiveIndex(0);
+    if (!track || total === 0) {
+      setShownCount(0);
       return;
     }
-    const first = track.children[0] as HTMLElement;
-    const second = track.children[1] as HTMLElement;
-    const step = second.offsetLeft - first.offsetLeft;
-    const index = Math.round(track.scrollLeft / Math.max(step, 1));
-    setActiveIndex(Math.min(Math.max(index, 0), total - 1));
+    const slides = track.children;
+    if (!slides || slides.length === 0) return;
+    const firstSlide = slides[0] as HTMLElement;
+    const secondSlide = slides[1] as HTMLElement | undefined;
+    const step = secondSlide ? secondSlide.offsetLeft - firstSlide.offsetLeft : firstSlide.offsetWidth;
+    const visibleSlots = Math.max(1, Math.floor((track.clientWidth + 18) / Math.max(step, 1)));
+    const scrolledSlides = step > 0 ? Math.round(track.scrollLeft / step) : 0;
+    const nextShown = Math.min(total, Math.max(visibleSlots, scrolledSlides + visibleSlots));
+    setShownCount(nextShown);
+    setActiveIndex(Math.min(Math.max(scrolledSlides, 0), Math.max(0, total - 1)));
+    setAtStart(track.scrollLeft <= 1);
+    setAtEnd(track.scrollLeft >= track.scrollWidth - track.clientWidth - 1);
   }, [total, trackRef]);
 
-  const scrollToSlide = useCallback((idx: number) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const target = track.children[idx] as HTMLElement | undefined;
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
-      setActiveIndex(idx);
-    }
-  }, [trackRef]);
-
   useEffect(() => {
-    syncActiveIndex();
-    window.addEventListener("resize", syncActiveIndex, { passive: true });
-    return () => window.removeEventListener("resize", syncActiveIndex);
-  }, [syncActiveIndex]);
+    syncVisibleCount();
+    window.addEventListener("resize", syncVisibleCount, { passive: true });
+    return () => window.removeEventListener("resize", syncVisibleCount);
+  }, [syncVisibleCount]);
 
-  return { activeIndex, syncActiveIndex, scrollToSlide };
+  const scrollToSlide = (index: number) => {
+    const track = trackRef.current;
+    const target = track?.children[index] as HTMLElement | undefined;
+    if (track && target) track.scrollTo({ left: target.offsetLeft - (track.firstElementChild as HTMLElement).offsetLeft, behavior: "smooth" });
+    setActiveIndex(index);
+  };
+  return { shownCount, syncVisibleCount, atStart, atEnd, activeIndex, scrollToSlide };
 }
 
 export interface SpecialistCarouselItem {
@@ -53,6 +64,8 @@ export interface SpecialistCarouselItem {
   experience: string;
   hospital: string;
   image: string;
+  profileHref?: string;
+  actionHref?: string;
 }
 
 export interface NearbySpecialistsCarouselProps {
@@ -63,7 +76,12 @@ export interface NearbySpecialistsCarouselProps {
   specialityFilter?: string;
   directoryHref?: string;
   actionLabel?: string;
+  actionIcon?: React.ReactNode;
   defaultVisible?: boolean;
+  hideCount?: boolean;
+  sideControls?: boolean;
+  viewAllHref?: string;
+  sectionActions?: boolean;
 }
 
 export function NearbySpecialistsCarousel({
@@ -74,64 +92,49 @@ export function NearbySpecialistsCarousel({
   specialityFilter = "",
   directoryHref,
   actionLabel = "Book",
+  actionIcon,
+  hideCount = true,
+  sideControls = false,
+  viewAllHref,
+  sectionActions = false,
 }: NearbySpecialistsCarouselProps) {
   const trackRef = useRef<HTMLDivElement>(null);
-  const { activeIndex, syncActiveIndex, scrollToSlide } = useCarouselState(doctors.length, trackRef);
+  const reduced = useReducedMotion();
+  const { shownCount, syncVisibleCount, atStart, atEnd, activeIndex, scrollToSlide } = useCarouselShowingCount(doctors.length, trackRef);
   useCarouselPeekHint(trackRef, doctors.length);
-  if (!doctors.length) return null;
-
-  const doctorsHref = directoryHref ?? (specialityFilter ? `/doctors?speciality=${encodeURIComponent(specialityFilter)}` : undefined);
 
   const handleScroll = (direction: -1 | 1) => {
     const track = trackRef.current;
     if (!track) return;
     const scrollAmount = Math.max(track.clientWidth * 0.68, 280);
-    track.scrollBy({ left: direction * scrollAmount, behavior: "smooth" });
+    track.scrollBy({ left: direction * scrollAmount, behavior: reduced ? "auto" : "smooth" });
   };
 
-  return (
-    <section id={id} className={styles.carouselSection}>
-      <div className={styles.headerRow}>
-        <div className={styles.headerTextCol}>
-          <h2 className={styles.sectionTitle}>{title}</h2>
-          <p className={styles.sectionSubtitle}>{subtitle}</p>
-        </div>
+  const controls = (<div className={styles.controlsCol}>
+          {!hideCount && doctors.length > 0 && (
+            <span className={styles.resultsCountText}>
+              Showing <strong>{shownCount}</strong> of <strong>{doctors.length}</strong>
+            </span>
+          )}
 
-        {doctors.length > 1 && (
-          <div className={styles.controlsCol}>
-            <div className={styles.arrowsGroup}>
-              <button
-                type="button"
-                className={styles.navArrowBtn}
-                onClick={() => handleScroll(-1)}
-                aria-label="Previous specialists"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                type="button"
-                className={styles.navArrowBtn}
-                onClick={() => handleScroll(1)}
-                aria-label="Next specialists"
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
+          <div className={styles.arrowsGroup}>
+            <RailScrollButton direction="previous" placement="top" aria-label="Previous specialists" onClick={() => handleScroll(-1)} disabled={atStart} />
+            <RailScrollButton direction="next" placement="top" aria-label="Next specialists" onClick={() => handleScroll(1)} disabled={atEnd} />
           </div>
-        )}
-      </div>
+        </div>);
 
-      <div ref={trackRef} className={styles.carouselTrack} onScroll={syncActiveIndex}>
-        {doctors.map((doc, idx) => (
+  const doctorCards = doctors.map((doc, idx) => (
           <div key={`${doc.name}-${idx}`} className={styles.carouselSlide}>
-            <div className={styles.doctorCard}>
-              <Image
-                src={doc.image || "/doctors/doc_vivek.jpg"}
+            <div className={`${styles.doctorCard} ${doc.profileHref ? styles.linkedDoctorCard : ""}`}>
+              {doc.profileHref && <Link href={doc.profileHref} className={styles.doctorProfileLink} aria-label={`View ${doc.name}’s profile`} />}
+              {doc.image ? <Image
+                src={doc.image}
                 alt={doc.name}
                 fill
                 sizes="(max-width: 640px) 80vw, 300px"
                 className={styles.doctorImage}
-              />
+                loading="eager"
+              /> : <div className={styles.doctorInitials} aria-hidden="true">{doc.name.replace(/^Dr\.?\s*/i, "").split(/\s+/).slice(0, 2).map(part => part[0]).join("")}</div>}
               <div className={styles.doctorSoftScrim} />
               <div className={styles.doctorOverlayContent}>
                 <div className={styles.doctorBottomFlex}>
@@ -148,54 +151,61 @@ export function NearbySpecialistsCarousel({
                     </div>
                   </div>
 
-                  <Link
-                    href={doctorsHref ?? `/doctors?search=${encodeURIComponent(doc.name)}`}
-                    className={styles.bookBtn}
-                  >
-                    {actionLabel}
-                  </Link>
+                  {doc.actionHref?.startsWith("tel:") ? <a href={doc.actionHref} className={styles.bookBtn} aria-label={`Call about ${doc.name}`}>
+                    {actionIcon}<span>{actionLabel}</span>
+                  </a> : <Link href={doc.actionHref ?? directoryHref ?? doctorCardBookingHref(doc)} className={styles.bookBtn}>
+                    {actionIcon}<span>{actionLabel}</span>
+                  </Link>}
                 </div>
               </div>
             </div>
           </div>
-        ))}
+        ));
+
+  return (
+    <section id={id} className={`${styles.carouselSection} ${sideControls ? styles.sideControls : ""}`}>
+      <div className={styles.headerRow}>
+        <div className={styles.headerTextCol}>
+          <h2 id={`${id}-heading`} className={styles.sectionTitle}>{title}</h2>
+          <p className={styles.sectionSubtitle}>{subtitle}</p>
+        </div>
+
+        {!sideControls && controls}
       </div>
 
-      {doctors.length > 1 && (
-        <div className={styles.mobileDotsRow} role="tablist" aria-label="Specialists pagination">
-          {doctors.map((_, idx) => (
-            <button
-              key={idx}
-              type="button"
-              role="tab"
-              aria-selected={activeIndex === idx}
-              aria-label={`Doctor ${idx + 1} of ${doctors.length}`}
-              className={`${styles.mobileDot} ${activeIndex === idx ? styles.mobileDotActive : ""}`}
-              onClick={() => scrollToSlide(idx)}
-            />
-          ))}
-        </div>
-      )}
+      {sideControls ? <div className={styles.edgeSpecialists}><HorizontalMediaRail
+        id={`${id}-rail`} labelledBy={`${id}-heading`} itemLabel="specialists" variant="edge" pagination>{doctorCards}</HorizontalMediaRail></div> : <div ref={trackRef} className={styles.carouselTrack} onScroll={syncVisibleCount}>
+        {doctorCards}
+      </div>}
 
-      <div className={styles.footerLinkRow}>
-        <Link
-          href={doctorsHref ?? "/doctors"}
-          className={styles.viewAllTextLink}
+      {!sideControls && <div className={styles.mobileDotsRow}>
+        <CarouselPagination count={doctors.length} activeIndex={activeIndex} onSelect={scrollToSlide} label="Specialist" />
+      </div>}
+      <div className={`${styles.footerLinkRow} ${sectionActions ? styles.sectionActionFooter : ""}`}>
+        <SectionLink
+          href={
+            viewAllHref ?? directoryHref ?? (specialityFilter
+              ? `/doctors?speciality=${encodeURIComponent(specialityFilter)}`
+              : "/doctors")
+          }
         >
-          <span>View All Doctors</span>
-        </Link>
+          View all doctors
+        </SectionLink>
       </div>
     </section>
   );
 }
 
-export type NearbyCareCentresCarouselProps = {
+export interface NearbyCareCentresCarouselProps {
   id?: string;
   title?: string;
   subtitle?: string;
   hospitals: HospitalItem[];
   cardVariant?: "carousel" | "directory";
-};
+  viewAllHref?: string;
+  headerAction?: React.ReactNode;
+  controlsPosition?: "header" | "footer";
+}
 
 export function NearbyCareCentresCarousel({
   id = "hospitals",
@@ -203,15 +213,16 @@ export function NearbyCareCentresCarousel({
   subtitle = "Explore our multiple tertiary hospitals and specialized clinics across Bangalore and the Narayana Health network.",
   hospitals,
   cardVariant = "carousel",
+  viewAllHref = "/hospitals-clinics",
+  headerAction,
+  controlsPosition = "header",
 }: NearbyCareCentresCarouselProps) {
   const cards = cardVariant === "directory"
     ? facilityCarouselSlides(hospitals)
-    : hospitals.map((hospital, index) => ({
-        id: hospital.id,
-        card: <HospitalCard hosp={hospital} cardIndex={index} isLight className={carouselStyles.cardCompact} />,
-      }));
+    : hospitals.map((hospital, index) => ({ id: hospital.id,
+        card: <HospitalCard hosp={hospital} cardIndex={index} isLight className={carouselStyles.cardCompact} /> }));
   const trackRef = useRef<HTMLDivElement>(null);
-  const { activeIndex, syncActiveIndex, scrollToSlide } = useCarouselState(cards.length, trackRef);
+  const { syncVisibleCount, atStart, atEnd, activeIndex, scrollToSlide } = useCarouselShowingCount(cards.length, trackRef);
   if (!cards.length) return null;
 
   const handleScroll = (direction: -1 | 1) => {
@@ -221,66 +232,39 @@ export function NearbyCareCentresCarousel({
     track.scrollBy({ left: direction * scrollAmount, behavior: "smooth" });
   };
 
+  const controls = (
+    <div className={styles.controlsCol}>
+          <div className={styles.arrowsGroup}>
+            <RailScrollButton direction="previous" placement="top" aria-label="Previous care centres" onClick={() => handleScroll(-1)} disabled={atStart} />
+            <RailScrollButton direction="next" placement="top" aria-label="Next care centres" onClick={() => handleScroll(1)} disabled={atEnd} />
+          </div>
+        </div>
+  );
+
   return (
-    <section id={id} className={styles.carouselSection}>
+    <section id={id} className={`${styles.carouselSection} ${controlsPosition === "footer" ? styles.footerControlsLayout : ""}`}>
       <div className={styles.headerRow}>
         <div className={styles.headerTextCol}>
           <h2 className={styles.sectionTitle}>{title}</h2>
           <p className={styles.sectionSubtitle}>{subtitle}</p>
         </div>
 
-        {cards.length > 1 && (
-          <div className={styles.controlsCol}>
-            <div className={styles.arrowsGroup}>
-              <button
-                type="button"
-                className={styles.navArrowBtn}
-                onClick={() => handleScroll(-1)}
-                aria-label="Previous care centres"
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <button
-                type="button"
-                className={styles.navArrowBtn}
-                onClick={() => handleScroll(1)}
-                aria-label="Next care centres"
-              >
-                <ChevronRight size={18} />
-              </button>
-            </div>
-          </div>
-        )}
+        {headerAction}
+        {controlsPosition === "header" && controls}
       </div>
 
-      <div ref={trackRef} className={styles.carouselTrack} onScroll={syncActiveIndex}>
+      <div ref={trackRef} className={styles.carouselTrack} onScroll={syncVisibleCount}>
         {cards.map(({ id, card }) => (
-          <div key={id} className={styles.carouselSlide}>
-            {card}
-          </div>
+          <div key={id} className={styles.carouselSlide}>{card}</div>
         ))}
       </div>
 
-      {cards.length > 1 && (
-        <div className={styles.mobileDotsRow} role="tablist" aria-label="Care centres pagination">
-          {cards.map(({ id }, idx) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={activeIndex === idx}
-              aria-label={`Care centre ${idx + 1} of ${cards.length}`}
-              className={`${styles.mobileDot} ${activeIndex === idx ? styles.mobileDotActive : ""}`}
-              onClick={() => scrollToSlide(idx)}
-            />
-          ))}
-        </div>
-      )}
-
-      <div className={styles.footerLinkRow}>
-        <Link href="/hospitals-clinics" className={styles.viewAllTextLink}>
-          <span>Explore All Care Centres</span>
-        </Link>
+      {cards.length > 1 && <div className={styles.mobileDotsRow} role="tablist" aria-label="Care centres pagination">
+        {cards.map((slide, index) => <button key={slide.id} type="button" role="tab" aria-selected={activeIndex === index} aria-label={`Care centre ${index + 1} of ${cards.length}`} className={`${styles.mobileDot} ${activeIndex === index ? styles.mobileDotActive : ""}`} onClick={() => scrollToSlide(index)} />)}
+      </div>}
+      <div className={`${styles.footerLinkRow} ${controlsPosition === "footer" ? styles.footerWithControls : ""}`}>
+        <SectionLink href={viewAllHref}>Explore all care centres</SectionLink>
+        {controlsPosition === "footer" && controls}
       </div>
     </section>
   );
