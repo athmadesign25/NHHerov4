@@ -330,7 +330,7 @@ export default function AcademicsPage() {
                   <span><Clock aria-hidden="true" />{p.duration}</span>
                   <span><Users aria-hidden="true" />{p.audience}</span>
                 </div>
-                <SectionLink href="/contact-us" className={styles.programLink}>View details</SectionLink>
+                <SectionLink href={`/academics/${p.id}`} className={styles.programLink}>View details</SectionLink>
               </li>
             ))}
           </ul>

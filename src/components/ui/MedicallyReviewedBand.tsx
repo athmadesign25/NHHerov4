@@ -13,6 +13,12 @@ export interface DoctorReviewer {
   image: string;
   reviewDate?: string;
   articleSlug?: string;
+  /** Hospital or unit the reviewer practises at. */
+  unit?: string;
+  /** Years of experience as written on the doctor's profile, e.g. "24+ yrs". */
+  experience?: string;
+  /** Overrides the default /doctors/<name> profile link. */
+  profileHref?: string;
 }
 
 export interface MedicallyReviewedBandProps {
@@ -22,6 +28,8 @@ export interface MedicallyReviewedBandProps {
   theme?: "light" | "dark";
   fluid?: boolean;
   id?: string;
+  /** Page explaining how clinical content is reviewed. */
+  reviewProcessHref?: string;
 }
 
 const DEFAULT_REVIEWER: DoctorReviewer = {
@@ -33,6 +41,9 @@ const DEFAULT_REVIEWER: DoctorReviewer = {
   reviewDate: "November 2026",
 };
 
+/** Dr. Uthappa PM reviews on behalf of the Office of the Group Chief Medical Director. */
+const isGroupCmdReviewer = (name: string) => /uthappa/i.test(name);
+
 export default function MedicallyReviewedBand({
   specialityName = "Cancer Care",
   reviewer = DEFAULT_REVIEWER,
@@ -40,12 +51,31 @@ export default function MedicallyReviewedBand({
   theme = "light",
   fluid = false,
   id,
+  reviewProcessHref = "/clinical-review-process",
 }: MedicallyReviewedBandProps) {
   const isLight = theme === "light";
   const profilePath = `/doctors/${doctorNameSlug(reviewer.name)}`;
-  const profileHref = reviewer.articleSlug
+  const profileHref = reviewer.profileHref ?? (reviewer.articleSlug
     ? `${profilePath}?article=${encodeURIComponent(reviewer.articleSlug)}`
-    : profilePath;
+    : profilePath);
+
+  const groupCmd = isGroupCmdReviewer(reviewer.name);
+  const reviewStatement = groupCmd
+    ? "This page has been clinically reviewed by Dr. Uthappa PM and the Office of the Group Chief Medical Director, in consultation with the relevant specialty teams at Narayana Health."
+    : `This page has been clinically reviewed by ${[reviewer.name, reviewer.designation, reviewer.specialty].filter(Boolean).join(", ")}, Narayana Health, along with the Office of the Group Chief Medical Director.`;
+
+  // Shown under the reviewer's name. Case 2 (Dr. Uthappa) shows only his role; case 1 shows the full credentials.
+  const years = reviewer.experience?.replace(/\s*yrs?\.?$/i, "");
+  // Three lines in all with the name: the name row, then two credential lines.
+  // Each line is a list of parts; parts on one line are split by a vertical divider.
+  const credentialLines: string[][] = groupCmd
+    ? [["Group Chief Medical Director, Narayana Health"]]
+    : [
+        [[reviewer.designation, reviewer.specialty].filter(Boolean).join(", "), reviewer.unit ?? ""],
+        [reviewer.qualifications ?? "", years ? `${years} years of experience` : ""],
+      ]
+        .map((parts) => parts.filter(Boolean))
+        .filter((parts) => parts.length > 0);
 
   return (
     <div
@@ -65,7 +95,7 @@ export default function MedicallyReviewedBand({
                 <span className={styles.reviewLabel}>Medically Reviewed</span>
               </div>
               <span className={styles.reviewDate}>
-                Verified • {reviewer.reviewDate || "October 2024"}
+                Last reviewed: {reviewer.reviewDate || "October 2024"}
               </span>
             </div>
           </div>
@@ -87,20 +117,33 @@ export default function MedicallyReviewedBand({
             <div className={styles.doctorDetails}>
               <div className={styles.nameRow}>
                 <h4 className={styles.docName}>{reviewer.name}</h4>
-                {reviewer.qualifications && (
-                  <span className={styles.docQual}>{reviewer.qualifications}</span>
-                )}
+                <SectionLink href={profileHref} className={styles.profileLink} surface={isLight ? "light" : "dark"}
+                  aria-label={`View profile of ${reviewer.name}`}>
+                  View profile
+                </SectionLink>
               </div>
-              <p className={styles.docRole}>
-                <span className={styles.designation}>{reviewer.designation}</span>
-                <span className={styles.bullet} aria-hidden>•</span>
-                <span className={styles.department}>{reviewer.specialty}</span>
-              </p>
-              <SectionLink href={profileHref} className={styles.profileLink} surface={isLight ? "light" : "dark"}
-                aria-label={`View profile of ${reviewer.name}`}>
-                View profile
-              </SectionLink>
+              <ul className={styles.docCredentials}>
+                {credentialLines.map((parts) => (
+                  <li key={parts.join("|")}>
+                    {parts.map((part, i) => (
+                      <React.Fragment key={part}>
+                        {i > 0 && <span className={styles.credentialDivider} aria-hidden />}
+                        <span>{part}</span>
+                      </React.Fragment>
+                    ))}
+                  </li>
+                ))}
+              </ul>
             </div>
+          </div>
+
+          <div className={styles.reviewNote}>
+            <p className={styles.reviewStatement}>{reviewStatement}</p>
+            <p className={styles.reviewMeta}>
+              <SectionLink href={reviewProcessHref} className={styles.reviewProcessLink} surface={isLight ? "light" : "dark"}>
+                Our clinical review process
+              </SectionLink>
+            </p>
           </div>
         </div>
       </div>

@@ -1,12 +1,13 @@
 "use client";
 
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ChevronDown, FileText, Globe, Mail, MapPin } from "lucide-react";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import { STAKEHOLDER_RELATIONS_HERO, STAKEHOLDER_RELATIONS_SECTIONS, type ContactLink, type YearGroup } from "@/data/stakeholderRelationsData";
+import { STAKEHOLDER_RELATIONS_HERO, STAKEHOLDER_RELATIONS_SECTIONS, stakeholderDocPath, type ContactLink, type YearGroup } from "@/data/stakeholderRelationsData";
 import styles from "./StakeholderRelations.module.css";
 import CallIcon from "@/components/ui/icons/CallIcon";
 
@@ -60,7 +61,7 @@ function sentenceCase(text: string): string {
   });
 }
 
-function YearAccordion({ items }: { items: YearGroup[] }) {
+function YearAccordion({ items, sectionId }: { items: YearGroup[]; sectionId: string }) {
   // One card open at a time; opening another closes the current one
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   return (
@@ -88,16 +89,14 @@ function YearAccordion({ items }: { items: YearGroup[] }) {
                       <ul className={styles.docList}>
                         {g.docs.map((d, di) => (
                           <li key={di}>
-                            <a
-                              href={d.href}
+                            <Link
+                              href={stakeholderDocPath(sectionId, d.href, y.label, d.name)}
                               className={styles.docLink}
-                              target="_blank"
-                              rel="noopener noreferrer"
                               tabIndex={isOpen ? 0 : -1}
                             >
                               <FileText size={16} aria-hidden="true" />
                               <span>{d.name}</span>
-                            </a>
+                            </Link>
                           </li>
                         ))}
                       </ul>
@@ -406,7 +405,7 @@ export default function StakeholderRelationsPage() {
                 <p key={i} className={styles.bodyText}>{p}</p>
               ))}
               {s.blocks?.map((b, i) => {
-                if (b.type === "years") return <YearAccordion key={`${s.id}-${i}`} items={b.items} />;
+                if (b.type === "years") return <YearAccordion key={`${s.id}-${i}`} items={b.items} sectionId={s.id} />;
                 if (b.type === "committees")
                   return (
                     <div key={i} className={styles.committeeGrid}>
