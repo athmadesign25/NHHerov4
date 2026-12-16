@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Home, Search, Calendar, Phone } from "lucide-react";
+import { Home, Search, Calendar } from "lucide-react";
 import styles from "./not-found.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 export default function NotFound() {
   return (
@@ -29,7 +30,7 @@ export default function NotFound() {
         </div>
 
         <div className={styles.helpRow}>
-          <Phone size={14} color="var(--color-emergency, #ED1C24)" />
+          <CallIcon size={14} color="var(--color-emergency, #ED1C24)" />
           <span>
             24x7 Emergency Assistance:{" "}
             <a href="tel:18003090309" className={styles.emergencyPhone}>

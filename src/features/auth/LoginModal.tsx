@@ -32,9 +32,10 @@ interface LoginModalProps {
   /** Accept any complete OTP only in explicitly opted-in design previews. */
   previewOtp?: boolean;
   sharedBackdrop?: boolean;
+  description?: string;
 }
 
-export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuccess, manageFocus = false, purpose = "booking", previewOtp = false, sharedBackdrop = false }: LoginModalProps) {
+export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuccess, manageFocus = false, purpose = "booking", previewOtp = false, sharedBackdrop = false, description }: LoginModalProps) {
   const reduced = useReducedMotion();
   const mobile = useAppointmentSheetViewport();
   const acceptsPreviewOtp = DESIGN_PREVIEW_ENABLED && previewOtp;
@@ -305,7 +306,7 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
             <div className={styles.body}>
               <div className={styles.intro}>
                 <p>
-                  {purpose === "history" ? "Sign in to see doctors you’ve consulted before." : "Sign in to manage appointments, access reports, and stay connected with your doctors."}
+                  {description ?? (purpose === "history" ? "Sign in to see doctors you’ve consulted before." : "Sign in to manage appointments, access reports, and stay connected with your doctors.")}
                 </p>
               </div>
 
@@ -403,24 +404,6 @@ export default function LoginModal({ isOpen, onClose, onExitComplete, onLoginSuc
                 {termsError && <p id={`${termsId}-error`} className={styles.termsError} role="alert">Please agree to the Terms of Use and Privacy Notice to continue.</p>}
               </div>
 
-              {/* Divider */}
-              {purpose !== "history" && activeTab === "email" && <>
-              <div className={styles.methodDivider}>OR</div>
-
-              {/* Google Button */}
-              <button
-                type="button"
-                onClick={completeLogin}
-                className={styles.googleAction}
-
-              >
-                <img
-                  src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-                  alt=""
-                />
-                Sign in with Google
-              </button>
-              </>}
 
                 </>
               ) : (

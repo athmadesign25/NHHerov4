@@ -1,5 +1,6 @@
 "use client";
 
+import { isHomeRoute } from "@/lib/homeRoutes";
 import styles from "./HeroLogoSpotlight.module.css";
 
 // Scope the experiment to care discovery. A route must also have a media hero;
@@ -11,7 +12,7 @@ const HERO_ROUTES = [
 ];
 
 export function hasHeroLogoSpotlight(pathname: string) {
-  return pathname === "/" || /^\/[^/]+\/emergency-medicine\/?$/.test(pathname)
+  return isHomeRoute(pathname) || /^\/[^/]+\/emergency-medicine\/?$/.test(pathname)
     || HERO_ROUTES.some(route => pathname === route || pathname.startsWith(`${route}/`));
 }
 

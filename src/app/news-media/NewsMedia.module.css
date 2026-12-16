@@ -34,24 +34,10 @@
   outline: var(--space-2) solid var(--white);
   outline-offset: var(--space-2);
 }
+/* Mobile: same layout as the facility hero — the button on its own row, the photo strip (arrows + thumbnails) full width on the next row. */
 @media (max-width: 768px) {
-  .previewStrip { padding-block: var(--space-2); }
-}
-@media (max-width: 640px) {
-  .previewStrip { padding-block: 0; }
-  .previewStrip button:is(:focus-visible, [aria-pressed="true"])::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border: var(--space-2) solid var(--white);
-    border-radius: inherit;
-    pointer-events: none;
-  }
-  .previewStrip button:not([aria-pressed]) { display: none; }
-  .previews button {
-    min-inline-size: calc(var(--space-40) + var(--space-4));
-    min-block-size: calc(var(--space-40) + var(--space-4));
-  }
+  .previews { flex: 1 1 100%; margin-top: var(--space-4); }
+  .previewStrip { flex: 0 1 auto; max-width: 100%; padding: var(--space-4) 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   .playback { display: none; }

@@ -3,8 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, Check, ChevronDown, Clock, Filter, GraduationCap, MapPin, Search, Users, X } from "lucide-react";
+import { Check, ChevronDown, Clock, Filter, GraduationCap, MapPin, Search, Users, X } from "lucide-react";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
+import SectionLink from "@/components/ui/SectionLink";
 import SearchDialog from "@/app/search/designs/d3/SearchDialog";
 import chip from "@/app/search/doctors/DoctorControlChip.module.css";
 import doctor from "@/app/search/doctors/DoctorFilters.module.css";
@@ -329,9 +330,7 @@ export default function AcademicsPage() {
                   <span><Clock aria-hidden="true" />{p.duration}</span>
                   <span><Users aria-hidden="true" />{p.audience}</span>
                 </div>
-                <Link href="/contact-us" className={styles.programLink}>
-                  View details <ArrowRight aria-hidden="true" />
-                </Link>
+                <SectionLink href="/contact-us" className={styles.programLink}>View details</SectionLink>
               </li>
             ))}
           </ul>

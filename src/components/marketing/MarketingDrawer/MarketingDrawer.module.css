@@ -191,14 +191,14 @@
   text-decoration: none;
   border: 1px solid transparent;
   --shadow-rgb: var(--blue-brand-rgb);
-  background: var(--blue-brand);
+  background: var(--gradient-primary);
   color: var(--color-text-inverse);
   box-shadow: var(--elevation-2);
   transition: background var(--duration-base) var(--ease-out),
     box-shadow var(--duration-base) var(--ease-out);
 }
 .cta:hover {
-  background: var(--blue-700);
+  background: var(--gradient-primary-hover);
   box-shadow: var(--elevation-3);
 }
 

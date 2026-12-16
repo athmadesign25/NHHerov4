@@ -458,38 +458,13 @@
   margin-top: 4px;
 }
 
-/* Matching the specialty page heroButton style (.heroButton) */
+/* Shared action button: glass secondary (dark), md, on the card photo. */
 .bookBtn {
+  composes: dark md from "./SectionButton.module.css";
   flex: 1;
   position: relative;
   z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-  height: 48px;
-  padding: 0 24px;
-  box-sizing: border-box;
-  border-radius: var(--radius-sm);
-  border: 1.5px solid rgba(var(--white-rgb), 0.5);
-  background: rgba(var(--white-rgb), 0.06);
-  color: var(--white);
-  font-family: var(--font-family);
-  font-size: var(--font-size-base);
-  font-weight: 600;
-  cursor: pointer;
-  text-decoration: none;
-  backdrop-filter: blur(var(--blur-sm));
-  -webkit-backdrop-filter: blur(var(--blur-sm));
-  box-shadow: var(--elevation-1);
-  transition: background var(--duration-base) var(--ease-out), border-color var(--duration-base) var(--ease-out), transform var(--duration-base) var(--ease-out), box-shadow var(--duration-base) var(--ease-out);
-}
-
-.bookBtn:hover {
-  background: rgba(var(--white-rgb), 0.14);
-  border-color: var(--white);
-  transform: translateY(-2px);
-  box-shadow: var(--elevation-2);
+  white-space: nowrap;
 }
 
 .callBtn {
@@ -535,14 +510,17 @@
     font-size: var(--font-size-sm);
     -webkit-line-clamp: 2;
   }
-  .bookBtn {
-    background: var(--white);
-    border-color: var(--white);
-    color: var(--color-primary, var(--blue-brand));
-    font-size: var(--font-size-sm);
-    height: 44px;
-    padding: 0 16px;
-    white-space: nowrap;
+  /* Narrower cards: the lone booking action turns solid white (the base's white variant), sm. */
+  .bookBtn.bookBtn {
+    --section-action-text: var(--color-primary);
+    --section-action-bg: var(--white);
+    --section-action-border: var(--white);
+    --section-action-hover-bg: rgba(var(--white-rgb), 0.9);
+    --section-action-hover-border: rgba(var(--white-rgb), 0.9);
+    --section-action-shadow: var(--elevation-2);
+    --section-button-height: calc(var(--space-40) + var(--space-4));
+    --section-button-padding: var(--space-16);
+    --section-button-font-size: var(--font-size-sm);
   }
   .callBtn {
     width: 44px;
@@ -562,10 +540,7 @@
 }
 
 @media (max-width: 480px) {
-  .bookBtn {
-    font-size: var(--font-size-sm);
-    padding: 0 12px;
-  }
+  .bookBtn.bookBtn { --section-button-padding: var(--space-12); }
 }
 
 /* ─── Light Mode Variant (Design 2) using Design Tokens ─── */
@@ -617,7 +592,7 @@
 .cardCompact .hospitalTitle { font-size: var(--font-size-base); line-height: var(--leading-snug); }
 .cardCompact .hospitalAddress { font-size: var(--font-size-xs); line-height: var(--leading-body); }
 .cardCompact .cardBody { padding: var(--space-16); }
-.cardCompact .bookBtn { padding-inline: var(--space-12); font-size: var(--font-size-xs); min-width: 0; }
+.cardCompact .bookBtn.bookBtn { --section-button-padding: var(--space-12); --section-button-font-size: var(--font-size-xs); min-width: 0; }
 .cardCompact .callBtn { width: calc(var(--space-40) + var(--space-4)); height: calc(var(--space-40) + var(--space-4)); }
 @media (max-width: 768px) {
   .card.cardGrid { height: calc(calc(var(--space-40) + var(--space-4)) * 10); }

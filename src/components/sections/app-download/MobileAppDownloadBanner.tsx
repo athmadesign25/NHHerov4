@@ -1,5 +1,7 @@
 "use client";
 
+import { compactLandingQuery } from "@/lib/landingLayout";
+
 import { useState, useEffect, useRef } from "react";
 import {
   motion,
@@ -270,7 +272,7 @@ export default function MobileAppDownloadBanner() {
   // Below desktop, the scroll-jacked pin/travel is disabled (per project
   // rule against scroll-driven animation on mobile) — everything just
   // renders in its settled, fully-matured state statically. Checks
-  // window.innerWidth directly (rather than branching on the isDesktopFX
+  // the layout media query directly (rather than branching on the isDesktopFX
   // state in a separate effect keyed off it) because that second effect
   // would otherwise run once on mount with isDesktopFX's stale initial
   // value (false) before this effect's own setIsDesktopFX(true) had
@@ -279,7 +281,7 @@ export default function MobileAppDownloadBanner() {
   // digital-twin entry before it had ever been seen.
   useEffect(() => {
     const check = () => {
-      const desktop = window.innerWidth > 1024;
+      const desktop = !window.matchMedia(compactLandingQuery).matches;
       setIsDesktopFX(desktop);
       if (!desktop) {
         phaseRef.current = "matured";

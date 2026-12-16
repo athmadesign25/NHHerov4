@@ -3,7 +3,7 @@
 import { useState, useEffect, useLayoutEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import LoginModal from "@/features/auth/NavbarLoginModal";
+import LoginModal from "@/features/auth/LoginModal";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import AccountMenu from "./AccountMenu";
 import HeroTopAtmosphere from "@/components/ui/HeroTopAtmosphere";
@@ -13,8 +13,10 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronDown, Search, Menu, X } from "lucide-react";
 import { duration } from "@/lib/motion";
+import { isHomeRoute } from "@/lib/homeRoutes";
 import styles from "./Navbar.module.css";
 import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
+import CallIcon from "@/components/ui/icons/CallIcon";
 import { TriangleAlert } from "@/components/animate-ui/icons/hugeicons/triangle-alert";
 
 import MobileMegaMenu from "./navigation/MobileMegaMenu";
@@ -25,7 +27,7 @@ const MotionLink = motion.create(Link);
 
 export default function Navbar() {
   const pathname = usePathname();
-  const preservePageNavigation = pathname === "/" || pathname.startsWith("/emergency") || pathname.endsWith("/emergency-medicine");
+  const preservePageNavigation = isHomeRoute(pathname) || pathname.startsWith("/emergency") || pathname.endsWith("/emergency-medicine");
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
@@ -77,7 +79,7 @@ export default function Navbar() {
       if (!nav || !firstLink) return;
       const inset = firstLink.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(firstLink).paddingLeft);
       nav.style.setProperty("--desktop-menu-inset", `${inset}px`);
-      if (window.innerWidth < 1100) closeDropdown();
+      if (window.matchMedia("(width < 1100px)").matches) closeDropdown();
       else setIsMobileMenuOpen(false);
     };
     measure();
@@ -278,6 +280,7 @@ export default function Navbar() {
     <nav
       ref={navRef}
       data-site-nav
+      data-align-to-page={!isHomeRoute(pathname) || undefined}
       data-nav-hidden={!isVisible && !activeDropdown ? "true" : "false"}
       role={isMobileMenuOpen ? "dialog" : undefined}
       aria-modal={isMobileMenuOpen || undefined}
@@ -392,7 +395,8 @@ export default function Navbar() {
           <div className={styles.mobileActionGroup}>
             {!isMobileMenuOpen && <>
               <motion.a href="tel:08067506836" className={`${styles.desktopCallUs} ${styles.mobileCallUs}`} aria-label="Call 080 6750 6836" initial="initial" whileHover="animate" whileFocus="animate">
-                <PhoneCall animateOnHover />
+                <CallIcon />
+                <span className={styles.tabletPhoneNumber}>080 6750 6836</span>
               </motion.a>
               <Link href="/emergency" className={styles.mobileEmergency} aria-label="Emergency">
                 <TriangleAlert size={16} /><span>Emergency</span>
@@ -404,6 +408,7 @@ export default function Navbar() {
 
             {/* Apple-Style Morphing 2-Line Animated Hamburger Button */}
             <button
+              data-member-tip-anchor
               type="button"
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className={styles.appleHamburgerBtn}
@@ -465,7 +470,7 @@ export default function Navbar() {
           </div>
         </div>
       )}
-      <LoginModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} onLoginSuccess={() => setIsLoggedIn(true)} />
+      <LoginModal isOpen={isLoginModalOpen} manageFocus previewOtp onClose={() => setIsLoginModalOpen(false)} onLoginSuccess={() => setIsLoggedIn(true)} />
     </nav>
   );
 

@@ -6,30 +6,15 @@
 .amount strong { color: var(--color-text); font-size: var(--font-size-lg); line-height: var(--leading-normal); font-weight: 600; font-variant-numeric: tabular-nums; }
 .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12); }
 .actions[data-single] { grid-template-columns: minmax(0, 1fr); }
-.action {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-8);
-  min-width: 0;
-  min-height: var(--space-48);
-  padding: var(--space-12) var(--space-24);
-  border: var(--space-1) solid transparent;
-  border-radius: var(--radius-md);
-  font-family: inherit;
-  font-size: var(--font-size-sm);
-  line-height: var(--leading-normal);
-  font-weight: 500;
-  text-align: center;
-  text-decoration: none;
-  cursor: pointer;
-  transition: color var(--duration-base) var(--ease-out), background-color var(--duration-base) var(--ease-out);
-}
-.primary { color: var(--color-text-inverse); background: var(--color-primary); }
-.secondary { color: var(--color-primary); background: transparent; border-color: color-mix(in srgb, var(--color-primary) 20%, transparent); }
-.action svg { flex-shrink: 0; }
-.action:disabled { opacity: 0.5; cursor: wait; }
-.action:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
+/* Shared action button, md. Secondary is the base's light secondary; primary re-points its colours. */
+.action { composes: button md from "../../../components/ui/SectionButton.module.css"; }
+.primary { composes: primary from "../../../components/ui/SectionButton.module.css"; }
+.secondary { composes: button from "../../../components/ui/SectionButton.module.css"; }
+.action svg { width: var(--space-16); height: var(--space-16); }
+/* Disabled here means the outcome is still being prepared. */
+.actions .action:disabled { cursor: wait; }
+/* The base outlines in currentColor, which is white on a primary fill; keep the ring visible on the light dock. */
+.actions .action:focus-visible { outline-color: var(--color-primary); }
 .dock.dock {
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-32);
@@ -39,11 +24,7 @@
 }
 .dock[data-actions-only] { grid-template-columns: minmax(0, 1fr); }
 .dock[data-actions-only] .actions { justify-self: center; }
-.dock[data-actions-only] .action { padding-inline: var(--space-32); }
-@media (hover: hover) {
-  .primary:hover:not(:disabled) { background: var(--color-primary-dark); }
-  .secondary:hover { color: var(--color-primary-dark); background: var(--color-primary-light); }
-}
+.dock[data-actions-only] .action { --section-button-padding: var(--space-32); }
 @media (max-width: 767px) {
   .reserve { height: calc(var(--outcome-dock-height, var(--space-128)) + max(var(--space-8), env(safe-area-inset-bottom)) + var(--space-16)); }
   .dock.dock { grid-template-columns: minmax(0, 1fr); padding: var(--space-12); gap: var(--space-12); }
@@ -51,15 +32,14 @@
   .dock[data-actions-only] .actions { justify-self: stretch; }
   .message { font-size: var(--font-size-xs); }
   .amount { flex-direction: row; align-items: baseline; justify-content: space-between; gap: var(--space-16); }
-  .dock .action { padding-inline: var(--space-8); font-size: var(--font-size-xs); }
+  .dock .action { --section-button-padding: var(--space-8); --section-button-font-size: var(--font-size-xs); }
   .dock svg { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .action { transition: none; } }
 @media (forced-colors: active) {
   .dock.dock { background: Canvas; border-color: CanvasText; box-shadow: none; }
   .action { border-color: ButtonText; }
 }
 
 @media (max-width: 767px) {
-  .action { min-height: var(--booking-mobile-cta-height); padding-block: 0; }
+  .actions .action { --section-button-height: var(--booking-mobile-cta-height); padding-block: 0; }
 }

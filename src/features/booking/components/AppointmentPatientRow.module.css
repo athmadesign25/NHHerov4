@@ -7,7 +7,7 @@
 .row button:disabled { opacity: .5; cursor: default; }
 
 .group { display: grid; gap: var(--space-2); min-width: 0; container-type: inline-size; }
-.status { flex: none; }
+.status { display: flex; flex: none; align-items: baseline; }
 .status:empty { display: none; }
 .feedback { color: var(--journey-paper-success); font-size: var(--font-size-xs); line-height: var(--leading-none); }
 .feedback svg { display: inline-block; width: var(--space-14); height: var(--space-14); margin-inline-end: var(--space-4); vertical-align: middle; }
@@ -15,3 +15,9 @@
 @container (max-width: 30rem) {
   .successSuffix { display: none; }
 }
+
+.group[data-header-member] { flex: 1; gap: var(--booking-row-copy-gap); }
+.group[data-header-member] .row { line-height: var(--leading-snug); }
+.group[data-header-member] .name { font-size: var(--font-size-base); font-weight: 600; }
+.details { display: flex; align-items: baseline; gap: var(--space-8); white-space: nowrap; }
+.group[data-header-member] .description { line-height: var(--leading-normal); }

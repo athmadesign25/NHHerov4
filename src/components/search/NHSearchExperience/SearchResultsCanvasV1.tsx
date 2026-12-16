@@ -208,7 +208,7 @@ export default function SearchResultsCanvas({
                       }
                     }
                   }}
-                  placeholder="Search doctors, specialties, symptoms..."
+                  placeholder="Search doctors, specialities, symptoms..."
                   aria-label="Edit search prompt"
                 />
                 {countWords(inputValue) >= MAX_SEARCH_WORDS && (

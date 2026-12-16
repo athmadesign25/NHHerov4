@@ -316,3 +316,11 @@
     margin-top: var(--space-16) !important;
   }
 }
+.topDoctorsSection .edgeTrack {
+  padding-inline: var(--carousel-edge-inset) !important;
+  scroll-padding-inline: var(--carousel-edge-inset) !important;
+}
+
+@media (max-width: 768px) {
+  .topDoctorsSection [data-carousel-layout="edge"] > button { display: none; }
+}

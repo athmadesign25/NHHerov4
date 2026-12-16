@@ -1,7 +1,8 @@
 import Image from "next/image";
-import { Phone, TriangleAlert } from "lucide-react";
+import { TriangleAlert } from "lucide-react";
 import { NH_EMERGENCY_PHONE, NH_EMERGENCY_PHONE_LABEL } from "./pulseEmergency";
 import styles from "./PulseEmergencyCard.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 export default function PulseEmergencyCard() {
   return (
@@ -15,7 +16,7 @@ export default function PulseEmergencyCard() {
         <h3>Narayana Health emergency support</h3>
         <p>Call now for emergency and ambulance assistance.</p>
         <a className={styles.call} href={`tel:${NH_EMERGENCY_PHONE}`} aria-label={`Call Narayana Health emergency on ${NH_EMERGENCY_PHONE_LABEL}`}>
-          <Phone aria-hidden="true" />
+          <CallIcon aria-hidden="true" />
           <span>Call {NH_EMERGENCY_PHONE_LABEL}</span>
         </a>
       </div>

@@ -15,6 +15,7 @@ export interface EditorialLink {
   href: string;
   description: string;
   icon: LucideIcon;
+  comingSoon?: boolean;
   visual?: { src: string; kind: "photo" | "logo" };
 }
 
@@ -33,7 +34,7 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
         { label: "Symptoms Guide", href: "/symptoms", description: "Check what your symptoms could mean", icon: BookCheck },
         { label: "Diseases & Conditions", href: "/diseases", description: "Causes, signs and treatment options", icon: GermIcon },
         { label: "Treatments & Procedures", href: "/treatments", description: "What to expect before and after", icon: Stethoscope },
-        { label: "Health Calculators", href: "/health-library/health-calculators", description: "BMI, risk scores and more", icon: Gauge },
+        { label: "Health Calculators", href: "/health-library/health-calculators", description: "BMI, risk scores and more", icon: Gauge, comingSoon: true },
       ],
     },
     {
@@ -67,13 +68,13 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
       links: [
         { label: "Careers", href: "/careers", description: "Join our teams", icon: BriefcaseBusiness },
         { label: "News & Articles", href: "/news-media", description: "Press releases and media", icon: Newspaper },
-        { label: "Stakeholder Relations", href: "https://www.narayanahealth.org/stakeholder-relations", description: "Reports and disclosures", icon: Handshake },
+        { label: "Stakeholder Relations", href: "/stakeholder-relations", description: "Reports and disclosures", icon: Handshake },
       ],
     },
     {
       id: "ecosystem", label: "Our ecosystem",
       links: [
-        { label: "Academics & Research", href: "https://www.narayanahealth.org/academics", description: "Training and research programmes", icon: GraduationCap, visual: { src: "/navigation/ecosystem/academics.webp", kind: "photo" } },
+        { label: "Academics & Research", href: "/academics", description: "Training and research programmes", icon: GraduationCap, visual: { src: "/navigation/ecosystem/academics.webp", kind: "photo" } },
         { label: "Medha Analytics", href: "https://www.medha-analytics.ai/", description: "Data and analytics in healthcare", icon: ChartNoAxesCombined, visual: { src: "/navigation/ecosystem/medha-logo.webp", kind: "logo" } },
         { label: "Athma", href: "https://demo.athma.health/", description: "Connected systems for healthcare", icon: Waypoints, visual: { src: "/navigation/ecosystem/athma-logo.webp", kind: "logo" } },
       ],

@@ -2,7 +2,7 @@
 .picker {
   --picker-gutter: var(--profile-page-gutter, var(--profile-gutter));
   --picker-bleed: var(--profile-picker-bleed, var(--space-0));
-  --picker-surface: var(--slate-100);
+  --picker-surface: var(--profile-surface, var(--slate-100));
   position: sticky;
   top: max(var(--profile-nav-height), env(safe-area-inset-top, 0px));
   z-index: 10;
@@ -44,3 +44,29 @@
 @media (prefers-reduced-motion: reduce) { .picker, .rail a, .label::after { transition: none; } }
 @media (prefers-reduced-transparency: reduce) { .pinned { background: var(--picker-surface); backdrop-filter: none; -webkit-backdrop-filter: none; } }
 @media (forced-colors: active) { .picker { background: Canvas; } .picker .rail a[aria-current] { color: LinkText; } .label::after { background: Highlight; } }
+
+.index {
+  --color-text: var(--navy-ink);
+  --color-text-secondary: var(--v2-toc-link);
+  margin-top: var(--profile-section-gap);
+}
+.index .indexHeading {
+  font-size: var(--font-size-lg);
+  line-height: var(--leading-snug);
+  font-weight: 600;
+  color: var(--navy-ink);
+  text-transform: none;
+  letter-spacing: normal;
+  padding-bottom: var(--space-12);
+}
+.index a {
+  padding-block: var(--space-8);
+  transition: color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), transform var(--duration-base) var(--ease-out);
+}
+.index a[aria-current], .index a:hover { background-color: var(--v2-toc-active-bg); }
+.index a:focus-visible { outline: var(--space-2) solid var(--v2-toc-active); outline-offset: calc(-1 * var(--space-2)); }
+.index [data-lenis-prevent] { border-color: var(--v2-border); }
+@media (prefers-reduced-motion: reduce) {
+  .index, .index a, .index a > span { transition: none; }
+  .index a { transform: none; }
+}

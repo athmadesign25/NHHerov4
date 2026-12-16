@@ -4,6 +4,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties
 import { Copy, Phone } from "lucide-react";
 import DrawnCheck from "@/features/booking/shared/DrawnCheck";
 import styles from "./DoctorProfileCallMenu.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 const SUPPORT_NUMBER = "08067506836";
 const SUPPORT_DISPLAY = "080 6750 6836";
@@ -175,7 +176,7 @@ export default function DoctorProfileCallMenu({ className }: { className: string
         onPointerEnter={event => openOnHover(event.pointerType)}
         aria-label={`Call hospital at ${SUPPORT_DISPLAY} to book an appointment`}
         aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? panelId : undefined}>
-        <Phone aria-hidden />
+        <CallIcon aria-hidden />
       </a>
       {open && <div ref={panel} id={panelId} popover="manual" role="dialog" aria-label="Call options"
         className={styles.popover} style={position} data-opens-above={position.top === "auto" || undefined} data-lenis-prevent
@@ -185,7 +186,7 @@ export default function DoctorProfileCallMenu({ className }: { className: string
             Solid phone; outline copy, as in Share. */}
         <a className={styles.option} href={`tel:${SUPPORT_NUMBER}`} onClick={() => close()}
           aria-label={`Call hospital support, ${SUPPORT_DISPLAY}`}>
-          <Phone size={18} className={styles.solid} aria-hidden /><span>Call <span className={styles.number}>{SUPPORT_DISPLAY}</span></span>
+          <CallIcon size={18} className={styles.solid} aria-hidden /><span>Call <span className={styles.number}>{SUPPORT_DISPLAY}</span></span>
         </a>
         <button type="button" className={styles.option} data-status={status} onClick={() => void copyNumber()}
           aria-label="Copy phone number">

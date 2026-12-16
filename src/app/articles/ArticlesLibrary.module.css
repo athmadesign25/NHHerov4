@@ -1081,7 +1081,7 @@
   text-decoration: none;
   border: 1px solid var(--blue-brand);
   color: var(--white);
-  background: var(--blue-brand);
+  background: var(--gradient-primary);
   box-shadow: 0 2px 10px rgba(3, 78, 162, 0.40);
   transition: all var(--duration-base) var(--ease-spring);
   white-space: nowrap;

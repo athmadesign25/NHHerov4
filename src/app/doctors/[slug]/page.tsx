@@ -6,6 +6,7 @@ import { getDesign20ProfileDoctor, getDesign20DirectoryDoctor } from "@/features
 import { design20ListingReturnTo } from "@/features/booking/design20/model";
 import { design20DoctorRecoveryUrl } from "@/features/search/design20BookingEntry";
 import { doctorProfilePath, doctorProfileQuery, doctorProfileSlug } from "@/features/search/doctorProfileUrl";
+import { getDiscoveryCardDoctor } from "@/features/search/discoveryCardDoctor";
 import { getDoctorProfileMetadata } from "@/features/search/doctorProfileMetadata";
 import { capturedProfileToDoctor, getCapturedDoctorProfile, getCapturedDoctorProfileBySlug } from "@/features/search/doctorProfileSource";
 import { getEmergencyDoctorProfile } from "@/app/emergency/doctor-profiles";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   // Use the primary directory identity, not a query-selected hospital or user-supplied copy.
   const captured = getCapturedDoctorProfileBySlug(slug);
-  const doctor = getDesign20DirectoryDoctor(slug, captured ? null : doctorProfileQuery(query).get("name")) ?? (captured ? capturedProfileToDoctor(captured) : null) ?? getEmergencyDoctorProfile(slug);
+  const doctor = getDesign20DirectoryDoctor(slug, captured ? null : doctorProfileQuery(query).get("name")) ?? (captured ? capturedProfileToDoctor(captured) : await getDiscoveryCardDoctor(slug)) ?? getEmergencyDoctorProfile(slug);
   if (!doctor) {
     const reviewer = getReviewerProfile(slug, doctorProfileQuery(query).get("article"));
     if (reviewer) return { title: `${reviewer.name} | Narayana Health`, robots: { index: false, follow: true } };
@@ -34,10 +35,9 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 export default async function DoctorPage({ params, searchParams }: Props) {
   const [{ slug }, query] = await Promise.all([params, searchParams]);
   const values = doctorProfileQuery(query);
-  values.delete("profileDesign");
   const captured = getCapturedDoctorProfileBySlug(slug);
   if (captured) values.delete("name");
-  const doctor = getDesign20ProfileDoctor(slug, values) ?? (captured ? capturedProfileToDoctor(captured) : null) ?? getEmergencyDoctorProfile(slug);
+  const doctor = getDesign20ProfileDoctor(slug, values) ?? (captured ? capturedProfileToDoctor(captured) : await getDiscoveryCardDoctor(slug, values.get("hospital") ?? "")) ?? getEmergencyDoctorProfile(slug);
   if (!doctor) {
     const reviewer = getReviewerProfile(slug, values.get("article"));
     if (reviewer) return <ReviewerProfile reviewer={reviewer} />;
@@ -52,9 +52,11 @@ export default async function DoctorPage({ params, searchParams }: Props) {
     const search = values.toString();
     permanentRedirect(`${doctorProfilePath(doctor)}${search ? `?${search}` : ""}`);
   }
+  const Profile = DoctorProfileDesign2;
+  const profileDesign = 3;
   return <Suspense fallback={<main className={styles.page} role="status">Loading doctor…</main>}>
     <ProfileEntryScroll key={slug} />
-    <DoctorProfileDesign2 key={`${doctor.id}-${doctor.hospital}-${values.get("mode")}`} doctor={doctor} source={captured ?? getCapturedDoctorProfile(doctor)}
+    <Profile design={profileDesign} key={`${doctor.id}-${doctor.hospital}-${values.get("mode")}`} doctor={doctor} source={captured ?? getCapturedDoctorProfile(doctor)}
       returnTo={design20ListingReturnTo(values.get("returnTo") ?? "")}
       initialMode={values.get("mode") === "video" ? "video" : "hospital"} date={values.get("date") ?? ""} />
   </Suspense>;

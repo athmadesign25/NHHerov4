@@ -311,7 +311,7 @@
   padding: 10px 22px;
   border-radius: 100px;
   border: none;
-  background: var(--color-primary);
+  background: var(--gradient-primary);
   color: var(--white);
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -320,7 +320,7 @@
 }
 
 .btnSave:hover {
-  background: var(--color-primary-dark);
+  background: var(--gradient-primary-hover);
 }
 
 .btnSave:disabled {

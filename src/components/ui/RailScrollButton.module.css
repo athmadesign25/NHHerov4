@@ -41,3 +41,25 @@
   .face { border: var(--space-1) solid ButtonText; }
   .button:focus-visible { outline-color: Highlight; }
 }
+
+.button[data-placement] {
+  justify-items: center;
+  color: var(--carousel-arrow-ink, var(--color-text-secondary));
+}
+
+.button[data-placement] .face {
+  inline-size: 100%;
+  block-size: 100%;
+  border: var(--space-1) solid var(--carousel-arrow-border, var(--color-border));
+  background-color: var(--carousel-arrow-bg, var(--color-bg-card));
+}
+
+.button[data-placement="edge"] .face { box-shadow: var(--elevation-2); }
+.button[data-placement="top"]:disabled { visibility: visible; opacity: 0.4; }
+
+@media (hover: hover) {
+  .button[data-placement]:enabled:hover .face {
+    background-color: color-mix(in srgb, var(--carousel-arrow-bg, var(--color-bg-card)) 80%, var(--carousel-arrow-ink, var(--slate-300)));
+    color: inherit;
+  }
+}

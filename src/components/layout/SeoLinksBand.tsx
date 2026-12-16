@@ -5,12 +5,13 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import styles from "./SeoLinksBand.module.css";
+import footerStyles from "./Footer.module.css";
 import { SEO_LINK_SECTIONS } from "@/data/seo-links";
 import { seoDoctorHref } from "./seoDoctorHref";
 
 const FIRST_SECTION = SEO_LINK_SECTIONS[0]?.id ?? null;
 
-export default function SeoLinksBand() {
+export default function SeoLinksBand({ alignToPage = false }: { alignToPage?: boolean }) {
   const [open, setOpen] = useState(false);
   const [openSection, setOpenSection] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
@@ -113,7 +114,7 @@ export default function SeoLinksBand() {
 
   return (
     <section ref={bandRef} className={styles.band} data-seo-links aria-label="More links">
-      <div className="container">
+      <div className={`container ${alignToPage ? styles.alignedContent : ""}`}>
         <h2 className={styles.srOnly}>More links</h2>
 
         <button
@@ -217,7 +218,7 @@ export default function SeoLinksBand() {
                                 tabIndex={tab}
                                 rel="noopener noreferrer"
                               >
-                                {link.label}
+                                <span className={footerStyles.linkLabel}>{link.label}</span>
                               </a>
                             ) : (
                               <Link
@@ -225,7 +226,7 @@ export default function SeoLinksBand() {
                                 className={styles.link}
                                 tabIndex={tab}
                               >
-                                {link.label}
+                                <span className={footerStyles.linkLabel}>{link.label}</span>
                               </Link>
                             )}
                           </li>

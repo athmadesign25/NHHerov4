@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import { ArrowRight, ArrowLeft } from "lucide-react";
+import CarouselPagination from "./CarouselPagination";
 import styles from "./ModernCarousel.module.css";
 
 interface CarouselItem {
@@ -314,18 +315,8 @@ export default function ModernCarousel({ items, activeId: externalActiveId, onAc
           <span className={styles.indicatorText}>
             {String(activeIndex + 1).padStart(2, "0")} / {String(totalItems).padStart(2, "0")}
           </span>
-          <div className={styles.indicatorBars}>
-            {items.map((_, idx) => (
-              <div
-                key={idx}
-                className={`${styles.indicatorBar} ${idx === activeIndex ? styles.indicatorBarActive : ''}`}
-                onClick={() => setActiveId(items[idx].id)}
-                role="button"
-                tabIndex={0}
-                aria-label={`Go to ${items[idx].title}`}
-              />
-            ))}
-          </div>
+          <CarouselPagination count={totalItems} activeIndex={activeIndex}
+            onSelect={index => setActiveId(items[index].id)} label="Item" />
         </div>
 
         {/* Active & Next Card Readability Indication (Text Only, No Labels) */}

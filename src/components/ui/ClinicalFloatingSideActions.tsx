@@ -5,14 +5,16 @@ import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Calendar, Stethoscope, FlaskConical, FileCheck2, Phone } from "lucide-react";
-import { PhoneCall } from "@/components/animate-ui/icons/hugeicons/phone-call";
+import { Calendar, FlaskConical } from "lucide-react";
 import Lottie from "lottie-react";
 import pulseAnimation from "../../../public/assets/pulse animation.json";
 import PulseAIWorkspace from "@/features/pulse-ai/PulseAIWorkspace";
 import { duration, ease } from "@/lib/motion";
 import { NH_HELPLINE } from "@/lib/contact";
 import styles from "./ClinicalFloatingSideActions.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
+import SecondOpinionIcon from "@/components/ui/icons/SecondOpinionIcon";
+import StethoscopeIcon from "@/components/ui/icons/StethoscopeIcon";
 
 interface ClinicalFloatingSideActionsProps {
   emergency?: boolean;
@@ -202,9 +204,9 @@ export default function ClinicalFloatingSideActions({
   };
 
   const renderPrimaryIcon = () => {
-    if (pageContext.icon === "lab") return <FlaskConical size={18} />;
-    if (pageContext.icon === "calendar") return <Calendar size={18} />;
-    return <Stethoscope size={18} />;
+    if (pageContext.icon === "lab") return <FlaskConical size={22} />;
+    if (pageContext.icon === "calendar") return <Calendar size={22} />;
+    return <StethoscopeIcon size={24} />;
   };
 
   return (
@@ -223,7 +225,7 @@ export default function ClinicalFloatingSideActions({
           >
             {emergency && <>
               <a href={callHref} className={styles.floatingBoxItem} aria-label="Call emergency care">
-                <div className={`${styles.boxIconWrap} ${styles.emergencyIcon}`}><PhoneCall animate /></div>
+                <div className={`${styles.boxIconWrap} ${styles.emergencyIcon}`}><CallIcon /></div>
                 <span className={styles.boxLabel}>Call</span>
               </a>
               <div className={styles.boxDivider} aria-hidden="true" />
@@ -231,11 +233,11 @@ export default function ClinicalFloatingSideActions({
             {/* Box 1: Page-Aware Primary Action (e.g. Find a Specialist / Book Lab Test / Book Appointment) */}
             <Link
               href={resolvedHref}
-              className={`${styles.floatingBoxItem} ${styles.floatingBoxPrimary}`}
+              className={styles.floatingBoxItem}
               title={`${resolvedDesktopLabel.replace("\n", " ")} — ${resolvedConditionTitle}`}
               aria-label={resolvedDesktopLabel.replace("\n", " ")}
             >
-              <div className={styles.boxIconWrap}>
+              <div className={emergency ? styles.boxIconWrap : `${styles.boxIconWrap} ${styles.primaryIcon}`}>
                 {renderPrimaryIcon()}
               </div>
               <span className={styles.boxLabel}>
@@ -253,8 +255,8 @@ export default function ClinicalFloatingSideActions({
               title={`Request a Second Opinion — ${resolvedConditionTitle}`}
               aria-label="Request a Second Opinion"
             >
-              <div className={`${styles.boxIconWrap} ${styles.boxIconSecondOpinion}`}>
-                <FileCheck2 size={17} />
+              <div className={styles.boxIconWrap}>
+                <SecondOpinionIcon size={24} />
               </div>
               <span className={styles.boxLabel}>
                 <>Second<br />Opinion</>
@@ -271,7 +273,7 @@ export default function ClinicalFloatingSideActions({
               title={`Ask Pulse AI about ${resolvedConditionTitle}`}
               aria-label="Ask Pulse AI"
             >
-              <div className={`${styles.boxIconWrap} ${styles.boxIconPulse}`}>
+              <div className={styles.boxIconWrap}>
                 <div className={styles.pulseLottieBox}>
                   <Lottie animationData={pulseAnimation} loop={!reduced} autoplay={!reduced} />
                 </div>
@@ -304,32 +306,40 @@ export default function ClinicalFloatingSideActions({
                   <span className={styles.accentStroke}><span className={styles.accentTrack} /></span>
                 </span>}
                 <div className={`${styles.surface} ${styles.summary}`} data-appointment-summary="true">
-                  {emergency ? <>
+                  {emergency ? (
                     <strong className={styles.emergencyTitle}>Emergency 24x7</strong>
-                    <a href={callHref} className={styles.emergencyCall}>
-                      <Phone size={18} aria-hidden="true" />
-                      Call us
-                    </a>
-                  </> : <>
-                    <button
-                      type="button"
-                      className={styles.pulseAction}
-                      onClick={() => setIsPulseOpen(true)}
-                      aria-label={`Ask Pulse AI about ${resolvedConditionTitle}`}
-                    >
-                      <span className={styles.mobilePulseLottieBox} aria-hidden="true">
-                        <Lottie animationData={pulseAnimation} loop={!reduced} autoplay={!reduced} />
-                      </span>
-                    </button>
+                  ) : (
+                    <Link href={findDoctorHref} className={styles.primary}>
+                      <StethoscopeIcon size={18} />
+                      Find a doctor
+                    </Link>
+                  )}
+                  <button
+                    type="button"
+                    className={styles.pulseAction}
+                    onClick={() => setIsPulseOpen(true)}
+                    aria-label={`Ask Pulse AI about ${resolvedConditionTitle}`}
+                  >
+                    <span className={styles.mobilePulseLottieBox} aria-hidden="true">
+                      <Lottie animationData={pulseAnimation} loop={!reduced} autoplay={!reduced} />
+                    </span>
+                    <span>Ask Pulse</span>
+                  </button>
+                  {!emergency && (
                     <a
                       className={styles.callAction}
                       href={callHref}
                       aria-label={`Call ${supportPhone} to book an appointment`}
                     >
-                      <Phone size={18} aria-hidden="true" />
+                      <CallIcon size={18} aria-hidden="true" />
                     </a>
-                    <Link href={findDoctorHref} className={styles.primary}>Find a doctor</Link>
-                  </>}
+                  )}
+                  {emergency && (
+                    <a href={callHref} className={styles.emergencyCall}>
+                      <CallIcon size={18} aria-hidden="true" />
+                      Call us
+                    </a>
+                  )}
                 </div>
               </div>
             </motion.div>

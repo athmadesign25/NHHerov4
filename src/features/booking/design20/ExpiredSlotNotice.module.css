@@ -1,0 +1,62 @@
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin-top: var(--space-12);
+  padding: var(--space-16);
+  box-sizing: border-box;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-warning) 8%, var(--color-surface));
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--space-24);
+  width: var(--space-24);
+  height: var(--space-24);
+  margin-top: var(--space-2);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface));
+  color: var(--journey-paper-gold);
+}
+
+.copy { min-width: 0; }
+.copy h3 {
+  margin: 0;
+  color: var(--journey-paper-gold);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  font-weight: 600;
+}
+.copy p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-body);
+}
+.action {
+  composes: primary from "./summary5/BookingSummary5.module.css";
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-48);
+  justify-content: center;
+  width: 100%;
+  margin: var(--space-8) 0 0;
+  cursor: pointer;
+}
+.action:focus-visible {
+  outline: var(--space-2) solid var(--color-primary);
+  outline-offset: var(--space-2);
+}
+
+@media (hover: hover) {
+  .action:hover { background: var(--color-primary-dark); }
+}
+
+@media (forced-colors: active) {
+  .notice { border-color: CanvasText; background: Canvas; }
+  .icon, .copy h3 { color: CanvasText; }
+  .icon { background: Canvas; }
+}

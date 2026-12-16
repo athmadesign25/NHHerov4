@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ArrowUpRight, Check, PhoneCall, X } from "lucide-react";
+import { ArrowUpRight, Check, X } from "lucide-react";
 import styles from "./DoctorProfileCallback.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 function CallbackDialog({ doctorName, tone, onClose }: { doctorName?: string; tone: "light" | "dark"; onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -58,7 +59,7 @@ function CallbackDialog({ doctorName, tone, onClose }: { doctorName?: string; to
     }}
   >
     <header className={styles.dialogHeader} data-booking-header="modal">
-      <span className={styles.dialogIcon} aria-hidden>{previewed ? <Check /> : <PhoneCall />}</span>
+      <span className={styles.dialogIcon} aria-hidden>{previewed ? <Check /> : <CallIcon  />}</span>
       <h2 id="callback-dialog-title">{previewed ? "Callback preview complete" : "Request a Callback"}</h2>
       <button type="button" className={styles.close} onClick={onClose} aria-label="Close callback form"><X aria-hidden /></button>
     </header>
@@ -103,7 +104,7 @@ export default function DoctorProfileCallback({ doctorName, tone = "light", pres
   return <>
     <section id="profile-callback" className={`${styles.section} ${tone === "dark" ? styles.dark : ""} ${presentation === "editorial" ? styles.editorial : ""}`} aria-labelledby="profile-callback-heading">
       <div className={styles.copy}>
-        <span className={styles.icon} aria-hidden><PhoneCall /></span>
+        <span className={styles.icon} aria-hidden><CallIcon  /></span>
         <div><h2 id="profile-callback-heading">Need help with your appointment?</h2><p>Get support choosing a location or planning your visit.</p></div>
       </div>
       <button type="button" className={styles.requestButton} onClick={() => setOpen(true)} aria-haspopup="dialog">Request a Callback{(tone === "dark" || presentation === "editorial") && <ArrowUpRight size={18} aria-hidden />}</button>

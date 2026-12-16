@@ -20,7 +20,7 @@ export default function DoctorProfileLocations2({ doctor, hospitals, onBook }: P
   const practices = specialtyPractices(doctor.id);
   const listedSpecialities = doctor.speciality.split(/\s*[,·|]\s*/).filter(Boolean);
   const bookableHospitals = bookingDoctor?.locations?.map(location => location.name) ?? (bookingDoctor ? [bookingDoctor.hospital] : []);
-  return <section id="profile-locations" className={styles.chapter} aria-labelledby="profile-locations-heading">
+  return <section id="profile-locations" className={`${styles.chapter} ${styles.readingChapter}`} aria-labelledby="profile-locations-heading">
     <header className={styles.chapterHeading}><h2 id="profile-locations-heading">Hospitals &amp; clinics availability</h2></header>
     <ul className={styles.locations}>
       {hospitals.map(hospital => {
@@ -35,6 +35,7 @@ export default function DoctorProfileLocations2({ doctor, hospitals, onBook }: P
           onBook={canBook ? () => onBook?.("hospital", hospital) : undefined} />;
       })}
       {doctor.modes.video && <DoctorProfileConsultationCard title="Video consultation" doctor={doctor} mode="video"
+        specialities={listedSpecialities}
         image={{ src: "/images/profile-locations/video-consultation-angled.webp", alt: "Doctor on a smartphone video consultation" }}
         onBook={onBook && bookingDoctor ? () => onBook("video", bookingDoctor.hospital) : undefined} />}
     </ul>

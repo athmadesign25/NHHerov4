@@ -16,6 +16,11 @@ interface Props {
   id?: string;
   image: string;
   mobileImage?: string;
+  /** Rotating photos (crossfade) with the active one selected. */
+  slides?: readonly string[];
+  activeIndex?: number;
+  /** Makes the title a plain link instead of the sweep-in text. */
+  titleHref?: string;
   imageAlt?: string;
   rightFocal?: boolean;
   /** Warm NH-palette photo kept outside the clinical library path; picks the warm phone scrim. Inferred from the path when omitted. */
@@ -40,7 +45,7 @@ interface Props {
 }
 
 export default function DetailReadingHero({
-  style, id, image, mobileImage, imageAlt, rightFocal, warmPhoto, videoSrc, renderMedia, showMedia, parent, currentLabel, title, introduction,
+  style, id, image, mobileImage, slides, activeIndex, titleHref, imageAlt, rightFocal, warmPhoto, videoSrc, renderMedia, showMedia, parent, currentLabel, title, introduction,
   primaryAction, byline, secondaryAction, languageSwitcher = false, metrics, milestone, bottomBlend,
 }: Props) {
   const titleId = useId();
@@ -49,12 +54,12 @@ export default function DetailReadingHero({
 
   return (
     <motion.section id={id} className={styles.hero} style={style} data-nav-theme={theme} data-scrim-mode={version} data-detail-hero aria-labelledby={titleId}>
-      <ClinicalHeroBackdrop src={image} mobileSrc={mobileImage} alt={imageAlt} rightFocal={rightFocal} warmPhoto={warmPhoto} videoSrc={videoSrc} renderMedia={renderMedia} showMedia={showMedia} />
+      <ClinicalHeroBackdrop src={image} mobileSrc={mobileImage} slides={slides} activeIndex={activeIndex} alt={imageAlt} rightFocal={rightFocal} warmPhoto={warmPhoto} videoSrc={videoSrc} renderMedia={renderMedia} showMedia={showMedia} />
       {bottomBlend && <div className={styles.bottomBlend} style={{ ["--blend-color" as string]: bottomBlend }} aria-hidden="true" />}
       <div className={styles.content}>
         <Breadcrumbs className={styles.breadcrumbs} theme={theme}
           items={[{ label: "Home", href: "/" }, ...(parent ? [parent] : []), { label: currentLabel ?? title }]} />
-        <DetailHeroCopy titleId={titleId} title={title} introduction={introduction} byline={byline} />
+        <DetailHeroCopy titleId={titleId} title={title} introduction={introduction} byline={byline} titleHref={titleHref} />
         {(primaryAction || secondaryAction || languageSwitcher) && (
           <div className={styles.actions}>
             {primaryAction && <DetailHeroLink href={primaryAction.href}>{primaryAction.label}</DetailHeroLink>}

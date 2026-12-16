@@ -20,7 +20,7 @@ import { memberDescription } from "../summary5/presentation";
 import ConfirmationTicketSurface from "./ConfirmationTicketSurface";
 import NHCareDownloadStrip from "./NHCareDownloadStrip";
 import BookingOutcomeIntro from "./BookingOutcomeIntro";
-import PendingPaymentActions, { PaymentReservationStatus, type PendingPayment } from "./PendingPaymentActions";
+import PendingPaymentActions, { type PendingPayment } from "./PendingPaymentActions";
 import ConfirmationPaymentDetails from "./ConfirmationPaymentDetails";
 import styles from "./AppointmentConfirmation8.module.css";
 
@@ -31,7 +31,6 @@ interface Props {
   headingRef: RefObject<HTMLHeadingElement | null>;
   recovery?: PendingPayment;
   busy?: boolean;
-  confirmedRetrySeconds?: number;
   onPayOnline?: () => void;
   onPayAtHospital?: () => void;
 }
@@ -44,12 +43,12 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
   const receipt = draft.receipt;
   const selection = receipt?.selection ?? draft.selection;
   const payment = receipt?.payment ?? draft.payment;
-  const outcome = recovery ? recovery.expired ? "expired" : recovery.status : "confirmed";
-  const container = useBookingSurfaceEntrance(outcome);
   const hospitalVisit = selection.mode === "hospital";
   const hospitalPayable = Boolean(receipt && payment === "hospital" && pricing.minorUnits.total > 0);
   const canPayOnline = hospitalPayable && (doctor.paymentMethods ?? ["online", "hospital"]).includes("online");
   const paymentPending = canPayOnline && Boolean(draft.confirmedPaymentPending);
+  const outcome = recovery ? recovery.expired ? "expired" : recovery.status : "confirmed";
+  const container = useBookingSurfaceEntrance(outcome);
   const savingsCopy = recovery ? `You’re saving ${pricing.discount} on this booking!`
     : hospitalPayable ? `You’ll save ${pricing.discount} on this booking!`
     : undefined;
@@ -61,33 +60,35 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
   const homeAction = <Link href="/" className={styles.secondary}>Back to home</Link>;
   const onlineAction = <button type="button" className={styles.home} disabled={busy} onClick={onPayOnline}>Pay online</button>;
   const onlineActions = <div className={styles.actionChoices}>{homeAction}{onlineAction}</div>;
-  const retryActions = <div className={styles.actionChoices}>
-    <button type="button" className={styles.secondary} disabled={busy} onClick={onPayAtHospital}>Pay at hospital</button>
+  const confirmedRetryActions = <div className={styles.actionChoices}>
+    {homeAction}
     <button type="button" className={styles.home} disabled={busy} onClick={onPayOnline}>Retry payment</button>
   </div>;
-  const mobileActions = recovery ? recoveryActions : paymentPending ? retryActions : canPayOnline
-    ? onlineActions
-    : <div className={styles.completedActions}>{homeAction}</div>;
-  let paymentActions = mobile ? null : recoveryActions;
-  if (paymentPending) {
-    paymentActions = <div className={styles.pendingPayment}>
-      <div className={styles.paymentPrompt}>
-        <h3>Payment pending</h3>
-        <p>Your payment wasn’t completed. Retry online or pay at reception when you arrive.</p>
-      </div>
-      {!mobile && retryActions}
-    </div>;
-  } else if (canPayOnline) {
-    paymentActions = <div className={styles.onlineNudge}>
-      <h3>Skip the billing queue</h3>
-      <p>Pay {pricing.total} online now to skip the billing queue.</p>
-      {!mobile && onlineActions}
-    </div>;
-  }
+  const actions = recoveryActions ?? (paymentPending ? confirmedRetryActions : canPayOnline ? onlineActions : null);
+  const covered = pricing.minorUnits.total === 0;
+  const context = recovery?.expired ? "Slot released" : covered ? "No payment required"
+    : recovery || hospitalPayable ? "Total payable" : "Paid online";
+  const paymentMessage = !recovery && canPayOnline ? <div className={styles.paymentPrompt}>
+    <h3>{paymentPending ? "Online payment not completed" : "Skip the billing queue"}</h3>
+    <p>{paymentPending ? "Your appointment is confirmed. Retry payment or return home."
+      : `Pay ${pricing.total} online now to skip the billing queue.`}</p>
+  </div> : null;
+  const actionDock = (mobile || actions) && <BookingActionDock label="Appointment actions" context={context}
+    dockedMessage={paymentMessage && <div className={styles.dockedPrompt}>{paymentMessage}</div>}
+    value={recovery?.expired || covered ? undefined : pricing.total} obscured={draft.stage === "payment"}>
+    {actions ?? homeAction}
+  </BookingActionDock>;
+  const inlineDock = mobile ? null : actionDock;
+  const paymentActions = mobile ? null : paymentMessage
+    ? <div className={styles.paymentCard}>{paymentMessage}{inlineDock}</div>
+    : actionDock ?? homeAction;
 
-  return <article className={styles.confirmation} aria-labelledby={`${id}-title`} data-confirmation-ticket data-outcome={outcome}>
-    <BookingOutcomeIntro outcome={outcome} titleId={`${id}-title`} headingRef={headingRef} seconds={recovery?.seconds}
-      description={paymentPending ? "Payment is pending. Pay online or at the hospital." : hospitalPayable ? helper : undefined} />
+  return <article className={styles.confirmation} aria-labelledby={`${id}-title`} data-confirmation-ticket data-booking-dock-frame data-outcome={outcome}>
+    <BookingOutcomeIntro outcome={outcome} titleId={`${id}-title`} headingRef={headingRef}
+      seconds={recovery?.seconds}
+      description={recovery && !recovery.expired && recovery.allowHospitalPayment ? "To keep your slot, retry your online payment or choose to pay at the hospital before the timer ends."
+        : paymentPending ? "Your online payment didn’t go through, but your appointment is confirmed."
+        : hospitalPayable ? helper : undefined} />
 
     <div ref={container} className={styles.ticket} data-outcome-paper>
       <ConfirmationTicketSurface />
@@ -111,19 +112,14 @@ export default function AppointmentConfirmation8({ doctor, draft, pricing, headi
       </div>
       </section>
       <div className={styles.sidebar}>
-        {recovery?.expired ? !mobile && recoveryActions : <ConfirmationPaymentDetails savingsCopy={savingsCopy} key={outcome} pricing={pricing} headingId={`${id}-payment`} payment={receipt ? payment : undefined}>
+        {recovery?.expired ? inlineDock : <ConfirmationPaymentDetails savingsCopy={savingsCopy} key={outcome} pricing={pricing} headingId={`${id}-payment`} payment={receipt ? payment : undefined}>
           {paymentActions}
         </ConfirmationPaymentDetails>}
-        {recovery && <PaymentReservationStatus recovery={recovery} />}
       </div>
       </div>
       <div data-confirmation-tear><NHCareDownloadStrip /></div>
     </div>
-    {(mobile || (!recovery && !paymentPending && !canPayOnline)) && <BookingActionDock label="Appointment actions" obscured={draft.stage === "payment"}>
-      <div className={styles.footer}>
-        {mobile ? mobileActions : <div className={styles.completedActions}>{homeAction}</div>}
-      </div>
-    </BookingActionDock>}
+    {mobile && <div className={styles.footer}>{actionDock}</div>}
     <span className={styles.srOnly} role="status">{calendarReady ? "Calendar file ready to download." : ""}</span>
   </article>;
 }

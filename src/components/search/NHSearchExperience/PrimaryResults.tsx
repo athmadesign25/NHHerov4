@@ -1,5 +1,6 @@
 "use client";
 
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import React, { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -343,7 +344,7 @@ export default function PrimaryResults({
 
                     {/* Right Side: White Book Button */}
                     <Link
-                      href={`/doctors/${encodeURIComponent(doc.id)}/book?hospital=${encodeURIComponent(doc.hospital)}&name=${encodeURIComponent(doc.name)}&city=${encodeURIComponent(selectedLocation)}`}
+                      href={doctorCardBookingHref(doc, selectedLocation, isVcDoctor ? "video" : undefined)}
                       className={styles.refBookBtnWhite}
                     >
                       Book

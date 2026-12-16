@@ -8,7 +8,7 @@ import { HERO_DARK_SURFACE_VARS } from "@/lib/useHeroShrink";
 import type { MediaStory } from "./media";
 import styles from "./NewsMedia.module.css";
 
-type FeaturedStory = Pick<MediaStory, "image" | "title" | "kind" | "source"> & { href: string };
+type FeaturedStory = Pick<MediaStory, "image" | "mobileHeroImage" | "title" | "kind" | "source"> & { href: string };
 const slideIntervalMs = 5500;
 
 export default function MediaHero({ slides, children }: { slides: FeaturedStory[]; children: ReactNode }) {
@@ -59,6 +59,7 @@ export default function MediaHero({ slides, children }: { slides: FeaturedStory[
         featuredNavTheme="dark"
         shrinkOnScroll={false}
         image={images[0]}
+        mobileImage={story.mobileHeroImage}
         imageAlt={story.title}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Media and News" }]}
         title={story.title}

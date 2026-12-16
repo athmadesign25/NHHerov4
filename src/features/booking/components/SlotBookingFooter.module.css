@@ -1,7 +1,7 @@
 .footer { container: slot-footer / inline-size; flex-shrink: 0; }
 
 .row {
-  --action-width: min(calc(100% * var(--booking-mobile-sheet-action-share)), calc(var(--space-80) * 3));
+  --action-width: min(calc(100% * var(--booking-mobile-sheet-action-share)), var(--booking-cta-max-width));
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--action-width);
   align-items: center;
@@ -27,7 +27,7 @@
   padding: var(--space-4);
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--color-primary);
+  background: var(--gradient-primary);
   color: var(--color-text-inverse);
   font: inherit;
   font-size: var(--font-size-sm);
@@ -37,7 +37,7 @@
 }
 .primary:disabled { opacity: .5; cursor: not-allowed; }
 .primary:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
-@media (hover: hover) { .primary:hover:not(:disabled) { background: var(--color-primary-dark); } }
+@media (hover: hover) { .primary:hover:not(:disabled) { background: var(--gradient-primary-hover); } }
 @media (forced-colors: active) { .primary { border: var(--space-1) solid ButtonText; } }
 
 @media (min-width: 768px) {

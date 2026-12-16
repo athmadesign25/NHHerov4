@@ -88,3 +88,36 @@ test("metadata is unique, query-free and does not promote preview experience or 
   assert.equal(metadata.robots.index, false);
   assert.equal(getDoctorProfileMetadata(null).robots.index, false);
 });
+
+test("discovery booking links request fresh booking on the named profile while reading links open it normally", async () => {
+  const { doctorCardProfileHref, doctorCardBookingHref } = await import("../src/features/search/doctorCardProfile.ts");
+  const { allSearchDataDoctors } = await import("../src/components/search/NHSearchExperience/searchData.ts");
+  for (const card of allSearchDataDoctors) {
+    const url = new URL(doctorCardBookingHref(card, card.city, "video"), "https://nh.local");
+    assert.match(url.pathname, /^\/doctors\/dr-[^/]+$/);
+    assert.equal(getDesign20ProfileDoctor(url.pathname.split("/").pop(), url.searchParams)?.name, card.name);
+    assert.equal(url.searchParams.get("startBooking"), "1");
+    url.searchParams.delete("startBooking");
+    assert.equal(url.pathname + url.search, doctorCardProfileHref(card, card.city, "video"));
+    assert.equal(url.searchParams.get("mode"), "video");
+    assert.equal(url.searchParams.get("hospital"), card.hospital);
+    assert.equal(url.searchParams.has("booking"), false);
+    assert.equal(url.searchParams.has("bookingResume"), false);
+  }
+  const shortenedName = { name: "Dr. Ashley D'Cruz", hospital: "" };
+  assert.equal(new URL(doctorCardProfileHref(shortenedName), "https://nh.local").pathname, "/doctors/dr-ashley-lucien-joseph-d-cruz");
+});
+
+test("profiles for discovery-only clinicians resolve from their card data even on a fresh visit", async () => {
+  const { doctorCardProfileHref } = await import("../src/features/search/doctorCardProfile.ts");
+  const { getDiscoveryCardDoctor } = await import("../src/features/search/discoveryCardDoctor.ts");
+  const { doctorsData } = await import("../src/data/doctors.ts");
+  const { MOCK_DOCTORS } = await import("../src/features/pulse-ai/doctorCards.ts");
+  for (const card of [...doctorsData, ...MOCK_DOCTORS]) {
+    const url = new URL(doctorCardProfileHref(card), "https://nh.local");
+    const slug = url.pathname.split("/").pop();
+    const profile = getDesign20ProfileDoctor(slug, url.searchParams) ?? await getDiscoveryCardDoctor(slug);
+    assert.equal(doctorNameSlug(profile?.name ?? ""), doctorNameSlug(card.name));
+  }
+  assert.equal(await getDiscoveryCardDoctor("dr-unknown-person"), null);
+});

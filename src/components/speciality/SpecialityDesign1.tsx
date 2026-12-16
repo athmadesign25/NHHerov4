@@ -1,10 +1,12 @@
 "use client";
 
+import SectionLink from "@/components/ui/SectionLink";
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue } from "framer-motion";
-import { ChevronRight, ChevronLeft, ChevronDown, Check, Shield, Award, Star, Clock, MapPin, ArrowUpRight, ArrowRight, Stethoscope, Home } from "lucide-react";
+import { ChevronRight, ChevronLeft, ChevronDown, Check, Shield, Award, Star, Clock, MapPin, ArrowUpRight, Stethoscope, Home } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { MetricValueReveal } from "@/components/sections/hero/Hero";
@@ -2341,13 +2343,12 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                                     );
                                   })()}
                                 </div>
-                                <Link
+                                <SectionLink
                                   href={`/doctors/${doc.profileSlug || doc.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
-                                  className={styles.profileLink}
                                   aria-label={`View profile of ${doc.name}`}
                                 >
-                                  View profile <ArrowRight size={14} aria-hidden="true" />
-                                </Link>
+                                  View profile
+                                </SectionLink>
                               </div>
                             </div>
                           </motion.div>
@@ -2439,8 +2440,8 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
               </div>
             </div>
           ) : section.id === "technology" ? (
-            <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
-              <AdvanceTechnology mobileCarousel={isCoE} />
+            <div className={styles.technologyContent}>
+              <AdvanceTechnology mobileCarousel={isCoE} contained />
             </div>
           ) : section.id === "tests" || section.id === "related-tests" ? (
             <div style={{ width: "100%", maxWidth: "100%", overflow: "hidden" }}>
@@ -2500,7 +2501,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                             </div>
                           </div>
 
-                          <Link href={`/doctors/${doc.id}`} className={styles.refBookBtnWhite}>
+                          <Link href={doctorCardBookingHref({ ...doc, hospital: doc.loc, speciality: doc.spec })} className={styles.refBookBtnWhite}>
                             Book
                           </Link>
                         </div>
@@ -2517,11 +2518,7 @@ export default function SpecialityDesign1({ slug, isCoE: propIsCoE }: { slug: st
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.5, delay: 0.2 }}
               >
-                <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
-                  <Link href="/doctors" className={styles.secondaryButton}>
-                    View all
-                  </Link>
-                </motion.div>
+                <SectionLink href="/doctors">View all doctors</SectionLink>
               </motion.div>
             </>
           ) : section.id === "doctor-overview" ? (

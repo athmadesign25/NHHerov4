@@ -199,7 +199,7 @@ test("a confirmed hospital receipt can be paid online without changing its refer
   assert.equal(parseDesign20Draft({ ...payment, confirmedPaymentPending: "failed" }), null);
 });
 
-test("editing a different slot clears payment recovery; unchanged appointments keep the hold", () => {
+test("editing a different slot starts a new hold and clears payment recovery; unchanged appointments keep the hold", () => {
   const skipped = skipDesign20Payment(interruptDesign20Payment(payment, "failed", now));
   const unchanged = design20SavedAppointment(skipped, selection, true, now + 1000);
   assert.equal(unchanged.reservationSkipped, undefined);
@@ -214,7 +214,10 @@ test("editing a different slot clears payment recovery; unchanged appointments k
   const changed = design20SavedAppointment(skipped, { ...selection, time: slots[1].time }, true, now + 1000);
   assert.equal(changed.reservationSkipped, undefined);
   assert.equal(changed.paymentRecovery, undefined);
-  assert.equal(changed.failureHold, null);
+  assert.notEqual(changed.failureHold?.id, skipped.failureHold.id);
+  assert.deepEqual(changed.failureHold?.selection, changed.selection);
+  assert.equal(changed.failureHold.createdAt, now + 1000);
+  assert.ok(parseDesign20Draft(changed));
   assert.equal(changed.discountCode, payment.discountCode);
   assert.equal(changed.selectedPatientId, payment.selectedPatientId);
 });

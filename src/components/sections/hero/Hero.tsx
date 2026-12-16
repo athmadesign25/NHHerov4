@@ -12,6 +12,7 @@ import {
   useReducedMotion,
 } from "framer-motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import HeroParameters, { type HeroParameter } from "@/components/ui/HeroParameters";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import styles from "./Hero.module.css";
 import { NHSearchExperience } from "@/components/search/NHSearchExperience";
@@ -31,6 +32,33 @@ const STAT_GROUPS = [
     { value: 120000, suffix: "+", label: "Dialysis Sessions\nAnnually" },
   ],
 ];
+
+/** Mobile labels for the ticker: one line each, in the speciality heroes' style. */
+const MOBILE_LABELS: Record<string, string> = {
+  "Robotic Surgeries\nPerformed": "Robotic surgeries",
+  "Cardiac Consults\nAnnually": "Cardiac consults yearly",
+  "Image Guided\nProcedures": "Image-guided procedures",
+  "Solid Organ\nTransplants": "Organ transplants",
+  "Chemotherapy Sessions\nAnnually": "Chemotherapy sessions yearly",
+  "Joint Replacements\nPerformed": "Joint replacements",
+  "Bone Marrow\nTransplants": "Bone marrow transplants",
+  "Dialysis Sessions\nAnnually": "Dialysis sessions yearly",
+};
+
+/** 5000 → "5K", 550000 → "5.5L": the same units the desktop rail counts up to. */
+function compactStat(value: number) {
+  if (value >= 100000) return `${+(value / 100000).toFixed(1)}L`;
+  if (value >= 1000) return `${+(value / 1000).toFixed(1)}K`;
+  return String(value);
+}
+
+/** Every landing stat, for the mobile ticker (the desktop rail rotates them four at a time). */
+const MOBILE_STATS: HeroParameter[] = STAT_GROUPS.flat().map(({ value, suffix, label }) => ({
+  value: compactStat(value),
+  suffix,
+  label: label.replace("\n", " "),
+  shortLabel: MOBILE_LABELS[label],
+}));
 
 export function MetricValueReveal({ value, suffix = "" }: { value: number; suffix?: string }) {
   const ref = useRef(null);
@@ -60,7 +88,7 @@ export function MetricValueReveal({ value, suffix = "" }: { value: number; suffi
   return <motion.span ref={ref}>{rounded}</motion.span>;
 }
 
-export default function Hero() {
+export default function Hero({ islandActionsPreview }: { islandActionsPreview?: boolean }) {
   const reducedMotion = useReducedMotion();
   const [isOpen, setIsOpen] = useState(false);
   const [isPulseActive, setIsPulseActive] = useState(false);
@@ -87,15 +115,17 @@ export default function Hero() {
   }, []);
 
   // Use the same scroll distance and responsive spring as the treatments hero.
-  const { progress: smoothProgress } = useLibraryHeroBlendShrink();
+  const {
+    progress: smoothProgress,
+    heroScale: mobileHeroScale,
+    heroRadius: mobileHeroRadius,
+  } = useLibraryHeroBlendShrink();
 
   // Scale down and round border radius on scroll
   const heroScale = useTransform(smoothProgress, [0, 0.9], [1, 0.88]);
   const heroRadius = useTransform(smoothProgress, [0, 0.9], ["0px", "20px"]);
 
-  // Keep mobile full-bleed while the search composer detaches into its dock.
-  // A small drift follows that same progress; the hero itself remains in
-  // document flow, matching the treatments handoff without a pinned pause.
+  // Mobile also drifts up slightly as the search composer docks.
   const [isMobileHero, setIsMobileHero] = useState(false);
 
   useEffect(() => {
@@ -243,8 +273,8 @@ export default function Hero() {
         id="hero-section-search-first"
         data-nav-theme="dark"
         style={{
-          scale: isMobileHero || reducedMotion ? 1 : heroScale,
-          borderRadius: reducedMotion ? 0 : heroRadius,
+          scale: reducedMotion ? 1 : isMobileHero ? mobileHeroScale : heroScale,
+          borderRadius: reducedMotion ? 0 : isMobileHero ? mobileHeroRadius : heroRadius,
           filter: reducedMotion ? undefined : heroBlur,
           y: isMobileHero && !reducedMotion ? heroDockY : undefined,
         }}
@@ -259,6 +289,7 @@ export default function Hero() {
           className={styles.bgVideo}
         />
         <div className={`${styles.videoOverlay} ${isOpen && !isPulseActive ? styles.videoOverlayActive : ""}`} />
+        <div className={styles.mobileFold} aria-hidden="true" />
 
         {/* Side Metrics Carousel */}
         <div className={styles.metricsSideWrap}>
@@ -325,12 +356,18 @@ export default function Hero() {
               className={`${styles.searchAnchor} ${isMobileHero ? "" : styles.searchAnchorDesktop}`}
               aria-hidden="true"
             />
+
+            {/* Mobile only: the speciality heroes' sideways ticker under the search, on a blurred fold. */}
+            <div className={`${styles.mobileStats} ${isOpen ? styles.titleHidden : ""}`}>
+              <HeroParameters items={MOBILE_STATS} />
+            </div>
           </div>
         </div>
       </motion.section>
 
       {/* Continuously morphing Search Experience: starts at hero, smoothly scales down to docked pill on scroll */}
       <NHSearchExperience
+        islandActionsPreview={islandActionsPreview}
         onOpenChange={setIsOpen}
         scrollProgress={smoothProgress}
         anchorRect={anchorRect}

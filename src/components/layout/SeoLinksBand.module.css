@@ -184,6 +184,10 @@
   }
 }
 
+@media (min-width: 1025px) {
+  .link:is(:hover, :focus-visible) { text-decoration: none; }
+}
+
 /* ─── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 1024px) {
   .linkGrid {
@@ -226,3 +230,9 @@
 .masterToggle:focus-visible,
 .groupToggle:focus-visible,
 .link:focus-visible { outline-color: var(--white); }
+
+.alignedContent {
+  width: 100%;
+  max-width: none;
+  padding-inline: var(--library-gutter);
+}

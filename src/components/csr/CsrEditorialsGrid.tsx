@@ -1,5 +1,6 @@
 "use client";
 
+import HorizontalMediaRail from "@/components/ui/HorizontalMediaRail";
 import { clinicalCardImage } from "@/lib/clinicalCardImage";
 import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
 import React, { useState, useEffect } from "react";
@@ -34,7 +35,7 @@ export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
           viewport={{ once: true, margin: "-80px" }}
           transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
         >
-          <h2 className={styles.sectionTitle}>
+          <h2 id="csr-editorials-heading" className={styles.sectionTitle}>
             <TextSweepEffect
               words={["Downloadable CSR Editorials"]}
               sweepMs={1400}
@@ -47,8 +48,8 @@ export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
           </p>
         </motion.div>
 
-        {/* 3-Column Editorial Cards Grid with Staggered Scroll-In Reveal */}
-        <div className={styles.editorialsGrid}>
+      </div>
+      <HorizontalMediaRail id="csr-editorials" labelledBy="csr-editorials-heading" itemLabel="editorials" variant="edge">
           {items.map((item, index) => (
             <motion.div
               key={item.id}
@@ -62,6 +63,7 @@ export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
               }}
             >
               <LibraryPhotoCard
+                placement="rail"
                 title={item.title}
                 category={item.category}
                 image={clinicalCardImage(item.image)}
@@ -80,8 +82,7 @@ export default function CsrEditorialsGrid({ items }: CsrEditorialsGridProps) {
               />
             </motion.div>
           ))}
-        </div>
-      </div>
+      </HorizontalMediaRail>
 
       {/* Non-blocking Download Toast Notification */}
       <AnimatePresence>

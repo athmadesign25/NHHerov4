@@ -1,5 +1,7 @@
 "use client";
 
+import { searchCardDoctors } from "./searchCardDoctors";
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Search, X, ArrowRight, Plus, Mic, Send, Briefcase, Sparkles } from "lucide-react";
@@ -587,9 +589,7 @@ export default function SearchResultsCanvas({
         narrative: `Dr. Pradeep Kumar is a senior interventional cardiologist at Narayana Health with extensive expertise in complex coronary interventions, radial angiography, and preventive cardiovascular care with an outstanding patient clinical track record.`,
         doctor: {
           id: "doc-pradeep",
-          name: "Dr. Pradeep Kumar",
-          speciality: "Interventional Cardiology",
-          hospital: "Narayana Health City, Bangalore",
+          ...searchCardDoctors.cardiology,
           experience: "21 yrs of experience",
           image: "/doctors/doc_bagirath.jpg",
           city: location,
@@ -680,9 +680,7 @@ export default function SearchResultsCanvas({
     ) {
       const neuroDoc = availableDoctors.find((d) => d.speciality.toLowerCase().includes("neuro")) || {
         id: "doc-neuro",
-        name: "Dr. Uday Shankar C S",
-        speciality: "Neurology & Neuro Sciences",
-        hospital: "Mazumdar Shaw Medical Centre, Bangalore",
+        ...searchCardDoctors.neurology,
         experience: "19 yrs of experience",
         image: "/assets/hero_doctor.png",
         city: location,
@@ -711,9 +709,7 @@ export default function SearchResultsCanvas({
     ) {
       const pediaDoc = availableDoctors.find((d) => d.speciality.toLowerCase().includes("paed") || d.speciality.toLowerCase().includes("ped")) || {
         id: "doc-pedia",
-        name: "Dr. Cyrus Contractor",
-        speciality: "Paediatric Medicine & Child Health",
-        hospital: "NH Children's Hospital, Bangalore",
+        ...searchCardDoctors.paediatrics,
         experience: "17 yrs of experience",
         image: "/assets/doctor_1.png",
         city: location,
@@ -1234,7 +1230,7 @@ export default function SearchResultsCanvas({
                             </div>
 
                             <Link
-                              href={`/doctors/${encodeURIComponent(turn.doctor.id)}/book?hospital=${encodeURIComponent(turn.doctor.hospital)}&name=${encodeURIComponent(turn.doctor.name)}&city=${encodeURIComponent(selectedLocation)}`}
+                              href={doctorCardBookingHref(turn.doctor, selectedLocation)}
                               className={styles.refBookBtnWhite}
                             >
                               Book
@@ -1379,7 +1375,7 @@ export default function SearchResultsCanvas({
                                   </div>
 
                                   <Link
-                                    href={`/doctors/${encodeURIComponent(activeTurn.doctor.id)}/book?hospital=${encodeURIComponent(activeTurn.doctor.hospital)}&name=${encodeURIComponent(activeTurn.doctor.name)}&city=${encodeURIComponent(selectedLocation)}`}
+                                    href={doctorCardBookingHref(activeTurn.doctor, selectedLocation)}
                                     className={styles.refBookBtnWhite}
                                   >
                                     Book

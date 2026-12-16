@@ -103,13 +103,13 @@
 .apply {
   flex: 1;
   padding-inline: var(--sp-3, 24px);
-  background: var(--color-primary);
+  background: var(--gradient-primary);
   color: var(--color-text-inverse, #ffffff);
   transition: background-color var(--transition-fast, 0.15s);
 }
 
 .apply:hover {
-  background: var(--color-primary-dark);
+  background: var(--gradient-primary-hover);
 }
 
 .dialog button:focus-visible {

@@ -4,10 +4,11 @@ import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
-import { Phone, ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { HospitalItem } from "@/features/clinical-library/data/hospitalsData";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import styles from "@/features/clinical-library/components/ui/HospitalCarousel.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 interface HospitalCarouselProps {
   hospitals: HospitalItem[];
@@ -136,7 +137,7 @@ export function HospitalCard({ hosp, cardIndex = 0, priority = false, isLight = 
               className={styles.callBtn}
               aria-label={`Call ${hosp.name}`}
             >
-              <Phone size={18} />
+              <CallIcon size={18} />
             </a>
           </div>
         </div>

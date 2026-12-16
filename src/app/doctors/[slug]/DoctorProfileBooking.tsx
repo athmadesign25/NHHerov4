@@ -6,11 +6,12 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import ExpandingDoctorBooking from "@/features/booking/designA/ExpandingDoctorBooking";
 import type { AppointmentSelection } from "@/features/booking/design7/model";
 import { design20RequestedSelection } from "@/features/booking/design20/model";
-import { appointmentPricing } from "@/features/booking/design17/pricing";
+import BookingAvatar from "@/features/booking/shared/BookingAvatar";
 import { getDesign20BookingDoctor } from "@/features/search/design20Directory";
 import { doctorListingParams } from "@/features/search/doctorListingNavigation";
 import type { ConsultationMode, DoctorListingItem } from "@/features/search/doctorListing";
 import { duration, ease } from "@/lib/motion";
+import { finishProfileBookingEntry } from "./useProfileBookingEntry";
 import useProfileDockReveal from "./useProfileDockReveal";
 import DoctorProfileCallMenu from "./DoctorProfileCallMenu";
 import styles from "./DoctorProfileBooking.module.css";
@@ -44,7 +45,7 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
     setLocationEntry(location);
     const focused = document.activeElement;
     externalTrigger.current = focused instanceof HTMLElement ? focused : null;
-    bookingSource.current = dock.current?.dataset.reveal === "hidden"
+    bookingSource.current = dock.current && dock.current.dataset.reveal !== "visible"
       ? dock.current.closest("[data-doctor-profile]")?.querySelector("[data-profile-hero-action]") ?? null
       : sourceSurface.current;
     setExpanded(true);
@@ -55,6 +56,10 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
   useEffect(() => {
     if (openRequest && available) open();
   }, [openRequest, available, open]);
+  const close = () => {
+    setExpanded(false);
+    finishProfileBookingEntry();
+  };
   const restoreFocus = useCallback(() => {
     requestAnimationFrame(() => {
       const trigger = externalTrigger.current;
@@ -89,11 +94,17 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
         </span>
         <div className={styles.surface}>
           <div className={styles.summary} data-appointment-summary>
-            <div className={styles.summaryDetails}><Price fee={doctor.fee} /></div>
+            <div className={styles.doctorIdentity}>
+              <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
+              <div className={styles.identityText}>
+                <strong>{doctor.name}</strong>
+                {doctor.speciality && <span>{doctor.speciality}</span>}
+              </div>
+            </div>
             <div className={styles.actionGroup}>
+              {available && <CallAction />}
               {available ? <button ref={action} data-book-doctor type="button" className={styles.primary} onClick={() => open()} aria-haspopup="dialog">Book appointment</button>
                 : <a href="tel:08067506836" className={styles.primary}>Contact hospital</a>}
-              {available && <CallAction />}
             </div>
           </div>
         </div>
@@ -102,7 +113,7 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
     <AnimatePresence onExitComplete={restoreFocus}>
       {expanded && bookingDoctor && <ExpandingDoctorBooking key={`${doctor.id}-${locationEntry?.id ?? "profile"}`} sourceCardRef={bookingSource} returnFocusRef={externalTrigger}
         entryHospital={locationEntry?.mode === "hospital" ? locationEntry.hospital : undefined}
-        doctor={bookingDoctor} onSelectionChange={rememberPractice} preserveEntry resume={resume} returnTo={returnTo} onClose={() => setExpanded(false)}
+        doctor={bookingDoctor} onSelectionChange={rememberPractice} preserveEntry resume={resume} returnTo={returnTo} onClose={close}
         initialSelection={design20RequestedSelection(bookingDoctor, bookingParams)} />}
     </AnimatePresence>
   </>;
@@ -111,9 +122,4 @@ export default function DoctorProfileBooking({ doctor, initialMode, date, return
 /** Mobile: tap to dial. Desktop: hover or click for Call / Show number. */
 function CallAction() {
   return <DoctorProfileCallMenu className={styles.callAction} />;
-}
-
-function Price({ fee }: { fee: string }) {
-  const priced = /\d/.test(fee);
-  return <div className={styles.price}><strong>{priced ? appointmentPricing(fee).base : "Confirm fee"}</strong>{priced && <span>onwards</span>}</div>;
 }

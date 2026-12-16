@@ -8,9 +8,6 @@
 .anchored { scroll-margin-top: var(--profile-scroll-offset); }
 .anchored summary h3 { margin: 0; font-size: inherit; line-height: inherit; font-weight: inherit; }
 .anchored > .additionalContent { padding-bottom: var(--space-24); }
-.qualifications { margin-bottom: var(--space-24); }
-.qualifications h3, .achievementTitle { margin: 0 0 var(--space-16); color: var(--profile-ink, var(--color-text)); font-size: var(--font-size-base); line-height: var(--leading-body); font-weight: 600; }
-.achievementTitle { margin-top: var(--space-32); }
 .biography { max-width: 75ch; }
 .biography p[hidden], .biography span[hidden] { display: none; }
 .readMore { composes: action from "../DoctorProfileTextAction.module.css"; display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--target); margin-top: var(--space-8); padding: 0; border: 0; background: transparent; text-align: left; }

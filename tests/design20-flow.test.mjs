@@ -25,7 +25,7 @@ registerHooks({
   },
 });
 
-const { design20CanChooseSlot, confirmDesign20, design20RequestedSelection, design20CanRestoreSelection, design20ContinuePhase, design20DefaultMember, design20SignedInDraft, design20SafeStep, design20ChangedSelection, design20FlowUrl, design20BackUrl, design20ProfileEntryUrl, design20InlineUrl, design20ListingReturnTo, design20PaymentDraft, design20PaymentIntent, design20SavedAppointment, design20SummaryDraft, parseDesign20Draft } = await import("../src/features/booking/design20/model.ts");
+const { design20HasBookingMember, confirmDesign20, design20RequestedSelection, design20CanRestoreSelection, design20ContinuePhase, design20DefaultMember, design20SignedInDraft, design20SafeStep, design20ChangedSelection, design20FlowUrl, design20BackUrl, design20ProfileEntryUrl, design20InlineUrl, design20ListingReturnTo, design20PaymentDraft, design20PaymentIntent, design20SavedAppointment, design20SummaryDraft, parseDesign20Draft } = await import("../src/features/booking/design20/model.ts");
 const { patientsForIdentity, holdAfterPaymentFailure } = await import("../src/features/booking/design15/model.ts");
 const { design20VisitPaymentMethods, getDesign20BookingDoctor } = await import("../src/features/search/design20Directory.ts");
 const { getDesign3BookingSlots } = await import("../src/features/booking/design3Availability.ts");
@@ -408,19 +408,19 @@ test("an expired payment slot reopens editing without losing member, hospital, d
   assert.equal(design20SummaryDraft(confirmed, now + 31 * 86400000), confirmed);
 });
 
-// Login and the primary member default alone never reveal selectable slots.
-test("slots unlock only after an explicit valid member choice and survive draft restore", () => {
-  assert.equal(design20CanChooseSlot(guest, false), false);
-  const signedIn = design20SignedInDraft({ ...guest, selection: {...selection, time: ""} }, identity);
-  assert.equal(design20CanChooseSlot(signedIn, true), false);
+test("a guest slot survives sign-in while review requires an explicit member choice", () => {
+  assert.equal(design20HasBookingMember(guest, false), false);
+  const signedIn = design20SignedInDraft(guest, identity);
+  assert.deepEqual(signedIn.selection, selection);
+  assert.equal(design20HasBookingMember(signedIn, true), false);
   const selected = {...signedIn, memberSelectionComplete: true};
-  assert.equal(design20CanChooseSlot(selected, true), true);
-  assert.equal(design20CanChooseSlot(parseDesign20Draft(selected), true), true);
-  assert.equal(design20CanChooseSlot(selected, false), false);
-  assert.equal(design20CanChooseSlot({...selected, selectedPatientId: "missing"}, true), false);
+  assert.equal(design20HasBookingMember(selected, true), true);
+  assert.equal(design20HasBookingMember(parseDesign20Draft(selected), true), true);
+  assert.equal(design20HasBookingMember(selected, false), false);
+  assert.equal(design20HasBookingMember({...selected, selectedPatientId: "missing"}, true), false);
   assert.equal(parseDesign20Draft({...guest, memberSelectionComplete: true}), null);
   assert.equal(parseDesign20Draft({...selected, memberSelectionComplete: "yes"}), null);
-  assert.equal(design20CanChooseSlot(design20SignedInDraft(selected, {method: "email", value: "other@example.com"}), true), false);
+  assert.equal(design20HasBookingMember(design20SignedInDraft(selected, {method: "email", value: "other@example.com"}), true), false);
 });
 
 test('1111111111 starts without patients and registration unlocks the normal booking flow', async () => {
@@ -434,14 +434,14 @@ test('1111111111 starts without patients and registration unlocks the normal boo
   const emptyAccount = design20SignedInDraft(member, firstTime);
   assert.deepEqual(emptyAccount.patients, []);
   assert.equal(emptyAccount.selectedPatientId, null);
-  assert.equal(design20CanChooseSlot(emptyAccount, true), false);
+  assert.equal(design20HasBookingMember(emptyAccount, true), false);
   assert.ok(parseDesign20Draft(emptyAccount));
   const oldPreference = { members: design17Patients(identity).map(({id, patient}) => ({id, ...patient})), selectedId: 'existing-self' };
   assert.deepEqual(design20WithBookingMember(emptyAccount, oldPreference).patients, []);
   const patient = { name: 'First Member', age: '30', gender: 'male', relation: 'other', phone: '1111111111', email: 'first@example.com', dateOfBirth: '1996-01-01', pincode: '560102' };
   assert.deepEqual(patientErrors(patient, firstTime), {});
   const registered = { ...emptyAccount, patients: [{id:'added-first-member', patient}], selectedPatientId:'added-first-member', memberSelectionComplete:true, stage:'appointment' };
-  assert.equal(design20CanChooseSlot(registered, true), true);
+  assert.equal(design20HasBookingMember(registered, true), true);
   assert.ok(parseDesign20Draft(registered));
   assert.equal(design17Patients(firstTime, registered.patients).length, 1);
   assert.ok(design20PaymentDraft(registered, 'online', true, now));

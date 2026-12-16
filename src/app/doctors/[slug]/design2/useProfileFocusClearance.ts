@@ -32,7 +32,8 @@ export default function useProfileFocusClearance() {
       const picker = page.querySelector<HTMLElement>("[data-profile-section-picker]");
       const navHeight = navbar?.offsetHeight ?? 0;
       const pickerBounds = picker?.getBoundingClientRect();
-      const pickerIsSticky = !!pickerBounds && pickerBounds.top <= navHeight + 1;
+      const pickerCoversTarget = pickerBounds && bounds.left < pickerBounds.right && bounds.right > pickerBounds.left;
+      const pickerIsSticky = pickerCoversTarget && pickerBounds.top <= navHeight + 1;
       // Scrolling upwards reveals the global navbar again. Allow its full height.
       const top = navHeight + (pickerIsSticky ? picker?.offsetHeight ?? 0 : 0) + gap();
       const bottom = dockBounds.top - gap();

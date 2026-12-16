@@ -27,17 +27,26 @@ function MenuGroup({ group, id, mobile, initiallyOpen, showIcons, onNavigate }: 
   const tiles = group.id === "ecosystem" && !mobile;
 
   const links = <ul id={mobile ? undefined : linksId} className={`${styles.links} ${tiles ? styles.ecosystemLinks : ""}`}>
-    {group.links.map(({ icon: Icon, ...item }) => (
-      <li key={item.href}>
-        <Link href={item.href} onClick={onNavigate} aria-label={item.label} className={`${styles.link} ${mobile ? mobilePatterns.link : ""} ${tiles ? styles.ecosystemTile : ""} ${tiles && item.label === "Athma" ? styles.athmaTile : ""}`}>
-          {tiles ? (
-            item.visual?.kind === "logo" ? <span className={styles.ecosystemVisual}>
-              <Image src={item.visual.src} alt="" aria-hidden="true" fill sizes="160px" className={styles.ecosystemLogo} />
-            </span> : <span className={styles.ecosystemAcademicMark}><span>Academics &amp;<br />Research</span></span>
-          ) : <span className={styles.itemCopy}>{showIcons && item.label !== "Academics & Research" && <span className={styles.iconBox} aria-hidden="true"><Icon strokeWidth={1.5} className={styles.itemIcon} /></span>}<span className={styles.label} data-nav-text data-nav-label={item.label}>{mobile ? mobileMenuLabel(item.label) : item.label}</span></span>}
-        </Link>
-      </li>
-    ))}
+    {group.links.map(({ icon: Icon, ...item }) => {
+      const className = `${styles.link} ${mobile ? mobilePatterns.link : ""} ${tiles ? styles.ecosystemTile : ""} ${tiles && item.label === "Athma" ? styles.athmaTile : ""}`;
+      const copy = tiles ? (
+        item.visual?.kind === "logo" ? <span className={styles.ecosystemVisual}>
+          <Image src={item.visual.src} alt="" aria-hidden="true" fill sizes="160px" className={styles.ecosystemLogo} />
+        </span> : <span className={styles.ecosystemAcademicMark}><span>Academics &amp;<br />Research</span></span>
+      ) : (
+        <span className={styles.itemCopy}>
+          {showIcons && item.label !== "Academics & Research" && <span className={styles.iconBox} aria-hidden="true"><Icon strokeWidth={1.5} className={styles.itemIcon} /></span>}
+          <span className={styles.label} data-nav-text={item.comingSoon ? undefined : true} data-nav-label={item.label}>{mobile ? mobileMenuLabel(item.label) : item.label}</span>
+        </span>
+      );
+      return <li key={item.href}>
+        {item.comingSoon
+          ? <span role="link" aria-disabled="true" className={`${className} ${styles.unavailable}`}>
+            {copy}<span className={styles.comingSoonTag}>Coming soon</span>
+          </span>
+          : <Link href={item.href} onClick={onNavigate} aria-label={item.label} className={className}>{copy}</Link>}
+      </li>;
+    })}
   </ul>;
 
   return (

@@ -602,3 +602,5 @@
   .dropdownToggleBtn, .dropdownMenu { display: none; }
   .combinedTriggerRow, .combinedTriggerRow:hover { padding: 0; gap: 0; background: none; border: 0; border-radius: 0; }
 }
+
+.breadcrumbInner { padding-inline: var(--library-gutter); }

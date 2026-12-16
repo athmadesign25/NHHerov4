@@ -1,13 +1,17 @@
 "use client";
 
+import Link from "next/link";
+import RailScrollButton from "@/components/ui/RailScrollButton";
+import edgeStyles from "@/components/ui/EdgeCarousel.module.css";
+import CarouselPagination from "@/components/ui/CarouselPagination";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import { ChevronLeft, ChevronRight, Mail, PhoneCall } from "lucide-react";
+import { Mail } from "lucide-react";
 import { HOSPITALS_DIRECTORY_DATA } from "@/data/hospitalsDirectoryData";
 import blog from "@/components/blog/MoreFromOurBlogCarousel.module.css";
 import styles from "./Academics.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 const DETAILS_URL = "https://www.narayanahealth.org/academics";
 const PHONE_DISPLAY = "+91 9844485485";
@@ -70,8 +74,8 @@ export default function MedicalServicesCarousel({ progress }: { progress: Motion
 
   return (
     <div className={styles.msCarousel} role="region" aria-roledescription="carousel" aria-label="Hospitals offering fellowships">
-      <div className={styles.msViewport}>
-        <ul ref={track} className={`${styles.msTrack} ${blog.edgeMask}`} data-fade-left={!atStart} data-fade-right={!atEnd}>
+      <div className={`${styles.msViewport} ${edgeStyles.viewport}`} data-carousel-layout="edge">
+        <ul ref={track} className={`${styles.msTrack} ${edgeStyles.track}`} data-fade-left={!atStart} data-fade-right={!atEnd}>
           {HOSPITALS.map((h, i) => (
             <li key={h.id} className={styles.msSlide} aria-roledescription="slide" aria-label={`${i + 1} of ${count}`}>
               <article className={styles.msCard}>
@@ -99,8 +103,8 @@ export default function MedicalServicesCarousel({ progress }: { progress: Motion
                           <div className={styles.msContactBlock}>
                             <h4 className={styles.msSubheading}>Contact Details</h4>
                             <ul className={styles.msContacts}>
-                              <li><a href={PHONE_HREF}><PhoneCall aria-hidden="true" />{PHONE_DISPLAY}</a></li>
-                              <li><a href={`mailto:${EMAIL}`}><Mail aria-hidden="true" />{EMAIL}</a></li>
+                              <li><a href={PHONE_HREF}><CallIcon aria-hidden="true" /><span>{PHONE_DISPLAY}</span></a></li>
+                              <li><a href={`mailto:${EMAIL}`}><Mail aria-hidden="true" /><span>{EMAIL}</span></a></li>
                             </ul>
                           </div>
                         </div>
@@ -114,35 +118,17 @@ export default function MedicalServicesCarousel({ progress }: { progress: Motion
           ))}
         </ul>
 
-        <div className={`${blog.edgeFade} ${blog.edgeFadeLeft} ${styles.msFadeLeft} ${atStart ? "" : blog.edgeFadeVisible}`} aria-hidden="true" />
-        <div className={`${blog.edgeFade} ${blog.edgeFadeRight} ${styles.msFadeRight} ${atEnd ? "" : blog.edgeFadeVisible}`} aria-hidden="true" />
-
-        <button type="button" className={`${styles.msArrow} ${styles.msArrowLeft}`} onClick={() => goTo(index - 1)} disabled={atStart} aria-label="Previous hospital">
-          <ChevronLeft size={20} />
-        </button>
-        <button type="button" className={`${styles.msArrow} ${styles.msArrowRight}`} onClick={() => goTo(index + 1)} disabled={atEnd || index === count - 1} aria-label="Next hospital">
-          <ChevronRight size={20} />
-        </button>
+        <RailScrollButton direction="previous" placement="edge" className={edgeStyles.arrow}
+          onClick={() => goTo(index - 1)} disabled={atStart} aria-label="Previous hospital" />
+        <RailScrollButton direction="next" placement="edge" className={edgeStyles.arrow}
+          onClick={() => goTo(index + 1)} disabled={atEnd || index === count - 1} aria-label="Next hospital" />
       </div>
-
-      <div className={blog.controlsRow}>
-        <div className={blog.dotsWrap}>
-          {Array.from({ length: Math.min(count, 6) }).map((_, dotIdx) => {
-            const isActive = Math.min(index, 5) === dotIdx;
-            return (
-              <motion.button
-                key={dotIdx}
-                type="button"
-                onClick={() => goTo(dotIdx)}
-                className={`${blog.dot} ${isActive ? blog.dotActive : ""}`}
-                style={{ backgroundColor: isActive ? dotActive : dotInactive }}
-                aria-label={`Go to slide ${dotIdx + 1}`}
-                aria-current={isActive ? "true" : undefined}
-              />
-            );
-          })}
-        </div>
-      </div>
+      <motion.div className={blog.controlsRow} style={{
+        ["--carousel-dot-current" as string]: dotActive,
+        ["--carousel-dot-ink" as string]: dotInactive,
+      }}>
+        <CarouselPagination count={Math.min(count, 6)} activeIndex={Math.min(index, 5)} onSelect={goTo} label="Hospital" />
+      </motion.div>
     </div>
   );
 }

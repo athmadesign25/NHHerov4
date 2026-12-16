@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Link from "next/link";
 import TextSweepEffect from "./TextSweepEffect";
 import styles from "./DetailReadingHero.module.css";
 
@@ -9,13 +10,15 @@ interface Props {
   titleId: string;
   introduction?: string;
   byline?: ReactNode;
+  /** Makes the title a plain link (used for rotating featured stories). */
+  titleHref?: string;
 }
 
-export default function DetailHeroCopy({ title, titleId, introduction, byline }: Props) {
+export default function DetailHeroCopy({ title, titleId, introduction, byline, titleHref }: Props) {
   return (
     <>
       <h1 id={titleId} className={styles.title}>
-        <TextSweepEffect key={title} words={[title]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, var(--white))" />
+        {titleHref ? <Link href={titleHref}>{title}</Link> : <TextSweepEffect key={title} words={[title]} sweepMs={1200} delayMs={80} finalColor="var(--dyn-heading, var(--white))" />}
       </h1>
       {byline}
       {introduction && <p className={styles.introduction}>{introduction}</p>}

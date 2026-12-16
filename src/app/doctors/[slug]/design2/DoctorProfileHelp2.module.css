@@ -1,8 +1,6 @@
+.banner { container-type: inline-size; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-24); }
-.call { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--space-48); margin-top: var(--space-16); color: var(--color-text-inverse); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; text-decoration: none; }
-.call:hover { text-decoration: underline; }
-.call:focus-visible { outline: var(--space-2) solid var(--color-text-inverse); outline-offset: var(--space-4); border-radius: var(--radius-sm); }
-.heading { min-width: 0; }
+.heading { display: grid; align-self: start; justify-items: start; gap: var(--space-8); min-width: 0; }
 .heading h2 {
   margin: 0;
   color: var(--color-text-inverse);
@@ -12,11 +10,11 @@
   letter-spacing: -.025em;
 }
 .heading p {
-  max-width: 34ch;
-  margin: var(--space-12) 0 0;
+  max-width: 70ch;
+  margin: 0;
   color: var(--slate-100);
   font-size: var(--font-size-base);
   line-height: var(--leading-body);
   overflow-wrap: anywhere;
 }
-@media (min-width: 1024px) { .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-40); } }
+@container (min-width: 960px) { .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--space-40); } }

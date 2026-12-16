@@ -4,7 +4,7 @@ import useSelectionDismiss from "@/components/ui/useSelectionDismiss";
 import { useId, useRef } from "react";
 import { AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
-import { getDesign16HospitalPreview, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
+import { getDesign16HospitalPreview, closestPreviewHospital, nearestPreviewHospital } from "@/features/search/design16HospitalPreview";
 import { getDesign20Availability } from "@/features/search/design20Availability";
 import { withSelectedDoctorHospital, type DoctorListingItem } from "@/features/search/doctorListing";
 import { useDoctorDetailsSheet } from "./DoctorDetailsSheet";
@@ -24,25 +24,24 @@ interface Props {
   locations: { name: string }[];
   value: string;
   onChange: (value: string) => void;
-  allowPlaceholder?: boolean;
-  autoOpen?: boolean;
   showDirections?: boolean;
   distanceKm?: number;
 }
 
 /** Keeps a single practice location quiet, with a glass picker when there are choices. */
-export default function HospitalPicker({ doctor, doctorName, selectedDate, now, locations, value, onChange, allowPlaceholder = false, autoOpen = false, showDirections = false, distanceKm }: Props) {
-  const { trigger, open, close, toggle } = useBookingPicker(autoOpen);
+export default function HospitalPicker({ doctor, doctorName, selectedDate, now, locations, value, onChange, showDirections = false, distanceKm }: Props) {
+  const { trigger, open, close, toggle } = useBookingPicker(false);
   const sheet = useDoctorDetailsSheet();
   const afterSelection = useSelectionDismiss(open);
   const root = useRef<HTMLDivElement>(null);
   const panelId = useId();
   const names = [...new Set(locations.map(location => location.name).filter(Boolean))];
-  const hospital = names.includes(value) ? value : allowPlaceholder ? "" : names[0] ?? value;
+  const hospital = names.includes(value) ? value : closestPreviewHospital(names, doctor?.practiceLocations) ?? names[0] ?? value;
   const label = hospital || "Choose hospital";
   const lastSpace = label.lastIndexOf(" ");
   const nearestHospital = nearestPreviewHospital(names, doctor?.practiceLocations);
-  const directions = hospital && showDirections && <HospitalDirections location={hospital} distanceKm={distanceKm} />;
+  const directions = hospital && showDirections && <HospitalDirections location={hospital}
+    distanceKm={distanceKm ?? doctor?.practiceLocations?.find(location => location.hospital === hospital)?.distanceKm ?? getDesign16HospitalPreview(hospital)?.distanceKm} />;
 
   const namePrefix = label.slice(0, lastSpace + 1);
   const nameEnd = label.slice(lastSpace + 1);

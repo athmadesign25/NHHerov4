@@ -86,13 +86,13 @@
   padding-inline: var(--space-32);
   border: 0;
   border-radius: var(--radius-md);
-  background: var(--color-primary);
+  background: var(--gradient-primary);
   color: var(--color-text-inverse);
   font: inherit;
   font-weight: 600;
   cursor: pointer;
 }
-.actions button:hover:enabled { background: var(--color-primary-dark); }
+.actions button:hover:enabled { background: var(--gradient-primary-hover); }
 .actions button:disabled { background: var(--slate-200); color: var(--slate-600); cursor: default; }
 .section :focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 
@@ -137,8 +137,11 @@
   font-size: var(--font-size-base);
   font-weight: 600;
   line-height: var(--leading-normal);
-  text-decoration: underline;
-  text-underline-offset: var(--space-4);
+  text-decoration: none;
+}
+.heroContacts a > span {
+  background: linear-gradient(currentColor, currentColor) left bottom / 0% var(--space-1) no-repeat;
+  transition: background-size var(--duration-emphasis) var(--ease-spring);
 }
 
 .heroContacts a > svg {
@@ -146,7 +149,8 @@
   height: var(--space-16);
 }
 
-.heroContacts a:hover { text-decoration-thickness: var(--space-2); }
+.heroContacts a:is(:hover, :focus-visible) > span { background-size: 100% var(--space-1); }
+.heroContacts a:hover { text-decoration: none; }
 .heroContacts a:focus-visible { outline: var(--space-2) solid currentColor; }
 
 .locationInner {

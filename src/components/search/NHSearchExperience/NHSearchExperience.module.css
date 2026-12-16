@@ -1706,7 +1706,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  border-radius: 9999px;
+  border-radius: var(--radius-md); /* Rectangular rounded: no pill-shaped actions. */
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.05);
   color: #E2E8F0;
@@ -1761,17 +1761,18 @@
   caret-color: #00C4FF;
   position: relative;
   z-index: 2;
-  padding: 0 8px 0 0;
+  padding: 0;
+  padding-inline-end: var(--space-8);
   margin: 0;
   text-overflow: ellipsis;
 }
 
 .activeTextInputWithClear {
-  padding-right: 40px;
+  padding-inline-end: var(--space-40);
 }
 
 .activeTextInputWithLimit {
-  padding-right: 132px;
+  padding-inline-end: calc(var(--space-128) + var(--space-4));
 }
 
 .activeTextInput::placeholder {
@@ -4804,15 +4805,15 @@
   }
 
   .activeInputRow {
-    gap: 8px;
+    gap: var(--space-8);
   }
 
   .activeTextInput {
-    font-size: 16px;
+    font-size: var(--font-size-base);
   }
 
   .activeTextInput::placeholder {
-    font-size: 14.5px;
+    font-size: var(--font-size-sm);
   }
 
   .landingBottomRow {
@@ -8652,13 +8653,16 @@
   filter: none;
 }
 
-.spotlightPlaceholder {
+:is(.spotlightPlaceholder, [data-island-actions="inline"] .dockedBtnText) {
   font-family: var(--font-family);
-  font-size: 13.5px;
+  font-size: calc(var(--font-size-sm) - var(--space-1) / 2);
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.80);
+  color: rgba(var(--white-rgb), 0.8);
   letter-spacing: -0.01em;
   white-space: nowrap;
+}
+
+.spotlightPlaceholder {
   overflow: hidden;
   text-overflow: ellipsis;
   display: block;
@@ -9099,10 +9103,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 12px;
+  gap: var(--space-6);
+  min-height: var(--booking-mobile-cta-height);
+  padding: 0 var(--space-14);
+  border-radius: var(--radius-md);
   background: rgba(22, 28, 36, 0.28);
   backdrop-filter: blur(24px) saturate(125%);
   -webkit-backdrop-filter: blur(24px) saturate(125%);
@@ -9229,7 +9233,7 @@
     gap: 7px !important;
   }
   .spotlightPlaceholder {
-    font-size: 12px !important;
+    font-size: var(--font-size-xs) !important;
     font-weight: 500 !important;
     letter-spacing: -0.01em !important;
   }
@@ -9246,14 +9250,14 @@
 /* ── Narrow Phones (iPhone SE 320px/375px, compact Android 360px) ── */
 @media (max-width: 390px) {
   .mwebHeroActionsRow {
-    gap: 6px;
+    gap: var(--space-6);
   }
   .mwebHeroActionBtn {
     min-width: 0;
-    height: 42px;
-    padding: 0 8px;
-    gap: 5px;
-    font-size: 12px;
+    padding-inline: var(--space-8);
+    gap: var(--space-6);
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-normal);
   }
   .mwebHeroActionBtn span {
     overflow: hidden;
@@ -9270,7 +9274,7 @@
     gap: 6px !important;
   }
   .spotlightPlaceholder {
-    font-size: 11.5px !important;
+    font-size: calc(var(--font-size-xs) - var(--space-1) / 2) !important;
   }
   .dockedBtnText {
     font-size: 9px;
@@ -9291,9 +9295,9 @@
     font-size: 14px;
   }
   .mwebHeroActionBtn {
-    height: 36px;
-    padding: 0 10px;
-    font-size: 12.5px;
+    padding-inline: var(--space-10);
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-normal);
   }
   .stateActive,
   .stateResults,
@@ -10732,6 +10736,67 @@
   -webkit-mask-image: linear-gradient(to top, var(--black), rgba(var(--black-rgb), 0.6) 40%, transparent);
 }
 
+/* Feather the landing island backdrop from the bottom edge into the page. */
+.islandAtmosphere[data-island-feather] {
+  --island-blur-surface: var(--color-bg);
+  --island-blur-mask: linear-gradient(
+    to top,
+    var(--black) calc(100% - var(--space-48)),
+    color-mix(in srgb, var(--black) 82%, transparent) calc(100% - var(--space-40)),
+    color-mix(in srgb, var(--black) 35%, transparent) calc(100% - var(--space-24)),
+    color-mix(in srgb, var(--black) 6%, transparent) calc(100% - var(--space-8)),
+    transparent
+  );
+}
+
+.islandAtmosphere[data-island-feather][data-dock-theme="dark"] {
+  --island-blur-surface: var(--navy-900);
+}
+
+.islandAtmosphere[data-island-feather]::before {
+  inset-block-start: calc(-1 * var(--space-48));
+  background-color: color-mix(in srgb, var(--island-blur-surface) 20%, transparent);
+  backdrop-filter: blur(var(--space-20));
+  -webkit-backdrop-filter: blur(var(--space-20));
+  mask-image: var(--island-blur-mask);
+  -webkit-mask-image: var(--island-blur-mask);
+  transition: background-color var(--duration-emphasis) var(--ease-out);
+}
+
+/* Island actions preview: the blur stays within the layer and eases out to nothing at its top.
+   The layer ends at the island's mid-height on desktop and at its top edge on mobile (set in TSX). */
+.islandAtmosphere[data-island-blur] {
+  --island-blur-mask: linear-gradient(
+    to top,
+    var(--black),
+    rgba(var(--black-rgb), 0.85) 15%,
+    rgba(var(--black-rgb), 0.6) 32%,
+    rgba(var(--black-rgb), 0.4) 46%,
+    rgba(var(--black-rgb), 0.25) 58%,
+    rgba(var(--black-rgb), 0.12) 70%,
+    rgba(var(--black-rgb), 0.05) 82%,
+    rgba(var(--black-rgb), 0.03) 92%,
+    transparent
+  );
+}
+
+.islandAtmosphere[data-island-blur]::before {
+  inset-block-start: 0;
+}
+
+/* Desktop reads as too heavy at full strength: lighter blur and half the tint. */
+.islandAtmosphere[data-island-blur="desktop"]::before {
+  background-color: color-mix(in srgb, var(--island-blur-surface) 10%, transparent);
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .islandAtmosphere[data-island-feather] {
+    display: none;
+  }
+}
+
 /* A 20% black film deepens the existing adaptive glass without changing its blur. */
 .searchExperienceWrapper :is(.dockGlassLight, .dockGlassDark, .morphingActionBtnDocked) {
   background-image: linear-gradient(rgba(var(--black-rgb), 0.2), rgba(var(--black-rgb), 0.2)) !important;
@@ -10744,6 +10809,37 @@
   width: calc(var(--space-16) + var(--space-2));
   height: calc(var(--space-16) + var(--space-2));
   object-fit: contain;
+}
+
+.searchExperienceWrapper[data-island-actions="inline"] {
+  --island-action-icon-size: calc(var(--space-16) + var(--space-1));
+}
+
+[data-island-actions="inline"] .labeledDockAction {
+  flex-direction: row;
+  gap: var(--space-8);
+  padding-inline: var(--space-12);
+}
+
+[data-island-actions="inline"] :is(.morphingActionIcon, .dockActionIcon, .spotlightSearchIcon) {
+  width: var(--island-action-icon-size);
+  height: var(--island-action-icon-size);
+}
+
+[data-island-actions] .labeledDockAction .morphingActionIcon {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-island-actions] .labeledDockAction:hover .morphingActionIcon {
+    transform: scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-island-actions] .labeledDockAction:hover .morphingActionIcon {
+    transform: none;
+  }
 }
 
 /* Keep the filled icons and full action labels within narrow hero rows. */

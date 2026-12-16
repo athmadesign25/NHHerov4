@@ -7,6 +7,7 @@ import loginStyles from "@/features/auth/LoginModal.module.css";
 import CountryCodePicker from "@/components/ui/CountryCodePicker";
 import SuccessMark from "@/features/booking/design20/confirmation3/SuccessMark";
 import styles from "./DoctorProfileEnquiry.module.css";
+import CallIcon from "@/components/ui/icons/CallIcon";
 
 type Field = "fullName" | "email" | "mobile" | "query" | "consent";
 type Errors = Partial<Record<Field, string>>;
@@ -123,6 +124,7 @@ export default function DoctorProfileEnquiry({ doctorName, embedded = false, pre
           {error("consent")}
         </div>
         <div className={styles.actions}>
+          {isBanner && <a className={styles.secondaryButton} href="tel:08067506836"><CallIcon size={16} aria-hidden />Call 08067506836</a>}
           <button type="submit" className={styles.primaryButton}>Request a callback</button>
         </div>
       </div>
