@@ -202,8 +202,9 @@ export default function DiagnosticsLibraryPage() {
         subtext="Access over 1,500+ NABL &amp; NABH accredited laboratory investigations, advanced MRI, CT scans, digital PET-CT, and endoscopy with rapid turnaround times and verified digital reports."
         parameters={HERO_ANALYTICS_PARAMETERS}
         rightFocal
-        backgroundImage="/images/clinical-library/nh-palette/warm/diagnostics.webp"
-        imageAlt="A laboratory scientist handling a sample"
+        backgroundImage="/images/listings/heroes/diagnostics-hero-16x9.webp"
+        mobileBackgroundImage="/images/listings/phone/diagnostics-phone-9x16.webp"
+        imageAlt="A radiographer walks with a patient towards the CT scanner."
         fullFoldBelowId="diagnostics-directory"
       />
 
@@ -312,7 +313,7 @@ export default function DiagnosticsLibraryPage() {
                         heading="h2"
                         title={item.title}
                         category={item.modality}
-                        image={warmClinicalImage(item.image, "card")}
+                        image={item.cardImage ?? warmClinicalImage(item.image, "card")}
                         description={buildCardHoverReading([
                           item.overview,
                           item.summary,

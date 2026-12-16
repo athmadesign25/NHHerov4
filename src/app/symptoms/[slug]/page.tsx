@@ -1,6 +1,8 @@
 "use client";
 
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
+import { getMedhaImages } from "@/data/medhaLibraryImages";
+import ProcedureInfographic from "@/components/ui/ProcedureInfographic";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -158,12 +160,16 @@ export default function SymptomDetailPage({ params }: PageProps) {
     }
   };
 
+  const media = getMedhaImages("symptoms", detail.slug);
+
   return (
     <motion.div className={styles.detailPageContainer} style={pageMotionStyle}>
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
         <DetailReadingHero
           style={heroMotionStyle}
           image={warmClinicalImage(detail.heroImage, "hero")}
+          imageAlt={detail.heroCaption}
+          warmPhoto
           parent={{ label: "Symptoms", href: "/symptoms" }}
           title={detail.heroTitle}
           currentLabel={detail.shortTitle}
@@ -314,6 +320,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                     ))}
                   </ul>
                 </div>
+                <ProcedureInfographic image={media?.panels["emergency-warning"]} />
               </section>
 
               {/* SECTION: Common Causes */}
@@ -330,6 +337,7 @@ export default function SymptomDetailPage({ params }: PageProps) {
                     </div>
                   ))}
                 </div>
+                <ProcedureInfographic image={media?.panels["causes"]} />
               </section>
 
               {/* SECTION: When to Consult */}
@@ -355,19 +363,20 @@ export default function SymptomDetailPage({ params }: PageProps) {
                 />
 
                 <ClinicalEditorialFigures
-                  items={[
+                  items={media?.figures ?? [
                     {
-                      src: warmClinicalImage(detail.heroImage, "hero") || "/images/procedures/procedure_mri.png",
-                      alt: `${detail.shortTitle} clinical triage`,
-                      caption: `Clinical Triage & Differential Evaluation · ${detail.shortTitle}`,
+                      src: warmClinicalImage(detail.heroImage, "hero"),
+                      alt: detail.heroCaption ?? `${detail.shortTitle} clinical triage`,
+                      caption: detail.heroCaption ?? `Clinical Triage & Differential Evaluation · ${detail.shortTitle}`,
                     },
-                    {
-                      src: "/images/procedures/procedure_mri.png",
-                      alt: `${detail.shortTitle} diagnostic workup`,
-                      caption: `Rapid Diagnostic Imaging & Biomarker Profiling (${detail.speciality})`,
-                    },
+                    ...(detail.figureImage ? [{
+                      src: detail.figureImage,
+                      alt: detail.figureCaption ?? `${detail.shortTitle} diagnostic workup`,
+                      caption: detail.figureCaption ?? `Rapid Diagnostic Imaging & Biomarker Profiling (${detail.speciality})`,
+                    }] : []),
                   ]}
                 />
+                <ProcedureInfographic image={media?.panels["diagnostic-pathway"]} />
               </section>
 
               {/* SECTION: Recommended Specialists Carousel (Modular & Softened Gradient) */}

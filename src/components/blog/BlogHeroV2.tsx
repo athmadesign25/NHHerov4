@@ -6,6 +6,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import { getArticleSlotPhoto } from "@/data/articlesDirectoryData";
 import styles from "./BlogHeroV2.module.css";
 
 export interface ImmersiveBlogStory {
@@ -100,7 +101,7 @@ export default function BlogHeroV2() {
             className={styles.heroBgMotion}
           >
             <Image
-              src={activeStory.image}
+              src={getArticleSlotPhoto(activeStory.slug, "heroImage", activeStory.image)}
               alt={activeStory.title}
               fill
               priority

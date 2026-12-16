@@ -12,6 +12,16 @@ export interface ArticleItem {
   readTime: string;
   publishedDate: string;
   image: string;
+  /** Listing-card photo, when the post has its own crop rather than the warm library crop of `image`. */
+  cardImage?: string;
+  /** Detail-page hero photo (16:9), when the post has its own rather than the warm library photo of `image`. */
+  heroImage?: string;
+  /** Complementary photograph shown in the editorial figure pair. */
+  figureImage?: string;
+  /** Description of the hero in the editorial figure pair. */
+  heroCaption?: string;
+  /** Description of the complementary editorial photograph. */
+  figureCaption?: string;
   summary: string;
   overview: string;
   keyTakeaways: string[];
@@ -32,6 +42,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     readTime: "5 min read",
     publishedDate: "October 2026",
     image: "/images/clinical-library/nh-palette/heart.webp",
+    cardImage: "/images/blog/cards/understanding-heart-health-5-tips-card.webp",
+    heroImage: "/images/blog/heroes/understanding-heart-health-5-tips-hero-16x9.webp",
+    figureImage: "/images/blog/figures/understanding-heart-health-5-tips-figure-16x10.webp",
+    heroCaption: "A woman checks her blood pressure at home.",
+    figureCaption: "A clinician attaches an ECG lead before a coronary calcium CT scan.",
     summary: "Discover essential lifestyle habits, dietary strategies, and preventive cardiovascular screening guidelines.",
     overview: "Cardiovascular diseases remain the leading cause of mortality worldwide. Yet, over 80% of premature heart attacks and strokes are preventable through proactive lifestyle interventions, blood pressure regulation, and timely lipid management.",
     keyTakeaways: [
@@ -62,42 +77,6 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     isPopular: true,
   },
   {
-    id: "living-with-migraines-triggers-relief",
-    slug: "living-with-migraines-triggers-relief",
-    title: "Living with Migraines: Identifying Triggers and Finding Relief",
-    category: "Neurology & Brain Health",
-    categorySlug: "neurology",
-    author: "Dr. Ravi Prakash",
-    authorRole: "Consultant Neurologist",
-    authorAvatar: "/assets/doctor_1.png",
-    readTime: "6 min read",
-    publishedDate: "October 2026",
-    image: "/images/clinical-library/nh-palette/headache.webp",
-    summary: "Comprehensive guide to tracking neurological triggers, sensory aura, and modern CGRP antagonist treatments.",
-    overview: "Migraine is not just a severe headache; it is a complex neurological disorder involving trigeminovascular system activation, cortical spreading depression, and neurogenic inflammation.",
-    keyTakeaways: [
-      "Keep a meticulous migraine diary noting sleep, diet, and screen time",
-      "Identify personal dietary triggers: aged cheeses, artificial sweeteners, nitrates",
-      "Explore modern CGRP monoclonal antibody therapies for refractory cases",
-      "Maintain consistent sleep-wake cycles and adequate daily hydration",
-    ],
-    sections: [
-      {
-        heading: "1. Distinguishing Migraine from Other Headaches",
-        body: "Migraines typically feature unilateral throbbing pain of moderate to severe intensity, aggravated by physical exertion, accompanied by photophobia, phonophobia, and nausea.",
-      },
-      {
-        heading: "2. Understanding the Migraine Aura",
-        body: "Roughly 25-30% of migraineurs experience visual or sensory auras—scintillating scotomas, zigzag flashing lights, or tingling in fingers—peaking 20 to 60 minutes prior to headache onset.",
-      },
-      {
-        heading: "3. Acute Rescue vs Preventive Therapy",
-        body: "Acute abortive medications (triptans, gepants) must be taken at the earliest onset of pain. For individuals experiencing more than 4 disabling headache days per month, prophylactic medications prevent chronification.",
-      },
-    ],
-    isPopular: true,
-  },
-  {
     id: "cancer-care-early-screening-detection",
     slug: "cancer-care-early-screening-detection",
     title: "Cancer Care: The Transformative Power of Early Screening & Detection",
@@ -109,6 +88,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     readTime: "7 min read",
     publishedDate: "September 2026",
     image: "/images/clinical-library/nh-palette/mammography.webp",
+    cardImage: "/images/blog/cards/cancer-care-early-screening-detection-card.webp",
+    heroImage: "/images/blog/heroes/cancer-care-early-screening-detection-hero-16x9.webp",
+    figureImage: "/images/blog/figures/cancer-care-early-screening-detection-figure-16x10.webp",
+    heroCaption: "A technologist positions a woman at a mammography unit.",
+    figureCaption: "A nurse explains a home stool screening kit to a patient.",
     summary: "Why early detection saves lives: recommended screening timelines for breast, cervical, colorectal, and lung cancer.",
     overview: "When detected at Stage 1, five-year survival rates for cancers like breast, cervix, and colon exceed 90%. Modern digital imaging, molecular liquid biopsies, and genetic panels allow oncologists to intercept disease before metastatic spread.",
     keyTakeaways: [
@@ -141,6 +125,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     readTime: "5 min read",
     publishedDate: "September 2026",
     image: "/images/clinical-library/nh-palette/joint.webp",
+    cardImage: "/images/blog/cards/keeping-joints-and-bones-healthy-card.webp",
+    heroImage: "/images/blog/heroes/keeping-joints-and-bones-healthy-hero-16x9.webp",
+    figureImage: "/images/blog/figures/keeping-joints-and-bones-healthy-figure-16x10.webp",
+    heroCaption: "A seated woman stretches a resistance band during exercise.",
+    figureCaption: "A technologist positions a patient for a hip bone-density scan.",
     summary: "Practical guidance on nutrition, weight management, strength training, and preventing fragility fractures.",
     overview: "Osteoarthritis and osteoporosis are two distinct skeletal conditions often coexisting with age. Combining weight-bearing exercise, adequate vitamin D3/calcium, and muscle balance protects joints for life.",
     keyTakeaways: [
@@ -162,6 +151,108 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     isPopular: false,
   },
   {
+    id: "living-with-migraines-triggers-relief",
+    slug: "living-with-migraines-triggers-relief",
+    title: "Living with Migraines: Identifying Triggers and Finding Relief",
+    category: "Neurology & Brain Health",
+    categorySlug: "neurology",
+    author: "Dr. Ravi Prakash",
+    authorRole: "Consultant Neurologist",
+    authorAvatar: "/assets/doctor_1.png",
+    readTime: "6 min read",
+    publishedDate: "October 2026",
+    image: "/images/clinical-library/nh-palette/headache.webp",
+    cardImage: "/images/blog/cards/migraine-card.webp",
+    heroImage: "/images/blog/heroes/migraine-hero-16x9.webp",
+    summary: "Comprehensive guide to tracking neurological triggers, sensory aura, and modern CGRP antagonist treatments.",
+    overview: "Migraine is not just a severe headache; it is a complex neurological disorder involving trigeminovascular system activation, cortical spreading depression, and neurogenic inflammation.",
+    keyTakeaways: [
+      "Keep a meticulous migraine diary noting sleep, diet, and screen time",
+      "Identify personal dietary triggers: aged cheeses, artificial sweeteners, nitrates",
+      "Explore modern CGRP monoclonal antibody therapies for refractory cases",
+      "Maintain consistent sleep-wake cycles and adequate daily hydration",
+    ],
+    sections: [
+      {
+        heading: "1. Distinguishing Migraine from Other Headaches",
+        body: "Migraines typically feature unilateral throbbing pain of moderate to severe intensity, aggravated by physical exertion, accompanied by photophobia, phonophobia, and nausea.",
+      },
+      {
+        heading: "2. Understanding the Migraine Aura",
+        body: "Roughly 25-30% of migraineurs experience visual or sensory auras—scintillating scotomas, zigzag flashing lights, or tingling in fingers—peaking 20 to 60 minutes prior to headache onset.",
+      },
+      {
+        heading: "3. Acute Rescue vs Preventive Therapy",
+        body: "Acute abortive medications (triptans, gepants) must be taken at the earliest onset of pain. For individuals experiencing more than 4 disabling headache days per month, prophylactic medications prevent chronification.",
+      },
+    ],
+    isPopular: true,
+  },
+  {
+    id: "dengue-fever-recovery-platelet-guide",
+    slug: "dengue-fever-recovery-platelet-guide",
+    title: "Dengue Fever Recovery: Platelet Count, Warning Signs & Home Care Guidelines",
+    category: "General Medicine",
+    categorySlug: "general-medicine",
+    author: "Dr. Sunita Patel",
+    authorRole: "Senior Consultant Internal Medicine",
+    authorAvatar: "/assets/doctor_1.png",
+    readTime: "4 min read",
+    publishedDate: "Oct 28, 2026",
+    image: "/images/clinical-library/nh-palette/diagnostics.webp",
+    cardImage: "/images/blog/cards/dengue-card.webp",
+    heroImage: "/images/blog/heroes/dengue-hero-16x9.webp",
+    summary: "Clear medical protocols for monitoring hematocrit, safe oral hydration, and recognizing critical plasma leak phases.",
+    overview: "In dengue fever, the critical phase often begins as the fever drops between Day 3 and Day 7. Understanding plasma leakage and hematocrit concentration is far more clinically crucial than focusing solely on the platelet count number.",
+    keyTakeaways: [
+      "Platelet transfusions are rarely indicated unless platelets fall below 10,000/μL or active bleeding occurs",
+      "Watch for critical warning signs: persistent vomiting, severe abdominal pain, mucosal bleeding, extreme lethargy",
+      "Oral rehydration with electrolytes is the single most effective home management tool",
+      "Never take NSAIDs or aspirin during dengue fever as they amplify bleeding tendencies",
+    ],
+    sections: [
+      {
+        heading: "1. The Critical Plasma Leakage Phase",
+        body: "Capillary permeability increases during defervescence. Routine complete blood counts (CBC) monitoring hematocrit (PCV) rise serve as an early warning for intravascular fluid depletion.",
+      },
+    ],
+    isPopular: false,
+  },
+  {
+    id: "can-stroke-symptoms-disappear-within-minutes",
+    slug: "can-stroke-symptoms-disappear-within-minutes",
+    title: "Can Stroke Symptoms Disappear Within Minutes? TIA Warning Signs You Shouldn't Ignore",
+    category: "Neurology",
+    categorySlug: "neurology",
+    author: "Dr. Gourav Goyal",
+    authorRole: "Senior Consultant Neurologist",
+    authorAvatar: "/assets/doctor_1.png",
+    readTime: "5 min read",
+    publishedDate: "Oct 30, 2026",
+    image: "/images/clinical-library/nh-palette/neuro.webp",
+    cardImage: "/images/blog/cards/tia-card.webp",
+    heroImage: "/images/blog/heroes/tia-hero-16x9.webp",
+    summary: "Recognize Transient Ischemic Attacks (mini-strokes), the BE-FAST rule, and urgent emergency neuro-triage protocols.",
+    overview: "A Transient Ischemic Attack (TIA) is a temporary blockage of blood flow to the brain that resolves spontaneously within minutes or hours. However, a TIA is a major medical warning sign: nearly 1 in 3 people who experience a TIA go on to suffer a full stroke within 48 hours without immediate intervention.",
+    keyTakeaways: [
+      "Use the BE-FAST acronym: Balance, Eyes, Face drooping, Arm weakness, Speech difficulty, Time to call 1800 309 0309",
+      "Never wait to see if neurological symptoms return; undergo urgent MRI brain DWI screening",
+      "Carotid artery ultrasound and echocardiography detect cardiac and vascular emboli sources",
+      "Immediate antiplatelet therapy dramatically reduces imminent stroke risk",
+    ],
+    sections: [
+      {
+        heading: "1. What Happens During a Transient Ischemic Attack?",
+        body: "A micro-embolus temporarily occludes a cerebral capillary bed, causing focal neurological deficits. Once the body's natural fibrinolytic system dissolves the clot, blood flow restores—yet the underlying vascular vulnerability remains.",
+      },
+      {
+        heading: "2. The Critical Golden Hour for Stroke Prevention",
+        body: "Immediate hospital arrival allows stroke teams to perform CT perfusion imaging and initiate dual antiplatelet or anticoagulation therapy before irreversible infarction occurs.",
+      },
+    ],
+    isPopular: true,
+  },
+  {
     id: "diabetes-management-and-organ-protection",
     slug: "diabetes-management-and-organ-protection",
     title: "Modern Diabetes Care: Beyond Blood Sugar to Cardio-Renal Protection",
@@ -173,6 +264,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     readTime: "6 min read",
     publishedDate: "August 2026",
     image: "/images/clinical-library/nh-palette/diabetes.webp",
+    cardImage: "/images/blog/cards/diabetes-management-and-organ-protection-card.webp",
+    heroImage: "/images/blog/heroes/diabetes-management-and-organ-protection-hero-16x9.webp",
+    figureImage: "/images/blog/figures/diabetes-management-and-organ-protection-figure-16x10.webp",
+    heroCaption: "A woman checks her blood glucose at her kitchen table.",
+    figureCaption: "A clinician checks sensation on the sole of a patient’s foot with a monofilament.",
     summary: "How modern SGLT2 inhibitors and continuous glucose monitoring protect your kidneys, heart, and retinas.",
     overview: "Diabetes management is no longer merely about maintaining a normal HbA1c; modern evidence emphasizes preserving the vascular endothelial lining against microvascular and macrovascular complications.",
     keyTakeaways: [
@@ -201,6 +297,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     readTime: "4 min read",
     publishedDate: "Nov 2, 2026",
     image: "/images/clinical-library/nh-palette/nutrition.webp",
+    cardImage: "/images/blog/cards/sugar-free-sweets-for-diabetics-card.webp",
+    heroImage: "/images/blog/heroes/sugar-free-sweets-for-diabetics-hero-16x9.webp",
+    figureImage: "/images/blog/figures/sugar-free-sweets-for-diabetics-figure-16x10.webp",
+    heroCaption: "A woman selects a small portion of sweets during a festive meal.",
+    figureCaption: "A dietitian shows a patient how to weigh a portion of sweets.",
     summary: "Doctor-backed festive dietary guide on natural low-glycemic sweeteners, portion control, and fiber pairing.",
     overview: "Festivals often pose a unique dietary challenge for individuals living with Type 1 or Type 2 diabetes. Choosing natural low-glycemic alternatives and pairing sweets with protein and fiber helps prevent acute post-prandial glycemic excursions.",
     keyTakeaways: [
@@ -233,6 +334,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     readTime: "5 min read",
     publishedDate: "Oct 30, 2026",
     image: "/images/clinical-library/nh-palette/mask.webp",
+    cardImage: "/images/blog/cards/impact-of-air-pollution-on-heart-health-card.webp",
+    heroImage: "/images/blog/heroes/impact-of-air-pollution-on-heart-health-hero-16x9.webp",
+    figureImage: "/images/blog/figures/impact-of-air-pollution-on-heart-health-figure-16x10.webp",
+    heroCaption: "A man looks out at the haze with one hand on his chest.",
+    figureCaption: "A clinician fits a blood pressure cuff connected to a belt-worn recorder.",
     summary: "How fine particulate matter (PM2.5) induces systemic vascular inflammation and triggers acute cardiac events.",
     overview: "Airborne pollution isn't just a respiratory concern; PM2.5 particles directly cross the pulmonary alveolar-capillary barrier into the bloodstream, triggering vascular oxidative stress and coronary plaque destabilization.",
     keyTakeaways: [
@@ -250,38 +356,6 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     isPopular: true,
   },
   {
-    id: "can-stroke-symptoms-disappear-within-minutes",
-    slug: "can-stroke-symptoms-disappear-within-minutes",
-    title: "Can Stroke Symptoms Disappear Within Minutes? TIA Warning Signs You Shouldn't Ignore",
-    category: "Neurology",
-    categorySlug: "neurology",
-    author: "Dr. Gourav Goyal",
-    authorRole: "Senior Consultant Neurologist",
-    authorAvatar: "/assets/doctor_1.png",
-    readTime: "5 min read",
-    publishedDate: "Oct 30, 2026",
-    image: "/images/clinical-library/nh-palette/neuro.webp",
-    summary: "Recognize Transient Ischemic Attacks (mini-strokes), the BE-FAST rule, and urgent emergency neuro-triage protocols.",
-    overview: "A Transient Ischemic Attack (TIA) is a temporary blockage of blood flow to the brain that resolves spontaneously within minutes or hours. However, a TIA is a major medical warning sign: nearly 1 in 3 people who experience a TIA go on to suffer a full stroke within 48 hours without immediate intervention.",
-    keyTakeaways: [
-      "Use the BE-FAST acronym: Balance, Eyes, Face drooping, Arm weakness, Speech difficulty, Time to call 1800 309 0309",
-      "Never wait to see if neurological symptoms return; undergo urgent MRI brain DWI screening",
-      "Carotid artery ultrasound and echocardiography detect cardiac and vascular emboli sources",
-      "Immediate antiplatelet therapy dramatically reduces imminent stroke risk",
-    ],
-    sections: [
-      {
-        heading: "1. What Happens During a Transient Ischemic Attack?",
-        body: "A micro-embolus temporarily occludes a cerebral capillary bed, causing focal neurological deficits. Once the body's natural fibrinolytic system dissolves the clot, blood flow restores—yet the underlying vascular vulnerability remains.",
-      },
-      {
-        heading: "2. The Critical Golden Hour for Stroke Prevention",
-        body: "Immediate hospital arrival allows stroke teams to perform CT perfusion imaging and initiate dual antiplatelet or anticoagulation therapy before irreversible infarction occurs.",
-      },
-    ],
-    isPopular: true,
-  },
-  {
     id: "chikungunya-joint-pain-why-it-lasts",
     slug: "chikungunya-joint-pain-why-it-lasts",
     title: "Chikungunya Joint Pain: Why It Lasts for Months and When to Seek Specialist Care",
@@ -293,6 +367,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     readTime: "5 min read",
     publishedDate: "Oct 30, 2026",
     image: "/images/clinical-library/nh-palette/legs.webp",
+    cardImage: "/images/blog/cards/chikungunya-joint-pain-why-it-lasts-card.webp",
+    heroImage: "/images/blog/heroes/chikungunya-joint-pain-why-it-lasts-hero-16x9.webp",
+    figureImage: "/images/blog/figures/chikungunya-joint-pain-why-it-lasts-figure-16x10.webp",
+    heroCaption: "A woman examines her stiff finger joints.",
+    figureCaption: "A physiotherapist supports a patient’s wrists during an exercise in the therapy pool.",
     summary: "Comprehensive guide to post-viral chronic arthritis, inflammatory cytokines, and targeted physical rehabilitation.",
     overview: "While fever from the mosquito-borne Chikungunya virus typically subsides within 7 to 10 days, the debilitating polyarthralgia and stiffness in small and large joints can persist for months or even years due to persistent viral RNA remnants and autoimmune synovial inflammation.",
     keyTakeaways: [
@@ -314,34 +393,6 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     isPopular: true,
   },
   {
-    id: "dengue-fever-recovery-platelet-guide",
-    slug: "dengue-fever-recovery-platelet-guide",
-    title: "Dengue Fever Recovery: Platelet Count, Warning Signs & Home Care Guidelines",
-    category: "General Medicine",
-    categorySlug: "general-medicine",
-    author: "Dr. Sunita Patel",
-    authorRole: "Senior Consultant Internal Medicine",
-    authorAvatar: "/assets/doctor_1.png",
-    readTime: "4 min read",
-    publishedDate: "Oct 28, 2026",
-    image: "/images/clinical-library/nh-palette/diagnostics.webp",
-    summary: "Clear medical protocols for monitoring hematocrit, safe oral hydration, and recognizing critical plasma leak phases.",
-    overview: "In dengue fever, the critical phase often begins as the fever drops between Day 3 and Day 7. Understanding plasma leakage and hematocrit concentration is far more clinically crucial than focusing solely on the platelet count number.",
-    keyTakeaways: [
-      "Platelet transfusions are rarely indicated unless platelets fall below 10,000/μL or active bleeding occurs",
-      "Watch for critical warning signs: persistent vomiting, severe abdominal pain, mucosal bleeding, extreme lethargy",
-      "Oral rehydration with electrolytes is the single most effective home management tool",
-      "Never take NSAIDs or aspirin during dengue fever as they amplify bleeding tendencies",
-    ],
-    sections: [
-      {
-        heading: "1. The Critical Plasma Leakage Phase",
-        body: "Capillary permeability increases during defervescence. Routine complete blood counts (CBC) monitoring hematocrit (PCV) rise serve as an early warning for intravascular fluid depletion.",
-      },
-    ],
-    isPopular: false,
-  },
-  {
     id: "best-air-purifier-plants-lung-health",
     slug: "best-air-purifier-plants-lung-health",
     title: "Best Air Purifier Plants for Home: Doctor-Approved Houseplants for Lung Health",
@@ -353,6 +404,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     readTime: "4 min read",
     publishedDate: "Oct 26, 2026",
     image: "/images/clinical-library/nh-palette/plants.webp",
+    cardImage: "/images/blog/cards/best-air-purifier-plants-lung-health-card.webp",
+    heroImage: "/images/blog/heroes/best-air-purifier-plants-lung-health-hero-16x9.webp",
+    figureImage: "/images/blog/figures/best-air-purifier-plants-lung-health-figure-16x10.webp",
+    heroCaption: "A man wipes the leaves of a potted plant in his living room.",
+    figureCaption: "A woman changes the pleated filter in her living-room air purifier.",
     summary: "NASA-studied houseplants that absorb indoor volatile organic compounds (VOCs) and enhance respiratory wellness.",
     overview: "Indoor air pollutants such as benzene, formaldehyde, and particulate matter (PM2.5) can exacerbate asthma, allergic rhinitis, and chronic obstructive pulmonary disease (COPD). Certain hardy indoor plants actively metabolize these airborne toxins through their leaves and root microflora.",
     keyTakeaways: [
@@ -381,6 +437,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     readTime: "6 min read",
     publishedDate: "Oct 24, 2026",
     image: "/images/clinical-library/nh-palette/robotics.webp",
+    cardImage: "/images/blog/cards/robotic-kidney-transplant-advancements-card.webp",
+    heroImage: "/images/blog/heroes/robotic-kidney-transplant-advancements-hero-16x9.webp",
+    figureImage: "/images/blog/figures/robotic-kidney-transplant-advancements-figure-16x10.webp",
+    heroCaption: "A surgeon operates the console beside a draped surgical robot.",
+    figureCaption: "A patient holds a cushion to his abdomen as he walks with a transplant nurse.",
     summary: "How da Vinci robotic surgical systems minimize surgical incision size, blood loss, and recovery time in renal transplants.",
     overview: "Robotic-assisted kidney transplantation (RAKT) represents the pinnacle of minimally invasive transplant surgery, particularly benefiting patients with higher body mass index or prior abdominal surgeries by drastically lowering wound complication rates.",
     keyTakeaways: [
@@ -409,6 +470,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     readTime: "4 min read",
     publishedDate: "August 2026",
     image: "/images/clinical-library/nh-palette/fever.webp",
+    cardImage: "/images/blog/cards/pediatric-fever-guide-for-parents-card.webp",
+    heroImage: "/images/blog/heroes/pediatric-fever-guide-for-parents-hero-16x9.webp",
+    figureImage: "/images/blog/figures/pediatric-fever-guide-for-parents-figure-16x10.webp",
+    heroCaption: "A mother offers her child a drink while he rests in bed.",
+    figureCaption: "A mother checks her child’s temperature with a thermometer under his arm.",
     summary: "Clear medical guidelines for parents: hydration, safe antipyretic dosing, and detecting red-flag symptoms.",
     overview: "Fever in children often causes parental anxiety. Fever itself is a physiological defense mechanism against viral and bacterial invaders; recognizing the child's activity level and hydration status is paramount.",
     keyTakeaways: [
@@ -437,6 +503,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     readTime: "4 min read",
     publishedDate: "November 04, 2026",
     image: "/images/clinical-library/nh-palette/pediatric.webp",
+    cardImage: "/images/blog/cards/cough-syrup-for-kids-parents-guide-card.webp",
+    heroImage: "/images/blog/heroes/cough-syrup-for-kids-parents-guide-hero-16x9.webp",
+    figureImage: "/images/blog/figures/cough-syrup-for-kids-parents-guide-figure-16x10.webp",
+    heroCaption: "A mother gives her child syrup from a small dosing cup.",
+    figureCaption: "A pharmacist demonstrates how to measure liquid medicine with an oral dosing syringe.",
     summary: "Essential pediatric safety guide on over-the-counter cough syrups, active ingredients, age-appropriate dosages, and doctor-approved soothing remedies.",
     overview: "Cough in young children is a frequent reason for pediatric visits. While cough syrups are ubiquitous, pediatric clinical guidelines advise careful scrutiny of active ingredients, especially in children under 6 years of age.",
     keyTakeaways: [
@@ -469,6 +540,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
     readTime: "5 min read",
     publishedDate: "November 03, 2026",
     image: "/images/clinical-library/nh-palette/community.webp",
+    cardImage: "/images/blog/cards/what-indias-nfhs-6-survey-reveals-card.webp",
+    heroImage: "/images/blog/heroes/what-indias-nfhs-6-survey-reveals-hero-16x9.webp",
+    figureImage: "/images/blog/figures/what-indias-nfhs-6-survey-reveals-figure-16x10.webp",
+    heroCaption: "A health worker measures a woman's waist during a community survey.",
+    figureCaption: "A health worker tests a fingertip blood sample in a portable haemoglobin meter.",
     summary: "Clinical insights from the National Family Health Survey-6: understanding the surge in abdominal adiposity, early metabolic syndrome, and proactive prevention.",
     overview: "The National Family Health Survey highlights shifting epidemiological patterns across urban and semi-urban India. While undernutrition remains a challenge, abdominal obesity and pre-diabetes are rising across younger age cohorts.",
     keyTakeaways: [
@@ -491,6 +567,11 @@ export const ARTICLES_DIRECTORY_DATA: ArticleItem[] = [
   },
 ];
 
+/** Resolve a dedicated photo for a blog slot that keeps its own editorial fallback. */
+export function getArticleSlotPhoto(slug: string, slot: "heroImage" | "cardImage", fallback: string) {
+  return ARTICLES_DIRECTORY_DATA.find((article) => article.slug === slug)?.[slot] ?? fallback;
+}
+
 export interface ArticleDetailData {
   slug: string;
   title: string;
@@ -502,6 +583,12 @@ export interface ArticleDetailData {
   readTime: string;
   publishedDate: string;
   heroImage: string;
+  /** Complementary photograph shown in the editorial figure pair. */
+  figureImage?: string;
+  /** Description of the hero in the editorial figure pair. */
+  heroCaption?: string;
+  /** Description of the complementary editorial photograph. */
+  figureCaption?: string;
   summary: string;
   overview: string;
   keyTakeaways: string[];
@@ -540,7 +627,6 @@ export function getArticleDetailData(slug: string): ArticleDetailData {
       label: s.heading.replace(/^\d+\.\s*/, ""),
     })),
     { id: "specialists", label: "Consult Specialists" },
-    { id: "more-from-nh", label: "More from Narayana Health" },
     { id: "related", label: "More from Our Blog" },
   ];
 
@@ -554,7 +640,10 @@ export function getArticleDetailData(slug: string): ArticleDetailData {
     authorAvatar: match.authorAvatar,
     readTime: match.readTime,
     publishedDate: match.publishedDate,
-    heroImage: match.image,
+    heroImage: match.heroImage ?? match.image,
+    figureImage: match.figureImage,
+    heroCaption: match.heroCaption,
+    figureCaption: match.figureCaption,
     summary: match.summary,
     overview: match.overview,
     keyTakeaways: match.keyTakeaways,

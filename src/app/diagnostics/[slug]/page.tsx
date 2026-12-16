@@ -27,7 +27,6 @@ import {
 } from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
 import MedicallyReviewedBand from "@/features/clinical-library/components/ui/MedicallyReviewedBand";
 import {
-  NearbySpecialistsCarousel,
   NearbyCareCentresCarousel,
 } from "@/components/ui/NearbyClinicalCarousels";
 import ShareWidget from "@/components/ui/ShareWidget";
@@ -167,6 +166,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
       {/* ─── DETAIL HERO (ALIGNED TO PROCEDURE SOURCE OF TRUTH) ────────────── */}
       <div ref={heroShrinkRef} data-nav-theme="light" style={heroWrapperStyle}>
         <DetailReadingHero
+          warmPhoto
           style={heroMotionStyle}
           image={warmClinicalImage(detail.heroImage, "hero")}
           parent={{ label: "Diagnostics", href: "/diagnostics" }}
@@ -315,29 +315,19 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                 <ClinicalEditorialFigures
                   items={[
                     {
-                      src: warmClinicalImage(detail.heroImage, "hero") || "/images/procedures/procedure_mri.png",
-                      alt: `${detail.shortTitle} diagnostic suite`,
-                      caption: `NABL & NABH Accredited Diagnostic Facility · ${detail.shortTitle}`,
+                      src: warmClinicalImage(detail.heroImage, "hero"),
+                      alt: detail.heroCaption ?? `${detail.shortTitle} diagnostic suite`,
+                      caption: detail.heroCaption ?? `NABL & NABH Accredited Diagnostic Facility · ${detail.shortTitle}`,
                     },
-                    {
-                      src: "/images/procedures/procedure_mri.png",
-                      alt: `${detail.shortTitle} automated analysis`,
-                      caption: `Automated High-Precision Assay & Specialist Reporting (${detail.speciality})`,
-                    },
+                    ...(detail.figureImage ? [{
+                      src: detail.figureImage,
+                      alt: detail.figureCaption ?? `${detail.shortTitle} automated analysis`,
+                      caption: detail.figureCaption ?? `Automated High-Precision Assay & Specialist Reporting (${detail.speciality})`,
+                    }] : []),
                   ]}
                 />
               </section>
 
-
-              {/* SECTION: Recommended Specialists Carousel (Modular & Softened Gradient) */}
-              <NearbySpecialistsCarousel
-                id="specialists"
-                title="Consult Senior Specialists"
-                subtitle={`Discuss your diagnostic findings with expert consultants in ${detail.speciality}:`}
-                doctors={detail.doctors}
-                specialityFilter={detail.specialitySlug}
-                actionLabel="Consult"
-              />
 
               {/* SECTION: Accredited Centers Carousel (Multi-unit Bangalore & NH Network) */}
               <NearbyCareCentresCarousel

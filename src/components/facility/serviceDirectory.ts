@@ -21,7 +21,7 @@ export function facilityServices(names: string[], booking: string): ServiceCard[
     const slug = normalizeSpecialitySlug(aliases[raw] || raw);
     const spec = ALL_SPECIALITIES.find(s => s.slug === slug || s.shortName.toLowerCase() === title.toLowerCase());
     return {
-      title, image: spec?.image || "/images/clinical-library/nh-palette/cards/procedures.webp",
+      title, image: spec?.cardImage ?? (spec?.image || "/images/clinical-library/nh-palette/cards/procedures.webp"),
       video: spec?.video, stat: spec?.stat,
       actionLabel: spec ? "Explore" : "Find a doctor",
       href: spec ? `/specialities/${spec.slug}` : `${booking}&specialties=${encodeURIComponent(title)}`,

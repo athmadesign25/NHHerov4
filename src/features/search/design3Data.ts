@@ -57,7 +57,7 @@ export function catalogResults(catalogs: SearchCatalogs, query: string, location
   // Package fixtures contain hospital display names, not geographic IDs.
   const packageInCity = (hospital: string) => location === "All" || hospital.toLowerCase().includes(location.toLowerCase());
   const specialties = q ? (api?.specialities ?? []).map((s) => ({ id: String(s.id), name: s.name, category: "Speciality", description: "", image: s.image }))
-    : ALL_SPECIALITIES.map((s) => ({ id: s.slug, name: s.name, category: s.category, description: s.tagline, image: s.image }));
+    : ALL_SPECIALITIES.map((s) => ({ id: s.slug, name: s.name, category: s.category, description: s.tagline, image: s.cardImage ?? s.image }));
   return {
     hospitals: catalogs.hospitals.filter((h) => matches(h.name, h.city, ...h.specs) && inCity(h.city)).map((h) => ({
       id: h.id, name: h.name, category: h.type, description: h.address, city: h.city, inclusions: h.specs,

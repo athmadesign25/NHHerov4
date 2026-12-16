@@ -1,6 +1,7 @@
 "use client";
 
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
+import { getMedhaImages } from "@/data/medhaLibraryImages";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
@@ -38,6 +39,7 @@ import {
 import ShareWidget from "@/components/ui/ShareWidget";
 import ProfileShare from "@/app/search/designs/d20/ProfileShare";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
+import ProcedureInfographic from "@/components/ui/ProcedureInfographic";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import { DetailParagraph, DetailBulletList, DetailNumberedSteps, DetailSimpleFactsRow } from "@/components/ui/DetailReadingBlocks";
@@ -178,6 +180,8 @@ export default function ProcedureDetailPage({ params }: PageProps) {
     },
   ];
 
+  const media = getMedhaImages("procedures", detail.slug);
+
   return (
     <motion.div
       className={styles.detailPageContainer}
@@ -188,6 +192,10 @@ export default function ProcedureDetailPage({ params }: PageProps) {
         <DetailReadingHero
           style={heroMotionStyle}
           image={warmClinicalImage(detail.heroImage, "hero")}
+          mobileImage={detail.phoneImage}
+          imageAlt={detail.heroCaption}
+          /* Every procedure hero is a warm NH-palette photo, including the ones kept outside the clinical library. */
+          warmPhoto
           parent={{ label: "Treatments & Procedures", href: "/treatments" }}
           title={detail.heroTitle}
           currentLabel={detail.shortTitle}
@@ -299,8 +307,8 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 {/* Clean Clinical Figure (No nested cards or duplicate metrics) */}
                 <div className={styles.clinicalFigureContainer}>
                   <Image
-                    src={warmClinicalImage(detail.heroImage, "hero")}
-                    alt={`${detail.title} clinical reference`}
+                    src={media?.figures[0].src ?? warmClinicalImage(detail.heroImage, "hero")}
+                    alt={media?.figures[0].alt ?? `${detail.title} clinical reference`}
                     fill
                     sizes="(max-width: 900px) 100vw, 840px"
                     className={styles.clinicalFigureImage}
@@ -322,6 +330,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 <div className={styles.keyPointsCard}>
                   <DetailBulletList items={detail.whatIsIt.keyPoints} marginTop="none" />
                 </div>
+                <ProcedureInfographic image={media?.panels["what-is-it"] ?? detail.infographics?.anatomy} />
               </section>
 
               {/* 3. Clickable Symptoms & Warning Signs (Interactive Triage Signal List) */}
@@ -371,6 +380,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                     </div>
                   ))}
                 </div>
+                <ProcedureInfographic image={media?.panels["who-needs-care"] ?? detail.infographics?.symptoms} />
               </section>
 
               {/* 5. When Is It Recommended? */}
@@ -382,6 +392,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                   {detail.whenRecommended.description}
                 </DetailParagraph>
                 <DetailBulletList items={detail.whenRecommended.recommendations} marginTop="md" />
+                <ProcedureInfographic image={media?.panels["when-recommended"] ?? detail.infographics?.riskFactors} />
               </section>
 
               {/* 6. Eligibility vs Non-Eligibility */}
@@ -436,6 +447,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                     </ul>
                   </div>
                 </div>
+                <ProcedureInfographic image={media?.panels["eligibility"] ?? detail.infographics?.diagnosis} />
               </section>
 
               {/* 7. Surgical Approach & Steps */}
@@ -456,17 +468,17 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 />
 
                 <ClinicalEditorialFigures
-                  items={[
+                  items={media?.figures ?? [
                     {
-                      src: "/images/procedures/procedure_surgery.png",
-                      alt: `${detail.shortTitle} surgical suite`,
-                      caption: `Advanced Surgical & Interventional Suite · Precision ${detail.speciality} Care at Narayana Health`,
+                      src: warmClinicalImage(detail.heroImage, "hero"),
+                      alt: detail.heroCaption ?? `${detail.shortTitle} surgical suite`,
+                      caption: detail.heroCaption ?? `Advanced Surgical & Interventional Suite · Precision ${detail.speciality} Care at Narayana Health`,
                     },
-                    {
-                      src: "/images/procedures/procedure_mri.png",
-                      alt: `${detail.shortTitle} pre-operative imaging`,
-                      caption: "High-Resolution Pre-Procedure Diagnostic Mapping & 3D Navigation",
-                    },
+                    ...(detail.figureImage ? [{
+                      src: detail.figureImage,
+                      alt: detail.figureCaption ?? `${detail.shortTitle} pre-operative imaging`,
+                      caption: detail.figureCaption ?? "High-Resolution Pre-Procedure Diagnostic Mapping & 3D Navigation",
+                    }] : []),
                   ]}
                 />
               </section>
@@ -476,6 +488,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 <h2 className={styles.mainSectionTitle}>
                   {detail.recoveryCare.title}
                 </h2>
+                <ProcedureInfographic image={media?.panels["recovery-care"] ?? detail.infographics?.treatment} />
                 <DetailParagraph spaceAfter>
                   {detail.recoveryCare.description}
                 </DetailParagraph>

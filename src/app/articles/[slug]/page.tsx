@@ -3,8 +3,9 @@
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
+import { getMedhaImages } from "@/data/medhaLibraryImages";
+import ProcedureInfographic from "@/components/ui/ProcedureInfographic";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
-import Link from "next/link";
 import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, useMotionValue, useTransform } from "framer-motion";
 import {
@@ -14,13 +15,11 @@ import {
   Share2,
   Video,
   HeartPulse,
-  ChevronLeft,
-  ChevronRight,
 } from "lucide-react";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import { useHeroShrink } from "@/lib/useHeroShrink";
 import { normalizeHeroMetricValue } from "@/lib/heroMetrics";
-import { getArticleDetailData, ArticleDetailData, ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
+import { getArticleDetailData, ArticleDetailData } from "@/data/articlesDirectoryData";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import MoreFromOurBlogCarousel from "@/components/blog/MoreFromOurBlogCarousel";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
@@ -85,37 +84,6 @@ export default function ArticleDetailPage({ params }: PageProps) {
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [slug]);
-
-  const moreNhTrackRef = React.useRef<HTMLDivElement>(null);
-
-  const handleMoreNhScroll = (direction: -1 | 1) => {
-    const track = moreNhTrackRef.current;
-    if (!track) return;
-    const scrollAmount = Math.max(track.clientWidth * 0.75, 280);
-    track.scrollBy({ left: direction * scrollAmount, behavior: "smooth" });
-  };
-
-  // Curated articles for "More from Narayana Health" carousel
-  const inArticleMorePosts = React.useMemo(() => {
-    const preferredSlugs = [
-      "cough-syrup-for-kids-parents-guide",
-      "what-indias-nfhs-6-survey-reveals",
-      "sugar-free-sweets-for-diabetics",
-      "impact-of-air-pollution-on-heart-health",
-      "can-stroke-symptoms-disappear-within-minutes",
-      "chikungunya-joint-pain-why-it-lasts",
-    ];
-
-    const matched = preferredSlugs
-      .filter((s) => s !== detail.slug)
-      .map((s) => ARTICLES_DIRECTORY_DATA.find((a) => a.slug === s))
-      .filter(Boolean) as ArticleItem[];
-
-    const remaining = ARTICLES_DIRECTORY_DATA.filter(
-      (a) => a.slug !== detail.slug && !matched.some((m) => m.slug === a.slug)
-    );
-    return [...matched, ...remaining].slice(0, 6);
-  }, [detail.slug]);
 
   useEffect(() => {
     let ticking = false;
@@ -202,6 +170,8 @@ export default function ArticleDetailPage({ params }: PageProps) {
     }
   };
 
+  const media = getMedhaImages("blog", detail.slug);
+
   return (
     <motion.div
       className={styles.detailPageContainer}
@@ -212,6 +182,9 @@ export default function ArticleDetailPage({ params }: PageProps) {
         <DetailReadingHero
           style={heroMotionStyle}
           image={warmClinicalImage(detail.heroImage, "hero")}
+          imageAlt={detail.heroCaption}
+          /* Every blog hero is a warm NH-palette photo, including the ones kept outside the clinical library. */
+          warmPhoto
           parent={{ label: "Blog", href: "/blog" }}
           title={detail.title}
           introduction={detail.summary}
@@ -343,17 +316,17 @@ export default function ArticleDetailPage({ params }: PageProps) {
                   { label: "Reading time", value: detail.readTime },
                 ]} />
                 <ClinicalEditorialFigures
-                  items={[
+                  items={media?.figures ?? [
                     {
-                      src: warmClinicalImage(detail.heroImage, "hero") || "/images/procedures/procedure_surgery.png",
-                      alt: `${detail.title} clinical illustration`,
-                      caption: `Clinical Perspective · ${detail.category} Care at Narayana Health`,
+                      src: warmClinicalImage(detail.heroImage, "hero"),
+                      alt: detail.heroCaption ?? `${detail.title} clinical illustration`,
+                      caption: detail.heroCaption ?? `Clinical Perspective · ${detail.category} Care at Narayana Health`,
                     },
-                    {
-                      src: "/images/procedures/procedure_mri.png",
-                      alt: `${detail.category} diagnostic screening`,
-                      caption: `Evidence-Based Screening & Early Preventive Diagnostics`,
-                    },
+                    ...(detail.figureImage ? [{
+                      src: detail.figureImage,
+                      alt: detail.figureCaption ?? `${detail.category} diagnostic screening`,
+                      caption: detail.figureCaption ?? `Evidence-Based Screening & Early Preventive Diagnostics`,
+                    }] : []),
                   ]}
                 />
               </section>
@@ -365,6 +338,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                   Essential medical advice summarized by our clinical panel for everyday health management:
                 </DetailParagraph>
                 <DetailBulletList items={detail.keyTakeaways} marginTop="sm" />
+                <ProcedureInfographic image={media?.panels["key-takeaways"]} />
               </section>
 
               {/* SECTION: In-Depth Sections (Continuous numbered editorial blocks) */}
@@ -377,6 +351,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
                   <DetailParagraph spaceAfter>
                     {sec.body}
                   </DetailParagraph>
+                  <ProcedureInfographic image={media?.panels[`section-${idx + 1}`]} />
                 </section>
               ))}
 
@@ -396,71 +371,6 @@ export default function ArticleDetailPage({ params }: PageProps) {
                 <div className={styles.mobilePreFaqDivider} aria-hidden />
                 <ContactCareSidebarCard theme="dynamic" />
               </div>
-
-              {/* SECTION: More from Narayana Health (Signature NH Cards: Full Image + Scrim + Text Overlay) */}
-              <section id="more-from-nh" className={styles.moreFromNhSection}>
-                <div className={styles.moreFromNhHeaderRow}>
-                  <div className={styles.moreFromNhHeaderTextCol}>
-                    <h2 className={styles.moreFromNhTitle}>More from Narayana Health</h2>
-                    <p className={styles.moreFromNhSubtitle}>
-                      Explore specialized clinical departments, patient guides, and healthcare programs:
-                    </p>
-                  </div>
-
-                  <div className={styles.arrowsGroup}>
-                    <button
-                      type="button"
-                      className={styles.navArrowBtn}
-                      onClick={() => handleMoreNhScroll(-1)}
-                      aria-label="Previous articles"
-                    >
-                      <ChevronLeft size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.navArrowBtn}
-                      onClick={() => handleMoreNhScroll(1)}
-                      aria-label="Next articles"
-                    >
-                      <ChevronRight size={18} />
-                    </button>
-                  </div>
-                </div>
-                <div ref={moreNhTrackRef} className={styles.moreFromNhGrid}>
-                  {inArticleMorePosts.map((art) => (
-                    <Link
-                      key={art.id}
-                      href={`/blog/${art.slug}`}
-                      className={styles.moreFromNhCard}
-                    >
-                      <Image
-                        src={warmClinicalImage(art.image || "/images/articles/sugar_free_sweets_diwali.jpg", "card")}
-                        alt={art.title}
-                        fill
-                        sizes="(max-width: 640px) 80vw, (max-width: 960px) 45vw, 300px"
-                        className={styles.moreFromNhBgImage}
-                      />
-                      <div className={styles.moreFromNhScrim} />
-                      <div className={styles.moreFromNhTextWrap}>
-                        <span className={styles.moreFromNhCategory}>{art.category}</span>
-                        <div className={styles.moreFromNhTitleRow}>
-                          <h3 className={styles.moreFromNhItemTitle}>{art.title}</h3>
-                        </div>
-                        <div className={styles.moreFromNhMetaRow}>
-                          <div className={styles.moreFromNhAuthorRow}>
-                            <span className={styles.moreFromNhAuthorBadge}>NH</span>
-                            <span className={styles.moreFromNhAuthorName}>{art.author || "Narayana Health"}</span>
-                          </div>
-                          <span className={styles.moreFromNhDate}>{art.publishedDate}</span>
-                        </div>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </section>
-
-              {/* SECTION: Related Articles Anchor */}
-              <div id="related" />
             </article>
           </div>
 
@@ -475,20 +385,22 @@ export default function ArticleDetailPage({ params }: PageProps) {
         </main>
       </div>
 
-      {/* FULL-WIDTH SECTION: More from Our Blog (Cards in Our Procedure Style + Controls) */}
-      <MoreFromOurBlogCarousel
-        articles={detail.relatedArticles}
-        title="More from Our Blog"
-        subtitle="Explore more doctor-curated guides, symptom breakthroughs, and evidence-based clinical insights"
-      />
+      {/* FULL-WIDTH SECTION: More from Our Blog (Single Retained Related Blogs Section) */}
+      <div id="related">
+        <MoreFromOurBlogCarousel
+          articles={detail.relatedArticles}
+          title="More from Our Blog"
+          subtitle="Explore more doctor-curated guides, symptom breakthroughs, and evidence-based clinical insights"
+        />
+      </div>
 
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner noPaddingTop />
 
-      {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
+      {/* Unified Clinical FAB (Find a Doctor, Second Opinion, Ask Pulse) */}
       <ClinicalFloatingSideActions
         consultHref={`/doctors?speciality=${encodeURIComponent(detail.categorySlug || detail.category)}`}
-        consultLabel={"Book\nOPD"}
+        consultLabel={"Find a\nDoctor"}
         conditionTitle={detail.title}
         pulseQuery={`I want to learn more about "${detail.title}": clinical advice, diagnosis, and treatment options.`}
         isScrolled={isScrolled}

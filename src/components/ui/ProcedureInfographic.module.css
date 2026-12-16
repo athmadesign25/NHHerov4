@@ -1,0 +1,16 @@
+/* No border or shadow: the infographic is white with ivory tiles, so it sits flush on the white page (one level of boxing). */
+.figure {
+  margin: var(--space-32) 0;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 768px) {
+  .figure {
+    margin: var(--space-24) 0;
+  }
+}

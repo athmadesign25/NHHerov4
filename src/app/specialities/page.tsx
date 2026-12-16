@@ -455,7 +455,7 @@ function SpecialityCardItem({ spec, city }: { spec: SpecialityMeta; city: string
       <img
         alt={spec.name}
         loading="lazy"
-        src={spec.image}
+        src={spec.cardImage ?? spec.image}
         className={styles.cardImage}
       />
       {spec.video && (

@@ -209,7 +209,7 @@ function CoECardItem({ spec }: { spec: SpecialityMeta }) {
       <img
         alt={spec.name}
         loading="lazy"
-        src={spec.image}
+        src={spec.cardImage ?? spec.image}
         className={styles.cardImage}
       />
       {spec.video && (

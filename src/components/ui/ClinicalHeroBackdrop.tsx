@@ -69,7 +69,7 @@ export default function ClinicalHeroBackdrop({
         ) : mobileSrc ? (
           <ResponsiveHeroPhoto src={src} mobileSrc={mobileSrc} alt={alt} priority={priority} sizes={sizes} className={styles.heroBgImage} style={imagePosition ? { objectPosition: imagePosition } : undefined} />
         ) : (
-          <Image src={src} alt={alt} fill priority={priority} sizes={sizes} className={styles.heroBgImage} style={imagePosition ? { objectPosition: imagePosition } : undefined} />
+          <Image src={src} alt={alt} fill priority={priority} sizes={sizes} quality={85} className={styles.heroBgImage} style={imagePosition ? { objectPosition: imagePosition } : undefined} />
         )}
         <div className={styles.heroGlass} aria-hidden="true" />
         <div className={styles.heroLeftScrim} aria-hidden="true" />

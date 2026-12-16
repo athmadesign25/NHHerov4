@@ -24,6 +24,16 @@ export interface SymptomItem {
   summary: string;
   overview: string;
   image: string;
+  /** Portrait crop for listing cards and related symptom links. */
+  cardImage?: string;
+  /** Landscape photograph for the symptom detail hero and first editorial figure. */
+  heroImage?: string;
+  /** Complementary photograph shown in the editorial figure pair. */
+  figureImage?: string;
+  /** Description of the hero in the editorial figure pair. */
+  heroCaption?: string;
+  /** Description of the complementary editorial photograph. */
+  figureCaption?: string;
   commonCauses: string[];
   whenToSeekCare: string[];
   relatedConditions: string[];
@@ -47,6 +57,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Tightness, squeezing, or burning in the central chest radiating to jaw, neck, shoulder, or left arm.",
     overview: "Chest pain is one of the most critical symptoms requiring immediate clinical evaluation to distinguish between life-threatening coronary syndromes, aortic emergencies, and non-cardiac causes such as GERD or musculoskeletal strain.",
     image: "/images/clinical-library/nh-palette/chest.webp",
+    cardImage: "/images/symptoms/cards/chest-pain-card.webp",
+    heroImage: "/images/symptoms/heroes/chest-pain-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/chest-pain-figure-16x10.webp",
+    heroCaption: "A man holds his chest while seated at home.",
+    figureCaption: "A nurse places ECG electrodes on a patient during a chest pain assessment.",
     commonCauses: [
       "Coronary Artery Disease & Acute Coronary Syndrome",
       "Myocardial Infarction (Heart Attack)",
@@ -79,6 +94,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Air hunger, difficulty drawing a full breath, or chest tightness during rest or minimal daily exertion.",
     overview: "Dyspnoea or breathlessness may stem from cardiopulmonary disorders, acute airway obstruction, pulmonary arterial hypertension, or metabolic acidosis. Clinical oxygenation checks and spirometry are essential.",
     image: "/images/clinical-library/nh-palette/lungs.webp",
+    cardImage: "/images/symptoms/cards/shortness-of-breath-card.webp",
+    heroImage: "/images/symptoms/heroes/shortness-of-breath-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/shortness-of-breath-figure-16x10.webp",
+    heroCaption: "A woman leans forward on a chair to catch her breath.",
+    figureCaption: "A patient breathes through a spirometer mouthpiece as a therapist guides the test.",
     commonCauses: [
       "Congestive Heart Failure & Left Ventricular Failure",
       "Chronic Obstructive Pulmonary Disease (COPD) & Emphysema",
@@ -111,6 +131,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Persistent dry or productive cough lasting longer than 8 weeks with throat clearing or nocturnal spasms.",
     overview: "A cough lasting over 8 weeks in adults is considered chronic. Common etiologies include cough-variant asthma, upper airway cough syndrome (post-nasal drip), gastroesophageal reflux, and pulmonary tuberculosis.",
     image: "/images/clinical-library/nh-palette/cough.webp",
+    cardImage: "/images/symptoms/cards/chronic-cough-card.webp",
+    heroImage: "/images/symptoms/heroes/chronic-cough-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/chronic-cough-figure-16x10.webp",
+    heroCaption: "A man raises his elbow to cover his cough.",
+    figureCaption: "A patient exhales into a handheld device during a nitric oxide breath test.",
     commonCauses: [
       "Cough-Variant Asthma & Environmental Allergies",
       "Gastroesophageal Reflux Disease (Silent Reflux)",
@@ -143,6 +168,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Sensation of racing, fluttering, pounding, or skipped heartbeats while resting or under mild stress.",
     overview: "Cardiac palpitations range from benign premature ventricular contractions to serious arrhythmias like Atrial Fibrillation or Supraventricular Tachycardia (SVT) that elevate stroke risk.",
     image: "/images/clinical-library/nh-palette/heart.webp",
+    cardImage: "/images/symptoms/cards/palpitations-irregular-heartbeat-card.webp",
+    heroImage: "/images/symptoms/heroes/palpitations-irregular-heartbeat-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/palpitations-irregular-heartbeat-figure-16x10.webp",
+    heroCaption: "A woman checks her wrist pulse during a quiet moment at home.",
+    figureCaption: "A technician fits a portable heart rhythm recorder and connects the chest leads.",
     commonCauses: [
       "Atrial Fibrillation (AFib) & Atrial Flutter",
       "Supraventricular Tachycardia (SVT)",
@@ -175,6 +205,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Sudden thunderclap pain, throbbing unilateral temple headache, or pain accompanied by visual aura and nausea.",
     overview: "While many headaches are migraines or tension headaches, a 'thunderclap' headache reaching maximum intensity within 60 seconds is a red-flag symptom for intracranial aneurysmal subarachnoid hemorrhage.",
     image: "/images/clinical-library/nh-palette/headache.webp",
+    cardImage: "/images/symptoms/cards/severe-headache-migraine-card.webp",
+    heroImage: "/images/symptoms/heroes/severe-headache-migraine-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/severe-headache-migraine-figure-16x10.webp",
+    heroCaption: "A woman presses her fingers to her temple as she sits in an armchair.",
+    figureCaption: "A technologist positions a patient’s head for a CT scan.",
     commonCauses: [
       "Migraine with or without Neurological Aura",
       "Intracranial Aneurysm Rupture / Subarachnoid Hemorrhage",
@@ -207,6 +242,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Uncontrolled jerking movements, temporary loss of consciousness, staring spells, or sudden confusion.",
     overview: "Seizures occur when there is an abnormal burst of electrical impulses in the brain. They can be focal or generalized. Prompt video-EEG monitoring and neuro-imaging identify the epileptogenic focus.",
     image: "/images/clinical-library/nh-palette/neuro.webp",
+    cardImage: "/images/symptoms/cards/seizures-and-convulsions-card.webp",
+    heroImage: "/images/symptoms/heroes/seizures-and-convulsions-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/seizures-and-convulsions-figure-16x10.webp",
+    heroCaption: "A woman kneels beside a person resting on his side after a seizure.",
+    figureCaption: "A technician connects scalp electrodes for a bedside video EEG.",
     commonCauses: [
       "Epilepsy & Inherited Seizure Disorders",
       "Acute Ischemic or Hemorrhagic Stroke",
@@ -239,6 +279,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Pink, red, or cola-colored urine visible to the eye, or microscopic blood detected on routine urinalysis.",
     overview: "Hematuria can originate from anywhere along the urinary tract—kidneys, ureters, bladder, or prostate. Painless gross hematuria in adults over 40 must be urgently investigated to rule out urothelial malignancy.",
     image: "/images/clinical-library/nh-palette/renal.webp",
+    cardImage: "/images/symptoms/cards/blood-in-urine-hematuria-card.webp",
+    heroImage: "/images/symptoms/heroes/blood-in-urine-hematuria-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/blood-in-urine-hematuria-figure-16x10.webp",
+    heroCaption: "A man looks at a urine specimen during a clinic visit.",
+    figureCaption: "A laboratory scientist examines a urinary cytology slide under a microscope.",
     commonCauses: [
       "Urinary Tract Infections (UTI) & Pyelonephritis",
       "Kidney or Ureteral Calculus (Stones)",
@@ -271,6 +316,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Yellowish discoloration of whites of eyes (sclera) and skin, accompanied by dark tea-colored urine and pale stools.",
     overview: "Jaundice occurs when bilirubin levels build up in the blood. It indicates pre-hepatic hemolysis, hepatic parenchyma dysfunction (hepatitis, cirrhosis), or post-hepatic biliary duct obstruction by stones or tumors.",
     image: "/images/clinical-library/nh-palette/eyes.webp",
+    cardImage: "/images/symptoms/cards/jaundice-yellowing-eyes-skin-card.webp",
+    heroImage: "/images/symptoms/heroes/jaundice-yellowing-eyes-skin-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/jaundice-yellowing-eyes-skin-figure-16x10.webp",
+    heroCaption: "A woman points to the area beneath her eye.",
+    figureCaption: "A phlebotomist draws blood from a supported arm for liver tests.",
     commonCauses: [
       "Acute Viral Hepatitis (A, B, C, or E)",
       "Gallstones Obstructing Common Bile Duct (Choledocholithiasis)",
@@ -303,6 +353,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Cramping, burning, dull, or sharp pain in the abdomen that recurs frequently or interferes with digestion.",
     overview: "Abdominal pain may arise from gastric ulcers, gallbladder inflammation, irritable bowel syndrome, inflammatory bowel disease, or appendicitis. Localizing the quadrant guides accurate diagnosis.",
     image: "/images/clinical-library/nh-palette/abdomen.webp",
+    cardImage: "/images/symptoms/cards/chronic-abdominal-pain-card.webp",
+    heroImage: "/images/symptoms/heroes/chronic-abdominal-pain-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/chronic-abdominal-pain-figure-16x10.webp",
+    heroCaption: "A woman leans forward with one hand on her abdomen.",
+    figureCaption: "A patient blows into a collection bag for an H. pylori breath test.",
     commonCauses: [
       "Peptic Ulcer Disease & Helicobacter Pylori Infection",
       "Irritable Bowel Syndrome (IBS) & Food Intolerances",
@@ -335,6 +390,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Aching, burning, or throbbing pain in knees, hips, or shoulders with morning stiffness and restricted motion.",
     overview: "Joint pain affects millions and can be degenerative (Osteoarthritis), autoimmune (Rheumatoid Arthritis, Psoriatic Arthritis), or metabolic (Gout). Early diagnosis prevents irreversible cartilage erosion.",
     image: "/images/clinical-library/nh-palette/joint.webp",
+    cardImage: "/images/symptoms/cards/joint-pain-and-swelling-card.webp",
+    heroImage: "/images/symptoms/heroes/joint-pain-and-swelling-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/joint-pain-and-swelling-figure-16x10.webp",
+    heroCaption: "A woman supports her swollen knee with both hands.",
+    figureCaption: "A rheumatologist uses an ultrasound probe to examine a finger joint.",
     commonCauses: [
       "Osteoarthritis (Wear-and-Tear Cartilage Loss)",
       "Rheumatoid Arthritis & Autoimmune Synovitis",
@@ -367,6 +427,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Losing more than 5% of body weight within 6 to 12 months without dieting, exercise, or intentional lifestyle changes.",
     overview: "Involuntary weight loss is a key systemic symptom that warrants systematic evaluation to exclude occult malignancy, endocrine disorders like hyperthyroidism or Type 1 diabetes, and chronic malabsorption syndromes.",
     image: "/images/clinical-library/nh-palette/weight.webp",
+    cardImage: "/images/symptoms/cards/unexplained-weight-loss-card.webp",
+    heroImage: "/images/symptoms/heroes/unexplained-weight-loss-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/unexplained-weight-loss-figure-16x10.webp",
+    heroCaption: "A clinician records a patient's weight as he stands on the scale.",
+    figureCaption: "A scientist loads blood samples into an analyser for thyroid testing.",
     commonCauses: [
       "Occult Malignancies (GI, Lymphoma, Lung, Pancreas)",
       "Hyperthyroidism & Accelerated Metabolism",
@@ -399,6 +464,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Puffy swelling in feet, ankles, or shins where pressing with a finger leaves an indentation (pitting edema).",
     overview: "Fluid accumulation in lower extremities can indicate impaired renal salt excretion, congestive heart failure, chronic liver cirrhosis with low albumin, or deep venous insufficiency.",
     image: "/images/clinical-library/nh-palette/legs.webp",
+    cardImage: "/images/symptoms/cards/swelling-in-legs-edema-card.webp",
+    heroImage: "/images/symptoms/heroes/swelling-in-legs-edema-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/swelling-in-legs-edema-figure-16x10.webp",
+    heroCaption: "A man presses the skin near his ankle to check the swelling.",
+    figureCaption: "A sonographer examines a swollen lower leg with a Doppler ultrasound probe.",
     commonCauses: [
       "Chronic Kidney Disease & Nephrotic Syndrome",
       "Congestive Heart Failure (Right Heart Failure)",
@@ -431,6 +501,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Feeling that food or liquid is sticking, hanging up, or refusing to go down into the stomach comfortably.",
     overview: "Dysphagia can be mechanical (esophageal stricture, ring, or cancer) or motility-related (achalasia, scleroderma, stroke). Any progressive dysphagia requires prompt endoscopic evaluation.",
     image: "/images/clinical-library/nh-palette/swallowing.webp",
+    cardImage: "/images/symptoms/cards/difficulty-swallowing-dysphagia-card.webp",
+    heroImage: "/images/symptoms/heroes/difficulty-swallowing-dysphagia-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/difficulty-swallowing-dysphagia-figure-16x10.webp",
+    heroCaption: "A woman pauses during a meal with her hand on her throat.",
+    figureCaption: "A patient sips contrast as the radiographer positions the fluoroscopy detector.",
     commonCauses: [
       "Esophageal Stricture from Acid Reflux",
       "Esophageal Carcinoma (Adenocarcinoma or Squamous Cell)",
@@ -463,6 +538,11 @@ export const SYMPTOMS_DATA: SymptomItem[] = [
     summary: "Repeated spikes of fever in infants or children accompanied by shivering, irritability, or poor feeding.",
     overview: "Fever is the immune system's response to infection. Recurrent or prolonged fever in children requires careful clinical assessment to prevent dehydration, febrile seizures, and to identify hidden bacterial foci.",
     image: "/images/clinical-library/nh-palette/fever.webp",
+    cardImage: "/images/symptoms/cards/recurrent-fever-chills-children-card.webp",
+    heroImage: "/images/symptoms/heroes/recurrent-fever-chills-children-hero-16x9.webp",
+    figureImage: "/images/symptoms/figures/recurrent-fever-chills-children-figure-16x10.webp",
+    heroCaption: "A mother feels her child's forehead as the child rests on the sofa.",
+    figureCaption: "A nurse checks a child’s temperature at the ear while her mother holds her.",
     commonCauses: [
       "Viral Upper Respiratory Tract Infections & Flu",
       "Urinary Tract Infection in Young Children",
@@ -493,6 +573,12 @@ export interface SymptomDetailData {
   severity: string;
   urgencyLevel: string;
   heroImage: string;
+  /** Complementary photograph shown in the editorial figure pair. */
+  figureImage?: string;
+  /** Description of the hero in the editorial figure pair. */
+  heroCaption?: string;
+  /** Description of the complementary editorial photograph. */
+  figureCaption?: string;
   heroTitle: string;
   heroSubtitle: string;
   leadParagraph: string;
@@ -540,7 +626,10 @@ export function getSymptomDetailData(slug: string): SymptomDetailData {
     organ: match.organ,
     severity: match.severity,
     urgencyLevel: match.urgencyLevel,
-    heroImage: match.image,
+    heroImage: match.heroImage ?? match.image,
+    figureImage: match.figureImage,
+    heroCaption: match.heroCaption,
+    figureCaption: match.figureCaption,
     heroTitle: match.title,
     heroSubtitle: match.summary,
     leadParagraph: match.overview,
