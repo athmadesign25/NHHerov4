@@ -1,3 +1,4 @@
+import { DEFAULT_HEALTH_DESIGN } from "@/features/health-checkups/healthDesigns";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import SearchResultsView from "../SearchResultsView";
@@ -48,7 +49,7 @@ export default async function SearchRoute({ params, searchParams }: SearchRouteP
   if (!tab) notFound();
   const supplied = searchParams ? await searchParams : {};
   if (tab.id === "packages_tests" || (!segments?.length && supplied.tab === "packages_tests")) {
-    const query = new URLSearchParams();
+    const query = new URLSearchParams({ design: DEFAULT_HEALTH_DESIGN });
     for (const key of ["q", "location", "hospital", "item"] as const) {
       const value = supplied[key];
       if (typeof value === "string" && value.trim()) query.set(key, value.trim());

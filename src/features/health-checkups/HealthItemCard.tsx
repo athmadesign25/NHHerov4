@@ -1,7 +1,9 @@
 "use client";
 
+import HealthCartItemButton from "./HealthCartItemButton";
+
 import Image from "next/image";
-import { Check, Plus, FlaskConical, Clock3, HeartPulse } from "lucide-react";
+import { Check, FlaskConical, Clock3, HeartPulse } from "lucide-react";
 import { money, type HealthItem } from "./catalog";
 import styles from "./HealthItemCard.module.css";
 
@@ -10,7 +12,7 @@ interface Props {
   eager?: boolean;
   selected: boolean;
   included: boolean;
-  onAdd: () => void;
+  onAdd: (source: HTMLElement) => void;
   onDetails: () => void;
 }
 
@@ -42,10 +44,8 @@ export default function HealthItemCard({ item, selected, included, eager = false
     <footer className={styles.footer}>
       <strong>{hasPrice ? money(item.price) : "Price not listed"}</strong>
       <div className={styles.actions}>
-        {selected && <span className={styles.selected}><Check size={15} aria-hidden />Selected</span>}
-        <button type="button" className={selected ? styles.remove : styles.add} disabled={included || (!hasPrice && !selected)} onClick={onAdd} aria-label={included ? `${item.name} is included in your package` : `${selected ? "Remove" : "Select"} ${item.name}`}>
-          {included ? <Check size={16} aria-hidden /> : !selected && <Plus size={16} aria-hidden />}{included ? "Included" : selected ? "Remove" : isPackage ? "Select package" : "Add test"}
-        </button>
+        <HealthCartItemButton item={item} selected={selected} included={included} className={styles.add}
+          onClick={event => onAdd(event.currentTarget)} />
       </div>
     </footer>
   </article>;

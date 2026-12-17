@@ -8,6 +8,7 @@ import styles from "./Breadcrumbs.module.css";
 interface BreadcrumbItem {
   label: string;
   href?: string;
+  onNavigate?: () => void;
 }
 
 interface BreadcrumbsProps {
@@ -77,7 +78,8 @@ export default function Breadcrumbs({
             <li key={index} className={styles.item}>
               {item.href && !isLast ? (
                 <Link 
-                  href={item.href} 
+                  href={item.href}
+                  onNavigate={item.onNavigate ? event => { event.preventDefault(); item.onNavigate?.(); } : undefined}
                   style={{ color: inactiveColor, textDecoration: "none", transition: "color 0.2s" }}
                   onMouseEnter={(e) => e.currentTarget.style.color = activeColor}
                   onMouseLeave={(e) => e.currentTarget.style.color = inactiveColor}

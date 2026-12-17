@@ -239,6 +239,7 @@ export default function Navbar() {
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("nh:nav-surface-change", probeTheme);
     window.addEventListener("resize", probeTheme);
     const lenis = (window as unknown as { lenis?: { on?: (evt: string, fn: () => void) => void; off?: (evt: string, fn: () => void) => void } }).lenis;
     if (lenis && typeof lenis.on === "function") {
@@ -249,6 +250,7 @@ export default function Navbar() {
       window.removeEventListener("nh:show-nav", showNav);
       window.cancelAnimationFrame(scrollFrame);
       window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("nh:nav-surface-change", probeTheme);
       window.removeEventListener("resize", probeTheme);
       if (lenis && typeof lenis.off === "function") {
         lenis.off("scroll", handleScroll);

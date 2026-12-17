@@ -2,19 +2,25 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ChevronDown, ChevronRight, MapPin, Search, X, LocateFixed } from "lucide-react";
+import { ArrowLeft, ChevronDown, ChevronRight, MapPin, Search, X } from "lucide-react";
 import type Lenis from "lenis";
-import { requestDoctorCity } from "@/features/search/doctorLocation";
+import UseMyLocationRow, { useCityLookup } from "@/components/ui/search-location/UseMyLocationRow";
 import { getDesign16HospitalPreview } from "@/features/search/design16HospitalPreview";
 import type { FacilityId, HealthFacility } from "../catalog";
 import { healthCityKey, healthFacilityServesCity } from "../healthFacilitySelection";
 import styles from "./HealthLocationPicker.module.css";
 import pickerStyles from "@/components/ui/search-location/SearchCityPicker.module.css";
+import sheetClose from "@/components/ui/SheetCloseButton.module.css";
+import SelectionMark from "@/components/ui/SelectionMark";
 import DirectionsPill from "@/components/ui/DirectionsPill";
+import FilledLocationPin from "@/components/ui/search-location/FilledLocationPin";
 import CityPickerScrollbar from "@/components/ui/search-location/CityPickerScrollbar";
 
 interface Props {
+  cityOnly?: boolean;
   compact?: boolean;
+  appearance?: "hero" | "search";
+  showDistance?: boolean;
   cities: readonly { value: string; label: string }[];
   facilities: readonly HealthFacility[];
   selectedFacility?: HealthFacility;
@@ -25,7 +31,7 @@ interface Props {
   onSelect: (id: FacilityId) => void;
 }
 
-const mobileQuery = "(max-width: 639px)";
+const mobileQuery = "(max-width: 767px)";
 function subscribeViewport(callback: () => void) {
   const media = window.matchMedia(mobileQuery);
   media.addEventListener("change", callback);
@@ -33,6 +39,18 @@ function subscribeViewport(callback: () => void) {
 }
 function mobileSnapshot() { return window.matchMedia(mobileQuery).matches; }
 function serverSnapshot() { return false; }
+
+// Keep the published branch qualifier together. A city alone does not distinguish
+// hospitals within the catalogue, and an internal hyphen can be part of the name.
+function scopedFacilityName(facility: HealthFacility) {
+  const { name, city } = facility;
+  const separator = /,|\s+-|-\s+/.exec(name);
+  if (!separator) return name;
+  const start = separator.index + separator[0].trimEnd().length;
+  const locality = name.slice(start).trimStart();
+  if (!locality || locality.toLowerCase() === city.trim().toLowerCase()) return name;
+  return <><span className={styles.namePrefix}>{name.slice(0, start)}</span>{" "}<span className={styles.nameLocality}>{locality}</span></>;
+}
 
 /** City and centre are one committed location; changing the city alone never clears a selection. */
 export default function HealthLocationPicker(props: Props) {
@@ -43,13 +61,20 @@ export default function HealthLocationPicker(props: Props) {
   const id = useId();
   const panel = open ? <LocationPanel {...props} key={mobile ? "sheet" : "popover"} mobile={mobile} id={id} trigger={trigger} root={root} /> : null;
 
-  return <div className={`${styles.location} ${compact ? styles.compact : ""}`} ref={root} data-health-location>
-    <button ref={trigger} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined}
-      aria-label={selectedFacility ? `Change location: ${selectedFacility.city}, ${selectedFacility.name}` : "Choose city and centre"}
+  const km = props.showDistance ? selectedFacility?.distanceKm : undefined;
+  const distance = typeof km === "number" && Number.isFinite(km) && km >= 0
+    ? `${km.toLocaleString("en-IN", { maximumFractionDigits: 1 })} km` : undefined;
+  const scopeCity = props.cities.find(entry => entry.value === props.initialCity)?.label;
+  const scoped = props.appearance === "search";
+  const onHero = props.appearance === "hero" || scoped;
+  return <div className={`${styles.location} ${compact || onHero ? styles.compact : ""} ${onHero ? styles.onHero : ""}`} ref={root} data-health-location>
+    <button ref={trigger} type="button" className={styles.trigger} data-city-only={props.cityOnly || undefined} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? id : undefined}
+      aria-label={props.cityOnly ? `Change city: ${scopeCity ?? "Choose a city"}` : selectedFacility ? `Change location: ${selectedFacility.city}, ${selectedFacility.name}${distance ? `, ${distance}` : ""}` : "Choose city and centre"}
       title={selectedFacility ? `${selectedFacility.city} · ${selectedFacility.name}` : undefined}
       onClick={open ? onClose : onOpen}>
-      <MapPin className={styles.pin} aria-hidden />
-      <span className={styles.triggerText}><strong>{selectedFacility?.city ?? "Choose city"}</strong>{compact && <span className={styles.contextDot} aria-hidden>·</span>}<span>{selectedFacility?.name ?? "Hospital or clinic"}</span></span>
+      {scoped ? <FilledLocationPin className={`${styles.pin} ${styles.filledPin}`} /> : <MapPin className={styles.pin} aria-hidden />}
+      <span className={styles.triggerText}>{!onHero && <strong>{selectedFacility?.city ?? "Choose city"}</strong>}{compact && <span className={styles.contextDot} aria-hidden>·</span>}<span className={scoped ? styles.scopedName : undefined}>{props.cityOnly ? scopeCity ?? "Choose a city" : scoped && selectedFacility ? scopedFacilityName(selectedFacility) : selectedFacility?.name ?? "Hospital or clinic"}</span></span>
+      {distance && <span className={styles.heroDistance}>{distance}</span>}
       <ChevronDown className={styles.chevron} aria-hidden />
     </button>
     {mobile && panel ? createPortal(panel, document.body) : panel}
@@ -57,7 +82,7 @@ export default function HealthLocationPicker(props: Props) {
 }
 
 /** The first visit uses the same picker inline, without a modal or an extra CTA. */
-export function HealthCentreChooser(props: Pick<Props, "cities" | "facilities" | "onSelect" | "initialCity">) {
+export function HealthCentreChooser(props: Pick<Props, "cityOnly" | "cities" | "facilities" | "onSelect" | "initialCity">) {
   const trigger = useRef<HTMLButtonElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -66,22 +91,21 @@ export function HealthCentreChooser(props: Pick<Props, "cities" | "facilities" |
   </div>;
 }
 
-function LocationPanel({ cities, facilities, selectedFacility, initialCity, onClose, onSelect, mobile, inline = false, id, trigger, root }: Props & {
+function LocationPanel({ cityOnly, cities, facilities, selectedFacility, initialCity, onClose, onSelect, mobile, inline = false, id, trigger, root }: Props & {
   inline?: boolean;
   mobile: boolean;
   id: string;
   trigger: RefObject<HTMLButtonElement | null>;
   root: RefObject<HTMLDivElement | null>;
 }) {
-  const [city, setCity] = useState<string | null>(() => selectedFacility ? healthCityKey(selectedFacility.city) : initialCity ?? null);
+  const [selectedCity, setSelectedCity] = useState<string | null>(() => selectedFacility ? healthCityKey(selectedFacility.city) : initialCity ?? null);
+  const [choosingCity, setChoosingCity] = useState(cityOnly || !selectedCity);
+  const city = choosingCity ? null : selectedCity;
   const [query, setQuery] = useState("");
-  const [locating, setLocating] = useState(false);
-  const [locationMessage, setLocationMessage] = useState("");
-  const locationRequest = useRef(0);
-  useEffect(() => () => { locationRequest.current += 1; }, []);
+  const lookup = useCityLookup();
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const options = useRef<HTMLUListElement>(null);
+  const options = useRef<HTMLDivElement>(null);
   const scrollViewport = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef(true);
   const titleId = `${id}-title`;
@@ -143,35 +167,30 @@ function LocationPanel({ cities, facilities, selectedFacility, initialCity, onCl
     };
   }, [inline, mobile, onClose, root]);
 
-  async function locateCity() {
-    const request = ++locationRequest.current;
-    setLocating(true); setLocationMessage("");
-    const result = await requestDoctorCity(() => locationRequest.current === request);
-    if (locationRequest.current !== request) return;
-    setLocating(false);
-    if (result.error) { setLocationMessage(result.error); return; }
-    const match = cities.find(entry => entry.value === healthCityKey(result.city ?? ""));
-    if (!match) { setLocationMessage("No nearby health checkup city found. Please choose a city."); return; }
+  function useDetectedCity(detected: string) {
+    const match = cities.find(entry => entry.value === healthCityKey(detected));
+    if (!match) return "No checkup centres near this location. Choose a city below.";
     changeCity(match.value);
-    setLocationMessage(`Showing centres near ${match.label}.`);
   }
 
   function changeCity(value: string | null) {
-    locationRequest.current += 1; setLocating(false); setLocationMessage("");
+    lookup.cancel();
+    if (cityOnly && value) { onSelect(value); return; }
     const centres = value ? facilities.filter(entry => healthFacilityServesCity(entry, value)) : [];
     if (centres.length === 1) { onSelect(centres[0].id); return; }
-    setCity(value);
+    if (value) setSelectedCity(value);
+    setChoosingCity(value === null);
     setQuery("");
     requestAnimationFrame(() => {
       scrollViewport.current?.scrollTo({ top: 0, behavior: "instant" });
-      (inline ? root.current : dialog.current)?.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true });
+      (inline ? root.current : dialog.current)?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
     });
   }
 
   function navigateOptions(event: KeyboardEvent<HTMLElement>) {
     if (event.key === "Escape" && !mobile && !inline) { event.preventDefault(); onClose(); return; }
     if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-    const buttons = [...options.current?.querySelectorAll<HTMLButtonElement>("button") ?? []];
+    const buttons = [...options.current?.querySelectorAll<HTMLButtonElement>("button:enabled") ?? []];
     if (!buttons.length) return;
     const active = buttons.indexOf(document.activeElement as HTMLButtonElement);
     // Home/End retain their usual text-editing behaviour in the search field.
@@ -182,38 +201,46 @@ function LocationPanel({ cities, facilities, selectedFacility, initialCity, onCl
   }
 
   const content = <>
-      <header className={pickerStyles.header}>
+      <header className={pickerStyles.header} data-booking-header={inline ? undefined : mobile ? "sheet" : "popover"}>
         <div className={styles.titleGroup}>
           {city && <button type="button" className={pickerStyles.iconButton} aria-label="Choose another city" onClick={() => changeCity(null)}><ArrowLeft aria-hidden /></button>}
           <h2 id={titleId} tabIndex={-1}>{city ? "Choose a centre" : "Choose a city"}</h2>
         </div>
-        {!inline && <button type="button" className={pickerStyles.iconButton} aria-label="Close location picker" onClick={onClose}><X aria-hidden /></button>}
+        {!inline && <button type="button" className={sheetClose.control} aria-label="Close location picker" onClick={onClose}><X aria-hidden /></button>}
       </header>
     <div ref={scrollViewport} className={pickerStyles.panelBody}>
-      {!city && <button type="button" className={styles.locateAction} onClick={locateCity} disabled={locating}><LocateFixed aria-hidden />{locating ? "Finding your city…" : "Use my location"}</button>}
-      {locationMessage && <p className={styles.locationMessage} role="status">{locationMessage}</p>}
-      {city && <button type="button" className={styles.cityContext} onClick={() => changeCity(null)} aria-label={`Change city, currently ${cityLabel}`}><MapPin aria-hidden /><span>{cityLabel}</span><ChevronDown aria-hidden /></button>}
       <div data-field-frame className={pickerStyles.search}>
+        {city && <>
+          <button type="button" className={styles.cityContext} onClick={() => changeCity(null)}
+            aria-label={`Change city, currently ${cityLabel}`} title={cityLabel}>
+            <span>{cityLabel}</span><ChevronDown aria-hidden />
+          </button>
+          <span className={styles.searchDivider} aria-hidden />
+        </>}
         <Search aria-hidden />
         <label className={pickerStyles.srOnly} htmlFor={searchId}>{city ? "Search hospitals and clinics" : "Search cities"}</label>
-        <input ref={input} id={searchId} type="search" placeholder={city ? "Search hospitals and clinics" : "Search cities"} value={query} autoComplete="off" maxLength={120} onChange={event => setQuery(event.target.value)} />
+        <input ref={input} id={searchId} type="search" placeholder={city ? "Search centres" : "Search cities"} value={query} autoComplete="off" maxLength={120} onChange={event => { lookup.cancel(); setQuery(event.target.value); }} />
         {query && <button type="button" className={pickerStyles.iconButton} aria-label="Clear location search" onClick={() => { setQuery(""); input.current?.focus(); }}><X aria-hidden /></button>}
       </div>
-      <div className={pickerStyles.results}>
-        <ul ref={options} className={pickerStyles.options} role={city ? "radiogroup" : undefined} aria-label={city ? `Hospitals and clinics in ${cityLabel}` : "Cities"}>
+      <div className={pickerStyles.results} ref={options}>
+        {!city && !query.trim() && <ul className={pickerStyles.options}>
+          <UseMyLocationRow lookup={lookup} onCity={useDetectedCity} />
+        </ul>}
+        <ul className={pickerStyles.options} role="radiogroup" aria-label={city ? `Hospitals and clinics in ${cityLabel}` : "Cities"}>
           {city ? visibleCentres.map(entry => {
             const travel = getDesign16HospitalPreview(entry.name);
             const distance = entry.distanceKm ?? travel?.distanceKm;
             const destination = travel?.directionsDestination ?? (entry.address || entry.name);
+            const selected = selectedFacility?.id === entry.id;
             return <li key={entry.id} role="none" className={styles.centreRow}>
-              <button type="button" className={pickerStyles.option} role="radio" aria-checked={selectedFacility?.id === entry.id} onClick={() => onSelect(entry.id)}>
-                <span className={styles.radio} aria-hidden />
+              <button type="button" className={pickerStyles.option} role="radio" aria-checked={selected} onClick={() => onSelect(entry.id)}>
+                <SelectionMark selected={selected} round />
                 <span className={styles.optionCopy}><strong>{entry.name}</strong></span>
               </button>
               <DirectionsPill location={entry.name} destination={destination} distanceKm={distance} className={styles.distancePill} />
             </li>;
-          }) : visibleCities.map(entry => <li key={entry.value}><button type="button" className={pickerStyles.option} onClick={() => changeCity(entry.value)}>
-            <MapPin className={styles.optionIcon} aria-hidden /><span className={styles.optionCopy}><strong>{entry.label}</strong></span><ChevronRight className={styles.rowChevron} aria-hidden />
+          }) : visibleCities.map(entry => <li key={entry.value} role="none"><button type="button" role="radio" aria-checked={entry.value === selectedCity} className={`${pickerStyles.option} ${styles.cityOption}`} onClick={() => changeCity(entry.value)}>
+            <SelectionMark selected={entry.value === selectedCity} /><span className={styles.optionCopy}><strong>{entry.label}</strong></span><ChevronRight className={styles.rowChevron} aria-hidden />
           </button></li>)}
         </ul>
         {(city ? !visibleCentres.length : !visibleCities.length) && <div className={pickerStyles.empty} role="status"><p>{query ? "No matching locations" : "No health checkup centres listed here"}</p><button type="button" onClick={() => query ? setQuery("") : changeCity(null)}>{query ? "Clear search" : "Choose another city"}</button></div>}
@@ -221,8 +248,8 @@ function LocationPanel({ cities, facilities, selectedFacility, initialCity, onCl
     </div>
     <CityPickerScrollbar viewport={scrollViewport} />
   </>;
-  if (inline) return <section id={id} className={`${pickerStyles.panel} ${styles.inlinePanel}`} aria-labelledby={titleId} onKeyDown={navigateOptions} data-lenis-prevent>{content}</section>;
-  return <dialog ref={dialog} id={id} open={mobile ? undefined : true} className={`${pickerStyles.panel} ${mobile ? pickerStyles.sheet : `${pickerStyles.popover} ${styles.popover}`}`}
+  if (inline) return <section data-location-step={city ? "centre" : "city"} id={id} className={`${pickerStyles.panel} ${styles.inlinePanel}`} aria-labelledby={titleId} onKeyDown={navigateOptions} data-lenis-prevent>{content}</section>;
+  return <dialog data-location-step={city ? "centre" : "city"} ref={dialog} id={id} open={mobile ? undefined : true} className={`${pickerStyles.panel} ${mobile ? `${pickerStyles.sheet} ${styles.mobilePanel}` : `${pickerStyles.popover} ${styles.popover}`}`}
     aria-labelledby={titleId} aria-modal={mobile || undefined} data-lenis-prevent onKeyDown={navigateOptions}
     onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => { if (mobile && event.target === event.currentTarget) onClose(); }}>
 {content}</dialog>;

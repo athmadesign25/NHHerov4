@@ -1,0 +1,89 @@
+.page[data-catalogue-tone] {
+  position: relative;
+  background: var(--slate-100);
+}
+.page[data-catalogue-tone="dark"] { background-color: var(--journey-ink-bg); }
+
+/* An unpainted boundary is independent of cart size, result count and sticky controls. */
+.boundary {
+  position: absolute;
+  inset: clamp(var(--space-128), 36svh, calc(var(--space-128) * 2)) auto auto 0;
+  width: var(--space-1);
+  height: var(--space-1);
+  pointer-events: none;
+}
+
+@media not (forced-colors: active) {
+  .page[data-catalogue-tone="dark"] :is([data-catalogue-results], [data-catalogue-filters], [data-side-panel], [data-catalogue-search], [data-catalogue-cart], [data-catalogue-rail]) {
+    --catalogue-illustration-bg: color-mix(in srgb, var(--journey-ink-accent) 76%, var(--journey-ink-raised));
+    --color-text: var(--journey-ink-text);
+    --color-text-secondary: var(--journey-ink-muted);
+    --color-text-muted: var(--journey-ink-subtle);
+    --color-bg-card: var(--journey-ink-surface);
+    --color-surface: var(--journey-ink-surface);
+    --color-bg-alt: var(--journey-ink-raised);
+    --color-bg: var(--journey-ink-bg);
+    --color-border: var(--journey-ink-border);
+    --color-border-light: var(--journey-ink-border);
+    --color-primary: var(--journey-ink-accent);
+    --color-primary-dark: var(--white);
+    --color-primary-light: var(--journey-ink-raised);
+    --color-text-inverse: var(--navy-900);
+    color: var(--color-text);
+  }
+
+  .page[data-catalogue-tone="dark"] [data-catalogue-search] {
+    --hero-control-ink: var(--white);
+    --d3-control-surface: var(--journey-ink-raised);
+    --d3-ui-text: var(--journey-ink-muted);
+    --d3-ui-focus: var(--journey-ink-accent);
+    --d3-ui-border: var(--journey-ink-border);
+    --search-hint-color: var(--journey-ink-muted);
+    --search-hint-accent: var(--journey-ink-text);
+  }
+  .page[data-catalogue-tone="dark"] [data-catalogue-cart] { --hero-control-ink: var(--white); }
+  .page[data-catalogue-tone="dark"] [data-catalogue-filters] [role="group"][data-compact] {
+    --hero-tab-ink: var(--journey-ink-muted);
+    --hero-control-ink: var(--journey-ink-text);
+    --hero-selection-fill: var(--journey-ink-accent);
+    --hero-selection-ink: var(--journey-ink-bg);
+    background: var(--journey-ink-surface);
+    border-color: var(--journey-ink-border);
+  }
+  .page[data-catalogue-tone="dark"] [data-catalogue-filters] [aria-label="Filter by health focus"] {
+    --d3-control-surface: var(--journey-ink-surface);
+    --d3-ui-selection: var(--journey-ink-accent);
+    --d3-ui-selection-label: var(--journey-ink-accent);
+    --d3-ui-selection-hover: var(--journey-ink-text);
+    --d3-ui-selection-pressed: var(--journey-ink-text);
+    --d3-ui-selection-surface: var(--journey-ink-accent-soft);
+  }
+  .page[data-catalogue-tone="dark"] [data-catalogue-results] {
+    --blue-tint-50: var(--journey-ink-raised);
+    --booking-popover-fill: var(--journey-ink-surface);
+    --journey-paper-surface: var(--journey-ink-surface);
+    --color-menu-hover: var(--journey-ink-raised);
+    --color-menu-pressed: var(--journey-ink-accent-soft);
+  }
+  .page[data-catalogue-tone="dark"] article[data-kind="package"] header {
+    background: linear-gradient(120deg, var(--journey-ink-raised), var(--journey-ink-surface));
+  }
+  .page[data-catalogue-tone="dark"] article[data-kind="test"] header {
+    --blue-tint-100: var(--journey-ink-raised);
+  }
+  .page[data-catalogue-tone="dark"] [data-side-panel] {
+    --booking-panel-stroke: var(--space-1) solid var(--journey-ink-border);
+    --booking-sheet-header-border: var(--booking-panel-stroke);
+  }
+  .page[data-catalogue-tone="dark"] [data-side-panel] img[data-kind="test"] {
+    background: var(--catalogue-illustration-bg);
+  }
+  .page[data-catalogue-tone="dark"] [data-side-panel] [aria-label="Close dialog"] {
+    --close-disc: var(--journey-ink-raised);
+    --close-disc-hover: var(--journey-ink-accent-soft);
+    color: var(--journey-ink-muted);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page[data-catalogue-tone] { transition: background-color var(--duration-moderate) var(--ease-out); }
+}

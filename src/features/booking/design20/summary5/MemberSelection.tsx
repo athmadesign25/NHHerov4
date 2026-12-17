@@ -2,17 +2,18 @@
 
 import useSelectionDismiss from "@/components/ui/useSelectionDismiss";
 import SelectionTick from "@/components/ui/SelectionTick";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useId, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { ArrowLeft, ChevronRight, Link as LinkIcon, Plus, X } from "lucide-react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import type Lenis from "lenis";
 import { duration, ease } from "@/lib/motion";
+import { BookingTriggerMotionContext } from "../../components/useCardDialogMotion";
 import { useAppointmentSheetViewport } from "../../components/useMobileBookingSheet";
 import FilterScrollArea from "@/app/search/designs/d3/FilterScrollArea";
 import BookingAvatar from "../../shared/BookingAvatar";
 import { design17PatientAvatar } from "../../design17/patients";
 import { DEMO_LINKED_PATIENT_ID } from "../../demoMrnLink";
-import type useDesign20Booking from "../useDesign20Booking";
+import type { AuthIdentity, SavedPatient } from "../../shared/types";
 import { memberDescription } from "./presentation";
 import NewMemberForm from "./NewMemberForm";
 import LinkMemberForm from "./LinkMemberForm";
@@ -28,8 +29,23 @@ const revealTiming = {
   easing: `cubic-bezier(${ease.out.join(",")})`, fill: "backwards" as const,
 };
 
-export default function MemberSelection({ flow, selectedId, onContinue, onClose, inline = false, returnsToSlots = inline, sharedBackdrop = false, headingId }: {
-  flow: ReturnType<typeof useDesign20Booking>;
+export interface MemberSelectionFlow {
+  draft: { patients: SavedPatient[]; identity: AuthIdentity | null; selectedPatientId: string | null };
+  busy: boolean;
+  notice?: string;
+  selectPatient: (id: string) => void;
+  addPatient: (patient: SavedPatient["patient"], registrationFeeDue?: boolean, id?: string) => string | null;
+  openMemberSelection?: () => void;
+  backToSlots?: () => void;
+}
+
+export interface MemberPickerHost {
+  headingId: string;
+  closeButton: RefObject<HTMLButtonElement | null>;
+}
+
+export default function MemberSelection({ flow, selectedId, onContinue, onClose, inline = false, returnsToSlots = inline, sharedBackdrop = false, headingId, host }: {
+  flow: MemberSelectionFlow;
   selectedId: string | null;
   onClose?: () => void;
   onContinue: (origin?: MemberTransferOrigin, feedback?: string) => void;
@@ -37,10 +53,11 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
   returnsToSlots?: boolean;
   sharedBackdrop?: boolean;
   headingId?: string;
+  host?: MemberPickerHost;
 }) {
   const { draft, busy } = flow;
   const id = useId();
-  const titleId = headingId ?? `${id}-title`;
+  const titleId = host?.headingId ?? headingId ?? `${id}-title`;
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const surface = useRef<HTMLDivElement>(null);
@@ -57,7 +74,8 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
   const afterSelection = useSelectionDismiss(step === "members");
   const reduced = useReducedMotion();
   const mobile = useAppointmentSheetViewport();
-  const morphSteps = !mobile && !reduced;
+  const movingFromTrigger = useContext(BookingTriggerMotionContext);
+  const morphSteps = !mobile && !reduced && !movingFromTrigger;
   const leavingStep = useRef<Animation | null>(null);
   const focusAfterStep = useRef<(() => void) | undefined>(undefined);
   const previousStep = useRef(step);
@@ -139,8 +157,8 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
     });
   };
   useLayoutEffect(() => {
-    if (inline) title.current?.focus({ preventScroll: true });
-  }, [inline]);
+    if (inline || host) title.current?.focus({ preventScroll: true });
+  }, [inline, host]);
   useLayoutEffect(() => {
     const element = dialog.current;
     if (!element) return;
@@ -164,10 +182,10 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
     if (linked) { finish(); return; }
     const dismiss = onClose ?? flow.backToSlots;
     const picker = dialog.current;
-    if (!picker || reduced) { void dismiss(); return; }
+    if (!picker || reduced) { void dismiss?.(); return; }
     picker.inert = true;
     exitFade.current = animate(picker, mobile ? { y: "100%" } : { opacity: 0, y: 8 }, {
-      duration: mobile ? duration.moderate : duration.fast, ease: ease.standard, onComplete: () => { void dismiss(); },
+      duration: mobile ? duration.moderate : duration.fast, ease: ease.standard, onComplete: () => { void dismiss?.(); },
     });
   };
   const choose = (patientId: string, row: HTMLButtonElement) => {
@@ -188,7 +206,7 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
           members: "Whom are you booking for?", add: needsFirstMember ? "Add member details" : "Add new member",
           link: "Link member using MRN", verify: "Enter verification code", linked: "Member linked",
         }[step]}</h2>
-        <button type="button" className={styles.close} aria-label={linked ? "Close confirmation" : linking ? "Close MRN linking" : adding ? "Close add member form" : "Close member selection"} disabled={busy} onClick={close}><X aria-hidden /></button>
+        <button ref={host?.closeButton} type="button" className={styles.close} aria-label={linked ? "Close confirmation" : linking ? "Close MRN linking" : adding ? "Close add member form" : "Close member selection"} disabled={busy} onClick={close}><X aria-hidden /></button>
       </header>;
   const pickerHeading = inline && flow.notice
     ? <div>{header}<p className={styles.notice} role="status">{flow.notice}</p></div>
@@ -202,7 +220,7 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
       }} />{steps.includes("link") && <LinkMemberForm active={linking} verifying={step === "verify"} onVerify={focus => goTo("verify", focus)} onChangeMrn={back} identity={draft.identity} busy={busy} onRegister={() => goTo("add")} onLink={patient => {
         if (!flow.addPatient(patient, false, DEMO_LINKED_PATIENT_ID)) return false;
         // Selecting a patient unlocks slots. Keep the listing picker open until Done.
-        if (inline) flow.openMemberSelection();
+        if (inline) flow.openMemberSelection?.();
         navigate(["linked"]);
         return true;
       }} />}</> : <>
@@ -232,11 +250,22 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
     transition={{ layout: layoutTransition }} className={styles.inline} aria-labelledby={titleId}
     data-appointment-members={step} data-mrn-step={linking || !!linked || undefined}>{content}</motion.section>;
 
+  if (host) return <motion.div className={`${styles.dialog} ${styles.hosted}`} layout={morphSteps} layoutDependency={step}
+    transition={{ layout: layoutTransition }} data-cart-member-step={step} data-mrn-step={linking || !!linked || undefined}>
+    <div ref={surface} className={styles.surface}>{content}</div>
+  </motion.div>;
+
   return <motion.dialog ref={dialog} layout={morphSteps} layoutDependency={step}
     initial={reduced ? false : mobile ? { y: "100%" } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: mobile ? "0%" : 0 }}
     transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out, layout: layoutTransition }}
     className={styles.dialog} data-member-flow={memberFlow(step)} data-shared-backdrop={sharedBackdrop || undefined} data-returns-to-slots={returnsToSlots || undefined} aria-labelledby={titleId} data-mrn-step={linking || !!linked || undefined} data-registration={adding && !linking || undefined} data-lenis-prevent
     onCancel={event => { event.preventDefault(); close(); }}
+    onKeyDown={event => {
+      if (event.key === "Escape" && !event.defaultPrevented) {
+        event.preventDefault();
+        close();
+      }
+    }}
     onPointerDown={event => { startedOnBackdrop.current = event.target === event.currentTarget; }}
     onPointerCancel={() => { startedOnBackdrop.current = false; }}
     onClick={event => {

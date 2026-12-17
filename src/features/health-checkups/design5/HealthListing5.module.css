@@ -39,3 +39,19 @@
 @media (prefers-reduced-transparency: reduce) {
   .categories.categories { --d3-control-surface: var(--color-bg-card); }
 }
+
+.resultsTitle { margin: var(--space-24) 0 var(--space-12); color: var(--color-text); font-size: var(--font-size-lg); line-height: var(--leading-snug); font-weight: 600; }
+.testList { overflow: clip; border: var(--space-1) solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-bg-card); }
+
+.catalogueHeader[data-toolbar-cart] {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "search browse cart";
+}
+.catalogueHeader[data-toolbar-cart] > div:first-child { grid-area: search; }
+.catalogueHeader[data-toolbar-cart] > div:nth-child(2) { grid-area: browse; }
+@media (max-width: 1024px) {
+  .catalogueHeader[data-toolbar-cart] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "search cart" "browse browse";
+  }
+}

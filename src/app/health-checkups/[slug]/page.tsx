@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { FACILITIES, ITEMS } from "@/features/health-checkups/catalog";
 import sourceDetails from "@/data/health-checkups/source-details.json";
 import { normalizeHealthDetails } from "@/features/health-checkups/normalizeHealthDetails";
 import { findHealthDetailSource, resolveHealthDetailItem } from "@/features/health-checkups/healthDetailRouting";
 import { withHealthDemoContent } from "@/features/health-checkups/content/withHealthDemoContent";
+import ProfileEntryScroll from "@/components/ui/profile/ProfileEntryScroll";
 import HealthDetail from "@/features/health-checkups/HealthDetail";
 import { resolveHealthDesign } from "@/features/health-checkups/healthDesigns";
 
@@ -38,5 +40,8 @@ export default async function HealthDetailPage(props: Props) {
   const detailItem = withHealthDemoContent(source ? { ...item, details: normalizeHealthDetails(source.detailsData) } : item);
   const query = await props.searchParams;
   const relatedPackages = item.kind === "test" ? ITEMS.filter(entry => entry.kind === "package" && entry.facilityId === facility.id && entry.includedTestIds.includes(item.id)) : [];
-  return <HealthDetail item={detailItem} facility={facility} design={resolveHealthDesign(query.design)} relatedPackages={relatedPackages} />;
+  return <Fragment key={item.id}>
+    <ProfileEntryScroll />
+    <HealthDetail item={detailItem} facility={facility} design={resolveHealthDesign(query.design)} relatedPackages={relatedPackages} />
+  </Fragment>;
 }

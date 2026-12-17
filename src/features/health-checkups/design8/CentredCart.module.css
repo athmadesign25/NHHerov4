@@ -1,0 +1,55 @@
+/* The mobile preview uses the catalogue sheet. The desktop follows the slot modal. */
+.portrait { display: contents; }
+.perimeter { display: none; }
+.control { composes: modalControl from "../../../components/ui/SheetCloseButton.module.css"; }
+.control svg + svg { display: none; }
+
+@media (max-width: 767px) {
+  .control { margin-inline-start: calc(-1 * var(--space-12)); }
+  .control::before { display: none; }
+  [data-cart-cover] .control {
+    margin-inline-start: 0;
+    color: var(--white);
+    background: rgba(var(--navy-900-rgb), .65);
+  }
+}
+
+@media (min-width: 768px) {
+  .perimeter {
+    display: block;
+    position: absolute;
+    inset: calc(-1 * var(--space-1));
+    border-radius: inherit;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .portrait {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    grid-row: 1 / -1;
+    grid-column: 1;
+    padding: var(--space-20);
+    overflow: hidden;
+    color: var(--color-text-inverse);
+    background: var(--navy-900);
+  }
+  .portrait img {
+    mask-image: linear-gradient(to bottom, var(--white) 55%, transparent);
+  }
+  .portrait::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: var(--booking-portrait-shade);
+  }
+  .portrait > div > p { font-size: var(--font-size-xl); line-height: var(--leading-tight); font-weight: var(--booking-heading-weight); text-wrap: pretty; }
+  .control { grid-area: 1 / -2; align-self: start; justify-self: end; margin: var(--close-target-inset) var(--close-target-inset) var(--space-8) 0; }
+  .control:has(svg + svg) svg:first-of-type { display: none; }
+  .control svg + svg { display: block; }
+}
+
+[data-cart-member] .perimeter { visibility: hidden; }

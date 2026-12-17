@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { History, LayoutGrid } from "lucide-react";
+import { History, LayoutGrid, Pill } from "lucide-react";
 import HorizontalMediaRail from "@/components/ui/HorizontalMediaRail";
 import type { HEALTH_CATEGORIES, HealthCategory } from "../healthCardContent";
+import { healthTestArtwork } from "../healthCardContent";
+import light from "../design8/HealthLightCatalogue.module.css";
 import styles from "./HealthListing4.module.css";
 import listingStyles from "../design3/HealthListing3.module.css";
 
@@ -20,6 +22,7 @@ const images: Record<Exclude<HealthCategory, "all">, string> = {
 };
 
 interface Props {
+  presentation?: "package" | "test";
   id: string;
   categories: readonly (typeof HEALTH_CATEGORIES)[number][];
   active: string;
@@ -27,16 +30,18 @@ interface Props {
   onChange: (category: string) => void;
 }
 
-export default function HealthFocusRail4({ id, categories, active, hasHistory, onChange }: Props) {
+export default function HealthFocusRail4({ id, categories, active, hasHistory, onChange, presentation }: Props) {
   const options = [
     { id: "All", label: "All", image: undefined, Icon: LayoutGrid },
     ...(hasHistory ? [{ id: "booked", label: "Booked before", image: undefined, Icon: History }] : []),
-    ...categories.filter(category => category.id !== "all").map(category => ({
-      id: category.id, label: category.label, image: images[category.id as Exclude<HealthCategory, "all">], Icon: undefined,
-    })),
+    ...categories.filter(entry => entry.id !== "all").map(({ id, label }) => {
+      if (presentation === "test" && id === "vitamins") return { id, label, Icon: Pill, image: undefined };
+      const image = presentation === "test" ? healthTestArtwork(id) : images[id as Exclude<HealthCategory, "all">];
+      return { id, label, image, Icon: undefined };
+    }),
   ];
 
-  return <section className={styles.focusRail} aria-labelledby={`${id}-heading`}>
+  return <section className={presentation ? light.focusRail : styles.focusRail} data-kind={presentation} aria-labelledby={`${id}-heading`}>
     <HorizontalMediaRail id={id} labelledBy={`${id}-heading`} itemLabel="health categories"
       heading={<h2 id={`${id}-heading`} className={listingStyles.srOnly}>Filter by health focus</h2>}>
       {options.map(({ id: value, label, image, Icon }) => <button key={value} type="button" className={styles.focusButton}

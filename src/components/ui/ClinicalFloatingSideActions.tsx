@@ -1,6 +1,7 @@
 "use client";
 
 import { createPortal } from "react-dom";
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -54,7 +55,7 @@ export default function ClinicalFloatingSideActions({
   const pageContext = useMemo(() => {
     if (pathname.startsWith("/diagnostics") || pathname.startsWith("/lab-tests")) {
       return {
-        href: "/health-checkups",
+        href: healthCatalogueEntry("test"),
         desktopLabel: "Book\nLab Test",
         icon: "lab" as const,
         title: "Diagnostic Tests",
