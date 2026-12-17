@@ -13,6 +13,7 @@
   }
 
   .grid[data-returning] > :where(article, [data-result-card]) { animation-play-state: paused; }
+  .grid > [data-awaiting-view] { animation-play-state: paused; animation-fill-mode: backwards; }
   .grid > :where(article, [data-result-card])[data-restart] { animation-name: none; }
 }
 

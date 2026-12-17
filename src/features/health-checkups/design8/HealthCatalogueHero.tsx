@@ -8,6 +8,7 @@ import styles from "./HealthCatalogueHero.module.css";
 
 interface Props {
   blendRail: boolean;
+  sectioned?: boolean;
   tone?: "dark" | "light";
   title: string;
   tests: boolean;
@@ -21,7 +22,7 @@ interface Props {
   children: ReactNode;
 }
 
-export default function HealthCatalogueHero({ blendRail, tone, title, tests, headingRef, navVisible, location, search, toggle, filters, cart, children }: Props) {
+export default function HealthCatalogueHero({ blendRail, sectioned, tone, title, tests, headingRef, navVisible, location, search, toggle, filters, cart, children }: Props) {
   const layout = useRef<HTMLDivElement>(null);
   const marker = useRef<HTMLSpanElement>(null);
   const actions = useRef<HTMLDivElement>(null);
@@ -104,23 +105,29 @@ export default function HealthCatalogueHero({ blendRail, tone, title, tests, hea
     };
   }, [blendRail, browsing]);
 
-  return <div className={`${styles.catalogue} ${blendRail ? styles.blended : ""}`} style={libraryHeroControls as CSSProperties} ref={layout} data-browsing={browsing || undefined} data-nav-hidden={!navVisible || undefined}>
+  const searchControl = <div data-catalogue-search className={`${styles.search} ${searchTheme.theme}`}>{search}</div>;
+  return <div className={`${styles.catalogue} ${blendRail ? styles.blended : ""}`} style={libraryHeroControls as CSSProperties} ref={layout} data-sectioned={sectioned || undefined} data-browsing={browsing || undefined} data-nav-hidden={!navVisible || undefined}>
     <div className={styles.art} data-nav-theme="dark" aria-hidden="true">
       <div className={styles.photoFrame}><Image key={String(tests)} src={tests ? "/health-checkups/lab-tests-v1.webp" : "/health-packages-bg.png"}
         alt="" fill preload sizes="(min-width: 1024px) 70vw, 100vw" className={styles.photo} data-lab={tests || undefined} /></div>
     </div>
     <header className={styles.heading} data-nav-theme="dark">
-      <div><h1 ref={headingRef} tabIndex={-1}>{title}</h1>{location}</div>
+      <div><h1 ref={headingRef} tabIndex={-1}>{title}</h1>{!sectioned && location}</div>
     </header>
     {browsing && <>
       <span ref={marker} className={styles.marker} aria-hidden="true" />
       <div className={styles.railSurface} data-catalogue-rail aria-hidden="true" />
-      <div data-catalogue-search className={`${styles.search} ${searchTheme.theme}`}>{search}</div>
+      {sectioned ? <div className={styles.scopeSlot}>
+        <div className={styles.scopedControls}>
+          <div className={styles.scopeLocation}>{location}</div>
+          {searchControl}
+        </div>
+      </div> : searchControl}
       <div ref={actions} className={styles.actions} data-catalogue-cart>{cart}</div>
-      <div className={styles.filterBar} data-catalogue-filters>
-        <div className={styles.type}>{toggle}</div>
+      {(toggle || filters) && <div className={styles.filterBar} data-catalogue-filters>
+        {toggle && <div className={styles.type}>{toggle}</div>}
         {filters && <div className={styles.focus}>{filters}</div>}
-      </div>
+      </div>}
     </>}
     <div className={styles.items} data-catalogue-results data-nav-theme={tone ?? "light"}>{children}</div>
   </div>;

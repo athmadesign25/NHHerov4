@@ -1,16 +1,18 @@
 "use client";
 
+import HealthCartItemButton from "../HealthCartItemButton";
+
 import { useId } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Building2, CalendarDays, History } from "lucide-react";
 import { money, type HealthItem } from "../catalog";
 import { healthCardContent } from "../healthCardContent";
-import { healthItemDetailHref } from "../healthDetailTypes";
 import styles from "./HealthDiscoveryCard.module.css";
 
 interface Props {
   item: HealthItem;
+  href: string;
   eager?: boolean;
   selected: boolean;
   included: boolean;
@@ -32,12 +34,11 @@ function itemImage(item: HealthItem) {
 }
 
 /** Source facts lead; imagery and the purchase action support the decision. */
-export default function HealthDiscoveryCard({ item, eager = false, selected, included, onAdd, onDetails, onTests, previouslyBooked = false }: Props) {
+export default function HealthDiscoveryCard({ href, item, eager = false, selected, included, onAdd, onDetails, onTests, previouslyBooked = false }: Props) {
   const titleId = useId();
   const hasPrice = Number.isFinite(item.price) && item.price >= 0;
   const { originalPrice, testCount, highlights, samples, preparation, reportTime } = healthCardContent(item);
   const shortDescription = !highlights.length && item.description.trim().length <= 110 ? item.description.trim() : "";
-  const selectedLabel = included ? "Included" : selected ? "Added" : "Add";
 
   return <article className={styles.card} data-kind={item.kind} data-selected={selected || undefined} aria-labelledby={titleId}>
     <div className={styles.content}>
@@ -45,7 +46,7 @@ export default function HealthDiscoveryCard({ item, eager = false, selected, inc
       <div className={styles.intro}>
         <div className={styles.identity}>
           <h3 id={titleId} className={styles.title}>
-            <Link href={healthItemDetailHref(item, "3")} onNavigate={(event) => {
+            <Link href={href} onNavigate={(event) => {
               event.preventDefault();
               onDetails();
             }}>{item.name}</Link>
@@ -80,12 +81,8 @@ export default function HealthDiscoveryCard({ item, eager = false, selected, inc
           {originalPrice !== undefined && <del aria-label={`Original price ${money(originalPrice)}`}>{money(originalPrice)}</del>}
           <strong className={hasPrice ? styles.price : styles.unpriced}>{hasPrice ? money(item.price) : "Price not listed"}</strong>
         </div>
-        <button type="button" className={styles.select} data-selected={selected || undefined} data-included={included || undefined}
-          aria-pressed={included ? undefined : selected} disabled={included || (!hasPrice && !selected)}
-          aria-label={included ? `${item.name} is included in your package` : selected ? `Remove ${item.name} from cart` : `Add ${item.name} to cart`}
-          onClick={event => onAdd(event.currentTarget)}>
-          {selectedLabel}
-        </button>
+        <HealthCartItemButton item={item} selected={selected} included={included} className={styles.select}
+          onClick={event => onAdd(event.currentTarget)} />
     </footer>
   </article>;
 }

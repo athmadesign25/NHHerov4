@@ -74,9 +74,23 @@
 }
 .memberAction .avatar { width: var(--space-24); height: var(--space-24); }
 .memberName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.memberName strong { font-weight: 600; }
+.memberName strong:not(.pickerName) { font-weight: 600; }
+.pickerName { composes: label from "../booking/shared/BookingRow.module.css"; }
 .change { flex: none; color: var(--cart-member-action, var(--color-primary)); white-space: nowrap; }
 
 @media (max-width: 640px) {
   .headerMember, .memberAction { gap: var(--space-4); }
+}
+
+@media (max-width: 360px) {
+  .memberAction:has(.pickerName) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-6);
+    row-gap: 0;
+    text-align: start;
+  }
+  .memberAction:has(.pickerName) > :first-child { grid-row: 1 / span 2; }
+  .memberAction:has(.pickerName) .memberName { align-self: end; }
+  .memberAction:has(.pickerName) .change { align-self: start; justify-self: start; }
 }

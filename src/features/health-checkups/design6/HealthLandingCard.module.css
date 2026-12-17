@@ -28,7 +28,6 @@
 .price { font-size: var(--font-size-lg); line-height: var(--leading-snug); font-weight: 600; }
 .unpriced { font-size: var(--font-size-sm); line-height: var(--leading-normal); }
 .add { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-6); flex-shrink: 0; min-height: calc(var(--space-40) + var(--space-4)); min-width: var(--space-80); padding: var(--space-8) var(--space-12); border: 0; border-radius: var(--radius-md); color: var(--color-primary); background: var(--color-primary-light); font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 600; cursor: pointer; }
-.addedTick { flex: none; width: var(--space-16); height: var(--space-16); }
 .add[data-selected], .add[data-included] { color: var(--color-text); background: var(--color-bg); }
 .add[data-included] { color: var(--color-text-secondary); }
 .add:disabled { cursor: default; }

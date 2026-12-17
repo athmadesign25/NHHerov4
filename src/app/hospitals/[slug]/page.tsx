@@ -1,5 +1,7 @@
 "use client";
 
+import healthFacilities from "@/data/health-checkups/active-facilities.json";
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
@@ -38,6 +40,7 @@ interface PageProps {
 export default function HospitalDetailPage({ params }: PageProps) {
   const { slug } = React.use(params);
   const detail: HospitalDetailData = getHospitalDetailData(slug);
+  const healthUnit = healthFacilities.find(unit => unit.name.trim().toLowerCase() === detail.name.trim().toLowerCase());
   const hospitalBookingParams = new URLSearchParams({ location: detail.city });
   const knownHospitalFacets = new Set(design20Directory.flatMap(doctor => [doctor.hospital, ...(doctor.hospitals ?? [])]));
   if (knownHospitalFacets.has(detail.name)) hospitalBookingParams.set("hospitals", detail.name);
@@ -550,7 +553,7 @@ export default function HospitalDetailPage({ params }: PageProps) {
           text: "Book Doctor Appointment",
         }}
         secondaryBtn={{
-          href: "/health-checkups",
+          href: healthCatalogueEntry("package", { hospital: healthUnit?.id, location: detail.city }),
           text: "Explore Health Packages",
         }}
         phoneText={`Emergency Helpline: ${detail.emergencyPhone || "1800 309 0309"}`}

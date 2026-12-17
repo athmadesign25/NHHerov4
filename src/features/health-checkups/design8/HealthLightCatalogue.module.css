@@ -29,6 +29,7 @@
   font: inherit; font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 500; cursor: pointer;
 }
 @media (min-width: 768px) {
+  :global([data-sectioned]) .focusRail { border-inline-start: 0; padding-inline-start: 0; }
   .focusRail { border-inline-start: var(--space-1) solid var(--color-border); padding-inline-start: var(--space-16); }
 }
 @media (max-width: 767px) {

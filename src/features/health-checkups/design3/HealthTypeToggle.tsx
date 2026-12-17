@@ -3,7 +3,8 @@ import styles from "./HealthTypeToggle.module.css";
 
 type HealthType = "package" | "test";
 interface Props {
-  value: HealthType;
+  value?: HealthType;
+  catalogue?: boolean;
   searching: boolean;
   compact?: boolean;
   onChange: (value: HealthType) => void;
@@ -14,9 +15,9 @@ const options = [
   { value: "test", label: "Lab tests", icon: "lab" },
 ] as const;
 
-export default function HealthTypeToggle({ value, searching, compact, onChange }: Props) {
-  return <div className={styles.toggle} data-compact={compact || undefined} role="group" aria-label="Browse by type">
-    <div className={styles.track} data-value={value} data-searching={searching || undefined}>
+export default function HealthTypeToggle({ value, searching, compact, catalogue, onChange }: Props) {
+  return <div className={styles.toggle} data-catalogue={catalogue || undefined} data-compact={compact || undefined} role="group" aria-label="Browse by type">
+    <div className={styles.track} data-value={value} data-searching={searching || !value || undefined}>
       {options.map(option => <button key={option.value} type="button"
         aria-pressed={!searching && value === option.value} onClick={() => onChange(option.value)}>
         <span className={styles.icon} aria-hidden="true">

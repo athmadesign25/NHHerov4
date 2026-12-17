@@ -5,11 +5,13 @@ import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import MemberSelection, { type MemberSelectionFlow, type MemberPickerHost } from "@/features/booking/shared/BookingMemberDialog";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
+import BookingAvatar from "@/features/booking/shared/BookingAvatar";
 import MemberAvatar from "@/features/booking/shared/MemberAvatar";
 import { patientAvatar } from "@/features/booking/shared/patients";
 import { asSavedPatient, chooseBookingMember, getBookingMemberSelection, getServerBookingMemberSelection, rememberBookingMembers, subscribeBookingMembers } from "@/features/booking/shared/memberSelection";
 import { sessionAccount } from "@/features/booking/shared/sessionAccount";
 import type { AuthIdentity } from "@/features/booking/shared/types";
+import type { HealthCartLayout } from "./healthDesigns";
 import { useHealthMember } from "./HealthMemberContext";
 import HealthDialog from "./HealthDialog";
 import page from "./HealthCheckups.module.css";
@@ -18,13 +20,13 @@ import styles from "./HealthMemberSelection.module.css";
 interface Props {
   identity?: AuthIdentity;
   host?: MemberPickerHost;
-  cartHeader?: boolean;
+  cartLayout?: HealthCartLayout;
   hasCart?: boolean;
   onSelected?: (id: string) => void;
   onDismiss?: () => void;
 }
 
-export default function HealthMemberSelection({ identity, hasCart, onSelected, onDismiss, host, cartHeader }: Props) {
+export default function HealthMemberSelection({ identity, hasCart, onSelected, onDismiss, host, cartLayout }: Props) {
   const { confirmMember } = useHealthMember();
   const [expanded, setExpanded] = useState(false);
   const [confirmId, setConfirmId] = useState<string | null>(null);
@@ -87,11 +89,13 @@ export default function HealthMemberSelection({ identity, hasCart, onSelected, o
     </HealthDialog>}
   </>;
 
-  return <section className={host ? undefined : cartHeader ? styles.headerMember : styles.compact} aria-label="Booking member">
-    {!onDismiss && selected && <button type="button" className={cartHeader ? styles.memberAction : styles.trigger} aria-expanded={open} aria-haspopup="dialog" aria-label={`Booking for ${selected.patient.name}. Change member`} onClick={() => setExpanded(true)}>
-      <MemberAvatar src={patientAvatar(selected)} name={selected.patient.name} size={cartHeader ? 24 : 32} className={styles.avatar} />
-      <span title={selected.patient.name} className={cartHeader ? styles.memberName : undefined}><strong>{selected.patient.name}</strong></span>
-      {cartHeader ? <BookingActionLabel className={styles.change}>Change member</BookingActionLabel> : <ChevronDown size={16} aria-hidden className={styles.chevron} data-open={open} />}
+  return <section className={host ? undefined : cartLayout ? styles.headerMember : styles.compact} aria-label="Booking member">
+    {!onDismiss && selected && <button type="button" className={cartLayout ? styles.memberAction : styles.trigger} aria-expanded={open} aria-haspopup="dialog" aria-label={`Booking for ${selected.patient.name}. Change member`} onClick={() => setExpanded(true)}>
+      {cartLayout === "centred"
+        ? <BookingAvatar src={patientAvatar(selected)} name={selected.patient.name} colorfulInitials />
+        : <MemberAvatar src={patientAvatar(selected)} name={selected.patient.name} size={cartLayout ? 24 : 32} className={styles.avatar} />}
+      <span title={selected.patient.name} className={cartLayout ? styles.memberName : undefined}><strong className={cartLayout === "centred" ? styles.pickerName : undefined}>{selected.patient.name}</strong></span>
+      {cartLayout ? <BookingActionLabel className={styles.change}>Change member</BookingActionLabel> : <ChevronDown size={16} aria-hidden className={styles.chevron} data-open={open} />}
     </button>}
     {expanded && !onDismiss ? createPortal(picker, document.body) : picker}
   </section>;

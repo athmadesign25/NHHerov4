@@ -1,5 +1,6 @@
 "use client";
 
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -495,7 +496,7 @@ export default function DisclaimerPage() {
         title="Connect with a Narayana Health Specialist Today"
         subtitle="Whether you need an in-person clinical opinion, advanced surgical evaluation, or second opinion — our 4,500+ super-specialists are here to guide you."
         primaryBtn={{ href: "/book-an-appointment", text: "Find a Specialist" }}
-        secondaryBtn={{ href: "/health-checkups", text: "Explore Health Packages" }}
+        secondaryBtn={{ href: healthCatalogueEntry("package"), text: "Explore Health Packages" }}
       />
 
       {/* ─── UNIVERSAL CLINICAL FLOATING SIDE ACTIONS ──────────────────────── */}

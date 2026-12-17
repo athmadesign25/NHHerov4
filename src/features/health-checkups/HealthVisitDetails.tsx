@@ -11,6 +11,8 @@ import HealthFacilityDirections from "./HealthFacilityDirections";
 import styles from "./HealthVisitDetails.module.css";
 
 interface Props {
+  centrePending?: boolean;
+  onChangeCentre?: () => void;
   facility: HealthFacility;
   items: HealthItem[];
   member?: SavedPatient;
@@ -20,7 +22,7 @@ interface Props {
   onChooseTime?: () => void;
 }
 
-export default function HealthVisitDetails({ facility, items, member, date, time, onRemove, onChooseTime }: Props) {
+export default function HealthVisitDetails({ centrePending, onChangeCentre, facility, items, member, date, time, onRemove, onChooseTime }: Props) {
   const preparation = [...new Set(items.map(item => item.preparation?.trim()).filter((note): note is string => Boolean(note)))];
   const showCity = facility.city && !facility.name.toLowerCase().includes(facility.city.toLowerCase());
   const scheduled = cartRequiresSlot(items);
@@ -45,16 +47,16 @@ export default function HealthVisitDetails({ facility, items, member, date, time
     </div>
     <div className={row.row} data-confirmation-location>
       <span className={row.detailIcon}><MapPin aria-hidden /></span>
-      <div><p className={row.value}><ClinicLocationName location={facility.name} directions={<HealthFacilityDirections facility={facility} />} /></p>{showCity && <p className={row.supporting}>{facility.city}</p>}</div>
+      <div><p className={row.value}>{centrePending ? "Choose where to visit" : <ClinicLocationName location={facility.name} directions={<HealthFacilityDirections facility={facility} />} />}</p>{onChangeCentre && <button type="button" className={styles.link} onClick={onChangeCentre}><BookingActionLabel>{centrePending ? "Choose a centre" : "Change centre"}</BookingActionLabel></button>}{!centrePending && showCity && <p className={row.supporting}>{facility.city}</p>}</div>
     </div>
-    <div className={row.row} data-confirmation-slot>
+    {!centrePending && <div className={row.row} data-confirmation-slot>
       <span className={row.detailIcon}>{scheduled ? <CalendarDays aria-hidden /> : <Clock3 aria-hidden />}</span>
       {scheduled ? <div className={row.inlineDetail}>
         <p className={row.value}>{date && time ? `${formatBookingDate(date, "short")} · ${time}` : "Choose a time for your visit"}</p>
         {onChooseTime && <button type="button" className={styles.link} aria-haspopup="dialog" onClick={onChooseTime}><BookingActionLabel>{time ? "Edit time" : "Choose time"}</BookingActionLabel></button>}
       </div> : <div><p className={row.value}>Collection timings</p><p className={row.supporting}>Contact the clinic before attending.</p>
         <a href="tel:18003090309" className={styles.link}><BookingActionLabel>Check collection timings</BookingActionLabel></a></div>}
-    </div>
+    </div>}
     {preparation.length > 0 && <div className={row.row}>
       <span className={row.detailIcon}><ClipboardList aria-hidden /></span>
       <div><p className={row.value}>Before your visit</p>{preparation.map(note => <p key={note} className={row.supporting}>{note}</p>)}</div>

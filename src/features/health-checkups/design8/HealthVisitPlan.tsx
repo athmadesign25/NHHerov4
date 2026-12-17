@@ -20,8 +20,12 @@ import light from "./HealthCartSheet.module.css";
 
 interface Props {
   centred?: boolean;
+  previewSwitch?: ReactNode;
   items: HealthItem[];
   centre: string;
+  priceFrom?: boolean;
+  centrePending?: boolean;
+  cityScope?: string;
   centrePhoto?: string;
   memberControl?: ReactNode;
   onMemberSelected: (id: string) => void;
@@ -52,7 +56,7 @@ export function HealthPlanButton({ count, onOpen, open }: { count: number; onOpe
 
 const checkoutLabels = { login: "Sign in to continue", member: "Select patient", review: "Review booking" };
 
-export default function HealthVisitPlan({ centred, items, centre, centrePhoto, memberControl, onMemberSelected, nextStep, onRemove, onContinue, onClose, onClear, backLabel, onBrowse }: Props) {
+export default function HealthVisitPlan({ centred, previewSwitch, items, centre, centrePhoto, priceFrom, centrePending, cityScope, memberControl, onMemberSelected, nextStep, onRemove, onContinue, onClose, onClear, backLabel, onBrowse }: Props) {
   const [confirmClear, setConfirmClear] = useState(false);
   const [failedPhoto, setFailedPhoto] = useState<string>();
   const [selectingMember, setSelectingMember] = useState(false);
@@ -98,7 +102,7 @@ export default function HealthVisitPlan({ centred, items, centre, centrePhoto, m
   const summaryId = useId();
   const count = items.length;
   const countLabel = `${count} ${count === 1 ? "item" : "items"}`;
-  const photo = centrePhoto ?? getDoctorProfileHospitalImage(centre)?.src;
+  const photo = centrePending ? undefined : centrePhoto ?? getDoctorProfileHospitalImage(centre)?.src;
   const cover = onClear && count > 0 && photo && photo !== failedPhoto ? <>
     <Image src={photo} alt="" fill sizes="(max-width: 767px) 100vw, 460px" loading="eager"
       className={light.coverPhoto} onError={() => setFailedPhoto(photo)} />
@@ -124,7 +128,7 @@ export default function HealthVisitPlan({ centred, items, centre, centrePhoto, m
   const itemList = <HealthCartItems animateRows={centred} items={items} onRemove={onRemove} compact={Boolean(onClear)} emptyState={<div className={styles.emptyCart}>
       <ShoppingBag size={32} aria-hidden />
       <h3>Your cart is empty</h3>
-      <p>{onClear ? `Choose from the packages and lab tests available at ${centre}.` : "Add a health package or lab test to get started."}</p>
+      <p>{onClear ? `Choose from the packages and lab tests available ${cityScope ? `in ${cityScope}` : `at ${centre}`}.` : "Add a health package or lab test to get started."}</p>
     </div>} />;
   const body = <div className={centred ? light.cartBody : styles.cartBody}>
     {!onClear && <div className={styles.centre}><MapPin size={20} aria-hidden />
@@ -133,7 +137,7 @@ export default function HealthVisitPlan({ centred, items, centre, centrePhoto, m
     {onClear && count > 0 && <>
       {!cover && <div className={light.visit}>
         <div>
-          <span>Visit location</span>
+          <span>{centrePending ? "Available locations" : "Visit location"}</span>
           <p>{centre}</p>
         </div>
         <MapPin aria-hidden className={light.locationPin} />
@@ -155,7 +159,7 @@ export default function HealthVisitPlan({ centred, items, centre, centrePhoto, m
   if (count > 0) footer = onClear ? <div className={light.checkout}>
     <div id={summaryId} className={light.summary} aria-live="polite" aria-atomic="true">
       <span>Estimated total</span>
-      <strong>{money(total)}</strong>
+      <strong>{priceFrom && "From "}{money(total)}</strong>
     </div>
     <button ref={proceed} className={light.proceed} type="button" aria-describedby={summaryId} onClick={() => {
       if (centred && nextStep === "member" && !matchMedia(bookingSheetQuery).matches) switchMemberStep(true);
@@ -164,10 +168,10 @@ export default function HealthVisitPlan({ centred, items, centre, centrePhoto, m
       {checkoutLabels[nextStep]}
     </button>
   </div> : <div className={styles.planFooter}>
-    <div aria-live="polite" aria-atomic="true"><span>Total <small>({countLabel})</small></span><strong>{money(total)}</strong></div>
+    <div aria-live="polite" aria-atomic="true"><span>Total <small>({countLabel})</small></span><strong>{priceFrom && "From "}{money(total)}</strong></div>
     <button className={styles.continue} type="button" onClick={onContinue}>Continue booking</button>
   </div>;
-  return <HealthDialog title="Your cart" titleDetail={memberControl} layoutKey={centred ? `cart-${count}` : undefined} sidePanel centredCart={centred} cartHeader={onClear ? { backLabel, cover } : undefined} onClose={onClose} footer={footer}
+  return <HealthDialog title="Your cart" previewSwitch={previewSwitch} titleDetail={memberControl} layoutKey={centred ? `cart-${count}` : undefined} sidePanel centredCart={centred} cartHeader={onClear ? { backLabel, cover } : undefined} onClose={onClose} footer={footer}
     memberPicker={selectingMember ? {
       headingId: memberHeading,
       close: () => closeButton.current?.click(),

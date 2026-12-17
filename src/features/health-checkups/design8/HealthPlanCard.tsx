@@ -3,13 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { money, type HealthItem } from "../catalog";
 import { healthCardContent, healthPackageArtwork } from "../healthCardContent";
-import { healthItemDetailHref } from "../healthDetailTypes";
+import { isCityCatalogueDesign, type CityCatalogueDesign } from "../healthDesigns";
 import HealthTestHeader from "./HealthTestHeader";
 import styles from "./HealthVisitPlan.module.css";
 
 interface Props {
-  design: "8" | "9" | "10";
+  cityContext?: { label: string; from: boolean };
+  design: "8" | "9" | "11" | CityCatalogueDesign;
   item: HealthItem;
+  href: string;
   selected: boolean;
   included: boolean;
   previouslyBooked: boolean;
@@ -19,11 +21,10 @@ interface Props {
   onTests: () => void;
 }
 
-export default function HealthPlanCard({ design, item, selected, included, previouslyBooked, eager, action, onDetails, onTests }: Props) {
+export default function HealthPlanCard({ href, design, cityContext, item, selected, included, previouslyBooked, eager, action, onDetails, onTests }: Props) {
   const titleId = useId();
   const { samples, preparation, reportTime, testCount, originalPrice } = healthCardContent(item);
   const isPackage = item.kind === "package";
-  const href = healthItemDetailHref(item, design);
   const price = Number.isFinite(item.price) && item.price >= 0 ? money(item.price) : "Price not listed";
   const preparationNote = /confirm preparation instructions/i.test(preparation) ? "" : preparation;
   const facts = [samples.length ? `Sample: ${samples.join(", ")}` : "", preparationNote, reportTime && `Reports: ${reportTime}`].filter(Boolean);
@@ -31,7 +32,7 @@ export default function HealthPlanCard({ design, item, selected, included, previ
   const testCountLabel = `${testCount} ${testCount === 1 ? "test" : "tests"}`;
   const details = { href, onNavigate(event: { preventDefault: () => void }) { event.preventDefault(); onDetails(); } };
 
-  return <article data-health-item={item.id} className={styles.card} data-light-card={design !== "9" || undefined} data-kind={item.kind} data-selected={selected || included || undefined} aria-labelledby={titleId}>
+  return <article id={design === "11" || isCityCatalogueDesign(design) ? `health-card-${item.id}` : undefined} data-health-item={item.id} className={styles.card} data-light-card={design !== "9" || undefined} data-kind={item.kind} data-selected={selected || included || undefined} aria-labelledby={titleId}>
     {isPackage ? <header className={styles.cardHead}>
       <span className={styles.artFrame}><Image className={styles.artwork} src={healthPackageArtwork(item)} alt="" fill
         sizes="(min-width: 768px) 220px, 45vw" loading={eager ? "eager" : "lazy"} /></span>
@@ -40,7 +41,8 @@ export default function HealthPlanCard({ design, item, selected, included, previ
         <h3 id={titleId}><Link {...details}>{item.name}</Link></h3>
       </div>
     </header> : <HealthTestHeader href={href} item={item} titleId={titleId} previouslyBooked={previouslyBooked} onDetails={onDetails} detailsLabel={design !== "9" ? "Test details" : undefined} />}
-    {(isPackage || item.description || facts.length > 0 || showInclusions) && <div className={styles.cardBody}>
+    {(cityContext || isPackage || item.description || facts.length > 0 || showInclusions) && <div className={styles.cardBody}>
+      {cityContext && <p className={styles.meta}>{cityContext.label}</p>}
       {item.description && <p className={styles.description}>{item.description}</p>}
       {facts.length > 0 && <p className={styles.facts}>{facts.join(" · ")}</p>}
       {(isPackage || showInclusions) && <div className={styles.links}>
@@ -51,7 +53,7 @@ export default function HealthPlanCard({ design, item, selected, included, previ
       </div>}
     </div>}
     <footer className={styles.cardFooter}>
-      <div className={styles.cardPrice}><strong>{price}</strong>{originalPrice !== undefined && <del aria-label={`Original price ${money(originalPrice)}`}>{money(originalPrice)}</del>}</div>
+      <div className={styles.cardPrice}><strong>{cityContext?.from && "From "}{price}</strong>{originalPrice !== undefined && <del aria-label={`Original price ${money(originalPrice)}`}>{money(originalPrice)}</del>}</div>
       {action}
     </footer>
   </article>;

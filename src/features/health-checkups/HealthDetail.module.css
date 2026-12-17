@@ -8,9 +8,10 @@
 .detailPrice small { font-size: var(--font-size-xs); line-height: var(--leading-snug); }
 .detailPrice strong { font-variant-numeric: tabular-nums; }
 .cartRow .detailPrice small { color: var(--profile-muted); }
-.dockCart, .compactSubtotal { display: none; }
-.cartAction, .cartSummary { position: relative; }
+.dockCart { display: none; }
+.cartAction { gap: var(--space-6); }
 .cartSummary {
+  position: relative;
   display: flex; align-items: center; gap: var(--space-12);
   width: 100%; min-height: var(--booking-close-target); padding: var(--space-16);
   border: var(--space-1) solid var(--color-border); border-radius: var(--radius-lg);
@@ -23,7 +24,7 @@
 }
 .summaryCopy { display: grid; gap: var(--space-2); min-width: 0; }
 .summaryCopy strong { font-size: var(--font-size-base); line-height: var(--leading-snug); font-weight: 600; }
-.summaryCopy small, .compactSubtotal small { font-size: var(--font-size-xs); line-height: var(--leading-normal); color: var(--profile-muted); }
+.summaryCopy small { font-size: var(--font-size-xs); line-height: var(--leading-normal); color: var(--profile-muted); }
 .view { margin-inline-start: auto; color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 600; }
 .cartSummary:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 @media (hover: hover) {
@@ -32,13 +33,12 @@
 }
 @media (prefers-reduced-motion: reduce) { .cartSummary { transition: none; } }
 @media (max-width: 960px), (max-height: 640px) {
-  .railCart, .cartRow[data-cart-selected] .detailPrice { display: none; }
+  .railCart { display: none; }
   .dockCart { display: block; border-bottom: var(--space-1) solid var(--profile-line); margin-bottom: var(--space-4); }
   .dockCart .cartSummary { padding: 0; gap: var(--space-8); border: 0; border-radius: var(--radius-sm); background: transparent; }
   .dockCart .bag { width: var(--space-24); height: var(--space-24); background: transparent; }
   .dockCart .summaryCopy { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--space-8); }
   .dockCart .summaryCopy strong { font-size: var(--font-size-sm); }
-  .compactSubtotal { display: grid; gap: var(--space-2); }
 }
 .announcement { position: absolute; width: var(--space-1); height: var(--space-1); clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
 .thumbnail { width: var(--space-48); height: var(--space-48); border-radius: var(--radius-full); object-fit: cover; }

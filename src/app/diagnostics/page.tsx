@@ -1,9 +1,9 @@
 "use client";
 
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import React, { useState, useMemo, useEffect, useTransition, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import {
@@ -24,6 +24,7 @@ import {
 import MobileRollingStats from "@/components/ui/MobileRollingStats";
 import { MetricValueReveal } from "@/components/sections/hero/Hero";
 import { DIAGNOSTICS_DATA, DiagnosticItem } from "@/data/diagnosticsData";
+import detailStyles from "./[slug]/DiagnosticDetail.module.css";
 import styles from "./DiagnosticsLibrary.module.css";
 
 const DIAGNOSTICS_MODALITY_CHIPS = [
@@ -43,13 +44,11 @@ const HERO_ANALYTICS_PARAMETERS = [
 ];
 
 export default function DiagnosticsLibraryPage() {
-  const [items, setItems] = useState<DiagnosticItem[]>(DIAGNOSTICS_DATA);
   const [selectedOrgan, setSelectedOrgan] = useState<string | null>(null);
   const [selectedSubFilter, setSelectedSubFilter] = useState<string>("all");
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [isApiLoading, setIsApiLoading] = useState<boolean>(false);
   const [isPageOpening, setIsPageOpening] = useState<boolean>(true);
   const [, startTransition] = useTransition();
 
@@ -81,40 +80,13 @@ export default function DiagnosticsLibraryPage() {
     }
   }, []);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setIsApiLoading(true);
-      try {
-        const params = new URLSearchParams();
-        if (searchQuery.trim()) params.set("query", searchQuery.trim());
-        if (selectedOrgan) params.set("organ", selectedOrgan);
-        params.set("limit", "48");
-
-        const res = await fetch(`/api/diagnostics?${params.toString()}`, {
-          signal: controller.signal,
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && Array.isArray(data.items)) {
-            setItems(data.items);
-          }
-        }
-      } catch (err: unknown) {
-        if ((err as Error)?.name !== "AbortError") {
-          console.error("[Diagnostics API] error:", err);
-        }
-      } finally {
-        setIsApiLoading(false);
-      }
-    }, 150);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [selectedOrgan, searchQuery]);
+  const items = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return DIAGNOSTICS_DATA.filter(item => {
+      const text = [item.title, item.shortTitle, item.modality, item.speciality, item.summary, item.overview, item.sampleType].join(" ").toLowerCase();
+      return (!selectedOrgan || item.organ === selectedOrgan || text.includes(selectedOrgan)) && text.includes(query);
+    });
+  }, [searchQuery, selectedOrgan]);
 
   const currentOrganLabel = useMemo(() => {
     if (!selectedOrgan) return null;
@@ -271,6 +243,8 @@ export default function DiagnosticsLibraryPage() {
               Access over 1,500+ NABL &amp; NABH accredited laboratory investigations, advanced MRI, CT scans, digital PET-CT, and endoscopy with rapid turnaround times and verified digital reports.
             </motion.p>
 
+            <div><Link className={detailStyles.heroButton} href={healthCatalogueEntry("test")}>Book test</Link></div>
+
             {/* Mobile Web Rolling Single-Row Credential Ticker (One by one in same space on mobile) */}
             <MobileRollingStats items={HERO_ANALYTICS_PARAMETERS} />
 
@@ -327,7 +301,6 @@ export default function DiagnosticsLibraryPage() {
         onSelectLetter={setSelectedLetter}
         headingText={dynamicHeadingText}
         resultCount={displayedItems.length}
-        isApiLoading={isApiLoading}
         onResetAll={handleResetFilters}
       >
       {/* ─── 3-COLUMN CARDS GRID ──────────────────────────────────────────── */}
@@ -371,7 +344,7 @@ export default function DiagnosticsLibraryPage() {
             key="loaded-cards"
             className={styles.cardsGrid}
             initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: isApiLoading ? 0.78 : 1, y: 0 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
           >
             {displayedItems.length === 0 ? (
@@ -391,7 +364,7 @@ export default function DiagnosticsLibraryPage() {
               <AnimatePresence mode="popLayout">
                 {displayedItems.map((item, idx) => {
                   const detailUrl = `/diagnostics/${item.slug}`;
-                  const doctorsUrl = specialityBookingEntry(item.specialitySlug);
+                  const bookingUrl = healthCatalogueEntry("test", { q: item.shortTitle });
 
                   return (
                     <motion.article
@@ -454,7 +427,7 @@ export default function DiagnosticsLibraryPage() {
                           </div>
 
                           <div className={styles.cardActions}>
-                            <Link href={doctorsUrl} className={styles.cardDoctorBtn}>
+                            <Link href={bookingUrl} className={styles.cardDoctorBtn}>
                               Book test
                             </Link>
 
@@ -478,14 +451,14 @@ export default function DiagnosticsLibraryPage() {
       <BlogCtaBanner
         bg="transparent"
         eyebrow="NABL ACCREDITED LABORATORY NETWORK"
-        title="Need Doorstep Home Sample Collection or Specialist Advice?"
-        subtitle="Our trained, vaccinated phlebotomists collect blood and pathology samples directly from your home with barcode verification and automated temperature-controlled transit."
+        title="Book a lab test"
+        subtitle="Explore the tests available at your centre."
         primaryBtn={{
-          href: "/book-an-appointment",
-          text: "Find a Specialist",
+          href: healthCatalogueEntry("test"),
+          text: "Book test",
         }}
         secondaryBtn={{
-          href: "/health-checkups",
+          href: healthCatalogueEntry("package"),
           text: "Explore Health Packages",
         }}
         phoneText="Diagnostics Helpline: 1800 309 0309"

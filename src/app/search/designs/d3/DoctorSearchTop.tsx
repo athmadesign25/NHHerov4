@@ -38,8 +38,6 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
   const headerSurface = useRef<HTMLDivElement>(null);
   const intro = useRef<HTMLElement>(null);
   const [navVisible, setNavVisible] = useState(true);
-  const [detectingLocation, setDetectingLocation] = useState<string | null>(null);
-  const [locationFeedback, setLocationFeedback] = useState(false);
   const [locationStatus, setLocationStatus] = useState("");
   const locationOffered = useRef(false);
   const automaticRequest = useRef(0);
@@ -61,27 +59,6 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
     locationOffered.current = true;
     // Store only that we requested permission, never coordinates or a city.
     try { sessionStorage.setItem("nh:d3:location-requested", "1"); } catch { /* Storage may be unavailable. */ }
-  };
-  const detectLocation = async () => {
-    const request = ++automaticRequest.current;
-    const sourceLocation = window.location.search;
-    const sameCity = () => {
-      const before = new URLSearchParams(sourceLocation);
-      const after = new URLSearchParams(window.location.search);
-      return ["location", "city", "cityId"].every((key) => before.get(key) === after.get(key));
-    };
-    setDetectingLocation(location);
-    setLocationFeedback(false);
-    setLocationStatus("Finding your location…");
-    const result = await requestDoctorCity(() => request === automaticRequest.current && sameCity());
-    if (request !== automaticRequest.current) return;
-    setDetectingLocation(null);
-    if (!sameCity()) { setLocationStatus(""); return; }
-    setLocationFeedback(Boolean(result.error));
-    if (result.city !== undefined) {
-      setLocationStatus(`Showing doctors near ${result.city}.`);
-      locationChange.current(result.city);
-    } else setLocationStatus(result.error);
   };
   useEffect(() => () => { automaticRequest.current += 1; }, []);
   useEffect(() => {
@@ -135,20 +112,20 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
     onShowResults();
   };
 
+  const stopAutomaticLocation = () => {
+    automaticRequest.current += 1;
+    rememberLocationOffer();
+    setLocationStatus("");
+  };
   const handleLocationChange = (value: string) => {
-      automaticRequest.current += 1;
-      setDetectingLocation(null);
-      setLocationFeedback(false);
-      setLocationStatus("");
-      rememberLocationOffer();
-      if (value === "__device") void detectLocation();
-      else onLocation(value);
+    stopAutomaticLocation();
+    onLocation(value);
   };
 
   const locationSelect = (className: string) => <SearchCityPicker
     className={`${styles.location} ${className}`} cities={NH_CITIES} value={location}
     panelClassName={ui.theme}
-    busy={detectingLocation === location} showDeviceLocation={compactMobile || !locationFirst}
+    onRequestLocation={stopAutomaticLocation} showDeviceLocation={compactMobile || !locationFirst}
     describedBy="d3-location-status d3-refinement-help" onChange={handleLocationChange} />;
   const filterButton = <button type="button" className={`${styles.filterButton} ${compactMobile ? listing.mobileFilterButton : ""}`} data-active={filterCount > 0 || undefined} onClick={onOpenFilters} aria-haspopup="dialog"
     aria-label={`Filters${filterCount ? `, ${filterCount} active` : ""}`} title="Filters">
@@ -194,7 +171,7 @@ export default function DoctorSearchTop({ query, location, total, mode, allConsu
           {!locationFirst && locationSelect(styles.desktopLocation)}
           {filterButton}
         </div>
-        <p id="d3-location-status" className={locationFeedback ? styles.locationFeedback : styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{locationStatus}</p>
+        <p id="d3-location-status" className={styles.srOnly} role="status" aria-live="polite" aria-atomic="true">{locationStatus}</p>
         <div className={compactMobile ? listing.desktopRefinements : undefined}>{children}</div>
       </div>
     </motion.div>

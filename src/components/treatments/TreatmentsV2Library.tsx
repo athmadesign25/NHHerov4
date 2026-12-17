@@ -1,5 +1,6 @@
 "use client";
 
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import React, {
   useState,
   useEffect,
@@ -520,7 +521,7 @@ export default function TreatmentsV2Library() {
           text: "Find a Specialist",
         }}
         secondaryBtn={{
-          href: "/health-checkups",
+          href: healthCatalogueEntry("package"),
           text: "Explore Health Packages",
         }}
         phoneText="Surgical Helpline: 1800 309 0309"

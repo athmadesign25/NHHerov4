@@ -1,5 +1,6 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useContext, useRef } from "react";
 import { HealthMemberContext } from "./HealthMemberContext";
 import Link from "next/link";
@@ -7,7 +8,7 @@ import { ArrowUpRight, ChevronDown } from "lucide-react";
 import Image from "next/image";
 import { money, type HealthFacility, type HealthItem } from "./catalog";
 import { healthItemDetailHref, type HealthDetailSource } from "./healthDetailTypes";
-import { DEFAULT_HEALTH_DESIGN, type HealthDesign } from "./healthDesigns";
+import { isCityCatalogueDesign, DEFAULT_HEALTH_DESIGN, resolveCartPreview, type HealthCartLayout, type HealthDesign } from "./healthDesigns";
 import ProfileIntroduction from "@/components/ui/profile/ProfileIntroduction";
 import ProfileContent from "@/components/ui/profile/ProfileContent";
 import type { ProfileSectionNavigation } from "@/components/ui/profile/ProfileSectionPicker";
@@ -21,6 +22,7 @@ import HealthProfileHero from "./HealthProfileHero";
 import HealthTestGroups from "./HealthTestGroups";
 import { healthCardContent, healthPackageArtwork } from "./healthCardContent";
 import HealthDetailBooking from "./HealthDetailBooking";
+import HealthCityJourney, { type CityDetail } from "./design12/HealthCityJourney";
 import HealthDetailCart, { type DetailCartControls } from "./HealthDetailCart";
 import styles from "./HealthDetail.module.css";
 
@@ -36,15 +38,18 @@ function officialSourceLink(value?: string): string | undefined {
 
 export default function HealthDetail(props: Props) {
   const design = props.design ?? DEFAULT_HEALTH_DESIGN;
-  if (design === "8" || design === "10") {
-    return <HealthDetailCart design={design} item={props.item} facility={props.facility}>
-      {cart => <HealthDetailContent {...props} cart={cart} />}
+  const cartPreview = resolveCartPreview(useSearchParams());
+  if (isCityCatalogueDesign(design)) return <HealthCityJourney design={design} detailId={props.item.id} renderDetail={(cart, cityDetail) =>
+    <HealthDetailContent {...props} cart={cart} cityDetail={cityDetail} cartPreview={cartPreview} />} />;
+  if (design === "8" || cartPreview) {
+    return <HealthDetailCart cartPreview={cartPreview} design={design} item={props.item} facility={props.facility}>
+      {cart => <HealthDetailContent {...props} cartPreview={cartPreview} cart={cart} />}
     </HealthDetailCart>;
   }
   return <HealthDetailContent {...props} />;
 }
 
-function HealthDetailContent({ item, facility, design = DEFAULT_HEALTH_DESIGN, relatedPackages = [], cart }: Props & { cart?: DetailCartControls }) {
+function HealthDetailContent({ item, facility, design = DEFAULT_HEALTH_DESIGN, relatedPackages = [], cart, cartPreview, cityDetail }: Props & { cityDetail?: CityDetail; cart?: DetailCartControls; cartPreview?: HealthCartLayout }) {
   const page = useProfileFocusClearance();
   const navigation = useRef<ProfileSectionNavigation>(null);
   const visit = useContext(HealthMemberContext);
@@ -73,7 +78,8 @@ function HealthDetailContent({ item, facility, design = DEFAULT_HEALTH_DESIGN, r
   const hasPrice = Number.isFinite(item.price) && item.price >= 0;
   const hasDetailContent = about.length || groups.length || profiles.length || benefits.length || instructionGroups.length || instructions.length || extraSections.length;
   const sourceLink = officialSourceLink(item.sourceUrl);
-  const browseQuery = new URLSearchParams({ hospital: item.facilityId, design });
+  const browseQuery = new URLSearchParams({ hospital: item.facilityId });
+  if (cartPreview) { browseQuery.set("design", design); browseQuery.set("cartPreview", cartPreview); }
   if (item.kind === "test") browseQuery.set("tab", "tests");
   const selectedIds = visit?.selection?.facilityId === facility.id ? visit.selection.ids : [];
   const inCart = selectedIds.includes(item.id);
@@ -98,7 +104,10 @@ function HealthDetailContent({ item, facility, design = DEFAULT_HEALTH_DESIGN, r
     { id: "where-to-book", label: "Where to book" },
   ];
 
-  const price = hasPrice ? money(item.price) : "Price not listed";
+  const cityOffers = cityDetail?.offer.offers;
+  const centreCount = new Set(cityOffers?.map(offer => offer.facilityId)).size;
+  const scopeLabel = centreCount > 1 ? `Available at ${centreCount} centres` : facility.name;
+  const price = hasPrice ? `${cityDetail?.offer.varies ? "From " : ""}${money(cityDetail?.offer.item.price ?? item.price)}` : "Price not listed";
   const priceCaption = cart?.status === "included" ? "In your package" : cart?.status === "selected" ? "In your cart" : `${contentLabel} price`;
   const priceBlock = cart ? <span className={styles.detailPrice}>
     <small>{priceCaption}</small><strong>{cart.status === "included" ? "Included" : price}</strong>
@@ -114,7 +123,7 @@ function HealthDetailContent({ item, facility, design = DEFAULT_HEALTH_DESIGN, r
   const actions = cart?.purchase ?? cartAction;
   return <main ref={page} className={layout.page} data-health-profile data-detail-cart={cart ? true : undefined} data-nav-theme="light">
     <HealthProfileHero name={item.name} kind={contentLabel} subtitle={detail?.subtitle} image={image}
-      browseHref={`/health-checkups?${browseQuery}`} shareHref={healthItemDetailHref(item)} facility={facility.name} city={facility.city}
+      browseHref={cityDetail ? `${cityDetail.browseHref}#health-card-${encodeURIComponent(cityDetail.offer.item.id)}` : `/health-checkups?${browseQuery}${design === "11" ? `#health-card-${encodeURIComponent(item.id)}` : ""}`} shareHref={healthItemDetailHref(item, cityDetail ? design : undefined, cityDetail ? cartPreview : undefined, cityDetail?.city, cityDetail?.catalogueType)} facility={scopeLabel} city={cityDetail?.label ?? facility.city}
       facts={facts} price={priceBlock} action={actions(heroAction.button)} onNavigate={keyboard => navigation.current?.navigate("where-to-book", keyboard)} />
     <ProfileContent sections={availableSections.map(({ id, label }) => [id, label])} label={`${item.name} details`}
       indexAccessory={cart && <div className={styles.railCart}>{cart.summary}</div>}
@@ -131,15 +140,14 @@ function HealthDetailContent({ item, facility, design = DEFAULT_HEALTH_DESIGN, r
       </ProfileChapter>}
       {extraSections.map((section, index) => <ProfileChapter key={`${section.title}-${index}`} id={`package-section-${index}`} title={section.title}><div className={layout.prose}>{section.paragraphs.filter(Boolean).map((paragraph, paragraphIndex) => <p key={paragraphIndex}>{paragraph}</p>)}</div>{section.items?.length ? <ul className={styles.instructions}>{section.items.map((text, itemIndex) => <li key={itemIndex}>{text}</li>)}</ul> : null}</ProfileChapter>)}
       {detail?.editorial && <details className={layout.disclosure}><summary>Information sources<ChevronDown aria-hidden size={18} /></summary><ul className={layout.publications}>{detail.editorial.sources.map(url => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer">{new URL(url).hostname.replace("www.", "")} — {decodeURIComponent(url.split("/").filter(Boolean).at(-1) || "Reference").replace(/\.html?$|\.pdf$/i, "").replace(/-/g, " ")}</a></li>)}</ul></details>}
-      <HealthDetailBooking item={item} facility={facility} design={design} relatedPackages={relatedPackages} />
+      <HealthDetailBooking cityDetail={cityDetail} cartPreview={cartPreview} item={item} facility={facility} design={design} relatedPackages={relatedPackages} />
     </ProfileContent>
-    <ProfileActionDock dockRef={dock} title={item.name} subtitle={facility.name} revealAfterHeroAction={Boolean(cart)}
+    <ProfileActionDock dockRef={dock} title={item.name} subtitle={scopeLabel} revealAfterHeroAction={Boolean(cart)}
       persistentQuery={cart ? "(max-width: 960px), (max-height: 640px)" : undefined}
       label={cart ? `Booking actions for ${item.name}` : `Select this ${contentLabel.toLowerCase()}`}
       bookable={hasPrice} thumbnail={image && <Image className={styles.thumbnail} src={image} alt="" width={48} height={48} />}>
-      {cart && !cart.status && <div className={styles.dockCart}>{cart.summary}</div>}
-      <div className={styles.cartRow} data-cart-selected={cart?.status ? true : undefined}>
-        {cart?.status && <span className={styles.compactSubtotal}><small>Your cart · {cart.countLabel}</small><strong>{cart.subtotal}</strong></span>}
+      {cart && <div className={styles.dockCart}>{cart.summary}</div>}
+      <div className={styles.cartRow}>
         {priceBlock}{actions(dockStyles.primary)}
       </div>
     </ProfileActionDock>

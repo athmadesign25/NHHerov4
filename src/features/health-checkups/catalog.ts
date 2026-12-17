@@ -252,11 +252,13 @@ export function healthDates(count = 14, now: Date = new Date()): string[] {
 }
 
 /** Demo availability; canonical India timestamps protect against browser timezone drift. */
-export function getHealthSlots(date: string, now: Date = new Date()): string[] {
+export function getHealthSlots(date: string, now: Date = new Date(), centreId?: string): string[] {
   return Array.from({ length: 10 }, (_, index) => {
     const hour = 8 + Math.floor(index / 2);
     return `${String(hour % 12 || 12).padStart(2, "0")}:${index % 2 ? "30" : "00"} ${hour < 12 ? "AM" : "PM"}`;
-  }).filter(time => {
+  }).filter((time, index) => {
+    // Fixed preview schedules for city-level booking. Legacy previews use all slots.
+    if (centreId && (index + centreId.charCodeAt(centreId.length - 1)) % 3 === 0) return false;
     const timestamp = indiaAppointmentTimestamp(date, time);
     return timestamp !== null && timestamp > now.getTime();
   });

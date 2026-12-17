@@ -20,6 +20,7 @@ interface Props {
   wide?: boolean;
   slotPicker?: boolean;
   centredCart?: boolean;
+  previewSwitch?: ReactNode;
   sidePanel?: boolean;
   titleDetail?: ReactNode;
   cartHeader?: { action?: ReactNode; backLabel?: string; cover?: ReactNode };
@@ -27,7 +28,7 @@ interface Props {
   layoutKey?: string;
 }
 
-export default function HealthDialog({ title, children, footer, onClose, onBack, wide, slotPicker, sidePanel, centredCart, cartHeader, titleDetail, memberPicker, layoutKey = title }: Props) {
+export default function HealthDialog({ title, children, footer, onClose, onBack, wide, slotPicker, sidePanel, centredCart, previewSwitch, cartHeader, titleDetail, memberPicker, layoutKey = title }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const startedOnBackdrop = useRef(false);
@@ -122,5 +123,6 @@ export default function HealthDialog({ title, children, footer, onClose, onBack,
     </motion.div>
     {memberPicker?.content}
     {centredCart && <div className={centred.perimeter} aria-hidden="true"><BookingFocusGlow /></div>}
+    {!memberPicker && previewSwitch}
   </motion.dialog>;
 }

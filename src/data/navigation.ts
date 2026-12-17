@@ -1,3 +1,4 @@
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import { buildSearchUrl } from "@/features/search/searchTabs";
 
 export const footerLinks = {
@@ -6,7 +7,7 @@ export const footerLinks = {
     { label: "Find a Doctor", href: buildSearchUrl() },
     { label: "Our Specialities", href: "/specialities" },
     { label: "Our Hospitals", href: "/hospitals" },
-    { label: "Health Packages", href: "/health-checkups" },
+    { label: "Health Packages", href: healthCatalogueEntry("package") },
     { label: "International Patients", href: "/" },
   ],
   "About": [

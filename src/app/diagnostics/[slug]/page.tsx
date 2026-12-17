@@ -1,5 +1,6 @@
 "use client";
 
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -216,10 +217,10 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
                   style={{ display: "inline-flex" }}
                 >
                   <Link
-                    href={specialityBookingEntry(detail.specialitySlug)}
+                    href={healthCatalogueEntry("test")}
                     className={styles.heroButton}
                   >
-                    Book Diagnostic Test
+                    Book test
                   </Link>
                 </motion.div>
 
@@ -311,7 +312,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
         <main className={styles.mainLayoutContainer}>
           {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index */}
           <ClinicalAtAGlanceCard
-            bookingHref={`/health-checkups?tab=tests&q=${encodeURIComponent(detail.shortTitle)}`}
+            bookingHref={specialityBookingEntry(detail.specialitySlug)}
             secondOpinionHref="/book-an-appointment?flow=second-opinion"
             theme="dynamic"
           />
@@ -518,14 +519,14 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         eyebrow="NABL ACCREDITED LABORATORY NETWORK"
-        title="Need Doorstep Home Sample Collection?"
-        subtitle="Our trained, vaccinated phlebotomists collect blood and pathology samples directly from your home with barcode verification and automated temperature-controlled transit."
+        title="Book a lab test"
+        subtitle="Explore the tests available at your centre."
         primaryBtn={{
-          href: specialityBookingEntry(detail.specialitySlug),
-          text: "Schedule Home Collection",
+          href: healthCatalogueEntry("test"),
+          text: "Book test",
         }}
         secondaryBtn={{
-          href: "/health-checkups",
+          href: healthCatalogueEntry("package"),
           text: "Explore Health Packages",
         }}
         phoneText="Diagnostics Helpline: 1800 309 0309"
@@ -534,8 +535,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}
       <ClinicalFloatingSideActions
-        consultHref={`/health-checkups?tab=tests&q=${encodeURIComponent(detail.shortTitle)}`}
-        consultLabel={"Book\nConsultation"}
+        consultHref={healthCatalogueEntry("test", { q: detail.shortTitle })}
         conditionTitle={detail.shortTitle}
         pulseQuery={`I want to know about ${detail.title}: test preparation, procedure details, and how to get results.`}
         isScrolled={isScrolled}

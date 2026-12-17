@@ -48,7 +48,7 @@ export default async function SearchRoute({ params, searchParams }: SearchRouteP
   if (!tab) notFound();
   const supplied = searchParams ? await searchParams : {};
   if (tab.id === "packages_tests" || (!segments?.length && supplied.tab === "packages_tests")) {
-    const query = new URLSearchParams();
+    const query = new URLSearchParams({ design: "13" });
     for (const key of ["q", "location", "hospital", "item"] as const) {
       const value = supplied[key];
       if (typeof value === "string" && value.trim()) query.set(key, value.trim());

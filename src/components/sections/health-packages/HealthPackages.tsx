@@ -1,5 +1,6 @@
 "use client";
 
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import React, { useRef, useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -813,7 +814,7 @@ export default function HealthPackages() {
                         // edge up instead of the slot's bottom edge down.
                         <div key={pkg.id} className={`${styles.packageCardSlot} ${styles.packageCardSlotCompact}`}>
                           <Link
-                            href={`/health-checkups?item=${encodeURIComponent(pkg.id)}`}
+                            href={healthCatalogueEntry("package", { item: pkg.id })}
                             ref={(el) => { railItemRefs.current[railSlots.indexOf(pkg.id)] = el; }}
                             className={`${styles.packageCard} ${styles[`packageCardV${pkg.variant}`]} ${styles.packageCardCompact}`}
                             onMouseMove={handleCardMouseMove}
@@ -869,7 +870,7 @@ export default function HealthPackages() {
                   </div>
 
                   <Link
-                    href="/health-checkups"
+                    href={healthCatalogueEntry("package")}
                     ref={(el) => { railItemRefs.current[railSlots.indexOf("explore")] = el; }}
                     className={styles.exploreRow}
                   >

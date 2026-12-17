@@ -6,9 +6,10 @@ import styles from "./ResultCardGrid.module.css";
 interface Props extends ComponentPropsWithoutRef<"div"> {
   gridRef?: RefObject<HTMLDivElement | null>;
   resultKey: string;
+  revealOnView?: boolean;
 }
 
-export default function ResultCardGrid({ gridRef: externalRef, resultKey, className = "", ...props }: Props) {
+export default function ResultCardGrid({ gridRef: externalRef, resultKey, revealOnView = false, className = "", ...props }: Props) {
   const localRef = useRef<HTMLDivElement>(null);
   const gridRef = externalRef ?? localRef;
   const previousKey = useRef(resultKey);
@@ -33,6 +34,28 @@ export default function ResultCardGrid({ gridRef: externalRef, resultKey, classN
     window.addEventListener("pageshow", restore);
     return () => window.removeEventListener("pageshow", restore);
   }, [resultKey, gridRef]);
+
+  useLayoutEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || !revealOnView || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.removeAttribute("data-awaiting-view");
+        observer.unobserve(entry.target);
+      }
+    });
+    for (const card of grid.children) {
+      const bounds = card.getBoundingClientRect();
+      if (bounds.top < innerHeight && bounds.bottom > 0) continue;
+      card.setAttribute("data-awaiting-view", "");
+      observer.observe(card);
+    }
+    return () => {
+      observer.disconnect();
+      grid.querySelectorAll("[data-awaiting-view]").forEach(card => card.removeAttribute("data-awaiting-view"));
+    };
+  }, [gridRef, resultKey, revealOnView]);
 
   return <div {...props} ref={gridRef} className={`${styles.grid} ${className}`} />;
 }

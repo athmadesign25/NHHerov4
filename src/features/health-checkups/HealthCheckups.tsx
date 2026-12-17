@@ -1,5 +1,6 @@
 "use client";
 
+import HealthCityJourney, { type CityReview } from "./design12/HealthCityJourney";
 import ResultCardGrid from "@/components/ui/ResultCardGrid";
 
 import { bookingPageStyles, reviewPageStyles, guidedSummaryStyles } from "@/features/booking/shared/paymentStyles";
@@ -28,7 +29,8 @@ import HealthListing1 from "./design1/HealthListing1";
 import HealthListing3 from "./design3/HealthListing3";
 import { useCatalogueTone } from "./design8/useCatalogueTone";
 import night from "./design8/HealthCatalogueNight.module.css";
-import { isHealthCatalogueDesign, resolveHealthDesign } from "./healthDesigns";
+import { isCityCatalogueDesign, isHealthCatalogueDesign, resolveCartPreview, resolveHealthDesign } from "./healthDesigns";
+import HealthCartPreview from "./HealthCartPreview";
 import HealthDesignPreview, { type HealthDesign } from "./HealthDesignPreview";
 import HealthSelectionFeedback, { type SelectionNotice } from "./HealthSelectionFeedback";
 import { healthListingHeading, matchesHealthQuery } from "./healthDiscovery";
@@ -56,14 +58,23 @@ import preview5 from "./design5/HealthListing5.module.css";
 const CITIES = healthCityOptions(FACILITIES, catalogueCities);
 const DEFAULT_FACILITY = FACILITIES.find(facility => ITEMS.some(item => item.facilityId === facility.id)) ?? FACILITIES[0];
 function resolveItem(id: string | null) { return ITEMS.find(item => item.id === id); }
-function firstDate() { return healthDates().find(date => getHealthSlots(date).length > 0) ?? healthDates()[0]; }
+function firstDate(centreId?: string) { return healthDates().find(date => getHealthSlots(date, new Date(), centreId).length > 0) ?? healthDates()[0]; }
 
 export default function HealthCheckups() {
+  const params = useSearchParams();
+  const design = resolveHealthDesign(params.getAll("design").length === 1 ? params.get("design") : undefined);
+  return isCityCatalogueDesign(design)
+    ? <HealthCityJourney design={design} renderBooking={cityReview => <HealthBooking key={cityReview.visit.facility.id} cityReview={cityReview} />} />
+    : <HealthBooking />;
+}
+
+function HealthBooking({ cityReview }: { cityReview?: CityReview }) {
   const { ready: memberReady, selection: detailSelection, rememberSelection, takeAddOrigin } = useHealthMember();
   const params = useSearchParams();
   const router = useRouter();
-  const previewDesign = resolveHealthDesign(params.getAll("design").length > 1 ? params.getAll("design") : params.get("design"));
-  const design = previewDesign === "10" ? "8" : previewDesign;
+  const design = resolveHealthDesign(params.getAll("design").length > 1 ? params.getAll("design") : params.get("design"));
+  const cartPreview = resolveCartPreview(params);
+  const previewDesign = cartPreview ? design : undefined;
   const legacy = design === "1";
   const visitPlan = isHealthCatalogueDesign(design);
   const toolbarCart = design === "7" || visitPlan;
@@ -72,7 +83,8 @@ export default function HealthCheckups() {
   const members: SavedPatient[] = useMemo(() => preference.members.map(asSavedPatient), [preference.members]);
   const bookingHistory = useSyncExternalStore(subscribeHealthBookingHistory, getHealthBookingHistory, getServerHealthBookingHistory);
   const memberId = isUserLoggedIn && memberReady ? preference.selectedId : null;
-  const [facilityId, setFacilityId] = useState<FacilityId>(() => resolveHealthFacility(FACILITIES, detailSelection?.facilityId)?.id ?? resolveItem(params.get("item"))?.facilityId ?? resolveHealthFacility(FACILITIES, params.get("hospital"))?.id ?? DEFAULT_FACILITY.id);
+  const [legacyFacility, setFacilityId] = useState<FacilityId>(() => resolveHealthFacility(FACILITIES, detailSelection?.facilityId)?.id ?? resolveItem(params.get("item"))?.facilityId ?? resolveHealthFacility(FACILITIES, params.get("hospital"))?.id ?? DEFAULT_FACILITY.id);
+  const facilityId = cityReview?.visit.facility.id ?? legacyFacility;
   const [centreChosen, setCentreChosen] = useState(() => Boolean(detailSelection || resolveItem(params.get("item")) || resolveHealthFacility(FACILITIES, params.get("hospital"))));
   const [pendingPackage, setPendingPackage] = useState<HealthItem | null>(null);
   const [tab, setTab] = useState<"package" | "test">(params.get("tab") === "tests" ? "test" : "package");
@@ -102,7 +114,7 @@ export default function HealthCheckups() {
     setFlights(current => [...current, flight]);
   }, []);
   const finishFlight = useCallback((key: number) => setFlights(current => current.filter(flight => flight.key !== key)), []);
-  const [date, setDate] = useState(firstDate);
+  const [date, setDate] = useState(() => firstDate(cityReview?.visit.facility.id));
   const [time, setTime] = useState("");
   const [paymentOpen, setPaymentOpen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -122,7 +134,7 @@ export default function HealthCheckups() {
   const cityKey = healthCityKey(facility.city);
   const centreVisible = legacy || centreChosen;
   const centreOptions = FACILITIES.filter(entry => healthFacilityServesCity(entry, pickerCity ?? cityKey));
-  const cart = getCartItems(ids, facilityId);
+  const cart = cityReview?.visit.items ?? getCartItems(ids, facilityId);
   const total = cartTotal(cart);
   const bookingMember = members.find(member => member.id === memberId);
   const benefits = (memberId && memberBenefits[memberId]) || { discountCode: "", sponsorshipId: defaultSponsorshipForPatient(bookingMember), useHealthCredits: false };
@@ -144,7 +156,7 @@ export default function HealthCheckups() {
   const catalog = facilityCatalog.filter(item => item.kind === tab);
   const categories = ["All", ...new Set(catalog.map(item => item.category).filter(Boolean))];
   const searching = Boolean(query.trim());
-  const listingHeading = healthListingHeading(centreChosen ? facility.city : undefined, searching ? undefined : tab);
+  const listingHeading = healthListingHeading(centreChosen ? facility.city : undefined, searching || design === "11" ? undefined : tab);
   const visible = searching
     ? facilityCatalog.filter(item => matchesHealthQuery(item, query))
     : catalog.filter(item => category === "All" || item.category === category);
@@ -155,9 +167,10 @@ export default function HealthCheckups() {
   useEffect(() => () => { if (paymentTimer.current) clearTimeout(paymentTimer.current); }, []);
   useEffect(() => receipt ? protectConfirmedBookingMember() : undefined, [receipt]);
   useEffect(() => {
+    if (cityReview) return;
     rememberSelection(centreChosen && !receipt ? { facilityId, ids, memberId } : null);
     if (centreChosen) rememberHealthCentrePreference(facilityId);
-  }, [centreChosen, facilityId, ids, memberId, receipt, rememberSelection]);
+  }, [cityReview, centreChosen, facilityId, ids, memberId, receipt, rememberSelection]);
 
   // Next preserves this client across same-route links. Honour fresh entry context.
   const cityParam = ["city", "location"].map(key => params.getAll(key)).find(values => values.length === 1)?.[0];
@@ -167,7 +180,7 @@ export default function HealthCheckups() {
   const incomingDetail = useRef<HealthItem | null>(null);
   const incomingAdd = useRef(false);
   useEffect(() => {
-    if (previousContext.current === contextKey || receipt) return;
+    if (cityReview || previousContext.current === contextKey || receipt) return;
     previousContext.current = contextKey;
     const itemValues = params.getAll("item");
     const addValues = params.getAll("add");
@@ -176,7 +189,7 @@ export default function HealthCheckups() {
 
     if (item && !shouldAdd) {
       rememberSelection({ facilityId, ids, memberId });
-      router.replace(healthItemDetailHref(item, previewDesign));
+      router.replace(healthItemDetailHref(item, previewDesign, cartPreview));
       return;
     }
     const hospitalValues = params.getAll("hospital");
@@ -187,7 +200,8 @@ export default function HealthCheckups() {
     });
     const requestedFacility = entryCentre?.id ?? facilityId;
     setTab(item?.kind ?? (params.get("tab") === "tests" ? "test" : "package"));
-    setQuery(params.get("q")?.slice(0, 120) ?? ""); setCategory("All");
+    setQuery(params.get("q")?.slice(0, 120) ?? "");
+    setCategory(params.get("design") === "11" ? params.get("focus") ?? "All" : "All");
     const addition = item && shouldAdd ? planHealthDetailAddition(ids, facilityId, item) : null;
     const bounds = takeAddOrigin(item?.id);
     if (addition?.status === "blocked") {
@@ -224,7 +238,7 @@ export default function HealthCheckups() {
         window.history.replaceState(null, "", `/health-checkups?${search}`);
       }
     }
-  }, [rememberSelection, memberId, contextKey, params, receipt, facilityId, centreChosen, entryCity, ids, cart.length, router, previewDesign, visitPlan, selectedPackage, takeAddOrigin, flyToCart]);
+  }, [cityReview, rememberSelection, memberId, contextKey, params, receipt, facilityId, centreChosen, entryCity, ids, cart.length, router, previewDesign, cartPreview, visitPlan, selectedPackage, takeAddOrigin, flyToCart]);
 
   // Listen at the shared store boundary so checkout, navbar and new-member
   // selection all invalidate the previous patient's cart in the same way.
@@ -248,6 +262,9 @@ export default function HealthCheckups() {
 
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
+      const url = new URL(window.location.href);
+      if (stage === "browse" && url.searchParams.get("design") === "11" &&
+          (document.getElementById(url.hash.slice(1)) || url.searchParams.get("tab") === "tests")) return;
       scrollHealthToTop();
       heading.current?.focus({ preventScroll: true });
     });
@@ -286,6 +303,7 @@ export default function HealthCheckups() {
     closeFacilityPicker();
     const search = new URLSearchParams(params.toString());
     search.set("design", next);
+    if (cartPreview) search.set("cartPreview", cartPreview);
     window.history.replaceState(null, "", `/health-checkups?${search}`);
   }
   function replacePackage() {
@@ -320,7 +338,15 @@ export default function HealthCheckups() {
   }
   function openDetails(item: HealthItem) {
     rememberSelection({ facilityId, ids, memberId });
-    router.push(healthItemDetailHref(item, previewDesign));
+    if (design === "11") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("hospital", facilityId);
+      if (query.trim()) url.searchParams.set("q", query.trim()); else url.searchParams.delete("q");
+      if (category !== "All") url.searchParams.set("focus", category); else url.searchParams.delete("focus");
+      url.hash = `health-card-${item.id}`;
+      window.history.replaceState(null, "", url);
+    }
+    router.push(healthItemDetailHref(item, previewDesign, cartPreview));
   }
   function openFacilityPicker(nextCity = cityKey) { setPickerCity(nextCity); setFacilityOpen(true); }
   function closeFacilityPicker() { setFacilityOpen(false); setPickerCity(null); }
@@ -353,17 +379,17 @@ export default function HealthCheckups() {
     window.history.replaceState(null, "", `/health-checkups?${search}`);
   }
   function review() {
-    if (design !== "8") setCartOpen(false);
+    if (!cartPreview && design !== "8") setCartOpen(false);
     checkout.start();
   }
   function changeSlot(nextDate: string, nextTime: string) { setDate(nextDate); setTime(nextTime); setPaymentError(""); }
   function canPay() {
-    if (receipt) return false;
+    if (receipt || cityReview?.unresolved) return false;
     if (!isUserLoggedIn || !memberId) return false;
     if (!members.some(member => member.id === memberId) || !cart.length) { setPaymentError("Choose a member and at least one package or test."); return false; }
     const eligibility = healthEligibilityMessage(cart, members.find(member => member.id === memberId)?.patient);
     if (eligibility) { setPaymentError(eligibility); return false; }
-    if (cartRequiresSlot(cart) && !getHealthSlots(date).includes(time)) { setPaymentError("Please choose an available date and time before paying."); return false; }
+    if (cartRequiresSlot(cart) && !getHealthSlots(date, undefined, cityReview?.visit.facility.id).includes(time)) { setPaymentError("Please choose an available date and time before paying."); return false; }
     return true;
   }
   function finishPayment() {
@@ -374,7 +400,7 @@ export default function HealthCheckups() {
     paymentTimer.current = setTimeout(() => {
       go("confirmed", () => {
         if (member.registrationFeeDue) rememberBookingMembers([{ ...member, registrationFeeDue: false }]);
-        rememberHealthBooking(member.id, cart.map(item => item.id));
+        rememberHealthBooking(member.id, cart.map(item => item.id), facilityId);
         setReceipt({ items: cart, facilityId, member, pricing, date: cartRequiresSlot(cart) ? date : "", time: cartRequiresSlot(cart) ? time : "" });
         setBusy(false); setPaymentOpen(false); setPaymentError("");
       });
@@ -391,11 +417,11 @@ export default function HealthCheckups() {
     else setPaymentOpen(true);
   }
   const member = members.find(entry => entry.id === memberId);
-  const memberControl = memberId ? <HealthMemberSelection cartHeader={visitPlan} identity={checkout.identity} hasCart={cart.length > 0} /> : null;
+  const memberControl = memberId ? <HealthMemberSelection identity={checkout.identity} hasCart={cart.length > 0} /> : null;
 
   const bookingStage = stage !== "browse";
   const stageStyles = outcome ? outcomePageStyles.page : stage === "review" ? `${reviewPageStyles.page} ${guidedSummaryStyles.page}` : "";
-  return <div ref={screen} className={`${styles.page} ${tone ? night.page : ""} ${bookingStage ? bookingPageStyles.page : ""} ${stageStyles} ${immersiveListing ? preview4.page : ""}`} data-health-design={previewDesign} data-catalogue-tone={tone} data-nav-theme={tone}
+  return <div ref={screen} className={`${styles.page} ${tone ? night.page : ""} ${bookingStage ? bookingPageStyles.page : ""} ${stageStyles} ${immersiveListing ? preview4.page : ""}`} data-health-design={design} data-catalogue-tone={tone} data-nav-theme={tone}
     data-toolbar-cart-listing={toolbarCart && stage === "browse" || undefined}
     data-booking-outcome={outcome} data-booking-confirmed={stage === "confirmed" || undefined}
     data-confirmation-design={outcome ? "8" : undefined}>
@@ -403,13 +429,13 @@ export default function HealthCheckups() {
     <div className={`${styles.container} ${bookingStage ? bookingPageStyles.container : ""} ${immersiveListing ? preview4.container : ""}`}>
       {stage === "browse" && <>
         {!visitPlan && !immersiveListing && <header className={`${styles.intro} ${compactListing ? preview5.intro : ""}`}><div>{legacy ? <h1 ref={heading} tabIndex={-1}>Health checkups &amp; tests</h1> : <JourneyHeading ref={heading} tabIndex={-1}>{listingHeading}</JourneyHeading>}{!compactListing && <p>Find the right checkup, at a centre near you.</p>}</div></header>}
-        {(previewDesign !== "1" && previewDesign !== "2" ? <HealthListing3 catalogueTone={tone} memberControl={memberControl} variant={previewDesign}
+        {(design !== "1" && design !== "2" ? <HealthListing3 catalogueTone={tone} memberControl={memberControl} variant={design} cartPreview={cartPreview}
           catalogueHeading={{ title: listingHeading, ref: heading }}
           cartControl={visitPlan ? <HealthPlanButton count={cart.length} open={cartOpen} onOpen={viewCart} /> : toolbarCart && <HealthCartButton count={cart.length} open={cartOpen} onOpen={viewCart} />}
           renderHero={controls => <HealthHero4 title={listingHeading} headingRef={heading}>{controls}</HealthHero4>} bookedIds={isUserLoggedIn && memberId ? bookingHistory[memberId] ?? [] : []} cities={CITIES} facilities={FACILITIES} initialCity={entryCity} facility={centreChosen ? facility : undefined}
           facilityOpen={facilityOpen} onOpenFacility={() => openFacilityPicker()} onCloseFacility={closeFacilityPicker} onFacility={changeFacility}
           catalog={facilityCatalog} query={query} onQuery={setQuery} tab={tab} onTab={setTab} category={category} onCategory={setCategory}
-          ids={ids} selectedPackageId={selectedPackage?.id} includedIds={selectedPackage?.includedTestIds ?? []} onAdd={add} onDetails={openDetails} /> : <>
+          ids={ids} includedIds={selectedPackage?.includedTestIds ?? []} onAdd={add} onDetails={openDetails} /> : <>
         <section className={`${styles.controls} ${searchTheme.theme}`} aria-label="Find health packages and tests">
           {memberControl}
           <div className={`${searchStyles.searchRow} ${searchStyles.locationFirst} ${searchStyles.compactMobile}`}>
@@ -440,25 +466,25 @@ export default function HealthCheckups() {
         </>)}
 
       </>}
-      {stage === "review" && <HealthCheckout pricing={pricing} benefits={benefits} onBenefitsChange={changeBenefits} busy={busy} items={cart} facility={facility} members={members} memberId={memberId} date={date} time={time} paymentOpen={paymentOpen} onSlotChange={changeSlot} onBack={() => go("browse")} onRemove={remove} onPay={openPayment} paymentError={paymentError} />}
+      {stage === "review" && <HealthCheckout centrePending={cityReview?.unresolved} onChangeCentre={cityReview?.onChangeCentre} slotCentreId={cityReview?.visit.facility.id} pricing={pricing} benefits={benefits} onBenefitsChange={changeBenefits} busy={busy} items={cart} facility={facility} members={members} memberId={memberId} date={date} time={time} paymentOpen={paymentOpen} onSlotChange={changeSlot} onBack={() => go("browse")} onRemove={cityReview?.onRemove ?? remove} onPay={openPayment} paymentError={paymentError} />}
       {stage === "cancelled" && member && <HealthConfirmation outcome="cancelled" pricing={pricing} items={cart} facility={facility} member={member}
         date={date} time={time} onReview={() => go("review")} onRetry={openPayment} busy={busy} paymentOpen={paymentOpen} />}
-      {stage === "confirmed" && receipt && <HealthConfirmation outcome="confirmed" pricing={receipt.pricing} items={receipt.items} facility={FACILITIES.find(entry => entry.id === receipt.facilityId)!} member={receipt.member} date={receipt.date} time={receipt.time} onRestart={() => go("browse", () => { setReceipt(null); setIds([]); setTime(""); setDate(firstDate()); setMemberBenefits({}); })} />}
+      {stage === "confirmed" && receipt && <HealthConfirmation outcome="confirmed" pricing={receipt.pricing} items={receipt.items} facility={FACILITIES.find(entry => entry.id === receipt.facilityId)!} member={receipt.member} date={receipt.date} time={receipt.time} onRestart={() => go("browse", () => { cityReview?.onRestart(); setReceipt(null); setIds([]); setTime(""); setDate(firstDate()); setMemberBenefits({}); })} />}
     </div>
-    {stage === "browse" && params.has("design") && <HealthDesignPreview design={previewDesign} hasSelection={!toolbarCart && cart.length > 0} onChange={changeDesign} />}
+    {stage === "browse" && cartPreview && <HealthDesignPreview cartPreview={cartPreview} design={design} hasSelection={!toolbarCart && cart.length > 0} onChange={changeDesign} />}
     {flights.map(flight => <HealthCartFlight key={flight.key} flight={flight} showArtwork={visitPlan}
       active={stage === "browse" && !cartOpen && ids.includes(flight.item.id)} onFinish={finishFlight} />)}
     <HealthSelectionFeedback notice={notice} onDismiss={() => setNotice(null)} />
-    {stage === "browse" && visitPlan && cartOpen && !checkout.dialog && <HealthVisitPlan onMemberSelected={checkout.onReview} centred={previewDesign === "10"} items={cart} centre={facility.name} centrePhoto={facility.photoSrc} memberControl={memberControl} nextStep={checkout.nextStep} onClose={() => setCartOpen(false)} onRemove={remove} onContinue={review} onClear={design === "8" ? clearCart : undefined} />}
-    {stage === "browse" && design === "7" && cartOpen && <HealthCartPanel items={cart} centre={facility.name}
+    {stage === "browse" && (visitPlan || cartPreview) && cartOpen && !checkout.dialog && <HealthVisitPlan onMemberSelected={checkout.onReview} centred={cartPreview === "centred"} previewSwitch={cartPreview && <HealthCartPreview layout={cartPreview} floating />} items={cart} centre={facility.name} centrePhoto={facility.photoSrc} memberControl={memberId && <HealthMemberSelection cartLayout={cartPreview ?? "drawer"} identity={checkout.identity} hasCart={cart.length > 0} />} nextStep={checkout.nextStep} onClose={() => setCartOpen(false)} onRemove={remove} onContinue={review} onClear={cartPreview || design === "8" ? clearCart : undefined} />}
+    {stage === "browse" && design === "7" && !cartPreview && cartOpen && <HealthCartPanel items={cart} centre={facility.name}
       onClose={() => setCartOpen(false)} onRemove={remove} onContinue={review} />}
-    {stage === "browse" && !toolbarCart && <HealthCartDock items={cart} centre={facility.name} expanded={cartOpen} legacy={legacy}
+    {stage === "browse" && !toolbarCart && <HealthCartDock items={cart} centre={facility.name} expanded={!cartPreview && cartOpen} legacy={legacy}
       onExpandedChange={setCartOpen} onRemove={remove} onContinue={review}
       onBrowse={() => { setCartOpen(false); requestAnimationFrame(() => heading.current?.focus({ preventScroll: true })); }}
       onEmptyClose={() => heading.current?.focus({ preventScroll: true })} />}
     {facilityOpen && (legacy || design === "2") && <HealthDialog title="Choose a hospital or clinic" onClose={closeFacilityPicker}><label className={styles.cityPicker}>City<select ref={cityPicker} value={pickerCity ?? cityKey} onChange={event => setPickerCity(event.target.value)}>{CITIES.map(city => <option key={city.value} value={city.value}>{city.label}</option>)}</select></label>{centreOptions.length ? <div className={styles.facilities}>{centreOptions.map(entry => <button type="button" key={entry.id} aria-pressed={centreVisible && entry.id === facilityId} onClick={() => changeFacility(entry.id)}><MapPin size={20} aria-hidden /><span><strong>{entry.name}</strong><small>{entry.address}</small></span><SelectionMark selected={centreVisible && entry.id === facilityId} round /></button>)}</div> : <div className={styles.empty}><Building2 size={28} aria-hidden /><h3>No health checkup centres available</h3><p>Try another city to explore health packages and tests.</p><button type="button" className={styles.textButton} onClick={() => cityPicker.current?.focus()}>Choose another city</button></div>}</HealthDialog>}
     {pendingPackage && selectedPackage && <HealthCartChangeDialog change={{ kind: "package", current: selectedPackage, next: pendingPackage,
-      hasExtraTests: cart.length > 1, message: replacementSelection?.message, design }} onKeep={() => setPendingPackage(null)} onConfirm={replacePackage} />}
+      hasExtraTests: cart.length > 1, message: replacementSelection?.message }} onKeep={() => setPendingPackage(null)} onConfirm={replacePackage} />}
     {pendingFacility && <HealthCartChangeDialog change={{ kind: "centre", name: resolveHealthFacility(FACILITIES, pendingFacility)?.name ?? "the new centre", count: cart.length }}
       onKeep={keepFacility} onConfirm={() => applyFacility(pendingFacility)} />}
 

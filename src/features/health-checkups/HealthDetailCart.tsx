@@ -1,5 +1,9 @@
 "use client";
 
+import HealthCartItemButton from "./HealthCartItemButton";
+
+import HealthCartPreview from "./HealthCartPreview";
+import type { HealthCartLayout, HealthDesign } from "./healthDesigns";
 import HealthMemberSelection from "./HealthMemberSelection";
 import HealthCartGlow from "./HealthCartGlow";
 
@@ -21,18 +25,17 @@ export interface DetailCartControls {
   purchase: (primaryClass: string) => ReactNode;
   status?: "selected" | "included";
   summary: ReactNode;
-  subtotal: string;
-  countLabel: string;
 }
 
 interface Props {
-  design: "8" | "10";
+  design: HealthDesign;
+  cartPreview?: HealthCartLayout;
   item: HealthItem;
   facility: HealthFacility;
   children: (controls: DetailCartControls) => ReactNode;
 }
 
-export default function HealthDetailCart({ item, facility, design, children }: Props) {
+export default function HealthDetailCart({ item, facility, design, cartPreview, children }: Props) {
   const router = useRouter();
   const { ready, selection, rememberSelection } = useHealthMember();
   const { isUserLoggedIn, isAuthReady } = useAuthState();
@@ -58,7 +61,8 @@ export default function HealthDetailCart({ item, facility, design, children }: P
     setOpen(true);
   };
   const finishFlight = useCallback(() => setFlight(null), []);
-  const query = new URLSearchParams({ hospital: centre.id, design });
+  const query = new URLSearchParams({ hospital: centre.id });
+  if (cartPreview) { query.set("design", design); query.set("cartPreview", cartPreview); }
   if (item.kind === "test") query.set("tab", "tests");
   const listingHref = `/health-checkups?${query}`;
   const checkout = useHealthCartCheckout(isUserLoggedIn, memberId, id => {
@@ -78,16 +82,14 @@ export default function HealthDetailCart({ item, facility, design, children }: P
     setConfirmChange(false);
   }
   function actions(primaryClass: string) {
-    const inCart = selected || included;
-    return <button className={inCart ? `${primaryClass} ${styles.cartAction}` : primaryClass} type="button" data-detail-purchase data-health-cart-action={inCart || undefined}
-      disabled={!inCart && (!Number.isFinite(item.price) || item.price < 0)}
-      aria-haspopup={inCart || changeCentre || replacedPackage ? "dialog" : undefined}
+    return <HealthCartItemButton item={item} selected={selected} included={included} className={`${primaryClass} ${styles.cartAction}`}
+      data-detail-purchase aria-haspopup={changeCentre || replacedPackage ? "dialog" : undefined}
       onClick={event => {
-        if (inCart) return openCart(event.currentTarget);
+        if (selected) { updateCart(ids.filter(id => id !== item.id)); return; }
         origin.current = event.currentTarget.getBoundingClientRect();
         if (changeCentre || replacedPackage) setConfirmChange(true);
         else add();
-      }}>{inCart && <HealthCartGlow />}{inCart ? "View cart" : replacedPackage ? "Switch package" : "Add to cart"}</button>;
+      }} />;
   }
   function updateCart(nextIds: string[]) {
     rememberSelection({ facilityId: centre.id, ids: nextIds, memberId });
@@ -102,16 +104,16 @@ export default function HealthDetailCart({ item, facility, design, children }: P
     <span className={styles.view}>View</span>
   </button>;
   return <>
-    {children({ purchase: actions, status: included ? "included" : selected ? "selected" : undefined, summary, countLabel, subtotal })}
+    {children({ purchase: actions, status: included ? "included" : selected ? "selected" : undefined, summary })}
     <span className={styles.announcement} role="status">{selected ? `${item.name} is in your cart.` : ""}</span>
-    {open && !checkout.dialog && <HealthVisitPlan onMemberSelected={checkout.onReview} centred={design === "10"} items={cart} centre={centre.name} centrePhoto={centre.photoSrc} memberControl={memberId && <HealthMemberSelection cartHeader identity={checkout.identity} hasCart={cart.length > 0} />}
+    {open && !checkout.dialog && <HealthVisitPlan onMemberSelected={checkout.onReview} centred={cartPreview === "centred"} previewSwitch={cartPreview && <HealthCartPreview layout={cartPreview} floating />} items={cart} centre={centre.name} centrePhoto={centre.photoSrc} memberControl={memberId && <HealthMemberSelection cartLayout={cartPreview ?? "drawer"} identity={checkout.identity} hasCart={cart.length > 0} />}
       nextStep={checkout.nextStep} onContinue={checkout.start} onClose={() => setOpen(false)} onRemove={id => updateCart(ids.filter(value => value !== id))}
       onClear={() => updateCart([])} backLabel={item.kind === "package" ? "Back to package details" : "Back to test details"}
       onBrowse={() => { setOpen(false); router.push(listingHref); }} />}
     {confirmChange && changeCentre && <HealthCartChangeDialog change={{ kind: "centre", name: facility.name, count: cart.length }}
       onKeep={() => setConfirmChange(false)} onConfirm={add} />}
     {confirmChange && replacedPackage && <HealthCartChangeDialog change={{ kind: "package", current: replacedPackage, next: item,
-      hasExtraTests: cart.length > 1, message: nextSelection().message, design: "8" }} onKeep={() => setConfirmChange(false)} onConfirm={add} />}
+      hasExtraTests: cart.length > 1, message: nextSelection().message }} onKeep={() => setConfirmChange(false)} onConfirm={add} />}
     {checkout.dialog}
     {flight && <HealthCartFlight flight={flight} active={selected && !open} onFinish={finishFlight} showArtwork />}
   </>;

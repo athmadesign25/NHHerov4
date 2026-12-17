@@ -207,3 +207,75 @@ test("an unpriced detail return from another centre keeps the existing cart and 
   assert.equal(result.facilityId, selected.facilityId);
   assert.deepEqual(result.ids, [selected.id]);
 });
+
+const { offeringKey, cityCatalogue, planAddition, visitOptions } = await import("../src/features/health-checkups/design12/cityCatalogue.ts");
+
+test("city pricing quotes the cheapest complete visit and a package selects its own centre", () => {
+  const a = item("prestige-aldolase");
+  const b = { ...a, id: "b-ald", facilityId: "electronic-city", price: 500, slug: "aldolase" };
+  const c = { ...item("prestige-cbc"), slug: "cbc", price: 100 };
+  const d = { ...c, id: "b-cbc", facilityId: b.facilityId, price: 1100 };
+  const pkg = { ...item("prestige-vital-care"), includedTestIds: [c.id] };
+  const model = cityCatalogue("bangalore", FACILITIES, [{ ...a, slug: "aldolase", price: 900 }, b, c, d, pkg]);
+  const keys = [offeringKey(b), offeringKey(d)];
+  const visits = visitOptions(model, keys);
+  assert.deepEqual(visits.map(visit => visit.total), [1000, 1600]);
+  const added = planAddition(model, keys, model.offerings.get(pkg.id));
+  assert.deepEqual(added.covered, [c.name]);
+  assert.deepEqual(added.displaced, []);
+  assert.deepEqual(visitOptions(model, added.keys).map(visit => visit.facility.id), [pkg.facilityId]);
+  assert.equal(visitOptions(model, added.keys.filter(key => key !== pkg.id)).length, 2);
+});
+
+test("city cart rejects incompatible tests and discloses every item displaced by a package", () => {
+  const a = item("prestige-cbc"), b = item("electronic-city-aldolase"), pkg = item("prestige-vital-care");
+  const model = cityCatalogue("bangalore", FACILITIES, [a, b, pkg]);
+  const first = [offeringKey(b)];
+  const blocked = planAddition(model, first, model.offerings.get(offeringKey(a)));
+  assert.match(blocked.error, /separate visit/);
+  assert.deepEqual(blocked.keys, first);
+  const replacement = planAddition(model, first, model.offerings.get(pkg.id));
+  assert.deepEqual(replacement.displaced, [b.name]);
+  assert.deepEqual(replacement.keys, [pkg.id]);
+  assert.equal(cityCatalogue("unknown", FACILITIES, [a]).offerings.size, 0);
+});
+
+
+test("city search ranks an exact test and groups only verified package inclusions", async () => {
+  const { citySearchGroups } = await import("../src/features/health-checkups/design12/citySearch.ts");
+  const cbc = item("prestige-cbc");
+  const linked = { ...item("prestige-vital-care"), inclusions: [] };
+  const mention = { ...linked, id: "mention", name: "CBC follow-up", includedTestIds: [], description: "Ask about CBC" };
+  const wrongCentre = { ...linked, id: "elsewhere", facilityId: "elsewhere" };
+  const groups = citySearchGroups([mention, linked, wrongCentre, cbc], " cBc ", ITEMS);
+  assert.deepEqual(groups.map(group => [group.label, group.items.map(entry => entry.id)]), [
+    ["Lab tests", [cbc.id]], ["Packages that include CBC", [linked.id]], ["Health packages", [mention.id]],
+  ]);
+  const source = SOURCE_ITEMS.find(entry => entry.name === "Procalcitonin (pct )");
+  assert.ok(source);
+  assert.equal(citySearchGroups([source], "PCT", SOURCE_ITEMS)[0].items[0], source);
+  assert.deepEqual(citySearchGroups([mention], "aldolase", ITEMS), []);
+});
+
+test("centre discovery uses location, last booked centre and PTP fallback", async () => {
+  const { nearestHealthUnit, fallbackHealthUnit } = await import("../src/features/health-checkups/design13/unitCatalogue.ts");
+  assert.equal(nearestHealthUnit({ latitude: 12.9081, longitude: 77.6435, accuracy: 10 }).id, "1011");
+  assert.equal(fallbackHealthUnit(undefined, "2015").id, "2015");
+  assert.equal(fallbackHealthUnit(undefined, "obsolete").id, "prestige");
+  assert.equal(fallbackHealthUnit().unitCode, "6024");
+});
+
+test("Health City referrals retain the package price and fulfilment unit and keep tests local", async () => {
+  const { unitCatalogue } = await import("../src/features/health-checkups/design13/unitCatalogue.ts");
+  const { visitOptions } = await import("../src/features/health-checkups/design12/cityCatalogue.ts");
+  for (const id of ["1001", "1002"]) {
+    const model = unitCatalogue(FACILITIES.find(facility => facility.id === id));
+    const offers = Array.from(model.offerings.values());
+    assert.ok(offers.every(offer => offer.item.kind !== "test" || offer.item.facilityId === id));
+    const referral = offers.find(offer => offer.item.facilityId === "1020");
+    assert.ok(referral);
+    const [visit] = visitOptions(model, [referral.key]);
+    assert.equal(visit.facility.id, "1020");
+    assert.equal(visit.total, referral.item.price);
+  }
+});

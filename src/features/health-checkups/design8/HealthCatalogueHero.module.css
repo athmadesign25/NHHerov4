@@ -199,6 +199,7 @@
   --rail-hero-fill: var(--navy-900);
   --rail-light-fill: var(--color-bg-card);
   --rail-fill: color-mix(in srgb, var(--rail-hero-fill), var(--rail-light-fill) var(--rail-light));
+  --rail-icon-ink: color-mix(in srgb, var(--white), var(--slate-700) var(--rail-text-mix));
   --rail-ink: color-mix(in srgb, var(--white), var(--color-text) var(--rail-text-mix));
   --rail-line: color-mix(in srgb, var(--dyn-search-border), var(--color-border) var(--rail-light));
 }
@@ -220,7 +221,17 @@
   }
   .blended .search form :is(button, input) { color: inherit; }
   .blended .search form button[type="submit"], .blended .actions > button {
-    color: color-mix(in srgb, var(--white), var(--slate-700) var(--rail-text-mix));
+    color: var(--rail-icon-ink);
+  }
+  .blended[data-sectioned] .search form button[type="button"]:enabled:active {
+    color: var(--search-hint-accent);
+  }
+  @media (hover: hover) {
+    .blended[data-sectioned] .search form button[type="button"]:enabled:hover {
+      color: var(--search-hint-accent);
+      background-color: transparent;
+    }
+    .blended[data-sectioned] .search form button[type="button"]:enabled:hover svg { stroke-width: 2.5; }
   }
   .blended .actions > button:focus-visible {
     outline: var(--space-2) solid var(--rail-ink); outline-offset: var(--space-2);
@@ -315,4 +326,83 @@
   .photo { animation: photoIn var(--duration-slow) var(--ease-out); }
   .railSurface { transition: background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out); }
   @keyframes photoIn { from { opacity: .65; } }
+}
+@media (min-width: 768px) {
+  .catalogue[data-sectioned] .filterBar { display: contents; }
+  .catalogue[data-sectioned] .focus { grid-area: filters / content / items / edge; padding-top: var(--space-12); }
+}
+@media (max-width: 767px) {
+  .catalogue[data-sectioned] { grid-template-rows: [title] auto [search actions] auto [filters] auto [items] auto; }
+  .catalogue[data-sectioned] .search {
+    grid-area: search / content / filters / actions;
+    position: sticky; top: var(--pin-top);
+    margin-inline-end: var(--space-8); padding-block: var(--rail-top) var(--rail-bottom);
+  }
+}
+
+.scopeSlot, .scopedControls { display: contents; }
+@media (max-width: 1023px) {
+  .catalogue[data-sectioned][data-browsing] {
+    grid-template-rows: [title] auto [location] auto [search actions] auto [filters] auto [items] auto;
+  }
+  .catalogue[data-sectioned][data-browsing] .heading { grid-row-end: location; }
+  .scopeLocation { grid-area: location / content / search / edge; min-width: 0; position: relative; }
+  .scopeLocation:focus-within { z-index: 6; }
+}
+@media (min-width: 1024px) {
+  .scopeSlot {
+    display: flex;
+    grid-area: search / content / filters / actions;
+    position: sticky;
+    top: var(--pin-top);
+    z-index: 3;
+    align-items: center;
+    min-width: 0;
+    margin-inline-end: var(--space-16);
+    padding-block: var(--rail-top) var(--rail-bottom);
+  }
+  .scopeSlot:focus-within { z-index: 5; }
+  .scopedControls {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    border: var(--space-1) solid var(--rail-line);
+    border-radius: var(--radius-full);
+    background: var(--rail-fill);
+    --centre-trigger-ink: var(--rail-ink);
+    --centre-pin-ink: var(--rail-icon-ink);
+    --centre-distance-fill: color-mix(in srgb, rgba(var(--white-rgb), .16), var(--color-distance-pill-bg) var(--rail-light));
+  }
+  .scopeLocation {
+    display: flex;
+    align-items: center;
+    max-width: 45%;
+    min-width: 0;
+    padding-inline: var(--space-16) var(--space-12);
+    position: relative;
+  }
+  .scopeLocation > [data-health-location] { flex: 0 1 auto; }
+  .scopeLocation::after {
+    content: "";
+    position: absolute;
+    inset-inline-end: 0;
+    height: var(--space-24);
+    border-inline-end: var(--space-1) solid var(--rail-line);
+    pointer-events: none;
+  }
+  .scopedControls .search { position: relative; top: auto; flex: 1; margin: 0; padding: 0; }
+  .scopedControls .search form {
+    background: transparent;
+    border-color: transparent;
+    min-height: calc(var(--space-48) - var(--space-2));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .blended .scopedControls .search form:is(:hover, :focus-within) { border-color: transparent; }
+  .scopedControls:has(form input:focus) { border-color: var(--centre-trigger-ink); }
+  @media (hover: hover) { .scopedControls:hover { border-color: var(--centre-trigger-ink); } }
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+    .scopedControls { backdrop-filter: blur(var(--space-20)) saturate(140%); -webkit-backdrop-filter: blur(var(--space-20)) saturate(140%); }
+  }
 }

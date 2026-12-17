@@ -4,6 +4,16 @@
   border-radius: var(--radius-full);
   background: var(--slate-100);
 }
+.toggle[data-catalogue] {
+  --hero-selection-fill: var(--color-primary);
+  --hero-selection-ink: var(--color-text-inverse);
+  --hero-tab-ink: var(--color-text-secondary);
+  --hero-control-ink: var(--color-text);
+  --hero-selection-shadow: var(--elevation-1);
+  width: fit-content;
+  max-width: 100%;
+}
+.toggle[data-catalogue] + * { margin-block-start: var(--space-12); }
 .track { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); isolation: isolate; }
 .track::before {
   content: "";

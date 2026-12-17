@@ -26,8 +26,8 @@ function revealDate(strip: HTMLDivElement | null, button: HTMLButtonElement) {
   }
 }
 
-export default function HealthSlotPicker({ item, centre, initialDate, initialTime, onSave, onClose }: {
-  item: HealthItem; centre: string; initialDate: string; initialTime: string;
+export default function HealthSlotPicker({ item, centre, centreId, initialDate, initialTime, onSave, onClose }: {
+  item: HealthItem; centre: string; centreId?: string; initialDate: string; initialTime: string;
   onSave: (date: string, time: string) => void; onClose: () => void;
 }) {
   const id = useId();
@@ -37,8 +37,8 @@ export default function HealthSlotPicker({ item, centre, initialDate, initialTim
   const months = useMemo(() => [...new Set(dates.map(value => value.slice(0, 7)))], [dates]);
   const [date, setDate] = useState(dates.includes(initialDate) ? initialDate : dates[0]);
   const [time, setTime] = useState(initialTime);
-  const slots = getHealthSlots(date);
-  const nextDate = slots.length ? undefined : dates.find(day => day > date && getHealthSlots(day).length > 0);
+  const slots = getHealthSlots(date, undefined, centreId);
+  const nextDate = slots.length ? undefined : dates.find(day => day > date && getHealthSlots(day, undefined, centreId).length > 0);
   const dateStrip = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: false, end: true });
   const [activeMonth, setActiveMonth] = useState(months[0]);
@@ -68,14 +68,14 @@ export default function HealthSlotPicker({ item, centre, initialDate, initialTim
 
   function chooseDate(day: string) {
     setDate(day);
-    setTime(day === initialDate && getHealthSlots(day).includes(initialTime) ? initialTime : "");
+    setTime(day === initialDate && getHealthSlots(day, undefined, centreId).includes(initialTime) ? initialTime : "");
   }
 
   const scrollDates = (direction: number) => dateStrip.current?.scrollBy({ left: direction * dateStrip.current.clientWidth * .75, behavior: reduced ? "instant" : "smooth" });
 
   const footer = <div className={styles.slotActions}>
     <button type="button" className={guidedSummaryStyles.primary} disabled={!slots.includes(time)} onClick={event => {
-      if (getHealthSlots(date).includes(time)) dismissBookingSheet(event.currentTarget.closest("dialog"), () => onSave(date, time));
+      if (getHealthSlots(date, undefined, centreId).includes(time)) dismissBookingSheet(event.currentTarget.closest("dialog"), () => onSave(date, time));
       else setTime("");
     }}>Confirm time</button>
   </div>;
@@ -94,7 +94,7 @@ export default function HealthSlotPicker({ item, centre, initialDate, initialTim
               <span className={styles.monthMarker} aria-hidden>{monthLabel(month)}</span>
               {dates.filter(value => value.startsWith(month)).map(value => {
                 const day = new Date(`${value}T12:00:00Z`);
-                const available = getHealthSlots(value).length > 0;
+                const available = getHealthSlots(value, undefined, centreId).length > 0;
                 return <button type="button" key={value} data-date={value} data-unavailable={!available || undefined} aria-pressed={value === date} aria-current={value === healthDateKey(new Date()) ? "date" : undefined} aria-label={`${formatBookingDate(value)}${available ? "" : ", no slots available"}`} onFocus={event => revealDate(dateStrip.current, event.currentTarget)} onClick={() => chooseDate(value)}><span>{day.toLocaleDateString("en-IN", { weekday: "short", timeZone: "UTC" })}</span><strong>{day.getUTCDate()}</strong></button>;
               })}
             </div>)}

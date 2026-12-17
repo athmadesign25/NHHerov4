@@ -1,7 +1,8 @@
 "use client";
 
+import HealthCartItemButton from "./HealthCartItemButton";
+
 import Image from "next/image";
-import SelectionMark from "@/components/ui/SelectionMark";
 import { Check, FlaskConical, Clock3, HeartPulse } from "lucide-react";
 import { money, type HealthItem } from "./catalog";
 import styles from "./HealthItemCard.module.css";
@@ -43,10 +44,8 @@ export default function HealthItemCard({ item, selected, included, eager = false
     <footer className={styles.footer}>
       <strong>{hasPrice ? money(item.price) : "Price not listed"}</strong>
       <div className={styles.actions}>
-        {selected && <span className={styles.selected}><SelectionMark selected />Selected</span>}
-        <button type="button" className={selected ? styles.remove : styles.add} disabled={included || (!hasPrice && !selected)} onClick={event => onAdd(event.currentTarget)} aria-label={included ? `${item.name} is included in your package` : `${selected ? "Remove" : "Select"} ${item.name}`}>
-          {included ? "Included" : selected ? "Remove" : isPackage ? "Select package" : "Add test"}
-        </button>
+        <HealthCartItemButton item={item} selected={selected} included={included} className={styles.add}
+          onClick={event => onAdd(event.currentTarget)} />
       </div>
     </footer>
   </article>;

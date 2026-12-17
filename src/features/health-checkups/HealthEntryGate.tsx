@@ -1,6 +1,8 @@
 "use client";
+import { isCityCatalogueDesign } from "./healthDesigns";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import type { CitySelection } from "./design12/cityCatalogue";
 import { usePathname } from "next/navigation";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
 import { HealthMemberContext, type HealthSelection } from "./HealthMemberContext";
@@ -25,6 +27,8 @@ export default function HealthEntryGate({ children }: { children: ReactNode }) {
 function HealthVisit({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [selection, rememberSelection] = useState<HealthSelection | null>(null);
+  const [citySelection, setCitySelection] = useState<CitySelection>({ city: "", keys: [], memberId: null });
+  const [unitSelection, setUnitSelection] = useState<CitySelection>({ city: "", keys: [], memberId: null });
   const pathname = usePathname();
   const detailAddOrigin = useRef<{ id: string; bounds: DOMRectReadOnly } | null>(null);
   const rememberAddOrigin = useCallback((id: string, bounds: DOMRectReadOnly) => {
@@ -38,10 +42,11 @@ function HealthVisit({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Detail routes own their entry scroll and preserve links to specific sections.
     if (pathname?.startsWith("/health-checkups/") && document.querySelector("[data-profile-hero-boundary]")) return;
+    if (pathname === "/health-checkups" && isCityCatalogueDesign(new URLSearchParams(window.location.search).get("design")) && (window.location.hash.startsWith("#health-card-") || ["#lab-tests", "#health-packages", "#packages-including-test"].includes(window.location.hash))) return;
     const frame = requestAnimationFrame(scrollHealthToTop);
     return () => cancelAnimationFrame(frame);
   }, [pathname]);
-  return <HealthMemberContext.Provider value={{ rememberAddOrigin, takeAddOrigin, ready, confirmMember: () => setReady(true), selection, rememberSelection }}>
+  return <HealthMemberContext.Provider value={{ unitSelection, setUnitSelection, citySelection, setCitySelection, rememberAddOrigin, takeAddOrigin, ready, confirmMember: () => setReady(true), selection, rememberSelection }}>
     {children}
   </HealthMemberContext.Provider>;
 }

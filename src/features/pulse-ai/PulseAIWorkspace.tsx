@@ -1,5 +1,6 @@
 "use client";
 
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import { MOCK_DOCTORS, type Doctor } from "./doctorCards";
 import LoginModal from "@/features/auth/LoginModal";
@@ -1319,7 +1320,7 @@ function NoDataOrganCard({ organName }: { organName: string }) {
         <div className={styles.specialistRecNote}>
           Complete a health checkup or upload your reports to get personalized insights for {organName}.
         </div>
-        <button className={styles.consultBtn} onClick={() => router.push("/health-checkups")}>Explore packages</button>
+        <button className={styles.consultBtn} onClick={() => router.push(healthCatalogueEntry("package"))}>Explore packages</button>
       </div>
     </div>
   );
@@ -1413,7 +1414,7 @@ function OrganCard({ organ, onViewFindings, onConsult }: {
             </div>
           </div>
           <div className={styles.specialistRecNote}>{organ.recommendation}</div>
-          <button className={styles.consultBtn} onClick={isGood ? () => router.push("/health-checkups") : onConsult}>{isGood ? "Explore packages" : "Consult"}</button>
+          <button className={styles.consultBtn} onClick={isGood ? () => router.push(healthCatalogueEntry("package")) : onConsult}>{isGood ? "Explore packages" : "Consult"}</button>
         </div>
       </div>
     </div>
@@ -3779,7 +3780,7 @@ function Workspace({
 
     // Explicit checkup/test booking intent opens its own journey.
     if (/\b(book|explore|find)\b.*\b(health[ -]?checkups?|health packages?|lab tests?)\b/i.test(text)) {
-      router.push(/\blab tests?\b/i.test(text) ? "/health-checkups?tab=tests" : "/health-checkups");
+      router.push(healthCatalogueEntry(/\blab tests?\b/i.test(text) ? "test" : "package"));
       return;
     }
 

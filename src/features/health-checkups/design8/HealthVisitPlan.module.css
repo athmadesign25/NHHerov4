@@ -89,6 +89,11 @@
   }
 }
 
+@media (max-width: 639px) {
+  :global([data-health-design="13"]) .testGrid,
+  :global([data-health-design="14"]) .testGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
 .planButton {
   position: relative;
   display: inline-grid;
