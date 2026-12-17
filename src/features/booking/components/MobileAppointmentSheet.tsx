@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import { bookingScreenReady } from "../shared/bookingScreenMotion";
+import { BookingFocusGlow } from "./BookingFocus";
 import useBookingFocus from "./useBookingFocus";
 import styles from "./MobileAppointmentSheet.module.css";
 
@@ -58,6 +59,7 @@ export default function MobileAppointmentSheet({ children, labelledBy, onClose, 
           event.preventDefault(); onClose();
         }
       }}>
+      {hasOpened && present && !suspended && <BookingFocusGlow />}
       {children}
     </motion.section>
     </>, document.body);
