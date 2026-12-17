@@ -79,6 +79,9 @@
   max-width: calc(var(--space-96) * 5);
 }
 
+/* Reveal the raised doctor badge above the top edge of its booking surface. */
+.stage:has([data-slot-layout="3"]) :is(.surface, .perimeter) { inset-block-start: var(--space-32); }
+
 .positioner:has([data-appointment-members="add"]) {
   max-width: calc(var(--space-128) * 6);
 }
@@ -104,6 +107,16 @@
   .surface { background: Canvas; border-color: CanvasText; }
 }
 
+.stage:has([data-doctor-shape]) { clip-path: var(--slot-silhouette); }
+.stage:has([data-doctor-shape]) :is(.surface, .perimeter) { inset: 0; }
+.stage:has([data-doctor-shape]) .surface {
+  border: 0;
+  background: var(--color-bg-card);
+  box-shadow: none;
+}
+.positioner:has([data-doctor-shape]) {
+  filter: drop-shadow(0 var(--space-8) var(--space-20) rgba(var(--navy-900-rgb), .16));
+}
 .positioner:has([data-portrait-panel]) {
   width: min(calc(100% - var(--booking-dock-gutter) * 2), calc(var(--space-128) * 8));
 }

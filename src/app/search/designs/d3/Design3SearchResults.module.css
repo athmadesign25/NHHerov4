@@ -22,15 +22,8 @@
   .page.doctorPage:is([data-design="d20"], [data-design="d21"]) [data-d3-search-bar]::before {
     top: 0;
     bottom: calc(-1 * var(--doctor-results-top-gap));
-    --toolbar-glass-mask: linear-gradient(to bottom,
-      transparent,
-      var(--white) var(--space-16),
-      var(--white) calc(100% - var(--space-24)),
-      rgba(var(--white-rgb), 0.8) calc(100% - var(--space-16)),
-      rgba(var(--white-rgb), 0.3) calc(100% - var(--space-8)),
-      transparent);
-    -webkit-mask-image: var(--toolbar-glass-mask);
-    mask-image: var(--toolbar-glass-mask);
+    -webkit-mask-image: var(--listing-toolbar-glass-mask);
+    mask-image: var(--listing-toolbar-glass-mask);
   }
 }
 @media (max-width: 768px) {

@@ -276,7 +276,7 @@ test("clear all immediately removes applied refinements while preserving search 
   assert.equal(cleared.toString(), "design=d21&discoveryPreview=v1&q=heart&location=Bangalore");
   assert.equal(applied.toString(), original);
   const url = doctorListingUrl("/book-an-appointment/cardiologist/bangalore", cleared);
-  assert.equal(url, "/search/doctors?design=d21&q=heart&location=Bangalore");
+  assert.equal(url, "/search/doctors?design=d21&discoveryPreview=v1&q=heart&location=Bangalore");
   assert.equal(resetAllMobileFiltersParams(cleared).toString(), cleared.toString());
 });
 

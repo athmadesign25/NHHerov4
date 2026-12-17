@@ -1,6 +1,6 @@
 "use client";
 
-import SelectionTick from "@/components/ui/SelectionTick";
+import SelectionMark from "@/components/ui/SelectionMark";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Search, X } from "lucide-react";
 import { design21FilterSearchGroups, type FilterSearchOption } from "@/features/search/design21FilterSearch";
@@ -134,7 +134,7 @@ export default function FilterSearch({ value, onChange, filters, onFiltersChange
           {group.options.map(option => <div key={option.id} id={optionId(options.indexOf(option))} role="option"
             aria-selected={option.selected} className={styles.option} data-active={active === option.id || undefined}
             onMouseDown={event => event.preventDefault()} onClick={() => select(option)}>
-            <span className={styles.check} aria-hidden><SelectionTick selected={option.selected} /></span>
+            <SelectionMark selected={option.selected} />
             <span className={styles.optionLabel}>{option.label}</span>
           </div>)}
         </div>)}

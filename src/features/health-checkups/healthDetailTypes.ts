@@ -1,4 +1,5 @@
-import type { HealthDesign } from "./healthDesigns";
+import type { HealthCatalogueType } from "@/lib/healthCatalogueEntry";
+import { isCityCatalogueDesign, type HealthCartLayout, type HealthDesign } from "./healthDesigns";
 
 /** Master detail schema. Captured source content and labelled demo enrichment stay separate. */
 export interface HealthTestGroup {
@@ -45,9 +46,12 @@ export interface HealthDetailSource {
   details?: HealthItemDetails;
 }
 
-export function healthItemDetailHref(item: HealthDetailSource, design?: HealthDesign): string {
+export function healthItemDetailHref(item: HealthDetailSource, design?: HealthDesign, cartPreview?: HealthCartLayout, city?: string, catalogueType?: HealthCatalogueType): string {
   const query = new URLSearchParams();
+  if (isCityCatalogueDesign(design) && catalogueType) query.set("tab", catalogueType === "test" ? "tests" : "packages");
+  if (isCityCatalogueDesign(design) && city) query.set("city", city);
   if (design) query.set("design", design);
+  if (cartPreview) query.set("cartPreview", cartPreview);
   if (item.unitCode) query.set("unitCode", item.unitCode);
   if (item.code) query.set("code", item.code);
   // An explicit ID disambiguates facility-specific records with the same slug.

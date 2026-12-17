@@ -59,7 +59,7 @@ export default function BenefitsDialog({ kind, fee, discountCode, sponsorshipId,
   }, []);
 
   const confirmOffer = (label: string, saving: string, sponsorId?: SponsorshipId) => {
-    if (context === "appointment" && dialog.current) {
+    if (dialog.current) {
       setApplied({ kind, label, saving, sponsorId, origin: dialog.current.getBoundingClientRect() });
     } else {
       close();

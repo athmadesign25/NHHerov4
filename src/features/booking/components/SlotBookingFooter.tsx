@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import { duration, ease } from "@/lib/motion";
 import type { AppointmentSelection } from "../design7/model";
 import { formatBookingDate } from "../format";
@@ -18,6 +18,7 @@ interface Props {
   sheet?: boolean;
   hidden?: boolean;
   className: string;
+  doctorContext?: ReactNode;
   footerRef?: Ref<HTMLElement>;
   buttonRef?: Ref<HTMLButtonElement>;
   layoutId?: string;
@@ -27,12 +28,13 @@ interface Props {
 const transition = { layout: { duration: duration.emphasis, ease: ease.out } };
 
 export default function SlotBookingFooter({ selection, price, label, disabled, onContinue,
-  showOnwards = true, sheet, hidden, className, footerRef, buttonRef, layoutId, cardId }: Props) {
+  showOnwards = true, sheet, hidden, className, doctorContext, footerRef, buttonRef, layoutId, cardId }: Props) {
   const reduced = useReducedMotion();
   const projectCard = Boolean(cardId && !reduced);
   return <motion.footer ref={footerRef} hidden={hidden} data-appointment-summary
     className={`${className} ${styles.footer}`} layoutId={reduced ? undefined : layoutId} transition={transition}>
-    <div className={styles.row} data-sheet={sheet || undefined}>
+    {doctorContext}
+    <div className={styles.row} data-slot-booking-action data-sheet={sheet || undefined}>
       <div className={styles.details}>
         <motion.div className={styles.price} layout={projectCard ? "position" : false}
           layoutId={projectCard ? `d20-fee-${cardId}` : undefined} transition={transition}>

@@ -2,6 +2,8 @@
 
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
+import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -193,7 +195,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
         <main className={styles.mainLayoutContainer}>
           {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
           <ClinicalAtAGlanceCard
-            bookingHref={`/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`}
+            bookingHref={specialityBookingEntry(detail.specialitySlug)}
             secondOpinionHref="/book-an-appointment?flow=second-opinion"
             theme="dynamic"
           />
@@ -377,7 +379,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
           text: "Call for home collection",
         }}
         secondaryBtn={{
-          href: "/health-checkups",
+          href: healthCatalogueEntry("package"),
           text: "Explore Health Packages",
         }}
         phoneText="Diagnostics Helpline: 1800 309 0309"

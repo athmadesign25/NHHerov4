@@ -85,7 +85,7 @@ function DesktopDialog({ children, doctorId, labelledBy, onClose, suspended, sho
             exit={{ opacity: 0, transition: { duration: reduced ? 0 : duration.fast } }}
             transition={{ duration: reduced ? 0 : duration.base, delay: reduced ? 0 : duration.instant, ease: ease.out }}
             onKeyDown={event => {
-              if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector(':popover-open, dialog[open], [role="dialog"][aria-modal="true"]:not([data-booking-focus])')) {
+              if (event.key === "Escape" && !event.defaultPrevented && !document.querySelector(':popover-open:not([data-slot-preview-switch]), dialog[open], [role="dialog"][aria-modal="true"]:not([data-booking-focus])')) {
                 event.preventDefault();
                 onClose();
               }

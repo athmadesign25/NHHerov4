@@ -25,8 +25,8 @@
   .searchBar::before {
     bottom: calc(var(--sp-6) * -1);
     background: color-mix(in srgb, var(--color-bg) 62%, transparent);
-    backdrop-filter: blur(calc(var(--sp-2) + var(--sp-1) / 2));
-    -webkit-backdrop-filter: blur(calc(var(--sp-2) + var(--sp-1) / 2));
+    backdrop-filter: blur(var(--listing-toolbar-blur));
+    -webkit-backdrop-filter: blur(var(--listing-toolbar-blur));
     mask-image: linear-gradient(180deg, var(--color-text-inverse) calc(100% - var(--sp-6)), color-mix(in srgb, var(--color-text-inverse) 82%, transparent) calc(100% - var(--sp-5)), color-mix(in srgb, var(--color-text-inverse) 35%, transparent) calc(100% - var(--sp-3)), color-mix(in srgb, var(--color-text-inverse) 6%, transparent) calc(100% - var(--sp-1)), transparent);
     -webkit-mask-image: linear-gradient(180deg, var(--color-text-inverse) calc(100% - var(--sp-6)), color-mix(in srgb, var(--color-text-inverse) 82%, transparent) calc(100% - var(--sp-5)), color-mix(in srgb, var(--color-text-inverse) 35%, transparent) calc(100% - var(--sp-3)), color-mix(in srgb, var(--color-text-inverse) 6%, transparent) calc(100% - var(--sp-1)), transparent);
   }

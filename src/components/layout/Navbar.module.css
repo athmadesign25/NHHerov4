@@ -90,10 +90,8 @@
   transition: opacity var(--duration-slow) var(--ease-out);
 }
 
-.mobileLogoDefault { opacity: 1; }
-.mobileLogoWhite { opacity: 0; }
-.mobileLogoContainer[data-theme="dark"] .mobileLogoDefault { opacity: 0; }
-.mobileLogoContainer[data-theme="dark"] .mobileLogoWhite { opacity: 1; }
+.brandLogo { opacity: calc(1 - var(--nav-white-logo-opacity, 0)); }
+.whiteLogo { opacity: var(--nav-white-logo-opacity, 0); }
 
 @media (prefers-reduced-motion: reduce) {
   .mobileLogoImg { transition: none; }

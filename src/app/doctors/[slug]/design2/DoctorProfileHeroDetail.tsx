@@ -5,7 +5,7 @@ import { AnimatePresence } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import DoctorDetailsSheet, { useDoctorDetailsSheet } from "@/app/search/designs/d20/DoctorDetailsSheet";
 import sheetStyles from "@/app/search/designs/d20/DoctorDetailsSheet.module.css";
-import profileStyles from "./DoctorProfileDesign2.module.css";
+import profileStyles from "@/components/ui/profile/ProfilePage.module.css";
 import styles from "./DoctorProfileHeroDetail.module.css";
 
 export default function DoctorProfileHeroDetail({ text, items, label, section, onNavigate, className = "" }: {

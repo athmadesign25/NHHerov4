@@ -334,7 +334,11 @@ export function design20ProfileEntryUrl(entry: string | null | undefined, doctor
     const source = match ? getDesign20DirectoryDoctor(decodeURIComponent(match[1])) : null;
     if (url.origin !== "https://nh.local" || !doctor || source?.id !== doctor.id) return undefined;
     const profileDesign = url.searchParams.get("profileDesign");
-    return `${doctorProfilePath(doctor)}${profileDesign === "1" || profileDesign === "2" ? `?profileDesign=${profileDesign}` : ""}`;
+    const preview = new URLSearchParams();
+    if (profileDesign === "1" || profileDesign === "2") preview.set("profileDesign", profileDesign);
+    const slotPreview = url.searchParams.get("slotPreview");
+    if (slotPreview === "1" || slotPreview === "2" || slotPreview === "3" || slotPreview === "3b" || slotPreview === "3c" || slotPreview === "3r" || slotPreview === "4" || slotPreview === "5" || slotPreview === "6") preview.set("slotPreview", slotPreview);
+    return doctorProfilePath(doctor) + (preview.size ? `?${preview}` : "");
   } catch { return undefined; }
 }
 
@@ -355,11 +359,15 @@ export function design20BackUrl(draft: Design15Draft, returnTo: string, bookingE
 }
 
 export function design20FlowUrl(draft: Design15Draft, returnTo: string, bookingEntry?: string | null, summaryDesign?: string | null): string {
-  const params = new URLSearchParams({ design: "d20", returnTo: design20ListingReturnTo(returnTo),
+  const listing = design20ListingReturnTo(returnTo);
+  const params = new URLSearchParams({ design: "d20", returnTo: listing,
     mode: draft.selection.mode, hospital: draft.selection.hospital, date: draft.selection.date });
   if (draft.selection.specialty) params.set("bookingSpecialty", draft.selection.specialty);
   const entry = design20ProfileEntryUrl(bookingEntry, draft.doctorId);
   if (entry) params.set("bookingEntry", entry);
+  const previewSource = new URL(entry ?? listing, "https://nh.local");
+  const slotPreview = previewSource.searchParams.get("slotPreview");
+  if (slotPreview === "1" || slotPreview === "2" || slotPreview === "3" || slotPreview === "3b" || slotPreview === "3c" || slotPreview === "3r" || slotPreview === "4" || slotPreview === "5" || slotPreview === "6") params.set("slotPreview", slotPreview);
   if (draft.receipt) {
     params.set("ref", draft.receipt.ref);
     return `/doctors/${encodeURIComponent(draft.doctorId)}/book/confirmation?${params}`;

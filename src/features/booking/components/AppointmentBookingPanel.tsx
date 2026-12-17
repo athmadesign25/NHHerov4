@@ -1,11 +1,11 @@
 "use client";
 
-import DoctorPortrait from "./DoctorPortrait";
+import CentredDoctorHeader from "./CentredDoctorHeader";
 import { design17PatientAvatar } from "../design17/patients";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import type { SavedPatient } from "../design14/patients";
 import SlotBookingFooter from "./SlotBookingFooter";
-import { useDesktopSlotViewport } from "./useMobileBookingSheet";
+import SlotPreviewSwitch, { useSlotHeaderPreview } from "./SlotPreviewSwitch";
 import AppointmentPatientRow from "./AppointmentPatientRow";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
@@ -22,7 +22,7 @@ import type { AppointmentAvailability, BookingDoctorSummary } from "@/features/b
 import BookingAvatar from "@/features/booking/shared/BookingAvatar";
 import { duration, ease } from "@/lib/motion";
 // Both entry points intentionally share the profile's existing visual styles.
-import presentation from "@/app/doctors/[slug]/DoctorProfileBooking.module.css";
+import presentation from "@/components/ui/profile/ProfileActionDock.module.css";
 import styles from "./AppointmentBookingPanel.module.css";
 
 export interface AppointmentBookingPanelProps {
@@ -71,10 +71,13 @@ export default function AppointmentBookingPanel({
   id, headingRef, actionRef, editActionRef, expanded = true, compactWhenEmpty = false, onOpen,
   secondaryAction, editingSlot = false, member, memberFeedback, onMemberChange, memberStep,
 }: AppointmentBookingPanelProps) {
-  const desktop = useDesktopSlotViewport() && !inMobileSheet;
-  const portraitPanel = desktop && expanded && !memberStep?.content;
+  const { layout: activePreview, choose: setChosenPreview, choice, shape, desktop } = useSlotHeaderPreview("2", inMobileSheet);
+  const planner = activePreview === "6";
+  const compactMobile = activePreview === "5" || planner;
+  const centred = activePreview === "3";
+  const portraitPanel = expanded && !memberStep?.content && choice === "4";
   const compactHeader = portraitPanel && !member;
-  const memberInHeader = !desktop && showDoctorImage && !inMobileSheet && !!member;
+  const memberInHeader = activePreview === "2" && showDoctorImage && !inMobileSheet && !!member;
   const identitySpecialty = selection.specialty ?? doctor.speciality;
   const generatedId = useId();
   const panelId = id ?? generatedId;
@@ -86,12 +89,12 @@ export default function AppointmentBookingPanel({
   const projectControls = !reduced && !inMobileSheet && !memberStep && !editingSlot;
   useLayoutEffect(() => {
     const element = root.current;
-    if (element && wasSelectingMember.current !== selectingMember && (!selectingMember || desktop) && !reduced) {
+    if (element && wasSelectingMember.current !== selectingMember && (!selectingMember || choice === "4") && !reduced) {
       element.dataset.slotReveal = "";
     }
     wasSelectingMember.current = selectingMember;
     return () => { if (element) delete element.dataset.slotReveal; };
-  }, [selectingMember, desktop, reduced]);
+  }, [selectingMember, choice, reduced]);
 
   useLayoutEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
@@ -152,26 +155,29 @@ export default function AppointmentBookingPanel({
 
   const memberIdentity = member && <div className={styles.identity} role="group" aria-label="Selected booking member">
     <BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials />
-    <AppointmentPatientRow inlineAction={inMobileSheet} changeLabel={portraitPanel ? "Change member" : "Change"} inHeader patient={member.patient} feedback={memberFeedback} busy={busy || !loaded} onChange={onMemberChange} />
+    <AppointmentPatientRow inlineAction={activePreview === "5"} changeLabel={portraitPanel || planner ? "Change member" : "Change"} inHeader patient={member.patient} feedback={memberFeedback} busy={busy || !loaded} onChange={onMemberChange} />
   </div>;
 
   const memberInSelector = !portraitPanel && !memberInHeader && member
-    ? inMobileSheet ? memberIdentity : <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} />
+    ? centred || compactMobile ? memberIdentity : <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} />
     : undefined;
 
-  return <div ref={root} className={styles.root} data-compact-mobile={inMobileSheet && expanded && !selectingMember || undefined}
+  return <div data-slot-layout={expanded && !selectingMember ? activePreview : undefined} ref={root} className={styles.root}
     onAnimationEnd={event => { if (event.target === event.currentTarget) delete event.currentTarget.dataset.slotReveal; }}
     data-appointment-booking-panel data-compact-empty={compactWhenEmpty && !expanded && !selection.time || undefined} data-expanded={expanded}>
     {editingSlot && <span id={`${panelId}-edit-title`} className={styles.srOnly}>Edit slot</span>}
-    {expanded && desktop && <DoctorPortrait preparing={selectingMember} name={doctor.name} image={doctor.img} specialty={identitySpecialty} id={`${panelId}-heading`} headingRef={headingRef} />}
+    {expanded && choice === "4" && <CentredDoctorHeader portraitPanel preparing={selectingMember} name={doctor.name} image={doctor.img} specialty={identitySpecialty} id={`${panelId}-heading`} headingRef={headingRef} />}
     <AnimatePresence initial={false} mode="popLayout">
       {expanded && <motion.div key="options" id={panelId}
         className={`${presentation.panel} ${styles.panel}`} data-appointment-options data-compact-header={compactHeader || undefined} layoutDependency={expanded} layout={projectControls ? "position" : false}
         initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : duration.base, ease: ease.out, layout: { duration: reduced ? 0 : duration.emphasis, ease: ease.out } }}>
         {!selectingMember && <header className={`${presentation.header} ${showDoctorImage ? styles.doctorHeader : ""}`} data-appointment-header data-booking-header={inMobileSheet ? "sheet" : "modal"}>
-          {portraitPanel ? memberIdentity : <div className={styles.headerIdentities} data-member-in-header={memberInHeader || undefined}>
-            {showDoctorImage ? <div className={styles.identity}>
+          {planner ? <div className={styles.plannerDate}>
+            <span>{editingSlot ? "Edit appointment" : "Choose an appointment"}</span>
+            <h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>{formatBookingDate(selection.date, "short")}</h2>
+          </div> : portraitPanel ? memberIdentity : <div className={styles.headerIdentities} data-member-in-header={memberInHeader || undefined}>
+            {centred ? <CentredDoctorHeader shape={shape} name={doctor.name} image={doctor.img} specialty={identitySpecialty} id={`${panelId}-heading`} headingRef={headingRef} /> : showDoctorImage ? <div className={styles.identity}>
               <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
               <div className={styles.identityText}>
                 <h2 id={`${panelId}-heading`} ref={headingRef} title={doctor.name} tabIndex={-1}>{doctor.name}</h2>
@@ -191,15 +197,20 @@ export default function AppointmentBookingPanel({
               {memberStep?.content ?? <>
                 <AppointmentSelector key={member?.id} entryHospital={entryHospital} preserveModeHeight showHospitalDirections walkInFooter={!inMobileSheet} doctor={doctor} selection={selection}
                   now={now} onChange={changeSelection} availability={availability} autoSelectFirst={loaded && autoSelectFirst} needsReplacementTime={needsReplacementTime}
-                  compactMobile={inMobileSheet} portraitPanel={portraitPanel} patientDetails={memberInSelector} />
+                  planner={planner} memberName={member?.patient.name} compactMobile={compactMobile} portraitPanel={portraitPanel} memberAboveHospital={centred} patientDetails={memberInSelector} />
               </>}
             </div>
           </div>
         </div>
       </motion.div>}
     </AnimatePresence>
+    {expanded && !selectingMember && <SlotPreviewSwitch mobileSheet={inMobileSheet} desktop={desktop} value={choice} onChange={setChosenPreview} />}
     {expanded && !inMobileSheet && !selectingMember && <footer className={styles.walkInFooter}><WalkInContact /></footer>}
     {expanded && !selectingMember && <SlotBookingFooter className={styles.summary} sheet={inMobileSheet}
+      doctorContext={planner ? <div className={styles.plannerDoctor}>
+        <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
+        <div><strong>{doctor.name}</strong><span>{identitySpecialty}</span></div>
+      </div> : undefined}
       selection={selection} price={price} showOnwards={showOnwards} disabled={disabled} onContinue={onContinue}
       buttonRef={actionRef} layoutId={projectControls ? `${panelId}-summary` : undefined}
       label={editingSlot ? (busy ? "Confirming…" : "Confirm") : (busy ? "Continuing…" : "Book appointment")} />}

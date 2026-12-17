@@ -5,6 +5,7 @@ import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
 import HeroParameters from "@/components/ui/HeroParameters";
 import { useState, useMemo, useEffect } from "react";
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -284,7 +285,7 @@ export default function HospitalsLibraryPage() {
           text: "Find a Specialist",
         }}
         secondaryBtn={{
-          href: "/health-checkups",
+          href: healthCatalogueEntry("package"),
           text: "Explore Health Packages",
         }}
         phoneText="Emergency Helpline: 1800 309 0309"

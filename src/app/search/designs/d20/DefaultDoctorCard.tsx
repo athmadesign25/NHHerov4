@@ -14,7 +14,7 @@ import { closestPreviewHospital, getDesign16HospitalPreview, nearestPreviewHospi
 import { design17BookingUrl } from "@/features/search/design17Booking";
 import { NH_HELPLINE } from "@/lib/contact";
 import { design17ProfileUrl } from "@/features/search/design17Profile";
-import ProfileShare from "./ProfileShare";
+import ProfileShare from "@/components/ui/profile/ProfileShare";
 import HospitalLocationMenu from "./HospitalLocationMenu";
 import HospitalLocationOption from "./HospitalLocationOption";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";

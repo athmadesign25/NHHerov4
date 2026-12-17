@@ -49,7 +49,7 @@ export function setDemoSession(next: boolean, firstMemberDemo?: boolean) {
         window[key].setItem("isLoggedIn", "true");
         window[key].setItem(SCENARIO_KEY, newPatientDemo ? "new-patient" : "returning");
       }
-      else { window[key].removeItem("isLoggedIn"); window[key].removeItem("userName"); window[key].removeItem(SCENARIO_KEY); }
+      else { window[key].removeItem("isLoggedIn"); window[key].removeItem("userName"); window[key].removeItem(SCENARIO_KEY); window[key].removeItem("nh:health:last-booked-unit"); }
     } catch { /* The current tab's in-memory sign-in remains available. */ }
   }
   window.dispatchEvent(new CustomEvent("login-state-changed", { detail: { signedIn: next } }));

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
 import type React from "react";
+import { libraryHeroControls } from "./libraryHeroControls";
 import {
   useMotionValue,
   useReducedMotion,

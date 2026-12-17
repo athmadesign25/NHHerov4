@@ -2,12 +2,11 @@
 
 import ProfileReadingList from "./ProfileReadingList";
 import DoctorProfileBackground from "./DoctorProfileBackground";
-import summaryStyles from "@/components/ui/ClinicalReviewedBySection.module.css";
+import ProfileIntroduction from "@/components/ui/profile/ProfileIntroduction";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
-import { useState } from "react";
 import { ArrowUpRight, ChevronDown } from "lucide-react";
 import type { CapturedDoctorProfile } from "@/features/search/doctorProfileSource";
-import styles from "./DoctorProfileDesign2.module.css";
+import styles from "@/components/ui/profile/ProfilePage.module.css";
 import sourceStyles from "./DoctorProfileSourceSections2.module.css";
 
 type Source = CapturedDoctorProfile;
@@ -81,27 +80,6 @@ function SourceText({ text }: { text: string }) {
   </div>;
 }
 
-function SourceBiography({ text }: { text: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const paragraphs = sourceText(text).split(/\n[\t ]*\n/).filter(paragraph => paragraph.trim());
-  const first = paragraphs[0] ?? "";
-  // Keep the first useful passage intact. Source biographies sometimes arrive
-  // as one long paragraph, so prefer a sentence boundary before a word break.
-  const sentenceEnds = [...first.slice(0, 600).matchAll(/[.!?](?=\s)/g)]
-    .map(match => (match.index ?? 0) + 1).filter(index => index >= 280);
-  const cutoff = first.length > 600 ? sentenceEnds.at(-1) ?? (Math.max(first.lastIndexOf(" ", 480), 0) || 480) : first.length;
-  const hasMore = cutoff < first.length || paragraphs.length > 1;
-  return <div className={sourceStyles.biography} data-expanded={expanded}>
-    <div id="profile-biography-text" className={`${styles.prose} ${sourceStyles.sourceText}`}>
-      <p className={summaryStyles.summaryLeadText}>{first.slice(0, cutoff)}<span hidden={!expanded}>{first.slice(cutoff)}</span></p>
-      {paragraphs.slice(1).map((paragraph, index) => <p key={index} hidden={!expanded}>{paragraph}</p>)}
-    </div>
-    {hasMore && <button type="button" className={sourceStyles.readMore} aria-expanded={expanded} aria-controls="profile-biography-text" onClick={() => setExpanded(value => !value)}>
-      <BookingActionLabel>{expanded ? "Show less" : "Read full biography"}</BookingActionLabel><ChevronDown size={16} aria-hidden />
-    </button>}
-  </div>;
-}
-
 function SourceItems({ items, sourceUrl }: { items: readonly LinkedItem[]; sourceUrl: string }) {
   return <ul className={sourceStyles.sourceItems}>{items.filter(item => sourceText(item.text).trim()).map((item, index) => {
     const href = sourceLink(item.link, sourceUrl);
@@ -142,7 +120,7 @@ export default function DoctorProfileSourceSections2({ source, section }: { sour
     {show("overview") && <section id="profile-overview" className={`${styles.chapter} ${styles.readingChapter}`} aria-labelledby="profile-about-heading">
       <header className={styles.chapterHeading}><h2 id="profile-about-heading">{sourceText(source.about?.title ?? "") || "About"}</h2></header>
       <div className={styles.chapterContent}>
-        {source.about && sourceText(source.about.text).trim() && <SourceBiography text={source.about.text} />}
+        {source.about && sourceText(source.about.text).trim() && <ProfileIntroduction paragraphs={sourceText(source.about.text).split(/\n[\t ]*\n/).filter(text => text.trim())} id="profile-biography-text" expandLabel="Read full biography" />}
         <AdditionalSections source={source} group="overview" />
       </div>
     </section>}

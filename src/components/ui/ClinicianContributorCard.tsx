@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
 import Link from "next/link";
 import styles from "./ClinicianContributorCard.module.css";
 
@@ -25,7 +26,7 @@ export default function ClinicianContributorCard({ name, speciality, experience,
           <div className={styles.experience}>{experience}</div>
           <div className={styles.hospital} title={hospital}>{hospital}</div>
         </div>
-        <Link href="/doctors" className={styles.consult} aria-label={`Book — ${name}`}>Book</Link>
+        <Link href={doctorCardBookingHref({ name, speciality, hospital })} className={styles.consult} aria-label={`Book — ${name}`}>Book</Link>
       </div>
     </article>
   );

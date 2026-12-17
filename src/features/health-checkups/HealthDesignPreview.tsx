@@ -2,13 +2,15 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { Check, ChevronUp } from "lucide-react";
-import { HEALTH_DESIGNS, type HealthDesign } from "./healthDesigns";
+import HealthCartPreview from "./HealthCartPreview";
+import { HEALTH_DESIGNS, type HealthCartLayout, type HealthDesign } from "./healthDesigns";
 import styles from "./HealthDesignPreview.module.css";
 
 export type { HealthDesign } from "./healthDesigns";
 
-export default function HealthDesignPreview({ design, hasSelection, onChange }: {
+export default function HealthDesignPreview({ design, cartPreview, hasSelection, onChange }: {
   design: HealthDesign;
+  cartPreview: HealthCartLayout;
   hasSelection: boolean;
   onChange: (design: HealthDesign) => void;
 }) {
@@ -56,7 +58,8 @@ export default function HealthDesignPreview({ design, hasSelection, onChange }: 
       }}><span>{option.label}</span>{design === option.id && <Check size={14} aria-hidden />}</button>)}
     </div>}
     <button ref={trigger} type="button" className={styles.trigger} aria-label={`Compare health checkup designs. Design ${design} selected`} aria-expanded={open} aria-controls={open ? id : undefined} onClick={() => setOpen(value => !value)}>
-      <span>Design {design}</span><ChevronUp size={12} aria-hidden className={open ? styles.expanded : undefined} />
+      <span>Listing · Design {design}</span><ChevronUp size={12} aria-hidden className={open ? styles.expanded : undefined} />
     </button>
+    <HealthCartPreview layout={cartPreview} />
   </nav>;
 }

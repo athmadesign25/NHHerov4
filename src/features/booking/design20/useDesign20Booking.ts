@@ -19,8 +19,8 @@ import { design20ConfirmedDraft, design20HasBookingMember, design20SelectionForM
 
 import { confirmDesign20AfterPaymentInterruption, interruptDesign20Payment, keepConfirmedHospitalPayment, settleDesign20ConfirmedPayment, skipDesign20Payment, startDesign20ConfirmedPayment } from "./paymentRecovery";
 
-const ACCOUNT: AuthIdentity = { method: "email", value: "signed-in@nh.example" };
-const sessionAccount = (): AuthIdentity => isNewPatientDemoSession() ? { method: "mobile", value: NEW_PATIENT_DEMO_PHONE } : ACCOUNT;
+import { sessionAccount } from "../shared/sessionAccount";
+
 export interface Design20BookingOptions {
   initialSelection?: AppointmentSelection;
   returnTo: string;

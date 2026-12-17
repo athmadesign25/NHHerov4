@@ -3,3 +3,24 @@
 .trigger { composes: trigger from "../design-preview/DesignPreview.module.css"; }
 .expanded { composes: expanded from "../design-preview/DesignPreview.module.css"; }
 .options { composes: options from "../design-preview/DesignPreview.module.css"; }
+.preview { display: flex; align-items: center; gap: var(--space-4); }
+.cartTrigger {
+  composes: trigger from "../design-preview/DesignPreview.module.css";
+  position: relative;
+}
+.cartTrigger select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.cartTrigger:focus-within { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
+.floating {
+  composes: root from "../design-preview/DesignPreview.module.css";
+  top: auto;
+  right: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+  background: transparent;
+}
+.floating .cartTrigger { background: var(--journey-paper-raised); box-shadow: var(--elevation-2); }
+@media (max-width: 767px) {
+  .floating { top: max(var(--space-8), env(safe-area-inset-top)); bottom: auto; }
+}

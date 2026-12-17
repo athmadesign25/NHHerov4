@@ -1,0 +1,32 @@
+.rail {
+  min-width: 0;
+  --dyn-bubble-bg: var(--color-bg-card);
+  --dyn-bubble-border: var(--color-border);
+  --dyn-bubble-label: var(--color-text-secondary);
+  --dyn-bubble-hover: var(--color-text);
+  --dyn-red-sel-border: var(--red-500);
+  --dyn-red-sel-bg: var(--red-50);
+  --dyn-red-sel-text: var(--red-600);
+}
+.rail > div { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0; }
+.rail header { grid-area: 1 / 2; min-height: 0; }
+.rail [role="list"] {
+  grid-area: 1 / 1;
+  display: flex;
+  gap: var(--space-12);
+  margin: 0;
+  padding: var(--space-8) var(--space-4);
+}
+.rail [role="listitem"] { flex: none; }
+.rail button[aria-pressed] svg { color: var(--color-text-secondary); }
+.rail button[aria-pressed]:hover { transform: none; }
+.rail button:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); border-radius: var(--radius-sm); }
+@media (max-width: 767px) and (pointer: coarse) {
+  .rail header > div:has(button) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail button[aria-pressed], .rail button[aria-pressed] * { transition: none; transform: none; }
+}
+@media (forced-colors: active) {
+  .rail button[aria-pressed="true"] > span:first-child { outline: var(--space-2) solid Highlight; }
+}

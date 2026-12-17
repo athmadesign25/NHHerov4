@@ -29,6 +29,7 @@ const { design20HasBookingMember, confirmDesign20, design20RequestedSelection, d
 const { patientsForIdentity, holdAfterPaymentFailure } = await import("../src/features/booking/design15/model.ts");
 const { design20VisitPaymentMethods, getDesign20BookingDoctor } = await import("../src/features/search/design20Directory.ts");
 const { getDesign3BookingSlots } = await import("../src/features/booking/design3Availability.ts");
+const { resolveListingPreview } = await import("../src/app/search/designs/d21/listingPreview.ts");
 const now = Date.parse("2026-10-27T02:00:00Z");
 const doctor = getDesign20BookingDoctor("dr-1");
 const selection = design20RequestedSelection(doctor, new URLSearchParams(), now);
@@ -161,12 +162,12 @@ test("visible Back retains the profile entry after refresh and summary edits", (
   const entry = "/doctors/dr-1?profileDesign=2&mode=hospital&hospital=Original&email=private%40example.com#profile-videos";
   const edited = { ...member, selection: { ...selection, mode: "video", hospital: "Edited hospital", date: "2026-10-28" }, discountCode: "NHCARE10", useHealthCredits: true };
   const summary = new URL(design20FlowUrl(edited, returnTo, entry), "https://nh.local");
-  assert.equal(summary.searchParams.get("bookingEntry"), "/doctors/dr-devi-prasad-shetty");
+  assert.equal(summary.searchParams.get("bookingEntry"), "/doctors/dr-devi-prasad-shetty?profileDesign=2");
   // A refreshed summary and its payment state carry the same safe source context.
   const payment = new URL(design20FlowUrl({ ...edited, stage: "payment" }, summary.searchParams.get("returnTo"), summary.searchParams.get("bookingEntry")), "https://nh.local");
   const back = new URL(design20BackUrl(edited, payment.searchParams.get("returnTo"), payment.searchParams.get("bookingEntry")), "https://nh.local");
   assert.equal(back.pathname, "/doctors/dr-devi-prasad-shetty");
-  assert.equal(back.searchParams.has("profileDesign"), false);
+  assert.equal(back.searchParams.get("profileDesign"), "2");
   assert.equal(back.searchParams.get("booking"), doctor.id);
   assert.equal(back.searchParams.get("bookingResume"), "1");
   assert.equal(back.searchParams.get("mode"), "video");
@@ -178,6 +179,21 @@ test("visible Back retains the profile entry after refresh and summary edits", (
   assert.equal(summary.href.includes("private"), false);
   assert.equal(edited.discountCode, "NHCARE10");
   assert.equal(edited.useHealthCredits, true);
+});
+
+test("slot header preview follows the booking into edit slot and back without replaying card entry", () => {
+  const listing = "/search/doctors?design=d21";
+  for (const preview of [null, "1", "2", "3", "3b", "3c", "3r", "4"]) {
+    const query = preview ? `&slotPreview=${preview}` : "";
+    for (const entry of [`/doctors/dr-1?startBooking=1${query}`, undefined]) {
+      const returnTo = entry ? listing : listing + query;
+      const summary = new URL(design20FlowUrl(member, returnTo, entry), "https://nh.local");
+      assert.equal(summary.searchParams.get("slotPreview"), preview);
+      const back = new URL(design20BackUrl(member, returnTo, summary.searchParams.get("bookingEntry")), "https://nh.local");
+      assert.equal(back.searchParams.get("slotPreview"), preview);
+      assert.equal(back.searchParams.has("startBooking"), false);
+    }
+  }
 });
 
 test("Back rejects external, nested and different-doctor entries and falls back to the filtered listing", () => {
@@ -233,14 +249,13 @@ test("review and return links retain D20, filters and appointment context withou
   }
 });
 
-test("summary and Back discard stale listing previews while retaining filters and the selected appointment", () => {
+test("listing interaction previews survive summary and Back without losing filters or a selected appointment", () => {
   for (const preview of ["1", "2", "a"]) {
-    const returnTo = `/search/doctors?design=d21&listingPreview=${preview}&discoveryPreview=latest&location=Bangalore&languages=Kannada&mode=video`;
+    const returnTo = `/search/doctors?design=d21&listingPreview=${preview}&location=Bangalore&languages=Kannada&mode=video`;
     const summary = new URL(design20FlowUrl(member, returnTo), "https://nh.local");
     const restoredReturn = summary.searchParams.get("returnTo");
     const back = new URL(design20BackUrl(member, restoredReturn), "https://nh.local");
-    assert.equal(back.searchParams.has("listingPreview"), false);
-    assert.equal(back.searchParams.has("discoveryPreview"), false);
+    assert.equal(resolveListingPreview(back.searchParams.get("listingPreview")), preview);
     assert.equal(back.searchParams.get("booking"), doctor.id);
     assert.equal(back.searchParams.get("bookingResume"), "1");
     assert.equal(back.searchParams.get("hospital"), selection.hospital);
@@ -249,8 +264,7 @@ test("summary and Back discard stale listing previews while retaining filters an
     assert.equal(back.searchParams.get("mode"), "video");
     assert.equal(back.searchParams.get("languages"), "Kannada");
     const closed = new URL(design20ListingReturnTo(`${back.pathname}${back.search}`), "https://nh.local");
-    assert.equal(closed.searchParams.has("listingPreview"), false);
-    assert.equal(closed.searchParams.has("discoveryPreview"), false);
+    assert.equal(resolveListingPreview(closed.searchParams.get("listingPreview")), preview);
     assert.equal(closed.searchParams.has("booking"), false);
     assert.equal(closed.searchParams.has("bookingResume"), false);
   }
@@ -397,12 +411,12 @@ test("an expired payment slot reopens editing without losing member, hospital, d
   assert.equal(design20PaymentDraft(next, "online", true, now), null);
   const unavailable = design20SummaryDraft({ ...payment, failureHold: null, selection: { ...selection, date: "2026-10-26" } }, now);
   assert.equal(unavailable.selection.time, "");
+  assert.equal(unavailable.stage, "appointment");
   const restored = parseDesign20Draft(unavailable);
   assert.equal(restored.needsReplacementTime, true);
   assert.equal(design20SummaryDraft(restored, now).needsReplacementTime, true);
   assert.equal(design20SavedAppointment(restored, selection, true, now).needsReplacementTime, undefined);
   assert.equal(design20SummaryDraft({ ...member, selection: { ...selection, time: "" } }, now).needsReplacementTime, undefined);
-  assert.equal(unavailable.stage, "appointment");
   const receipt = confirmDesign20(payment, true, true, now);
   const confirmed = { ...payment, receipt, failureHold: null, stage: "confirmation" };
   assert.equal(design20SummaryDraft(confirmed, now + 31 * 86400000), confirmed);

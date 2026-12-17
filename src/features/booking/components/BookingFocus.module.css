@@ -1,10 +1,9 @@
 .backdrop {
   /* Shared by the profile dock and the inline doctor-card booking step. */
-  --booking-scrim-opacity: .25;
   position: fixed;
   inset: 0;
   z-index: 1001;
-  background: rgba(var(--navy-900-rgb), var(--booking-scrim-opacity));
+  background: var(--booking-backdrop-fill);
 }
 
 /* The site's footer-reveal wrapper otherwise traps overlays below the navbar.
@@ -57,6 +56,11 @@
   mask: linear-gradient(var(--white) 0 0) content-box, linear-gradient(var(--white) 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
+}
+/* Reuse the living clip path so the highlight also follows the raised shoulders. */
+:global([data-slot-morph-stage]):has([data-doctor-shape]) .track,
+:global([data-d20-booking-card]):has([data-doctor-shape]) .track {
+  mask: var(--slot-edge-mask);
 }
 .halo { filter: blur(var(--space-8)); opacity: .5; }
 .halo .track { padding: var(--space-4); }

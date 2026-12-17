@@ -23,7 +23,7 @@ export default function BookingDesignSwitcher({ active, disabled, onChange }: {
     let dock: HTMLElement | null = null;
     const observer = new ResizeObserver(() => measure());
     const measure = () => {
-      const nextDock = document.querySelector<HTMLElement>('[aria-label="Complete booking"]');
+      const nextDock = document.querySelector<HTMLElement>('[aria-label="Complete booking"]:not([data-floating])');
       if (nextDock !== dock) {
         if (dock) observer.unobserve(dock);
         dock = nextDock;

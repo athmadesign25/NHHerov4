@@ -55,7 +55,7 @@ export default function MobileAppointmentSheet({ children, labelledBy, onClose, 
       transition={{ duration: reduced ? 0 : duration.emphasis, ease: ease.out }}
       onKeyDown={event => {
         if (event.key === "Escape" && !event.defaultPrevented && !suspended
-          && !document.querySelector(':popover-open, dialog[open], [role="dialog"][aria-modal="true"]:not([data-booking-focus])')) {
+          && !document.querySelector(':popover-open:not([data-slot-preview-switch]), dialog[open], [role="dialog"][aria-modal="true"]:not([data-booking-focus])')) {
           event.preventDefault(); onClose();
         }
       }}>

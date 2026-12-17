@@ -1,14 +1,16 @@
 "use client";
 
-import SelectionTick from "@/components/ui/SelectionTick";
+import SelectionMark from "@/components/ui/SelectionMark";
 import ActionLabel from "@/components/ui/ActionLabel";
 import { useCallback, useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
-import { ChevronDown, Loader2, MapPin, LocateFixed, Search, X } from "lucide-react";
+import { ChevronDown, Loader2, LocateFixed, Search, X } from "lucide-react";
 import type Lenis from "lenis";
 import styles from "./SearchCityPicker.module.css";
 import PickerActions from "./PickerActions";
 import sheetClose from "../SheetCloseButton.module.css";
+import UseMyLocationRow, { useCityLookup } from "./UseMyLocationRow";
+import FilledLocationPin from "./FilledLocationPin";
 import CityPickerScrollbar from "./CityPickerScrollbar";
 
 interface Props {
@@ -19,7 +21,9 @@ interface Props {
   className?: string;
   panelClassName?: string;
   describedBy?: string;
+  /** Existing facility-directory consumers own coordinate lookup. */
   busy?: boolean;
+  onRequestLocation?: () => void;
   showDeviceLocation?: boolean;
   applyOnMobile?: boolean;
 }
@@ -52,7 +56,7 @@ export default function SearchCityPicker(props: Props) {
       aria-label={`Change city: ${label}`} aria-haspopup="dialog" aria-expanded={open}
       aria-controls={open ? id : undefined} aria-describedby={describedBy} aria-busy={busy}
       onClick={() => setOpen(previous => !previous)}>
-      {busy ? <Loader2 className={styles.spinner} aria-hidden /> : <MapPin aria-hidden />}
+      {busy ? <Loader2 className={styles.spinner} aria-hidden /> : <FilledLocationPin />}
       <span className={styles.label}>{busy ? "Finding location…" : label}</span>
       <ChevronDown className={styles.chevron} aria-hidden />
     </button>
@@ -60,13 +64,14 @@ export default function SearchCityPicker(props: Props) {
   </div>;
 }
 
-function CityPanel({ cities, value, busy, showDeviceLocation, applyOnMobile, panelClassName = "", onChange, onClose, mobile, id, trigger, root }: Props & {
+function CityPanel({ cities, value, busy, onRequestLocation, showDeviceLocation, applyOnMobile, panelClassName = "", onChange, onClose, mobile, id, trigger, root }: Props & {
   mobile: boolean;
   id: string;
   trigger: RefObject<HTMLButtonElement | null>;
   root: RefObject<HTMLDivElement | null>;
   onClose: () => void;
 }) {
+  const lookup = useCityLookup();
   const [query, setQuery] = useState("");
   const [draft, setDraft] = useState(value);
   const staged = mobile && applyOnMobile;
@@ -134,7 +139,7 @@ function CityPanel({ cities, value, busy, showDeviceLocation, applyOnMobile, pan
   const selected = selection === "All" ? [] : selection.split(",");
   const update = staged ? setDraft : onChange;
   function choose(city: string) {
-    if (city === "__device") { onClose(); onChange(city); return; }
+    lookup.cancel();
     if (city === "All") { update("All"); return; }
     const next = selected.includes(city) ? selected.filter(item => item !== city) : [...selected, city];
     update(next.length ? next.join(",") : "All");
@@ -163,14 +168,19 @@ function CityPanel({ cities, value, busy, showDeviceLocation, applyOnMobile, pan
       <div data-field-frame className={styles.search}>
         <Search aria-hidden />
         <label className={styles.srOnly} htmlFor={`${id}-search`}>Search cities</label>
-        <input ref={input} id={`${id}-search`} type="search" placeholder="Search cities" value={query} autoComplete="off" maxLength={120} onChange={event => setQuery(event.target.value)} />
+        <input ref={input} id={`${id}-search`} type="search" placeholder="Search cities" value={query} autoComplete="off" maxLength={120} onChange={event => { lookup.cancel(); setQuery(event.target.value); }} />
         {query && <button type="button" className={styles.iconButton} aria-label="Clear city search" onClick={() => { setQuery(""); input.current?.focus(); }}><X aria-hidden /></button>}
       </div>
       <div className={styles.results}>
         <ul ref={options} className={styles.options} aria-label="Cities">
-          {showDeviceLocation && !query.trim() && <li><button type="button" className={styles.option} disabled={busy} onClick={() => choose("__device")}><LocateFixed aria-hidden /><span className={styles.optionLabel}>Use my location</span></button></li>}
+          {showDeviceLocation && !query.trim() && (busy !== undefined
+            ? <li><button type="button" className={styles.option} disabled={busy} onClick={() => { onClose(); onChange("__device"); }}>
+              <LocateFixed aria-hidden /><span className={styles.optionLabel}>Use my location</span>
+            </button></li>
+            : <UseMyLocationRow lookup={lookup} onStart={onRequestLocation}
+              onCity={city => { onChange(city); onClose(); }} />)}
           {visibleCities.map(city => <li key={city.value}><button type="button" className={styles.option} role="checkbox" aria-checked={isSelected(city.value)} onClick={() => choose(city.value)}>
-            <span className={styles.check} aria-hidden><SelectionTick selected={isSelected(city.value)} /></span><span className={styles.optionLabel}>{city.label}</span>
+            <SelectionMark selected={isSelected(city.value)} /><span className={styles.optionLabel}>{city.label}</span>
           </button></li>)}
         </ul>
         {!visibleCities.length && <div className={styles.empty} role="status"><p>No matching cities</p><button type="button" onClick={() => { setQuery(""); input.current?.focus(); }}><ActionLabel>Clear search</ActionLabel></button></div>}

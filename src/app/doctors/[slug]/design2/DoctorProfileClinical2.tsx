@@ -6,7 +6,7 @@ import { ChevronDown } from "lucide-react";
 import type { DoctorListingItem } from "@/features/search/doctorListing";
 import type { DoctorProfilePreviewContent } from "@/features/search/doctorProfilePreview";
 import ProfileSampleLabel from "./ProfileSampleLabel";
-import styles from "./DoctorProfileDesign2.module.css";
+import styles from "@/components/ui/profile/ProfilePage.module.css";
 
 export default function DoctorProfileClinical2({ doctor, content, section, children }: { doctor: DoctorListingItem; content: DoctorProfilePreviewContent; section?: "overview" | "expertise" | "background"; children?: ReactNode }) {
   const { editorial, expertise, treatments, qualifications, hasBackground, hasClinicalDetails, sampleFields } = content;

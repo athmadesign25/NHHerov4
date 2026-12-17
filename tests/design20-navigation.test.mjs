@@ -72,14 +72,14 @@ test("D20 landing refinements and leaving the defining city retain the new desig
   assert.equal(search.searchParams.get("mode"), "video");
 });
 
-test("Final listing refinements preserve route context without a Design A query override", () => {
+test("Design A stays selected when city and speciality refinements change the listing route", () => {
   const pathname = "/book-an-appointment/cardiologist/bangalore";
   const params = doctorListingParams(pathname, "design=d21&listingPreview=a&languages=English");
-  assert.equal(asUrl(doctorListingUrl(pathname, params)).searchParams.has("listingPreview"), false);
+  assert.equal(asUrl(doctorListingUrl(pathname, params)).searchParams.get("listingPreview"), "a");
   params.set("location", "Mumbai");
   const changed = asUrl(doctorListingUrl(pathname, params));
   assert.equal(changed.pathname, "/search/doctors");
-  assert.equal(changed.searchParams.has("listingPreview"), false);
+  assert.equal(changed.searchParams.get("listingPreview"), "a");
   assert.equal(changed.searchParams.get("specialties"), "Cardiologist");
   assert.equal(changed.searchParams.get("languages"), "English");
 });
@@ -188,7 +188,7 @@ test("normal public listing links use D21 without changing other search categori
   assert.equal(legacy.searchParams.has("city"), false);
 });
 
-test("final listing navigation drops preview choices and preserves booking refinements", () => {
+test("design branch navigation retains preview choices and booking refinements", () => {
   const query = "design=d21&listingPreview=2&discoveryPreview=latest&profileDesign=1&summaryDesign=1&confirmationDesign=1&location=Bangalore&mode=video&languages=Kannada&languages=English&hospitals=Clinic&appointmentDate=2026-12-06";
   const keys = ["listingPreview", "discoveryPreview", "profileDesign", "summaryDesign", "confirmationDesign"];
   for (const href of [
@@ -198,7 +198,7 @@ test("final listing navigation drops preview choices and preserves booking refin
     design17DoctorNavigationHref(`/search/doctors?${query}`, "/", new URLSearchParams()),
   ]) {
     const url = asUrl(href);
-    for (const key of keys) assert.equal(url.searchParams.has(key), false);
+    for (const key of keys) assert.equal(url.searchParams.get(key), new URLSearchParams(query).get(key));
     assert.equal(url.searchParams.get("location"), "Bangalore");
     assert.equal(url.searchParams.get("mode"), "video");
     assert.deepEqual(url.searchParams.getAll("languages"), ["Kannada", "English"]);
@@ -206,7 +206,7 @@ test("final listing navigation drops preview choices and preserves booking refin
     assert.equal(url.searchParams.get("appointmentDate"), "2026-12-06");
   }
   const params = doctorListingParams("/book-an-appointment/cardiologist/bangalore", query);
-  for (const key of keys) assert.equal(params.has(key), false);
+  for (const key of keys) assert.equal(params.get(key), new URLSearchParams(query).get(key));
   assert.equal(params.get("specialties"), "Cardiologist");
   assert.equal(params.get("location"), "Bangalore");
 });

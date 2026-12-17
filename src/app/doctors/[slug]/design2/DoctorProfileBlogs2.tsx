@@ -4,7 +4,7 @@ import BlogArticleCard from "@/components/blog/BlogArticleCard";
 import HorizontalMediaRail from "@/components/ui/HorizontalMediaRail";
 import type { DoctorProfilePreviewContent } from "@/features/search/doctorProfilePreview";
 import ProfileSampleLabel from "./ProfileSampleLabel";
-import styles from "./DoctorProfileDesign2.module.css";
+import styles from "@/components/ui/profile/ProfilePage.module.css";
 import blogStyles from "./DoctorProfileBlogs2.module.css";
 
 export default function DoctorProfileBlogs2({ content, doctorName, embedded = false }: { content: DoctorProfilePreviewContent; doctorName?: string; embedded?: boolean }) {

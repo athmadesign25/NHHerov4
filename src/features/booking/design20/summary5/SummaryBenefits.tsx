@@ -9,6 +9,7 @@ import BenefitTicketSurface from "../BenefitTicketSurface";
 import cards from "./SummaryBenefits.module.css";
 
 export interface SummaryBenefitsProps {
+  couponHint?: string;
   pricing: ReturnType<typeof design20Pricing>;
   discountCode?: string;
   useHealthCredits: boolean;
@@ -23,7 +24,6 @@ const couponTitles = [applyCoupon, ...COUPONS.map(offer => offer.code)];
 const sponsorTitles = [applySponsor, ...SPONSORSHIP_PLANS.map(plan => plan.label)];
 const creditLabel = { available: `Use ₹${HEALTH_CREDIT_BALANCE} in health credits`, applied: "Health credits", covered: "No health credits needed" };
 const creditTitles = Object.values(creditLabel);
-const couponHint = "Explore offers for your appointment";
 const sponsorHint = "View your available benefits";
 const creditCovered = "Your booking is already covered";
 
@@ -43,7 +43,7 @@ function BenefitCopy({ title, titles, description, reserveDescription, feedbackI
   </span>;
 }
 
-export default function SummaryBenefits({ pricing, discountCode, useHealthCredits, disabled, onOpen, onToggleCredits }: SummaryBenefitsProps) {
+export default function SummaryBenefits({ couponHint = "Explore offers for your appointment", pricing, discountCode, useHealthCredits, disabled, onOpen, onToggleCredits }: SummaryBenefitsProps) {
   const id = useId();
 
   return (

@@ -3,6 +3,8 @@
 import { Check, ChevronUp } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { useAppointmentSheetViewport } from "@/features/booking/components/useMobileBookingSheet";
+import { useSlotHeaderPreview } from "@/features/booking/components/SlotPreviewSwitch";
 import styles from "./ListingBackdropPreview.module.css";
 import { LISTING_PREVIEWS, LISTING_PAGE_PREVIEWS, type ListingPreview, type ListingPagePreview } from "./listingPreview";
 
@@ -14,6 +16,9 @@ type ListingBackdropPreviewProps = {
 /** Independent page and slot comparisons keep the listing and booking mounted. */
 export default function ListingBackdropPreview({ active, pagePreview }: ListingBackdropPreviewProps) {
   const router = useRouter();
+  const mobileSheet = useAppointmentSheetViewport();
+  const { choice: slotPreview, desktop } = useSlotHeaderPreview("2", mobileSheet);
+  const slotVersions = desktop ? ["1", "2", "3", "4"] : mobileSheet ? ["1", "2", "3", "5", "6"] : ["1", "2", "3"];
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -21,7 +26,7 @@ export default function ListingBackdropPreview({ active, pagePreview }: ListingB
   const label = LISTING_PREVIEWS.find(variant => variant.value === active)!.label;
   const pageLabel = LISTING_PAGE_PREVIEWS.find(variant => variant.value === pagePreview)!.label;
 
-  const changePreview = (key: "discoveryPreview" | "listingPreview", value: string | null) => {
+  const changePreview = (key: "discoveryPreview" | "listingPreview" | "slotPreview", value: string | null) => {
     const url = new URL(window.location.href);
     if (value === null) url.searchParams.delete(key);
     else url.searchParams.set(key, value);
@@ -69,6 +74,13 @@ export default function ListingBackdropPreview({ active, pagePreview }: ListingB
           {variant.label}{active === variant.value && <Check aria-hidden />}
         </button>)}
       </div>
+      {active === "a" && <div className={`${styles.group} ${styles.desktopGroup}`} role="group" aria-labelledby={`${id}-slot-header`}>
+        <p id={`${id}-slot-header`} className={styles.groupLabel}>Slot header</p>
+        {slotVersions.map(version => <button key={version} type="button" aria-pressed={slotPreview === version}
+          onClick={() => changePreview("slotPreview", version)}>
+          {version === "4" ? "Portrait panel" : version === "5" ? "Compact mobile" : version === "6" ? "Appointment planner" : `Preview ${version}`}{slotPreview === version && <Check aria-hidden />}
+        </button>)}
+      </div>}
     </div>}
   </nav>;
 }

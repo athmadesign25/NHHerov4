@@ -69,7 +69,7 @@
 .booking { display: flex; align-items: last baseline; flex-wrap: wrap; gap: var(--space-4) var(--space-16); margin-top: auto; }
 .booking > div { flex: 0 1 auto; }
 .action {
-  composes: action from "../DoctorProfileTextAction.module.css";
+  composes: action from "../../../app/doctors/[slug]/DoctorProfileTextAction.module.css";
   display: inline-flex;
   align-items: center;
   justify-content: flex-start;

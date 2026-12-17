@@ -41,26 +41,50 @@
 .compact .contextDot { padding-inline: var(--space-8); }
 .compact .pin { width: var(--space-16); height: var(--space-16); }
 
+.filledPin { color: var(--centre-pin-ink, currentColor); }
 .pin { width: var(--space-20); height: var(--space-20); flex-shrink: 0; }
 .triggerText { display: flex; flex-direction: column; min-width: 0; flex: 1; gap: var(--space-2); }
 .triggerText strong { font-size: var(--font-size-sm); font-weight: 500; line-height: var(--leading-normal); color: var(--color-text); }
 .triggerText > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
 .chevron { width: var(--space-16); height: var(--space-16); flex-shrink: 0; box-sizing: content-box; padding: var(--space-6); border-radius: var(--radius-full); transition: background-color var(--duration-fast) var(--ease-out); }
 
+.trigger[data-city-only][aria-expanded="true"] .chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .trigger[data-city-only] .chevron {
+    transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+  }
+}
+
 /* Reuse the booking city picker's surface, header, search, rows and scrollbar. */
 /* More specific than the shared city menu: centre names need a wider surface. */
-.location .popover { width: min(calc(var(--space-128) * 4 + var(--space-48)), calc(100vw - var(--space-48))); }
+.popover[data-location-step="centre"] { --city-picker-width: calc(var(--space-128) * 4 + var(--space-48)); }
 .titleGroup { display: flex; align-items: center; gap: var(--space-4); min-width: 0; }
-.cityContext { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--space-40); margin-bottom: var(--space-8); padding: 0 var(--space-8); border: 0; border-radius: var(--radius-md); background: none; color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; cursor: pointer; }
-.cityContext svg { width: var(--space-16); height: var(--space-16); }
+.cityContext {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 1 auto;
+  gap: var(--space-4);
+  max-width: 40%;
+  min-width: 0;
+  align-self: stretch;
+  padding-inline: var(--space-4);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  font-weight: 500;
+  cursor: pointer;
+}
+.cityContext span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cityContext svg { flex: none; width: var(--space-16); height: var(--space-16); }
+.searchDivider { flex: none; height: var(--space-20); border-inline-start: var(--space-1) solid var(--color-border); }
+.cityContext ~ input { flex: 1 1 0; width: auto; }
 .optionCopy { display: grid; gap: var(--space-4); flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .optionCopy strong { font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; color: var(--color-text); }
 .optionCopy small { color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-body); }
-.radio { display: grid; place-items: center; flex-shrink: 0; align-self: flex-start; margin-top: var(--space-2); width: var(--space-20); height: var(--space-20); border: var(--space-1) solid var(--color-text-muted); border-radius: var(--radius-full); background: transparent; }
-.radio::after { content: ""; width: var(--space-10); height: var(--space-10); border-radius: var(--radius-full); background: var(--red-500); opacity: 0; transition: opacity var(--duration-fast) var(--ease-out); }
-.centreRow [aria-checked="true"] .radio { border-color: var(--red-500); }
-.centreRow [aria-checked="true"] .radio::after { opacity: 1; }
-.optionIcon { flex-shrink: 0; }
+.radio.radio { width: var(--selection-circle-size); height: var(--selection-circle-size); border-radius: var(--radius-full); }
 .rowChevron { flex-shrink: 0; }
 .location :focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 @media (hover: hover) {
@@ -74,20 +98,14 @@
 }
 @media (prefers-reduced-motion: reduce) { .chevron { transition: none; } }
 
-.centreRow { border-radius: var(--radius-md); transition: background-color var(--duration-fast) var(--ease-out); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-4); }
+.centreRow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-4); }
 .distancePill { margin: var(--space-10) var(--space-8); }
-
-/* One hover surface for selection; the directions link remains its own action. */
-.centreRow > button:hover { background: transparent; }
-@media (hover: hover) {
-  .centreRow:has(> button:hover) { background: var(--color-disclosure-hover); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .centreRow, .radio::after { transition: none; }
-}
 
 .inlineRoot { width: 100%; min-width: 0; }
 .inlineRoot .inlinePanel { position: relative; width: 100%; border-radius: var(--radius-xl); box-shadow: none; }
+@media (min-width: 768px) {
+  .inlinePanel[data-location-step="city"] { max-width: var(--city-picker-width); }
+}
 .inlinePanel .optionCopy { overflow-wrap: break-word; }
 @media (max-width: 639px) {
   .inlineRoot .inlinePanel { --city-heading-height: var(--space-56); }
@@ -95,8 +113,44 @@
   .inlinePanel .distancePill { justify-self: start; margin: var(--space-10) 0 var(--space-2) calc(var(--space-8) + var(--space-20) + var(--space-8)); }
 }
 
-.locateAction { display: inline-flex; align-items: center; gap: var(--space-8); min-height: calc(var(--space-40) + var(--space-4)); margin-bottom: var(--space-8); padding: var(--space-8); border: 0; border-radius: var(--radius-md); background: transparent; color: var(--color-primary); font-size: var(--font-size-sm); line-height: var(--leading-body); font-weight: 500; cursor: pointer; }
-.locateAction svg { width: var(--space-16); height: var(--space-16); }
-.locateAction:disabled { cursor: wait; }
-.locationMessage { padding: 0 var(--space-8) var(--space-12); color: var(--color-text-secondary); font-size: var(--font-size-sm); line-height: var(--leading-body); }
-@media (hover: hover) { .locateAction:hover { color: var(--color-primary-dark); background: var(--color-disclosure-hover); } }
+/* All three presentations share the city row's leading icon and text columns. */
+.cityOption.cityOption { display: grid; grid-template-columns: var(--city-icon-size) minmax(0, 1fr) auto; }
+@media (max-width: 767px) {
+  .inlinePanel .centreRow, .centreRow { grid-template-columns: minmax(0, 1fr); }
+  .centreRow .distancePill { justify-self: start; margin: 0 0 var(--space-8) calc(var(--city-gutter) + var(--city-row-inset) + var(--space-1) + var(--space-20) + var(--space-8)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .popover[open] { animation: pickerIn var(--duration-base) var(--ease-out); }
+  .mobilePanel[open] { animation: pickerIn var(--duration-emphasis) var(--ease-out); }
+  @keyframes pickerIn { from { opacity: 0; translate: 0 var(--space-12); } }
+}
+
+.onHero.compact .trigger { color: var(--centre-trigger-ink, var(--color-text-inverse)); gap: var(--space-6); }
+.onHero.compact .triggerText > span { color: inherit; }
+.onHero .triggerText { flex: 0 1 auto; }
+.onHero .chevron { padding: var(--space-2); }
+.onHero .trigger:focus-visible { outline-color: var(--centre-trigger-ink, var(--color-text-inverse)); }
+@media (hover: hover) {
+  .onHero .trigger:not([data-city-only]):hover .triggerText { text-decoration: underline; text-underline-offset: var(--space-2); }
+}
+.heroDistance {
+  flex: none;
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--centre-distance-fill, rgba(var(--white-rgb), .15));
+  color: var(--centre-trigger-ink, var(--color-text-inverse));
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-body);
+  white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+  .onHero .triggerText > .scopedName {
+    display: block;
+    white-space: nowrap;
+  }
+  .onHero .triggerText > .scopedName:has(.nameLocality) { display: flex; gap: var(--space-4); }
+  .namePrefix, .nameLocality { overflow: hidden; text-overflow: ellipsis; }
+  .namePrefix { min-width: 0; }
+  .nameLocality { flex: none; max-width: calc(100% - 3ch); }
+}
