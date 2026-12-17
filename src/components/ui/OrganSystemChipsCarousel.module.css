@@ -320,6 +320,18 @@
   padding-left: 6px;
 }
 
+:is([id="journals-directory"], [id="case-studies-directory"]) .miniPillsRightGroup:not(:has(button:enabled)) {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  :is([id="journals-directory"], [id="case-studies-directory"]) .carouselOuterSection:not(.miniPillsOuter) {
+    width: 100%;
+    max-width: none;
+    padding-inline: var(--library-gutter);
+  }
+}
+
 .miniPillsRightDivider {
   display: block;
   width: 1px;

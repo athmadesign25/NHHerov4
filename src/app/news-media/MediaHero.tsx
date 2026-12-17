@@ -4,7 +4,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useInView, useReducedMotion } from "framer-motion";
 import EditorialListingHero from "@/components/blog/EditorialListingHero";
 import PhotoControls from "@/components/facility/PhotoControls";
-import { HERO_DARK_SURFACE_VARS } from "@/lib/useHeroShrink";
 import type { MediaStory } from "./media";
 import styles from "./NewsMedia.module.css";
 
@@ -19,14 +18,6 @@ export default function MediaHero({ slides, children }: { slides: FeaturedStory[
   const activeIndex = index % slides.length;
   const story = slides[activeIndex];
   const images = slides.map(slide => slide.image);
-  const heroFlowStyle: React.CSSProperties = {
-    ...HERO_DARK_SURFACE_VARS,
-    backgroundColor: reducedMotion ? "var(--color-speciality-fold)" : "transparent",
-    ["--dyn-heading" as string]: "var(--white)",
-    ["--dyn-subtitle" as string]: "rgba(var(--white-rgb), 0.78)",
-    ["--featured-title-color" as string]: "var(--white)",
-    ["--color-library-hero-base" as string]: reducedMotion ? "var(--color-speciality-fold)" : "var(--news-surface)",
-  };
 
   useEffect(() => {
     if (reducedMotion || !inView || slides.length < 2) return;
@@ -52,12 +43,10 @@ export default function MediaHero({ slides, children }: { slides: FeaturedStory[
   }, [activeIndex, reducedMotion]);
 
   return (
-    <div className={styles.content} style={heroFlowStyle}>
+    <div className={styles.content}>
       <EditorialListingHero
         heroId="news-hero"
         featuredId="latest"
-        featuredNavTheme="dark"
-        shrinkOnScroll={false}
         image={images[0]}
         mobileImage={story.mobileHeroImage}
         imageAlt={story.title}

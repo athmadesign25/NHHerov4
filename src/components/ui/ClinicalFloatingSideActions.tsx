@@ -24,6 +24,7 @@ interface ClinicalFloatingSideActionsProps {
   mobileConsultHref?: string;
   mobileVisible?: boolean;
   mobileOnly?: boolean;
+  hideDesktopWhileVisibleId?: string;
   pulseQuery?: string;
   supportPhone?: string;
   secondOpinionHref?: string;
@@ -38,6 +39,7 @@ export default function ClinicalFloatingSideActions({
   mobileConsultHref,
   mobileVisible,
   mobileOnly = false,
+  hideDesktopWhileVisibleId,
   pulseQuery,
   supportPhone = NH_HELPLINE.raw,
   secondOpinionHref = "/book-an-appointment?flow=second-opinion",
@@ -49,6 +51,18 @@ export default function ClinicalFloatingSideActions({
   const [isNearFooter, setIsNearFooter] = useState(false);
   const [isPulseOpen, setIsPulseOpen] = useState(false);
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(false);
+  const [overlappingSection, setOverlappingSection] = useState<string>();
+
+  useEffect(() => {
+    if (!hideDesktopWhileVisibleId) return;
+    const section = document.getElementById(hideDesktopWhileVisibleId);
+    if (!section) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setOverlappingSection(entry.isIntersecting ? hideDesktopWhileVisibleId : undefined);
+    });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [hideDesktopWhileVisibleId, pathname]);
 
   // Page-aware defaults based on current route
   const pageContext = useMemo(() => {
@@ -169,6 +183,7 @@ export default function ClinicalFloatingSideActions({
   }, [propIsScrolled]);
 
   const showActions = propIsScrolled !== undefined ? propIsScrolled : internalScrolled;
+  const hideDesktop = hideDesktopWhileVisibleId && overlappingSection === hideDesktopWhileVisibleId;
   const showMobileDock = mobileVisible ?? (showActions && !isNearFooter);
 
   // Normalize generic "Book\nConsultation" to page-aware label so all pages share consistent context-aware phrasing
@@ -212,7 +227,7 @@ export default function ClinicalFloatingSideActions({
   return (
     <>
       <AnimatePresence>
-        {showActions && !isMobileOrTablet && !mobileOnly && (
+        {showActions && !isMobileOrTablet && !mobileOnly && !hideDesktop && (
           <motion.div
             key="desktop-clinical-rail"
             className={styles.floatingSideBoxes}

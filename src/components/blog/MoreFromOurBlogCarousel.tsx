@@ -7,6 +7,7 @@ import { motion, useTransform, useMotionValue, MotionValue } from "framer-motion
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import { buildCardHoverReading } from "@/components/ui/CardTitleText";
 import { ArticleItem, ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
+import useMouseDragScroll from "@/components/ui/useMouseDragScroll";
 import { useCarouselPeekHint } from "@/lib/useCarouselPeekHint";
 import CarouselPagination from "@/components/ui/CarouselPagination";
 import RailScrollButton from "@/components/ui/RailScrollButton";
@@ -15,6 +16,7 @@ import styles from "@/features/clinical-library/components/blog/MoreFromOurBlogC
 
 export interface FeaturedStory {
   href: string;
+  external?: boolean;
   title: string;
   image: string;
   category: string;
@@ -115,6 +117,7 @@ export default function MoreFromOurBlogCarousel({
 
   const totalCards = cards.length;
   useCarouselPeekHint(scrollRef, totalCards);
+  useMouseDragScroll(scrollRef, totalCards);
 
   const updateScrollState = useCallback(() => {
     const el = scrollRef.current;
@@ -207,12 +210,22 @@ export default function MoreFromOurBlogCarousel({
             ["--carousel-arrow-border" as string]: navBtnBorder,
             ["--carousel-arrow-ink" as string]: navBtnColor,
           }}>
-          <RailScrollButton direction="previous" placement="edge" className={edgeStyles.arrow}
+          {(canScrollLeft || canScrollRight) && <RailScrollButton direction="previous" placement="edge" className={edgeStyles.arrow}
             onClick={() => scrollByDirection("left")} disabled={!canScrollLeft}
-            aria-label={stories ? "Previous stories" : "Previous articles"} />
+            aria-label={stories ? "Previous stories" : "Previous articles"} />}
           <div
             ref={scrollRef}
             data-lenis-prevent-horizontal
+            role="group"
+            aria-label={title || (stories ? "Stories" : "Articles")}
+            tabIndex={canScrollLeft || canScrollRight ? 0 : undefined}
+            onKeyDown={event => {
+              if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
+              if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                event.preventDefault();
+                scrollByDirection(event.key === "ArrowLeft" ? "left" : "right");
+              }
+            }}
             className={`${styles.track} ${edgeStyles.track}`}
             data-fade-left={canScrollLeft ? "true" : "false"}
             data-fade-right={canScrollRight ? "true" : "false"}
@@ -227,18 +240,18 @@ export default function MoreFromOurBlogCarousel({
                   description={item.description}
                   badge={item.publishedDate}
                   metadata={<CardAuthor name={item.author} avatar={item.authorAvatar} />}
-                  primary={{ href: item.href, label: item.action }}
+                  primary={{ href: item.href, label: item.action, external: item.external }}
                 />
               </div>
             ))}
           </div>
 
-          <RailScrollButton direction="next" placement="edge" className={edgeStyles.arrow}
+          {(canScrollLeft || canScrollRight) && <RailScrollButton direction="next" placement="edge" className={edgeStyles.arrow}
             onClick={() => scrollByDirection("right")} disabled={!canScrollRight}
-            aria-label={stories ? "Next stories" : "Next articles"} />
+            aria-label={stories ? "Next stories" : "Next articles"} />}
         </motion.div>
 
-        {dotCount > 1 && <motion.div className={styles.controlsRow} style={{
+        {dotCount > 1 && <motion.div className={styles.controlsRow} data-stories={stories ? true : undefined} style={{
           ["--carousel-dot-current" as string]: dotActiveColor,
           ["--carousel-dot-ink" as string]: dotInactiveColor,
         }}>

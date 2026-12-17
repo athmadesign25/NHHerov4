@@ -130,40 +130,6 @@
   margin-bottom: 12px;
 }
 
-.heroAuthorRow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 12px;
-  margin-bottom: 20px;
-}
-
-.heroAuthorAvatarWrap {
-  position: relative;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  flex-shrink: 0;
-}
-
-.heroAuthorInfo {
-  display: flex;
-  flex-direction: column;
-}
-
-.heroAuthorName {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  color: var(--white);
-}
-
-.heroAuthorRole {
-  font-size: var(--font-size-xs);
-  color: rgba(255, 255, 255, 0.7);
-}
-
 .heroShareBtn {
   display: inline-flex;
   align-items: center;
@@ -186,15 +152,8 @@
   transition: all 0.2s ease;
 }
 
-:global([data-scrim-mode="v1"]) :is(.heroAuthorName, .heroShareBtn) {
-  color: var(--color-text);
-}
-
-:global([data-scrim-mode="v1"]) .heroAuthorRole {
-  color: var(--color-text-secondary);
-}
-
 :global([data-scrim-mode="v1"]) .heroShareBtn {
+  color: var(--color-text);
   border-color: var(--color-text-secondary);
 }
 

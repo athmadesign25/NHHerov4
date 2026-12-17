@@ -17,8 +17,10 @@ interface Props {
   organs: { label: string; value: string }[];
   organ: string | null;
   onApply: (selected: string[], organ: string | null) => void;
-  /** How many facilities the staged choice would show, for the "Show N results" button. */
+  /** How many items the staged choice would show, for the "Show N results" button. */
   countResults: (selected: string[], organ: string | null) => number;
+  /** Column header above the per-speciality count (defaults to "Facilities"). */
+  countHeading?: string;
 }
 
 function showResultsLabel(count: number) {
@@ -48,7 +50,7 @@ export default function SpecialityPicker(props: Props) {
   </div>;
 }
 
-function PickerPanel({ options, counts, selected, organs, organ, organPatterns, onApply, countResults, id, anchor, close }:
+function PickerPanel({ options, counts, selected, organs, organ, organPatterns, onApply, countResults, countHeading = "Facilities", id, anchor, close }:
   Props & { id: string; anchor: HTMLButtonElement; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -155,7 +157,7 @@ function PickerPanel({ options, counts, selected, organs, organ, organPatterns, 
         </select>
         <ChevronDown size={13} aria-hidden />
       </label>}
-      <span>Facilities</span>
+      <span>{countHeading}</span>
     </div>
     <div className={styles.list} ref={list}>
       {visible.map(value => (

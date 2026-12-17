@@ -1,6 +1,6 @@
 "use client";
 
-import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
+import { doctorCardBookingHref, doctorCardProfileHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -381,7 +381,12 @@ export default function InlinePulseAICard({
                         transition={{ duration: 0.28, delay: dIdx * 0.08, ease: "easeOut" }}
                         className={styles.pulseCuratedDoctorCard}
                       >
-                        <div className={styles.pulseCuratedDocTop}>
+                        <Link
+                          href={doctorCardProfileHref(doc, selectedLocation)}
+                          className={styles.pulseCuratedDocTop}
+                          style={{ textDecoration: "none", color: "inherit" }}
+                          aria-label={`View profile of ${doc.name}`}
+                        >
                           <img
                             src={doc.image}
                             alt={doc.name}
@@ -400,7 +405,7 @@ export default function InlinePulseAICard({
                               <span>{doc.hospital.replace("Narayana Institute of Cardiac Sciences", "NH Cardiac Sciences")}</span>
                             </div>
                           </div>
-                        </div>
+                        </Link>
                         <div className={styles.pulseCuratedDocBottom}>
                           <span className={styles.pulseCuratedDocSlot}>
                             <span className={styles.pulseCuratedSlotDot} />

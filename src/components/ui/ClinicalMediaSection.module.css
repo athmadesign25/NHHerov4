@@ -1,0 +1,35 @@
+/* ─── 2-COLUMN CLINICAL MEDIA SECTION (RELATED BLOGS + EXPLAINERS + TESTIMONIALS) ─── */
+
+.filterRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+}
+
+.videoBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  font-family: var(--font-family);
+  font-size: var(--font-size-2xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: var(--leading-none);
+}
+
+@media (max-width: 768px) {
+  .filterRow {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: var(--space-2);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .filterRow::-webkit-scrollbar {
+    display: none;
+  }
+}

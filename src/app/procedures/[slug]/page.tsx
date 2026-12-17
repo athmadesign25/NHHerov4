@@ -36,9 +36,11 @@ import {
   NearbySpecialistsCarousel,
   NearbyCareCentresCarousel,
 } from "@/components/ui/NearbyClinicalCarousels";
+import ClinicalMediaSection from "@/components/ui/ClinicalMediaSection";
 import ShareWidget from "@/components/ui/ShareWidget";
 import ProfileShare from "@/app/search/designs/d20/ProfileShare";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
+import PatientEnquiryModal from "@/components/ui/PatientEnquiryModal";
 import ProcedureInfographic from "@/components/ui/ProcedureInfographic";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
@@ -58,6 +60,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
 
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [copyToast, setCopyToast] = useState(false);
+  const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
   // CoE-style sticky hero inset over clean white reading surface
@@ -221,6 +224,8 @@ export default function ProcedureDetailPage({ params }: PageProps) {
           doctors={detail.topDoctors ?? []}
           dependencyKey={slug}
           subtitle={`Senior Narayana Health clinicians answering patient queries, providing second opinions, and performing advanced ${detail.shortTitle.toLowerCase()} procedures.`}
+          viewAllHref={specialityBookingEntry(detail.specialitySlug)}
+          viewAllAriaLabel={`View all ${detail.shortTitle} doctors`}
         />
         <main className={styles.mainLayoutContainer}>
           <ClinicalAtAGlanceCard
@@ -279,7 +284,11 @@ export default function ProcedureDetailPage({ params }: PageProps) {
               <ShareWidget shareTitle={detail.title} />
 
               {/* 24×7 Care Helpline Contact Companion (Below Share on Index Side) */}
-              <ContactCareSidebarCard theme="dynamic" />
+              <ContactCareSidebarCard
+                theme="dynamic"
+                enquiryContext={detail.shortTitle}
+                onOpenEnquiry={() => setIsEnquiryOpen(true)}
+              />
 
               {/* Compact On-Demand Feedback Widget */}
               <GuideFeedbackWidget guideType="procedure guide" theme="dynamic" />
@@ -565,6 +574,7 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 subtitle="Our senior surgeons and clinical specialists bring decades of experience, board certifications, and high procedural success rates."
                 doctors={detail.doctors}
                 specialityFilter={detail.speciality}
+                viewAllHref={specialityBookingEntry(detail.specialitySlug)}
                 actionLabel="Book"
               />
 
@@ -577,11 +587,23 @@ export default function ProcedureDetailPage({ params }: PageProps) {
                 cardVariant="directory"
               />
 
+              {/* 12. Related Blogs, Doctor Explainers & Video Testimonials (2-Column Layout) */}
+              <ClinicalMediaSection
+                id="media"
+                specialitySlug={detail.specialitySlug}
+                specialityName={detail.speciality}
+                topicTitle={detail.shortTitle}
+              />
+
               {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}
               <div className={styles.mobilePreFaqCompanion}>
                 <ShareWidget shareTitle={detail.title} />
                 <div className={styles.mobilePreFaqDivider} aria-hidden />
-                <ContactCareSidebarCard theme="dynamic" />
+                <ContactCareSidebarCard
+                  theme="dynamic"
+                  enquiryContext={detail.shortTitle}
+                  onOpenEnquiry={() => setIsEnquiryOpen(true)}
+                />
               </div>
 
               {/* 12. FAQs Accordion */}
@@ -594,15 +616,19 @@ export default function ProcedureDetailPage({ params }: PageProps) {
 
           <MedicallyReviewedBand
             id="medically-reviewed-by"
+            template="specialist"
             theme="light"
             fluid
             specialityName={detail.speciality}
             reviewer={{
               name: detail.doctors[0]?.name || "Dr. Devi Prasad Shetty",
-              designation: "Senior Consultant & Clinical Lead",
+              designation: detail.doctors[0]?.designation || "Senior Consultant & Head",
               specialty: detail.doctors[0]?.speciality || detail.speciality,
+              hospital: detail.doctors[0]?.hospital || "Narayana Institute of Cardiac Sciences, Bengaluru",
+              qualifications: "MBBS, MS, MCh",
+              experience: detail.doctors[0]?.experience || "20+ years of experience",
               image: detail.doctors[0]?.image || "/doctors/doc_vivek.jpg",
-              reviewDate: "November 2026",
+              reviewDate: "15 November 2026",
             }}
           />
         </main>
@@ -618,11 +644,17 @@ export default function ProcedureDetailPage({ params }: PageProps) {
           text: "Book Procedure Consultation",
         }}
         secondaryBtn={{
-          href: "/health-checkups",
-          text: "Explore Health Packages",
+          onClick: () => setIsEnquiryOpen(true),
+          text: "Have a Question? Contact Us",
         }}
         phoneText="Surgical Helpline: 1800 309 0309"
         phoneHref="tel:18003090309"
+      />
+
+      <PatientEnquiryModal
+        isOpen={isEnquiryOpen}
+        onClose={() => setIsEnquiryOpen(false)}
+        contextTitle={detail.shortTitle}
       />
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}

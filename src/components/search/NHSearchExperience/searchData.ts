@@ -24,6 +24,10 @@
  */
 
 import { searchHealthcare, getCityId, NormalizedResults } from "@/lib/searchService";
+import {
+  consultationResults, practiceCity, previewMatches, previewSpecialists, requestedSpecialist,
+  type ConsultationOptions,
+} from "./consultationOptions";
 
 export interface DoctorCardData {
   id: string;
@@ -67,6 +71,7 @@ export interface ProximityContext {
 }
 
 export interface SearchResultsData {
+  consultationOptions?: ConsultationOptions;
   categoryTitle: string;
   proximityTier: ProximityTier;
   proximityMessage: string;
@@ -122,6 +127,25 @@ export const NH_HUB_COORDINATES: Record<string, { lat: number; lon: number }> = 
   "Shimoga": { lat: 13.9299, lon: 75.5681 },
 };
 
+// Approximate centres only rank the matching cities. They must not make a
+// patient's city an NH hub or be presented as travel distances.
+const searchCentres: Record<string, { lat: number; lon: number }> = {
+  ...NH_HUB_COORDINATES, Delhi: NH_HUB_COORDINATES["Delhi NCR"],
+  Pune: { lat: 18.52, lon: 73.86 }, Dharwad: { lat: 15.48, lon: 74.98 },
+  Hosur: { lat: 12.74, lon: 77.83 }, Tumkur: { lat: 13.34, lon: 77.1 },
+  Mandya: { lat: 12.52, lon: 76.9 }, Bhopal: { lat: 23.26, lon: 77.41 },
+  Indore: { lat: 22.72, lon: 75.86 },
+  Hyderabad: { lat: 17.39, lon: 78.49 }, Chennai: { lat: 13.08, lon: 80.27 },
+  Goa: { lat: 15.49, lon: 73.83 }, Kochi: { lat: 9.93, lon: 76.27 },
+  Patna: { lat: 25.59, lon: 85.14 }, Srinagar: { lat: 34.08, lon: 74.8 },
+  Lucknow: { lat: 26.85, lon: 80.95 }, Chandigarh: { lat: 30.73, lon: 76.78 },
+  Kolar: { lat: 13.14, lon: 78.13 }, Raipur: { lat: 21.23, lon: 81.63 },
+  Davangere: { lat: 14.47, lon: 75.92 }, Barasat: { lat: 22.71, lon: 88.48 },
+  Jamshedpur: { lat: 22.79, lon: 86.2 }, Gurugram: { lat: 28.46, lon: 77.03 },
+  Howrah: { lat: 22.58, lon: 88.35 }, Katra: { lat: 32.98, lon: 74.95 },
+  Jammu: { lat: 32.74, lon: 74.86 },
+};
+
 // Satellite regions within 100 km of an NH hub (State B: Expanded 100 km Search)
 export const NH_EXPANDED_100KM_CITIES: Record<string, { nearestHub: string; distanceKm: number }> = {
   "Hosur": { nearestHub: "Bangalore", distanceKm: 38 },
@@ -136,7 +160,7 @@ export const NH_EXPANDED_100KM_CITIES: Record<string, { nearestHub: string; dist
   "Gurgaon": { nearestHub: "Delhi NCR", distanceKm: 30 },
 };
 
-// Cities where no NH in-person hospital exists within 100 km (State C: Video Consultations Only)
+// Cities without a nearby NH hospital. Offer remote care and other locations.
 export const NH_VIDEO_ONLY_CITIES = [
   "Pune",
   "Hyderabad",
@@ -153,19 +177,8 @@ export const NH_VIDEO_ONLY_CITIES = [
 
 // All selectable cities for manual selection & autocomplete
 export const NH_ALL_CITIES = [
-  ...NH_LOCAL_HUBS,
-  "Hosur",
-  "Tumkur",
-  "Mandya",
-  "Pune",
-  "Hyderabad",
-  "Chennai",
-  "Goa",
-  "Kochi",
-  "Patna",
-  "Srinagar",
-  "Lucknow",
-  "Chandigarh",
+  ...new Set([...NH_LOCAL_HUBS, "Hosur", "Tumkur", "Mandya", ...NH_VIDEO_ONLY_CITIES,
+    ...Object.keys(searchCentres).filter(city => city !== "Delhi")]),
 ];
 
 export const NH_LOCATIONS = NH_LOCAL_HUBS;
@@ -190,11 +203,11 @@ export function calculateHaversineKm(lat1: number, lon1: number, lat2: number, l
 /**
  * Determines closest NH hub from geographic coordinates.
  */
-export function findClosestNHHub(lat: number, lon: number): { hub: string; distanceKm: number } {
+export function findClosestNHHub(lat: number, lon: number, centres = NH_HUB_COORDINATES): { hub: string; distanceKm: number } {
   let closestHub = "Bangalore";
   let minDistance = Infinity;
 
-  for (const [hub, coords] of Object.entries(NH_HUB_COORDINATES)) {
+  for (const [hub, coords] of Object.entries(centres)) {
     const dist = calculateHaversineKm(lat, lon, coords.lat, coords.lon);
     if (dist < minDistance) {
       minDistance = dist;
@@ -203,6 +216,14 @@ export function findClosestNHHub(lat: number, lon: number): { hub: string; dista
   }
 
   return { hub: closestHub, distanceKm: minDistance };
+}
+
+// Coordinates can identify a supported search area, not an arbitrary city.
+// Keep the user's current selection if the location is too far or imprecise.
+export function detectSearchCity({ latitude, longitude, accuracy }: GeolocationCoordinates) {
+  if (!Number.isFinite(accuracy) || accuracy < 0 || accuracy > 10000) return null;
+  const closest = findClosestNHHub(latitude, longitude, searchCentres);
+  return closest.distanceKm + accuracy / 1000 <= 35 ? closest.hub : null;
 }
 
 /**
@@ -215,7 +236,7 @@ export function getProximityContext(location: string): ProximityContext {
   const isDirectHub = NH_LOCAL_HUBS.some(
     (hub) => hub.toLowerCase() === clean.toLowerCase()
   );
-  if (isDirectHub) {
+  if (isDirectHub || (getCityId(clean) !== null && !NH_EXPANDED_100KM_CITIES[clean])) {
     return {
       tier: "local",
       locationName: clean,
@@ -246,11 +267,11 @@ export function getProximityContext(location: string): ProximityContext {
     };
   }
 
-  // 3. Distance > 100 km or remote city (State C: Video Only)
+  // Remote search. Actual consultation options depend on the matching doctors.
   return {
     tier: "videoOnly",
     locationName: clean,
-    contextMessage: "No in-person care available within 100 km · Showing video consultations",
+    contextMessage: `Looking for video consultations and in-person care outside ${clean}`,
   };
 }
 
@@ -982,6 +1003,8 @@ export function mapApiResultsToSearchData(
 ): SearchResultsData {
   const proximity = getProximityContext(location);
   const cleanQ = query.trim().toLowerCase();
+  const related = /ortho|knee|joint|bone/.test(cleanQ) ? ORTHOPAEDICS_RESULTS
+    : /cardi|heart|chest|angio|ecg|bypass/.test(cleanQ) ? CARDIOLOGY_RESULTS : undefined;
 
   // 1. Category Title:
   let categoryTitle = "Recommended doctors";
@@ -1004,33 +1027,23 @@ export function mapApiResultsToSearchData(
       docImg = "/doctors/doc_bagirath.jpg";
     }
 
-    // Specific well-known experiences or generated
-    let exp = "15+ years experience";
+    // The search API does not provide years of experience.
+    let exp = "";
     if (doc.name.toLowerCase().includes("devi prasad shetty")) {
       exp = "35+ years experience";
     } else if (doc.name.toLowerCase().includes("bagirath")) {
       exp = "22 years experience";
-    } else {
-      const expYears = 10 + ((doc.id * 7) % 18);
-      exp = `${expYears} years experience`;
     }
 
-    let consultType: "in-person" | "video" | "both" = "both";
-    if (proximity.tier === "videoOnly") {
-      consultType = "video";
-    } else if (doc.vcEnabled && (doc.apptEnabled || doc.walkinEnabled)) {
-      consultType = "both";
-    } else if (doc.vcEnabled) {
-      consultType = "video";
-    } else {
-      consultType = "in-person";
-    }
-
-    let hospital = doc.hospital || `Narayana Health, ${location}`;
-    if (proximity.tier === "expanded100km") {
+    const inPerson = doc.apptEnabled || doc.walkinEnabled;
+    const consultType = doc.vcEnabled ? (inPerson ? "both" : "video") : inPerson ? "in-person" : undefined;
+    // A city-scoped video search can still return doctors elsewhere.
+    // Only use the selected area as a fallback for a physical practice.
+    const city = practiceCity(doc.hospital) ||
+      (inPerson && proximity.tier !== "videoOnly" ? proximity.nearestHubName ?? location : "");
+    let hospital = doc.hospital || (city ? `Narayana Health, ${city}` : "");
+    if (inPerson && proximity.tier === "expanded100km") {
       hospital = `${hospital} (${proximity.distanceKm || 38} km)`;
-    } else if (proximity.tier === "videoOnly") {
-      hospital = "Narayana Telehealth · Online Video Consult";
     }
 
     return {
@@ -1040,29 +1053,12 @@ export function mapApiResultsToSearchData(
       hospital,
       experience: exp,
       image: docImg,
-      city: proximity.tier === "videoOnly" ? "Narayana Telehealth" : location,
-      availableToday: doc.apptEnabled || doc.walkinEnabled || true,
+      city,
       consultationType: consultType,
-      isVideoConsult: proximity.tier === "videoOnly" || consultType === "video",
-      distanceNote: proximity.tier === "expanded100km" ? `${proximity.distanceKm || 38} km away` : undefined,
+      isVideoConsult: consultType === "video",
+      distanceNote: inPerson && proximity.tier === "expanded100km" ? `${proximity.distanceKm || 38} km away` : undefined,
     };
   });
-
-  // Ensure we have at least 8 doctor cards so the list is richly scrollable
-  if (mappedDocs.length > 0 && mappedDocs.length < 8) {
-    const fallbackList = cleanQ.includes("knee") || cleanQ.includes("ortho")
-      ? ORTHOPAEDICS_RESULTS.doctors
-      : CARDIOLOGY_RESULTS.doctors;
-    for (const fb of fallbackList) {
-      if (mappedDocs.length >= 8) break;
-      if (!mappedDocs.some((d) => d.name === fb.name)) {
-        mappedDocs.push({
-          ...fb,
-          city: location,
-        });
-      }
-    }
-  }
 
   // 3. Map Treatments & Procedures (Show 4 items):
   let mappedTreatments: TreatmentItemData[] = [];
@@ -1092,10 +1088,7 @@ export function mapApiResultsToSearchData(
       };
     });
   } else {
-    const fallbackTreatments = cleanQ.includes("knee") || cleanQ.includes("ortho")
-      ? ORTHOPAEDICS_RESULTS.treatments
-      : CARDIOLOGY_RESULTS.treatments;
-    mappedTreatments = fallbackTreatments.slice(0, 4);
+    mappedTreatments = related?.treatments.slice(0, 4) ?? [];
   }
 
   // 4. Map Articles & Blogs (Show 4 items):
@@ -1115,10 +1108,7 @@ export function mapApiResultsToSearchData(
       };
     });
   } else {
-    const fallbackArticles = cleanQ.includes("knee") || cleanQ.includes("ortho")
-      ? ORTHOPAEDICS_RESULTS.articles
-      : CARDIOLOGY_RESULTS.articles;
-    mappedArticles = fallbackArticles.slice(0, 4);
+    mappedArticles = related?.articles.slice(0, 4) ?? [];
   }
 
   // 5. Related Specialties (Show up to 8 items for up to 3 clean rows):
@@ -1126,14 +1116,8 @@ export function mapApiResultsToSearchData(
   apiResults.specialities.forEach((s) => specSet.add(s.name));
   apiResults.subSpecialities.forEach((s) => specSet.add(s.name));
   if (specSet.size === 0) {
-    if (cleanQ.includes("knee") || cleanQ.includes("ortho")) {
-      ORTHOPAEDICS_RESULTS.relatedSpecialties.forEach((s) => specSet.add(s));
-    } else {
-      CARDIOLOGY_RESULTS.relatedSpecialties.forEach((s) => specSet.add(s));
-    }
+    related?.relatedSpecialties.forEach((s) => specSet.add(s));
   }
-
-  const totalLiveDocs = rawDocs.length > 8 ? rawDocs.length : Math.max(rawDocs.length, 16);
 
   return {
     categoryTitle,
@@ -1142,17 +1126,32 @@ export function mapApiResultsToSearchData(
     matchCountText: proximity.contextMessage,
     pulseRecommendationText: "Personalise recommendation",
     doctors: mappedDocs,
-    totalDoctors: totalLiveDocs,
+    totalDoctors: mappedDocs.length,
     relatedSpecialties: Array.from(specSet).slice(0, 8),
     treatments: mappedTreatments,
     articles: mappedArticles,
   };
 }
 
-/**
- * Returns structured search results dynamically based on query & location proximity logic.
- * Queries live upstream Healthcare API first, falling back to simulation datasets seamlessly.
- */
+/** A nationwide search may only include a few doctors from each practice.
+ * Selecting a city lets us check its directory without mixing in demo data. */
+export async function getCityVisitDoctors(query: string, city: string, known: DoctorCardData[]) {
+  const cityId = getCityId(city);
+  if (cityId === null) return known;
+  const specialist = requestedSpecialist(query);
+  const response = await searchHealthcare(query, cityId);
+  const scoped = mapApiResultsToSearchData(response, query, city);
+  const visits = new Map(known.map(doctor => [doctor.id, doctor]));
+  for (const doctor of scoped.doctors) {
+    if (getCityId(doctor.city) !== cityId || (specialist && !specialist.matches(doctor.speciality))) continue;
+    if (doctor.consultationType === "both" || doctor.consultationType === "in-person") {
+      visits.set(doctor.id, doctor);
+    }
+  }
+  return [...visits.values()];
+}
+
+/** Query the live directory first and use the sample directory only on failure. */
 export async function getSearchResults(
   query: string,
   location: string = "Bangalore"
@@ -1235,40 +1234,51 @@ export async function getSearchResults(
     };
   }
 
-  // 1. Attempt to query live healthcare search API
+  const specialist = requestedSpecialist(query);
+  const distance = (name: string) => {
+    const from = searchCentres[location] ?? searchCentres[proximity.nearestHubName ?? ""];
+    const to = searchCentres[name];
+    return from && to ? calculateHaversineKm(from.lat, from.lon, to.lat, to.lon) : Infinity;
+  };
+  // Cities without a directory ID already receive the nationwide response.
+  // For a supported city, broaden only if this specialty has no local visits.
   try {
-    const cityId = getCityId(location);
+    const cityId = getCityId(proximity.nearestHubName ?? location);
     const apiResults = await searchHealthcare(query, cityId);
-
-    if (
-      apiResults &&
-      (apiResults.doctors.length > 0 ||
-        apiResults.specialities.length > 0 ||
-        apiResults.procedures.length > 0 ||
-        apiResults.treatments.length > 0)
-    ) {
-      const mapped = mapApiResultsToSearchData(apiResults, query, location);
-      return {
-        ...mapped,
-        status: "success",
-      };
+    const mapped = mapApiResultsToSearchData(apiResults, query, location);
+    const matches = (doctor: DoctorCardData) => !specialist || specialist.matches(doctor.speciality);
+    const local = mapped.doctors.filter(doctor => doctor.consultationType && matches(doctor) &&
+      cityId !== null && getCityId(doctor.city) === cityId);
+    if (proximity.tier !== "videoOnly" && local.some(doc => doc.consultationType !== "video")) {
+      return { ...mapped, doctors: local, totalDoctors: local.length, status: "success" };
     }
+
+    let nationwide = mapped;
+    if (cityId !== null) {
+      const wider = await searchHealthcare(query, null);
+      // An unscoped result must supply its own practice city.
+      nationwide = mapApiResultsToSearchData(wider, query, "");
+    }
+    const candidates = nationwide.doctors.filter(matches);
+    if (cityId !== null) candidates.push(...mapped.doctors.filter(matches));
+    return consultationResults(nationwide, query, location, candidates, distance, false);
   } catch (err) {
     console.warn("Live search API returned error, gracefully falling back to simulation data:", err);
   }
 
   // 2. Curated Simulation Fallback
   if (clean === "c" || clean === "ch" || clean.includes("chythanya") || clean.includes("umesha") || clean.includes("hanchinal")) {
+    if (proximity.tier === "videoOnly") {
+      return consultationResults({ ...SEMANTIC_C_RESULTS, proximityTier: proximity.tier },
+        query, location, SEMANTIC_C_RESULTS.doctors, distance, true);
+    }
     return {
       ...SEMANTIC_C_RESULTS,
       proximityTier: proximity.tier,
       proximityMessage: proximity.contextMessage,
       matchCountText: proximity.contextMessage,
       status: "success",
-      doctors: SEMANTIC_C_RESULTS.doctors.map((doc) => ({
-        ...doc,
-        city: location,
-      })),
+      doctors: SEMANTIC_C_RESULTS.doctors.map(doc => ({ ...doc, city: location })),
     };
   }
 
@@ -1280,7 +1290,7 @@ export async function getSearchResults(
     clean.startsWith("k");
 
   const isCardio =
-    clean.includes("cardio") ||
+    /\bcardio(?:\b|log|thoracic|vascular)/.test(clean) ||
     clean.includes("heart") ||
     clean.includes("chest") ||
     clean.includes("angio") ||
@@ -1308,7 +1318,7 @@ export async function getSearchResults(
     clean.includes("pediatric");
 
   // If query is an unrecognised typo / gibberish with no medical tokens:
-  if (!isOrtho && !isCardio && !isKnownDoctorOrSymptom && clean.length > 0) {
+  if (!specialist && !isOrtho && !isCardio && !isKnownDoctorOrSymptom && clean.length > 0) {
     return {
       categoryTitle: `No matches found for "${query}"`,
       proximityTier: proximity.tier,
@@ -1323,11 +1333,24 @@ export async function getSearchResults(
     };
   }
 
-  const baseResults = isOrtho ? ORTHOPAEDICS_RESULTS : CARDIOLOGY_RESULTS;
+  const baseResults = isOrtho ? ORTHOPAEDICS_RESULTS : isCardio || !specialist ? CARDIOLOGY_RESULTS
+    : { ...CARDIOLOGY_RESULTS, doctors: [], treatments: [], articles: [], relatedSpecialties: [] };
   const categoryTitle = isOrtho ? "Recommended orthopaedic doctors" : "Recommended doctors";
 
-  let tailoredDoctors: DoctorCardData[] = [];
+  if (proximity.tier === "videoOnly" || specialist) {
+    const matches = previewMatches(query, baseResults.doctors);
+    const localId = getCityId(proximity.nearestHubName ?? location);
+    const local = matches.filter(doc => localId !== null && getCityId(doc.city) === localId && doc.consultationType !== "video");
+    if (!local.length) {
+      const result = consultationResults(baseResults, query, location, matches, distance, true);
+      return { ...result, proximityTier: proximity.tier };
+    }
+    return { ...baseResults, doctors: local, totalDoctors: local.length, status: "success",
+      proximityTier: proximity.tier, proximityMessage: proximity.contextMessage,
+      matchCountText: proximity.contextMessage };
+  }
 
+  let tailoredDoctors: DoctorCardData[] = [];
   if (proximity.tier === "local") {
     tailoredDoctors = baseResults.doctors.map((doc) => ({
       ...doc,
@@ -1335,7 +1358,7 @@ export async function getSearchResults(
       consultationType: "both" as const,
       hospital: doc.hospital,
     }));
-  } else if (proximity.tier === "expanded100km") {
+  } else {
     const distNote = proximity.distanceKm ? ` (${proximity.distanceKm} km)` : " (within 100 km)";
     tailoredDoctors = baseResults.doctors.map((doc) => ({
       ...doc,
@@ -1343,13 +1366,6 @@ export async function getSearchResults(
       consultationType: "both" as const,
       hospital: `${doc.hospital}${distNote}`,
       distanceNote: `${proximity.distanceKm || 38} km away`,
-    }));
-  } else {
-    tailoredDoctors = baseResults.doctors.map((doc) => ({
-      ...doc,
-      city: "Narayana Telehealth",
-      consultationType: "video" as const,
-      hospital: "Narayana Telehealth · Online Video Consult",
     }));
   }
 
@@ -1503,4 +1519,5 @@ export function formatAudioDuration(seconds: number): string {
 /** Shared search fixtures let the booking resolver preserve existing doctor identities. */
 export const allSearchDataDoctors: DoctorCardData[] = [
   ...SEMANTIC_C_RESULTS.doctors, ...CARDIOLOGY_RESULTS.doctors, ...ORTHOPAEDICS_RESULTS.doctors,
+  ...previewSpecialists,
 ];

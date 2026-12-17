@@ -6,7 +6,7 @@ import styles from "./NHSearchExperience.module.css";
 import {
   NH_LOCAL_HUBS,
   NH_ALL_CITIES,
-  findClosestNHHub,
+  detectSearchCity,
 } from "./searchData";
 
 interface LocationSelectorProps {
@@ -101,19 +101,11 @@ export default function LocationSelector({
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setIsDetecting(false);
-        const { latitude, longitude } = pos.coords;
-        const closest = findClosestNHHub(latitude, longitude);
-
-        let detectedLocation = "Bangalore";
-        if (closest.distanceKm <= 35) {
-          // Direct Hub (State A)
-          detectedLocation = closest.hub;
-        } else if (closest.distanceKm <= 100) {
-          // Within 100 km radius (State B)
-          detectedLocation = "Hosur";
-        } else {
-          // Remote / Video consultation tier (State C)
-          detectedLocation = "Pune";
+        const detectedLocation = detectSearchCity(pos.coords);
+        if (!detectedLocation) {
+          setStatusMessage("We couldn’t identify your city. Search for it below.");
+          searchInputRef.current?.focus();
+          return;
         }
 
         onSelectLocation(detectedLocation);
@@ -130,7 +122,7 @@ export default function LocationSelector({
         }
         searchInputRef.current?.focus();
       },
-      { timeout: 8000, maximumAge: 60000, enableHighAccuracy: false }
+      { timeout: 8000, maximumAge: 0, enableHighAccuracy: false }
     );
   };
 
@@ -298,7 +290,7 @@ export default function LocationSelector({
                 </button>
               ))}
 
-              <div className={styles.locationMenuHeader}>PROXIMITY STATES</div>
+              <div className={styles.locationMenuHeader}>OTHER CITIES</div>
               <button
                 type="button"
                 className={`${styles.locationMenuItem} ${
@@ -316,10 +308,9 @@ export default function LocationSelector({
                   selectedLocation === "Pune" ? styles.locationMenuItemSelected : ""
                 }`}
                 onClick={(e) => handleSelectCity("Pune", e)}
-                title="State C: Video only"
               >
                 <span>Pune</span>
-                <span className={styles.locationSubTag}>video only</span>
+                <span className={styles.locationSubTag}>video or travel</span>
               </button>
             </div>
           )}

@@ -375,21 +375,13 @@ export default function HospitalDetailPage({ params }: PageProps) {
             </div>
           </div>
 
-          {detail.doctors?.[0] && (
-            <MedicallyReviewedBand
-              id="medically-reviewed-by"
-              theme="light"
-              fluid
-              specialityName={detail.doctors[0].speciality || detail.name}
-              reviewer={{
-                name: detail.doctors[0].name,
-                designation: detail.doctors[0].designation,
-                specialty: detail.doctors[0].speciality,
-                image: detail.doctors[0].image,
-                reviewDate: "November 2026",
-              }}
-            />
-          )}
+          <MedicallyReviewedBand
+            id="medically-reviewed-by"
+            template="cmd"
+            theme="light"
+            fluid
+            lastReviewed="15 November 2026"
+          />
         </main>
       </div>
 

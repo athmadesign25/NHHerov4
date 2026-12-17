@@ -1,0 +1,79 @@
+.timeline {
+  container-type: inline-size;
+  color: var(--color-text-secondary);
+  padding-block: var(--space-8);
+}
+
+.track {
+  --marker-size: var(--space-14);
+  --line: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+}
+
+.step {
+  display: grid;
+  position: relative;
+  grid-template-columns: var(--marker-size) minmax(0, 1fr);
+  column-gap: var(--space-16);
+  row-gap: var(--space-2);
+  padding-bottom: var(--space-20);
+}
+
+.step:last-child { padding-bottom: 0; }
+.step strong { color: var(--color-primary); font-weight: 700; }
+.eventTitle { display: block; color: var(--color-text); margin-bottom: var(--space-4); }
+.step > :last-child { grid-column: 2; }
+
+.step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--space-4) + var(--marker-size) / 2);
+  left: calc((var(--marker-size) - var(--line)) / 2);
+  width: var(--line);
+  height: 100%;
+  background: var(--color-secondary-outline);
+}
+
+.marker {
+  position: relative;
+  margin-top: var(--space-4);
+  width: var(--marker-size);
+  height: var(--marker-size);
+  border: var(--line) solid var(--color-primary);
+  background: var(--color-surface);
+  border-radius: var(--radius-full);
+}
+
+.step:last-child .marker {
+  background: var(--color-primary);
+  box-shadow: 0 0 0 var(--space-4) var(--blue-tint-100);
+}
+
+/* The article gets narrower when the desktop index appears. Measure the
+   timeline itself so each of the seven milestones retains room for its text. */
+@container (min-width: 67ch) {
+  .track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+    padding: 0 var(--space-10) 0 0;
+  }
+  .step:last-child { padding-right: 0; }
+  .step:not(:last-child)::before {
+    left: 0;
+    width: 100%;
+    height: var(--line);
+    transform: translateY(-50%);
+  }
+  .marker { margin-bottom: var(--space-6); }
+  .step > :last-child { font-size: var(--font-size-xs); line-height: var(--leading-body); }
+}

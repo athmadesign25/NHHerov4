@@ -1,0 +1,72 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop, .dialog, .stage { background: var(--black); color: var(--white); }
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
+.stage p { position: relative; padding: var(--space-24); text-align: center; }
+.stage button {
+  display: grid;
+  place-items: center;
+  width: var(--space-48);
+  height: var(--space-48);
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+  background: rgba(var(--black-rgb), .4);
+  border: var(--space-1) solid transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.stage button:hover, .stage button[aria-pressed="true"] { background: var(--white); color: var(--color-primary); }
+.stage :focus-visible { outline: var(--space-2) solid var(--white); outline-offset: var(--space-2); }
+.close {
+  position: absolute;
+  top: calc(var(--space-16) + env(safe-area-inset-top));
+  right: calc(var(--space-16) + env(safe-area-inset-right));
+}
+.bottom {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  padding: var(--space-24) clamp(var(--space-8), 3vw, var(--space-48)) calc(var(--space-16) + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgba(var(--black-rgb), .8));
+}
+.caption { display: flex; justify-content: center; margin: 0 auto var(--space-20); max-width: 54ch; }
+.caption > div {
+  column-gap: var(--space-6);
+  font-size: clamp(var(--font-size-base), 1.8vw, var(--font-size-2xl));
+  line-height: var(--leading-normal);
+  font-weight: 600;
+}
+.caption span { transition: color var(--duration-fast) var(--ease-out); }
+.caption [data-spoken="false"] { color: rgba(var(--white-rgb), .6); }
+.controls {
+  display: flex;
+  align-items: center;
+  gap: clamp(var(--space-6), 1vw, var(--space-16));
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-normal);
+  white-space: nowrap;
+}
+.controls input { flex: 1; min-width: 0; height: var(--space-48); cursor: pointer; accent-color: var(--white); }
+@media (prefers-reduced-motion: reduce) {
+  .caption [data-spoken="false"] { color: inherit; }
+  .caption span { transition: none; }
+}

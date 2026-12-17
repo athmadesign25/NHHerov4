@@ -66,11 +66,10 @@ export default function EditorialListingHero({
       {shrinkOnScroll && (
         <FullFoldLibraryBackdrop
           {...photography}
+          mobileSrc={mobileImage}
           alt={imageAlt}
           heroId={heroId}
           belowHeroId={featuredId}
-          heroGapDesktop={12}
-          heroGapMobile={10}
           rightFocal
         />
       )}
@@ -92,12 +91,11 @@ export default function EditorialListingHero({
               animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             >
-              <div className={styles.breadcrumbsWrapper}>
-                <Breadcrumbs
-                  items={breadcrumbs}
-                  theme={heroTheme}
-                />
-              </div>
+              <Breadcrumbs
+                className={styles.breadcrumbs}
+                items={breadcrumbs}
+                theme={heroTheme}
+              />
 
               <div className={styles.heroCopy}>
                 <h1 className={styles.heroTitle}>

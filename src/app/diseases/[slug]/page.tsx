@@ -32,8 +32,10 @@ import {
   NearbySpecialistsCarousel,
   NearbyCareCentresCarousel,
 } from "@/components/ui/NearbyClinicalCarousels";
+import ClinicalMediaSection from "@/components/ui/ClinicalMediaSection";
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
+import PatientEnquiryModal from "@/components/ui/PatientEnquiryModal";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
@@ -55,6 +57,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
 
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [copyToast, setCopyToast] = useState(false);
+  const [isEnquiryOpen, setIsEnquiryOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
   // CoE-style sticky hero inset over clean white reading surface
@@ -258,6 +261,8 @@ export default function DiseaseDetailPage({ params }: PageProps) {
               <ContactCareSidebarCard
                 subtitle="Direct assistance for condition management, treatment protocols & second opinions."
                 theme="dynamic"
+                enquiryContext={detail.shortTitle}
+                onOpenEnquiry={() => setIsEnquiryOpen(true)}
               />
 
               {/* Compact On-Demand Feedback Widget */}
@@ -366,6 +371,7 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                 subtitle={`Consult with accredited consultants specializing in ${detail.speciality} across our hospital network:`}
                 doctors={detail.doctors}
                 specialityFilter={detail.specialitySlug}
+                viewAllHref={specialityBookingEntry(detail.specialitySlug)}
                 actionLabel="Book"
               />
 
@@ -378,11 +384,23 @@ export default function DiseaseDetailPage({ params }: PageProps) {
                 cardVariant="directory"
               />
 
+              {/* Related Blogs, Doctor Explainers & Video Testimonials (2-Column Layout) */}
+              <ClinicalMediaSection
+                id="media"
+                specialitySlug={detail.specialitySlug}
+                specialityName={detail.speciality}
+                topicTitle={detail.shortTitle}
+              />
+
               {/* Mobile-Only Community Share & 24×7 Care Helpline Companion above FAQ Section */}
               <div className={styles.mobilePreFaqCompanion}>
                 <ShareWidget shareTitle={detail.title} />
                 <div className={styles.mobilePreFaqDivider} aria-hidden />
-                <ContactCareSidebarCard theme="dynamic" />
+                <ContactCareSidebarCard
+                  theme="dynamic"
+                  enquiryContext={detail.shortTitle}
+                  onOpenEnquiry={() => setIsEnquiryOpen(true)}
+                />
               </div>
 
               {/* SECTION: FAQs */}
@@ -396,15 +414,19 @@ export default function DiseaseDetailPage({ params }: PageProps) {
 
           <MedicallyReviewedBand
             id="medically-reviewed-by"
+            template="specialist"
             theme="light"
             fluid
             specialityName={detail.speciality}
             reviewer={{
               name: detail.doctors[0]?.name || "Dr. Devi Prasad Shetty",
-              designation: "Senior Consultant & Clinical Lead",
+              designation: detail.doctors[0]?.designation || "Senior Consultant & Head",
               specialty: detail.doctors[0]?.speciality || detail.speciality,
+              hospital: detail.doctors[0]?.hospital || "Narayana Institute of Cardiac Sciences, Bengaluru",
+              qualifications: "MBBS, MD, DM",
+              experience: detail.doctors[0]?.experience || "18+ years of experience",
               image: detail.doctors[0]?.image || "/doctors/doc_vivek.jpg",
-              reviewDate: "November 2026",
+              reviewDate: "15 November 2026",
             }}
           />
         </main>
@@ -419,11 +441,17 @@ export default function DiseaseDetailPage({ params }: PageProps) {
           text: "Book Clinical Consultation",
         }}
         secondaryBtn={{
-          href: "/treatments",
-          text: "Explore Treatments",
+          onClick: () => setIsEnquiryOpen(true),
+          text: "Have a Question? Contact Us",
         }}
         phoneText="Clinical Helpline: 1800 309 0309"
         phoneHref="tel:18003090309"
+      />
+
+      <PatientEnquiryModal
+        isOpen={isEnquiryOpen}
+        onClose={() => setIsEnquiryOpen(false)}
+        contextTitle={detail.shortTitle}
       />
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}

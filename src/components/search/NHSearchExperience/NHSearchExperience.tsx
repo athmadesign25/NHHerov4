@@ -37,7 +37,7 @@ import { playFemaleEmpatheticVoice } from "./voiceSynthesizer";
  * Formal Search Experience State Machine:
  * - 'landing': Neutral default floating prompt integrated in homepage hero
  * - 'active': Expanded canvas (State 2) — empty waiting to type OR live predictive sentence completion
- * - 'skeleton': Short 600-900ms AI inference loading simulation showing doctor/category skeletons
+ * - 'skeleton': Doctor and care placeholders while the search resolves
  * - 'results': Full search results canvas with doctors, treatments, articles, and tags
  * - 'pulse': Attached Pulse AI window with navigation back to search results
  */
@@ -385,6 +385,7 @@ export default function NHSearchExperience({
 
   // Suggestions & Results
   const [resultsData, setResultsData] = useState<SearchResultsData>(CARDIOLOGY_RESULTS);
+  const searchRequest = useRef(0);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const landingShellRef = useRef<HTMLDivElement>(null);
@@ -423,6 +424,7 @@ export default function NHSearchExperience({
 
   // Close search manually (Active/Results → Landing via X or backdrop click)
   const handleClose = () => {
+    searchRequest.current++;
     setExitMode("collapse");
     setSearchState("landing");
     setActivePill(null);
@@ -605,21 +607,21 @@ export default function NHSearchExperience({
   };
 
   // Submit query (Active → Skeleton Loading → Results)
-  const handleSubmit = async (searchQuery: string) => {
+  const handleSubmit = async (searchQuery: string, location = selectedLocation) => {
+    const request = ++searchRequest.current;
     const targetQuery = enforceWordLimit(searchQuery.trim() || "I have chest pain and need a doctor", MAX_SEARCH_WORDS);
     setQuery(targetQuery);
     setActivePill(null);
 
-    // Step 1: Transition to Pulse AI clinical intelligence analyzing state
     setSearchState("skeleton");
 
-    // Step 2: AI clinical intelligence matching delay (1100ms)
+    // Leave time for the active canvas to exit and the placeholders to paint.
     const [results] = await Promise.all([
-      getSearchResults(targetQuery, selectedLocation),
-      new Promise((resolve) => setTimeout(resolve, 1100)),
+      getSearchResults(targetQuery, location),
+      new Promise((resolve) => setTimeout(resolve, 600)),
     ]);
 
-    // Step 3: Smoothly reveal final results
+    if (request !== searchRequest.current) return;
     setResultsData(results);
     setSearchState("results");
   };
@@ -676,14 +678,10 @@ export default function NHSearchExperience({
   };
 
   // Handle location change dynamically from chip
-  const handleSelectLocation = async (newLocation: string) => {
+  const handleSelectLocation = (newLocation: string) => {
+    // The results canvas owns the current (possibly edited) query.
     setSelectedLocation(newLocation);
-
-    // If currently viewing results, recalculate results immediately while keeping query unchanged
-    if (searchState === "results") {
-      const updated = await getSearchResults(query || "I have chest pain and need a doctor", newLocation);
-      setResultsData(updated);
-    }
+    if (searchState === "skeleton") void handleSubmit(query, newLocation);
   };
 
   // Handle quick action pill clicks (toggle on/off)

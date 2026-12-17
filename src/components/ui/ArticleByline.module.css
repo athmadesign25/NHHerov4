@@ -1,0 +1,64 @@
+.byline {
+  --separator-gap: var(--space-12);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) calc(var(--separator-gap) * 2);
+  margin-block: var(--space-12) var(--space-20);
+  color: var(--dyn-heading, var(--white));
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  /* Clip the divider before the first entry on each wrapped line. */
+  overflow: clip;
+  overflow-clip-margin: var(--space-4);
+}
+.timing { display: flex; gap: calc(var(--separator-gap) * 2); }
+.byline > *, .timing > * {
+  position: relative;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.byline > * + *::before, .timing > * + *::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: calc(-1 * var(--separator-gap));
+  inset-block: 50% auto;
+  transform: translateY(-50%);
+  height: 1em;
+  width: var(--space-1);
+  background: currentColor;
+  opacity: 0.5;
+}
+.byline a { color: inherit; font-weight: 600; }
+.byline a:hover, .byline a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: var(--space-4);
+}
+.author { display: flex; align-items: center; gap: var(--space-12); }
+.avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(var(--space-40) + var(--space-2));
+  aspect-ratio: 1;
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  border: var(--space-2) solid rgba(var(--white-rgb), 0.4);
+  background: var(--blue-brand);
+  color: var(--white);
+  font-weight: 600;
+}
+.avatar img { object-fit: cover; }
+.identity { display: flex; flex-direction: column; }
+.role { font-size: var(--font-size-xs); line-height: var(--leading-normal); opacity: 0.8; }
+:global([data-scrim-mode="v1"]) .byline { color: var(--color-text); }
+@media (max-width: 640px) {
+  .byline {
+    --separator-gap: var(--space-8);
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-normal);
+    margin-bottom: var(--space-12);
+  }
+  .author { flex-basis: 100%; font-size: var(--font-size-sm); line-height: var(--leading-normal); }
+}

@@ -1807,6 +1807,32 @@
   margin: 0 0 16px 0;
 }
 
+.emergencyActionRow {
+  margin-bottom: var(--space-16);
+}
+
+/* Shared emergency CTA primitive: shows the helpline number on desktop (> 768px)
+   and tap-to-call copy on mobile (<= 768px). */
+.emergencyCallCta {
+  composes: emergency sm from "../../../components/ui/SectionButton.module.css";
+  white-space: nowrap;
+}
+
+.emergencyCallIcon {
+  width: var(--space-16);
+  height: var(--space-16);
+  flex-shrink: 0;
+}
+
+.emergencyDesktopLabel {
+  display: inline;
+  font-variant-numeric: tabular-nums;
+}
+
+.emergencyMobileLabel {
+  display: none;
+}
+
 .alertList {
   list-style: none;
   padding: 0;
@@ -1847,6 +1873,14 @@
   .alertSub {
     font-size: var(--font-size-base);
     margin-bottom: 12px;
+  }
+
+  .emergencyDesktopLabel {
+    display: none;
+  }
+
+  .emergencyMobileLabel {
+    display: inline;
   }
 
   .alertListItem {

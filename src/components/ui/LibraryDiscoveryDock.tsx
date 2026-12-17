@@ -57,6 +57,7 @@ interface LibraryDiscoveryDockProps {
   selectedLetter?: string | null;
   onSelectLetter?: (letter: string | null) => void;
   headingText: string;
+  headingDescription?: string;
   resultCount: number;
   centeredHeading?: boolean;
   headingRightSlot?: ReactNode;
@@ -115,6 +116,7 @@ export default function LibraryDiscoveryDock({
   selectedLetter = null,
   onSelectLetter,
   headingText,
+  headingDescription,
   resultCount,
   centeredHeading = false,
   headingRightSlot,
@@ -621,6 +623,7 @@ export default function LibraryDiscoveryDock({
             )}
           </div>
 
+          {headingDescription && <p className={styles.headingDescription}>{headingDescription}</p>}
           {isApiLoading && (
             <div className={styles.apiPulseBar}>
               <div className={styles.apiPulseIndicator} />

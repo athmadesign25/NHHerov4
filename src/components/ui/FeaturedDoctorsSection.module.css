@@ -321,6 +321,16 @@
   scroll-padding-inline: var(--carousel-edge-inset) !important;
 }
 
+.sectionFooter {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-24);
+}
+
 @media (max-width: 768px) {
   .topDoctorsSection [data-carousel-layout="edge"] > button { display: none; }
+
+  .sectionFooter {
+    margin-top: var(--space-16);
+  }
 }

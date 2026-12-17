@@ -8,7 +8,7 @@ import styles from "./HeroLogoSpotlight.module.css";
 const HERO_ROUTES = [
   "/hospitals", "/hospitals-clinics", "/clinics", "/specialities",
   "/centre-of-excellence", "/services", "/diagnostics", "/emergency",
-  "/health-checkups", "/treatments", "/procedures",
+  "/health-checkups", "/treatments", "/procedures", "/insights/journals", "/insights/case-studies", "/insights/patient-stories",
 ];
 
 export function hasHeroLogoSpotlight(pathname: string) {

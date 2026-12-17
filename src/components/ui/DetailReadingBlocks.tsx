@@ -40,7 +40,7 @@ export function DetailBulletList({
 
 export interface DetailSimpleFact {
   label: string;
-  value: string;
+  value: React.ReactNode;
 }
 
 export interface DetailSimpleFactsRowProps {

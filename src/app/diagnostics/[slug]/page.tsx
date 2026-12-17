@@ -13,7 +13,8 @@ import {
   Plus,
   Minus,
   Check,
-  Share2
+  Share2,
+  FlaskConical,
 } from "lucide-react";
 import { getDiagnosticDetailData, DiagnosticDetailData } from "@/data/diagnosticsData";
 import { HospitalCard } from "@/features/clinical-library/components/ui/HospitalCarousel";
@@ -21,6 +22,7 @@ import carouselStyles from "@/features/clinical-library/components/ui/HospitalCa
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import DiagnosticCallbackModal from "@/components/diagnostics/DiagnosticCallbackModal";
 import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
@@ -55,6 +57,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [copyToast, setCopyToast] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isCallbackOpen, setIsCallbackOpen] = useState(false);
 
   // CoE-style sticky hero inset over clean white reading surface
   const { containerRef: heroShrinkRef, wrapperStyle: heroWrapperStyle, heroMotionStyle, pageMotionStyle } =
@@ -173,7 +176,7 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
           title={detail.heroTitle}
           currentLabel={detail.shortTitle}
           introduction={detail.leadParagraph || detail.heroSubtitle}
-          primaryAction={{ label: "Call to book this test", href: diagnosticsHelplineHref }}
+          primaryAction={{ label: "Request a Call Back", onClick: () => setIsCallbackOpen(true) }}
           metrics={statsList}
         />
       </div>
@@ -191,10 +194,17 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
         data-nav-theme="light"
       >
         <main className={styles.mainLayoutContainer}>
-          {/* Full-width Clinical Pathway Banner positioned above the Two-Column Index (Web only) */}
+          {/* Full-width Diagnostics Callback Banner positioned above the Two-Column Index */}
           <ClinicalAtAGlanceCard
-            bookingHref={`/doctors?speciality=${encodeURIComponent(detail.specialitySlug)}`}
-            secondOpinionHref="/book-an-appointment?flow=second-opinion"
+            desktopTitle="Diagnostics Desk"
+            desktopText={`Book ${detail.shortTitle}, NABL-accredited lab tests & doorstep home sample collection with guided preparation.`}
+            desktopCtaLabel="Request a Call Back"
+            onBookingClick={() => setIsCallbackOpen(true)}
+            secondOpinionTitle="Need Help Booking This Test?"
+            secondOpinionSubtitle="Share your details for a callback within 15 mins on test prep, slots & home sample collection."
+            secondOpinionLabel="Request a Call Back"
+            onSecondOpinionClick={() => setIsCallbackOpen(true)}
+            mobileIcon={<FlaskConical size={20} />}
             theme="dynamic"
           />
 
@@ -352,29 +362,24 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
             </div>
           </div>
 
+          {/* Case 1 Institutional Review: Office of the Group Chief Medical Director */}
           <MedicallyReviewedBand
             id="medically-reviewed-by"
+            template="cmd"
             theme="light"
             fluid
-            specialityName={detail.speciality}
-            reviewer={{
-              name: detail.doctors[0]?.name || "Dr. Devi Prasad Shetty",
-              designation: "Senior Consultant & Diagnostic Lead",
-              specialty: detail.doctors[0]?.speciality || detail.speciality,
-              image: detail.doctors[0]?.image || "/doctors/doc_vivek.jpg",
-              reviewDate: "November 2026",
-            }}
+            lastReviewed="15 November 2026"
           />
         </main>
       </div>
 
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
-        title="Need Doorstep Home Sample Collection?"
-        subtitle="Our trained, vaccinated phlebotomists collect blood and pathology samples directly from your home with barcode verification and automated temperature-controlled transit."
+        title={`Need Help Booking ${detail.shortTitle} or Home Collection?`}
+        subtitle="Share your details and our NABL-accredited diagnostics desk will call you back within 15 minutes to schedule your test, explain preparation steps, or arrange doorstep sample collection."
         primaryBtn={{
-          href: diagnosticsHelplineHref,
-          text: "Call for home collection",
+          onClick: () => setIsCallbackOpen(true),
+          text: "Request a Call Back",
         }}
         secondaryBtn={{
           href: "/health-checkups",
@@ -382,6 +387,12 @@ export default function DiagnosticDetailPage({ params }: PageProps) {
         }}
         phoneText="Diagnostics Helpline: 1800 309 0309"
         phoneHref={diagnosticsHelplineHref}
+      />
+
+      <DiagnosticCallbackModal
+        isOpen={isCallbackOpen}
+        onClose={() => setIsCallbackOpen(false)}
+        defaultTestName={detail.shortTitle}
       />
 
       {/* Unified Clinical FAB (Book Consultation, Contact Support, Ask Pulse) */}

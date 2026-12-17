@@ -1,0 +1,45 @@
+.refer { composes: white sm from "../../../../components/ui/SectionButton.module.css"; }
+.book { composes: dark sm from "../../../../components/ui/SectionButton.module.css"; }
+.banner.banner {
+  display: flex !important;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-16);
+}
+.actions { flex-wrap: wrap; }
+.actions > * { flex: 1 0 auto; }
+.dialog {
+  width: min(calc(100% - var(--space-32)), calc(var(--space-128) * 4));
+  margin: auto;
+  padding: var(--space-24);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-radius: var(--radius-lg);
+  border: none;
+  box-shadow: var(--elevation-4);
+}
+.dialog::backdrop { background: rgba(var(--slate-900-rgb), 0.6); }
+.header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); }
+.header h2 { font-size: var(--font-size-2xl); line-height: var(--leading-snug); }
+.header button {
+  display: grid;
+  place-items: center;
+  width: var(--space-48);
+  height: var(--space-48);
+  background: var(--slate-50);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
+  border: none;
+  cursor: pointer;
+}
+.header button:hover { background: var(--blue-tint-100); }
+.header button:focus-visible { box-shadow: var(--shadow-focus-ring); }
+.dialog > p {
+  margin: var(--space-16) 0 var(--space-24);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-body);
+}
+@media (min-width: 1024px) {
+  .banner.banner { flex-direction: row; align-items: center; gap: var(--space-24); }
+}

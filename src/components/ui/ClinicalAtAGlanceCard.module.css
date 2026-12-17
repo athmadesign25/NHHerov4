@@ -4,22 +4,22 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  padding: 18px 26px;
-  min-height: 62px;
-  border-radius: 14px;
+  gap: var(--space-24);
+  padding: var(--space-16) var(--space-24);
+  min-height: var(--space-64);
+  border-radius: var(--radius-lg);
   /* Deep flowing gradient matching NH brand authority */
-  background: linear-gradient(135deg, #07172f 0%, #034EA2 52%, #0b2247 100%);
+  background: var(--background-care-banner);
   background-size: 200% 200%;
   animation: gradientFlow 10s ease infinite;
   border: none !important;
   outline: none !important;
-  box-shadow: 0 10px 28px rgba(var(--blue-brand-rgb), 0.16) !important;
+  box-shadow: var(--elevation-2);
   box-sizing: border-box;
-  margin: 0 0 clamp(40px, 4.5vw, 56px) 0;
+  margin: 0 0 clamp(var(--space-40), 4.5vw, var(--space-56)) 0;
   position: relative;
   overflow: hidden;
-  transition: transform var(--duration-fast, 0.15s) ease;
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 
 @keyframes gradientFlow {
@@ -37,13 +37,13 @@
 }
 
 .actionStripContainer:hover {
-  transform: translateY(-1px);
+  transform: translateY(calc(-1 * var(--space-1)));
 }
 
 .labelGroup {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-12);
   flex: 1;
   min-width: 0;
 }
@@ -52,9 +52,10 @@
 .bannerTitle {
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: #ffffff;
+  color: var(--white);
   margin: 0;
   padding: 0;
   white-space: nowrap;
@@ -62,7 +63,7 @@
 }
 
 .stripDivider {
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(var(--white-rgb), 0.35);
   font-size: var(--font-size-xs);
   flex-shrink: 0;
 }
@@ -71,7 +72,7 @@
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.90);
+  color: rgba(var(--white-rgb), 0.90);
   line-height: var(--leading-body);
   margin: 0;
 }
@@ -79,7 +80,7 @@
 .buttonGroup {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-8);
   flex-shrink: 0;
 }
 
@@ -87,39 +88,41 @@
 .checkConsultBtn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: 8px;
-  background: #ffffff;
-  color: #034EA2;
+  gap: var(--space-6);
+  padding: var(--space-8) var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  color: var(--color-primary);
   font-family: var(--font-family);
   font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
   border: none !important;
   box-shadow: none !important;
-  transition: background var(--duration-fast, 0.15s) ease, transform var(--duration-fast, 0.15s) ease, color var(--duration-fast, 0.15s) ease;
+  transition: background var(--duration-fast) var(--ease-out), transform var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
 
 .checkConsultBtn:hover {
-  background: #f8fafc;
-  color: #022d61;
-  transform: translateY(-1px);
+  background: var(--slate-50);
+  color: var(--color-primary-dark);
+  transform: translateY(calc(-1 * var(--space-1)));
 }
 
 .btnArrow {
-  transition: transform var(--duration-fast, 0.15s) ease;
+  transition: transform var(--duration-fast) var(--ease-out);
 }
 
 .checkConsultBtn:hover .btnArrow {
-  transform: translate(2px, -2px);
+  transform: translate(var(--space-2), calc(-1 * var(--space-2)));
 }
 
 @media (max-width: 960px) {
   .labelGroup {
     flex-wrap: wrap;
-    gap: 6px 10px;
+    gap: var(--space-6) var(--space-10);
   }
 
   .stripText {
@@ -130,7 +133,7 @@
 @media (max-width: 768px) {
   .actionStripContainer {
     display: none !important;
-    margin: 0 0 28px 0;
+    margin: 0 0 var(--space-32);
   }
 }
 
@@ -138,16 +141,16 @@
   .actionStripContainer {
     flex-direction: column;
     align-items: flex-start;
-    gap: 14px;
-    padding: 16px;
-    border-radius: 12px;
-    margin: 0 0 28px 0;
+    gap: var(--space-14);
+    padding: var(--space-16);
+    border-radius: var(--radius-md);
+    margin: 0 0 var(--space-32);
   }
 
   .labelGroup {
     flex-direction: column;
     align-items: flex-start;
-    gap: 4px;
+    gap: var(--space-4);
   }
 
   .stripDivider {
@@ -166,6 +169,120 @@
   .checkConsultBtn {
     width: 100%;
     justify-content: center;
-    min-height: 42px;
+    min-height: var(--library-card-touch-target);
   }
+}
+
+/* ─── MOBILE & TABLET SECOND OPINION BANNER (<= 1100px) ─────────────────────
+   Desktop (> 1100px) surfaces Second Opinion in the 2-CTA right FAB rail.
+   At <= 1100px the FAB rail collapses into the 1-CTA bottom dock, so this
+   slim strip takes the pre-reading slot instead of the desktop dark bar.
+   Scoped via .desktopBanner so DoctorProfileCallBanner (.actionStripContainer)
+   remains completely unaffected. */
+.mobileSecondOpinionStrip {
+  display: none;
+}
+
+/* Shared design-system primary CTA (sm = 44px, text-only, no icon). */
+.mobileSecondOpinionBtn {
+  composes: primary sm from "./SectionButton.module.css";
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1100px) {
+  .actionStripContainer.desktopBanner {
+    display: none;
+  }
+
+  .mobileSecondOpinionStrip {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    padding: var(--space-14) var(--space-20);
+    margin: 0 0 var(--space-32) 0;
+    border-radius: var(--radius-lg);
+    background: var(--gradient-secondary);
+    border: var(--space-1) solid var(--color-secondary-outline);
+    box-shadow: var(--elevation-1);
+    box-sizing: border-box;
+  }
+
+  .mobileSecondOpinionBody {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mobileSecondOpinionIcon {
+    width: var(--space-40);
+    height: var(--space-40);
+    border-radius: var(--radius-md);
+    background: var(--color-primary-light);
+    color: var(--color-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .mobileSecondOpinionCopy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .mobileSecondOpinionTitle {
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    line-height: var(--leading-snug);
+    letter-spacing: -0.01em;
+    color: var(--color-text);
+  }
+
+  .mobileSecondOpinionSubtitle {
+    margin: 0;
+    font-family: var(--font-family);
+    font-size: var(--font-size-xs);
+    font-weight: 400;
+    line-height: var(--leading-normal);
+    color: var(--color-text-secondary);
+  }
+}
+
+@media (max-width: 768px) {
+  .mobileSecondOpinionStrip {
+    padding: var(--space-14) var(--space-16);
+    margin: var(--space-20) 0 var(--space-24) 0;
+    gap: var(--space-12);
+  }
+}
+
+@media (max-width: 520px) {
+  .mobileSecondOpinionStrip {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-12);
+    padding: var(--space-14);
+  }
+
+  .mobileSecondOpinionBody {
+    align-items: flex-start;
+  }
+
+  .mobileSecondOpinionBtn {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actionStripContainer { animation: none; }
+  .actionStripContainer:hover, .checkConsultBtn:hover, .checkConsultBtn:hover .btnArrow { transform: none; }
 }

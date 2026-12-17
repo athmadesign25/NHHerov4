@@ -5,7 +5,8 @@ import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import FullFoldLibraryBackdrop from "./FullFoldLibraryBackdrop";
 import React from "react";
 import Link from "next/link";
-import { motion, useReducedMotion, type MotionStyle } from "framer-motion";
+import { motion, type MotionStyle } from "framer-motion";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import HeroParameters, { type HeroParameter } from "./HeroParameters";
@@ -87,7 +88,7 @@ function ListingHeroContent({
   isFullFoldStage = false,
 }: ListingHeroSectionProps & { isFullFoldStage?: boolean }) {
   const version = useClinicalScrim();
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
   const heroTheme = version === "v1" ? "light" : "dark";
   // Title content helper (TextSweepEffect or plain text)
   const titleWords = Array.isArray(title) ? title : [title];
@@ -202,7 +203,7 @@ function ListingHeroContent({
           className={styles.heroContent}
           initial={reduceMotion ? false : { opacity: 0, scale: 0.97, y: 14 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+          transition={reduceMotion ? { duration: 0 } : { duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
         >
           {/* Breadcrumbs */}
           {breadcrumbs && breadcrumbs.length > 0 && (
@@ -217,12 +218,12 @@ function ListingHeroContent({
             tabIndex={-1}
             className={styles.heroTitle}
           >
-            <TextSweepEffect
+            {reduceMotion ? titleWords[0] : <TextSweepEffect
               words={titleWords}
               sweepMs={titleSweepMs}
               delayMs={80}
               finalColor="var(--dyn-heading, #FFFFFF)"
-            />
+            />}
           </h1>
 
           {/* Subtext */}

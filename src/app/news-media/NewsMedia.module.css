@@ -1,11 +1,25 @@
 .newsSurface {
-  --news-surface: color-mix(in srgb, var(--color-speciality-fold), var(--white) var(--news-white-mix, 100%));
-  --color-library-hero-base: var(--news-surface);
-  --color-library-v3-surface-rgb: 6, 12, 24;
-  --color-library-v3-surface: var(--color-speciality-fold);
-  --color-speciality-scrim-rgb: 6, 12, 24;
-  --clinical-hero-edges-mid-alpha: 0.36;
+  min-height: 100vh;
+  overflow-x: clip;
   display: flow-root;
+  /* Soften busy documentary photos smoothly behind "This week at Narayana" to match Health Blogs' frosted fold. */
+  --clinical-hero-edges-height: 48%;
+  --clinical-hero-edges-mid-alpha: 0.45;
+  --clinical-hero-edges-blur: var(--space-12);
+  --clinical-hero-edges-mask: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(var(--black-rgb), 0.75) 38%,
+    var(--black) 74%
+  );
+  --fold-bleed-mask: linear-gradient(
+    to bottom,
+    var(--black) 0%,
+    var(--black) 50%,
+    rgba(var(--black-rgb), 0.85) 66%,
+    rgba(var(--black-rgb), 0.40) 82%,
+    transparent 100%
+  );
 }
 
 .container {

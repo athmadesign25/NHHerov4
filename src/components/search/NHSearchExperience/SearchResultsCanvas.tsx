@@ -1,7 +1,7 @@
 "use client";
 
 import { searchCardDoctors } from "./searchCardDoctors";
-import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
+import { doctorCardBookingHref, doctorCardProfileHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { Search, X, ArrowRight, Plus, Mic, Send, Briefcase, Sparkles } from "lucide-react";
@@ -17,8 +17,9 @@ import {
 } from "./searchData";
 import LocationSelector from "./LocationSelector";
 import PrimaryResults from "./PrimaryResults";
+import ConsultationChoices from "./ConsultationChoices";
 import TertiaryResults from "./TertiaryResults";
-import PulseAnalyzingCentral from "./PulseAnalyzingCentral";
+import SearchResultsSkeleton from "./SearchResultsSkeleton";
 import PulseAIAvatar from "./PulseAIAvatar";
 import { analyzePulseIntent } from "./pulseClinicalEngine";
 import { getPulseEmergencyResponse } from "./pulseEmergency";
@@ -87,6 +88,7 @@ export default function SearchResultsCanvas({
   const [isListening, setIsListening] = useState(false);
 
   const topInputRef = useRef<HTMLInputElement>(null);
+  const requestId = useRef(0);
   const pulseInputRef = useRef<HTMLInputElement>(null);
   const resultsContainerRef = useRef<HTMLDivElement>(null);
   const leftColWrapRef = useRef<HTMLDivElement>(null);
@@ -234,31 +236,31 @@ export default function SearchResultsCanvas({
   }, [currentResults, isPulseActive, isRequerying]);
 
   // Handle top search query bar submit (re-queries semantic search)
-  const handleTopSearchSubmit = async (e?: React.FormEvent, customQuery?: string) => {
+  const handleTopSearchSubmit = async (e?: React.FormEvent, customQuery?: string, location = selectedLocation) => {
     if (e) e.preventDefault();
     const clean = (typeof customQuery === "string" ? customQuery : inputValue).trim();
     if (!clean) return;
 
+    const request = ++requestId.current;
     setIsRequerying(true);
+    setIsPulseActive(false);
+    if (unifiedScrollRef.current) unifiedScrollRef.current.scrollTop = 0;
+    setMobileTab("doctors");
     setActiveQuery(clean);
     setInputValue(clean);
 
     try {
       const [newResults] = await Promise.all([
-        getSearchResults(clean, selectedLocation),
+        getSearchResults(clean, location),
         new Promise((resolve) => setTimeout(resolve, 550)),
       ]);
 
-      if (newResults) {
+      if (newResults && request === requestId.current) {
         setCurrentResults(newResults);
         // Reset to initial semantic mode where left column scrolls independently
-        setIsPulseActive(false);
         setHasReachedDoctorsBottom(false);
         setActiveTurn(null);
         setCompletedTurns([]);
-        if (unifiedScrollRef.current) {
-          unifiedScrollRef.current.scrollTop = 0;
-        }
         if (leftColRef.current) {
           leftColRef.current.scrollTop = 0;
         }
@@ -266,7 +268,7 @@ export default function SearchResultsCanvas({
     } catch (err) {
       console.warn("Live search query error:", err);
     } finally {
-      setIsRequerying(false);
+      if (request === requestId.current) setIsRequerying(false);
     }
   };
 
@@ -947,9 +949,11 @@ export default function SearchResultsCanvas({
       currentResults.doctors.length === 0 ||
       currentResults.status === "error");
 
+  const options = currentResults.consultationOptions;
   const showPulseFollowupBar =
     !isZeroResults &&
     !isRequerying &&
+    (!options || isPulseActive) &&
     (isPulseActive || hasReachedDoctorsBottom || isPulseInputFocused || pulseInput.trim().length > 0);
 
   const semanticQuickChips = [
@@ -971,10 +975,9 @@ export default function SearchResultsCanvas({
         <div className={styles.headerLeftGroup}>
           <LocationSelector
             selectedLocation={selectedLocation}
-            onSelectLocation={async (loc) => {
+            onSelectLocation={(loc) => {
               onSelectLocation(loc);
-              const updated = await getSearchResults(activeQuery, loc);
-              setCurrentResults(updated);
+              void handleTopSearchSubmit(undefined, activeQuery, loc);
             }}
           />
         </div>
@@ -1059,6 +1062,7 @@ export default function SearchResultsCanvas({
       <div
         ref={unifiedScrollRef}
         className={`${styles.unifiedResultsScrollArea} ${isPulseActive ? styles.unifiedResultsScrollAreaActive : ""}`}
+        data-show-choices={options && !isPulseActive && !isRequerying ? "true" : undefined}
         data-lenis-prevent="true"
         style={{
           position: "relative",
@@ -1076,7 +1080,7 @@ export default function SearchResultsCanvas({
               className={`${styles.mobileSegmentBtn} ${mobileTab === "doctors" ? styles.mobileSegmentBtnActive : ""}`}
               onClick={() => setMobileTab("doctors")}
             >
-              <span>Doctors ({currentResults.doctors.length})</span>
+              <span>{options ? "Visit options" : `Doctors (${currentResults.doctors.length})`}</span>
             </button>
             <button
               type="button"
@@ -1092,10 +1096,7 @@ export default function SearchResultsCanvas({
 
         {/* Semantic Results Section */}
         {isRequerying ? (
-          <PulseAnalyzingCentral
-            query={inputValue.trim() || activeQuery}
-            selectedLocation={selectedLocation}
-          />
+          <SearchResultsSkeleton />
         ) : isZeroResults ? (
           <div className={styles.resultsEmptyLayout}>
             <PrimaryResults
@@ -1133,6 +1134,7 @@ export default function SearchResultsCanvas({
                 tabIndex={0}
                 role="region"
                 aria-label="Doctors list"
+                data-consultation-options={options ? "true" : undefined}
                 style={
                   isPulseActive
                     ? { overflowY: "visible", height: "auto", maxHeight: "none", paddingBottom: 0 }
@@ -1140,11 +1142,18 @@ export default function SearchResultsCanvas({
                         overflowY: "auto",
                         height: "100%",
                         maxHeight: "100%",
-                        paddingBottom: currentResults.doctors.length > 4 ? 132 : 24,
+                        paddingBottom: options ? 0 : currentResults.doctors.length > 4 ? 132 : 24,
                       }
                 }
               >
-                <PrimaryResults
+                {options ? (
+                  <ConsultationChoices
+                    key={JSON.stringify([activeQuery, selectedLocation])}
+                    options={options}
+                    query={activeQuery}
+                    location={selectedLocation}
+                  />
+                ) : <PrimaryResults
                   doctors={currentResults.doctors}
                   totalDoctors={currentResults.totalDoctors}
                   selectedLocation={selectedLocation}
@@ -1158,7 +1167,7 @@ export default function SearchResultsCanvas({
                   onAskPulse={(customPrompt?: string) => {
                     handleSendPulsePrompt(customPrompt || `Help me understand care options for ${activeQuery}`);
                   }}
-                />
+                />}
               </div>
             </div>
 
@@ -1205,6 +1214,11 @@ export default function SearchResultsCanvas({
                   {turn.doctor && (
                     <div className={styles.aiBotDoctorCardWrap}>
                       <div className={styles.refDoctorCard} style={{ minHeight: 230, height: 230 }}>
+                        <Link
+                          href={doctorCardProfileHref(turn.doctor, selectedLocation)}
+                          className={styles.refDocCardProfileLink}
+                          aria-label={`View profile of ${turn.doctor.name}`}
+                        />
                         <img
                           src={turn.doctor.image}
                           alt={turn.doctor.name}
@@ -1350,6 +1364,11 @@ export default function SearchResultsCanvas({
                             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
                           >
                             <div className={styles.refDoctorCard} style={{ minHeight: 230, height: 230 }}>
+                              <Link
+                                href={doctorCardProfileHref(activeTurn.doctor, selectedLocation)}
+                                className={styles.refDocCardProfileLink}
+                                aria-label={`View profile of ${activeTurn.doctor.name}`}
+                              />
                               <img
                                 src={activeTurn.doctor.image}
                                 alt={activeTurn.doctor.name}

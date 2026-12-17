@@ -10,7 +10,7 @@ interface Props {
 }
 
 export default function FeaturedNewsCarousel({ stories, dateRange, isArchive }: Props) {
-  return <MoreFromOurBlogCarousel seamless tone="dark" title="This week at Narayana"
+  return <MoreFromOurBlogCarousel seamless title="This week at Narayana"
     subtitle={isArchive ? `No updates for ${dateRange}. Showing the latest published stories.` : dateRange}
     stories={stories.map(story => ({
       href: story.href, title: story.title, category: story.kind, author: story.source,

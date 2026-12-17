@@ -38,18 +38,18 @@ export const EDITORIAL_MENU_GROUPS: Record<EditorialMenuKind, EditorialGroup[]> 
       ],
     },
     {
-      id: "stories-learning", label: "Stories & learning",
+      id: "stories-learning", label: "Insights",
       links: [
-        { label: "Patient Stories", href: "/#patient-stories", description: "Real journeys from our patients", icon: HeartHandshake },
-        { label: "Video Library", href: "/health-library/videos", description: "Explainers from our specialists", icon: Play },
         { label: "Health Articles", href: "/articles", description: "Tips and guides for everyday health", icon: BookOpen },
+        { label: "Journals", href: "/insights/journals", description: "Clinical research and expert perspectives", icon: FileText },
+        { label: "Case Studies", href: "/insights/case-studies", description: "Complex cases from our teams", icon: NotebookPen },
+        { label: "Patient Stories", href: "/insights/patient-stories", description: "Patient experiences of treatment and recovery", icon: HeartHandshake },
       ],
     },
     {
-      id: "professionals", label: "For professionals",
+      id: "professionals", label: "More resources",
       links: [
-        { label: "Journals", href: "/health-library/journals", description: "Published clinical research", icon: FileText },
-        { label: "Case Studies", href: "/health-library/case-studies", description: "Complex cases from our teams", icon: NotebookPen },
+        { label: "Video Library", href: "/health-library/videos", description: "Explainers from our specialists", icon: Play },
         { label: "Health Technology", href: "/health-library/health-technology", description: "Innovation across our network", icon: Cpu },
       ],
     },

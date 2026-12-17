@@ -49,6 +49,21 @@ export const HEALTH_LIBRARY_SIBLING_PAGES: BreadcrumbSiblingPage[] = [
     description: "Doctor-reviewed medical insights",
   },
   {
+    label: "Clinical Journals",
+    href: "/insights/journals",
+    description: "Research and clinical perspectives",
+  },
+  {
+    label: "Case Studies",
+    href: "/insights/case-studies",
+    description: "Clinical decisions and outcomes",
+  },
+  {
+    label: "Patient Stories",
+    href: "/insights/patient-stories",
+    description: "Patient experiences of treatment and recovery",
+  },
+  {
     label: "Medical Specialities",
     href: "/specialities",
     description: "Explore clinical departments",

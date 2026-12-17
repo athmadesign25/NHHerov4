@@ -572,11 +572,34 @@ export function getArticleSlotPhoto(slug: string, slot: "heroImage" | "cardImage
   return ARTICLES_DIRECTORY_DATA.find((article) => article.slug === slug)?.[slot] ?? fallback;
 }
 
+const DEPARTMENT_ALIASES: Record<string, { key: string; label: string }> = {
+  cardiology: { key: "cardiology", label: "Cardiology & Heart Care" },
+  neurology: { key: "neurology", label: "Neurology & Brain Health" },
+  endocrinology: { key: "endocrinology", label: "Diabetology & Endocrinology" },
+  diabetes: { key: "endocrinology", label: "Diabetology & Endocrinology" },
+  paediatrics: { key: "paediatrics", label: "Paediatrics & Child Health" },
+  pediatric: { key: "paediatrics", label: "Paediatrics & Child Health" },
+  oncology: { key: "oncology", label: "Oncology & Cancer Care" },
+  orthopaedics: { key: "orthopaedics", label: "Orthopaedics & Bone Health" },
+  pulmonology: { key: "pulmonology", label: "Pulmonology" },
+  nephrology: { key: "nephrology", label: "Nephrology" },
+  rheumatology: { key: "rheumatology", label: "Rheumatology" },
+  "general-medicine": { key: "general-medicine", label: "General Medicine" },
+};
+
+/** Resolve canonical clinical department so slug aliases (e.g. diabetes/endocrinology, pediatric/paediatrics) group together. */
+export function resolveArticleDepartment(categorySlug: string, category: string): { key: string; label: string } {
+  const normalized = categorySlug.trim().toLowerCase();
+  return DEPARTMENT_ALIASES[normalized] ?? { key: normalized, label: category };
+}
+
 export interface ArticleDetailData {
   slug: string;
   title: string;
   category: string;
   categorySlug: string;
+  departmentLabel: string;
+  hasSameDepartmentArticles: boolean;
   author: string;
   authorRole: string;
   authorAvatar: string;
@@ -595,11 +618,13 @@ export interface ArticleDetailData {
   sections: { heading: string; body: string }[];
   toc: { id: string; label: string }[];
   doctors: { name: string; designation: string; experience: string; hospital: string; image: string; speciality: string }[];
+  sameDepartmentArticles: ArticleItem[];
   relatedArticles: ArticleItem[];
 }
 
 export function getArticleDetailData(slug: string): ArticleDetailData {
   const match = ARTICLES_DIRECTORY_DATA.find((a) => a.slug === slug) || ARTICLES_DIRECTORY_DATA[0];
+  const department = resolveArticleDepartment(match.categorySlug, match.category);
 
   const matchedDocs = doctorsData.filter((d: DoctorData) =>
     d.speciality.toLowerCase().includes(match.categorySlug) ||
@@ -617,6 +642,12 @@ export function getArticleDetailData(slug: string): ArticleDetailData {
     speciality: d.speciality,
   }));
 
+  const sameDepartmentArticles = ARTICLES_DIRECTORY_DATA.filter(
+    (a) =>
+      a.slug !== match.slug &&
+      resolveArticleDepartment(a.categorySlug, a.category).key === department.key
+  );
+  const hasSameDepartmentArticles = sameDepartmentArticles.length > 0;
   const related = ARTICLES_DIRECTORY_DATA.filter((a) => a.slug !== match.slug).slice(0, 8);
 
   const toc = [
@@ -627,6 +658,9 @@ export function getArticleDetailData(slug: string): ArticleDetailData {
       label: s.heading.replace(/^\d+\.\s*/, ""),
     })),
     { id: "specialists", label: "Consult Specialists" },
+    ...(hasSameDepartmentArticles
+      ? [{ id: "similar-department-blogs", label: "Similar Blogs" }]
+      : []),
     { id: "related", label: "More from Our Blog" },
   ];
 
@@ -635,6 +669,8 @@ export function getArticleDetailData(slug: string): ArticleDetailData {
     title: match.title,
     category: match.category,
     categorySlug: match.categorySlug,
+    departmentLabel: department.label,
+    hasSameDepartmentArticles,
     author: match.author,
     authorRole: match.authorRole,
     authorAvatar: match.authorAvatar,
@@ -650,6 +686,7 @@ export function getArticleDetailData(slug: string): ArticleDetailData {
     sections: match.sections,
     toc: toc,
     doctors: doctors,
+    sameDepartmentArticles,
     relatedArticles: related,
   };
 }

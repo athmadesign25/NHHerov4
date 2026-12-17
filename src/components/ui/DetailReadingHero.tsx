@@ -30,10 +30,13 @@ interface Props {
   renderMedia?: (className: string) => ReactNode;
   showMedia?: boolean;
   parent?: { label: string; href: string };
+  ancestors?: { label: string; href: string }[];
   currentLabel?: string;
   title: string;
   introduction?: string;
-  primaryAction?: { href: string; label: string };
+  primaryAction?:
+    | { href: string; label: string; onClick?: never }
+    | { onClick: () => void; label: string; href?: never };
   byline?: ReactNode;
   secondaryAction?: ReactNode;
   /** The language switcher sits beside the button on article-style pages. */
@@ -46,7 +49,7 @@ interface Props {
 
 export default function DetailReadingHero({
   style, id, image, mobileImage, slides, activeIndex, titleHref, imageAlt, rightFocal, warmPhoto, videoSrc, renderMedia, showMedia, parent, currentLabel, title, introduction,
-  primaryAction, byline, secondaryAction, languageSwitcher = false, metrics, milestone, bottomBlend,
+  primaryAction, byline, secondaryAction, languageSwitcher = false, metrics, milestone, bottomBlend, ancestors = [],
 }: Props) {
   const titleId = useId();
   const version = useClinicalScrim();
@@ -57,12 +60,16 @@ export default function DetailReadingHero({
       <ClinicalHeroBackdrop src={image} mobileSrc={mobileImage} slides={slides} activeIndex={activeIndex} alt={imageAlt} rightFocal={rightFocal} warmPhoto={warmPhoto} videoSrc={videoSrc} renderMedia={renderMedia} showMedia={showMedia} />
       {bottomBlend && <div className={styles.bottomBlend} style={{ ["--blend-color" as string]: bottomBlend }} aria-hidden="true" />}
       <div className={styles.content}>
-        <Breadcrumbs className={styles.breadcrumbs} theme={theme}
-          items={[{ label: "Home", href: "/" }, ...(parent ? [parent] : []), { label: currentLabel ?? title }]} />
+        <Breadcrumbs className={styles.breadcrumbs} theme={theme} showFullPath={ancestors.length > 0}
+          items={[{ label: "Home", href: "/" }, ...ancestors, ...(parent ? [parent] : []), { label: currentLabel ?? title }]} />
         <DetailHeroCopy titleId={titleId} title={title} introduction={introduction} byline={byline} titleHref={titleHref} />
         {(primaryAction || secondaryAction || languageSwitcher) && (
           <div className={styles.actions}>
-            {primaryAction && <DetailHeroLink href={primaryAction.href}>{primaryAction.label}</DetailHeroLink>}
+            {primaryAction && (
+              primaryAction.onClick
+                ? <DetailHeroLink onClick={primaryAction.onClick}>{primaryAction.label}</DetailHeroLink>
+                : <DetailHeroLink href={primaryAction.href}>{primaryAction.label}</DetailHeroLink>
+            )}
             {secondaryAction}
             {languageSwitcher && <BlogLanguageChanger theme={theme} variant="hero" />}
           </div>

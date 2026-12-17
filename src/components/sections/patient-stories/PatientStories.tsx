@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useInView, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react";
@@ -553,9 +554,9 @@ export default function PatientStories() {
 
           {/* Secondary Outlined CTA Button */}
           <div className={styles.ctaWrapper}>
-            <a href="#view-stories" className={styles.secondaryCtaBtn}>
+            <Link href="/insights/patient-stories" className={styles.secondaryCtaBtn}>
               View More Stories
-            </a>
+            </Link>
           </div>
         </motion.div>
 

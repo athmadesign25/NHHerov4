@@ -5,7 +5,7 @@ import { CardTitleText } from "./CardTitleText";
 import styles from "./LibraryPhotoCard.module.css";
 
 type CardAction = { label: string; icon?: ReactNode } & (
-  | { href: string; documentLink?: boolean; onActivate?: never }
+  | { href: string; documentLink?: boolean; external?: boolean; onActivate?: never }
   | { href?: never; onActivate: () => void; opensDialog?: boolean }
 );
 
@@ -16,12 +16,13 @@ interface LibraryPhotoCardProps {
   imageAlt?: string;
   description?: string;
   metadata: ReactNode;
+  showMobileMetadata?: boolean;
   badge?: ReactNode;
   badgeColor?: string;
   primary: CardAction;
   secondary?: readonly CardAction[];
   heading?: "h2" | "h3";
-  placement?: "grid" | "rail";
+  placement?: "grid" | "rail" | "compact";
   sizes?: string;
 }
 
@@ -32,6 +33,9 @@ function ActionControl({ action, className, label, children }: {
   children: ReactNode;
 }) {
   if (action.href !== undefined) {
+    if (action.external) {
+      return <a href={action.href} target="_blank" rel="noopener noreferrer" className={className} aria-label={label}>{children}</a>;
+    }
     if (action.documentLink) {
       return <a href={action.href} className={className} aria-label={label}>{children}</a>;
     }
@@ -61,14 +65,14 @@ export function CardAuthor({ name, avatar }: { name: string; avatar?: string }) 
 
 export default function LibraryPhotoCard({
   title, category, image, imageAlt = "", description, metadata, badge, badgeColor, primary, secondary,
-  heading: Heading = "h3", placement = "grid", sizes,
+  heading: Heading = "h3", placement = "grid", sizes, showMobileMetadata,
 }: LibraryPhotoCardProps) {
   const imageSizes = sizes ?? (placement === "rail"
     ? "(max-width: 640px) 82vw, (max-width: 1100px) 340px, 380px"
     : "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw");
 
   return (
-    <article className={styles.card}>
+    <article className={styles.card} data-compact={placement === "compact" || undefined} data-mobile-metadata={showMobileMetadata || undefined}>
       <Image
         className={styles.photo}
         src={image}
@@ -102,7 +106,7 @@ export default function LibraryPhotoCard({
                 {action.icon}{action.label}
               </ActionControl>
             ))}
-            <ActionControl action={primary} className={styles.primary} label={`${primary.label} — ${title}`}>
+            <ActionControl action={primary} className={placement === "compact" ? styles.compactAction : styles.primary} label={`${primary.label} — ${title}`}>
               {primary.icon}{primary.label}
             </ActionControl>
           </div>

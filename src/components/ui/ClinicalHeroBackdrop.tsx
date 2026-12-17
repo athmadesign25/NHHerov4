@@ -5,19 +5,9 @@ import Image from "next/image";
 import ResponsiveHeroPhoto from "./ResponsiveHeroPhoto";
 import CrossfadePhoto from "./CrossfadePhoto";
 import { motion } from "framer-motion";
-import { useSyncExternalStore } from "react";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { duration, ease } from "@/lib/motion";
 import styles from "./ClinicalHeroBackdrop.module.css";
-
-const motionPreference = "(prefers-reduced-motion: reduce)";
-function subscribeToMotionPreference(update: () => void) {
-  const media = window.matchMedia(motionPreference);
-  media.addEventListener("change", update);
-  return () => media.removeEventListener("change", update);
-}
-const reducedMotionOnClient = () => window.matchMedia(motionPreference).matches;
-// Match the initial server/client media tree before reading the browser preference.
-const staticMediaOnServer = () => true;
 
 interface Props {
   src: string;
@@ -52,7 +42,7 @@ export default function ClinicalHeroBackdrop({
   renderMedia,
   showMedia = true,
 }: Props) {
-  const reduceMotion = useSyncExternalStore(subscribeToMotionPreference, reducedMotionOnClient, staticMediaOnServer);
+  const reduceMotion = usePrefersReducedMotion(true);
   const version = useClinicalScrim();
   if (!showMedia) return null;
   const multiSlides = slides && slides.length > 1 ? slides : null;

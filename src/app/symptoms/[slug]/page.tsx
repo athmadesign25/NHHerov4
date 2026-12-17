@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/DetailReadingBlocks";
 import styles from "./SymptomDetail.module.css";
 import CallIcon from "@/components/ui/icons/CallIcon";
+import { NH_HELPLINE } from "@/lib/contact";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -50,10 +51,13 @@ export default function SymptomDetailPage({ params }: PageProps) {
   const primaryDoc = detail.doctors[0];
   const reviewerDoctor: DoctorReviewer = {
     name: primaryDoc?.name || "Dr. Devi Prasad Shetty",
-    designation: primaryDoc?.designation || "Senior Consultant & Clinical Lead",
+    designation: primaryDoc?.designation || "Senior Consultant & Head",
     specialty: primaryDoc?.speciality || detail.speciality,
+    hospital: primaryDoc?.hospital || "Narayana Health City, Bengaluru",
+    qualifications: "MBBS, MD, DM",
+    experience: primaryDoc?.experience || "15+ years of experience",
     image: primaryDoc?.image || "/doctors/doc_vivek.jpg",
-    reviewDate: "November 2026",
+    reviewDate: "15 November 2026",
   };
 
   const [activeSection, setActiveSection] = useState<string>("overview");
@@ -291,24 +295,15 @@ export default function SymptomDetailPage({ params }: PageProps) {
                   <p className={styles.alertSub}>
                     If you or a loved one experience any of the following critical warning signs, proceed immediately to the nearest Narayana Health emergency department or call our 24×7 emergency team:
                   </p>
-                  <div style={{ marginBottom: "14px" }}>
+                  <div className={styles.emergencyActionRow}>
                     <a
-                      href="tel:18003090309"
-                      style={{
-                        display: "inline-flex",
-                        alignItems: "center",
-                        gap: "8px",
-                        padding: "9px 16px",
-                        borderRadius: "8px",
-                        background: "#dc2626",
-                        color: "#ffffff",
-                        fontSize: "var(--font-size-sm)",
-                        fontWeight: 700,
-                        textDecoration: "none",
-                      }}
+                      href={NH_HELPLINE.href}
+                      className={styles.emergencyCallCta}
+                      aria-label={`Call 24×7 Emergency Helpline ${NH_HELPLINE.number}`}
                     >
-                      <CallIcon size={14} />
-                      <span>Call Emergency 24×7</span>
+                      <CallIcon className={styles.emergencyCallIcon} aria-hidden="true" />
+                      <span className={styles.emergencyDesktopLabel}>{NH_HELPLINE.number}</span>
+                      <span className={styles.emergencyMobileLabel}>Call Emergency 24×7</span>
                     </a>
                   </div>
                   <ul className={styles.alertList}>

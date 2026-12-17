@@ -9,7 +9,9 @@ export const DESKTOP_NAV_ITEMS = [
 export const OTHER_MENU_GROUPS = {
   "health-library": [{ label: "Health Library", links: [
     { label: "Health Articles", href: "/articles" },
-    { label: "Patient Stories", href: "/#patient-stories" },
+    { label: "Journals", href: "/insights/journals" },
+    { label: "Case Studies", href: "/insights/case-studies" },
+    { label: "Patient Stories", href: "/insights/patient-stories" },
     { label: "Health Videos", href: "/health-library/videos" },
   ] }],
   "about-us": [{ label: "About Us", links: [

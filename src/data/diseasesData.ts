@@ -499,6 +499,7 @@ export function getDiseaseDetailData(slug: string): DiseaseDetailData {
       { id: "treatments", label: "Treatment Protocols" },
       { id: "specialists", label: "Consult Specialists" },
       { id: "hospitals", label: "Care Centres" },
+      { id: "media", label: "Blogs & Video Stories" },
       { id: "faqs", label: "Frequently Asked Questions" },
     ],
     symptoms: match.symptoms,

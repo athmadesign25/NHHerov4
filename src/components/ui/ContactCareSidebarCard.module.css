@@ -3,9 +3,9 @@
   display: flex;
   flex-direction: column;
   gap: 5px;
-  padding-top: 14px;
+  padding-top: var(--space-14);
   box-sizing: border-box;
-  transition: border-color var(--duration-fast, 0.15s) ease;
+  transition: border-color var(--duration-fast) var(--ease-out);
 }
 
 .helplineEyebrow {
@@ -14,8 +14,8 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin-bottom: 2px;
-  transition: color var(--duration-fast, 0.15s) ease;
+  margin-bottom: var(--space-2);
+  transition: color var(--duration-fast) var(--ease-out);
 }
 
 .helplinePhoneLink {
@@ -27,7 +27,7 @@
   font-weight: 600;
   text-decoration: none;
   letter-spacing: -0.01em;
-  transition: color var(--duration-fast, 0.15s) ease;
+  transition: color var(--duration-fast) var(--ease-out);
 }
 
 .helplinePhoneLink:hover {
@@ -36,14 +36,14 @@
 
 .phoneIcon {
   flex-shrink: 0;
-  transition: color var(--duration-fast, 0.15s) ease;
+  transition: color var(--duration-fast) var(--ease-out);
 }
 
 .helplineSubtext {
   font-family: var(--font-family);
   font-size: var(--font-size-xs);
   line-height: var(--leading-normal);
-  transition: color var(--duration-fast, 0.15s) ease;
+  transition: color var(--duration-fast) var(--ease-out);
 }
 
 /* ─── 1. WHITE THEME (STATIONARY WHITE CANVASES & V1/V3) ─────────────────── */
@@ -52,11 +52,11 @@
 }
 
 .helplineWhite .helplineEyebrow {
-  color: var(--slate-400, #94a3b8);
+  color: var(--slate-400);
 }
 
 .helplineWhite .helplinePhoneLink {
-  color: var(--slate-800, #1e293b);
+  color: var(--slate-800);
 }
 
 .helplineWhite .phoneIcon {
@@ -64,7 +64,7 @@
 }
 
 .helplineWhite .helplineSubtext {
-  color: var(--slate-500, #64748b);
+  color: var(--slate-500);
 }
 
 /* ─── 2. DYNAMIC THEME (V2 & V4 SCROLL-DRIVEN DARK -> WHITE BLEND) ────────── */
@@ -107,4 +107,47 @@
 
 .helplineDark .helplineSubtext {
   color: rgba(var(--white-rgb), 0.50);
+}
+
+/* ─── SIDEBAR ENQUIRY CALLBACK BLOCK (UNDECIDED / INTERNATIONAL PATIENTS) ── */
+.enquiryBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-8);
+  margin-top: var(--space-10);
+  padding-top: var(--space-12);
+  border-top: var(--space-1) solid var(--v2-border, var(--color-border-light));
+}
+
+.enquirySubtext {
+  margin: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+  color: var(--v2-muted, var(--color-text-secondary));
+}
+
+/* Compact secondary CTA from shared SectionButton (text-only, no icon). */
+.enquiryBtn {
+  composes: button sm from "./SectionButton.module.css";
+  --section-button-height: calc(var(--space-32) + var(--space-6));
+  --section-button-padding: var(--space-14);
+  --section-button-font-size: var(--font-size-xs);
+  white-space: nowrap;
+}
+
+.helplineDark .enquiryBlock {
+  border-top-color: rgba(var(--white-rgb), 0.12);
+}
+
+.helplineDark .enquirySubtext {
+  color: rgba(var(--white-rgb), 0.65);
+}
+
+@media (max-width: 768px) {
+  .enquiryBtn {
+    --section-button-height: calc(var(--space-40) + var(--space-4));
+    width: 100%;
+  }
 }

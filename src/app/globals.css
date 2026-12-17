@@ -489,6 +489,7 @@
   /* Card frosted scrim tokens — slight neutral dark glass at rest & hover (no royal-blue wash) */
   --contributor-card-height: 310px;
   --contributor-card-phone-height: 320px;
+  --clinical-rail-card-height: 292px;
   --library-card-height: 440px;
   --library-card-phone-min-height: 350px;
   --library-card-scrim-height: 250px;

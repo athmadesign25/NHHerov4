@@ -35,6 +35,9 @@ interface FeaturedDoctorsSectionProps {
   showExperience?: boolean;
   hideHeader?: boolean;
   heading?: ReactNode;
+  viewAllHref?: string;
+  viewAllLabel?: string;
+  viewAllAriaLabel?: string;
 }
 
 /** Shared Featured Doctors showcase matching Procedure Detail, Speciality, and Facility profiles. */
@@ -48,6 +51,9 @@ export default function FeaturedDoctorsSection({
   id = "featured-doctors",
   title = "Featured Doctors",
   titleColor = "var(--v2-heading, var(--color-text))",
+  viewAllHref,
+  viewAllLabel = "View all doctors",
+  viewAllAriaLabel,
 }: FeaturedDoctorsSectionProps) {
   const {
     activeIndex,
@@ -208,6 +214,14 @@ export default function FeaturedDoctorsSection({
       {doctors.length > 1 && (
         <div className={`${specialityStyles.featuredDoctorCarouselControls} ${isMulti ? specialityStyles.featuredDoctorCarouselControlsWeb : ""}`}>
           <CarouselPagination count={doctors.length} activeIndex={activeIndex} onSelect={scrollTo} label="Featured doctor" />
+        </div>
+      )}
+
+      {viewAllHref && (
+        <div className={styles.sectionFooter}>
+          <SectionLink href={viewAllHref} aria-label={viewAllAriaLabel}>
+            {viewAllLabel}
+          </SectionLink>
         </div>
       )}
     </>

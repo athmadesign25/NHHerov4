@@ -24,6 +24,10 @@
 .controls :is(button,a):hover { background: var(--blue-tint-50); box-shadow: var(--elevation-2); }
 .controls svg { width: var(--space-16); }
 @keyframes filmstrip { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@media (max-width: 768px) {
+  /* Hero already carries the photo gallery on mobile; skip the duplicate overview gallery & virtual tour. */
+  .gallery { display: none; }
+}
 @media (min-width: 769px) {
   .window { mask-image: linear-gradient(to right, black 50%, transparent 100%); }
   .strip[data-loop] .frame { width: min(49vw, calc(var(--space-128) * 6)); }

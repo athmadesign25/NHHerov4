@@ -23,12 +23,14 @@ export interface BlogCtaBannerProps {
   sweepTitle?: boolean;
   subtitle?: string;
   primaryBtn?: {
-    href: string;
+    href?: string;
+    onClick?: () => void;
     text: string;
     icon?: React.ReactNode;
   };
   secondaryBtn?: {
-    href: string;
+    href?: string;
+    onClick?: () => void;
     text: string;
     icon?: React.ReactNode;
   } | null;
@@ -160,14 +162,14 @@ export default function BlogCtaBanner({
 
   const resolvedTitle = title || defaults.title;
   const resolvedSubtitle = subtitle || defaults.subtitle;
-  const resolvedPrimaryBtn: { href: string; text: string; icon?: React.ReactNode } =
+  const resolvedPrimaryBtn: { href?: string; onClick?: () => void; text: string; icon?: React.ReactNode } =
     primaryBtn || defaults.primary;
-  const resolvedSecondaryBtn: { href: string; text: string; icon?: React.ReactNode } | null =
+  const resolvedSecondaryBtn: { href?: string; onClick?: () => void; text: string; icon?: React.ReactNode } | null =
     secondaryBtn !== undefined ? secondaryBtn : defaults.secondary;
   const resolvedPhoneDesktop = phoneText || defaults.phoneDesktop;
   const resolvedPhoneMobile = phoneMobileLabel || defaults.phoneMobile;
   const primaryClass = sectionActions
-    ? (resolvedPrimaryBtn.href.startsWith("tel:") ? sectionButton.emergency : sectionButton.dark)
+    ? (resolvedPrimaryBtn.href?.startsWith("tel:") ? sectionButton.emergency : sectionButton.dark)
     : styles.primaryBtn;
   const secondaryClass = sectionActions ? sectionButton.dark : styles.secondaryBtn;
 
@@ -199,25 +201,34 @@ export default function BlogCtaBanner({
             {children ?? (
             <div className={styles.actionsRow}>
               {resolvedPrimaryBtn && (
-                /^(mailto:|tel:|https?:)/.test(resolvedPrimaryBtn.href) ? (
+                resolvedPrimaryBtn.onClick ? (
+                  <button type="button" onClick={resolvedPrimaryBtn.onClick} className={primaryClass}>
+                    {resolvedPrimaryBtn.icon}
+                    <span>{resolvedPrimaryBtn.text}</span>
+                  </button>
+                ) : resolvedPrimaryBtn.href && /^(mailto:|tel:|https?:)/.test(resolvedPrimaryBtn.href) ? (
                   <a href={resolvedPrimaryBtn.href} className={primaryClass}>
                     {resolvedPrimaryBtn.icon}
                     <span>{resolvedPrimaryBtn.text}</span>
                   </a>
                 ) : (
-                  <Link href={resolvedPrimaryBtn.href} className={primaryClass}>
+                  <Link href={resolvedPrimaryBtn.href || "/book-an-appointment"} className={primaryClass}>
                     <span>{resolvedPrimaryBtn.text}</span>
                   </Link>
                 )
               )}
 
               {resolvedSecondaryBtn && (
-                /^(mailto:|tel:|https?:)/.test(resolvedSecondaryBtn.href) ? (
+                resolvedSecondaryBtn.onClick ? (
+                  <button type="button" onClick={resolvedSecondaryBtn.onClick} className={secondaryClass}>
+                    <span>{resolvedSecondaryBtn.text}</span>
+                  </button>
+                ) : resolvedSecondaryBtn.href && /^(mailto:|tel:|https?:)/.test(resolvedSecondaryBtn.href) ? (
                   <a href={resolvedSecondaryBtn.href} className={secondaryClass}>
                     <span>{resolvedSecondaryBtn.text}</span>
                   </a>
                 ) : (
-                  <Link href={resolvedSecondaryBtn.href} className={secondaryClass}>
+                  <Link href={resolvedSecondaryBtn.href || "/book-an-appointment"} className={secondaryClass}>
                     <span>{resolvedSecondaryBtn.text}</span>
                   </Link>
                 )

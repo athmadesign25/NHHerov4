@@ -1,8 +1,7 @@
 "use client";
 
 import SectionLink from "@/components/ui/SectionLink";
-import controls from "@/components/ui/ListingControls.module.css";
-
+import HorizontalMediaRail from "@/components/ui/HorizontalMediaRail";
 import { useState } from "react";
 import { BookOpen, CalendarDays, Camera, Headphones, Newspaper, Play, Radio } from "lucide-react";
 import GalleryViewer from "@/app/news-media/GalleryViewer";
@@ -15,41 +14,65 @@ import styles from "@/app/news-media/NewsMedia.module.css";
 import profile from "./FacilityProfile.module.css";
 
 const formatIcons = { Blogs: BookOpen, Events: CalendarDays, Photos: Camera, Podcasts: Headphones, News: Newspaper, Videos: Play, Radio };
-const pageSize = 7;
+
 export default function FacilityMedia({ items }: { items: MediaStory[] }) {
   const [format, setFormat] = useState("All");
-  const [limit, setLimit] = useState(pageSize);
   const [open, setOpen] = useState<MediaStory | null>(null);
   if (!items.length) return null;
+
   const stories = [...items].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
-  const formats = ["All", ...new Set(stories.map(story => storyFormat(story).group))];
-  const filtered = stories.filter(story => format === "All" || storyFormat(story).group === format);
-  return <section id="media-gallery" aria-labelledby="facility-gallery-heading" className={`${profile.container} ${profile.section} ${styles.archive}`}>
-    <div id="media" className={profile.mediaHeader}>
-      <FacilityHeading id="facility-gallery-heading" centered>Media gallery</FacilityHeading>
-      <SectionLink href="/news-media">All Narayana news</SectionLink>
-    </div>
-    {formats.length > 2 && (
-      <div className={`${styles.formats} ${profile.mediaFormats}`} role="group" aria-label="Filter gallery by format">
-        {formats.map(label => {
-          const Icon = formatIcons[label as keyof typeof formatIcons];
-          return <MiniFilterChip key={label} label={label === "All" ? `All (${items.length})` : label}
-            icon={Icon && <Icon size={14} />} selected={label === format} onClick={() => {
-              setFormat(label);
-              setLimit(pageSize);
-            }} />;
-        })}
+  const formats = ["All", ...new Set(stories.map((story) => storyFormat(story).group))];
+  const filtered = stories.filter((story) => format === "All" || storyFormat(story).group === format);
+
+  return (
+    <section
+      id="media-gallery"
+      aria-labelledby="facility-gallery-heading"
+      className={`${profile.section} ${styles.archive}`}
+    >
+      <div className={profile.container}>
+        <div id="media" className={profile.mediaHeader}>
+          <FacilityHeading id="facility-gallery-heading" centered>Media gallery</FacilityHeading>
+          <SectionLink href="/news-media">All Narayana news</SectionLink>
+        </div>
+
+        {formats.length > 2 && (
+          <div className={`${styles.formats} ${profile.mediaFormats}`} role="group" aria-label="Filter gallery by format">
+            {formats.map((label) => {
+              const Icon = formatIcons[label as keyof typeof formatIcons];
+              return (
+                <MiniFilterChip
+                  key={label}
+                  label={label === "All" ? `All (${items.length})` : label}
+                  icon={Icon && <Icon size={14} />}
+                  selected={label === format}
+                  onClick={() => setFormat(label)}
+                />
+              );
+            })}
+          </div>
+        )}
       </div>
-    )}
-    <div id="latest" className={styles.archiveGrid} data-count={Math.min(filtered.length, 3)}>
-      {filtered.slice(0,limit).map((story, index) => <div key={story.href} className={styles.archiveItem}>
-        {index === 0 && story.date && <span className={styles.latestLabel}>Latest</span>}
-        <MediaTile story={story}
-          sizes={index === 0 ? "(max-width: 1024px) 92vw, 60vw" : "(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 30vw"}
-          onOpen={() => setOpen(story)} />
-      </div>)}
-    </div>
-    {filtered.length > limit && <button className={controls.more} onClick={() => setLimit(limit + pageSize)}>Show more {format === "All" ? "stories" : format.toLowerCase()}</button>}
-    {open && <GalleryViewer story={open} close={() => setOpen(null)} />}
-  </section>;
+
+      <HorizontalMediaRail
+        key={format}
+        id="facility-media-rail"
+        labelledBy="facility-gallery-heading"
+        itemLabel="media stories"
+        variant="edge"
+        pagination
+      >
+        {filtered.map((story) => (
+          <MediaTile
+            key={story.videoId || story.href || story.title}
+            story={story}
+            sizes="(max-width: 768px) 82vw, 30vw"
+            onOpen={() => setOpen(story)}
+          />
+        ))}
+      </HorizontalMediaRail>
+
+      {open && <GalleryViewer story={open} close={() => setOpen(null)} />}
+    </section>
+  );
 }

@@ -10,6 +10,11 @@
   color: var(--color-text);
 }
 
+/* Fractional snap offsets can leave a sliver of scroll at the last year. */
+@supports (height: round(1em, 1em)) {
+  .scene { --row: round(clamp(var(--space-48), 8svh, var(--space-96)), var(--space-1)); }
+}
+
 .backdrop, .photo, .subject {
   position: absolute;
   inset: 0;
@@ -47,6 +52,10 @@
 }
 
 .content {
+  --curve-width: var(--space-12);
+  --dial-height: calc(var(--row) * 5);
+  --story-mask-start: 32%;
+  isolation: isolate;
   width: calc(100% - var(--space-32));
   max-width: 1320px;
   margin-inline: auto;
@@ -57,11 +66,19 @@
   padding-top: min(20svh, calc(var(--space-128) * 1.5));
 }
 
-.dial {
-  --curve-width: var(--space-12);
-  position: relative;
-  isolation: isolate;
+.dial, .track {
+  grid-column: 1 / 2;
+  justify-self: end;
   min-width: 0;
+  font-size: clamp(var(--font-size-3xl), 9.4vw, var(--font-size-6xl));
+  width: min(100%, calc(4ch + var(--space-12) + var(--curve-width)));
+}
+
+.dial {
+  grid-row: 1;
+  position: relative;
+  height: var(--dial-height);
+  pointer-events: none;
 }
 
 .dial::before {
@@ -69,32 +86,43 @@
   position: absolute;
   z-index: -1;
   pointer-events: none;
-}
-
-.dial::before {
   inset: -35% -60%;
   opacity: var(--about-daylight, 1);
   background: radial-gradient(ellipse closest-side, rgba(var(--white-rgb), 0.5),
     rgba(var(--white-rgb), 0.35) 45%, rgba(var(--white-rgb), 0.12) 76%, transparent);
 }
 
-.dial {
-  --dial-height: calc(var(--row) * 5);
-  justify-self: end;
-  font-size: clamp(var(--font-size-3xl), 9.4vw, var(--font-size-6xl));
-  width: min(100%, calc(4ch + var(--space-12) + var(--curve-width)));
-}
-.track { position: relative; scrollbar-width: none; user-select: none; }
-.track::-webkit-scrollbar { display: none; }
-.track::before, .track::after { content: ""; display: block; }
-.track {
-  height: var(--dial-height);
+/* One native scroll area for the year list and the sticky, selectable story.
+   Blank space over the photo remains available for scrolling the page. */
+.content .viewport {
+  position: relative;
+  grid-area: 1 / 1 / 2 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
   overflow: hidden auto;
-  padding-inline-end: calc(var(--curve-width) + var(--space-4));
+  scrollbar-width: none;
+  overscroll-behavior-y: auto;
   scroll-snap-type: y mandatory;
-  mask-image: linear-gradient(transparent, var(--navy-900) 14%, var(--navy-900) 86%, transparent);
+  pointer-events: none;
+  mask-image:
+    linear-gradient(transparent, var(--navy-900) 14%, var(--navy-900) 86%, transparent),
+    linear-gradient(to right, transparent var(--story-mask-start), var(--navy-900) calc(var(--story-mask-start) + 1%));
 }
-.track::before, .track::after { height: calc((var(--dial-height) - var(--row)) / 2); }
+.viewport::-webkit-scrollbar { display: none; }
+.track {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  padding-inline-end: calc(var(--curve-width) + var(--space-4));
+  user-select: none;
+  cursor: grab;
+  pointer-events: auto;
+}
+.track::before, .track::after {
+  content: "";
+  display: block;
+  height: calc((100% - var(--row)) / 2);
+}
 
 .date {
   scroll-snap-align: center;
@@ -118,14 +146,25 @@
 }
 
 .date span { transform-origin: right center; }
+.date[aria-selected="true"] { cursor: grab; }
 .date:hover { color: var(--color-primary); }
-.date:focus-visible, .story:focus-visible {
+.date:focus-visible { outline: none; }
+.date:focus-visible span {
+  display: flex;
+  align-items: center;
+  block-size: 1cap;
+  outline: var(--space-2) solid var(--color-primary);
+  outline-offset: var(--space-4);
+  border-radius: var(--radius-sm);
+}
+.story:focus-visible {
   outline: var(--space-2) solid var(--color-primary);
   outline-offset: calc(-1 * var(--space-2));
 }
 
 .curve {
   position: absolute;
+  z-index: 1;
   inset-block: 0;
   right: 0;
   height: 100%;
@@ -139,11 +178,12 @@
 
 .needle {
   position: absolute;
+  z-index: 1;
   top: 50%;
   right: 0;
   width: var(--curve-width);
   height: var(--space-1);
-  color: var(--color-primary);
+  color: var(--red-500);
   background: currentColor;
   pointer-events: none;
 }
@@ -154,15 +194,83 @@
   left: 0;
   top: 50%;
   transform: translateY(-50%);
-  width: var(--space-4);
-  height: var(--space-4);
+  width: var(--space-6);
+  height: var(--space-6);
   border-radius: var(--radius-full);
   background: currentColor;
+  box-shadow: 0 0 0 var(--space-4) rgba(var(--red-500-rgb), 0.12);
 }
 
-.needle { color: var(--red-500); }
+/* Anchor the controls to the straight ends of the curve, outside the snap track. */
+.dial .step {
+  --step-offset: min(calc(var(--row) * 1.5), var(--dial-height) * 0.3);
+  --carousel-arrow-ink: var(--color-primary);
+  --carousel-arrow-bg: rgba(var(--white-rgb), 0.95);
+  --carousel-arrow-border: var(--color-secondary-outline);
+  position: absolute;
+  z-index: 1;
+  right: calc(var(--curve-width) * 0.1);
+  top: calc(50% - var(--step-offset));
+  transform: translate(50%, -50%) rotate(90deg);
+  transition: opacity var(--duration-base) var(--ease-out);
+}
+.dial .step[data-direction="next"] { top: calc(50% + var(--step-offset)); }
+.dial .step[data-placement]:disabled { opacity: 0; }
+/* Keep the shared button's full hit area even on the narrow phone dial. */
+.dial .step[data-placement] > span {
+  inline-size: var(--step-face, calc(var(--space-24) + var(--space-4)));
+  block-size: var(--step-face, calc(var(--space-24) + var(--space-4)));
+  box-shadow: var(--elevation-1);
+}
+.dial .step:enabled:hover > span { box-shadow: var(--elevation-2); }
+.hint {
+  position: absolute;
+  z-index: 1;
+  top: calc(50% - var(--row));
+  right: calc(var(--curve-width) + var(--space-4));
+  transform: translateY(-50%);
+  color: var(--color-primary-dark);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: var(--leading-normal);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.hint > span { align-items: center; gap: var(--space-6); }
+.hint svg { width: var(--space-16); height: var(--space-16); }
+.scrollHint { display: inline-flex; }
+.swipeHint { display: none; }
+@media (pointer: coarse), (max-width: 640px) {
+  .scrollHint { display: none; }
+  .swipeHint { display: inline-flex; }
+}
+@media (min-width: 641px) {
+  .dial .step { --step-face: calc(var(--space-32) + var(--space-4)); }
+  .hint {
+    top: calc(50% - var(--row) * 1.15);
+    font-size: var(--font-size-sm);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hint[data-in-view="true"] svg {
+    animation: exploreYears calc(var(--duration-slowest) * 2) var(--ease-standard) 2;
+  }
+  .swipeHint { --gesture-y: calc(-1 * var(--space-6)); }
+}
+@keyframes exploreYears {
+  0%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(var(--gesture-y, var(--space-4))); }
+}
 
-.story { position: relative; z-index: 1; display: grid; align-items: center; min-width: 0; }
+.storyFrame {
+  grid-column: 2;
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-items: center;
+  min-height: var(--dial-height);
+}
+.story { pointer-events: auto; display: grid; align-items: center; min-width: 0; }
 .storyCopy {
   grid-area: 1 / 1;
   opacity: 1;
@@ -175,7 +283,7 @@
   transition-duration: var(--duration-fast);
 }
 @media (prefers-reduced-motion: reduce) {
-  .storyCopy, .storyCopy[aria-hidden="true"] { transition: none; }
+  .dial .step, .storyCopy, .storyCopy[aria-hidden="true"] { transition: none; }
 }
 .story h2 {
   max-width: 21ch;
@@ -194,9 +302,16 @@
 }
 
 @media (max-width: 640px) {
+  .dial, .track { inset-inline-end: var(--space-8); }
+  .hint { right: var(--space-8); }
   .subject {
     bottom: 0;
   }
+}
+
+@media (max-width: 640px) and (max-height: 768px) {
+  /* Leave space below the story for the mobile booking bar. */
+  .content { padding-top: 0; }
 }
 
 @media (min-width: 641px) {
@@ -208,14 +323,15 @@
   }
 
   .content {
+    --curve-width: var(--space-32);
+    --dial-height: min(64svh, calc(var(--row) * 7));
+    --story-mask-start: 48%;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
     column-gap: clamp(var(--space-32), 5vw, var(--space-80));
     padding-top: var(--nav-height);
   }
 
-  .dial {
-    --curve-width: var(--space-32);
-    --dial-height: min(64svh, calc(var(--row) * 7));
+  .dial, .track {
     font-size: clamp(var(--font-size-6xl), 7.2vw, var(--space-128));
   }
   .story { padding-inline-end: var(--space-32); }
@@ -238,5 +354,5 @@
   .story p { margin-top: var(--space-8); }
 }
 
-.dial .track[data-dragging] { scroll-snap-type: none; }
-.track[data-dragging] .date { cursor: grabbing; }
+.viewport[data-dragging] { scroll-snap-type: none; }
+.viewport[data-dragging] .date { cursor: grabbing; }

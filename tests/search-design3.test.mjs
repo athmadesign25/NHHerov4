@@ -194,3 +194,44 @@ test('multiple city selections survive URL state with duplicates and invalid val
   assert.equal(readSearchLocation(new URLSearchParams({location:'Bangalore,Mumbai,Bangalore,invalid'})), 'Bangalore,Mumbai');
   assert.equal(readSearchLocation(new URLSearchParams({location:'All'})), 'All');
 });
+
+const { consultationResults, previewMatches } = await import('../src/components/search/NHSearchExperience/consultationOptions.ts');
+const { CARDIOLOGY_RESULTS, mapApiResultsToSearchData } = await import('../src/components/search/NHSearchExperience/searchData.ts');
+
+test('Pune preview has multiple cardiac surgery practices and preserves distinct consultation modes', () => {
+  const query = 'cardiac surgeon';
+  const matches = previewMatches(query, CARDIOLOGY_RESULTS.doctors);
+  const distance = city => ['Mumbai', 'Dharwad', 'Bangalore'].indexOf(city);
+  const { consultationOptions: options } = consultationResults(CARDIOLOGY_RESULTS, query, 'Pune', matches, distance, true);
+  assert.deepEqual(options.cities.map(c => c.name), ['Mumbai', 'Dharwad', 'Bangalore']);
+  for (const city of options.cities) {
+    assert.ok(city.doctors.length >= 4);
+    assert.ok(city.doctors.every(d => d.city === city.name && d.consultationType !== 'video'));
+  }
+  assert.ok(options.video.length >= 4);
+  assert.deepEqual([...new Set(options.video.map(d => d.city))], ['Mumbai', 'Dharwad', 'Bangalore']);
+  assert.ok(options.video.every(d => d.consultationType !== 'in-person' && !/cardiologist/i.test(d.speciality)));
+});
+
+test('video uses the closest known practice once and visits remain grouped by city', () => {
+  const doctor = { id: 'doc-8', name: 'Doctor', consultationType: 'both' };
+  const rows = [
+    { ...doctor, city: 'Bangalore' },
+    { ...doctor, city: 'Mumbai' },
+    { ...doctor, city: 'Mumbai' },
+    { ...doctor, id: 'doc-9', city: 'Dharwad', consultationType: 'in-person' },
+    { ...doctor, id: 'doc-10', city: '', consultationType: 'video' },
+  ];
+  const { consultationOptions: options } = consultationResults(CARDIOLOGY_RESULTS, 'cardiologist', 'Pune', rows,
+    city => ['Mumbai', 'Dharwad', 'Bangalore'].indexOf(city), false);
+  assert.deepEqual(options.video.map(d => [d.id, d.city]), [['doc-8', 'Mumbai'], ['doc-10', '']]);
+  assert.deepEqual(options.cities.map(c => [c.name, c.doctors.length]), [['Mumbai', 1], ['Dharwad', 1], ['Bangalore', 1]]);
+});
+
+test('a video-only doctor without a practice city never inherits the patient location', () => {
+  const data = { doctors: [{ id: 1, name: 'Doctor', speciality: 'Cardiology', hospital: '', vcEnabled: true }],
+    specialities: [], subSpecialities: [], procedures: [], treatments: [], blogs: [] };
+  const result = mapApiResultsToSearchData(data, 'cardiologist', 'Jaipur');
+  assert.equal(result.doctors[0].city, '');
+  assert.equal(result.doctors[0].hospital, '');
+});

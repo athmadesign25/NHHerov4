@@ -1,34 +1,17 @@
 "use client";
 
-import React, { useState, useMemo, useEffect, useRef, Suspense } from "react";
-import Image from "next/image";
-import Link from "next/link";
+import React, { useState, useMemo, useEffect, Suspense } from "react";
+import CentreOfExcellenceCard from "./CentreOfExcellenceCard";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  Search,
-  X,
-  Star,
-  RotateCcw,
-  ArrowRight,
-} from "lucide-react";
-import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import { Search, RotateCcw } from "lucide-react";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import { ALL_SPECIALITIES, type SpecialityMeta } from "@/data/specialities";
+import { ALL_SPECIALITIES } from "@/data/specialities";
 import themeStyles from "../specialities/toolbar/DoctorSearchTheme.module.css";
 import styles from "../specialities/page.module.css";
 import heroStyles from "./CentreOfExcellenceHero.module.css";
-
-// Helper to determine destination URL (Cancer Care -> ?design=2)
-function getCoEHref(slug: string): string {
-  if (slug === "oncology") {
-    return "/centre-of-excellence/oncology?design=2";
-  }
-  return `/centre-of-excellence/${slug}`;
-}
 
 // Flagship Centres of Excellence
 const COE_LIST = ALL_SPECIALITIES.filter((s) => s.isCoE);
@@ -133,7 +116,7 @@ function CentreOfExcellenceContent() {
                 exit={{ opacity: 0, scale: 0.95 }}
                 transition={{ delay: 0.8 + Math.min(i * 0.04, 0.25), duration: 0.35 }}
               >
-                <CoECardItem spec={spec} />
+                <CentreOfExcellenceCard spec={spec} />
               </motion.div>
             ))}
           </motion.div>
@@ -175,78 +158,5 @@ export default function CentreOfExcellencePage() {
     >
       <CentreOfExcellenceContent />
     </Suspense>
-  );
-}
-
-function CoECardItem({ spec }: { spec: SpecialityMeta }) {
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const [isHovered, setIsHovered] = useState(false);
-
-  const handleMouseEnter = () => {
-    setIsHovered(true);
-    if (videoRef.current) {
-      videoRef.current.currentTime = 0;
-      videoRef.current.play().catch(() => {});
-    }
-  };
-
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    if (videoRef.current) {
-      videoRef.current.pause();
-    }
-  };
-
-  return (
-    <Link
-      id={`coe-card-${spec.slug}`}
-      aria-label={spec.name}
-      className={styles.specialityCard}
-      href={getCoEHref(spec.slug)}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-    >
-      <img
-        alt={spec.name}
-        loading="lazy"
-        src={spec.cardImage ?? spec.image}
-        className={styles.cardImage}
-      />
-      {spec.video && (
-        <video
-          ref={videoRef}
-          src={spec.video}
-          className={`${styles.cardVideo} ${isHovered ? styles.cardVideoActive : ""}`}
-          muted
-          loop
-          playsInline
-        />
-      )}
-      <div className={styles.cardOverlay} />
-
-      <div className={styles.cardTopBadges}>
-        <span className={styles.cardCoEBadge}>
-          <Star size={13} strokeWidth={2} aria-hidden="true" />
-          <span>Centre of Excellence</span>
-        </span>
-      </div>
-
-      <div className={styles.cardTextWrap}>
-        {spec.stat && (
-          <div className={styles.cardStats}>
-            <div className={styles.metricValue}>{spec.stat.value}</div>
-            <div className={styles.metricLabel}>{spec.stat.label}</div>
-          </div>
-        )}
-        <div className={styles.specialityNameRow}>
-          <span className={styles.specialityName}>{spec.name}</span>
-          <ArrowRight className={styles.nameArrow} size={16} strokeWidth={2.5} />
-        </div>
-        <span className={styles.cardAction}>
-          Explore Institute
-          <span className={styles.actionUnderline} aria-hidden="true" />
-        </span>
-      </div>
-    </Link>
   );
 }

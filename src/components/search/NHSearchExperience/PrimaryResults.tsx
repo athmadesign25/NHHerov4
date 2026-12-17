@@ -1,7 +1,8 @@
 "use client";
 
-import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
+import { doctorCardBookingHref, doctorCardProfileHref } from "@/features/search/doctorCardProfile";
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -24,9 +25,11 @@ import {
 import { NH_HELPLINE } from "@/lib/contact";
 import styles from "./NHSearchExperience.module.css";
 import { DoctorCardData, ProximityTier } from "./searchData";
+import { cityInHospitalName } from "./consultationOptions";
 import PulseAIAvatar from "./PulseAIAvatar";
 
 interface PrimaryResultsProps {
+  visitMode?: "video" | "hospital";
   doctors: DoctorCardData[];
   totalDoctors?: number;
   selectedLocation: string;
@@ -45,12 +48,12 @@ interface PrimaryResultsProps {
 }
 
 function formatExperienceText(exp: string): string {
-  if (!exp) return "10+ yrs of experience";
-  const cleaned = exp.replace(/years?(\s+experience)?/gi, "yrs").trim();
+  const cleaned = exp.replace(/\s+(?:of )?experience$/i, "").replace(/years?/i, "yrs").trim();
   return `${cleaned} of experience`;
 }
 
 export default function PrimaryResults({
+  visitMode,
   doctors,
   totalDoctors,
   selectedLocation,
@@ -96,10 +99,7 @@ export default function PrimaryResults({
     ];
   }, [pulseRecommendationText, query, selectedLocation, doctors.length]);
 
-  // Limit displayed doctors to maximum 8 cards
-  const displayDoctors = React.useMemo(() => {
-    return doctors.slice(0, 8);
-  }, [doctors]);
+  const displayDoctors = visitMode ? doctors : doctors.slice(0, 8);
 
   const displayedCount = displayDoctors.length;
   const totalCount = totalDoctors ?? (displayedCount === 1 ? 1 : displayedCount <= 3 ? displayedCount : 24);
@@ -232,11 +232,12 @@ export default function PrimaryResults({
   }
 
   const isSingleDoctor = doctors.length === 1;
+  const DoctorName = visitMode === "video" ? "h4" : "h3";
 
   return (
     <div className={styles.primaryResultsSection}>
       {/* ── STAGE 1: Word-by-Word Word-Reveal Animated Clinical Summary ── */}
-      <motion.div
+      {!visitMode && <motion.div
         key={query}
         className={styles.chatSummaryTextRow}
         variants={{
@@ -273,7 +274,7 @@ export default function PrimaryResults({
             </span>
           </motion.div>
         )}
-      </motion.div>
+      </motion.div>}
 
       {/* ── Verified Doctor Cards Reveal (Single smooth entrance, zero post-load skeleton swap) ── */}
       <motion.div
@@ -284,20 +285,32 @@ export default function PrimaryResults({
       >
           {displayDoctors.map((doc) => {
             const isLongName = doc.name.length > 18;
-            const isVcDoctor =
-              doc.consultationType === "video" ||
-              isVideoContext ||
-              Boolean(doc.isVideoConsult);
+            const isVcDoctor = visitMode ? visitMode === "video" :
+              doc.consultationType === "video" || isVideoContext || Boolean(doc.isVideoConsult);
+            const selectedMode = visitMode ?? (isVcDoctor ? "video" : undefined);
+            const profileHref = doctorCardProfileHref(doc, selectedLocation, selectedMode);
+            const bookingHref = doctorCardBookingHref(doc, selectedLocation, selectedMode);
+            const hospitalLabel = visitMode && doc.city && !cityInHospitalName(doc.hospital)
+              ? [doc.hospital, doc.city].filter(Boolean).join(", ")
+              : doc.hospital;
 
             return (
               <div
                 key={doc.id}
                 className={`${styles.refDoctorCard} ${isSingleDoctor ? styles.refDocCardSingle : ""}`}
               >
+                <Link
+                  href={profileHref}
+                  className={styles.refDocCardProfileLink}
+                  aria-label={`View profile of ${doc.name}`}
+                />
+
                 {/* Full background doctor photo spanning entire card */}
-                <img
+                <Image
                   src={doc.image}
                   alt={doc.name}
+                  fill
+                  sizes={isSingleDoctor ? "(max-width: 640px) 90vw, 580px" : "(max-width: 560px) 90vw, (max-width: 1024px) 45vw, 320px"}
                   className={styles.refDocFullImage}
                   draggable={false}
                 />
@@ -318,36 +331,37 @@ export default function PrimaryResults({
                   <div className={styles.refDocBottomFlex}>
                     {/* Left Column: Name, Specialty, Experience, Hospital */}
                     <div className={styles.refDocTextCol}>
-                      <h3
-                        className={`${styles.refDocName} ${isLongName ? styles.refDocNameMultiLine : styles.refDocNameSingleLine}`}
+                      <DoctorName
+                        className={`${styles.refDocName} ${visitMode || isLongName ? styles.refDocNameMultiLine : styles.refDocNameSingleLine}`}
                         title={doc.name}
                       >
                         {doc.name}
-                      </h3>
+                      </DoctorName>
 
                       <div className={styles.refDocSpecialty} title={doc.speciality}>
                         {doc.speciality}
                       </div>
 
-                      <div className={styles.refDocExpRow}>
+                      {doc.experience && <div className={styles.refDocExpRow}>
                         <Briefcase size={12} className={styles.refDocExpIcon} />
                         <span>{formatExperienceText(doc.experience)}</span>
-                      </div>
+                      </div>}
 
                       <div
                         className={`${styles.refDocHospital} ${isLongName ? styles.refDocHospitalSingleLine : styles.refDocHospitalTwoLines}`}
-                        title={doc.hospital}
+                        title={hospitalLabel}
                       >
-                        {doc.hospital}
+                        {hospitalLabel}
                       </div>
                     </div>
 
                     {/* Right Side: White Book Button */}
                     <Link
-                      href={doctorCardBookingHref(doc, selectedLocation, isVcDoctor ? "video" : undefined)}
+                      href={bookingHref}
                       className={styles.refBookBtnWhite}
+                      aria-label={`Book ${isVcDoctor ? "a video consultation" : "an appointment"} with ${doc.name}`}
                     >
-                      Book
+                      {visitMode === "video" ? "Book video" : visitMode ? "Book visit" : "Book"}
                     </Link>
                   </div>
                 </div>
@@ -357,7 +371,7 @@ export default function PrimaryResults({
       </motion.div>
 
       {/* Clean View all doctors Link */}
-      <div className={styles.refViewAllRow}>
+      {!visitMode && <div className={styles.refViewAllRow}>
         <Link
           href={`/doctors?q=${encodeURIComponent(query)}&city=${encodeURIComponent(selectedLocation)}`}
           className={styles.refViewAllLink}
@@ -365,7 +379,7 @@ export default function PrimaryResults({
           <span>View all doctors ({doctors.length > 8 ? `${doctors.length}+` : doctors.length})</span>
           <ArrowRight size={13} />
         </Link>
-      </div>
+      </div>}
     </div>
   );
 }

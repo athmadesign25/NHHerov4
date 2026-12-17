@@ -802,6 +802,17 @@
   flex-wrap: wrap;
 }
 
+.dynamicHeadingSection:has(.headingDescription) {
+  gap: var(--space-8);
+}
+
+.headingDescription {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  color: var(--dyn-muted, var(--color-text-secondary));
+}
+
 .dynamicHeadingTopRow[data-centered] {
   justify-content: center;
   text-align: center;
@@ -1265,6 +1276,48 @@
 }
 
 .searchInput::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+.directoryStickyScope:is([id="journals-directory"], [id="case-studies-directory"], [id="patient-stories-directory"]) {
+  scroll-margin-block-start: calc(var(--nav-height) + var(--space-8));
+}
+
+:is([id="journals-directory"], [id="case-studies-directory"], [id="patient-stories-directory"]) :is(.filterBlockUnit, .dynamicHeadingSection, .stickyLine2Wrapper) {
+  padding-inline: var(--library-gutter);
+}
+
+@media (max-width: 768px) {
+  :is([id="journals-directory"], [id="case-studies-directory"], [id="patient-stories-directory"]) .dynamicHeadingTopRow {
+    flex-wrap: nowrap;
+    gap: var(--space-12);
+  }
+
+  :is([id="journals-directory"], [id="case-studies-directory"], [id="patient-stories-directory"]) .headingRightSlotWrap {
+    flex: none;
+  }
+
+  :is([id="journals-directory"], [id="case-studies-directory"], [id="patient-stories-directory"]) .resetHeaderBtn {
+    padding-inline: var(--space-12);
+  }
+
+  [id="patient-stories-directory"] .topUnifiedBar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-8);
+  }
+  [id="patient-stories-directory"] .alphaTriggerBtn { border-radius: var(--radius-full); }
+
+  :is([id="journals-directory"], [id="case-studies-directory"]) .rightUtilityGroup {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+
+  :is([id="journals-directory"], [id="case-studies-directory"], [id="patient-stories-directory"]) :is(.mobileFilterBtnUnified, .alphaTriggerBtn) {
+    min-height: calc(var(--space-40) + var(--space-4));
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-normal);
+  }
+}
 @media (pointer: coarse) {
   .typoAlphaBtn { min-width: calc(var(--space-40) + var(--space-4)); min-height: calc(var(--space-40) + var(--space-4)); }
   .clearSearchBtn { min-inline-size: var(--space-48); align-self: stretch; height: auto; }

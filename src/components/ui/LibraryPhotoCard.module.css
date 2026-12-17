@@ -140,6 +140,28 @@
   font-size: var(--font-size-2xs);
 }
 .avatar img { width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 1024px), (hover: none), (pointer: coarse) {
+  .card[data-mobile-metadata] .reveal { display: block; }
+  .card[data-mobile-metadata] .description { -webkit-line-clamp: 2; }
+  .card[data-mobile-metadata] .scrim {
+    height: 100%;
+    max-height: 100%;
+    background: linear-gradient(transparent 12%, rgba(var(--navy-900-rgb), .60) 38%, rgba(var(--navy-900-rgb), .80));
+    mask-image: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .card[data-mobile-metadata] .metadata {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-6);
+    margin-bottom: var(--space-12);
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-snug);
+  }
+}
 @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
   .card:is(:hover, :focus-within) { transform: translateY(calc(-1 * var(--space-6))); }
   .card:is(:hover, :focus-within) .photo { transform: scale(1.05); }
@@ -198,4 +220,75 @@
 @media (prefers-reduced-motion: reduce) {
   .card, .card::before, .photo, .metadata, .reveal, .actions { transition: none; }
   .card:is(:hover, :focus-within), .card:is(:hover, :focus-within) .photo { transform: none; }
+}
+
+/* Clinical article carousels share the specialist portrait footprint. */
+.card[data-compact] {
+  height: var(--clinical-rail-card-height);
+  min-height: var(--clinical-rail-card-height);
+  aspect-ratio: auto;
+  box-shadow: var(--elevation-2);
+  transition: transform var(--duration-moderate) var(--ease-spring), box-shadow var(--duration-moderate) var(--ease-out);
+}
+.card[data-compact] .content { padding: var(--space-16); }
+.card[data-compact] .scrim {
+  height: 78%;
+  background: linear-gradient(to top, rgba(var(--black-rgb), .7), rgba(var(--black-rgb), .5) 40%, transparent 94%);
+  -webkit-backdrop-filter: blur(var(--space-4));
+  backdrop-filter: blur(var(--space-4));
+}
+.card[data-compact]::before {
+  background: linear-gradient(transparent 18%, rgba(var(--black-rgb), .4) 52%, transparent 90%);
+  mask-image: none;
+  backdrop-filter: none;
+}
+.card[data-compact]:is(:hover, :focus-within) {
+  transform: translateY(calc(-1 * var(--space-4)));
+  box-shadow: var(--elevation-3);
+}
+.card[data-compact] .category, .card[data-compact] .title {
+  text-shadow: 0 var(--space-1) var(--space-4) rgba(var(--black-rgb), .5);
+}
+.card[data-compact] .category {
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-2xs);
+  line-height: var(--leading-snug);
+}
+.card[data-compact] .heading {
+  font-size: var(--font-size-base);
+  line-height: var(--leading-snug);
+}
+.card[data-compact] .title { min-height: 0; }
+.card[data-compact] .footer { margin-top: var(--space-8); }
+.card[data-compact] .description {
+  -webkit-line-clamp: 2;
+  margin-top: var(--space-6);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-body);
+}
+.card[data-compact] .metadata {
+  min-height: var(--space-40);
+  padding-top: var(--space-6);
+}
+.card[data-compact] .actions {
+  inset-block-start: auto;
+  align-items: flex-end;
+}
+.compactAction {
+  composes: bookBtn from "./NearbyClinicalCarousels.module.css";
+  position: relative;
+}
+.actions .compactAction { width: 100%; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .card[data-compact], .actions .compactAction { transition: none; }
+}
+@media (hover: none), (pointer: coarse) {
+  .compactAction::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--space-4)) 0;
+  }
+}
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .card[data-compact]:is(:hover, :focus-within), .compactAction:hover { transform: none; }
 }

@@ -2,7 +2,7 @@
 
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import React, { useState, useEffect } from "react";
-import Image from "next/image";
+import ArticleByline from "@/components/ui/ArticleByline";
 import { getMedhaImages } from "@/data/medhaLibraryImages";
 import ProcedureInfographic from "@/components/ui/ProcedureInfographic";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
@@ -27,7 +27,12 @@ import {
   ClinicalSummaryBanner,
   ClinicalEditorialFigures,
 } from "@/features/clinical-library/components/ui/ClinicalReviewedBySection";
-import { NearbySpecialistsCarousel } from "@/components/ui/NearbyClinicalCarousels";
+import {
+  ClinicalCardCarousel,
+  NearbySpecialistsCarousel,
+} from "@/components/ui/NearbyClinicalCarousels";
+import LibraryPhotoCard, { CardAuthor } from "@/components/ui/LibraryPhotoCard";
+import { buildCardHoverReading } from "@/components/ui/CardTitleText";
 import ShareWidget from "@/components/ui/ShareWidget";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
@@ -47,24 +52,30 @@ export default function ArticleDetailPage({ params }: PageProps) {
   const isDoctorAuthor = detail.author && detail.author.startsWith("Dr.");
   const reviewerDoctor = isDoctorAuthor
     ? {
-        name: detail.author,
-        articleSlug: detail.slug,
-        designation: detail.authorRole || "Senior Consultant & Clinical Specialist",
-        specialty: detail.category,
-        image: detail.author === "Dr. Devi Prasad Shetty"
-          ? "/Dr.Devi Shetty.png"
-          : (detail.authorAvatar || "/doctor_patient.png"),
-        reviewDate: "November 2026",
-      }
+      name: detail.author,
+      articleSlug: detail.slug,
+      designation: detail.authorRole || "Senior Consultant & Clinical Specialist",
+      specialty: detail.category,
+      hospital: detail.doctors?.[0]?.hospital || "Narayana Health City, Bengaluru",
+      qualifications: "MBBS, MS, MCh",
+      experience: detail.doctors?.[0]?.experience || "20+ years of experience",
+      image: detail.author === "Dr. Devi Prasad Shetty"
+        ? "/Dr.Devi Shetty.png"
+        : (detail.authorAvatar || "/doctor_patient.png"),
+      reviewDate: "15 November 2026",
+    }
     : {
-        name: detail.doctors?.[0]?.name || "Dr. Devi Prasad Shetty",
-        designation: detail.doctors?.[0]?.designation || "Senior Consultant & Clinical Lead",
-        specialty: detail.doctors?.[0]?.speciality || detail.category || "Cardiac Surgery",
-        image: (detail.doctors?.[0]?.name === "Dr. Devi Prasad Shetty" || !detail.doctors?.[0]?.image)
-          ? "/Dr.Devi Shetty.png"
-          : detail.doctors[0].image,
-        reviewDate: "November 2026",
-      };
+      name: detail.doctors?.[0]?.name || "Dr. Devi Prasad Shetty",
+      designation: detail.doctors?.[0]?.designation || "Senior Consultant & Clinical Lead",
+      specialty: detail.doctors?.[0]?.speciality || detail.category || "Cardiac Surgery",
+      hospital: detail.doctors?.[0]?.hospital || "Narayana Health City, Bengaluru",
+      qualifications: "MBBS, MD, DM",
+      experience: detail.doctors?.[0]?.experience || "15+ years of experience",
+      image: (detail.doctors?.[0]?.name === "Dr. Devi Prasad Shetty" || !detail.doctors?.[0]?.image)
+        ? "/Dr.Devi Shetty.png"
+        : detail.doctors[0].image,
+      reviewDate: "15 November 2026",
+    };
 
   const [activeSection, setActiveSection] = useState<string>("overview");
   const [copyToast, setCopyToast] = useState(false);
@@ -189,23 +200,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
           title={detail.title}
           introduction={detail.summary}
           primaryAction={{ label: "Book Consultation", href: `/doctors?speciality=${encodeURIComponent(detail.categorySlug)}` }}
-          byline={
-            <div className={styles.heroAuthorRow}>
-              <div className={styles.heroAuthorAvatarWrap}>
-                <Image
-                  src={detail.authorAvatar}
-                  alt={detail.author}
-                  fill
-                  sizes="42px"
-                  style={{ objectFit: "cover" }}
-                />
-              </div>
-              <div className={styles.heroAuthorInfo}>
-                <span className={styles.heroAuthorName}>{detail.author}</span>
-                <span className={styles.heroAuthorRole}>{detail.authorRole}</span>
-              </div>
-            </div>
-          }
+          byline={<ArticleByline author={{ name: detail.author, role: detail.authorRole, avatar: detail.authorAvatar }} />}
           secondaryAction={
             <button
               type="button"
@@ -362,8 +357,43 @@ export default function ArticleDetailPage({ params }: PageProps) {
                 subtitle="Connect in-person or via video consultation with Narayana Health senior consultants:"
                 doctors={detail.doctors}
                 specialityFilter={detail.categorySlug}
+                viewAllHref={specialityBookingEntry(detail.categorySlug)}
                 actionLabel="Book"
               />
+
+              {/* SECTION: Similar Blogs from the Same Department (2-Column Inline Carousel) */}
+              {detail.sameDepartmentArticles.length > 0 && (
+                <ClinicalCardCarousel
+                  id="similar-department-blogs"
+                  title={`Similar Blogs from ${detail.departmentLabel}`}
+                  subtitle={`Explore more doctor-reviewed articles and patient guides from our ${detail.departmentLabel} department:`}
+                  itemLabel="articles"
+                  directoryLink={{ href: "/blog", label: "View all blogs" }}
+                >
+                  {detail.sameDepartmentArticles.map((article) => (
+                    <LibraryPhotoCard
+                      key={article.id}
+                      placement="compact"
+                      heading="h3"
+                      title={article.title}
+                      category={article.category}
+                      image={article.cardImage ?? warmClinicalImage(article.image, "card")}
+                      description={buildCardHoverReading([
+                        article.overview,
+                        article.summary,
+                        article.sections?.[0]?.body,
+                      ])}
+                      metadata={
+                        <>
+                          <CardAuthor name={article.author} avatar={article.authorAvatar} />
+                          <span>{article.publishedDate}</span>
+                        </>
+                      }
+                      primary={{ href: `/blog/${article.slug}`, label: "Read more" }}
+                    />
+                  ))}
+                </ClinicalCardCarousel>
+              )}
 
               {/* Mobile-Only Community Share & 24×7 Care Helpline Companion */}
               <div className={styles.mobilePreFaqCompanion}>
@@ -385,7 +415,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
         </main>
       </div>
 
-      {/* FULL-WIDTH SECTION: More from Our Blog (Single Retained Related Blogs Section) */}
+      {/* FULL-WIDTH SECTION: More from Our Blog (All-Department Discovery Carousel) */}
       <div id="related">
         <MoreFromOurBlogCarousel
           articles={detail.relatedArticles}

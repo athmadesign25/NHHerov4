@@ -1,6 +1,6 @@
 "use client";
 
-import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
+import { doctorCardBookingHref, doctorCardProfileHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
@@ -858,8 +858,18 @@ export default function PulseAIView({
                       animate={{ opacity: 1, scale: 1 }}
                       transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
                     >
-                      {currentDoctors.slice(0, 4).map((doc) => (
+                      {currentDoctors.slice(0, 4).map((doc) => {
+                        const selectedMode = activeChip === "video" ? "video" : undefined;
+                        const profileHref = doctorCardProfileHref(doc, selectedLocation, selectedMode);
+                        const bookHref = doctorCardBookingHref(doc, selectedLocation, selectedMode);
+                        return (
                         <div key={doc.id} className={styles.pulseDoctorCard}>
+                          <Link
+                            href={profileHref}
+                            className={styles.refDocCardProfileLink}
+                            aria-label={`View profile of ${doc.name}`}
+                            onClick={(e) => handlePulseRedirect(e, profileHref)}
+                          />
                           <img
                             src={doc.image}
                             alt={doc.name}
@@ -883,22 +893,19 @@ export default function PulseAIView({
                                   {doc.hospital}
                                 </div>
                               </div>
-                              {(() => {
-                                const bookHref = doctorCardBookingHref(doc, selectedLocation, activeChip === "video" ? "video" : undefined);
-                                return (
-                                  <Link
-                                    href={bookHref}
-                                    className={styles.pulseDocBookBtnWhite}
-                                    onClick={(e) => handlePulseRedirect(e, bookHref)}
-                                  >
-                                    Book
-                                  </Link>
-                                );
-                              })()}
+                              <Link
+                                href={bookHref}
+                                className={styles.pulseDocBookBtnWhite}
+                                aria-label={`Book appointment with ${doc.name}`}
+                                onClick={(e) => handlePulseRedirect(e, bookHref)}
+                              >
+                                Book
+                              </Link>
                             </div>
                           </div>
                         </div>
-                      ))}
+                        );
+                      })}
                     </motion.div>
                   )}
                 </div>

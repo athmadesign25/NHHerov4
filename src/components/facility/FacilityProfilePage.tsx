@@ -2,17 +2,17 @@ import { facilityGallery } from "@/app/news-media/media";
 import { MapPin } from "lucide-react";
 import type { DirectoryFacility } from "@/app/hospitals-clinics/facilities";
 import AboutHonoursSection from "@/components/about/AboutHonoursSection";
-import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import AdvanceTechnology from "@/components/sections/advance-technology/AdvanceTechnology";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
-import FeaturedDoctorsSection from "@/components/ui/FeaturedDoctorsSection";
 import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import facilityDirectory from "@/data/health-checkups/facilities-directory.json";
 import catalogue from "@/data/health-checkups/items.json";
 import { resolveHealthPackageImage } from "@/features/health-checkups/packageImage";
+import FacilityBottomCta from "./FacilityBottomCta";
 import FacilityCanvas from "./FacilityCanvas";
-import { getFacilityFeaturedDoctors } from "./facilityFeaturedDoctors";
+import FacilityDoctorsDirectory from "./FacilityDoctorsDirectory";
+import { getFacilityUnitDoctors } from "./facilityUnitDoctors";
 import FacilityHeading from "./FacilityHeading";
 import FacilityOverview from "./FacilityOverview";
 import FacilityPackages from "./FacilityPackages";
@@ -52,14 +52,14 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
     { q: "Where is the facility located?", a: address },
   ];
   const title = unit.type === "clinic" ? "clinic" : "hospital";
-  const featuredDoctors = getFacilityFeaturedDoctors(unit);
+  const unitDoctors = getFacilityUnitDoctors(unit);
   return <FacilityCanvas hero={{
     name: unit.name, city: unit.city,
     gallery: heroPhotos, booking, stats: profile.stats,
     softTop: unit.id === 1974,
     subtitle: unit.id === 23 ? "Specialist consultations, diagnostics and critical care in Lalpur, Raipur." : unit.place,
   }}>
-    {unit.specialities.length > 0 ? <div id="facility-breadcrumb-start" aria-hidden="true" /> : <DetailStickyBreadcrumb
+    {unitDoctors.length > 0 ? <div id="facility-breadcrumb-start" aria-hidden="true" /> : <DetailStickyBreadcrumb
       currentTitle={unit.name}
       parentLabel="Hospitals & Clinics"
       parentHref="/hospitals-clinics"
@@ -68,11 +68,11 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
     <div className={styles.mainContentFlow} data-nav-theme="light">
       <FacilityOverview kind={title} name={unit.name} overview={profile.overview} gallery={profile.heroAlternates?.length ? heroPhotos : gallery} booking={booking}
         contact={{ phone: profile.phone, email: profile.email, tour: profile.tour, address, directions }} />
-      <FeaturedDoctorsSection
-        doctors={featuredDoctors}
-        showExperience={unit.type === "hospital"}
-        dependencyKey={`${unit.id}-${unit.name}`}
-        titleColor="var(--facility-ink, var(--color-text))"
+      <FacilityDoctorsDirectory
+        unitName={unit.name}
+        unitType={unit.type}
+        doctors={unitDoctors}
+        bookingHref={booking}
       />
       {unit.specialities.length > 0 && (
         <FacilityServices
@@ -96,9 +96,7 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
       <section id="faq" className={`${styles.container} ${styles.section}`}>
         <FacilityHeading centered>Frequently asked questions</FacilityHeading><SpecialityFAQ faqs={faqs} theme="light" fluid />
       </section>
-      <BlogCtaBanner title="Connect with a Narayana Health Specialist Today" phoneMobileLabel="Call 24×7"
-        subtitle="Find a doctor, explore health checkups or speak with the Narayana Health care team."
-        primaryBtn={{ href: booking, text: "Book Doctor Appointment" }} secondaryBtn={{ href: packages.length ? "#packages" : "/health-packages", text: "Explore Health Packages" }} />
+      <FacilityBottomCta unitName={unit.name} bookingHref={booking} />
     </div>
     <ClinicalFloatingSideActions consultHref={booking} conditionTitle={unit.name} />
   </FacilityCanvas>;

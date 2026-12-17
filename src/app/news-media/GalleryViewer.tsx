@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { X, ArrowUpRight } from "lucide-react";
 import PhotoControls from "@/components/facility/PhotoControls";
 import type { MediaStory } from "./media";
@@ -42,9 +43,15 @@ export default function GalleryViewer({ story, close }: { story: MediaStory; clo
         {photo && <p className={styles.summary} aria-live="polite">{photo.caption}</p>}
         <div className={styles.viewerFoot}>
           <PhotoControls count={photos.length} index={index} select={select} label="photo" images={photos.map((p) => p.src)} />
-          {story.href && <a href={story.href} className={styles.storyLink}>
-            {story.videoId ? "Watch on YouTube" : "Read event report"} <ArrowUpRight size={16} aria-hidden />
-          </a>}
+          {story.href && (story.href.startsWith("/") ? (
+            <Link href={story.href} className={styles.storyLink} onClick={close}>
+              Read full report <ArrowUpRight size={16} aria-hidden />
+            </Link>
+          ) : (
+            <a href={story.href} target="_blank" rel="noopener noreferrer" className={styles.storyLink}>
+              {story.videoId ? "Watch on YouTube" : "Read event report"} <ArrowUpRight size={16} aria-hidden />
+            </a>
+          ))}
         </div>
       </div>
     </article>

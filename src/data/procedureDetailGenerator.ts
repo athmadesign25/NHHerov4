@@ -470,6 +470,7 @@ export function getProcedureDetailData(slug: string): ProcedureDetailData {
       { id: "cost-insurance", label: "Cost & Insurance Inclusions" },
       { id: "specialists", label: "Top Cardiac Transplant Surgeons" },
       { id: "hospitals", label: "Equipped Transplant Hospitals" },
+      { id: "media", label: "Blogs & Video Stories" },
       { id: "faqs", label: "Frequently Asked Questions" },
     ];
 
@@ -613,6 +614,7 @@ export function getProcedureDetailData(slug: string): ProcedureDetailData {
     { id: "cost-insurance", label: "Cost & Insurance Coverage" },
     { id: "specialists", label: `Specialist ${proc.speciality} Surgeons` },
     { id: "hospitals", label: "Equipped Surgical Centres" },
+    { id: "media", label: "Blogs & Video Stories" },
     { id: "faqs", label: "Frequently Asked Questions" },
   ];
 

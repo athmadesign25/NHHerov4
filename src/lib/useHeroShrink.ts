@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
+import { usePrefersReducedMotion } from "./usePrefersReducedMotion";
 import type React from "react";
 import {
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
   type MotionStyle,
@@ -309,7 +309,7 @@ const SPECIALITY_LISTING_VARS = {
 /** Inset the hero while the surrounding listing changes colour. */
 export function useLibraryHeroBlendShrink() {
   const { isMobile, smoothProgress, heroScale, heroRadius, heroShadow } = useBlendScrollMetrics("library");
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = usePrefersReducedMotion();
   const version = useClinicalScrim();
   const whitePage = useTransform(smoothProgress, p =>
     `color-mix(in srgb, var(--white), var(--slate-50) ${reduceMotion ? 0 : Math.max(0, Math.min(1, p)) * 100}%)`

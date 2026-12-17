@@ -14,6 +14,7 @@ import {
 import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
 import { buildCardHoverReading } from "@/components/ui/CardTitleText";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
+import DiagnosticCallbackModal from "@/components/diagnostics/DiagnosticCallbackModal";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
@@ -49,6 +50,7 @@ export default function DiagnosticsLibraryPage() {
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [isApiLoading, setIsApiLoading] = useState<boolean>(false);
   const [isPageOpening, setIsPageOpening] = useState<boolean>(true);
+  const [isCallbackOpen, setIsCallbackOpen] = useState<boolean>(false);
   const [, startTransition] = useTransition();
 
   useEffect(() => {
@@ -200,6 +202,11 @@ export default function DiagnosticsLibraryPage() {
         ]}
         title="Diagnostics & Lab Tests"
         subtext="Access over 1,500+ NABL &amp; NABH accredited laboratory investigations, advanced MRI, CT scans, digital PET-CT, and endoscopy with rapid turnaround times and verified digital reports."
+        cta={{
+          label: "Request a Call Back",
+          onClick: () => setIsCallbackOpen(true),
+          variant: "white",
+        }}
         parameters={HERO_ANALYTICS_PARAMETERS}
         rightFocal
         backgroundImage="/images/listings/heroes/diagnostics-hero-16x9.webp"
@@ -341,11 +348,11 @@ export default function DiagnosticsLibraryPage() {
       {/* ─── PRE-FOOTER CTA CARD BANNER (UNIVERSAL DESIGN TOKEN) ─────── */}
       <BlogCtaBanner
         bg="transparent"
-        title="Need Doorstep Home Sample Collection or Specialist Advice?"
-        subtitle="Our trained, vaccinated phlebotomists collect blood and pathology samples directly from your home with barcode verification and automated temperature-controlled transit."
+        title="Need Doorstep Home Sample Collection or Help Booking a Test?"
+        subtitle="Share your details and our NABL-accredited diagnostics desk will call you back within 15 minutes to schedule lab tests, radiology scans, or home sample collection."
         primaryBtn={{
-          href: "/book-an-appointment",
-          text: "Find a Specialist",
+          onClick: () => setIsCallbackOpen(true),
+          text: "Request a Call Back",
         }}
         secondaryBtn={{
           href: "/health-checkups",
@@ -353,6 +360,10 @@ export default function DiagnosticsLibraryPage() {
         }}
         phoneText="Diagnostics Helpline: 1800 309 0309"
         phoneHref="tel:18003090309"
+      />
+      <DiagnosticCallbackModal
+        isOpen={isCallbackOpen}
+        onClose={() => setIsCallbackOpen(false)}
       />
       <ClinicalFloatingSideActions />
 

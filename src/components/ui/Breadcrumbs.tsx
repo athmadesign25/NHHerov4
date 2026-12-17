@@ -15,6 +15,7 @@ interface BreadcrumbsProps {
   theme?: "light" | "dark";
   className?: string;
   hideOnMobile?: boolean;
+  showFullPath?: boolean;
   placement?: "page-heading";
 }
 
@@ -23,6 +24,7 @@ export default function Breadcrumbs({
   theme = "dark",
   className = "",
   hideOnMobile = false,
+  showFullPath = false,
   placement,
 }: BreadcrumbsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -32,7 +34,7 @@ export default function Breadcrumbs({
   const arrowColor = isDark ? "var(--dyn-muted, var(--v2-muted, rgba(var(--white-rgb), 0.4)))" : "var(--color-border)";
 
   // On mobile, if there are more than 3 items and not expanded, collapse middle items into '...'
-  const shouldCollapse = items.length > 3 && !isExpanded;
+  const shouldCollapse = !showFullPath && items.length > 3 && !isExpanded;
 
   return (
     <nav
@@ -40,7 +42,7 @@ export default function Breadcrumbs({
       data-placement={placement}
       className={`${styles.nav} ${hideOnMobile ? styles.hideOnMobile : ""} ${className}`}
     >
-      <ol className={styles.list}>
+      <ol className={styles.list} data-full-path={showFullPath || undefined}>
         {items.map((item, index) => {
           const isFirst = index === 0;
           const isSecond = index === 1;

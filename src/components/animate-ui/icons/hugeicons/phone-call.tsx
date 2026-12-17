@@ -2,11 +2,12 @@
 
 // Animate UI Hugeicons phone-call artwork and hover keyframes, adapted to
 // the existing Framer Motion dependency and the local motion tokens.
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { usePrefersReducedMotion } from "@/lib/usePrefersReducedMotion";
 import { duration, ease } from "@/lib/motion";
 
 export function PhoneCall({ size = 20, animateOnHover = false, animate = false }: { size?: number; animateOnHover?: boolean; animate?: boolean }) {
-  const reduced = useReducedMotion();
+  const reduced = usePrefersReducedMotion();
   const enabled = (animateOnHover || animate) && !reduced;
   const transition = { duration: duration.slowest, ease: ease.standard, ...(animate && !reduced ? { repeat: Infinity, repeatDelay: duration.slowest * 3 } : {}) };
   return (
