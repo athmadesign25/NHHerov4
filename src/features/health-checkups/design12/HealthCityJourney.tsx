@@ -61,6 +61,7 @@ export interface CityDetail {
   city: string;
   label: string;
   browseHref: string;
+  presenting: boolean;
 }
 interface Props {
   design: CityCatalogueDesign;
@@ -72,7 +73,8 @@ interface Props {
 export default function HealthCityJourney({ design, detailId, renderDetail, renderBooking }: Props) {
   const router = useRouter();
   const params = useSearchParams();
-  const layout = resolveCartPreview(params) ?? "drawer";
+  const presenting = design === "15" && params.get("present") === "1";
+  const layout = presenting && !params.has("cartPreview") ? "centred" : resolveCartPreview(params) ?? "drawer";
   const byUnit = isUnitCatalogueDesign(design);
   const context = useHealthMember();
   const { ready } = context;
@@ -117,6 +119,7 @@ export default function HealthCityJourney({ design, detailId, renderDetail, rend
   const detectVersion = useRef(0);
   const routeCity = useRef<string | null>(null);
   const browse = new URLSearchParams({ design, cartPreview: layout });
+  if (presenting) browse.set("present", "1");
   if (catalogueType) browse.set("tab", catalogueTab(catalogueType));
   if (byUnit && unit) browse.set("hospital", unit.id);
   if (city) browse.set("city", city);
@@ -328,7 +331,7 @@ export default function HealthCityJourney({ design, detailId, renderDetail, rend
       add(deepItem, undefined, false);
       window.history.replaceState(window.history.state, "", browseHref);
     } else {
-      const href = new URL(healthItemDetailHref(deepItem, design, layout, city, catalogueType), window.location.origin);
+      const href = new URL(healthItemDetailHref(deepItem, design, layout, city, catalogueType, presenting), window.location.origin);
       if (byUnit && unit) href.searchParams.set("hospital", unit.id);
       router.replace(href.pathname + href.search);
     }
@@ -337,7 +340,7 @@ export default function HealthCityJourney({ design, detailId, renderDetail, rend
 
   function openDetails(item: HealthItem) {
     window.history.replaceState(window.history.state, "", `${browseHref}#health-card-${encodeURIComponent(item.id)}`);
-    const href = new URL(healthItemDetailHref(item, design, layout, city, catalogueType), window.location.origin);
+    const href = new URL(healthItemDetailHref(item, design, layout, city, catalogueType, presenting), window.location.origin);
     if (byUnit && unit) href.searchParams.set("hospital", unit.id);
     if (query.trim()) href.searchParams.set("q", query.trim());
     if (category !== "All") href.searchParams.set("focus", category);
@@ -368,8 +371,8 @@ export default function HealthCityJourney({ design, detailId, renderDetail, rend
       status: draft.keys.includes(detailOffer.key) ? "selected" : packageCovers(pkg, detailOffer) ? "included" : undefined,
       purchase: className => <HealthCartItemButton item={deepItem!} className={className} selected={draft.keys.includes(detailOffer.key)} included={packageCovers(pkg, detailOffer)} onClick={event => add(deepItem!, event.currentTarget)} />,
       summary: displaySummary,
-    }, { offer: detailOffer, city, label, browseHref, catalogueType }) : <div className={styles.page} data-health-design={design} data-toolbar-cart-listing>
-      <div className={styles.container}><HealthListing3 variant={design} cartPreview={layout} catalogueHeading={{ title: label ? `Checkups & tests in ${label}` : "Checkups & tests", ref: heading }}
+    }, { offer: detailOffer, city, label, browseHref, catalogueType, presenting }) : <div className={styles.page} data-health-design={design} data-toolbar-cart-listing>
+      <div className={styles.container}><HealthListing3 variant={design} cartPreview={layout} presenting={presenting} catalogueHeading={{ title: label ? `Checkups & tests in ${label}` : "Checkups & tests", ref: heading }}
         cityScope={{ allItems: entries, label, status, type: catalogueType, onTypeChange: changeType, onSelect: byUnit ? changeUnit : changeCity, cardContext: item => {
           const offer = model.offerings.get(offeringKey(item))!;
           const count = new Set(offer.offers.map(value => value.facilityId)).size;
@@ -384,11 +387,11 @@ export default function HealthCityJourney({ design, detailId, renderDetail, rend
         bookedIds={memberId ? entries.filter(item => model.offerings.get(offeringKey(item))!.offers.some(offer => history[memberId]?.includes(offer.id))).map(item => item.id) : []}
         includedIds={entries.filter(item => packageCovers(pkg, model.offerings.get(offeringKey(item))!)).map(item => item.id)}
         onDetails={openDetails} onAdd={(item, source) => add(item, source)} /></div>
-      <HealthDesignPreview design={design} cartPreview={layout} hasSelection={false} onChange={design => router.push(`/health-checkups?design=${design}&cartPreview=${layout}`)} />
+      {!presenting && <HealthDesignPreview design={design} cartPreview={layout} hasSelection={false} onChange={design => router.push(`/health-checkups?design=${design}&cartPreview=${layout}`)} />}
     </div>)}
     {cartOpen && !checkout.dialog && <HealthVisitPlan items={cart} centre={cartLabel} centrePhoto={chosen?.facility.photoSrc}
       priceFrom={variableTotal} cityScope={byUnit ? undefined : label} centrePending={!chosen} nextStep={checkout.nextStep} centred={layout === "centred"}
-      previewSwitch={<HealthCartPreview layout={layout} floating />} onMemberSelected={checkout.onReview} onContinue={checkout.start}
+      previewSwitch={!presenting && <HealthCartPreview layout={layout} floating />} onMemberSelected={checkout.onReview} onContinue={checkout.start}
       memberControl={memberId && <HealthMemberSelection identity={checkout.identity} cartLayout={layout} hasCart={Boolean(cart.length)} />}
       onClose={() => setCartOpen(false)} onClear={() => updateKeys([])} onRemove={remove}
       onBrowse={() => { setCartOpen(false); if (detailId) onBrowse(); }} />}

@@ -1,3 +1,4 @@
+import { DEFAULT_HEALTH_DESIGN } from "@/features/health-checkups/healthDesigns";
 import { redirect } from "next/navigation";
 
 interface PageProps {
@@ -8,7 +9,7 @@ interface PageProps {
 export default async function HealthPackageRedirectPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
   const supplied = searchParams ? await searchParams : {};
-  const query = new URLSearchParams({ design: "13", tab: "packages", item: slug });
+  const query = new URLSearchParams({ design: DEFAULT_HEALTH_DESIGN, tab: "packages", item: slug });
   for (const key of ["location", "hospital"] as const) {
     const value = supplied[key];
     if (typeof value === "string" && value.trim()) query.set(key, value.trim());

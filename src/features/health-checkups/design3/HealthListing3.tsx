@@ -4,6 +4,8 @@ import ResultCardGrid from "@/components/ui/ResultCardGrid";
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 import { Building2, Search, X, History, Heart, Droplets, Sparkles, UserRound, Activity } from "lucide-react";
+import CatalogueSectionTitle from "../design15/CatalogueSectionTitle";
+import catalogue from "../design15/CatalogueSectionTitle.module.css";
 import HealthBrowseDirectory from "../design13/HealthBrowseDirectory";
 import { healthDirectory, testInitial } from "../design13/healthDirectory";
 import HealthCatalogueSearch from "./HealthCatalogueSearch";
@@ -39,6 +41,7 @@ interface Props {
   catalogueTone?: "dark" | "light";
   variant?: "3" | "4" | "5" | "6" | "7" | "8" | "9" | "11" | CityCatalogueDesign;
   cartPreview?: HealthCartLayout;
+  presenting?: boolean;
   memberControl?: ReactNode;
   cartControl?: ReactNode;
   catalogueHeading: { title: string; ref: Ref<HTMLHeadingElement> };
@@ -72,6 +75,7 @@ export default function HealthListing3(props: Props) {
     onAdd, onDetails, bookedIds = [], variant = "3" } = props;
   const sectioned = variant === "11" || isCityCatalogueDesign(variant);
   const byUnit = isUnitCatalogueDesign(variant);
+  const packagesFirst = variant === "15";
   const scope = props.cityScope;
   const cityOnly = Boolean(scope) && !byUnit;
   const cityItems = scope?.allItems;
@@ -109,9 +113,18 @@ export default function HealthListing3(props: Props) {
     });
     const groups: CatalogueGroup[] = [];
     if (cityType !== "package" && tests.length) groups.push({ id: "lab-tests", kind: "test", label: currentLetter && testFocus !== "All" ? `Lab tests · ${currentLetter}` : "Lab tests", items: tests });
-    if (cityType !== "test") groups.push({ id: "health-packages", kind: "package", label: directory.topics.find(topic => topic.id === activeCategory)?.label ?? "Health packages", items: focused.filter(item => item.kind === "package") });
+    if (cityType !== "test") {
+      const packages = focused.filter(item => item.kind === "package");
+      const label = directory.topics.find(topic => topic.id === activeCategory)?.label ?? "Health packages";
+      const group: CatalogueGroup = { id: "health-packages", kind: "package", label, items: packages };
+      if (packagesFirst) {
+        const price = (item: HealthItem) => Number.isFinite(item.price) && item.price >= 0 ? item.price : Infinity;
+        packages.sort((a, b) => price(a) - price(b));
+        if (packages.length) groups.unshift(group);
+      } else groups.push(group);
+    }
     return groups;
-  }, [cityType, cityItems, directory, focused, query, testFocus, currentLetter, activeCategory]);
+  }, [cityType, cityItems, directory, focused, query, testFocus, currentLetter, activeCategory, packagesFirst]);
   const visible = cityGroups ? cityGroups.flatMap(group => group.items) : searching
     ? catalog.filter(item => matchesHealthQuery(item, query)) : focused.filter(item => sectioned || item.kind === tab);
   const sectionedSearch = sectioned && searching;
@@ -133,9 +146,10 @@ export default function HealthListing3(props: Props) {
   function browse(next: "package" | "test") {
     onQuery(""); onCategory("All"); onTab(next);
   }
-  function renderItem(item: HealthItem, index: number) {
+  function renderItem(item: HealthItem, index: number, sharedVisit?: string) {
     const Card = landing ? HealthLandingCard : HealthDiscoveryCard;
-    return <Card key={item.id} design={variant} cityContext={scope?.cardContext(item)} href={healthItemDetailHref(item, props.cartPreview ? variant : undefined, props.cartPreview, scope ? initialCity : undefined, scope?.type)} item={item} eager={index < 3} selected={ids.includes(item.id)} included={includedIds.includes(item.id)}
+    const centreAlreadyShown = packagesFirst && (item.facilityId === facility?.id || sharedVisit);
+    return <Card key={item.id} design={variant} cityContext={centreAlreadyShown ? undefined : scope?.cardContext(item)} href={healthItemDetailHref(item, props.cartPreview ? variant : undefined, props.cartPreview, scope ? initialCity : undefined, scope?.type, props.presenting)} item={item} eager={index < 3} selected={ids.includes(item.id)} included={includedIds.includes(item.id)}
       onAdd={source => onAdd(item, source)} onDetails={() => onDetails(item)} onTests={() => setTestsItem(item)} previouslyBooked={bookedIds.includes(item.id)} />;
   }
 
@@ -148,7 +162,7 @@ export default function HealthListing3(props: Props) {
     })}
   </div>;
 
-  const location = <HealthLocationPicker cityOnly={cityOnly} showDistance={sectioned && !byUnit} appearance={sectioned ? "search" : plan ? "hero" : undefined} initialCity={initialCity} cities={cities} facilities={facilities}
+  const location = <HealthLocationPicker morphSteps={packagesFirst} cityOnly={cityOnly} showDistance={sectioned && !byUnit} appearance={sectioned ? "search" : plan ? "hero" : undefined} initialCity={initialCity} cities={cities} facilities={facilities}
     selectedFacility={facility} open={facilityOpen} onOpen={onOpenFacility} onClose={onCloseFacility} onSelect={scope?.onSelect ?? onFacility} />;
   const searchField = <HealthCatalogueSearch scopedLabel={scopedLabel} priceFrom={scope && (item => scope.cardContext(item).from)} cityLabel={cityOnly ? scope?.label : undefined} showRecentSearches={sectioned} locationControl={plan ? undefined : location} locationOpen={facilityOpen} catalog={catalog}
     searchGroups={cityGroups} query={query} onQuery={value => { onQuery(value); if (!scope || directory) onCategory("All"); }} onDetails={onDetails}
@@ -157,6 +171,24 @@ export default function HealthListing3(props: Props) {
     id: kind === "package" ? "health-packages" : "lab-tests", kind,
     label: kind === "package" ? "Health packages" : "Lab tests", items: visible.filter(item => item.kind === kind),
   }));
+  function renderSection(group: CatalogueGroup) {
+    const { id, items, label, kind } = group;
+    if (!items.length) return null;
+    const headingId = `${panelId}-${id}`;
+    // A campus referral can have a different visit location from the centre in the search bar.
+    const sharedVisit = packagesFirst && facility && items[0].facilityId !== facility.id
+      && items.every(item => item.facilityId === items[0].facilityId) ? scope?.cardContext(items[0]).label : undefined;
+    return <section key={id} id={sectioned ? id : undefined} aria-labelledby={headingId}
+      aria-describedby={sharedVisit ? `${headingId}-visit` : undefined} className={packagesFirst ? catalogue.section : undefined}>
+      {packagesFirst ? <CatalogueSectionTitle headingId={headingId} group={group} visitNote={sharedVisit} />
+        : sectioned ? <h2 id={headingId} className={styles.sectionHeading} tabIndex={-1}>{label} <span>{items.length}</span></h2>
+          : <h3 id={headingId} className={styles.groupHeading}>{label}</h3>}
+      <ResultCardGrid revealOnView={sectioned} resultKey={resultKey} className={kind === "test" ? testGrid : packageGrid}>
+        {items.map((item, index) => renderItem(item, index, sharedVisit))}
+      </ResultCardGrid>
+    </section>;
+  }
+
   const typeToggle = !sectioned && <HealthTypeToggle compact={plan} value={tab} searching={searching} onChange={browse} />;
 
   const controls = <section className={`${searchStyles.searchBar} ${searchTheme.theme} ${styles.discoveryBar} ${immersive ? preview.toolbar : ""} ${compact ? compactStyles.toolbar : ""} ${!navVisible ? searchStyles.navHidden : ""}`} aria-label="Find health packages and tests">
@@ -190,9 +222,7 @@ export default function HealthListing3(props: Props) {
         {immersive && !searching && <div className={preview.resultsHeading}><h2>{tab === "package" ? "Health packages" : "Lab tests"}{activeCategory !== "All" ? ` · ${activeCategory === "booked" ? "Booked before" : categories.find(entry => entry.id === activeCategory)?.label}` : ""}</h2>{activeCategory !== "All" && <button type="button" className={styles.textAction} onClick={() => onCategory("All")}>Show all<X aria-hidden /></button>}</div>}
         {searching && (!sectioned || visible.length > 0) && <div className={styles.resultHeading}><h2>Results for “{query.trim()}”</h2>{!sectioned && <button type="button" className={styles.textAction} onClick={() => onQuery("")}>Clear search<X aria-hidden /></button>}</div>}
         <p className={styles.srOnly} role="status">{visible.length ? `${visible.length} ${typeLabel} available` : !catalog.length ? (cityOnly && scope ? scopedLabel ? `No ${scopedLabel} available in ${scope.label}` : "No listings in this city" : "Catalogue unavailable for this centre") : `No matching ${typeLabel}`}</p>
-        {visible.length ? searching || sectioned ? <div className={styles.resultGroups}>{groups.map(({ kind, id, label, items: matches }) => {
-          return matches.length > 0 && <section key={id} id={sectioned ? id : undefined} aria-labelledby={`${panelId}-${id}`}>{sectioned ? <h2 id={`${panelId}-${id}`} className={styles.sectionHeading} tabIndex={-1}>{label} <span>{matches.length}</span></h2> : <h3 id={`${panelId}-${id}`} className={styles.groupHeading}>{label}</h3>}<ResultCardGrid revealOnView={sectioned} resultKey={resultKey} className={kind === "test" ? testGrid : packageGrid}>{matches.map(renderItem)}</ResultCardGrid></section>;
-        })}</div> : <ResultCardGrid resultKey={resultKey} className={tab === "test" ? testGrid : packageGrid}>{visible.map(renderItem)}</ResultCardGrid> : <section className={styles.empty}>
+        {visible.length ? searching || sectioned ? <div className={styles.resultGroups}>{groups.map(renderSection)}</div> : <ResultCardGrid resultKey={resultKey} className={tab === "test" ? testGrid : packageGrid}>{visible.map((item, index) => renderItem(item, index))}</ResultCardGrid> : <section className={styles.empty}>
           <Search aria-hidden /><h2>{!catalog.length ? (cityOnly && scope ? scopedLabel ? `No ${scopedLabel} available in ${scope.label}` : "No listings in this city" : "Catalogue unavailable for this centre") : noSearchMatches ? `No matches for “${query.trim()}” ${cityOnly ? "in this city" : "at this centre"}` : searching || activeCategory !== "All" ? `No matching ${typeLabel}` : `No ${typeLabel} listed here`}</h2>
           <p>{!catalog.length ? (cityOnly && scope ? scopedLabel ? "Switch the type above or choose another city." : "Choose another city to explore available packages and tests." : "We can’t show packages and tests for this centre yet. Choose another centre to browse.") : noSearchMatches ? scopedLabel ? "Try another name or abbreviation." : "Try another test or package name." : searching ? "Try a different name, or clear your search." : activeCategory !== "All" ? "Try another health focus or view all results." : "Try another centre or explore the other services."}</p>
           <div>{catalog.length > 0 && !sectionedSearch && (activeCategory !== "All" ? <button type="button" className={styles.textAction} onClick={() => onCategory("All")}>Clear health focus</button> : searching ? <button type="button" className={styles.textAction} onClick={() => onQuery("")}>Clear search</button> : <button type="button" className={styles.textAction} onClick={() => browse(tab === "package" ? "test" : "package")}>{tab === "package" ? "Browse lab tests" : "Browse health packages"}</button>)}

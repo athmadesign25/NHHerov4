@@ -1,5 +1,5 @@
 "use client";
-import { isCityCatalogueDesign } from "./healthDesigns";
+import { isCityCatalogueDesign, resolveHealthDesign } from "./healthDesigns";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { CitySelection } from "./design12/cityCatalogue";
@@ -42,7 +42,7 @@ function HealthVisit({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Detail routes own their entry scroll and preserve links to specific sections.
     if (pathname?.startsWith("/health-checkups/") && document.querySelector("[data-profile-hero-boundary]")) return;
-    if (pathname === "/health-checkups" && isCityCatalogueDesign(new URLSearchParams(window.location.search).get("design")) && (window.location.hash.startsWith("#health-card-") || ["#lab-tests", "#health-packages", "#packages-including-test"].includes(window.location.hash))) return;
+    if (pathname === "/health-checkups" && isCityCatalogueDesign(resolveHealthDesign(new URLSearchParams(window.location.search).get("design"))) && (window.location.hash.startsWith("#health-card-") || ["#lab-tests", "#health-packages", "#packages-including-test"].includes(window.location.hash))) return;
     const frame = requestAnimationFrame(scrollHealthToTop);
     return () => cancelAnimationFrame(frame);
   }, [pathname]);

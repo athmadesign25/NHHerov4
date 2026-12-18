@@ -46,12 +46,13 @@ export interface HealthDetailSource {
   details?: HealthItemDetails;
 }
 
-export function healthItemDetailHref(item: HealthDetailSource, design?: HealthDesign, cartPreview?: HealthCartLayout, city?: string, catalogueType?: HealthCatalogueType): string {
+export function healthItemDetailHref(item: HealthDetailSource, design?: HealthDesign, cartPreview?: HealthCartLayout, city?: string, catalogueType?: HealthCatalogueType, presenting = false): string {
   const query = new URLSearchParams();
   if (isCityCatalogueDesign(design) && catalogueType) query.set("tab", catalogueType === "test" ? "tests" : "packages");
   if (isCityCatalogueDesign(design) && city) query.set("city", city);
   if (design) query.set("design", design);
   if (cartPreview) query.set("cartPreview", cartPreview);
+  if (design === "15" && presenting) query.set("present", "1");
   if (item.unitCode) query.set("unitCode", item.unitCode);
   if (item.code) query.set("code", item.code);
   // An explicit ID disambiguates facility-specific records with the same slug.

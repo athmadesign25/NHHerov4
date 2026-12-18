@@ -58,6 +58,10 @@
   padding-block: calc(var(--catalogue-nav) + clamp(var(--space-24), 2vw, var(--space-40))) var(--space-4);
 }
 .heading > div { min-width: 0; }
+/* Give the title room below the site's translucent navigation on small screens, too. */
+:global([data-health-design="15"]) .catalogue[data-browsing] .heading {
+  padding-block: calc(var(--nav-height) + var(--space-48)) var(--space-12);
+}
 .heading h1 {
   margin: 0;
   color: var(--color-text-inverse);
@@ -203,6 +207,9 @@
   --rail-ink: color-mix(in srgb, var(--white), var(--color-text) var(--rail-text-mix));
   --rail-line: color-mix(in srgb, var(--dyn-search-border), var(--color-border) var(--rail-light));
 }
+:global([data-health-design="15"]) .blended {
+  --rail-hover-line: var(--rail-line);
+}
 @media not (forced-colors: active) {
   .blended .actions {
     --cart-count-ink: var(--white);
@@ -237,7 +244,7 @@
     outline: var(--space-2) solid var(--rail-ink); outline-offset: var(--space-2);
   }
   @media (hover: hover) {
-    .blended .search form:hover, .blended .actions > button:hover { border-color: var(--rail-ink); }
+    .blended .search form:hover, .blended .actions > button:hover { border-color: var(--rail-hover-line, var(--rail-ink)); }
   }
   .blended .search form:has(input:focus) {
     border-color: var(--d3-ui-focus);
@@ -401,7 +408,7 @@
   }
   .blended .scopedControls .search form:is(:hover, :focus-within) { border-color: transparent; }
   .scopedControls:has(form input:focus) { border-color: var(--centre-trigger-ink); }
-  @media (hover: hover) { .scopedControls:hover { border-color: var(--centre-trigger-ink); } }
+  @media (hover: hover) { .scopedControls:hover { border-color: var(--rail-hover-line, var(--centre-trigger-ink)); } }
   @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
     .scopedControls { backdrop-filter: blur(var(--space-20)) saturate(140%); -webkit-backdrop-filter: blur(var(--space-20)) saturate(140%); }
   }

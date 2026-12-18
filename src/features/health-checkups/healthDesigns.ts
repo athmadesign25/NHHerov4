@@ -13,15 +13,16 @@ export const HEALTH_DESIGNS = [
   { id: "12", label: "Design 12 · Browse by city", description: "City-wide packages and tests with centre selection at booking" },
   { id: "13", label: "Design 13 · Centre directory", description: "Lab tests A–Z and packages by health focus" },
   { id: "14", label: "Design 14 · Direct catalogue", description: "Browse this centre’s tests and packages directly" },
+  { id: "15", label: "Design 15 · Packages first", description: "Compare packages by price and browse lab tests below" },
 ] as const;
 
 export type HealthDesign = (typeof HEALTH_DESIGNS)[number]["id"];
 
-export type UnitCatalogueDesign = "13" | "14";
+export type UnitCatalogueDesign = "13" | "14" | "15";
 export type CityCatalogueDesign = "12" | UnitCatalogueDesign;
 
 export function isUnitCatalogueDesign(design: string | null | undefined): design is UnitCatalogueDesign {
-  return design === "13" || design === "14";
+  return design === "13" || design === "14" || design === "15";
 }
 
 export function isCityCatalogueDesign(design: string | null | undefined): design is CityCatalogueDesign {
@@ -32,7 +33,7 @@ export function isHealthCatalogueDesign(design: HealthDesign): design is "8" | "
   return design === "8" || design === "9" || design === "11" || isCityCatalogueDesign(design);
 }
 
-export const DEFAULT_HEALTH_DESIGN: HealthDesign = "13";
+export const DEFAULT_HEALTH_DESIGN: HealthDesign = "15";
 
 /** Only explicit preview IDs override the current design, on listing and detail routes. */
 export function resolveHealthDesign(value: string | string[] | null | undefined): HealthDesign {

@@ -40,7 +40,7 @@ export default function HealthDetailBooking({ cityDetail, item, facility, design
     {packages.length > 0 && <div className={styles.packages}>
       <h3>Packages that include this test</h3>
       <ul className={layout.articles}>{packages.map(entry => <li key={entry.id}>
-        <Link className={layout.resourceLink} href={healthItemDetailHref(entry, cartPreview ? design : undefined, cartPreview, cityDetail?.city, cityDetail?.catalogueType)}>
+        <Link className={layout.resourceLink} href={healthItemDetailHref(entry, cartPreview ? design : undefined, cartPreview, cityDetail?.city, cityDetail?.catalogueType, cityDetail?.presenting)}>
           <BookingActionLabel>{entry.name}</BookingActionLabel>
           {Number.isFinite(entry.price) && entry.price >= 0 && <span className={styles.price}>{money(entry.price)}</span>}
         </Link>

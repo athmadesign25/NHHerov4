@@ -1,0 +1,59 @@
+.header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+  min-block-size: var(--booking-close-target);
+  margin-block-end: var(--space-12);
+}
+.header h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--leading-snug);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.header h2 span {
+  flex: none;
+  min-inline-size: var(--space-24);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  text-align: center;
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+  font-weight: 600;
+  letter-spacing: normal;
+  font-variant-numeric: tabular-nums;
+}
+.header p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+}
+.header svg { width: var(--space-16); height: var(--space-16); flex: none; color: var(--color-primary); }
+.section:focus-visible h2 {
+  outline: var(--space-2) solid var(--color-primary);
+  outline-offset: var(--space-4);
+}
+.section {
+  min-width: 0;
+  scroll-margin-block-start: calc(var(--nav-height) + var(--space-80) + var(--space-8));
+}
+.section:focus { outline: none; }
+/* Travelling down to tests hides the main nav, leaving only the sticky search. */
+.section + .section {
+  scroll-margin-block-start: calc(var(--space-80) + var(--space-8));
+}
+@media (min-width: 768px) {
+  .header h2 { font-size: var(--font-size-2xl); }
+  .header { margin-block-end: var(--space-16); }
+}

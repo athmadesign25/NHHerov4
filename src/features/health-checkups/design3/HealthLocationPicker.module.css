@@ -48,9 +48,9 @@
 .triggerText > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
 .chevron { width: var(--space-16); height: var(--space-16); flex-shrink: 0; box-sizing: content-box; padding: var(--space-6); border-radius: var(--radius-full); transition: background-color var(--duration-fast) var(--ease-out); }
 
-.trigger[data-city-only][aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.trigger[aria-expanded="true"] .chevron { transform: rotate(180deg); }
 @media (prefers-reduced-motion: no-preference) {
-  .trigger[data-city-only] .chevron {
+  .trigger .chevron {
     transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
   }
 }
@@ -88,7 +88,27 @@
 .rowChevron { flex-shrink: 0; }
 .location :focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 @media (hover: hover) {
-  .trigger:hover .chevron, .cityContext:hover { background: var(--color-disclosure-hover); }
+  .trigger:hover .chevron { background: var(--color-disclosure-hover); }
+  /* Keep the whole city segment clickable, with space above and below the tint. */
+  .cityContext {
+    position: relative;
+    isolation: isolate;
+    margin-inline-start: calc(-1 * var(--space-4));
+    padding-inline: var(--space-8);
+  }
+  .cityContext::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: var(--space-4) 0;
+    border-radius: var(--radius-sm);
+    background: var(--color-disclosure-hover);
+    opacity: 0;
+  }
+  .cityContext:hover::before { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .cityContext::before { transition: opacity var(--duration-fast) var(--ease-out); }
+  }
 }
 @media (max-width: 639px) {
   .location { flex: 1 1 auto; max-width: 100%; width: 100%; }
@@ -132,6 +152,11 @@
 .onHero .trigger:focus-visible { outline-color: var(--centre-trigger-ink, var(--color-text-inverse)); }
 @media (hover: hover) {
   .onHero .trigger:not([data-city-only]):hover .triggerText { text-decoration: underline; text-underline-offset: var(--space-2); }
+  :global([data-health-design="15"]) .onHero .trigger:hover {
+    --disclosure-icon-hover: transparent;
+  }
+  :global([data-health-design="15"]) .onHero .trigger:hover .chevron { background: transparent; }
+  :global([data-health-design="15"]) .onHero .trigger:hover .triggerText { text-decoration: none; }
 }
 .heroDistance {
   flex: none;

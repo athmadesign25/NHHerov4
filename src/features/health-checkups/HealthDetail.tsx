@@ -123,7 +123,7 @@ function HealthDetailContent({ item, facility, design = DEFAULT_HEALTH_DESIGN, r
   const actions = cart?.purchase ?? cartAction;
   return <main ref={page} className={layout.page} data-health-profile data-detail-cart={cart ? true : undefined} data-nav-theme="light">
     <HealthProfileHero name={item.name} kind={contentLabel} subtitle={detail?.subtitle} image={image}
-      browseHref={cityDetail ? `${cityDetail.browseHref}#health-card-${encodeURIComponent(cityDetail.offer.item.id)}` : `/health-checkups?${browseQuery}${design === "11" ? `#health-card-${encodeURIComponent(item.id)}` : ""}`} shareHref={healthItemDetailHref(item, cityDetail ? design : undefined, cityDetail ? cartPreview : undefined, cityDetail?.city, cityDetail?.catalogueType)} facility={scopeLabel} city={cityDetail?.label ?? facility.city}
+      browseHref={cityDetail ? `${cityDetail.browseHref}#health-card-${encodeURIComponent(cityDetail.offer.item.id)}` : `/health-checkups?${browseQuery}${design === "11" ? `#health-card-${encodeURIComponent(item.id)}` : ""}`} shareHref={healthItemDetailHref(item, cityDetail ? design : undefined, cityDetail ? cartPreview : undefined, cityDetail?.city, cityDetail?.catalogueType, cityDetail?.presenting)} facility={scopeLabel} city={cityDetail?.label ?? facility.city}
       facts={facts} price={priceBlock} action={actions(heroAction.button)} onNavigate={keyboard => navigation.current?.navigate("where-to-book", keyboard)} />
     <ProfileContent sections={availableSections.map(({ id, label }) => [id, label])} label={`${item.name} details`}
       indexAccessory={cart && <div className={styles.railCart}>{cart.summary}</div>}

@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useSyncExternalStore, type KeyboardEvent, type RefObject } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type RefObject } from "react";
 import { createPortal } from "react-dom";
+import { motion, useReducedMotion } from "framer-motion";
+import { duration, ease } from "@/lib/motion";
 import { ArrowLeft, ChevronDown, ChevronRight, MapPin, Search, X } from "lucide-react";
 import type Lenis from "lenis";
 import UseMyLocationRow, { useCityLookup } from "@/components/ui/search-location/UseMyLocationRow";
@@ -17,6 +19,7 @@ import FilledLocationPin from "@/components/ui/search-location/FilledLocationPin
 import CityPickerScrollbar from "@/components/ui/search-location/CityPickerScrollbar";
 
 interface Props {
+  morphSteps?: boolean;
   cityOnly?: boolean;
   compact?: boolean;
   appearance?: "hero" | "search";
@@ -91,7 +94,7 @@ export function HealthCentreChooser(props: Pick<Props, "cityOnly" | "cities" | "
   </div>;
 }
 
-function LocationPanel({ cityOnly, cities, facilities, selectedFacility, initialCity, onClose, onSelect, mobile, inline = false, id, trigger, root }: Props & {
+function LocationPanel({ morphSteps, cityOnly, cities, facilities, selectedFacility, initialCity, onClose, onSelect, mobile, inline = false, id, trigger, root }: Props & {
   inline?: boolean;
   mobile: boolean;
   id: string;
@@ -101,10 +104,14 @@ function LocationPanel({ cityOnly, cities, facilities, selectedFacility, initial
   const [selectedCity, setSelectedCity] = useState<string | null>(() => selectedFacility ? healthCityKey(selectedFacility.city) : initialCity ?? null);
   const [choosingCity, setChoosingCity] = useState(cityOnly || !selectedCity);
   const city = choosingCity ? null : selectedCity;
+  const reduced = useReducedMotion();
+  const morph = Boolean(morphSteps && !reduced);
+  const leaving = useRef<Animation[]>([]);
   const [query, setQuery] = useState("");
   const lookup = useCityLookup();
   const input = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const cityArrow = useRef<SVGSVGElement>(null);
   const options = useRef<HTMLDivElement>(null);
   const scrollViewport = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef(true);
@@ -115,6 +122,28 @@ function LocationPanel({ cityOnly, cities, facilities, selectedFacility, initial
   const matches = (value: string) => searchTerms.every(term => value.toLocaleLowerCase("en").includes(term));
   const visibleCities = cities.filter(entry => matches(entry.label));
   const visibleCentres = city ? facilities.filter(entry => healthFacilityServesCity(entry, city) && matches(`${entry.name} ${entry.address}`)) : [];
+
+  // Keep the dialog mounted and reveal the new step as its surface settles,
+  // just like the booking member picker. Filtering stays instant.
+  useLayoutEffect(() => {
+    if (!leaving.current.length) return;
+    leaving.current.forEach(animation => animation.cancel());
+    leaving.current = [];
+    if (!morph || !dialog.current) return;
+    const reveals = Array.from(dialog.current.children, child =>
+      child.animate([{ opacity: 0 }, { opacity: 1 }], {
+        delay: mobile ? 0 : duration.instant * 1000,
+        duration: duration.base * 1000,
+        easing: `cubic-bezier(${ease.out.join(",")})`,
+        fill: "backwards",
+      }),
+    );
+    return () => reveals.forEach(reveal => reveal.cancel());
+  }, [choosingCity, mobile, morph]);
+
+  useLayoutEffect(() => () => {
+    leaving.current.forEach(animation => animation.cancel());
+  }, []);
 
   useEffect(() => {
     if (inline) return;
@@ -178,6 +207,28 @@ function LocationPanel({ cityOnly, cities, facilities, selectedFacility, initial
     if (cityOnly && value) { onSelect(value); return; }
     const centres = value ? facilities.filter(entry => healthFacilityServesCity(entry, value)) : [];
     if (centres.length === 1) { onSelect(centres[0].id); return; }
+    const panel = dialog.current;
+    if (!morph || !panel) { showStep(value); return; }
+    if (leaving.current.length) return;
+    leaving.current = Array.from(panel.children, child =>
+      child.animate([{ opacity: getComputedStyle(child).opacity }, { opacity: 0 }], {
+        duration: duration.instant * 1000,
+        easing: `cubic-bezier(${ease.standard.join(",")})`,
+        fill: "forwards",
+      }),
+    );
+    // The city control disappears with the centre step, so turn its arrow
+    // as the outgoing content fades, before the button unmounts.
+    if (!value && cityArrow.current) {
+      leaving.current.push(cityArrow.current.animate(
+        [{ transform: "rotate(0deg)" }, { transform: "rotate(180deg)" }],
+        { duration: duration.instant * 1000, easing: `cubic-bezier(${ease.out.join(",")})`, fill: "forwards" },
+      ));
+    }
+    leaving.current[0].onfinish = () => showStep(value);
+  }
+
+  function showStep(value: string | null) {
     if (value) setSelectedCity(value);
     setChoosingCity(value === null);
     setQuery("");
@@ -200,20 +251,26 @@ function LocationPanel({ cityOnly, cities, facilities, selectedFacility, initial
     buttons[next]?.focus();
   }
 
+  // Counter the dialog's scale so the labels stay at their natural size.
+  const layerMotion = {
+    layout: morph && "position" as const,
+    layoutDependency: choosingCity,
+    transition: { layout: { duration: duration.emphasis, ease: ease.out } },
+  };
   const content = <>
-      <header className={pickerStyles.header} data-booking-header={inline ? undefined : mobile ? "sheet" : "popover"}>
+      <motion.header {...layerMotion} className={pickerStyles.header} data-booking-header={inline ? undefined : mobile ? "sheet" : "popover"}>
         <div className={styles.titleGroup}>
           {city && <button type="button" className={pickerStyles.iconButton} aria-label="Choose another city" onClick={() => changeCity(null)}><ArrowLeft aria-hidden /></button>}
           <h2 id={titleId} tabIndex={-1}>{city ? "Choose a centre" : "Choose a city"}</h2>
         </div>
         {!inline && <button type="button" className={sheetClose.control} aria-label="Close location picker" onClick={onClose}><X aria-hidden /></button>}
-      </header>
-    <div ref={scrollViewport} className={pickerStyles.panelBody}>
+      </motion.header>
+    <motion.div {...layerMotion} ref={scrollViewport} className={pickerStyles.panelBody}>
       <div data-field-frame className={pickerStyles.search}>
         {city && <>
           <button type="button" className={styles.cityContext} onClick={() => changeCity(null)}
             aria-label={`Change city, currently ${cityLabel}`} title={cityLabel}>
-            <span>{cityLabel}</span><ChevronDown aria-hidden />
+            <span>{cityLabel}</span><ChevronDown ref={cityArrow} aria-hidden />
           </button>
           <span className={styles.searchDivider} aria-hidden />
         </>}
@@ -245,12 +302,14 @@ function LocationPanel({ cityOnly, cities, facilities, selectedFacility, initial
         </ul>
         {(city ? !visibleCentres.length : !visibleCities.length) && <div className={pickerStyles.empty} role="status"><p>{query ? "No matching locations" : "No health checkup centres listed here"}</p><button type="button" onClick={() => query ? setQuery("") : changeCity(null)}>{query ? "Clear search" : "Choose another city"}</button></div>}
       </div>
-    </div>
+    </motion.div>
     <CityPickerScrollbar viewport={scrollViewport} />
   </>;
   if (inline) return <section data-location-step={city ? "centre" : "city"} id={id} className={`${pickerStyles.panel} ${styles.inlinePanel}`} aria-labelledby={titleId} onKeyDown={navigateOptions} data-lenis-prevent>{content}</section>;
-  return <dialog data-location-step={city ? "centre" : "city"} ref={dialog} id={id} open={mobile ? undefined : true} className={`${pickerStyles.panel} ${mobile ? `${pickerStyles.sheet} ${styles.mobilePanel}` : `${pickerStyles.popover} ${styles.popover}`}`}
+  return <motion.dialog {...layerMotion} layout={morph}
+    data-location-step={city ? "centre" : "city"} ref={dialog} id={id} open={mobile ? undefined : true} className={`${pickerStyles.panel} ${mobile ? `${pickerStyles.sheet} ${styles.mobilePanel}` : `${pickerStyles.popover} ${styles.popover}`}`}
     aria-labelledby={titleId} aria-modal={mobile || undefined} data-lenis-prevent onKeyDown={navigateOptions}
     onCancel={event => { event.preventDefault(); onClose(); }} onClick={event => { if (mobile && event.target === event.currentTarget) onClose(); }}>
-{content}</dialog>;
+    {content}
+  </motion.dialog>;
 }

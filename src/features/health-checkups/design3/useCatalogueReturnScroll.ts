@@ -7,13 +7,15 @@ function restoreCataloguePosition(target: HTMLElement) {
   const rail = target.closest("[data-sectioned]")?.querySelector<HTMLElement>("[data-catalogue-cart]");
   const inset = target.hasAttribute("data-health-item") ? rail?.querySelector("button")?.offsetHeight ?? 0 : 0;
   const railHeight = rail?.offsetHeight ?? 0;
+  // Lenis already applies the section's CSS scroll margin. Do not apply the rail offset twice.
+  const margin = parseFloat(getComputedStyle(target).scrollMarginTop);
   const offset = (header?.offsetHeight ?? 0) + railHeight + inset;
   const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
   if (lenis) {
     lenis.resize();
-    lenis.scrollTo(target, { offset: -offset, immediate: true, force: true });
+    lenis.scrollTo(target, { offset: margin ? 0 : -offset, immediate: true, force: true });
   } else {
-    window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top - offset, behavior: "instant" });
+    window.scrollTo({ top: window.scrollY + target.getBoundingClientRect().top - (margin || offset), behavior: "instant" });
   }
 }
 

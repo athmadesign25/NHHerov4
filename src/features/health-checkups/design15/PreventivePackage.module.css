@@ -1,0 +1,122 @@
+[data-selected] > .edge { background: var(--color-primary); }
+.panel {
+  position: relative;
+  isolation: isolate;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: var(--inset) var(--inset) var(--space-4);
+  color: var(--navy-ink);
+}
+.art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 52%;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, rgba(var(--black-rgb), .2) 28%, var(--black) 76%),
+    linear-gradient(to bottom, var(--black) 60%, transparent);
+  mask-composite: intersect;
+}
+.art img { object-fit: cover; object-position: center; }
+.panel header { max-inline-size: 66%; margin-block-end: var(--space-16); }
+.panel p {
+  margin: var(--space-6) 0 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+}
+.audience {
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.facts {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: auto;
+  max-inline-size: clamp(min(100%, calc(var(--space-128) + var(--space-64))), 70%, 100%);
+}
+.fact {
+  min-height: var(--booking-close-target);
+  display: flex;
+  align-items: center;
+  gap: var(--space-10);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+  text-align: start;
+}
+.fact > span:first-child svg { width: var(--space-20); height: var(--space-20); color: var(--white); }
+.fact strong {
+  display: block;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  color: var(--navy-ink);
+}
+button.fact {
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.details {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-primary);
+  margin-block-start: var(--space-4);
+  align-self: flex-start;
+  min-height: var(--booking-close-target);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  font-weight: 600;
+  text-decoration: none;
+}
+.details svg { width: var(--space-16); height: var(--space-16); }
+/* One details link covers the artwork and copy. The tests button sits above it. */
+.details::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.details > span { position: relative; }
+.details > span::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--space-1);
+  background: currentColor;
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.panel .sheen { z-index: -1; }
+.panel:has(.details:focus-visible) .details > span::after { transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) {
+  .details:hover > span::after { transform: scaleX(1); }
+  button.fact:hover strong { text-decoration: underline; text-underline-offset: var(--space-4); }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .art img {
+    transform-origin: right center;
+    transition: transform var(--duration-slower) var(--ease-spring);
+  }
+  article:hover .art img { transform: scale(1.07); }
+  article:hover .sheen { opacity: 1; }
+  article:hover .sheen::after { animation: sweep calc(var(--duration-slowest) + var(--duration-emphasis)) var(--ease-standard); }
+  .details > span::after, .details svg {
+    transition: transform var(--duration-emphasis) var(--ease-out);
+  }
+  .details:hover svg { transform: translateX(var(--space-4)); }
+}
+
+/* Use the homepage highlight, moving it on the compositor instead of animating left. */
+@keyframes sweep {
+  from { transform: translateX(0) skewX(-18deg); }
+  to { transform: translateX(330%) skewX(-18deg); }
+}
