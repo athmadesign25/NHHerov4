@@ -5,16 +5,20 @@ import type { HealthTestGroup } from "./healthDetailTypes";
 interface CardContent { originalPrice?: number; catalogueName?: string; testGroups?: HealthTestGroup[]; sampleRequired?: string[] }
 const content: Record<string, CardContent> = capturedContent as Record<string, CardContent>;
 
+export function originalItemPrice(item: HealthItem) {
+  const price = item.originalPrice ?? content[item.id]?.originalPrice;
+  return price !== undefined && Number.isFinite(price) && price > item.price ? price : undefined;
+}
+
 export function healthCardContent(item: HealthItem) {
   const source = content[item.id];
-  const originalPrice = item.originalPrice ?? source?.originalPrice;
   const groups = [item.includedTests, item.details?.profileTestGroups, source?.testGroups, item.details?.testGroups].find(value => value?.length)
     ?? (item.kind === "test" ? [{ name: item.name, parameters: [] }] : []);
   // Show source-authored facts only. A blank field is not a clinical promise.
   const samples = [...new Set((item.details?.sampleRequired ?? source?.sampleRequired ?? []).map(value => value.trim()).filter(Boolean))];
   const highlights = [...new Set(groups.map(group => group.name.trim()).filter(name => name && name.toLowerCase() !== item.name.toLowerCase()))].slice(0, 3);
   return {
-    originalPrice: originalPrice !== undefined && Number.isFinite(originalPrice) && originalPrice > item.price ? originalPrice : undefined,
+    originalPrice: originalItemPrice(item),
     groups,
     samples,
     highlights,
@@ -72,7 +76,7 @@ export function healthCardTone(item: HealthItem) {
 }
 
 /** Reuse the landing-page artwork where its subject matches the catalogue item. */
-export function healthPackageArtwork(item: HealthItem) {
+export function matchingPackageArtwork(item: HealthItem) {
   const categories = healthCategories(item);
   if (categories.includes("heart")) return "/healthy-heart-package-2.png";
   if (categories.includes("diabetes")) return "/health-packages/diabetes.png";
@@ -82,5 +86,8 @@ export function healthPackageArtwork(item: HealthItem) {
   if (categories.includes("senior")) return "/Health Checkup/Senior Citizen.png";
   if (categories.includes("women")) return "/Health Checkup/Master health.png";
   if (categories.includes("men")) return "/Health Checkup/Men's health.png";
-  return "/Health Checkup/Basic health.png";
+}
+
+export function healthPackageArtwork(item: HealthItem) {
+  return matchingPackageArtwork(item) ?? "/Health Checkup/Basic health.png";
 }

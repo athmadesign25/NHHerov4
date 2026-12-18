@@ -91,7 +91,132 @@
 
 @media (max-width: 639px) {
   :global([data-health-design="13"]) .testGrid,
-  :global([data-health-design="14"]) .testGrid { grid-template-columns: minmax(0, 1fr); }
+  :global([data-health-design="14"]) .testGrid,
+  :global([data-health-design="15"]) .testGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Design 15. Keep card styles on the element for the flight to the cart. */
+:global([data-health-design="15"]) .grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 640px) {
+  :global([data-health-design="15"]) .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  :global([data-health-design="15"]) .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-20);
+  }
+}
+.card[data-compact] {
+  --inset: var(--space-16);
+  container-type: inline-size;
+  border-radius: var(--radius-lg);
+}
+.card[data-compact][data-kind="package"] {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: var(--radius-lg);
+  /* The homepage gradient ring is the only perimeter, including when selected. */
+  border: 0;
+  background: color-mix(in srgb, var(--amber-500) 5%, var(--color-bg-card));
+  box-shadow: var(--elevation-1);
+}
+.card[data-compact][data-kind="package"] h3 {
+  color: var(--navy-ink);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.card[data-compact][data-kind="test"] h3 {
+  font-size: var(--font-size-lg);
+  line-height: var(--leading-snug);
+  letter-spacing: -.015em;
+}
+.card[data-compact] .cardBody { gap: var(--space-4); padding-block-start: var(--space-12); }
+.card[data-compact] .cardBody:has(> .links:only-child) { padding-block-start: 0; }
+.card[data-compact] .links { padding-block-start: 0; gap: 0 var(--space-8); }
+.card[data-compact] .links a, .card[data-compact] .links button { gap: var(--space-2); }
+.card[data-compact] .description {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.card[data-compact] .facts { font-size: var(--font-size-xs); line-height: var(--leading-body); }
+.card[data-compact] .cardPrice { min-width: 0; column-gap: var(--space-6); row-gap: 0; }
+/* Keep the price and the primary action together in a consistent footer. */
+.card[data-compact][data-kind="package"] .cardFooter {
+  margin: 0;
+  padding: var(--space-12) var(--inset);
+  background: var(--color-bg-card);
+  border-color: var(--color-border-light);
+}
+.card[data-compact][data-kind="package"] .cardPrice { flex: 1 1 min-content; }
+.card[data-compact][data-kind="package"] .cardPrice strong {
+  font-size: var(--font-size-xl);
+  line-height: var(--leading-snug);
+  color: var(--navy-ink);
+}
+@container (min-width: 22rem) {
+  .card[data-compact][data-kind="package"] .cardFooter,
+  .card[data-compact][data-kind="package"] > div { --inset: var(--space-20); }
+}
+@container (max-width: 18rem) {
+  .card[data-compact][data-kind="package"] h3 { font-size: var(--font-size-lg); }
+}
+.card[data-compact] .cardFooter { padding-block: var(--space-10); }
+.card[data-compact] .cardFooter button:enabled {
+  min-inline-size: calc(var(--space-96) + var(--space-16));
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+}
+.card[data-compact] .cardFooter button[data-selected]:enabled {
+  color: var(--journey-paper-success);
+  background: color-mix(in srgb, var(--journey-paper-success) 9%, var(--color-bg-card));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .card[data-compact] .cardFooter button {
+    transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+  }
+}
+.card[data-compact] .testHeader { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.card[data-compact] .testDetail { min-height: var(--space-80); gap: var(--space-10); }
+.card[data-compact] .testIllustration { width: var(--space-48); box-shadow: none; }
+.card[data-compact] .testIllustration img { width: var(--space-32); }
+.card[data-compact] .testDetailsHint {
+  align-self: center;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  line-height: var(--leading-none);
+}
+.card[data-compact][data-kind="test"] .cardBody { padding-block-start: 0; }
+@media (hover: hover) {
+  .card[data-compact][data-kind="test"]:hover { box-shadow: var(--elevation-1); border-color: var(--color-primary); }
+  .card[data-compact][data-kind="package"]:hover { box-shadow: var(--elevation-2); }
+  .card[data-compact] .cardFooter button:enabled:not([data-selected]):hover { background: var(--color-primary-dark); }
+  .card[data-compact] .cardFooter button[data-selected]:hover {
+    background: color-mix(in srgb, var(--journey-paper-success) 16%, var(--color-bg-card));
+  }
+}
+/* Keep the entrance animation and the cart flight independent of pointer motion. */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .card[data-compact][data-kind="package"][data-health-item] {
+    transition: transform var(--duration-emphasis) var(--ease-spring),
+      scale var(--duration-emphasis) var(--ease-spring),
+      box-shadow var(--duration-base) var(--ease-out),
+      border-color var(--duration-base) var(--ease-out);
+  }
+  .card[data-compact][data-kind="package"][data-health-item]:hover {
+    z-index: 1;
+    scale: 1.018;
+    transform: perspective(var(--max-width)) var(--package-tilt, rotateX(0deg) rotateY(0deg));
+    transition-duration: var(--duration-instant), var(--duration-emphasis), var(--duration-base), var(--duration-base);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card[data-compact] { transition: none; }
 }
 
 .planButton {

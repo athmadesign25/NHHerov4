@@ -7,6 +7,8 @@ import MemberSelection, { type MemberSelectionFlow, type MemberPickerHost } from
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import BookingAvatar from "@/features/booking/shared/BookingAvatar";
 import MemberAvatar from "@/features/booking/shared/MemberAvatar";
+import { dismissBookingSheet } from "@/features/booking/shared/dismissBookingSheet";
+import AppointmentPatientRow from "@/features/booking/shared/AppointmentPatientRow";
 import { patientAvatar } from "@/features/booking/shared/patients";
 import { asSavedPatient, chooseBookingMember, getBookingMemberSelection, getServerBookingMemberSelection, rememberBookingMembers, subscribeBookingMembers } from "@/features/booking/shared/memberSelection";
 import { sessionAccount } from "@/features/booking/shared/sessionAccount";
@@ -80,23 +82,25 @@ export default function HealthMemberSelection({ identity, hasCart, onSelected, o
         if (hasCart && preference.selectedId && preference.selectedId !== choice.current) setConfirmId(choice.current);
         else commit();
       }} />}
-    {open && confirmId && <HealthDialog title="Change booking member?" onClose={close} onBack={resetChoice}>
+    {open && confirmId && <HealthDialog title="Change booking member?" onClose={close}>
       <p className={page.dialogSub}>Your cart will be cleared. Choose packages or tests again for {members.find(member => member.id === confirmId)?.patient.name}.</p>
       <div className={page.modalActions}>
-        <button type="button" className={page.textButton} onClick={resetChoice}><BookingActionLabel>Keep current member</BookingActionLabel></button>
+        <button type="button" className={page.textButton} onClick={event => dismissBookingSheet(event.currentTarget.closest("dialog"), close)}><BookingActionLabel>Keep current member</BookingActionLabel></button>
         <button type="button" className={page.primary} onClick={commit}>Change member</button>
       </div>
     </HealthDialog>}
   </>;
 
   return <section className={host ? undefined : cartLayout ? styles.headerMember : styles.compact} aria-label="Booking member">
-    {!onDismiss && selected && <button type="button" className={cartLayout ? styles.memberAction : styles.trigger} aria-expanded={open} aria-haspopup="dialog" aria-label={`Booking for ${selected.patient.name}. Change member`} onClick={() => setExpanded(true)}>
-      {cartLayout === "centred"
-        ? <BookingAvatar src={patientAvatar(selected)} name={selected.patient.name} colorfulInitials />
-        : <MemberAvatar src={patientAvatar(selected)} name={selected.patient.name} size={cartLayout ? 24 : 32} className={styles.avatar} />}
-      <span title={selected.patient.name} className={cartLayout ? styles.memberName : undefined}><strong className={cartLayout === "centred" ? styles.pickerName : undefined}>{selected.patient.name}</strong></span>
+    {!onDismiss && selected && (cartLayout === "centred" ? <div className={styles.patientBand}>
+      <BookingAvatar src={patientAvatar(selected)} name={selected.patient.name} colorfulInitials />
+      <AppointmentPatientRow inHeader patient={selected.patient} changeLabel="Change member" onChange={() => setExpanded(true)} />
+    </div> : <button type="button" className={cartLayout ? styles.memberAction : styles.trigger} aria-expanded={open} aria-haspopup="dialog" aria-label={`Booking for ${selected.patient.name}. Change member`} onClick={() => setExpanded(true)}>
+      <MemberAvatar src={patientAvatar(selected)} name={selected.patient.name}
+        size={cartLayout === "drawer" ? 24 : 32} className={cartLayout === "drawer" ? styles.drawerAvatar : styles.avatar} />
+      <span title={selected.patient.name} className={cartLayout ? styles.memberName : undefined}><strong>{selected.patient.name}</strong></span>
       {cartLayout ? <BookingActionLabel className={styles.change}>Change member</BookingActionLabel> : <ChevronDown size={16} aria-hidden className={styles.chevron} data-open={open} />}
-    </button>}
+    </button>)}
     {expanded && !onDismiss ? createPortal(picker, document.body) : picker}
   </section>;
 }

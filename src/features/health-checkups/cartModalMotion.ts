@@ -37,6 +37,22 @@ function animateCart(dialog: HTMLDialogElement, exiting = false) {
   return shell;
 }
 
+// Match the slot picker rails. Individual translate leaves Framer's layout
+// transform free to reposition rows if an item is removed during the reveal.
+export function revealCartRows(dialog: HTMLDialogElement) {
+  const translate = desktop() ? "var(--space-24) 0" : "0 var(--space-16)";
+  const rows = dialog.querySelectorAll<HTMLElement>("[data-cart-items] > li");
+  return Array.from(rows, (row, index) => {
+    const stagger = Math.min(index, 4) * duration.instant / 2;
+    return row.animate([{ opacity: 0, translate }, { opacity: 1, translate: "0 0" }], {
+      delay: (duration.fast + stagger) * 1000,
+      duration: duration.slow * 1000,
+      easing: `cubic-bezier(${ease.standard.join(",")})`,
+      fill: "backwards",
+    });
+  });
+}
+
 export function openCentredCart(dialog: HTMLDialogElement, trigger: HTMLElement | null) {
   cartOrigins.set(dialog, trigger);
   return animateCart(dialog);

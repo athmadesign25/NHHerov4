@@ -279,3 +279,31 @@ test("Health City referrals retain the package price and fulfilment unit and kee
     assert.equal(visit.total, referral.item.price);
   }
 });
+
+test("lab preparation stays with the specific test and respects the centre's note", async () => {
+  const { labPreparation } = await import("../src/features/health-checkups/labPreparation.ts");
+  const fasting = SOURCE_ITEMS.find(entry => entry.slug === "fasting-blood-sugar-fbs");
+  const random = SOURCE_ITEMS.find(entry => entry.slug === "random-blood-sugar-rbs");
+  const timed = SOURCE_ITEMS.find(entry => entry.slug === "24-hours-urine-for-copper");
+  assert.equal(labPreparation(fasting), "Fasting required");
+  assert.equal(labPreparation(random), undefined);
+  assert.match(labPreparation(timed), /24-hour collection/);
+  const preparation = "Overnight fasting required for 10–12 hours";
+  assert.equal(labPreparation({ ...fasting, preparation }), preparation);
+  assert.equal(labPreparation({ ...fasting, kind: "package" }), undefined);
+});
+
+test("cart compares the entire selection, using catalogue prices and only real savings", async () => {
+  const { healthCartPricing } = await import("../src/features/health-checkups/healthCartPricing.ts");
+  const enhanced = SOURCE_ITEMS.find(entry => entry.id === "source-6024-pkg037822");
+  const regular = item("prestige-aldolase");
+  assert.deepEqual(healthCartPricing([enhanced, regular]), { total: 16200, original: 39200, savings: 23000 });
+  assert.deepEqual(healthCartPricing([enhanced], true), { total: 15000 });
+  assert.deepEqual(healthCartPricing([regular]), { total: 1200 });
+  assert.deepEqual(healthCartPricing([]), { total: 0 });
+  for (const originalPrice of [0, 1200, 1100, NaN, Infinity]) {
+    assert.deepEqual(healthCartPricing([{ ...regular, originalPrice }]), { total: 1200 });
+  }
+  const discounted = { ...regular, price: 20.12, originalPrice: 30.25 };
+  assert.deepEqual(healthCartPricing([enhanced, discounted]), { total: 15020.12, original: 38030.25, savings: 23010.13 });
+});

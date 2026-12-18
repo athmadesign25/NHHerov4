@@ -2,12 +2,12 @@
 
 import { useLayoutEffect, useId, useRef, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ChevronLeft, X } from "lucide-react";
+import { ChevronLeft, X } from "lucide-react";
 import type Lenis from "lenis";
 import { dismissBookingSheet } from "@/features/booking/shared/dismissBookingSheet";
 import { BookingFocusGlow } from "@/features/booking/shared/BookingFocusGlow";
 import { duration, ease } from "@/lib/motion";
-import { dismissCart, openCentredCart } from "./cartModalMotion";
+import { dismissCart, openCentredCart, revealCartRows } from "./cartModalMotion";
 import styles from "./HealthDialog.module.css";
 import centred from "./design8/CentredCart.module.css";
 
@@ -15,7 +15,6 @@ interface Props {
   title: string;
   children: ReactNode;
   footer?: ReactNode;
-  onBack?: () => void;
   onClose: () => void;
   wide?: boolean;
   slotPicker?: boolean;
@@ -23,12 +22,12 @@ interface Props {
   previewSwitch?: ReactNode;
   sidePanel?: boolean;
   titleDetail?: ReactNode;
-  cartHeader?: { action?: ReactNode; backLabel?: string; cover?: ReactNode };
+  cartHeader?: { confirmation?: boolean; action?: ReactNode; backLabel?: string; cover?: ReactNode };
   memberPicker?: { headingId: string; content: ReactNode; close: () => void };
   layoutKey?: string;
 }
 
-export default function HealthDialog({ title, children, footer, onClose, onBack, wide, slotPicker, sidePanel, centredCart, previewSwitch, cartHeader, titleDetail, memberPicker, layoutKey = title }: Props) {
+export default function HealthDialog({ title, children, footer, onClose, wide, slotPicker, sidePanel, centredCart, previewSwitch, cartHeader, titleDetail, memberPicker, layoutKey = title }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const startedOnBackdrop = useRef(false);
@@ -46,15 +45,19 @@ export default function HealthDialog({ title, children, footer, onClose, onBack,
     const overflow = document.body.style.overflow;
     dialog.showModal();
     if (dialog.hasAttribute("data-cart-sheet")) heading.current?.focus({ preventScroll: true });
-    document.body.style.overflow = "hidden";
+    const desktopCart = centredCart && matchMedia("(min-width: 768px)").matches;
+    // html:has(dialog:modal) already locks the page. A second scroll container
+    // on body would move the sticky cart trigger back to its unscrolled position.
+    if (!desktopCart) document.body.style.overflow = "hidden";
     if (!wasStopped) lenis?.stop();
 
+    const animate = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const rowEntrances = centredCart && animate ? revealCartRows(dialog) : [];
     let entrance: Animation | undefined;
-    const desktopCart = centredCart && matchMedia("(min-width: 768px)").matches;
-    if (desktopCart && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (desktopCart && animate) {
       const trigger = previous?.closest<HTMLElement>("button, a[href]") ?? document.querySelector<HTMLElement>("[data-catalogue-cart] button");
       entrance = openCentredCart(dialog, trigger);
-    } else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    } else if (animate) {
       const sheet = matchMedia("(max-width: 767px)").matches;
       const bounds = dialog.getBoundingClientRect();
       const fromTrigger = !sheet && source && source.bottom > 0 && source.top < innerHeight && source.width > 0;
@@ -70,8 +73,9 @@ export default function HealthDialog({ title, children, footer, onClose, onBack,
     }
     return () => {
       entrance?.cancel();
+      rowEntrances.forEach(animation => animation.cancel());
       dialog.close();
-      document.body.style.overflow = overflow;
+      if (!desktopCart) document.body.style.overflow = overflow;
       if (!wasStopped) lenis?.start();
       if (previous?.isConnected && !previous.closest("[inert]")) previous.focus({ preventScroll: true });
     };
@@ -85,7 +89,13 @@ export default function HealthDialog({ title, children, footer, onClose, onBack,
     }
   }, [title]);
 
-  const close = memberPicker?.close ?? onBack ?? (() => centredCart ? dismissCart(ref.current, onClose) : dismissBookingSheet(ref.current, onClose));
+  const showCartBack = cartHeader && !cartHeader.confirmation;
+  const close = memberPicker?.close ?? (() => {
+    // The confirmation shares the cart shell. Only dismiss the shell from the cart itself.
+    if (cartHeader?.confirmation) onClose();
+    else if (centredCart) dismissCart(ref.current, onClose);
+    else dismissBookingSheet(ref.current, onClose);
+  });
 
   const titleElement = <h2 id={titleId} ref={heading} tabIndex={-1}>{title}</h2>;
 
@@ -108,13 +118,13 @@ export default function HealthDialog({ title, children, footer, onClose, onBack,
     onClick={event => { if (startedOnBackdrop.current && event.target === event.currentTarget) close(); }}>
     <motion.div hidden={!!memberPicker} className={footer ? styles.withFooter : undefined} layout={reduced || centredCart ? false : "position"} layoutDependency={layoutKey}>
       <header className={styles.header} data-cart-cover={cartHeader?.cover ? true : undefined} data-booking-header={cartHeader ? undefined : "modal"}>
-        {cartHeader && <button type="button" className={centredCart ? centred.control : styles.cartBack} data-booking-corner={centredCart || undefined} aria-label={onBack ? "Back to cart" : cartHeader.backLabel ?? "Back to catalogue"} onClick={close}>
-          <ChevronLeft aria-hidden />{centredCart && !onBack && <X aria-hidden />}
+        {showCartBack && <button type="button" className={centredCart ? centred.control : styles.cartBack} data-booking-corner={centredCart || undefined} aria-label={cartHeader.backLabel ?? "Back to catalogue"} onClick={close}>
+          <ChevronLeft aria-hidden />{centredCart && <X aria-hidden />}
         </button>}
         {titleDetail ? <div className={styles.titleRow}>{titleElement}{titleDetail}</div> : titleElement}
         {centredCart && cartHeader?.cover ? <div className={centred.portrait}>{cartHeader.cover}</div> : cartHeader?.cover}
-        {cartHeader ? cartHeader.action : <button type="button" className={styles.close} aria-label={onBack ? "Go back" : "Close dialog"} onClick={close}>
-          {onBack ? <ArrowLeft aria-hidden /> : <X aria-hidden />}
+        {showCartBack ? cartHeader.action : <button type="button" className={styles.close} data-booking-corner={centredCart || undefined} aria-label="Close dialog" onClick={close}>
+          <X aria-hidden />
         </button>}
       </header>
       <div key={title} className={styles.content}>{children}</div>

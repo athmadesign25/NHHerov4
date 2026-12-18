@@ -66,12 +66,9 @@ export default function HealthCheckout({ centrePending, onChangeCentre, slotCent
     </header>
     <div ref={entrance} className={guidedSummaryStyles.layout} data-summary-design="5" data-booking-dock-frame>
       <section className={guidedSummaryStyles.appointmentGroup} aria-labelledby={`${id}-visit`}>
-        <div className={styles.detailsHeading}>
-          <h2 id={`${id}-visit`}>Checkup details</h2>
-          <button type="button" className={guidedSummaryStyles.textAction} onClick={onBack}><BookingActionLabel>Add more</BookingActionLabel></button>
-        </div>
+        <h2 id={`${id}-visit`}>Checkup details</h2>
         <HealthVisitDetails centrePending={centrePending} onChangeCentre={onChangeCentre} items={items} facility={facility} member={selectedMember} date={date} time={needsTime ? "" : time}
-          onChooseTime={() => setSlotOpen(true)} onRemove={onRemove} />
+          onChooseTime={() => setSlotOpen(true)} onRemove={onRemove} onAddMore={onBack} />
         {eligibilityError && <div className={styles.memberError} role="alert"><CircleAlert size={18} aria-hidden /><div><p>{eligibilityError}</p><button type="button" className={styles.textButton} onClick={onBack}><BookingActionLabel>Change package</BookingActionLabel></button></div></div>}
       </section>
       <aside className={guidedSummaryStyles.payment} aria-label="Benefits and payment">

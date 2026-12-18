@@ -16,3 +16,36 @@
   text-decoration: none;
   cursor: pointer;
 }
+
+.labVisit { container-type: inline-size; }
+.labHours {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-12);
+}
+.labHours > span:last-child {
+  white-space: nowrap;
+  padding-inline-start: var(--space-12);
+  border-inline-start: var(--space-1) solid var(--color-border);
+}
+.preparationNote {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+  margin-top: var(--space-6);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-body);
+  overflow-wrap: anywhere;
+}
+.preparationNote svg {
+  flex: none;
+  width: var(--space-16);
+  height: var(--space-16);
+  color: var(--color-primary);
+}
+@container (max-width: 20em) {
+  .labHours { flex-direction: column; align-items: flex-start; }
+  .labHours > span:last-child { padding-inline-start: 0; border: 0; }
+}

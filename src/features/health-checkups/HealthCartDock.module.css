@@ -87,21 +87,14 @@
 .items:hover, .items:focus-within { scrollbar-color: color-mix(in srgb, var(--color-text-secondary) 30%, transparent) transparent; }
 .list { margin: 0; padding: 0; list-style: none; }
 .item {
-  position: relative;
+  composes: row from "../../components/ui/LabelDivider.module.css";
   display: grid;
   grid-template-columns: var(--space-48) minmax(0, 1fr) auto;
   align-items: start;
   column-gap: var(--space-12);
   padding-block: var(--space-16);
 }
-.item + .item::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto calc(var(--space-48) + var(--space-12));
-  border-top: var(--space-1) solid var(--color-border-light);
-}
-.itemTile { width: var(--space-48); height: var(--space-48); object-fit: cover; border-radius: var(--radius-md); background: var(--color-bg-alt); }
-.itemTile[data-kind="test"] { object-fit: contain; padding: var(--space-8); background: var(--color-primary-light); }
+.item + .item { --row-divider-content: ""; }
 .itemInfo { min-width: 0; }
 .itemInfo h3 { margin: 0; font-size: var(--font-size-base); line-height: var(--leading-snug); font-weight: 600; overflow-wrap: anywhere; }
 .itemInfo p { margin: var(--space-4) 0 0; color: var(--color-text-secondary); font-size: var(--font-size-xs); line-height: var(--leading-body); }

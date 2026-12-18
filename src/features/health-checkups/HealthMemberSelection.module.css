@@ -48,7 +48,7 @@
   gap: var(--space-8);
   min-width: 0;
 }
-.headerMember::before {
+.headerMember:has(.drawerAvatar)::before {
   content: "";
   flex: none;
   width: var(--space-1);
@@ -72,25 +72,34 @@
   line-height: var(--leading-normal);
   cursor: pointer;
 }
-.memberAction .avatar { width: var(--space-24); height: var(--space-24); }
+.drawerAvatar { composes: avatar; width: var(--space-24); height: var(--space-24); }
 .memberName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.memberName strong:not(.pickerName) { font-weight: 600; }
-.pickerName { composes: label from "../booking/shared/BookingRow.module.css"; }
+.memberName strong { font-weight: var(--booking-heading-weight); }
 .change { flex: none; color: var(--cart-member-action, var(--color-primary)); white-space: nowrap; }
 
+.headerMember:has(.patientBand) {
+  container-type: inline-size;
+  margin-block: var(--space-16) calc(-1 * var(--dialog-gutter));
+}
+.patientBand {
+  flex: 1;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--dialog-gutter));
+  padding: var(--space-12) var(--dialog-gutter);
+  display: grid;
+  grid-template-columns: var(--booking-row-visual) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--booking-row-gap);
+  background: var(--grey-100);
+  color: var(--color-text);
+  text-align: start;
+}
+@container (max-width: 22rem) {
+  .patientBand { column-gap: var(--space-8); padding-block: var(--space-10); }
+}
+@media (max-width: 767px) {
+  .headerMember:has(.patientBand) { margin-block-start: var(--space-12); }
+}
 @media (max-width: 640px) {
   .headerMember, .memberAction { gap: var(--space-4); }
-}
-
-@media (max-width: 360px) {
-  .memberAction:has(.pickerName) {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: var(--space-6);
-    row-gap: 0;
-    text-align: start;
-  }
-  .memberAction:has(.pickerName) > :first-child { grid-row: 1 / span 2; }
-  .memberAction:has(.pickerName) .memberName { align-self: end; }
-  .memberAction:has(.pickerName) .change { align-self: start; justify-self: start; }
 }

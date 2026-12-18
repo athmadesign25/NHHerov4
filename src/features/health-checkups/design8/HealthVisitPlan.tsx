@@ -9,10 +9,12 @@ import HealthCartGlow from "../HealthCartGlow";
 import { getDoctorProfileHospitalImage } from "@/features/search/doctorProfileHospitalImages";
 
 import { useId, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { MapPin, Plus, ShoppingBag } from "lucide-react";
+import { MapPin, ShoppingBag } from "lucide-react";
 import { duration, ease } from "@/lib/motion";
 import { dismissCart } from "../cartModalMotion";
-import { cartTotal, money, type HealthItem } from "../catalog";
+import { money, type HealthItem } from "../catalog";
+import { healthCartPricing } from "../healthCartPricing";
+import HealthAddMoreButton from "../HealthAddMoreButton";
 import HealthCartItems from "../HealthCartItems";
 import HealthDialog from "../HealthDialog";
 import styles from "./HealthVisitPlan.module.css";
@@ -112,20 +114,32 @@ export default function HealthVisitPlan({ centred, previewSwitch, items, centre,
   </> : undefined;
   const packageCount = items.filter(item => item.kind === "package").length;
   const testCount = count - packageCount;
-  const selectionLabel = [packageCount && `${packageCount} ${packageCount === 1 ? "package" : "packages"}`,
-    testCount && `${testCount} lab ${testCount === 1 ? "test" : "tests"}`].filter(Boolean).join(" · ");
+  const packageLabel = packageCount === 1 ? "package" : "packages";
+  const testLabel = testCount === 1 ? "lab test" : "lab tests";
+  const selectionLabel = [packageCount && `${packageCount} ${packageLabel}`, testCount && `${testCount} ${testLabel}`]
+    .filter(Boolean).join(" · ");
   const browse = (event: MouseEvent<HTMLButtonElement>) => dismissCart(event.currentTarget.closest("dialog"), onBrowse ?? onClose);
-  if (confirmClear && onClear && count > 0) {
-    return <HealthDialog title={count === 1 ? "Remove this item?" : `Remove all ${count} items?`} sidePanel centredCart={centred} cartHeader={{}} onClose={onClose} onBack={() => setConfirmClear(false)}
+  if (confirmClear && onClear && count > 1) {
+    const keepItems = () => setConfirmClear(false);
+    const itemsToRemove = packageCount && testCount
+      ? `${packageCount} health ${packageLabel} and ${testCount} ${testLabel}`
+      : `${count === 2 ? "both" : `all ${count}`} ${packageCount ? "health packages" : "lab tests"}`;
+    return <HealthDialog title="Clear your cart?" sidePanel centredCart={centred} cartHeader={{ confirmation: true }} onClose={keepItems}
       footer={<div className={light.confirmActions}>
-        <button type="button" className={light.clear} onClick={() => { onClear(); setConfirmClear(false); }}><ActionLabel>{count === 1 ? "Remove item" : "Remove all"}</ActionLabel></button>
-        <button type="button" className={styles.continue} onClick={() => setConfirmClear(false)}>{count === 1 ? "Keep item" : "Keep items"}</button>
+        <button type="button" className={light.removeAll} onClick={() => { onClear(); setConfirmClear(false); }}>Clear cart</button>
+        <button type="button" className={styles.continue} onClick={keepItems}>Keep items</button>
       </div>}>
-      <p className={light.confirmCopy}>{count === 1 ? `You can add ${items[0].name} again while browsing.` : "You can add these items again while browsing."}</p>
+      <p className={light.confirmCopy}>This will remove {itemsToRemove} from your cart.</p>
     </HealthDialog>;
   }
 
-  const itemList = <HealthCartItems animateRows={centred} items={items} onRemove={onRemove} compact={Boolean(onClear)} emptyState={<div className={styles.emptyCart}>
+  const centredCart = Boolean(centred && onClear);
+  const clearAction = count > 1 && <button type="button" className={light.clear} onClick={() => setConfirmClear(true)}><ActionLabel>Clear cart</ActionLabel></button>;
+  const titleDetail = centredCart ? count > 0 && <>
+    <span className={light.cartBreakdown} aria-live="polite">{selectionLabel}</span>
+    {clearAction}
+  </> : memberControl;
+  const itemList = <HealthCartItems centredCart={centredCart} animateRows={centred} items={items} onRemove={onRemove} compact={Boolean(onClear)} emptyState={<div className={styles.emptyCart}>
       <ShoppingBag size={32} aria-hidden />
       <h3>Your cart is empty</h3>
       <p>{onClear ? `Choose from the packages and lab tests available ${cityScope ? `in ${cityScope}` : `at ${centre}`}.` : "Add a health package or lab test to get started."}</p>
@@ -142,24 +156,27 @@ export default function HealthVisitPlan({ centred, previewSwitch, items, centre,
         </div>
         <MapPin aria-hidden className={light.locationPin} />
       </div>}
-      <div className={light.selection}>
+      {!centredCart && <div className={light.selection}>
         <h3>{selectionLabel}</h3>
-        <button type="button" className={light.clear} onClick={() => setConfirmClear(true)}><ActionLabel>Clear cart</ActionLabel></button>
-      </div>
+        {clearAction}
+      </div>}
     </>}
     {centred ? <BookingScrollArea edgeFades className={light.itemScroll} label="Cart items">{itemList}</BookingScrollArea> : itemList}
-    {onClear && count > 0 && <button type="button" className={light.addMore} onClick={browse}>
-      <Plus aria-hidden="true" />
-      <span>Add more tests or packages</span>
-    </button>}
+    {onClear && count > 0 && <>
+      <HealthAddMoreButton onClick={browse} />
+      {centredCart && memberControl}
+    </>}
   </div>;
-  const total = cartTotal(items);
+  const { total, original, savings } = healthCartPricing(items, priceFrom);
 
   let footer = <button className={styles.continue} type="button" onClick={browse}>Browse tests and packages</button>;
   if (count > 0) footer = onClear ? <div className={light.checkout}>
     <div id={summaryId} className={light.summary} aria-live="polite" aria-atomic="true">
-      <span>Estimated total</span>
-      <strong>{priceFrom && "From "}{money(total)}</strong>
+      <div className={light.amounts}>
+        <strong><span className={light.srOnly}>Cart total </span>{priceFrom && "From "}{money(total)}</strong>
+        {original !== undefined && <del><span className={light.srOnly}>Original price </span>{money(original)}</del>}
+      </div>
+      {savings !== undefined && <span className={light.savings}>You save {money(savings)}</span>}
     </div>
     <button ref={proceed} className={light.proceed} type="button" aria-describedby={summaryId} onClick={() => {
       if (centred && nextStep === "member" && !matchMedia(bookingSheetQuery).matches) switchMemberStep(true);
@@ -171,7 +188,7 @@ export default function HealthVisitPlan({ centred, previewSwitch, items, centre,
     <div aria-live="polite" aria-atomic="true"><span>Total <small>({countLabel})</small></span><strong>{priceFrom && "From "}{money(total)}</strong></div>
     <button className={styles.continue} type="button" onClick={onContinue}>Continue booking</button>
   </div>;
-  return <HealthDialog title="Your cart" previewSwitch={previewSwitch} titleDetail={memberControl} layoutKey={centred ? `cart-${count}` : undefined} sidePanel centredCart={centred} cartHeader={onClear ? { backLabel, cover } : undefined} onClose={onClose} footer={footer}
+  return <HealthDialog title="Your cart" previewSwitch={previewSwitch} titleDetail={titleDetail} layoutKey={centred ? `cart-${count}` : undefined} sidePanel centredCart={centred} cartHeader={onClear ? { backLabel, cover } : undefined} onClose={onClose} footer={footer}
     memberPicker={selectingMember ? {
       headingId: memberHeading,
       close: () => closeButton.current?.click(),

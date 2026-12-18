@@ -7,7 +7,10 @@ import { formatBookingDate } from "@/features/booking/shared/dates";
 import { memberDescription, patientAvatar } from "@/features/booking/shared/patients";
 import type { SavedPatient } from "@/features/booking/shared/types";
 import { cartRequiresSlot, money, type HealthFacility, type HealthItem } from "./catalog";
+import HealthAddMoreButton from "./HealthAddMoreButton";
+import HealthCartItems from "./HealthCartItems";
 import HealthFacilityDirections from "./HealthFacilityDirections";
+import LabPreparationNote from "./LabPreparationNote";
 import styles from "./HealthVisitDetails.module.css";
 
 interface Props {
@@ -19,11 +22,17 @@ interface Props {
   date: string;
   time: string;
   onRemove?: (id: string) => void;
+  onAddMore?: () => void;
   onChooseTime?: () => void;
 }
 
-export default function HealthVisitDetails({ centrePending, onChangeCentre, facility, items, member, date, time, onRemove, onChooseTime }: Props) {
-  const preparation = [...new Set(items.map(item => item.preparation?.trim()).filter((note): note is string => Boolean(note)))];
+function itemDescription(item: HealthItem) {
+  if (item.kind === "test") return "Lab test";
+  return item.testCount > 0 ? `${item.testCount} ${item.testCount === 1 ? "test" : "tests"} & checks` : "Health package";
+}
+
+export default function HealthVisitDetails({ onAddMore, centrePending, onChangeCentre, facility, items, member, date, time, onRemove, onChooseTime }: Props) {
+  const preparation = [...new Set(items.filter(item => item.kind === "package").map(item => item.preparation?.trim()).filter((note): note is string => Boolean(note)))];
   const showCity = facility.city && !facility.name.toLowerCase().includes(facility.city.toLowerCase());
   const scheduled = cartRequiresSlot(items);
   return <div className={row.details}>
@@ -32,18 +41,17 @@ export default function HealthVisitDetails({ centrePending, onChangeCentre, faci
       <div><p className={row.value}><span className={row.srOnly}>Booked for </span>{member.patient.name}</p><p className={row.supporting}>{memberDescription(member.patient)}</p></div>
     </div>}
     <div className={styles.selection}>
-      <ul className={styles.items} aria-label="Selected packages and tests">
+      {onRemove ? <HealthCartItems compact animateRows items={items} onRemove={onRemove} summaryLabel={itemDescription} />
+        : <ul className={styles.items} aria-label="Selected packages and tests">
         {items.map(item => {
           const ItemIcon = item.kind === "package" ? Package : FlaskConical;
-          const description = item.kind === "test" ? "Lab test" : item.testCount > 0 ? `${item.testCount} ${item.testCount === 1 ? "test" : "tests"} & checks` : "Health package";
           return <li key={item.id} className={row.row}>
             <span className={row.detailIcon}><ItemIcon aria-hidden /></span>
-            <div><p className={row.value}>{item.name}</p><p className={row.supporting}>{description} · {money(item.price)}</p>
-              {onRemove && <button className={styles.link} type="button" aria-label={`Remove ${item.name}`} onClick={() => onRemove(item.id)}><BookingActionLabel>Remove</BookingActionLabel></button>}
-            </div>
+            <div><p className={row.value}>{item.name}</p><p className={row.supporting}>{itemDescription(item)} · {money(item.price)}</p><LabPreparationNote item={item} /></div>
           </li>;
         })}
-      </ul>
+      </ul>}
+      {onAddMore && <HealthAddMoreButton onClick={onAddMore} />}
     </div>
     <div className={row.row} data-confirmation-location>
       <span className={row.detailIcon}><MapPin aria-hidden /></span>
@@ -54,8 +62,13 @@ export default function HealthVisitDetails({ centrePending, onChangeCentre, faci
       {scheduled ? <div className={row.inlineDetail}>
         <p className={row.value}>{date && time ? `${formatBookingDate(date, "short")} · ${time}` : "Choose a time for your visit"}</p>
         {onChooseTime && <button type="button" className={styles.link} aria-haspopup="dialog" onClick={onChooseTime}><BookingActionLabel>{time ? "Edit time" : "Choose time"}</BookingActionLabel></button>}
-      </div> : <div><p className={row.value}>Collection timings</p><p className={row.supporting}>Contact the clinic before attending.</p>
-        <a href="tel:18003090309" className={styles.link}><BookingActionLabel>Check collection timings</BookingActionLabel></a></div>}
+      </div> : <div className={styles.labVisit}>
+        <p className={`${row.value} ${styles.labHours}`}>
+          <span>General lab visit timings</span>
+          <span><time dateTime="10:00">10 AM</time> to <time dateTime="16:00">4 PM</time></span>
+        </p>
+        <p className={row.supporting}>You can visit any day this week to get your tests done.</p>
+      </div>}
     </div>}
     {preparation.length > 0 && <div className={row.row}>
       <span className={row.detailIcon}><ClipboardList aria-hidden /></span>

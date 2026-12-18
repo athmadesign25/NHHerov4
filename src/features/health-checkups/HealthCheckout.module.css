@@ -140,7 +140,4 @@
   .slotPanel .fieldHeading { gap: var(--space-4); }
 }
 
-.detailsHeading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-12); margin-bottom: var(--space-16); }
-.detailsHeading > h2:first-child { margin: 0; font-size: var(--font-size-sm); line-height: var(--space-20); font-weight: 600; color: var(--color-text-secondary); }
-.detailsHeading button { min-height: calc(var(--space-40) + var(--space-4)); margin-block: calc(-1 * var(--space-12)); }
 .checkout h1[tabindex="-1"]:focus { outline: none; }

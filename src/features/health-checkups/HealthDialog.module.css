@@ -183,6 +183,11 @@
   .dialog[data-centred-cart] .header,
   .dialog[data-centred-cart] .header[data-cart-cover] { display: contents; color: var(--color-text); }
   .dialog[data-centred-cart] .header::before { content: none; }
+  .dialog[data-centred-cart] .header .close {
+    grid-area: 1 / -2;
+    place-self: start end;
+    margin: var(--close-target-inset) var(--close-target-inset) var(--space-8) 0;
+  }
   .dialog[data-centred-cart] .header > h2,
   .dialog[data-centred-cart] .header[data-cart-cover] > h2,
   .dialog[data-centred-cart] .header .titleRow {
@@ -232,6 +237,22 @@
   gap: var(--space-8);
   min-width: 0;
   max-width: 100%;
+}
+.dialog[data-centred-cart] .titleRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-4) var(--space-12);
+}
+.dialog[data-centred-cart] .titleRow > button { grid-column: 2; grid-row: 1 / 3; }
+@media (min-width: 768px) {
+  .dialog[data-centred-cart] .header .titleRow {
+    margin-block-start: calc(var(--dialog-gutter) - (var(--booking-close-target) - var(--booking-close-modal-disc)) / 2);
+    margin-inline-end: calc(var(--dialog-gutter) + var(--booking-close-target) + var(--space-8));
+  }
+}
+@media (max-width: 767px) {
+  .dialog[data-centred-cart] .titleRow { width: 100%; }
+  .dialog[data-centred-cart] .header[data-cart-cover] .titleRow > button { color: inherit; }
 }
 .dialog[data-cart-sheet] .header .titleRow h2,
 .dialog .header .titleRow h2 {
