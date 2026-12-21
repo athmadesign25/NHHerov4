@@ -17,7 +17,7 @@ import SpecialityFAQ from "@/components/ui/SpecialityFAQ";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import HospitalCarousel from "@/components/ui/HospitalCarousel";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
-import BlogArticleCard from "@/components/blog/BlogArticleCard";
+import EmergencyNewsletterCard from "./EmergencyNewsletterCard";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import HorizontalMediaRail from "@/components/ui/HorizontalMediaRail";
 import EmergencyCardStats from "./EmergencyCardStats";
@@ -342,8 +342,7 @@ export default function EmergencyPage({ locationPage, locationLinks = [] }: { lo
 <section className={styles.section} aria-labelledby="newsletter-title"><motion.div {...reveal} className={`${styles.container} ${styles.sectionHeader}`}><h2 id="newsletter-title" className={styles.sectionTitle}>{content.newsletters.title}</h2><p className={styles.subtitle}>{content.newsletters.subtitle}</p></motion.div>
       <motion.div {...appear} className={`${styles.container} ${styles.newsletterGrid}`}>
           {content.newsletters.items.map((item, index) => <motion.div {...cardBlur(index)} key={item.title}>
-            <BlogArticleCard title={item.title} href={item.cta_link} image={item.image} external readingPreview className={styles.newsletterReading}
-              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" />
+            <EmergencyNewsletterCard title={item.title} image={item.image} />
           </motion.div>)}
       </motion.div>
     </section>

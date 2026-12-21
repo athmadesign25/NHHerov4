@@ -216,7 +216,7 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
+  opacity: 1;
   filter: brightness(1.05) saturate(85%);
   transition: opacity var(--duration-emphasis) ease, transform var(--duration-slower) var(--ease-spring), filter var(--duration-emphasis) ease;
   z-index: 2;
@@ -586,4 +586,12 @@
   .centerContent {
     padding-inline: 0;
   }
+}
+/* The 11-card layout ends in column two, which travels downward by up to 80px.
+   Reserve that travel so the existing 64px CTA breathing room stays clear. */
+@media (min-width: 1025px) {
+  .gridBottomStrip { padding-block-start: calc(var(--space-64) + var(--space-80)); }
+}
+@media (min-width: 1025px) and (max-width: 1366px) and (pointer: coarse) {
+  .gridBottomStrip { padding-block-start: var(--space-64); }
 }

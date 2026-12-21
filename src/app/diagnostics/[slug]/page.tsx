@@ -3,7 +3,6 @@
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
-import { specialityBookingEntry } from "@/features/search/specialityBookingEntry";
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";

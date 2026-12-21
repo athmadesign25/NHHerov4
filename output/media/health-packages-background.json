@@ -1,0 +1,40 @@
+{
+  "source": "public/5411341_Coll_wavebreak_People_1280x720.mp4",
+  "output": "public/health-packages-background.mp4",
+  "processor": "macOS AVFoundation / Core Image",
+  "preset": "AVAssetExportPreset1280x720, H.264 MP4, network optimized",
+  "recipe": "For each layer, blur the preceding image with CIGaussianBlur and composite it back through a CILinearGradient mask. Positions are fractions measured from the top, matching the original CSS title backdrop layers. Source footage, 24 fps playback and original file are preserved. The MP4 export pads the container by less than one video frame.",
+  "layers": [
+    {
+      "radius": 22,
+      "opaqueThrough": 0.32,
+      "transparentAt": 0.46
+    },
+    {
+      "radius": 12,
+      "opaqueThrough": 0.4,
+      "transparentAt": 0.54
+    },
+    {
+      "radius": 6,
+      "opaqueThrough": 0.48,
+      "transparentAt": 0.62
+    },
+    {
+      "radius": 3,
+      "opaqueThrough": 0.56,
+      "transparentAt": 0.7
+    }
+  ],
+  "bytes": {
+    "source": 3778407,
+    "output": 2516586
+  },
+  "video": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "sourceDurationSeconds": 6.004,
+    "outputDurationSeconds": 6.041666666666667
+  }
+}

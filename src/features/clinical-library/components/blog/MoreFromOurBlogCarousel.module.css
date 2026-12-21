@@ -617,3 +617,19 @@
   .carouselWrapper > button { display: none; }
   .controlsRow[data-stories] { margin-top: calc(-1 * var(--space-16)); }
 }
+
+/* Contained rails share the reading page gutters at every breakpoint. */
+.carouselSectionContained .carouselWrapper {
+  --carousel-edge-inset: 0;
+  width: calc(100% - var(--library-gutter) * 2);
+  margin-inline: auto;
+}
+
+/* Auto margins center a short rail and resolve to zero when it overflows. */
+.carouselSectionContained .cardItem:first-child {
+  margin-inline-start: auto;
+}
+
+.carouselSectionContained .cardItem:last-child {
+  margin-inline-end: auto;
+}

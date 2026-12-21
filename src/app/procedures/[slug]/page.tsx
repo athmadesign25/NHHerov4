@@ -3,7 +3,6 @@
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import { getMedhaImages } from "@/data/medhaLibraryImages";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
-import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";

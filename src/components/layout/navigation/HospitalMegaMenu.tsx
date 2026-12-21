@@ -23,13 +23,20 @@ const accreditations = [
   { label: "CAP Accredited", lines: ["CAP", "Accredited"], logo: "/accreditations/cap-clean.png" },
 ];
 
+// Group the metro area in navigation only; destination URLs keep their city.
+const NAV_CITIES = FACILITY_CITIES.filter(city => !["Howrah", "Barasat"].includes(city));
+function navFacilities(city: string) {
+  return city === "Kolkata"
+    ? ["Kolkata", "Howrah", "Barasat"].flatMap(getFacilitiesForCity)
+    : getFacilitiesForCity(city);
+}
 const COLUMN_COUNT = 5;
 
 // Approximate rendered height of a city block in px, used only to decide where
 // the columns break. Constants mirror the stylesheet: city title, type tag,
 // gap between units, facility row, gap after the city.
 function cityWeight(city: string) {
-  const facilities = getFacilitiesForCity(city);
+  const facilities = navFacilities(city);
   const types = (["hospital", "clinic"] as const).filter(type => facilities.some(facility => facility.type === type));
   return 28 + types.length * 25 + (types.length - 1) * 12 + facilities.length * 22 + 20;
 }
@@ -67,9 +74,12 @@ function balanceColumns(cities: readonly string[], columnCount = COLUMN_COUNT, w
 
 // Fill unused column space with the next city that fits, keeping each city's
 // localities together. A small allowance avoids stranding a whole short city.
-function packInlineColumns(cities: readonly string[]) {
-  const count = 4;
-  const weights = cities.map(city => 28 + getFacilitiesForCity(city).length * 26 + 24);
+function packColumns(
+  cities: readonly string[],
+  count = 4,
+  weightForCity = (city: string) => 28 + navFacilities(city).length * 26 + 24,
+) {
+  const weights = cities.map(weightForCity);
   const capacity = Math.max(...weights, weights.reduce((sum, weight) => sum + weight, 0) / count * 1.1);
   const columns: string[][] = Array.from({ length: count }, () => []);
   const heights = Array<number>(count).fill(0);
@@ -87,7 +97,7 @@ function FacilityGroups({ city, onNavigate }: {
   city: string; onNavigate: () => void;
 }) {
   const id = useId();
-  const facilities = getFacilitiesForCity(city);
+  const facilities = navFacilities(city);
   const groups = (["hospital", "clinic"] as const)
     .map(type => ({ type, facilities: facilities.filter(facility => facility.type === type) }))
     .filter(group => group.facilities.length);
@@ -115,7 +125,7 @@ function FacilityGroups({ city, onNavigate }: {
 function FacilityRows({ city, onNavigate, type, showClinicTag = false }: {
   city: string; onNavigate: () => void; type?: Facility["type"]; showClinicTag?: boolean;
 }) {
-  const facilities = getFacilitiesForCity(city).filter(facility => !type || facility.type === type);
+  const facilities = navFacilities(city).filter(facility => !type || facility.type === type);
   return <ul className={styles.facilityList} aria-label={`${city}${type ? ` ${type}s` : " facilities"}`}>
     {facilities.map(facility => <li key={facility.id}>
       <Link href={facility.href} className={`${styles.facilityLink} ${styles.variantLink}`} onClick={onNavigate}
@@ -173,10 +183,10 @@ function FacilityTypeDirectory({ onNavigate, mobile, defaultCity, facilityType }
     {!mobile && <HospitalAccreditationCard />}
     <div className={styles.typeDirectory} data-facility-directory role="region" aria-label="Hospitals and clinics grouped by type">
       {(["hospital", "clinic"] as const).filter(type => !mobile || !facilityType || facilityType === type).map(type => {
-        const cities = [defaultCity, ...FACILITY_CITIES.filter(city => city !== defaultCity)]
-          .filter(city => getFacilitiesForCity(city).some(facility => facility.type === type));
-        const columns = balanceColumns(cities, type === "hospital" ? 3 : 1,
-          city => 28 + getFacilitiesForCity(city).filter(facility => facility.type === type).length * 22 + 20);
+        const cities = [defaultCity, ...NAV_CITIES.filter(city => city !== defaultCity)]
+          .filter(city => navFacilities(city).some(facility => facility.type === type));
+        const columns = packColumns(cities, type === "hospital" ? 3 : 1,
+          city => 28 + navFacilities(city).filter(facility => facility.type === type).length * 22 + 20);
         const cityBlock = (city: string) => {
           const cityId = `${id}-${type}-${city.replaceAll(" ", "-")}`;
           return <section key={city} className={mobile ? styles.mobileCity : styles.cityGroup} aria-labelledby={`${cityId}-title`}>
@@ -228,9 +238,9 @@ export default function HospitalMegaMenu({ onNavigate, mobile = false, detectedC
   // The primary menu separates facility types; /nav-v2 retains the city-grouped comparison.
   const byType = pathname !== "/nav-v2";
   const inlineClinics = pathname !== "/nav-v2" && !byType;
-  const defaultCity = FACILITY_CITIES.find(city => city.toLowerCase() === detectedCity?.trim().toLowerCase()) ?? "Bangalore";
+  const defaultCity = NAV_CITIES.find(city => city.toLowerCase() === detectedCity?.trim().toLowerCase()) ?? "Bangalore";
   const [expanded, setExpanded] = useState<string | null>(defaultCity);
-  const mobileCities = [defaultCity, ...FACILITY_CITIES.filter(city => city !== defaultCity)];
+  const mobileCities = [defaultCity, ...NAV_CITIES.filter(city => city !== defaultCity)];
 
   if (byType || (mobile && facilityType)) return <FacilityTypeDirectory onNavigate={onNavigate} mobile={mobile} defaultCity={defaultCity} facilityType={facilityType} />;
 
@@ -248,8 +258,8 @@ export default function HospitalMegaMenu({ onNavigate, mobile = false, detectedC
   </div>;
 
   // Bangalore leads, the rest stay alphabetical.
-  const cities = ["Bangalore", ...FACILITY_CITIES.filter(city => city !== "Bangalore")];
-  const columns = inlineClinics ? packInlineColumns(cities) : balanceColumns(cities);
+  const cities = ["Bangalore", ...NAV_CITIES.filter(city => city !== "Bangalore")];
+  const columns = inlineClinics ? packColumns(cities) : balanceColumns(cities);
 
   return <div className={inlineClinics ? `${styles.menu} ${styles.withImage} ${styles.inlineDirectoryMenu}` : styles.menu} data-hospital-menu data-hospital-variant={inlineClinics ? "inline-clinics" : "default"}>
     {inlineClinics && <HospitalAccreditationCard />}

@@ -55,46 +55,20 @@ const RollingNumber = ({ value, isHovered }: { value: string; isHovered: boolean
   return <span ref={ref}>{displayValue}{hasPlus ? "+" : ""}</span>;
 };
 
-function SpecialityCardItem({ spec, screenMode = "desktop" }: { spec: typeof SPECIALITIES[0], screenMode?: string }) {
+function SpecialityCardItem({ spec }: { spec: typeof SPECIALITIES[0] }) {
   const ref = useRef<HTMLAnchorElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isHovered, setIsHovered] = useState(false);
 
-  // Require the card to intersect the middle 30% of the viewport to play
-  const isInView = useInView(ref, {
-    amount: "some",
-    margin: "-35% 0px -35% 0px"
-  });
-
-  useEffect(() => {
-    if (screenMode === "mobile" || screenMode === "tablet") {
-      if (isInView) {
-        setIsHovered(true);
-        videoRef.current?.play().catch(() => {});
-      } else {
-        setIsHovered(false);
-        videoRef.current?.pause();
-      }
-    }
-  }, [isInView, screenMode]);
-
+  // Keep the original video paused until the user hovers the card.
   const handleMouseEnter = () => {
-    if (screenMode === "desktop") {
-      setIsHovered(true);
-      if (videoRef.current) {
-        videoRef.current.currentTime = 0;
-        videoRef.current.play().catch(() => { });
-      }
-    }
+    setIsHovered(true);
+    videoRef.current?.play().catch(() => {});
   };
 
   const handleMouseLeave = () => {
-    if (screenMode === "desktop") {
-      setIsHovered(false);
-      if (videoRef.current) {
-        videoRef.current.pause();
-      }
-    }
+    setIsHovered(false);
+    videoRef.current?.pause();
   };
 
   return (
@@ -109,13 +83,15 @@ function SpecialityCardItem({ spec, screenMode = "desktop" }: { spec: typeof SPE
       <img
         alt={spec.name}
         loading="lazy"
-        src={spec.cardImage ?? spec.img}
+        src={spec.img}
         className={styles.cardImage}
       />
       {spec.video && (
         <video
           ref={videoRef}
           src={spec.video}
+          poster={spec.img}
+          preload="metadata"
           className={`${styles.cardVideo} ${isHovered ? styles.cardVideoActive : ""}`}
           muted
           loop
@@ -143,16 +119,11 @@ function SpecialityCardItem({ spec, screenMode = "desktop" }: { spec: typeof SPE
 }
 
 // ─── 4 Columns Data Distribution for True Podium Stagger ───
-const COLUMN_SPECIALITIES = [
-  // Column 0: Cardiology, Nephrology, General Surgery
-  [SPECIALITIES[0], SPECIALITIES[4], SPECIALITIES[8]],
-  // Column 1: Cancer Care, Gastroenterology, Urology
-  [SPECIALITIES[1], SPECIALITIES[5], SPECIALITIES[9]],
-  // Column 2: Neurology, Pulmonology, Endocrinology
-  [SPECIALITIES[2], SPECIALITIES[6], SPECIALITIES[10]],
-  // Column 3: Orthopaedics, Paediatrics, Rheumatology
-  [SPECIALITIES[3], SPECIALITIES[7], SPECIALITIES[11]],
-];
+// Distribute every entry; adding a centre requires only a data change.
+function specialityColumns(count: number) {
+  return Array.from({ length: count }, (_, column) =>
+    SPECIALITIES.filter((_, index) => index % count === column));
+}
 
 function PodiumColumnTrack({
   colIndex,
@@ -185,8 +156,8 @@ function PodiumColumnTrack({
 
   // Entrance reveal only (0 -> 0.15); combined multiplicatively with the
   // shared `dimOpacity` below (a subtle, partial dim — not a fade to
-  // invisible — that only starts once the CTA has reached screen-center,
-  // see dimRange in the parent). The grid itself never fully disappears.
+  // invisible — that only starts once the CTA reaches the navbar,
+  // see dimProgress in the parent). The grid itself never fully disappears.
   const entranceOpacity = useTransform(scrollYProgress, [0.0, 0.15], [0.35, 1.0]);
   const opacity = useTransform(
     [entranceOpacity, dimOpacity],
@@ -199,7 +170,7 @@ function PodiumColumnTrack({
       style={{ y, opacity, filter: dimBlur }}
     >
       {items.map((spec, idx) => (
-        <SpecialityCardItem key={idx} spec={spec} screenMode={screenMode} />
+        <SpecialityCardItem key={idx} spec={spec} />
       ))}
     </motion.div>
   );
@@ -239,11 +210,24 @@ export default function CentreOfExcellence() {
   });
   const handoffOpacity = useTransform(handoffProgress, [0, 1], [0, 1]);
 
-  // 3. Grid Blur & Dim:
-  // Starts dimming only after the button has scrolled high up the viewport.
+  // 3. Grid Blur & Dim: anchor the exit to the CTA approaching the navbar.
+  const [navBoundary, setNavBoundary] = useState(0);
+  useEffect(() => {
+    const nav = document.querySelector<HTMLElement>("[data-site-nav]");
+    const measure = () => {
+      const gap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--space-24"));
+      const top = nav ? parseFloat(getComputedStyle(nav).top) || 0 : 0;
+      setNavBoundary((nav?.offsetHeight ?? 0) + top + gap);
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    if (nav) resize.observe(nav);
+    window.addEventListener("resize", measure);
+    return () => { resize.disconnect(); window.removeEventListener("resize", measure); };
+  }, []);
   const { scrollYProgress: dimProgress } = useScroll({
-    target: gridSectionRef,
-    offset: ["end 70%", "end 30%"],
+    target: viewAllBtnRef,
+    offset: [`start ${navBoundary}px`, "end 0px"],
   });
   const dimOpacity = useTransform(dimProgress, [0, 1], [1, 0.6]);
   const dimBlurPx = useTransform(dimProgress, [0, 1], [0, 5]);
@@ -274,15 +258,7 @@ export default function CentreOfExcellence() {
               <TextSweepEffect words={["40+ Specialties, World-class care"]} className={styles.titleGroup} sweepMs={1200} />
             </h2>
 
-            <motion.p
-              className={`mobile-section-subtitle ${styles.sectionSubtitle}`}
-              initial={{ opacity: 0, y: -16, filter: "blur(8px)" }}
-              whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ duration: 0.7, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
-            >
-              Integrated expertise across tertiary and quaternary care, delivered through one trusted network.
-            </motion.p>
+
           </div>
         </div>
       </section>
@@ -291,7 +267,7 @@ export default function CentreOfExcellence() {
       <div ref={gridSectionRef} className={styles.gridSection} data-nav-theme="dark">
         <div className={styles.gridAnimatedWrapper}>
           <div ref={columnsContainerRef} className={styles.columnsContainer}>
-            {(screenMode === "desktop" ? COLUMN_SPECIALITIES : COLUMN_SPECIALITIES.slice(0, 2)).map((items, colIdx) => (
+            {specialityColumns(screenMode === "desktop" ? 4 : 2).map((items, colIdx) => (
               <PodiumColumnTrack
                 key={colIdx}
                 colIndex={colIdx}

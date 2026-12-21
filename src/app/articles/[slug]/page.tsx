@@ -34,6 +34,7 @@ import {
 import LibraryPhotoCard, { CardAuthor } from "@/components/ui/LibraryPhotoCard";
 import { buildCardHoverReading } from "@/components/ui/CardTitleText";
 import ShareWidget from "@/components/ui/ShareWidget";
+import ArticleSectionNavigation from "@/components/blog/ArticleSectionNavigation";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import GuideFeedbackWidget from "@/components/ui/GuideFeedbackWidget";
 import ClinicalAtAGlanceCard from "@/components/ui/ClinicalAtAGlanceCard";
@@ -77,7 +78,6 @@ export default function ArticleDetailPage({ params }: PageProps) {
       reviewDate: "15 November 2026",
     };
 
-  const [activeSection, setActiveSection] = useState<string>("overview");
   const [copyToast, setCopyToast] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -97,63 +97,11 @@ export default function ArticleDetailPage({ params }: PageProps) {
   }, [slug]);
 
   useEffect(() => {
-    let ticking = false;
-
-    const syncActiveSection = () => {
-      const scrollPos = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
-      setIsScrolled(scrollPos > 300);
-
-      const scrollBottom = window.innerHeight + scrollPos;
-      const docHeight = document.documentElement.scrollHeight;
-      if (scrollBottom >= docHeight - 80 && detail.toc.length > 0) {
-        const lastId = detail.toc[detail.toc.length - 1].id;
-        setActiveSection((prev) => (prev !== lastId ? lastId : prev));
-        return;
-      }
-
-      const triggerY = 160;
-      let matchedId = detail.toc[0]?.id || "overview";
-
-      for (const item of detail.toc) {
-        const el = document.getElementById(item.id);
-        if (el && el.getBoundingClientRect().top <= triggerY) {
-          matchedId = item.id;
-        }
-      }
-
-      setActiveSection((prev) => (prev !== matchedId ? matchedId : prev));
-    };
-
-    const handleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          syncActiveSection();
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    syncActiveSection();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [detail.toc]);
-
-  // Keep the active link visible in the TOC rail as user scrolls
-  useEffect(() => {
-    if (!activeSection) return;
-    const navRail = document.querySelector(`.${styles.tocNavRail}`);
-    const activeLink = navRail?.querySelector(`.${styles.tocLinkActive}`) as HTMLElement | null;
-    if (navRail && activeLink) {
-      const railRect = navRail.getBoundingClientRect();
-      const linkRect = activeLink.getBoundingClientRect();
-      if (linkRect.top < railRect.top) {
-        navRail.scrollTop -= railRect.top - linkRect.top + 10;
-      } else if (linkRect.bottom > railRect.bottom) {
-        navRail.scrollTop += linkRect.bottom - railRect.bottom + 10;
-      }
-    }
-  }, [activeSection]);
+    const sync = () => setIsScrolled(window.scrollY > 300);
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    return () => window.removeEventListener("scroll", sync);
+  }, []);
 
   const handleCopyLink = () => {
     if (typeof window !== "undefined") {
@@ -238,40 +186,7 @@ export default function ArticleDetailPage({ params }: PageProps) {
           <div className={styles.twoColumnGrid}>
             {/* Sticky Table of Contents Sidebar */}
             <aside className={styles.stickySidebar}>
-              <div className={styles.tocSectionSelector}>
-                <div className={styles.tocEyebrow}>
-                  <span>On This Page</span>
-                </div>
-                <nav className={styles.tocNavRail} aria-label="Table of contents">
-                  <ul className={styles.tocList}>
-                    {detail.toc.map((item) => {
-                      const isActive = activeSection === item.id;
-                      return (
-                        <li key={item.id} className={styles.tocListItem}>
-                          <a
-                            href={`#${item.id}`}
-                            className={`${styles.tocLink} ${isActive ? styles.tocLinkActive : ""}`}
-                            onClick={(e) => {
-                              e.preventDefault();
-                              const el = document.getElementById(item.id);
-                              if (el) {
-                                const isMobileView = typeof window !== "undefined" && window.innerWidth <= 960;
-                                const yOffset = isMobileView ? -112 : -88;
-                                const y = el.getBoundingClientRect().top + window.pageYOffset + yOffset;
-                                window.scrollTo({ top: y, behavior: "smooth" });
-                                setActiveSection(item.id);
-                              }
-                            }}
-                          >
-                            <span className={styles.tocIndicatorMarker} aria-hidden="true" />
-                            <span className={styles.tocLinkLabel}>{item.label}</span>
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </nav>
-              </div>
+              <ArticleSectionNavigation items={detail.toc} />
 
               {/* Mobile Persistent Share Pill inside sticky header */}
               <button

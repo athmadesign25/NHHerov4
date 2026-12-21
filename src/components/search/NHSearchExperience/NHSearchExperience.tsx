@@ -187,8 +187,8 @@ export default function NHSearchExperience({
   // Island actions preview: the desktop dock sits 30% closer to the viewport edge.
   const dockClearance = islandActionsPreview && !isMobile ? Math.round(baseDockClearance * 0.7) : baseDockClearance;
   const bottomClearance = dockClearance;
-  // Preview blur ends at the island's mid-height on desktop and at its top edge on mobile.
-  const atmosphereHeight = bottomClearance + (islandActionsPreview && isMobile ? spotlightHeight : spotlightHeight / 2);
+  // The bottom-edge feather reaches only the midpoint of the docked island.
+  const atmosphereHeight = bottomClearance + spotlightHeight / 2;
   const targetTop = winSize.h > 0 ? Math.max(8, winSize.h - bottomClearance - spotlightHeight) : 600;
   const targetLeft = islandLeft;
 
@@ -232,7 +232,6 @@ export default function NHSearchExperience({
   const composerTop = useTransform(activeProgress, [0.02, 0.14], [startTop, targetTop]);
   const composerHeight = useTransform(activeProgress, [0.02, 0.14], [startHeight, spotlightHeight]);
   const composerRadius = useTransform(activeProgress, [0.02, 0.14], [20, 9999]);
-  const atmosphereOpacity = useTransform(activeProgress, [0.18, 0.34], [0, 1]);
   const composerPaddingTop = useTransform(activeProgress, [0.02, 0.14], [isMobile ? 12 : 18, 0]);
   const composerPaddingBottom = useTransform(activeProgress, [0.02, 0.14], [isMobile ? 10 : 12, 0]);
 
@@ -782,12 +781,12 @@ export default function NHSearchExperience({
           : undefined
       }
     >
-      {hasScroll && searchState === "landing" && <motion.div
+      {mounted && hasScroll && !hideDockForFooter && isIslandReady && searchState === "landing" && <motion.div
         className={styles.islandAtmosphere} data-island-atmosphere aria-hidden="true"
         data-island-feather={hasHomeIslandFeather || undefined}
         data-dock-theme={isDockOverDark ? "dark" : "light"}
         data-island-blur={islandActionsPreview ? (isMobile ? "mobile" : "desktop") : undefined}
-        style={{ height: atmosphereHeight, opacity: atmosphereOpacity }}
+        style={{ height: atmosphereHeight, opacity: 1 }}
       />}
       {/* Landing / Hero search composer (morphs to floating dock on scroll) */}
       <motion.div

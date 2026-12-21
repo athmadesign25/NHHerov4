@@ -10838,7 +10838,8 @@
 .islandAtmosphere {
   position: fixed;
   inset: auto 0 0;
-  z-index: 9988;
+  /* Shares the search wrapper stacking context; every island control is above it. */
+  z-index: 0;
   pointer-events: none;
 }
 .islandAtmosphere::before {
@@ -10856,10 +10857,11 @@
   --island-blur-surface: var(--color-bg);
   --island-blur-mask: linear-gradient(
     to top,
-    var(--black) calc(100% - var(--space-48)),
-    color-mix(in srgb, var(--black) 82%, transparent) calc(100% - var(--space-40)),
-    color-mix(in srgb, var(--black) 35%, transparent) calc(100% - var(--space-24)),
-    color-mix(in srgb, var(--black) 6%, transparent) calc(100% - var(--space-8)),
+    var(--black) 20%,
+    rgba(var(--black-rgb), 0.9) 40%,
+    rgba(var(--black-rgb), 0.6) 60%,
+    rgba(var(--black-rgb), 0.25) 80%,
+    rgba(var(--black-rgb), 0.08) 90%,
     transparent
   );
 }
@@ -10869,28 +10871,24 @@
 }
 
 .islandAtmosphere[data-island-feather]::before {
-  inset-block-start: calc(-1 * var(--space-48));
-  background-color: color-mix(in srgb, var(--island-blur-surface) 20%, transparent);
-  backdrop-filter: blur(var(--space-20));
-  -webkit-backdrop-filter: blur(var(--space-20));
+  inset-block-start: 0;
+  background-color: color-mix(in srgb, var(--island-blur-surface) 30%, transparent);
+  backdrop-filter: blur(var(--space-32));
+  -webkit-backdrop-filter: blur(var(--space-32));
   mask-image: var(--island-blur-mask);
   -webkit-mask-image: var(--island-blur-mask);
   transition: background-color var(--duration-emphasis) var(--ease-out);
 }
 
-/* Island actions preview: the blur stays within the layer and eases out to nothing at its top.
-   The layer ends at the island's mid-height on desktop and at its top edge on mobile (set in TSX). */
+/* The feather stays within the bottom-edge layer and vanishes at the island midpoint. */
 .islandAtmosphere[data-island-blur] {
   --island-blur-mask: linear-gradient(
     to top,
-    var(--black),
-    rgba(var(--black-rgb), 0.85) 15%,
-    rgba(var(--black-rgb), 0.6) 32%,
-    rgba(var(--black-rgb), 0.4) 46%,
-    rgba(var(--black-rgb), 0.25) 58%,
-    rgba(var(--black-rgb), 0.12) 70%,
-    rgba(var(--black-rgb), 0.05) 82%,
-    rgba(var(--black-rgb), 0.03) 92%,
+    var(--black) 20%,
+    rgba(var(--black-rgb), 0.9) 40%,
+    rgba(var(--black-rgb), 0.6) 60%,
+    rgba(var(--black-rgb), 0.25) 80%,
+    rgba(var(--black-rgb), 0.08) 90%,
     transparent
   );
 }
@@ -10899,11 +10897,11 @@
   inset-block-start: 0;
 }
 
-/* Desktop reads as too heavy at full strength: lighter blur and half the tint. */
+/* Keep the same glass strength when the desktop preview uses its own marker. */
 .islandAtmosphere[data-island-blur="desktop"]::before {
-  background-color: color-mix(in srgb, var(--island-blur-surface) 10%, transparent);
-  backdrop-filter: blur(var(--blur-sm));
-  -webkit-backdrop-filter: blur(var(--blur-sm));
+  background-color: color-mix(in srgb, var(--island-blur-surface) 30%, transparent);
+  backdrop-filter: blur(var(--space-32));
+  -webkit-backdrop-filter: blur(var(--space-32));
 }
 
 @media (prefers-reduced-transparency: reduce) {
@@ -10972,5 +10970,28 @@
     padding-inline: var(--space-4);
     font-size: var(--font-size-xs);
     line-height: var(--leading-normal);
+  }
+}
+
+/* A wide, shallow ellipse rises from the viewport edge below the island midpoint.
+   Its mask reaches transparency at the top and both sides of the layer. */
+@media (min-width: 901px) {
+  .islandAtmosphere[data-island-feather] {
+    inset-inline: 50%;
+    width: min(100%, calc(var(--booking-dock-max-width) + var(--space-128) * 4));
+    transform: translateX(-50%);
+    --island-blur-mask: radial-gradient(
+      ellipse 50% 100% at 50% 100%,
+      var(--black) 20%,
+      rgba(var(--black-rgb), 0.9) 40%,
+      rgba(var(--black-rgb), 0.6) 60%,
+      rgba(var(--black-rgb), 0.25) 80%,
+      transparent
+    );
+  }
+  .islandAtmosphere[data-island-feather]::before {
+    background-color: color-mix(in srgb, var(--island-blur-surface) 30%, transparent);
+    backdrop-filter: blur(var(--space-32));
+    -webkit-backdrop-filter: blur(var(--space-32));
   }
 }

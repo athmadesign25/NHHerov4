@@ -16,7 +16,6 @@ import HeroParameters, { type HeroParameter } from "@/components/ui/HeroParamete
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import styles from "./Hero.module.css";
 import { NHSearchExperience } from "@/components/search/NHSearchExperience";
-import { searchDockProgress } from "@/components/search/NHSearchExperience/dockProgress";
 
 const STAT_GROUPS = [
   [
@@ -125,18 +124,17 @@ export default function Hero({ islandActionsPreview }: { islandActionsPreview?: 
   const heroScale = useTransform(smoothProgress, [0, 0.9], [1, 0.88]);
   const heroRadius = useTransform(smoothProgress, [0, 0.9], ["0px", "20px"]);
 
-  // Mobile also drifts up slightly as the search composer docks.
+  // Keep the original mobile shrink and island timing independent of the stats.
   const [isMobileHero, setIsMobileHero] = useState(false);
 
   useEffect(() => {
-    const mq = window.matchMedia("(max-width: 900px), (max-height: 520px)");
+    const mq = window.matchMedia("(max-width: 1024px), (max-height: 520px)");
     const sync = () => setIsMobileHero(mq.matches);
     sync();
     mq.addEventListener("change", sync);
     return () => mq.removeEventListener("change", sync);
   }, []);
 
-  const heroDockY = useTransform(searchDockProgress, [0, 1], [0, -26]);
 
   // Blurs out only once CentreOfExcellence's own header has scrolled up
   // to the vertical center of the viewport — rather than reacting to the
@@ -276,7 +274,6 @@ export default function Hero({ islandActionsPreview }: { islandActionsPreview?: 
           scale: reducedMotion ? 1 : isMobileHero ? mobileHeroScale : heroScale,
           borderRadius: reducedMotion ? 0 : isMobileHero ? mobileHeroRadius : heroRadius,
           filter: reducedMotion ? undefined : heroBlur,
-          y: isMobileHero && !reducedMotion ? heroDockY : undefined,
         }}
       >
         <video
@@ -357,11 +354,11 @@ export default function Hero({ islandActionsPreview }: { islandActionsPreview?: 
               aria-hidden="true"
             />
 
-            {/* Mobile only: the speciality heroes' sideways ticker under the search, on a blurred fold. */}
-            <div className={`${styles.mobileStats} ${isOpen ? styles.titleHidden : ""}`}>
-              <HeroParameters items={MOBILE_STATS} />
-            </div>
           </div>
+        </div>
+        {/* The mobile ticker stays in the video band, beyond the first fold. */}
+        <div className={`${styles.mobileStats} ${isOpen ? styles.titleHidden : ""}`}>
+          <HeroParameters items={MOBILE_STATS} />
         </div>
       </motion.section>
 
