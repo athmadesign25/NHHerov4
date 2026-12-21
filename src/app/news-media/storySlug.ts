@@ -1,3 +1,4 @@
+import type { MediaStory } from "./media";
 import editorialCovers from "./editorialCovers.json";
 
 const COVER_SLUGS = editorialCovers as Record<string, string>;
@@ -45,3 +46,14 @@ export function isDedicatedAppRoute(href?: string): boolean {
   if (!href || !href.startsWith("/")) return false;
   return INTERNAL_KEEP_PREFIXES.some((prefix) => href === prefix || href.startsWith(`${prefix}/`));
 }
+
+/** External stories share the canonical article reader used by the newsroom. */
+export function hasStoryPage(story: MediaStory): story is MediaStory & { href: string } {
+  return Boolean(story.href && /^https?:\/\//i.test(story.href) && !story.videoId && !story.photos?.length);
+}
+
+export function storySlug(story: MediaStory): string {
+  return story.slug || resolveNewsSlug(story.href, story.title);
+}
+
+export const storyPath = (story: MediaStory) => `/news-media/${storySlug(story)}`;

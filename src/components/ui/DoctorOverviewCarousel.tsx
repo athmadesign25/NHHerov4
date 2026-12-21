@@ -303,7 +303,7 @@ export default function DoctorOverviewCarousel({ videos = DOCTOR_VIDEOS }: Docto
 
   return (
     <div className={styles.carouselContainer} role="region" aria-label="Doctor's Overview Videos">
-      {/* DESKTOP 3-CARD PERSPECTIVE STAGE WITH HALF-CUT SIDE CARDS (WEB ONLY) */}
+      {/* Desktop three-card carousel */}
       <div className={`${styles.desktopStage} ${styles.desktopOnly}`}>
         <div className={styles.edgeFadeLeft} aria-hidden />
         <div className={styles.edgeFadeRight} aria-hidden />
@@ -328,8 +328,8 @@ export default function DoctorOverviewCarousel({ videos = DOCTOR_VIDEOS }: Docto
         </button>
 
         <div className={styles.desktopCardFrame}>
-          {/* Left Peeking Card */}
-          <div className={`${styles.sideCardSlot} ${styles.leftCardSlot}`}>
+          {/* Previous video */}
+          <div className={styles.sideCardSlot}>
             <DoctorVideoCard
               item={videoList[prevIndex]}
               isCenter={false}
@@ -372,8 +372,8 @@ export default function DoctorOverviewCarousel({ videos = DOCTOR_VIDEOS }: Docto
             </motion.div>
           </AnimatePresence>
 
-          {/* Right Peeking Card */}
-          <div className={`${styles.sideCardSlot} ${styles.rightCardSlot}`}>
+          {/* Next video */}
+          <div className={styles.sideCardSlot}>
             <DoctorVideoCard
               item={videoList[nextIndex]}
               isCenter={false}

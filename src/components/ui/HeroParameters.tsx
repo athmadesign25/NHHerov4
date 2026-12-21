@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import RollingNumber from "./RollingNumber";
+import { useSwipeTicker } from "@/lib/useSwipeTicker";
 import styles from "./HeroParameters.module.css";
 
 export interface HeroParameter {
@@ -33,9 +34,11 @@ const staticOnServer = () => false;
 /** Mobile ticker speed: the same on every page. The loop time follows the row width so short rows do not crawl and long rows do not race. */
 const TICKER_PX_PER_SECOND = 24;
 
-export default function HeroParameters({ items, animated = true, trailing }: { items: readonly HeroParameter[]; animated?: boolean; trailing?: HeroMilestone }) {
+export default function HeroParameters({ items, animated = true, trailing, swipeable: swipeProp }: { items: readonly HeroParameter[]; animated?: boolean; trailing?: HeroMilestone; /** Mobile only: the row can be swiped to any parameter. It keeps rolling on its own until touched. On by default for every rolling row; pass false to opt out. */ swipeable?: boolean }) {
+  const swipeable = swipeProp ?? (animated && items.length > 1);
   const animateNumbers = useSyncExternalStore(subscribeToMotion, canRollNumbers, staticOnServer);
   const trackRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -50,6 +53,8 @@ export default function HeroParameters({ items, animated = true, trailing }: { i
     observer.observe(group);
     return () => observer.disconnect();
   }, [items, trailing]);
+
+  useSwipeTicker(viewportRef, { query: "(max-width: 768px)", speed: TICKER_PX_PER_SECOND, enabled: swipeable, contentKey: items });
   if (!items.length) return null;
 
   function group(copy: boolean) {
@@ -83,7 +88,8 @@ export default function HeroParameters({ items, animated = true, trailing }: { i
   }
 
   return (
-    <div className={styles.parameters} data-hero-parameters data-hero-stats data-static={!animated || undefined}>
+    <div className={styles.parameters} ref={viewportRef} data-hero-parameters data-hero-stats data-static={!animated || undefined} data-swipe={swipeable || undefined}
+      {...(swipeable ? { tabIndex: 0, role: "group", "aria-label": "Key figures. Swipe to browse." } : {})}>
       <div className={styles.track} ref={trackRef}>
         {group(false)}
         {animated && items.length > 1 && group(true)}

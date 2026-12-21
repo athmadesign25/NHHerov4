@@ -24,6 +24,7 @@ import AdvanceTechnology from "@/components/sections/advance-technology/AdvanceT
 import AdvanceTestsCarousel from "@/components/ui/AdvanceTestsCarousel";
 import DoctorOverviewCarousel from "@/components/ui/DoctorOverviewCarousel";
 import MedicallyReviewedBand from "@/components/ui/MedicallyReviewedBand";
+import { getSpecialityReviewer } from "@/data/specialityReviewers";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import AboutSpecialitySection from "./AboutSpecialitySection";
 import SpecialityFeaturedDoctors from "./SpecialityFeaturedDoctors";
@@ -2119,7 +2120,13 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
               title: "Related Treatments",
               desc: `Specialized treatment procedures, medical therapies, and targeted interventions available for ${title.toLowerCase()}.`
             },
-            { id: "doctors", title: `Our Doctors & Specialists for ${title}`, desc: `Consult our multidisciplinary team of senior specialists delivering advanced, personalized care for ${title.toLowerCase()}.` },
+            {
+              id: "doctors",
+              title: `Our Doctors & Specialists for ${title}`,
+              desc: slug === "liver-transplant"
+                ? "Meet the liver transplant and HPB team.\nDiscuss your surgical options."
+                : `Consult our multidisciplinary team of senior specialists delivering advanced, personalized care for ${title.toLowerCase()}.`,
+            },
             { id: "doctor-overview", title: activeDoctorVideosInfo.title, desc: activeDoctorVideosInfo.desc },
             {
               id: "related-tests",
@@ -2205,7 +2212,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
               ) : (
                 <motion.p
                   className={styles.sectionDesc}
-                  style={{ color: descColor }}
+                  style={{ color: descColor, whiteSpace: "pre-line" }}
                   initial={{ opacity: 0, y: 20, filter: "blur(8px)" }}
                   whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                   viewport={{ once: true, margin: "-100px" }}
@@ -2388,7 +2395,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
                 viewport={{ once: true, margin: "-80px" }}
                 transition={{ duration: 0.6, delay: 0.72, ease: [0.22, 1, 0.36, 1] }}
               >
-                <div className={styles.edgeFadeWrap}><DoctorOverviewCarousel videos={isCardiac ? cardiacDoctorVideosList : undefined} /></div>
+                <DoctorOverviewCarousel videos={isCardiac ? cardiacDoctorVideosList : undefined} />
               </motion.div>
             </div>
           ) : section.id === "why-us" ? (
@@ -2438,7 +2445,7 @@ export default function SpecialityDesign2({ slug, isCoE: propIsCoE }: { slug: st
       })}
 
       {/* Sleek Medically Reviewed Band above footer */}
-      <MedicallyReviewedBand specialityName={currentSpec?.name || "Cancer Care / Oncology"} theme="light" />
+      <MedicallyReviewedBand specialityName={currentSpec?.name || "Cancer Care / Oncology"} reviewer={getSpecialityReviewer(resolvedSlug)} theme="light" />
 
       {/* Footer sentinel for hiding pinned bar */}
       <div ref={footerSentinelRef} style={{ height: "0px", width: "100%", pointerEvents: "none", opacity: 0 }} />

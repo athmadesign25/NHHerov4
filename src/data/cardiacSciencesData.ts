@@ -40,7 +40,7 @@ export const cardiacStatsData = [
   {
     value: 1000,
     suffix: "+",
-    label: "Pulmonary thromboendarterectomies,\nhighest volume in India.",
+    label: "PTE surgeries,\nhighest volume in India.",
   },
   {
     value: 600,

@@ -68,7 +68,6 @@ export default function TextSweepEffect({
             backgroundSize: "400% 100%",
             willChange: "background-position, filter",
             filter: isComplete ? "none" : "blur(var(--blur))",
-            textShadow: isComplete ? undefined : "none",
           }}
           initial={{ backgroundPositionX: "100%", "--blur": "4px" } as any}
           animate={isControlled ? (active ? { backgroundPositionX: "0%", "--blur": ["4px", "0.5px", "0px"] } : {}) : undefined}

@@ -1,9 +1,9 @@
 "use client";
 
 import controls from "@/components/ui/ListingControls.module.css";
-import LibrarySubFilterTabs from "@/components/ui/LibrarySubFilterTabs";
+import modeStyles from "@/app/search/doctors/DoctorListingControls.module.css";
 import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
-import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useId, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
@@ -81,6 +81,30 @@ interface Props {
   galleries: FacilityGallery[];
 }
 
+function MediaViewToggle({ byLocation }: { byLocation: boolean }) {
+  const name = useId();
+  return (
+    <fieldset className={`${modeStyles.mode} ${styles.viewToggle}`} data-location={byLocation}>
+      <legend className={modeStyles.srOnly}>Browse media</legend>
+      <span className={`${modeStyles.modeIndicator} ${styles.viewIndicator}`} aria-hidden="true" />
+      {(["content", "location"] as const).map(view => {
+        const location = view === "location";
+        const Icon = location ? MapPin : LayoutGrid;
+        return (
+          <label key={view} className={modeStyles.modeOption}>
+            <input type="radio" name={name} value={view} checked={byLocation === location}
+              onChange={() => selectView(location)} />
+            <span className={modeStyles.modeLabel}>
+              <Icon size={16} aria-hidden="true" />
+              {location ? "By location" : "By content"}
+            </span>
+          </label>
+        );
+      })}
+    </fieldset>
+  );
+}
+
 export default function MediaExplorer({ entries, onOpen, galleries }: Props) {
   const byLocation = useSyncExternalStore(subscribeToHash, locationSelected, () => false);
   const reducedMotion = useReducedMotion();
@@ -116,10 +140,7 @@ export default function MediaExplorer({ entries, onOpen, galleries }: Props) {
   const filterControls = (
     <div className={styles.controls}>
       <div className={styles.viewsRow}>
-        <LibrarySubFilterTabs
-          tabs={[{ id: "location", label: "By location", icon: <MapPin size={14} /> }, { id: "content", label: "By content", icon: <LayoutGrid size={14} /> }]}
-          activeTab={byLocation ? "location" : "content"} onTabChange={id => selectView(id === "location")}
-          ariaLabel="Browse media" allowDeselect={false} />
+        <MediaViewToggle byLocation={byLocation} />
         {!byLocation && (
           <button
             type="button"

@@ -165,3 +165,52 @@ export const STAKEHOLDER_RELATIONS_SECTIONS: StakeholderRelationsSection[] = SID
     blocks,
   };
 });
+
+export interface StakeholderDocEntry {
+  /** URL slug of the document detail page, unique within its section */
+  slug: string;
+  sectionId: string;
+  sectionLabel: string;
+  year: string;
+  group: string;
+  name: string;
+  href: string;
+}
+
+/** Every document across all sections, each with a stable slug for its detail page. */
+export const STAKEHOLDER_DOCS: StakeholderDocEntry[] = (() => {
+  const out: StakeholderDocEntry[] = [];
+  for (const s of STAKEHOLDER_RELATIONS_SECTIONS) {
+    const seen = new Map<string, number>();
+    for (const b of s.blocks ?? []) {
+      if (b.type !== "years") continue;
+      for (const y of b.items) {
+        for (const g of y.groups) {
+          for (const d of g.docs) {
+            const base = slugify(`${y.label} ${g.title} ${d.name}`) || "document";
+            const n = (seen.get(base) ?? 0) + 1;
+            seen.set(base, n);
+            out.push({
+              slug: n === 1 ? base : `${base}-${n}`,
+              sectionId: s.id,
+              sectionLabel: s.label,
+              year: y.label,
+              group: g.title,
+              name: d.name,
+              href: d.href,
+            });
+          }
+        }
+      }
+    }
+  }
+  return out;
+})();
+
+/** Detail-page URL for a document, looked up by its file link within a section. */
+export function stakeholderDocPath(sectionId: string, href: string, year: string, name: string) {
+  const entry = STAKEHOLDER_DOCS.find(
+    (d) => d.sectionId === sectionId && d.href === href && d.year === year && d.name === name,
+  );
+  return entry ? `/stakeholder-relations/${sectionId}/${entry.slug}` : href;
+}

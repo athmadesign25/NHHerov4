@@ -1,0 +1,844 @@
+/* Doctor Overview Carousel — Single 16:9 Landscape Video Slide */
+
+.carouselContainer {
+  position: relative;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: visible;
+  overflow-x: clip;
+}
+
+/* Desktop Stage: natural fluid height determined by active card, revealing peeking side cards without vertical cropping */
+.desktopStage {
+  --side-peek-space: calc(max(4vw, 40px) + 184px);
+  --card-w: calc(100% - (var(--side-peek-space) * 2));
+  --card-gap: 28px;
+  position: relative;
+  width: 100%;
+  overflow: visible;
+  overflow-x: clip;
+  overflow-y: visible;
+  box-sizing: border-box;
+  padding: 16px 0 52px;
+  margin-bottom: -20px;
+}
+
+@media (max-width: 1100px) and (min-width: 769px) {
+  .desktopStage {
+    --side-peek-space: clamp(40px, 8vw, 80px);
+    --card-gap: 20px;
+  }
+}
+
+.desktopCardFrame {
+  position: relative;
+  width: var(--card-w);
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.centerMotionCard {
+  width: 100%;
+  position: relative;
+}
+
+.sideCardSlot {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 100%;
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+.leftCardSlot {
+  right: calc(100% + var(--card-gap));
+}
+
+.rightCardSlot {
+  left: calc(100% + var(--card-gap));
+}
+
+/* Edge fades disabled to avoid shadow clipping and color overlay */
+.edgeFadeLeft,
+.edgeFadeRight {
+  display: none !important;
+}
+
+/* Navigation arrows matching AdvanceTestsCarousel */
+.arrowBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(3, 18, 36, 0.55);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: #ffffff;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+}
+
+.arrowBtnLeft {
+  left: 28px;
+}
+
+.arrowBtnRight {
+  right: 28px;
+}
+
+.arrowBtn:hover {
+  background: rgba(3, 18, 36, 0.72);
+  border-color: rgba(255, 255, 255, 0.6);
+  transform: translateY(-50%) scale(1.08);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* Light Mode Variant (matching AdvanceTestsCarousel) */
+.arrowBtnLight {
+  background: rgba(var(--white-rgb), 0.92) !important;
+  border-color: rgba(var(--black-rgb), 0.12) !important;
+  color: var(--color-primary, var(--navy-ink)) !important;
+  box-shadow: 0 4px 18px rgba(var(--black-rgb), 0.12) !important;
+}
+
+.arrowBtnLight:hover {
+  background: var(--white) !important;
+  border-color: rgba(var(--black-rgb), 0.28) !important;
+  box-shadow: 0 8px 24px rgba(var(--black-rgb), 0.18) !important;
+  color: var(--color-primary, var(--navy-ink)) !important;
+  transform: translateY(-50%) scale(1.08) !important;
+}
+
+/* Card Shell containing the landscape video and doctor info */
+.videoCard {
+  width: 100%;
+  background: var(--color-surface, #ffffff);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border, #E2E8F0);
+  box-shadow: var(--elevation-3, 0 16px 40px rgba(0, 0, 0, 0.07));
+  overflow: hidden;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  transition: transform var(--duration-base, 250ms) var(--ease-spring),
+              opacity var(--duration-base, 250ms) ease,
+              box-shadow var(--duration-base, 250ms) ease,
+              border-color var(--duration-base, 250ms) ease;
+}
+
+.videoCardActive {
+  transform: scale(1);
+  opacity: 1;
+  z-index: 10;
+  box-shadow: 0 20px 48px -8px rgba(var(--navy-900-rgb), 0.16), 0 4px 12px rgba(var(--black-rgb), 0.06);
+}
+
+.videoCardActive:hover {
+  box-shadow: 0 24px 54px -8px rgba(var(--navy-900-rgb), 0.2), 0 6px 16px rgba(var(--black-rgb), 0.08);
+}
+
+.videoCardSide {
+  height: 100%;
+  transform: scale(0.94);
+  opacity: 0.62;
+  cursor: pointer;
+  z-index: 2;
+}
+
+.videoCardSide:hover {
+  opacity: 0.9;
+  transform: scale(0.96);
+  box-shadow: 0 18px 40px -6px rgba(var(--navy-900-rgb), 0.14);
+  border-color: rgba(var(--blue-brand-rgb, 3, 78, 161), 0.35);
+}
+
+.sideCardScrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(var(--navy-900-rgb, 3, 18, 36), 0.2);
+  transition: background var(--duration-base) ease;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.videoCardSide:hover .sideCardScrim {
+  background: rgba(var(--navy-900-rgb, 3, 18, 36), 0.06);
+}
+
+.playButtonSide {
+  opacity: 0.75;
+  pointer-events: none;
+  transform: scale(0.9);
+}
+
+.videoCardSide:hover .playButtonSide {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Mobile & Desktop display toggle helpers */
+.desktopOnly {
+  display: block;
+}
+
+.mobileOnly {
+  display: none !important;
+}
+
+.mobileContainer {
+  width: 100%;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+/* ─── 16:9 Landscape Video Frame ─── */
+.videoWrapper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--navy-900, #031224);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Thumbnail Background with Hover Zoom */
+.thumbnailImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-slow, 400ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.videoCard:hover .thumbnailImage {
+  transform: scale(1.025);
+}
+
+/* Multi-layered Gradients for Readable Text & Contrast */
+.topOverlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  background: linear-gradient(180deg, rgba(3, 18, 36, 0.75) 0%, rgba(3, 18, 36, 0) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.bottomOverlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 140px;
+  background: linear-gradient(0deg, rgba(3, 18, 36, 0.88) 0%, rgba(3, 18, 36, 0.45) 60%, rgba(3, 18, 36, 0) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Top Floating Bar: Category Pill & YouTube Badge */
+.topBar {
+  position: absolute;
+  top: var(--space-20, 20px);
+  left: var(--space-20, 20px);
+  right: var(--space-20, 20px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 3;
+}
+
+.categoryPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8, 8px);
+  padding: 6px 14px;
+  border-radius: var(--radius-full, 9999px);
+  background: rgba(3, 18, 36, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(var(--white-rgb, 255, 255, 255), 0.2);
+  color: var(--white, #ffffff);
+  font-size: var(--font-size-xs, 12px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.categoryDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-emergency, #ED1C24);
+}
+
+.ytDurationBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8, 8px);
+}
+
+.durationPill {
+  padding: 5px 12px;
+  border-radius: var(--radius-full, 9999px);
+  background: rgba(3, 18, 36, 0.72);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(var(--white-rgb, 255, 255, 255), 0.16);
+  color: var(--white, #ffffff);
+  font-size: var(--font-size-xs, 12px);
+  font-weight: 600;
+}
+
+.ytLogoBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: var(--radius-full, 9999px);
+  background: rgba(237, 28, 36, 0.9);
+  backdrop-filter: blur(8px);
+  color: var(--white, #ffffff);
+  font-size: var(--font-size-xs, 12px);
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(237, 28, 36, 0.4);
+}
+
+/* Center Play Button */
+.playButton {
+  position: absolute;
+  z-index: 4;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--color-emergency, #ED1C24);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--white, #ffffff);
+  box-shadow: 0 8px 30px rgba(237, 28, 36, 0.45);
+  transition: transform var(--duration-base, 250ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow var(--duration-base, 250ms) ease;
+}
+
+.playButton:hover {
+  transform: scale(1.12);
+  box-shadow: 0 12px 36px rgba(237, 28, 36, 0.6);
+}
+
+.playButton:active {
+  transform: scale(0.96);
+}
+
+.playIcon {
+  margin-left: 4px; /* Optically centers triangle play icon */
+}
+
+/* Bottom Title on Video (positioned cleanly above the doctor info row) */
+.videoBottomContent {
+  position: absolute;
+  bottom: var(--space-20, 20px);
+  left: var(--space-24, 24px);
+  right: var(--space-24, 24px);
+  z-index: 3;
+}
+
+.videoTitle {
+  color: var(--white, #ffffff);
+  font-size: clamp(17px, 2.2vw, 22px);
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+/* Active Iframe / Video Player */
+.videoIframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  z-index: 5;
+}
+
+.closePlayerBtn {
+  position: absolute;
+  top: var(--space-16, 16px);
+  right: var(--space-16, 16px);
+  z-index: 10;
+  background: rgba(3, 18, 36, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(var(--white-rgb, 255, 255, 255), 0.2);
+  color: var(--white, #ffffff);
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background var(--duration-fast, 150ms) ease, transform var(--duration-fast, 150ms) ease;
+}
+
+.closePlayerBtn:hover {
+  background: var(--color-emergency, #ED1C24);
+  transform: scale(1.08);
+}
+
+/* ─── Doctor Information Bar (Outside Video Container) ─── */
+.doctorProfileBar {
+  padding: var(--space-16, 16px) var(--space-24, 24px);
+  background: var(--color-surface, #ffffff);
+  border-top: 1px solid var(--color-border, #E2E8F0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.doctorProfile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-16, 16px);
+  flex: 1;
+}
+
+.doctorAvatar {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-full, 9999px);
+  object-fit: cover;
+  border: 2px solid var(--color-border-light, #EEF2F7);
+  box-shadow: none;
+  flex-shrink: 0;
+  background: var(--color-border-light, #EEF2F7);
+}
+
+.doctorMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.doctorNameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8, 8px);
+}
+
+.doctorName {
+  font-size: var(--font-size-base, 16px);
+  font-weight: 700;
+  color: var(--color-text, #1A1A2E);
+  margin: 0;
+  line-height: 1.25;
+}
+
+
+.doctorRole {
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 600;
+  color: var(--black, #000000);
+  margin: 0;
+  line-height: 1.35;
+}
+
+.doctorHospital {
+  font-size: var(--font-size-xs, 12px);
+  color: var(--color-text-secondary, #64748B);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-8, 8px);
+}
+
+.hospitalDot {
+  width: 4px;
+  height: 4px;
+  border-radius: var(--radius-full, 9999px);
+  background: var(--slate-300, #CBD5E1);
+}
+
+/* Action Area (Consultation & External Link) */
+.actionGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12, 12px);
+  flex-shrink: 0;
+}
+
+.consultBtn {
+  padding: 10px 20px;
+}
+
+.ytExternalBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: var(--white, #ffffff);
+  text-decoration: none;
+  transition: all var(--duration-fast, 150ms) ease;
+}
+
+.ytExternalBtn:hover {
+  background: var(--color-emergency, #ED1C24);
+  border-color: var(--color-emergency, #ED1C24);
+  color: var(--white, #ffffff);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(237, 28, 36, 0.4);
+}
+
+/* ─── Carousel Dots Navigator (Matching AdvanceTestsCarousel) ─── */
+.desktopNavigator {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 6px !important;
+  margin-top: var(--space-20, 20px) !important;
+  margin-bottom: var(--space-24, 24px) !important;
+  width: 100% !important;
+  position: relative;
+  z-index: 10;
+}
+
+@media (max-width: 768px) {
+  .desktopNavigator {
+    display: none !important;
+  }
+}
+
+.mobileNavigator {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  margin-bottom: 24px;
+  width: 100%;
+}
+
+@media (max-width: 768px) {
+  .mobileNavigator {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-top: 16px !important;
+    margin-bottom: 24px !important;
+    width: 100% !important;
+  }
+}
+
+.navDot {
+  width: 6px !important;
+  height: 6px !important;
+  border-radius: 6px !important;
+  background: rgba(255, 255, 255, 0.25) !important;
+  border: none !important;
+  padding: 0 !important;
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s ease !important;
+  flex-shrink: 0 !important;
+  cursor: pointer;
+}
+
+.navDotActive,
+.navDot.navDotActive {
+  width: 18px !important;
+  height: 6px !important;
+  border-radius: 6px !important;
+  background: rgba(255, 255, 255, 0.9) !important;
+}
+
+.navDotLight {
+  background: #d2d2d2 !important;
+}
+
+.navDotLight:hover:not(.navDotActiveLight) {
+  background: #b0b0b0 !important;
+}
+
+.navDot:hover:not(.navDotActive):not(.navDotLight) {
+  background: rgba(255, 255, 255, 0.55) !important;
+}
+
+.navDotActiveLight,
+.navDot.navDotActiveLight,
+.navDotLight.navDotActiveLight {
+  width: 18px !important;
+  height: 6px !important;
+  border-radius: 6px !important;
+  background: var(--color-primary, #034EA2) !important;
+}
+
+/* ─── Active & Next Video Readability Indication (Pure Text, No Labels) ─── */
+.readingAidContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  padding: 0 var(--space-16, 16px);
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.readingAidContent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6, 6px);
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.activeTitle {
+  font-size: var(--font-size-sm, 14px);
+  font-weight: 600;
+  color: var(--color-text, #1A1A2E);
+  max-width: clamp(140px, 20vw, 280px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.readingAidDivider {
+  color: var(--slate-300, #CBD5E1);
+  font-size: var(--font-size-xs, 12px);
+  margin: 0 var(--space-4, 4px);
+  user-select: none;
+}
+
+.readingAidNext {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4, 4px);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  color: var(--color-text-secondary, #64748B);
+  font-size: var(--font-size-sm, 14px);
+  min-width: 0;
+  transition: color var(--duration-fast, 150ms) ease;
+}
+
+.readingAidNext:hover {
+  color: var(--color-primary, #034EA1);
+}
+
+.nextTitle {
+  font-weight: 500;
+  color: inherit;
+  font-size: var(--font-size-sm, 14px);
+  max-width: clamp(120px, 18vw, 260px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nextArrowIcon {
+  flex-shrink: 0;
+  transition: transform var(--duration-fast, 150ms) ease;
+}
+
+.readingAidNext:hover .nextArrowIcon {
+  transform: translateX(2px);
+}
+
+.navButtons {
+  display: none !important;
+}
+
+.navBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full, 9999px);
+  background: transparent;
+  border: 1px solid var(--color-border, #E2E8F0);
+  color: var(--color-text, #1A1A2E);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all var(--duration-emphasis, 350ms) var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.navBtn:hover:not(:disabled) {
+  background: var(--color-border-light, #EEF2F7);
+  border-color: var(--color-text-muted, #718096);
+}
+
+.navBtn:disabled,
+.navBtnDisabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+/* ─── Responsive Adjustments ─── */
+@media (max-width: 768px) {
+  .desktopOnly,
+  .desktopStage {
+    display: none !important;
+  }
+
+  .mobileOnly {
+    display: block !important;
+  }
+
+  .mobileNavigator.mobileOnly,
+  .mobileNavigator {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 6px !important;
+    margin-top: 16px !important;
+    margin-bottom: 24px !important;
+    width: 100% !important;
+  }
+
+  .videoWrapper {
+    aspect-ratio: 16 / 9;
+    min-height: unset;
+  }
+
+  .bottomOverlay {
+    height: 120px;
+  }
+
+  .topBar {
+    top: var(--space-12, 12px);
+    left: var(--space-12, 12px);
+    right: var(--space-12, 12px);
+  }
+
+  .categoryPill {
+    font-size: var(--font-size-2xs);
+    line-height: var(--leading-none);
+    padding: 4px 10px;
+  }
+
+  .durationPill,
+  .ytLogoBadge {
+    font-size: var(--font-size-2xs);
+    line-height: var(--leading-none);
+    padding: 4px 10px;
+  }
+
+  .playButton {
+    width: 54px;
+    height: 54px;
+  }
+
+  .videoBottomContent {
+    bottom: var(--space-14, 14px);
+    left: var(--space-14, 14px);
+    right: var(--space-14, 14px);
+  }
+
+  .videoTitle {
+    font-size: var(--font-size-base);
+    line-height: var(--leading-snug);
+  }
+
+  .doctorProfileBar {
+    padding: var(--space-12, 12px) var(--space-16, 16px);
+  }
+
+  .doctorAvatar {
+    width: 42px;
+    height: 42px;
+  }
+
+  .doctorName {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-snug);
+  }
+
+  .doctorRole {
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-normal);
+  }
+
+  .doctorHospital {
+    font-size: var(--font-size-2xs);
+    line-height: var(--leading-normal);
+    flex-wrap: wrap;
+    gap: var(--space-4, 4px) var(--space-6, 6px);
+  }
+
+  .doctorProfile {
+    width: 100%;
+  }
+
+  .actionGroup {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .consultBtn {
+    flex: 1;
+    justify-content: center;
+    padding: 8px 14px;
+    font-size: var(--font-size-xs);
+  }
+
+  .navButtons {
+    display: none !important;
+  }
+
+  .readingAidContainer {
+    order: -1;
+    flex: 0 0 100%;
+    width: 100%;
+    padding: 0;
+    justify-content: flex-start;
+  }
+
+  .readingAidContent {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    box-sizing: border-box;
+  }
+
+  .activeTitle,
+  .nextTitle {
+    max-width: 140px;
+  }
+}
+
+@media (max-width: 480px) {
+  .activeTitle {
+    max-width: 125px;
+    font-size: var(--font-size-xs, 12px);
+  }
+
+  .nextTitle {
+    max-width: 115px;
+    font-size: var(--font-size-xs, 12px);
+  }
+}

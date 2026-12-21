@@ -1,15 +1,22 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { motion } from "framer-motion";
 import { duration, ease } from "@/lib/motion";
 import type { HeroParameter as ListingHeroStat } from "./HeroParameters";
 import RollingNumber from "./RollingNumber";
+import { useSwipeTicker } from "@/lib/useSwipeTicker";
 import styles from "./ListingHeroSection.module.css";
 
 export type { HeroParameter as ListingHeroStat } from "./HeroParameters";
 
+/** Mobile ticker speed in px per second, close to the old 28s loop. */
+const TICKER_PX_PER_SECOND = 24;
+
 export default function ListingHeroStats({ stats, compact = false }: { stats: ListingHeroStat[]; compact?: boolean }) {
+  const tickerRef = useRef<HTMLDivElement>(null);
+  // Phones: the ticker can be swiped to any stat; it rolls on its own until touched.
+  useSwipeTicker(tickerRef, { query: "(max-width: 900px)", speed: TICKER_PX_PER_SECOND, enabled: stats.length > 1, contentKey: stats });
   function metric(stat: ListingHeroStat, index: number, animate = false) {
     const value = `${stat.value}${stat.suffix || ""}`;
     return <div key={stat.label} className={styles.metricItem}>
@@ -32,7 +39,7 @@ export default function ListingHeroStats({ stats, compact = false }: { stats: Li
     <div data-hero-stats={compact ? "compact" : ""} className={styles.statsGrid}>
       {stats.map((stat, index) => metric(stat, index, true))}
     </div>
-    <div className={styles.mobileTickerContainer}>
+    <div className={styles.mobileTickerContainer} ref={tickerRef}>
       <div className={styles.mobileTickerTrack}>
         {[0, 1].map(copy => <div key={copy} data-hero-stats className={styles.mobileTickerGroup} aria-hidden={copy === 1 || undefined}>
           {stats.map((stat, index) => metric(stat, index))}

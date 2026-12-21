@@ -1,0 +1,16 @@
+.singleColumn {
+  grid-template-columns: minmax(0, 760px);
+}
+
+.downloadBtn {
+  width: auto;
+  align-self: flex-start;
+  gap: var(--space-8);
+  padding-inline: var(--space-20);
+  text-decoration: none;
+}
+
+.downloadBtn svg {
+  width: 16px;
+  height: 16px;
+}

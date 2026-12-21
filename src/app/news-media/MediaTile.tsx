@@ -4,6 +4,7 @@ import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
 import { Award, BookOpen, Camera, CalendarDays, HeartHandshake, Newspaper, Play, Headphones, Radio } from "lucide-react";
 import type { MediaStory } from "./media";
 import { storyFormat } from "./storyFormat";
+import { hasStoryPage, storyPath } from "./storySlug";
 import styles from "./NewsMedia.module.css";
 
 const icons = { Photo: Camera, Award, Podcast: Headphones, "CSR · Community radio": Radio, Blog: BookOpen, "Health observance": CalendarDays, "Community event": HeartHandshake };
@@ -32,7 +33,8 @@ type Props = { story: MediaStory; small?: boolean; sizes?: string; attribution?:
 );
 
 export default function MediaTile({ story, href, onOpen, small = false, sizes, attribution }: Props) {
-  const storyHref = !story.videoId && !story.photos?.length ? story.href : undefined;
+  // Stories that live off-site open on their own page first, with a button to the original.
+  const storyHref = !story.videoId && !story.photos?.length ? (hasStoryPage(story) ? storyPath(story) : story.href) : undefined;
   const destination = href ?? storyHref;
   const { action } = storyFormat(story);
   const category = <>{story.kind}{story.date && <time dateTime={story.date}> · {formatDate(story.date)}</time>}</>;

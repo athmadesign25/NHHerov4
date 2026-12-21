@@ -8,6 +8,9 @@ import { getNewsArticleBySlug } from "../newsArticles";
 import { formatDate } from "../MediaTile";
 import styles from "./NewsArticle.module.css";
 
+// Newsroom availability follows the current calendar day.
+export const dynamic = "force-dynamic";
+
 interface PageProps {
   params: Promise<{ slug: string }>;
 }

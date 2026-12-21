@@ -1,4 +1,4 @@
-import TextSweepEffect from "@/features/hospital-directory/components/ui/TextSweepEffect";
+import TextSweepEffect from "@/components/ui/TextSweepEffect";
 import styles from "./FacilityProfile.module.css";
 
 export default function FacilityHeading({ children, id, centered = false }: { children: string; id?: string; centered?: boolean }) {

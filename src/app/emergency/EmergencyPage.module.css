@@ -134,9 +134,11 @@
 .citySwitcher { width: fit-content; max-width: 100%; margin: var(--space-24) auto 0; }
 /* Location picker follows the article section switcher's glass pill and menu. */
 .citySwitcher { position: relative; z-index: 3; }
-.cityTrigger { display: inline-flex; align-items: center; gap: var(--space-12); min-height: var(--space-48); padding: var(--space-8) var(--space-16); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-md); background: rgba(var(--white-rgb), 0.9); color: var(--color-text); font: inherit; font-size: var(--font-size-base); line-height: var(--leading-body); box-shadow: var(--elevation-1); backdrop-filter: blur(var(--blur-md)); cursor: pointer; transition: background var(--duration-base) var(--ease-out); }
-.cityTrigger:hover, .cityTrigger[aria-expanded="true"] { background: var(--color-bg-alt); }
-.cityTrigger > svg { width: var(--space-16); height: var(--space-16); color: var(--color-text-secondary); }
+.cityTrigger { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); min-height: var(--space-48); padding: var(--space-12) var(--space-16); border: var(--space-1) solid var(--color-secondary-outline); border-radius: var(--radius-md); background: var(--gradient-secondary); color: var(--blue-brand); font: inherit; font-size: var(--font-size-sm); font-weight: 600; line-height: var(--leading-normal); cursor: pointer; transition: transform var(--duration-base) var(--ease-out), background var(--duration-base) var(--ease-out); }
+.cityTrigger:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-4); }
+.cityTrigger[aria-expanded="true"] { background: var(--gradient-secondary-hover); }
+@media (hover: hover) { .cityTrigger:hover { background: var(--gradient-secondary-hover); transform: translateY(calc(-1 * var(--space-2))); } }
+.cityTrigger > svg { width: var(--space-20); height: var(--space-20); color: currentColor; }
 .cityTrigger > svg:last-child { transition: transform var(--duration-base) var(--ease-out); }
 .cityTrigger[aria-expanded="true"] > svg:last-child { transform: rotate(180deg); }
 .cityDropdown { position: absolute; top: calc(100% + var(--space-8)); left: 50%; transform: translateX(-50%); width: min(calc(var(--space-128) * 2 + var(--space-32)), calc(100vw - var(--space-32))); border: var(--space-1) solid var(--color-border); border-radius: var(--radius-lg); background: rgba(var(--white-rgb), 0.95); backdrop-filter: blur(var(--blur-lg)); -webkit-backdrop-filter: blur(var(--blur-lg)); box-shadow: var(--elevation-4); overflow: hidden; text-align: left; }
@@ -479,6 +481,7 @@
 }
 .cityTrigger > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cityTrigger > svg { flex-shrink: 0; }
+/* Height matches the Book Appointment button (SectionButton md): 48px at every width. */
 
 /* Mobile proximity: copy, content and its action form one group;
    the larger section gap separates that group from the next story. */

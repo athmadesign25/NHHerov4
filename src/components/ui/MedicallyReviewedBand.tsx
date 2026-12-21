@@ -15,6 +15,8 @@ export interface DoctorReviewer {
   specialty: string;
   /** Hospital / unit name (Case 2 template). */
   hospital?: string;
+  /** Alternate unit label supplied by speciality review data. */
+  unit?: string;
   qualifications?: string;
   /** Years of experience (e.g. "20+ yrs" or "20+ years"). */
   experience?: string;
@@ -229,10 +231,10 @@ export default function MedicallyReviewedBand({
 
               <p className={styles.docRole}>
                 <span>{roleLine}</span>
-                {resolvedMode === "specialist" && activeReviewer.hospital && (
+                {resolvedMode === "specialist" && (activeReviewer.hospital || activeReviewer.unit) && (
                   <>
                     <span className={styles.metaDot} aria-hidden="true"> · </span>
-                    <span className={styles.docUnit}>{activeReviewer.hospital}</span>
+                    <span className={styles.docUnit}>{activeReviewer.hospital || activeReviewer.unit}</span>
                   </>
                 )}
               </p>

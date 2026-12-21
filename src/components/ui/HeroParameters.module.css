@@ -77,6 +77,19 @@
   .value { font-size: var(--font-size-xl); }
 }
 
+/* Swipeable: a native horizontal scroller on phones. A script rolls it until the reader touches it. */
+@media (max-width: 768px) {
+  .parameters[data-swipe] {
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .parameters[data-swipe]::-webkit-scrollbar { display: none; }
+  .parameters[data-swipe] .track:has(.group[aria-hidden]) { animation: none; }
+  .parameters[data-swipe]:focus-visible { outline: var(--space-2) solid var(--white); outline-offset: calc(-1 * var(--space-2)); }
+}
+
 @keyframes roll {
   to { transform: translateX(-50%); }
 }
