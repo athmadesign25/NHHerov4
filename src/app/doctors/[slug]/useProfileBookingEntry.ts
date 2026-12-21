@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
+import { bookingButtonOrigin, type BookingButtonOrigin } from "@/features/booking/designA/sourceReveal";
+
+export interface ProfileOpenRequest { id: number; origin?: BookingButtonOrigin }
+
 /** Clear the discovery action only after dismissal, so hydration and member changes keep the flow open. */
 export function finishProfileBookingEntry() {
   const url = new URL(window.location.href);
@@ -13,8 +17,11 @@ export function finishProfileBookingEntry() {
 
 export default function useProfileBookingEntry(bookable: boolean) {
   const intent = useSearchParams().get("startBooking");
-  const [openRequest, setOpenRequest] = useState(0);
-  const requestBooking = useCallback(() => setOpenRequest(value => value + 1), []);
+  const [openRequest, setOpenRequest] = useState<ProfileOpenRequest>();
+  const requestBooking = useCallback((button?: HTMLButtonElement) => {
+    const origin = button && bookingButtonOrigin(button);
+    setOpenRequest(previous => ({ id: (previous?.id ?? 0) + 1, origin }));
+  }, []);
 
   const opened = useRef(false);
   useEffect(() => {

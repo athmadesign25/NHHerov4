@@ -20,4 +20,5 @@
 .group[data-header-member] .row { line-height: var(--leading-snug); }
 .group[data-header-member] .name { font-size: var(--font-size-base); font-weight: 600; }
 .details { display: flex; align-items: baseline; gap: var(--space-8); white-space: nowrap; }
+.nameEnding { display: inline-flex; align-items: baseline; vertical-align: baseline; max-width: 100%; gap: var(--space-8); }
 .group[data-header-member] .description { line-height: var(--leading-normal); }

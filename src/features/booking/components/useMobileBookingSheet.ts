@@ -31,3 +31,8 @@ export function useMobileSummarySheet() {
 export function useAppointmentSheetViewport() {
   return useSyncExternalStore(slots.subscribe, slots.matches, serverSnapshot);
 }
+
+const portraitViewport = sheetViewport("(min-width: 1024px) and (min-height: 481px), (min-width: 1024px) and (pointer: fine)");
+export function useDesktopSlotViewport() {
+  return useSyncExternalStore(portraitViewport.subscribe, portraitViewport.matches, serverSnapshot);
+}
