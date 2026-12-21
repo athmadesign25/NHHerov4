@@ -1,5 +1,6 @@
 "use client";
 
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import React, { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -687,9 +688,7 @@ export default function NHSearchExperience({
   // Handle quick action pill clicks (toggle on/off)
   const handleSelectActionPill = (pill: "doctor" | "symptoms" | "checkups") => {
     if (pill === "checkups") {
-      const params = new URLSearchParams();
-      if (selectedLocation && selectedLocation !== "All") params.set("location", selectedLocation);
-      router.push(`/health-checkups${params.size ? `?${params}` : ""}`);
+      router.push(healthCatalogueEntry("package", { location: selectedLocation }));
       return;
     }
     captureOrigin();

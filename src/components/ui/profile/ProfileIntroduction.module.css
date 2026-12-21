@@ -1,0 +1,9 @@
+.text { white-space: pre-line; overflow-wrap: anywhere; }
+.biography { max-width: 75ch; }
+.biography p[hidden], .biography span[hidden] { display: none; }
+.readMore { composes: action from "../../../app/doctors/[slug]/DoctorProfileTextAction.module.css"; display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--target); margin-top: var(--space-8); padding: 0; border: 0; background: transparent; text-align: left; }
+.readMore svg { flex-shrink: 0; transition: transform var(--duration-base) var(--ease-out); }
+.readMore[aria-expanded="true"] svg { transform: rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) { .readMore, .readMore svg { transition: none; } }
+@media (forced-colors: active) { .readMore { color: LinkText; } }

@@ -1,0 +1,15 @@
+.mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--selection-checkbox-size);
+  height: var(--selection-checkbox-size);
+  border: var(--space-1) solid var(--color-text-muted);
+  border-radius: var(--space-4);
+}
+.mark[data-round] { width: var(--selection-circle-size); height: var(--selection-circle-size); border-radius: var(--radius-full); }
+.mark[data-selected] { background: var(--color-selection-indicator-bg); border-color: var(--color-selection-indicator-bg); color: var(--color-text-inverse); }
+.mark > svg { width: var(--space-14); height: var(--space-14); }
+@media (forced-colors: active) {
+  .mark[data-selected] { forced-color-adjust: none; background: Highlight; border-color: Highlight; color: HighlightText; }
+}

@@ -1,3 +1,4 @@
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import { DEFAULT_DOCTOR_DESIGN } from "../design-preview/doctorJourney";
 
 /**
@@ -134,6 +135,7 @@ export interface BuildSearchUrlOptions {
  *          // → "/search/specialities?q=cardiology"
  */
 export function buildSearchUrl({ tab, q, location }: BuildSearchUrlOptions = {}): string {
+  if (tab === "packages_tests") return healthCatalogueEntry(undefined, { q, location });
   const params = new URLSearchParams();
   if (!tab || tab === "doctors") params.set("design", DEFAULT_DOCTOR_DESIGN);
   const trimmedQuery = q?.trim();

@@ -40,7 +40,7 @@
 .textAction { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-8); min-height: calc(var(--space-40) + var(--space-4)); border: 0; padding: var(--space-8) 0; color: var(--color-primary); background: transparent; font-size: var(--font-size-sm); line-height: var(--leading-normal); font-weight: 500; cursor: pointer; }
 .empty { display: grid; justify-items: center; gap: var(--space-12); padding: var(--space-48) var(--space-16); text-align: center; }
 .empty > svg { color: var(--color-text-secondary); width: var(--space-24); height: var(--space-24); }
-.empty h2 { font-size: var(--font-size-lg); line-height: var(--leading-snug); font-weight: 600; }
+.empty h2 { min-width: 0; overflow-wrap: anywhere; font-size: var(--font-size-lg); line-height: var(--leading-snug); font-weight: 600; }
 .empty p { font-size: var(--font-size-sm); color: var(--color-text-secondary); line-height: var(--leading-body); }
 .empty > div { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-24); }
 .srOnly { position: absolute; width: var(--space-1); height: var(--space-1); overflow: hidden; clip-path: inset(50%); }
@@ -98,3 +98,13 @@
   .catalogueActions > [role="group"] { flex: 1 1 100%; }
   .catalogueActions > section { margin-left: auto; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  .chooseCentre { animation: centreIn var(--duration-slow) var(--ease-out); }
+  @keyframes centreIn { from { opacity: 0; translate: 0 var(--space-12); } }
+}
+.sectionHeading {
+  display: flex; align-items: baseline; gap: var(--space-8);
+  margin: 0 0 var(--space-16); color: var(--color-text);
+  font-size: var(--font-size-xl); line-height: var(--leading-tight);
+}
+.sectionHeading span { color: var(--color-text-secondary); font-size: var(--font-size-sm); font-weight: 500; }

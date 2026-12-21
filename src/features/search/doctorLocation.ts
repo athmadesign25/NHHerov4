@@ -18,8 +18,8 @@ type LocationResult = { city: string; error?: never } | { city?: never; error: s
 
 /** Browser permission is the only confirmation needed for location detection. */
 export async function requestDoctorCity(isCurrent: () => boolean = () => true): Promise<LocationResult> {
-  if (!window.isSecureContext || !navigator.geolocation) return { error: "Location isn’t available here. Choose a city from the location menu." };
-  const denied = "Location is blocked. Allow it in your browser’s site settings, or choose a city.";
+  if (!window.isSecureContext || !navigator.geolocation) return { error: "Location isn’t available here. Choose a city manually." };
+  const denied = "Location access is off. Choose a city manually.";
   try {
     if ((await navigator.permissions?.query({ name: "geolocation" }))?.state === "denied") return { error: denied };
   } catch { /* Request directly if permission querying is unsupported. */ }
@@ -28,11 +28,11 @@ export async function requestDoctorCity(isCurrent: () => boolean = () => true): 
     try {
       navigator.geolocation.getCurrentPosition((position) => {
         const city = suggestDoctorCity(position.coords);
-        resolve(city ? { city } : { error: "No nearby city could be matched. Choose a city from the location menu." });
+        resolve(city ? { city } : { error: "No nearby city could be matched. Choose a city manually." });
       }, (error) => resolve({ error: error.code === 1 ? denied : error.code === 3
         ? "Location took too long. Try again or choose a city."
-        : "Couldn’t find your location. Try again or choose a city." }),
+        : "Couldn’t find your city. Try again or choose a city." }),
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
-    } catch { resolve({ error: "Couldn’t access your location. Choose a city from the location menu." }); }
+    } catch { resolve({ error: "Couldn’t access your location. Choose a city manually." }); }
   });
 }

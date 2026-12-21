@@ -5,8 +5,8 @@ import { motion, useMotionValue } from "framer-motion";
 import styles from "./FilterScrollArea.module.css";
 
 /** Native scrolling with a non-layout-consuming pointer scrollbar. */
-export default function FilterScrollArea({ children, fixedHeader, label = "Filter options", className = "" }: {
-  children: ReactNode; fixedHeader?: ReactNode; label?: string; className?: string;
+export default function FilterScrollArea({ children, fixedHeader, edgeFades = false, label = "Filter options", className = "" }: {
+  children: ReactNode; fixedHeader?: ReactNode; edgeFades?: boolean; label?: string; className?: string;
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -25,7 +25,7 @@ export default function FilterScrollArea({ children, fixedHeader, label = "Filte
     const content = contentRef.current;
     const rail = railRef.current;
     if (!viewport || !content || !rail) return;
-    const sidebar = hasHeader ? null : viewport.closest("aside");
+    const sidebar = hasHeader || edgeFades ? null : viewport.closest("aside");
     const tools = sidebar?.querySelector<HTMLElement>("[data-filter-tools]");
     const page = sidebar?.closest<HTMLElement>("[data-design]");
     const toolbar = page?.querySelector<HTMLElement>("[data-d3-search-bar]");
@@ -72,6 +72,10 @@ export default function FilterScrollArea({ children, fixedHeader, label = "Filte
       const setProperty = (element: HTMLElement | null, name: string, value: string | null | undefined) => {
         if (element && value != null && element.style.getPropertyValue(name) !== value) element.style.setProperty(name, value);
       };
+      if (edgeFades) {
+        setProperty(viewport, "--scroll-above", `${Math.max(0, scrollTop)}px`);
+        setProperty(viewport, "--scroll-below", `${range - scrollTop}px`);
+      }
       if (hasHeader) {
         setProperty(viewport.parentElement, "--filter-header-height", `${headerRef.current?.offsetHeight ?? 0}px`);
         viewport.toggleAttribute("data-scrolled", scrollTop > 0);
@@ -161,7 +165,7 @@ export default function FilterScrollArea({ children, fixedHeader, label = "Filte
       sidebar?.removeAttribute("data-pinned-filter-category");
       sidebar?.removeAttribute("data-filters-scrolled");
     };
-  }, [thumbHeight, thumbY, hasHeader]);
+  }, [thumbHeight, thumbY, hasHeader, edgeFades]);
 
   const moveThumb = (event: PointerEvent<HTMLDivElement>) => {
     const viewport = viewportRef.current;
@@ -175,9 +179,9 @@ export default function FilterScrollArea({ children, fixedHeader, label = "Filte
   };
   const endDrag = () => { dragOffset.current = null; setDragging(false); };
 
-  return <div className={`${styles.area} ${className}`} data-overflow={overflow} data-dragging={dragging}>
+  return <div className={`${styles.area} ${className}`} data-edge-fades={edgeFades || undefined} data-overflow={overflow} data-dragging={dragging}>
     {hasHeader && <div ref={headerRef} className={styles.fixedHeading} data-scroll-heading>{fixedHeader}</div>}
-    <motion.div ref={viewportRef} layoutScroll className={styles.viewport} role="region" aria-label={label} data-member-list={hasHeader || undefined} tabIndex={0} data-filter-scroll-viewport data-lenis-prevent>
+    <motion.div ref={viewportRef} layoutScroll className={styles.viewport} role="region" aria-label={label} data-member-list={hasHeader || undefined} tabIndex={edgeFades && !overflow ? -1 : 0} data-filter-scroll-viewport data-lenis-prevent>
       <div ref={contentRef} className={styles.content}>{children}</div>
     </motion.div>
     <div ref={railRef} className={styles.rail} data-filter-scrollbar aria-hidden="true"

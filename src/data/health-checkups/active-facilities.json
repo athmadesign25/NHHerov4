@@ -9,7 +9,8 @@
     "address": "258/A, Bommasandra Industrial Area , Anekal Taluk, Hosur Road Bangalore, Karnataka - 560099",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1001"
+    "unitCode": "1001",
+    "photoSrc": "/emergency/hospital-121.webp"
   },
   {
     "id": "1002",
@@ -21,7 +22,8 @@
     "address": "258/A, Bommasandra Industrial Area, Hosur Road , Anekal Taluk Bangalore, Karnataka - 560099",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1002"
+    "unitCode": "1002",
+    "photoSrc": "/emergency/mazumdar-shaw.webp"
   },
   {
     "id": "1006",
@@ -33,7 +35,8 @@
     "address": "Sdm College Of Medical Science , Manjushree Nagar, Sattur Dharwad, Karnataka - 580009",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1006"
+    "unitCode": "1006",
+    "photoSrc": "/emergency/hospital-132.webp"
   },
   {
     "id": "1009",
@@ -45,7 +48,8 @@
     "address": "NT Road, Harakere Shivamogga, Karnataka - 577202",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1009"
+    "unitCode": "1009",
+    "photoSrc": "/emergency/hospital-402.webp"
   },
   {
     "id": "1011",
@@ -57,7 +61,8 @@
     "address": "Basant Health Centre Building, No-1 , 18th main (Opp.HSR Club), Sector 3, HSR Layout Bangalore, Karnataka - 560102",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1011"
+    "unitCode": "1011",
+    "photoSrc": "/emergency/hsr-hospital.webp"
   },
   {
     "id": "1014",
@@ -69,7 +74,8 @@
     "address": "CAH/1, 3rd Phase, Devanur 2nd Stage , R.S.Naidu Nagar Mysore, Karnataka - 570019",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1014"
+    "unitCode": "1014",
+    "photoSrc": "/emergency/hospital-1.webp"
   },
   {
     "id": "1020",
@@ -81,7 +87,8 @@
     "address": "",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1020"
+    "unitCode": "1020",
+    "photoSrc": "/emergency/hospital-55.webp"
   },
   {
     "id": "1029",
@@ -93,7 +100,8 @@
     "address": "634, Outer Ring Rd, 2nd Phase, TMC Layout, Banashankari 3rd Stage, Banashankari, Bengaluru, Karnataka 560085",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1029"
+    "unitCode": "1029",
+    "photoSrc": "/emergency/hospital-1974.webp"
   },
   {
     "id": "1251",
@@ -105,7 +113,8 @@
     "address": "Nr. Chakudiya Mahadev, Rakhial Cross Road , Opp. Rakhial Police Station, Rakhial Ahmedabad, Gujarat - 380023",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1251"
+    "unitCode": "1251",
+    "photoSrc": "/emergency/hospital-233.webp"
   },
   {
     "id": "1501",
@@ -117,7 +126,8 @@
     "address": "Sector 28, Kumbha Marg , Pratap Nagar, Sanganer Jaipur, Rajasthan - 302033",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1501"
+    "unitCode": "1501",
+    "photoSrc": "/emergency/hospital-378.webp"
   },
   {
     "id": "1505",
@@ -129,7 +139,8 @@
     "address": "Vasundhara Enclave , Near New Ashok Nagar Metro Station Dallupura, New Delhi, Delhi - 110096",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1505"
+    "unitCode": "1505",
+    "photoSrc": "/emergency/hospital-254.webp"
   },
   {
     "id": "1506",
@@ -141,7 +152,8 @@
     "address": "Plot 3201, Block - V , DLF Phase - III, Nathupur, Sector 24 Gurugram, Haryana - 122002",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1506"
+    "unitCode": "1506",
+    "photoSrc": "/emergency/hospital-436.webp"
   },
   {
     "id": "1753",
@@ -153,7 +165,8 @@
     "address": "NH-33, Near Pardih Chowk, Tamolia , District Saraikela Kharsawan Jamshedpur, Jharkhand - 831012",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1753"
+    "unitCode": "1753",
+    "photoSrc": "/emergency/hospital-181.webp"
   },
   {
     "id": "1754",
@@ -165,7 +178,8 @@
     "address": "New Dhamtari Road, Lalpur Near Pachpedi Naka Raipur, Chhattisgarh - 492001",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1754"
+    "unitCode": "1754",
+    "photoSrc": "/emergency/hospital-23.webp"
   },
   {
     "id": "1755",
@@ -177,7 +191,8 @@
     "address": "Tularam Bafna, Civil Hospital complex , Amingoan Guwahati, Assam - 781031",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1755"
+    "unitCode": "1755",
+    "photoSrc": "/emergency/hospital-177.webp"
   },
   {
     "id": "1760",
@@ -190,7 +205,8 @@
     "address": "78, Jessore Road ( South), Kolkata, West Bengal - 700127",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1760"
+    "unitCode": "1760",
+    "photoSrc": "/emergency/hospital-246.webp"
   },
   {
     "id": "1764",
@@ -203,7 +219,8 @@
     "address": "Podrah , Near Chunabati, Andul Road Howrah, West Bengal - 711109",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1764"
+    "unitCode": "1764",
+    "photoSrc": "/emergency/hospital-188.webp"
   },
   {
     "id": "1765",
@@ -216,7 +233,8 @@
     "address": "120/1, Andul Rd , Near Nabanna Howrah, West Bengal - 711103",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1765"
+    "unitCode": "1765",
+    "photoSrc": "/emergency/hospital-199.webp"
   },
   {
     "id": "1771",
@@ -228,7 +246,8 @@
     "address": "CS arcade, Gopala Gowda Road, opp. to Karnataka Gramina Bank, E Block, Gopala Gowda Extension, Shivamogga, Karnataka 577205",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1771"
+    "unitCode": "1771",
+    "photoSrc": "/emergency/hospital-1807.webp"
   },
   {
     "id": "2012",
@@ -240,7 +259,8 @@
     "address": "1st Floor, Haralur Main Rd, below Cult Fit, HSR Extension, Reliable Residency Layout Phase 3, Reliable Tranquil Layout, HSR Layout, Bengaluru, Karnataka 560102",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "2012"
+    "unitCode": "2012",
+    "photoSrc": "/emergency/hospital-1350.webp"
   },
   {
     "id": "2013",
@@ -265,7 +285,8 @@
     "address": "Above HDFC Bank, 83/3 Doddakannelli, Sarjapura Main Road Bangalore, Karnataka - 560035",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "2014"
+    "unitCode": "2014",
+    "photoSrc": "/emergency/hospital-1137.webp"
   },
   {
     "id": "2015",
@@ -277,7 +298,8 @@
     "address": "1st Floor, Uday House, Opposite Jain temple 4th Block, Jayanagar Bangalore, Karnataka - 560011",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "2015"
+    "unitCode": "2015",
+    "photoSrc": "/emergency/hospital-1139.webp"
   },
   {
     "id": "electronic-city",
@@ -289,7 +311,8 @@
     "address": "E-City 1 (Velankani): Shop No. 5,6,7 SJR Equinox Retail, Opp. Gate No. 3 Velankani Information Systems Pvt. Ltd Electronic City Phase – 1, Karnataka - 560100",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "3010"
+    "unitCode": "3010",
+    "photoSrc": "/emergency/hospital-1134.webp"
   },
   {
     "id": "3011",
@@ -301,7 +324,8 @@
     "address": "2nd Floor, 36, 37, Manipal County Rd, above KFC, opp. Aratt Royal Citadel, SRK Paradise Layout, Wellington Paradise, Singasandra, Bengaluru, Karnataka 560114",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "3011"
+    "unitCode": "3011",
+    "photoSrc": "/emergency/hospital-1272.webp"
   },
   {
     "id": "3012",
@@ -313,7 +337,8 @@
     "address": "459, Sector 4, HSR Layout, Bengaluru, Karnataka 560102",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "3012"
+    "unitCode": "3012",
+    "photoSrc": "/emergency/hospital-1413.webp"
   },
   {
     "id": "prestige",
@@ -325,7 +350,8 @@
     "address": "Ground floor, Cosmos Building, PRESTIGE TECH PARK, Narayana Arogyam, Outer Ring Rd, Kadubeesanahalli, Bengaluru, Karnataka 560103",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "6024"
+    "unitCode": "6024",
+    "photoSrc": "/emergency/hospital-1537.webp"
   },
   {
     "id": "6028",
@@ -337,7 +363,8 @@
     "address": "734, 5th Main Rd, Sarakki Industrial Layout, 3rd Phase, J. P. Nagar, Bengaluru, Karnataka 560078",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "6028"
+    "unitCode": "6028",
+    "photoSrc": "/emergency/hospital-1729.webp"
   },
   {
     "id": "6030",
@@ -349,7 +376,8 @@
     "address": "P.N.Towers , Site No.04, Narayana Nagar, Kanakapura Main Rd, Doddakallasandra, Uttarahalli Hobli, Bengaluru, Karnataka 560062",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "6030"
+    "unitCode": "6030",
+    "photoSrc": "/emergency/hospital-1810.webp"
   },
   {
     "id": "6530",
@@ -361,7 +389,8 @@
     "address": "1st Floor, 425/426, Chandapura- Anekal Rd, near Surya City, above Pizza hut, Iggalur, Suryanagar Phase I, Chandapura, Bengaluru, Andapura, Karnataka 560081",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "6530"
+    "unitCode": "6530",
+    "photoSrc": "/emergency/hospital-1518.webp"
   },
   {
     "id": "6538",
@@ -373,7 +402,8 @@
     "address": "Raju Plaza, No.15/14, 1st Main, ORR, Nagarbhavi, Bengaluru - 560078, Bengaluru, Karnataka 560072",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "6538"
+    "unitCode": "6538",
+    "photoSrc": "/emergency/hospital-1999.webp"
   },
   {
     "id": "centre-bangalore-narayana-clinic-banashankari-bangalore",
@@ -396,7 +426,8 @@
     "address": "124, Eastern Metropolitan Bypass , Premises No: 1489, Mukundapur Kolkata, West Bengal - 700099",
     "sourceUrl": "https://www.narayanahealth.org/health-checkups",
     "catalogueObserved": true,
-    "unitCode": "1751"
+    "unitCode": "1751",
+    "photoSrc": "/emergency/hospital-267.webp"
   },
   {
     "id": "centre-mumbai-nh-children-s-hospital-mumbai",

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import styles from "./Disclaimer.module.css";
 
@@ -23,7 +24,7 @@ export default function DisclaimerPage() {
         title="Connect with a Narayana Health Specialist Today"
         subtitle="Whether you need an in-person clinical opinion, advanced surgical evaluation, or second opinion — our 4,500+ super-specialists are here to guide you."
         primaryBtn={{ href: "/book-an-appointment", text: "Find a Specialist" }}
-        secondaryBtn={{ href: "/health-checkups", text: "Explore Health Packages" }}
+        secondaryBtn={{ href: healthCatalogueEntry("package"), text: "Explore Health Packages" }}
       />
     </div>
   );

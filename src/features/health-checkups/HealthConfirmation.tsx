@@ -1,63 +1,64 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { CalendarDays, FlaskConical, MapPin, ShieldCheck } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
-import JourneyHeading from "@/components/ui/JourneyHeading";
-import SuccessMark from "@/features/booking/shared/SuccessMark";
+import { useId, useRef } from "react";
+import BookingActionDock from "@/features/booking/shared/BookingActionDock";
+import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
+import { BookingOutcomeIntro, ConfirmationTicketSurface, NHCareDownloadStrip, confirmationStyles as styles, useMobileSummarySheet } from "@/features/booking/shared/BookingConfirmation";
+import useBookingSurfaceEntrance from "@/features/booking/shared/useBookingSurfaceEntrance";
 import type { SavedPatient } from "@/features/booking/shared/types";
-import BookingAvatar from "@/features/booking/shared/BookingAvatar";
-import { patientAvatar } from "@/features/booking/shared/patients";
-import { formatBookingDate } from "@/features/booking/shared/dates";
-import { duration, ease } from "@/lib/motion";
-import { cartRequiresSlot, money, type HealthFacility, type HealthItem } from "./catalog";
-import HealthFacilityDirections from "./HealthFacilityDirections";
-import styles from "./HealthConfirmation.module.css";
+import type { HealthFacility, HealthItem } from "./catalog";
+import HealthVisitDetails from "./HealthVisitDetails";
 import HealthPaymentDetails, { type HealthPricing } from "./HealthPaymentDetails";
 
-export interface HealthConfirmationProps {
+interface HealthBookingDetails {
   items: HealthItem[];
   pricing: HealthPricing;
   facility: HealthFacility;
   member: SavedPatient;
   date: string;
   time: string;
-  onRestart: () => void;
 }
 
-export default function HealthConfirmation({ items, facility, member, date, time, pricing, onRestart }: HealthConfirmationProps) {
-  const reduced = useReducedMotion();
-  const needsSlot = cartRequiresSlot(items);
+type HealthConfirmationProps = HealthBookingDetails & (
+  | { outcome: "confirmed"; onRestart: () => void }
+  | { outcome: "cancelled"; onReview: () => void; onRetry: () => void; busy: boolean; paymentOpen: boolean }
+);
+
+export default function HealthConfirmation(props: HealthConfirmationProps) {
+  const { items, facility, member, date, time, pricing, outcome } = props;
+  const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
-  const preparationNotes = [...new Set(items.map(item => item.preparation?.trim() ?? "").filter(Boolean))];
-  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
-  return <motion.div className={styles.confirmation} initial={reduced ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: duration.slow, ease: ease.out }}>
-    <header className={styles.header}>
-      <SuccessMark />
-      <div><JourneyHeading ref={heading} tabIndex={-1} tone="success">Your booking is confirmed</JourneyHeading><p>You’ll receive a confirmation email and SMS on your registered contact details.</p></div>
-    </header>
-    <div className={styles.sheet}>
-      <section className={styles.member} aria-labelledby="health-booked-for">
-        <h2 id="health-booked-for">Booked for</h2>
-        <div className={styles.memberRow}><BookingAvatar src={patientAvatar(member)} name={member.patient.name} colorfulInitials /><p>{member.patient.name}<span>{member.patient.age ? `${member.patient.age} ${member.patient.age === "1" ? "year" : "years"}` : ""}</span></p></div>
-      </section>
-      <div className={styles.content}>
-        <section className={styles.visit} aria-labelledby="health-visit-details">
-          <h2 id="health-visit-details">Your visit</h2>
-          <div className={styles.detail}><span className={styles.iconCircle}><MapPin size={20} aria-hidden /></span><div><span className={styles.label}>Hospital / clinic</span><p className={styles.facilityName}>{facility.name}<HealthFacilityDirections facility={facility} /></p><span className={styles.secondary}>{facility.city}</span></div></div>
-          {needsSlot && date && time ? <div className={styles.detail}><span className={styles.iconCircle}><CalendarDays size={20} aria-hidden /></span><div><span className={styles.label}>Slot date &amp; time</span><p>{formatBookingDate(date)}<span aria-hidden> · </span><span className={styles.time}>{time}</span></p></div></div>
-            : <div className={styles.noSlot}><p>No online slot was selected for these tests.</p><a href="tel:18003090309" className={styles.contactLink}>Check collection timings</a></div>}
-          {preparationNotes.length > 0 && <div className={styles.preparation}><h3>Before your visit</h3>{preparationNotes.map(note => <p key={note}>{note}</p>)}</div>}
-        </section>
-        <section className={styles.order} aria-labelledby="health-booked-items">
-          <h2 id="health-booked-items">Booked packages &amp; tests</h2>
-          <ul>{items.map(item => <li key={item.id}><span className={styles.itemIcon}><FlaskConical size={18} aria-hidden /></span><div><strong>{item.name}</strong><span>{item.kind === "package" ? (Number.isFinite(item.testCount) && item.testCount > 0 ? `${item.testCount} ${item.testCount === 1 ? "test" : "tests"} & checks` : "Health package") : "Lab test"}</span></div><span className={styles.price}>{money(item.price)}</span></li>)}</ul>
-          <HealthPaymentDetails pricing={pricing} />
-          <div className={styles.paid}><span><ShieldCheck size={16} aria-hidden />{pricing.amounts.total === 0 ? "No payment due" : "Paid online"}</span><strong>{pricing.total}</strong></div>
-        </section>
-      </div>
-      <footer className={styles.footer}><Link className={styles.primary} href="/">Back to home</Link><button className={styles.secondaryButton} type="button" onClick={onRestart}>Explore more checkups</button></footer>
+  const entrance = useBookingSurfaceEntrance();
+  const mobile = useMobileSummarySheet();
+  const home = <Link className={styles.secondary} href="/">Back to home</Link>;
+  const actions = props.outcome === "cancelled" ? <BookingActionDock label="Payment actions" context="Total payable" value={pricing.total} obscured={props.paymentOpen}>
+    <div className={styles.actionChoices}>
+      <button type="button" className={styles.secondary} onClick={props.onReview} disabled={props.busy}>Review booking</button>
+      <button type="button" className={styles.home} onClick={props.onRetry} disabled={props.busy}>Retry payment</button>
     </div>
-  </motion.div>;
+  </BookingActionDock> : mobile ? <BookingActionDock label="Checkup actions" context="Booking confirmed" obscured={false}>{home}</BookingActionDock> : home;
+  return <article className={styles.confirmation} data-outcome={outcome} data-confirmation-ticket data-booking-dock-frame aria-labelledby={`${id}-title`}>
+    <BookingOutcomeIntro outcome={outcome} showHoldTimer={false} title={outcome === "confirmed" ? "Your booking is confirmed" : "Payment not completed"} titleId={`${id}-title`} headingRef={heading}
+      description={outcome === "confirmed" ? "We’ll send the details to your registered email and phone number." : "Your selection is saved. Retry payment to confirm your checkup, or review your booking."} />
+    <div ref={entrance} className={styles.ticket} data-outcome-paper>
+      <ConfirmationTicketSurface />
+      <div className={styles.columns}>
+        <section className={styles.appointment} aria-labelledby={`${id}-visit`}>
+          <h2 className={styles.ticketHeading} id={`${id}-visit`}>Checkup details</h2>
+          <HealthVisitDetails items={items} facility={facility} member={member} date={date} time={time} />
+        </section>
+        <div className={styles.sidebar}>
+          <HealthPaymentDetails pricing={pricing} outcome={outcome}>
+            {!mobile && <div className={styles.receiptActions}>{actions}</div>}
+          </HealthPaymentDetails>
+        </div>
+      </div>
+      <div data-confirmation-tear><NHCareDownloadStrip /></div>
+    </div>
+    <div className={styles.footer}>
+      {props.outcome === "confirmed" && <button className={styles.textAction} type="button" onClick={props.onRestart}><BookingActionLabel>Explore more checkups</BookingActionLabel></button>}
+      {mobile && actions}
+    </div>
+  </article>;
 }

@@ -3,6 +3,7 @@
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import React, { useState, useMemo, useEffect, useTransition, useCallback } from "react";
 import Image from "next/image";
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import { motion, AnimatePresence } from "framer-motion";
 import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import {
@@ -40,7 +41,6 @@ const HERO_ANALYTICS_PARAMETERS = [
 ];
 
 export default function DiagnosticsLibraryPage() {
-  const [items, setItems] = useState<DiagnosticItem[]>(DIAGNOSTICS_DATA);
   const [selectedOrgan, setSelectedOrgan] = useState<string | null>(null);
   const [selectedSubFilter, setSelectedSubFilter] = useState<string>("all");
   const [selectedLetter, setSelectedLetter] = useState<string | null>(null);
@@ -48,7 +48,6 @@ export default function DiagnosticsLibraryPage() {
   // The sheet edits a draft; "Apply Filter" commits it and closes the sheet.
   const [draftOrgan, setDraftOrgan] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [isApiLoading, setIsApiLoading] = useState<boolean>(false);
   const [isPageOpening, setIsPageOpening] = useState<boolean>(true);
   const [isCallbackOpen, setIsCallbackOpen] = useState<boolean>(false);
   const [, startTransition] = useTransition();
@@ -81,40 +80,13 @@ export default function DiagnosticsLibraryPage() {
     }
   }, []);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const timer = setTimeout(async () => {
-      setIsApiLoading(true);
-      try {
-        const params = new URLSearchParams();
-        if (searchQuery.trim()) params.set("query", searchQuery.trim());
-        if (selectedOrgan) params.set("organ", selectedOrgan);
-        params.set("limit", "48");
-
-        const res = await fetch(`/api/diagnostics?${params.toString()}`, {
-          signal: controller.signal,
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success && Array.isArray(data.items)) {
-            setItems(data.items);
-          }
-        }
-      } catch (err: unknown) {
-        if ((err as Error)?.name !== "AbortError") {
-          console.error("[Diagnostics API] error:", err);
-        }
-      } finally {
-        setIsApiLoading(false);
-      }
-    }, 150);
-
-    return () => {
-      clearTimeout(timer);
-      controller.abort();
-    };
-  }, [selectedOrgan, searchQuery]);
+  const items = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+    return DIAGNOSTICS_DATA.filter(item => {
+      const text = [item.title, item.shortTitle, item.modality, item.speciality, item.summary, item.overview, item.sampleType].join(" ").toLowerCase();
+      return (!selectedOrgan || item.organ === selectedOrgan || text.includes(selectedOrgan)) && text.includes(query);
+    });
+  }, [searchQuery, selectedOrgan]);
 
   const currentOrganLabel = useMemo(() => {
     if (!selectedOrgan) return null;
@@ -242,7 +214,6 @@ export default function DiagnosticsLibraryPage() {
         onSelectLetter={setSelectedLetter}
         headingText={dynamicHeadingText}
         resultCount={displayedItems.length}
-        isApiLoading={isApiLoading}
         onResetAll={handleResetFilters}
       >
       {/* ─── 3-COLUMN CARDS GRID ──────────────────────────────────────────── */}
@@ -286,7 +257,7 @@ export default function DiagnosticsLibraryPage() {
             key="loaded-cards"
             className={styles.cardsGrid}
             initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: isApiLoading ? 0.78 : 1, y: 0 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35 }}
           >
             {displayedItems.length === 0 ? (
@@ -306,7 +277,7 @@ export default function DiagnosticsLibraryPage() {
               <AnimatePresence mode="popLayout">
                 {displayedItems.map((item, idx) => {
                   const detailUrl = `/diagnostics/${item.slug}`;
-                  const doctorsUrl = `/doctors?speciality=${encodeURIComponent(item.specialitySlug)}`;
+                  const bookingUrl = healthCatalogueEntry("test", { q: item.shortTitle });
 
                   return (
                     <motion.div
@@ -332,7 +303,7 @@ export default function DiagnosticsLibraryPage() {
                           <span>{item.turnaroundTime || "Within 30 Minutes"}</span>
                           <span>{item.preparation || "No Fasting Required"}</span>
                         </>}
-                        secondary={[{ href: doctorsUrl, label: "Book test" }]}
+                        secondary={[{ href: bookingUrl, label: "Book test" }]}
                         primary={{ href: detailUrl, label: "Test details" }}
                       />
                     </motion.div>
@@ -355,7 +326,7 @@ export default function DiagnosticsLibraryPage() {
           text: "Request a Call Back",
         }}
         secondaryBtn={{
-          href: "/health-checkups",
+          href: healthCatalogueEntry("package"),
           text: "Explore Health Packages",
         }}
         phoneText="Diagnostics Helpline: 1800 309 0309"

@@ -3,6 +3,7 @@
 import { warmClinicalImage } from "@/lib/clinicalCardImage";
 import { getMedhaImages } from "@/data/medhaLibraryImages";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
+import { healthCatalogueEntry } from "@/lib/healthCatalogueEntry";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -38,7 +39,7 @@ import {
 } from "@/components/ui/NearbyClinicalCarousels";
 import ClinicalMediaSection from "@/components/ui/ClinicalMediaSection";
 import ShareWidget from "@/components/ui/ShareWidget";
-import ProfileShare from "@/app/search/designs/d20/ProfileShare";
+import ProfileShare from "@/components/ui/profile/ProfileShare";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
 import PatientEnquiryModal from "@/components/ui/PatientEnquiryModal";
 import ProcedureInfographic from "@/components/ui/ProcedureInfographic";
