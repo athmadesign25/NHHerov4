@@ -1,0 +1,7 @@
+@media (max-width: 640px) {
+  .card {
+    --reading-card-padding: var(--space-12);
+    --reading-card-title-size: var(--font-size-base);
+  }
+  .card > a { min-height: calc(var(--space-128) * 2); }
+}

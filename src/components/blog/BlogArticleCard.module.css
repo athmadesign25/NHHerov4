@@ -278,7 +278,7 @@
   padding: var(--reading-card-inset);
 }
 .readingPreview .title {
-  font-size: var(--font-size-xl);
+  font-size: var(--reading-card-title-size, var(--font-size-xl));
   line-height: var(--leading-snug);
   -webkit-line-clamp: 3;
   line-clamp: 3;

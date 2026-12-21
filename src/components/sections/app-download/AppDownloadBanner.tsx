@@ -517,14 +517,9 @@ export default function AppDownloadBanner() {
                 position: "relative",
                 rotate: handRotation,
                 y: handY,
-                // The phone itself sits ~86px right-of-center within the
-                // hand image's own frame (the hand is centered, but the
-                // phone it's holding isn't) — shift the whole unit left by
-                // that same amount so the phone (not the image canvas)
-                // lands centered on the page. Applied here, alongside the
-                // existing rotate/y motion values, so it rides through
-                // every scroll-driven entrance/exit transform unchanged.
-                x: -86,
+                // The responsive screen anchor lives in CSS, independently
+                // of these scroll-driven transforms.
+                x: 0,
                 pointerEvents: "none",
               }}
             >

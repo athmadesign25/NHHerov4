@@ -2764,46 +2764,54 @@
   }
 }
 
-/* Landing stats on phones: the speciality heroes' sideways ticker, at the foot
-   of the hero under the search and its quick actions (24px below them), on the
-   same blurred dark fold the speciality heroes use. The desktop rail keeps
-   rotating its two groups of four. Hidden on short landscape screens, where
-   the title and the search already fill the fold. */
+/* Keep the first fold for the core CTAs; the ticker follows immediately in flow. */
 .mobileStats,
 .mobileFold { display: none; }
-@media (max-width: 768px) {
+
+@media (max-width: 1024px), (max-height: 520px) {
+  .hero {
+    --mobile-hero-min-height: calc(var(--nav-height) + var(--space-128) * 2 + var(--space-96));
+    height: auto;
+    min-height: 0;
+    padding-block-end: var(--space-24);
+  }
+  .centerWrap { height: max(100svh, var(--mobile-hero-min-height)); }
   .mobileStats {
     display: block;
-    width: 100%;
-    margin-top: calc(-1 * var(--space-24));
-    transition: opacity var(--duration-slow) var(--ease-spring), transform var(--duration-slow) var(--ease-spring);
-    /* The desktop rail's label tone. */
+    position: relative;
+    width: auto;
+    margin-inline: var(--space-16);
+    padding-block-start: var(--space-4);
+    z-index: 3;
     --hero-parameter-label: rgba(var(--white-rgb), 0.85);
     --stat-divider-color: rgba(var(--white-rgb), 0.16);
   }
-  /* HeroParameters brings its own top margin for sitting under a title; here the stack sets the gap. */
   .mobileStats [data-hero-parameters] { margin-block-start: 0; }
-
-  /* Bottom fold: dark fade plus a progressive blur, so the stats read over any frame of the video. */
   .mobileFold {
     display: block;
     position: absolute;
     inset-inline: 0;
     inset-block-end: 0;
     z-index: 2;
-    height: 42%;
+    height: calc(100% - max(100svh, var(--mobile-hero-min-height)) + var(--space-32));
     pointer-events: none;
     background: linear-gradient(to bottom,
-      transparent 0%,
+      transparent,
       rgba(var(--navy-900-rgb), 0.35) 45%,
-      rgba(var(--navy-900-rgb), 0.85) 100%);
+      rgba(var(--navy-900-rgb), 0.85));
     backdrop-filter: blur(var(--space-12));
     -webkit-backdrop-filter: blur(var(--space-12));
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), 0.6) 35%, var(--black) 70%);
-    mask-image: linear-gradient(to bottom, transparent 0%, rgba(var(--black-rgb), 0.6) 35%, var(--black) 70%);
+    mask-image: linear-gradient(to bottom, transparent, rgba(var(--black-rgb), 0.6) 35%, var(--black) 70%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, rgba(var(--black-rgb), 0.6) 35%, var(--black) 70%);
   }
 }
+
+@media (min-width: 901px) and (max-width: 1024px) {
+  .centerWrap { align-items: end; padding: var(--nav-height) var(--space-16) var(--space-40); }
+  .heroStack { width: 100%; max-width: 100%; gap: var(--space-48); transform: none; }
+  .searchAnchor { width: 100%; height: calc(var(--space-128) + var(--space-4)); margin-bottom: var(--space-24); }
+  .metricsSideWrap { display: none; }
+}
 @media (max-height: 520px) {
-  .mobileStats,
-  .mobileFold { display: none; }
+  .hero { --mobile-hero-min-height: 100svh; }
 }

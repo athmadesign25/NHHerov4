@@ -863,6 +863,14 @@
     width: var(--app-hand-width);
   }
 
+  /* The authored screen centre is 62.25% across and 37.25% down the art.
+     Keep that point on the page centre as viewport height changes its size,
+     and rotate around the screen rather than the surrounding hand canvas. */
+  .phoneWrapper {
+    translate: calc(-12.25% - var(--space-2)) 0;
+    transform-origin: calc(62.25% + var(--space-2)) calc(37.25% + var(--space-1));
+  }
+
   .trustStackPosition {
     left: var(--app-side-inset);
     margin-left: 0 !important;

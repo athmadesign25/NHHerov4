@@ -2043,14 +2043,7 @@ export const COE_SPECIALITIES = [
     video: "/Specialities icons/Nephrology.mp4",
     stats: { value: "5K+", label: "Endocrine Cases" },
   },
-  {
-    name: "Rheumatology",
-    href: "/specialities/rheumatology",
-    icon: "/Specialities icons/Gastro.svg",
-    img: "/Specialities icons/Gastroenterology.jpeg",
-    video: "/Specialities icons/Gastroenterology.mp4",
-    stats: { value: "3.5K+", label: "Rheumatology Patients" },
-  }
+
 ].map((centre) => ({
   ...centre,
   cardImage: getSpecialityMeta(centre.href.split("?")[0].split("/").pop() ?? "")?.cardImage,

@@ -63,47 +63,8 @@
   z-index: 1;
 }
 
-/* Progressive blur behind the title/eyebrow/USP row: several full-bleed
-   backdrop-blur layers, each masked to fade out at a different depth, so
-   the blur is strongest right behind the text and dissolves to nothing
-   well before the cards — no single layer has a hard edge of its own
-   (each one's own mask already fades to transparent), so the composite
-   never reads as a "cut" the way one flat blurred box would. */
-.titleBlur {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.titleBlurLayer {
-  position: absolute;
-  inset: 0;
-}
-
-.titleBlurLayer1 {
-  backdrop-filter: blur(22px);
-  -webkit-mask-image: linear-gradient(rgba(var(--black-rgb), 1) 0%, rgba(var(--black-rgb), 1) 32%, rgba(var(--black-rgb), 0) 46%);
-  mask-image: linear-gradient(rgba(var(--black-rgb), 1) 0%, rgba(var(--black-rgb), 1) 32%, rgba(var(--black-rgb), 0) 46%);
-}
-
-.titleBlurLayer2 {
-  backdrop-filter: blur(12px);
-  -webkit-mask-image: linear-gradient(rgba(var(--black-rgb), 1) 0%, rgba(var(--black-rgb), 1) 40%, rgba(var(--black-rgb), 0) 54%);
-  mask-image: linear-gradient(rgba(var(--black-rgb), 1) 0%, rgba(var(--black-rgb), 1) 40%, rgba(var(--black-rgb), 0) 54%);
-}
-
-.titleBlurLayer3 {
-  backdrop-filter: blur(6px);
-  -webkit-mask-image: linear-gradient(rgba(var(--black-rgb), 1) 0%, rgba(var(--black-rgb), 1) 48%, rgba(var(--black-rgb), 0) 62%);
-  mask-image: linear-gradient(rgba(var(--black-rgb), 1) 0%, rgba(var(--black-rgb), 1) 48%, rgba(var(--black-rgb), 0) 62%);
-}
-
-.titleBlurLayer4 {
-  backdrop-filter: blur(3px);
-  -webkit-mask-image: linear-gradient(rgba(var(--black-rgb), 1) 0%, rgba(var(--black-rgb), 1) 56%, rgba(var(--black-rgb), 0) 70%);
-  mask-image: linear-gradient(rgba(var(--black-rgb), 1) 0%, rgba(var(--black-rgb), 1) 56%, rgba(var(--black-rgb), 0) 70%);
-}
+/* The original progressive title blur is baked into the background video,
+   avoiding live backdrop filtering while the section grows. */
 
 /* Always-on decorative wash spanning the full frame: a red accent sweep
    plus a deep-navy corner glow, per the Figma spec. Full height (not
@@ -286,7 +247,8 @@
   font-size: var(--font-size-lg);
   font-weight: 500;
   line-height: normal;
-  margin: 0 0 20px;
+  /* Reserve space for the card scaling upward on hover. */
+  margin: 0 0 var(--space-40);
   will-change: transform, opacity;
 }
 
@@ -1091,7 +1053,7 @@
   .textBlock { margin-bottom: calc(-1 * var(--space-16)); }
   .title { font-size: var(--font-size-4xl); }
   .uspList { margin-top: var(--space-12); }
-  .railLabel { margin-bottom: var(--space-12); }
+  .railLabel { margin-bottom: var(--space-40); }
   .cardStack { margin-bottom: var(--space-12); }
   .packageCardCompact .packageCardContent { padding-top: var(--space-20); }
   .packageCardSlotCompact,
@@ -1120,4 +1082,33 @@
   .cardStackCompact { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: none; }
   .cardStack .packageCardSlot:last-child { grid-column: auto; max-width: none; justify-self: stretch; }
   .packageCardCompact .packageCardTitle { font-size: var(--font-size-lg); }
+}
+
+/* Content determines the minimum card height, including its action row. */
+.packageCardSlotCompact { height: auto; display: flex; }
+.packageCardCompact,
+.packageCardCompact:hover,
+.packageCardCompact:focus-visible {
+  position: relative;
+  height: auto;
+  min-height: calc(var(--space-128) + var(--space-128));
+  width: 100%;
+}
+.packageCardCompact .packageCardContent {
+  padding-block-end: var(--space-16);
+  flex: 1;
+}
+.packageCardCompact .viewDetailsLink {
+  position: relative;
+  inset: auto;
+  margin: auto var(--space-32) var(--space-20);
+  flex-shrink: 0;
+  line-height: var(--leading-normal);
+}
+@media (min-width: 1025px) and (max-height: 820px) {
+  .stickyViewport { height: auto; min-height: 100dvh; }
+  .frame { height: auto; min-height: 100dvh; }
+  .grid { min-height: 100dvh; gap: var(--space-24); }
+  .textBlock { margin-bottom: 0; }
+  .bottomStack { margin-top: var(--space-16); }
 }

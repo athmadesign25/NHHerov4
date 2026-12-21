@@ -1,0 +1,31 @@
+{
+  "tool": "Built-in image_gen",
+  "prompt": "Use case: precise-object-edit. Edit target: the attached existing emergency newsletter photograph. Faithfully enhance fine photographic detail and upscale for a premium hospital website hero. Produce one clean 2560 by 1440 landscape photograph by extending the same room or tabletop naturally to the sides; keep the exact original stethoscope, medical objects, materials, teal/blue/white colors and soft daylight. Keep all existing subjects and objects together and fully visible with realistic unchanged proportions. No added people, instruments, labels, text, logos, borders or gradients. Preserve the original photo's identity; this is a sharper wide hero version of the same image, not a new scene. Leave a quiet natural area toward the left for existing webpage text; do not bake any text into the photo.",
+  "actual_output_dimensions": {
+    "width": 1672,
+    "height": 941
+  },
+  "optimization": "WebP, quality 85; original generated PNGs and existing card photographs preserved.",
+  "assets": [
+    {
+      "source": "public/emergency/newsletter-stethoscope-desk.webp",
+      "generated_source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-951af80a-819a-464a-b532-f1cc73233f23.png",
+      "output": "public/emergency/newsletters/october-2025-hero.webp"
+    },
+    {
+      "source": "public/emergency/newsletter-clinical-bedside.webp",
+      "generated_source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-57fa7046-b8c1-47d1-9190-8e51e018dc63.png",
+      "output": "public/emergency/newsletters/january-2026-hero.webp"
+    },
+    {
+      "source": "public/emergency/newsletter-tools-tray.webp",
+      "generated_source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-364c21fe-958e-4fb0-b281-c2adbd16590b.png",
+      "output": "public/emergency/newsletters/april-2026-hero.webp"
+    },
+    {
+      "source": "public/emergency/newsletter-stethoscope-closeup.webp",
+      "generated_source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-da38ea2a-4e66-47a5-94fc-ea4db50df71b.png",
+      "output": "public/emergency/newsletters/july-2026-hero.webp"
+    }
+  ]
+}

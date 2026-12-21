@@ -35,6 +35,8 @@ type MoreFromOurBlogCarouselProps = (
   hideHeader?: boolean;
   className?: string;
   tone?: "light" | "dark";
+  layout?: "edge" | "contained";
+  renderCard?: (story: FeaturedStory) => React.ReactNode;
 }
 
 export default function MoreFromOurBlogCarousel({
@@ -47,6 +49,8 @@ export default function MoreFromOurBlogCarousel({
   hideHeader = false,
   className,
   tone = "light",
+  layout = "edge",
+  renderCard,
 }: MoreFromOurBlogCarouselProps) {
   const fallbackProgress = useMotionValue(tone === "dark" ? 0 : 1);
   const activeProgress = scrollYProgress || fallbackProgress;
@@ -170,7 +174,7 @@ export default function MoreFromOurBlogCarousel({
 
   return (
     <section
-      className={`${styles.carouselSection} ${seamless ? styles.carouselSectionSeamless : ""} ${className || ""}`}
+      className={`${styles.carouselSection} ${seamless ? styles.carouselSectionSeamless : ""} ${layout === "contained" ? styles.carouselSectionContained : ""} ${className || ""}`}
       aria-label={title}
       data-nav-theme={tone}
     >
@@ -201,7 +205,7 @@ export default function MoreFromOurBlogCarousel({
           </div>
         )}
 
-        <motion.div className={`${styles.carouselWrapper} ${edgeStyles.viewport}`} data-carousel-layout="edge"
+        <motion.div className={`${styles.carouselWrapper} ${edgeStyles.viewport}`} data-carousel-layout={layout}
           style={{
             ["--carousel-arrow-bg" as string]: navBtnBg,
             ["--carousel-arrow-border" as string]: navBtnBorder,
@@ -219,7 +223,7 @@ export default function MoreFromOurBlogCarousel({
           >
             {cards.map(item => (
               <div key={item.href} className={styles.cardItem}>
-                <LibraryPhotoCard
+                {renderCard ? renderCard(item) : <LibraryPhotoCard
                   placement="rail"
                   title={item.title}
                   category={item.category}
@@ -228,7 +232,7 @@ export default function MoreFromOurBlogCarousel({
                   badge={item.publishedDate}
                   metadata={<CardAuthor name={item.author} avatar={item.authorAvatar} />}
                   primary={{ href: item.href, label: item.action }}
-                />
+                />}
               </div>
             ))}
           </div>

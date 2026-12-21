@@ -2,7 +2,8 @@
 
 import React, { useRef, useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { cubicBezier, motion } from "framer-motion";
+import { ease } from "@/lib/motion";
 import styles from "./HealthPackages.module.css";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
 
@@ -137,12 +138,13 @@ const GROW_COMMIT_FRACTION = 0.7;
 // Returning to the section keeps cards readable instead of replaying blur.
 const AUTO_REVEAL_STAGGER_MS = 130;
 const AUTO_REVEAL_ITEM_MS = 500;
+const revealEase = cubicBezier(...ease.out);
 
-// Package card entrance: blur + grow into place, plus a small per-card
+// Package card entrance: fade + grow into place, plus a small per-card
 // vertical offset so the three don't all settle from the exact same
 // height — alternating up/down rather than a uniform slide-up.
 const CARD_SCALE_FROM = 0.85;
-const CARD_BLUR_FROM_PX = 14;
+const RAIL_COPY_BLUR_FROM_PX = 14;
 const CARD_ENTRY_Y_OFFSETS_PX = [26, -18, 22];
 
 // Mouse-follow tilt on hover: max rotation in degrees at the card's own
@@ -273,23 +275,28 @@ export default function HealthPackages() {
       railItemRefs.current.forEach((el, i) => {
         if (!el) return;
         const startMs = i * AUTO_REVEAL_STAGGER_MS;
-        const t = clamp01((elapsedMs - startMs) / AUTO_REVEAL_ITEM_MS);
+        const t = revealEase(clamp01((elapsedMs - startMs) / AUTO_REVEAL_ITEM_MS));
         const isCard = hasPackages && i >= 1 && i <= packages.length;
         const isExplore = i === railSlots.length - 1;
         if (isCard) {
+          // The reveal owns the transform until it settles. CSS hover easing
+          // must not chase every animation-frame update and add another delay.
+          if (elapsedMs < totalAutoMs) el.style.transition = "none";
+          else el.style.removeProperty("transition");
           const cardIdx = i - 1;
           const yOffset = CARD_ENTRY_Y_OFFSETS_PX[cardIdx % CARD_ENTRY_Y_OFFSETS_PX.length] * (1 - t);
           el.style.transform = `translateY(${yOffset.toFixed(2)}px) scale(${CARD_SCALE_FROM + (1 - CARD_SCALE_FROM) * t})`;
-          el.style.filter = `blur(${CARD_BLUR_FROM_PX * (1 - t)}px)`;
+          // Keep the live glass card on the compositor during its entrance.
+          el.style.filter = "none";
         } else if (isExplore) {
           el.style.transform = `scale(${CARD_SCALE_FROM + (1 - CARD_SCALE_FROM) * t})`;
-          el.style.filter = `blur(${CARD_BLUR_FROM_PX * (1 - t)}px)`;
+          el.style.filter = `blur(${RAIL_COPY_BLUR_FROM_PX * (1 - t)}px)`;
         } else {
           // "Most Booked in {city}" label — a plain blur-in, no motion
           // (used to slide in via translateX, which read as floating into
           // frame rather than simply resolving into focus).
           el.style.transform = "none";
-          el.style.filter = `blur(${CARD_BLUR_FROM_PX * (1 - t)}px)`;
+          el.style.filter = `blur(${RAIL_COPY_BLUR_FROM_PX * (1 - t)}px)`;
         }
         el.style.opacity = String(t);
       });
@@ -596,18 +603,12 @@ export default function HealthPackages() {
           <video
             ref={bgVideoRef}
             className={styles.bgVideo}
-            src="/5411341_Coll_wavebreak_People_1280x720.mp4"
+            src="/health-packages-background.mp4"
             muted
             playsInline
             aria-hidden
           />
           <div className={styles.scrimBase} aria-hidden />
-          <div className={styles.titleBlur} aria-hidden>
-            <div className={`${styles.titleBlurLayer} ${styles.titleBlurLayer1}`} />
-            <div className={`${styles.titleBlurLayer} ${styles.titleBlurLayer2}`} />
-            <div className={`${styles.titleBlurLayer} ${styles.titleBlurLayer3}`} />
-            <div className={`${styles.titleBlurLayer} ${styles.titleBlurLayer4}`} />
-          </div>
           <div className={styles.topOverlay} aria-hidden />
           <div ref={scrimDullRef} className={styles.bottomOverlay} aria-hidden />
 
