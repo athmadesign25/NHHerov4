@@ -56,7 +56,7 @@ test("a denied permission stays recoverable manually and does not trigger anothe
     permissions: { async query() { return { state: "denied" }; } },
     geolocation: { getCurrentPosition() { requested = true; } },
   }, async () => {
-    assert.match((await requestDoctorCity()).error, /blocked.*choose a city/i);
+    assert.match((await requestDoctorCity()).error, /choose a city manually/i);
     assert.equal(requested, false);
   });
 });

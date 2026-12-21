@@ -49,7 +49,7 @@ export default function HealthDetail(props: Props) {
   return <HealthDetailContent {...props} />;
 }
 
-function HealthDetailContent({ item, facility, design = DEFAULT_HEALTH_DESIGN, relatedPackages = [], cart, cartPreview, cityDetail }: Props & { cityDetail?: CityDetail; cart?: DetailCartControls; cartPreview?: HealthCartLayout }) {
+export function HealthDetailContent({ item, facility, design = DEFAULT_HEALTH_DESIGN, relatedPackages = [], cart, cartPreview, cityDetail }: Props & { cityDetail?: CityDetail; cart?: DetailCartControls; cartPreview?: HealthCartLayout }) {
   const page = useProfileFocusClearance();
   const navigation = useRef<ProfileSectionNavigation>(null);
   const visit = useContext(HealthMemberContext);
@@ -78,7 +78,7 @@ function HealthDetailContent({ item, facility, design = DEFAULT_HEALTH_DESIGN, r
   const hasPrice = Number.isFinite(item.price) && item.price >= 0;
   const hasDetailContent = about.length || groups.length || profiles.length || benefits.length || instructionGroups.length || instructions.length || extraSections.length;
   const sourceLink = officialSourceLink(item.sourceUrl);
-  const browseQuery = new URLSearchParams({ hospital: item.facilityId });
+  const browseQuery = new URLSearchParams({ hospital: item.facilityId, design });
   if (cartPreview) { browseQuery.set("design", design); browseQuery.set("cartPreview", cartPreview); }
   if (item.kind === "test") browseQuery.set("tab", "tests");
   const selectedIds = visit?.selection?.facilityId === facility.id ? visit.selection.ids : [];
@@ -123,7 +123,7 @@ function HealthDetailContent({ item, facility, design = DEFAULT_HEALTH_DESIGN, r
   const actions = cart?.purchase ?? cartAction;
   return <main ref={page} className={layout.page} data-health-profile data-detail-cart={cart ? true : undefined} data-nav-theme="light">
     <HealthProfileHero name={item.name} kind={contentLabel} subtitle={detail?.subtitle} image={image}
-      browseHref={cityDetail ? `${cityDetail.browseHref}#health-card-${encodeURIComponent(cityDetail.offer.item.id)}` : `/health-checkups?${browseQuery}${design === "11" ? `#health-card-${encodeURIComponent(item.id)}` : ""}`} shareHref={healthItemDetailHref(item, cityDetail ? design : undefined, cityDetail ? cartPreview : undefined, cityDetail?.city, cityDetail?.catalogueType)} facility={scopeLabel} city={cityDetail?.label ?? facility.city}
+      browseHref={cityDetail ? `${cityDetail.browseHref}#health-card-${encodeURIComponent(cityDetail.offer.item.id)}` : `/health-checkups?${browseQuery}${design === "11" ? `#health-card-${encodeURIComponent(item.id)}` : ""}`} shareHref={healthItemDetailHref(item, design, cartPreview, cityDetail?.city, cityDetail?.catalogueType)} facility={scopeLabel} city={cityDetail?.label ?? facility.city}
       facts={facts} price={priceBlock} action={actions(heroAction.button)} onNavigate={keyboard => navigation.current?.navigate("where-to-book", keyboard)} />
     <ProfileContent sections={availableSections.map(({ id, label }) => [id, label])} label={`${item.name} details`}
       indexAccessory={cart && <div className={styles.railCart}>{cart.summary}</div>}

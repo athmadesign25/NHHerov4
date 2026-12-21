@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import { Loader2, LocateFixed } from "lucide-react";
-import { requestDoctorCity } from "@/features/search/doctorLocation";
+import { requestNearbyNHCity } from "@/lib/cityLocation";
 import styles from "./SearchCityPicker.module.css";
 
 export function useCityLookup() {
@@ -33,7 +33,7 @@ export function useCityLookup() {
     pending.current = true;
     setBusy(true);
     setMessage("");
-    const result = await requestDoctorCity(current);
+    const result = await requestNearbyNHCity(current);
     if (generation.current !== request) return;
     pending.current = false;
     setBusy(false);

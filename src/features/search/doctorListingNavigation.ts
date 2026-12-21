@@ -1,10 +1,11 @@
 import { getDoctorLandingContext } from "./doctorLandingPages";
 import { isJourneyDesign } from "../design-preview/journeyDesigns";
-import { DEFAULT_DOCTOR_DESIGN } from "../design-preview/doctorJourney";
+import { DEFAULT_DOCTOR_DESIGN, removeDoctorPreviewParams } from "../design-preview/doctorJourney";
 
 /** Route context and visible filters must describe the same set of doctors. */
 export function doctorListingParams(pathname: string, query: string): URLSearchParams {
   const params = new URLSearchParams(query);
+  removeDoctorPreviewParams(params);
   const context = getDoctorLandingContext(pathname);
   if (context?.speciality) params.set("specialties", context.speciality.label);
   if (context?.city) {
@@ -19,6 +20,7 @@ export function doctorListingParams(pathname: string, query: string): URLSearchP
  */
 export function doctorListingUrl(pathname: string, values: URLSearchParams): string {
   const params = new URLSearchParams(values);
+  removeDoctorPreviewParams(params);
   const requestedDesign = params.get("design") ?? "";
   const design = ["d3", "d4", "d5", "d6", "d16", "d17", "d17-lite", "d18", "d19", "d20", "d21"].includes(requestedDesign) || isJourneyDesign(requestedDesign) ? requestedDesign : DEFAULT_DOCTOR_DESIGN;
   const context = getDoctorLandingContext(pathname);

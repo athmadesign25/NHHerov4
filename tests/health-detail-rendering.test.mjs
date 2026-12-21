@@ -5,12 +5,13 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToStaticMarkup as renderMarkup } from "react-dom/server";
 import ts from "typescript";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    if (specifier === "next/navigation") return { url: "test:next-navigation", shortCircuit: true };
     if (specifier === "next/image") return { url: "test:next-image", shortCircuit: true };
     const candidate = specifier.startsWith("@/") ? path.join(root, "src", specifier.slice(2))
       : specifier.startsWith(".") && context.parentURL?.startsWith(pathToFileURL(root).href) && !context.parentURL.includes("/node_modules/")
@@ -24,6 +25,8 @@ registerHooks({
     return nextResolve(specifier, context);
   },
   load(url, context, nextLoad) {
+    if (url === "test:next-navigation") return { format: "module", shortCircuit: true,
+      source: 'export const useSearchParams = () => new URLSearchParams(); export const usePathname = () => "/health-checkups"; export const useRouter = () => ({ push() {}, replace() {}, back() {} });' };
     if (url === "test:next-image") return { format: "module", shortCircuit: true,
       source: `import imageModule from ${JSON.stringify(pathToFileURL(path.join(root, "node_modules/next/image.js")).href)}; export default imageModule.default ?? imageModule;` };
     if (!url.startsWith(pathToFileURL(root).href) || url.includes("/node_modules/")) return nextLoad(url, context);
@@ -39,7 +42,9 @@ registerHooks({
   },
 });
 
-const { default: HealthDetail } = await import("../src/features/health-checkups/HealthDetail.tsx");
+const { HealthDetailContent: HealthDetail } = await import("../src/features/health-checkups/HealthDetail.tsx");
+const { default: HealthEntryGate } = await import("../src/features/health-checkups/HealthEntryGate.tsx");
+const renderToStaticMarkup = content => renderMarkup(createElement(HealthEntryGate, null, content));
 const { default: HealthItemCard } = await import("../src/features/health-checkups/HealthItemCard.tsx");
 const { default: HealthDiscoveryCard } = await import("../src/features/health-checkups/design3/HealthDiscoveryCard.tsx");
 const { default: HealthListing3 } = await import("../src/features/health-checkups/design3/HealthListing3.tsx");
@@ -106,9 +111,10 @@ test("package links require explicit membership at the same centre", () => {
   assert.doesNotMatch(text(render(item)), /Packages that include this test/);
 });
 
-test("test titles expose direct detail links with the facility identity", () => {
+test("test titles expose direct detail links with the facility identity", async () => {
   const entry = { ...item, slug: "test-name", unitCode: "1014", code: "TEST01" };
-  const markup = renderToStaticMarkup(createElement(HealthDiscoveryCard, { item: entry, selected: false, included: false, onAdd() {}, onDetails() {}, onTests() {} }));
+  const { healthItemDetailHref } = await import("../src/features/health-checkups/healthDetailTypes.ts");
+  const markup = renderToStaticMarkup(createElement(HealthDiscoveryCard, { href: healthItemDetailHref(entry, "3"), item: entry, selected: false, included: false, onAdd() {}, onDetails() {}, onTests() {} }));
   assert.ok(markup.includes('href="/health-checkups/test-name?design=3&amp;unitCode=1014&amp;code=TEST01&amp;item=test"'));
 });
 
@@ -155,7 +161,7 @@ test("direct detail entries return and add to the current listing preview", () =
   const listingLinks = [...markup.matchAll(/href="(\/health-checkups\?[^\"]*)"/g)].map(match => new URL(match[1].replaceAll("&amp;", "&"), "https://preview.example"));
   assert.ok(listingLinks.length >= 2);
   for (const link of listingLinks) {
-    assert.equal(link.searchParams.get("design"), "8");
+    assert.equal(link.searchParams.get("design"), "14");
     assert.equal(link.searchParams.get("hospital"), facility.id);
     assert.equal(link.searchParams.get("tab"), "tests");
   }
@@ -163,19 +169,19 @@ test("direct detail entries return and add to the current listing preview", () =
 });
 
 test("discovery cards show only available source information and keep selection states explicit", () => {
-  const props = { item, selected: false, included: false, onAdd() {}, onDetails() {}, onTests() {} };
+  const props = { href: "/health-checkups/test?hospital=test-centre", item, selected: false, included: false, onAdd() {}, onDetails() {}, onTests() {} };
   const sparse = renderToStaticMarkup(createElement(HealthDiscoveryCard, props));
   assert.match(text(sparse), /₹0/);
   assert.match(sparse, /lab-tests-v1/);
   assert.match(text(sparse), /Includes 1 test/);
   assert.doesNotMatch(text(sparse), /Report|Fasting|undefined|NaN/);
   const unpriced = renderToStaticMarkup(createElement(HealthDiscoveryCard, { ...props, item: { ...item, price: Number.NaN } }));
-  assert.match(unpriced, /disabled=""[^>]*aria-label="Add A long laboratory test name/);
+  assert.match(unpriced, /aria-label="Add to cart, A long laboratory test name[^>]*disabled=""/);
   assert.match(text(unpriced), /Price not listed/);
   const selected = renderToStaticMarkup(createElement(HealthDiscoveryCard, { ...props, selected: true }));
-  assert.match(selected, /aria-pressed="true"[^>]*aria-label="Remove/);
+  assert.match(selected, /aria-pressed="true"[^>]*aria-label="Added\. Remove/);
   const included = renderToStaticMarkup(createElement(HealthDiscoveryCard, { ...props, included: true }));
-  assert.match(included, /disabled=""[^>]*aria-label="[^"]*is included in your package"/);
+  assert.match(included, /aria-label="In your package[^"]*"[^>]*disabled=""/);
 });
 
 test("unified search includes both types while browse shortcuts retain cart selection", () => {
@@ -184,6 +190,7 @@ test("unified search includes both types while browse shortcuts retain cart sele
   const noop = () => {};
   const props = { cities: [{ value: "bangalore", label: "Bangalore" }], facilities: [facility], facility,
     facilityOpen: false, onOpenFacility: noop, onCloseFacility: noop, onFacility: noop,
+    catalogueHeading: { title: "Health checkups & tests", ref: { current: null } },
     catalog: [packageItem, testItem], query: "thyroid", onQuery: noop, tab: "test", onTab: noop,
     category: "All", onCategory: noop, ids: [packageItem.id], includedIds: [],
     onAdd: noop, onDetails: noop };
@@ -196,7 +203,7 @@ test("unified search includes both types while browse shortcuts retain cart sele
   assert.equal(cards.length, 2);
   for (const card of cards) assert.equal((card.match(/<img /g) ?? []).length, 1);
   const packagesOnly = renderToStaticMarkup(createElement(HealthListing3, { ...props, tab: "package" }));
-  assert.match(packagesOnly, /aria-label="Remove Thyroid health package from cart"/);
+  assert.match(packagesOnly, /aria-label="Added\. Remove Thyroid health package from cart"/);
   assert.match(packagesOnly, /<article[^>]*data-kind="test"/);
   assert.doesNotMatch(markup, /Compare|comparison/);
   const testsOnly = renderToStaticMarkup(createElement(HealthListing3, { ...props, query: "" }));
@@ -255,7 +262,7 @@ test("card facts retain source samples and distinguish test groups from their pa
 });
 
 test("packages without captured inclusions open details instead of an empty included-tests dialog", () => {
-  const markup = renderToStaticMarkup(createElement(HealthDiscoveryCard, { item: { ...item, kind: "package", requiresSlot: true }, selected: false, included: false, onAdd() {}, onDetails() {}, onTests() {} }));
+  const markup = renderToStaticMarkup(createElement(HealthDiscoveryCard, { href: "/health-checkups/test?hospital=test-centre", item: { ...item, kind: "package", requiresSlot: true }, selected: false, included: false, onAdd() {}, onDetails() {}, onTests() {} }));
   assert.match(text(markup), /View details/);
   assert.match(text(markup), /Choose a time at checkout/);
   assert.doesNotMatch(markup, /aria-haspopup="dialog"/);
