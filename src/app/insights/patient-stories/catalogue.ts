@@ -3,7 +3,7 @@ import { HOSPITALS_DATA } from "@/data/hospitalsData";
 import { journals } from "@/data/journals";
 import { patientStories, type PatientStory } from "@/data/patientStories";
 import { casesForJournal } from "../case-studies/catalogue";
-import { journalMedia, journalRelations } from "../journals/catalogue";
+import { featuredJournal, journalMedia, journalRelations, journalStories } from "../journals/catalogue";
 
 export const storyPath = "/insights/patient-stories";
 export const storyUrl = `https://www.narayanahealth.org${storyPath}`;
@@ -24,7 +24,7 @@ export function storyCards() {
     const { journal, centre, doctors, speciality } = storyTopic(story);
     return {
       title: story.title, shortTitle: story.shortTitle, slug: story.slug, summary: story.summary,
-      speciality: centre.name, organ: journal.organ, image: story.image, published: story.published, procedure: story.procedure,
+      speciality: centre.name, organ: journal.organ, image: story.image, published: story.published, detail: story.procedure,
       facets: {
         treatment: [story.treatment], procedure: [story.procedure], condition: [story.condition],
         centre: [centre.name], location: [story.location, ...(story.from ? [story.from.split(",")[0]] : [])],
@@ -37,15 +37,32 @@ export function storyCards() {
 export function learnMore(story: PatientStory, journal: ReturnType<typeof storyTopic>["journal"]): FeaturedStory[] {
   const matches = [journal, ...journals.filter(item => item.centre === journal.centre && item.slug !== journal.slug)]
     .filter(item => story.status === "sample" || item.status === "published");
-  return [
-    ...matches.map(item => ({
-      title: item.title, category: "Clinical journal", author: item.author.name, description: item.summary,
-      image: journalMedia(item).card, href: `/insights/journals/${item.slug}`, action: "Read journal",
-    })),
+  const relatedStories = journalStories(journal).filter(item => item.href !== `${storyPath}/${story.slug}`);
+  const peerStories: FeaturedStory[] = patientStories
+    .filter(item => item.slug !== story.slug && (story.status === "sample" || item.status === "published"))
+    .map(item => ({
+      title: item.shortTitle,
+      category: "Patient story",
+      href: `${storyPath}/${item.slug}`,
+      action: "Read story",
+      description: item.summary,
+      image: item.image,
+      detail: item.procedure,
+    }));
+  const combined: FeaturedStory[] = [
+    ...matches.map(featuredJournal),
     ...matches.flatMap(item => casesForJournal(item).map(study => ({
       ...study, image: journalMedia(item).figure ?? study.image,
     }))),
+    ...relatedStories,
+    ...peerStories,
   ];
+  const seen = new Set<string>();
+  return combined.filter(card => {
+    if (seen.has(card.href)) return false;
+    seen.add(card.href);
+    return true;
+  }).slice(0, 8);
 }
 
 export function storyBreadcrumbs(story?: PatientStory) {

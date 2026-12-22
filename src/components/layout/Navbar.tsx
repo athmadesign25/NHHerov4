@@ -130,7 +130,10 @@ export default function Navbar() {
   };
   const [scrolled, setScrolled] = useState(false);
   const [isVisible, setIsVisible] = useState(true);
-  const [isOverLightBackground, setIsOverLightBackground] = useState(false);
+  // Keep the logo and links legible on white article headers before the first theme probe.
+  const [isOverLightBackground, setIsOverLightBackground] = useState(() =>
+    pathname.startsWith("/insights/") && !hasHeroLogoSpotlight(pathname)
+  );
   const lastScrollY = useRef(0);
 
   useEffect(() => {

@@ -53,7 +53,7 @@ export default function AboutUsPage() {
       <main className={`${styles.mainFlowWrapper} ${controls.sectionFlow}`} data-nav-theme="light">
         <AboutTimelineSection />
         <AboutOverviewCarousel />
-        <AboutHonoursSection />
+        <AboutHonoursSection withArchive />
         <BlogCtaBanner bg="transparent" navTheme="light" sweepTitle={!reduced} />
       </main>
 

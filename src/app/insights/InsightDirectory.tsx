@@ -2,24 +2,22 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { motion } from "framer-motion";
+import type { CardCredit } from "@/components/blog/MoreFromOurBlogCarousel";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import LibraryDiscoveryDock from "@/components/ui/LibraryDiscoveryDock";
-import LibraryFilterSheet from "@/components/ui/LibraryFilterSheet";
+import SpecialityPicker from "@/app/hospitals-clinics/SpecialityPicker";
 import LibraryPhotoCard, { CardAuthor } from "@/components/ui/LibraryPhotoCard";
 import ListingHeroSection from "@/components/ui/ListingHeroSection";
-import { DEFAULT_ORGAN_FILTER_OPTIONS } from "@/components/ui/OrganSystemChipsCarousel";
-import { useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import { LIBRARY_WHITE_PAGE_VARS, useLibraryHeroBlendShrink } from "@/lib/useHeroShrink";
 import library from "@/app/treatments/TreatmentsLibrary.module.css";
 import styles from "./Directory.module.css";
 
 const pageSize = 6;
-const organChoices = [
-  ...DEFAULT_ORGAN_FILTER_OPTIONS,
-  { value: "breast", label: "Breast", shortLabel: "Breast", image: "/Specialities icons/Oncology.svg" },
-];
+const listingParents = [{ label: "Home", href: "/" }, { label: "Insights", href: "/insights" }];
 const dateFormat = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
 interface InsightCard {
@@ -36,56 +34,79 @@ interface InsightCard {
 
 const directories = {
   journals: {
-    title: "Clinical Journals", noun: "journals", singular: "Journal", id: "journal", hero: "clinical-research-lab",
-    alt: "A clinical researcher examines a specimen under a microscope.",
-    introduction: "Explore clinical research, medical innovations and expert perspectives. Discover how evidence shapes the decisions patients, families and doctors make together.",
-    placeholder: "Search journals or doctors", preview: "Sample articles and bylines pending clinical review",
+    title: "Clinical Journals", noun: "articles", singular: "Journal", id: "journal",
+    introduction: "Review clinical evidence, patient selection and treatment outcomes across specialities.",
+    placeholder: "Search journals or doctors",
+    disclaimer: "Visuals shown are illustrative representations, not actual clinical images.",
   },
   "case-studies": {
-    title: "Case Studies", noun: "case studies", singular: "Case study", id: "case-study", hero: "academics-teaching",
-    alt: "Two doctors discuss a case using a model of the heart.",
-    introduction: "Follow the decisions behind a patient’s care, from the first symptoms and investigations to treatment, recovery and follow-up.",
-    placeholder: "Search cases, conditions or procedures", preview: "Illustrative cases, teams and dates pending clinical review",
+    title: "Case Studies", noun: "cases", singular: "Case study", id: "case-study",
+    introduction: "Follow clinical decisions from initial presentation and investigations through treatment and follow-up.",
+    placeholder: "Search cases, conditions or procedures",
+    disclaimer: "Visuals shown are illustrative representations, not actual clinical or patient images.",
   },
   "patient-stories": {
-    title: "Patient Stories", noun: "patient stories", singular: "Patient story", id: "patient-story", hero: "specialities-consultation",
+    title: "Patient Stories", noun: "stories", singular: "Patient story", id: "patient-story", hero: "specialities-consultation",
     alt: "A doctor listens to a patient during a consultation.",
     introduction: "From the first consultation to the milestones that matter at home, explore how patients and their families experienced treatment and recovery.",
-    placeholder: "Search patient stories", preview: "Illustrative stories and footage. Consent and clinical review are pending.",
+    placeholder: "Search patient stories",
+    disclaimer: "Visuals shown are illustrative representations, not actual patient images.",
   },
 };
 
 type DirectoryProps = {
   collection: keyof typeof directories;
-  cards: (InsightCard & ({ author: string; avatar?: string } | { procedure: string }))[];
+  cards: (InsightCard & CardCredit)[];
   preview: boolean;
   children: ReactNode;
 };
 
-export default function InsightDirectory({ collection, cards, preview, children }: DirectoryProps) {
-  const { title, noun, singular, id, hero, alt, introduction, placeholder, preview: previewText } = directories[collection];
+function StoryListing({ children }: Pick<DirectoryProps, "children">) {
+  const { pageMotionStyle } = useLibraryHeroBlendShrink();
+  const { title, introduction, hero, alt } = directories["patient-stories"];
+  return (
+    <motion.div className={library.pageContainer} style={pageMotionStyle}>
+      <ListingHeroSection
+        id="patient-stories"
+        breadcrumbs={listingParents} ancestorsOnly
+        title={title}
+        titleSweepMs={1200}
+        subtext={introduction}
+        rightFocal
+        backgroundImage={`/images/heroes/${hero}.webp`}
+        mobileBackgroundImage={`/images/heroes/${hero}-mobile.webp`}
+        imageAlt={alt}
+        fullFoldBelowId="patient-stories-directory"
+      />
+      {children}
+    </motion.div>
+  );
+}
+
+export default function InsightDirectory({ collection, cards, children }: DirectoryProps) {
+  const { title, noun, singular, id, introduction, placeholder, disclaimer } = directories[collection];
   const stories = collection === "patient-stories";
   const path = `/insights/${collection}`;
   const directoryId = `${collection}-directory`;
-  const { pageMotionStyle } = useLibraryHeroBlendShrink();
   const params = useSearchParams();
-  const [showOrgans, setShowOrgans] = useState(false);
   const query = params.get("q") ?? "";
-  const organs = organChoices.filter(option => cards.some(card => card.organ === option.value));
-  const activeOrgan = stories ? undefined : organs.find(option => option.value === params.get("organ"));
-  const selectedOrgan = activeOrgan?.value ?? null;
+  const specialities = stories ? [] : [...new Set(cards.map(card => card.speciality))].sort();
+  const requestedSpecialities = params.getAll("speciality");
+  const selected = specialities.filter(name => requestedSpecialities.includes(name));
   const letterParam = params.get("letter")?.toUpperCase();
   const selectedLetter = letterParam && /^[A-Z]$/.test(letterParam) ? letterParam : null;
   const keywords = query.trim().toLowerCase().split(/\s+/);
   const candidates = cards.filter(card => {
-    const text = [card.title, card.shortTitle, card.summary, card.organ, ...Object.values(card.facets).flat()].join(" ").toLowerCase();
+    const text = [card.title, card.shortTitle, card.summary, card.speciality, card.organ, ...Object.values(card.facets).flat()].join(" ").toLowerCase();
     return keywords.every(word => text.includes(word));
   });
-  const matches = candidates.filter(card => !selectedOrgan || card.organ === selectedOrgan);
+  const counts = new Map<string, number>();
+  for (const card of candidates) counts.set(card.speciality, (counts.get(card.speciality) ?? 0) + 1);
+  const matches = candidates.filter(card => !selected.length || selected.includes(card.speciality));
   const letters = new Set(matches.map(item => item.shortTitle[0].toUpperCase()));
   const sorted = matches.filter(item => !selectedLetter || item.shortTitle[0].toUpperCase() === selectedLetter)
     .sort((first, second) => second.published.localeCompare(first.published));
-  const subject = activeOrgan ? `${activeOrgan.label} ${noun}` : query.trim() ? `Matching ${noun}` : `All ${noun}`;
+  const subject = selected.length === 1 ? `${selected[0]} ${noun}` : selected.length || query.trim() ? `Matching ${noun}` : `All ${noun}`;
   const heading = selectedLetter ? `${subject} starting with ${selectedLetter}` : subject;
   const pages = Math.ceil(sorted.length / pageSize);
   const requestedPage = Number(params.get("page"));
@@ -108,13 +129,15 @@ export default function InsightDirectory({ collection, cards, preview, children 
     }
   }
 
-  function update(changes: Record<string, string | null>) {
+  function update(changes: Record<string, string | string[] | null>) {
     const url = new URL(window.location.href);
     url.searchParams.delete("page");
+    url.searchParams.delete("organ");
     url.hash = "";
     for (const [name, value] of Object.entries(changes)) {
-      if (value) url.searchParams.set(name, value);
-      else url.searchParams.delete(name);
+      url.searchParams.delete(name);
+      if (Array.isArray(value)) value.forEach(item => url.searchParams.append(name, item));
+      else if (value) url.searchParams.set(name, value);
     }
     showResults(url);
   }
@@ -125,41 +148,29 @@ export default function InsightDirectory({ collection, cards, preview, children 
 
   function pageUrl(number: number) {
     const search = new URLSearchParams(params.toString());
+    search.delete("organ");
     if (number > 1) search.set("page", String(number));
     else search.delete("page");
     return `${path}${search.size ? `?${search}` : ""}#${directoryId}`;
   }
 
-  return (
-    <motion.div className={library.pageContainer} style={pageMotionStyle}>
-      <ListingHeroSection
-        id={collection}
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Insights", href: "/insights" }, { label: title }]}
-        title={title}
-        titleSweepMs={1200}
-        subtext={introduction}
-        parameters={[
-          { value: String(cards.length), label: collection === "journals" ? "Journals" : title },
-          { value: String(new Set(cards.map(item => item.speciality)).size), label: "Specialities" },
-          { value: String(new Set(cards.flatMap(item => item.facets.procedure)).size), label: "Procedures" },
-        ]}
-        rightFocal
-        backgroundImage={`/images/heroes/${hero}.webp`}
-        mobileBackgroundImage={`/images/heroes/${hero}-mobile.webp`}
-        imageAlt={alt}
-        fullFoldBelowId={directoryId}
-      />
+  const directory = (
+    <>
       <LibraryDiscoveryDock
-        id={directoryId} followsHero currentTitle={title} parentLabel="Insights" parentHref="/insights"
+        id={directoryId} followsHero={stories} currentTitle={title} parentLabel="Insights" parentHref="/insights"
         searchPlaceholder={placeholder} searchAriaLabel={`Search ${title.toLowerCase()}`}
         searchQuery={query} onSearchChange={q => update({ q, letter: null })} gradId={`${id}-search-gradient`}
-        showOrgans={!stories}
-        organOptions={organs} selectedOrgan={selectedOrgan} onClearOrgan={() => update({ organ: null, letter: null })}
-        onToggleOrgan={organ => update({ organ: organ === selectedOrgan ? null : organ, letter: null })}
-        onOpenMobileFilters={() => setShowOrgans(true)}
+        showOrgans={false} hasAdditionalFilters={selected.length > 0}
+        searchFilter={!stories && (
+          <SpecialityPicker options={specialities} selected={selected} counts={counts}
+            organs={[]} organ={null} organPatterns={{}} countHeading={collection === "journals" ? "Journals" : "Cases"}
+            countResults={values => values.length
+              ? values.reduce((sum, value) => sum + (counts.get(value) ?? 0), 0) : candidates.length}
+            onApply={values => update({ speciality: values, letter: null })} />
+        )}
         availableLetters={letters} selectedLetter={selectedLetter} onSelectLetter={letter => update({ letter })}
         headingText={heading} resultCount={sorted.length} onResetAll={reset}
-        headingDescription={preview ? `Editorial preview · ${previewText}` : undefined}
+        headingDescription={disclaimer}
       >
         <div id={`${id}-results`} className={styles.results}>
           <div className={styles.cards}>
@@ -167,7 +178,7 @@ export default function InsightDirectory({ collection, cards, preview, children 
               <LibraryPhotoCard key={card.slug} title={card.shortTitle} category={card.speciality} image={card.image}
                 description={card.summary} showMobileMetadata
                 badge={<time dateTime={card.published}>{dateFormat.format(new Date(card.published))}</time>}
-                metadata={"author" in card ? <CardAuthor name={card.author} avatar={card.avatar} /> : <span>{card.procedure}</span>}
+                metadata={"author" in card ? <CardAuthor name={card.author} avatar={card.authorAvatar} /> : <span>{card.detail}</span>}
                 primary={{ href: `${path}/${card.slug}`, label: stories ? "Read story" : `Read ${singular.toLowerCase()}` }} />
             ))}
             {!visible.length && (
@@ -190,11 +201,19 @@ export default function InsightDirectory({ collection, cards, preview, children 
       <BlogCtaBanner bg="transparent" title="Discuss your options with a specialist"
         subtitle="Bring your questions and reports to an appointment with a Narayana Health doctor."
         primaryBtn={{ href: "/book-an-appointment", text: "Book an Appointment" }} secondaryBtn={{ href: "/doctors", text: "Find a Doctor" }} />
-      <ClinicalFloatingSideActions conditionTitle={title} />
-      {showOrgans && <LibraryFilterSheet title="Filter by organ system" allLabel="All organ systems"
-        options={organs.map(option => ({ ...option, count: candidates.filter(card => card.organ === option.value).length }))}
-        allCount={candidates.length} selected={selectedOrgan} onSelect={organ => update({ organ, letter: null })}
-        onDismiss={() => setShowOrgans(false)} />}
-    </motion.div>
+      {stories && <ClinicalFloatingSideActions conditionTitle={title} />}
+    </>
+  );
+
+  if (stories) return <StoryListing>{directory}</StoryListing>;
+  return (
+    <div style={LIBRARY_WHITE_PAGE_VARS} className={styles.clinical} data-nav-theme="light">
+      <header className={styles.intro} id={collection}>
+        <Breadcrumbs theme="light" placement="page-heading" items={listingParents} ancestorsOnly />
+        <h1>{title}</h1>
+        <p>{introduction}</p>
+      </header>
+      {directory}
+    </div>
   );
 }

@@ -27,6 +27,7 @@ export interface ListingHeroCta {
 
 export interface ListingHeroSectionProps {
   breadcrumbs: Array<{ label: string; href?: string }>;
+  ancestorsOnly?: boolean;
   title: string | string[];
   titleSweepMs?: number;
   subtext: string | React.ReactNode;
@@ -64,6 +65,7 @@ function ShrinkingListingHero(props: ListingHeroSectionProps) {
 
 function ListingHeroContent({
   breadcrumbs,
+  ancestorsOnly,
   title,
   titleSweepMs = 2400,
   subtext,
@@ -208,7 +210,7 @@ function ListingHeroContent({
           {/* Breadcrumbs */}
           {breadcrumbs && breadcrumbs.length > 0 && (
             <div className={styles.breadcrumbsContainer}>
-              <Breadcrumbs items={breadcrumbs} theme={heroTheme} />
+              <Breadcrumbs items={breadcrumbs} theme={heroTheme} ancestorsOnly={ancestorsOnly} />
             </div>
           )}
 

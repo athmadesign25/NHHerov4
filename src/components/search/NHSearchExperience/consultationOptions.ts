@@ -6,7 +6,7 @@ import type { DoctorCardData, SearchResultsData } from "./searchData";
 export interface ConsultationOptions {
   description: string;
   video: DoctorCardData[];
-  cities: { name: string; doctors: DoctorCardData[] }[];
+  cities: { name: string; doctors: DoctorCardData[]; distanceKm?: number }[];
   preview: boolean;
 }
 
@@ -146,8 +146,10 @@ export function consultationResults(
     group.set(key, doctor);
     byCity.set(city, group);
   }
-  const cities = [...byCity].map(([name, doctors]) => ({ name, doctors: [...doctors.values()] }))
-    .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name));
+  const cities = [...byCity].map(([name, doctors]) => {
+    const km = rank(name);
+    return { name, doctors: [...doctors.values()], distanceKm: Number.isFinite(km) && km >= 0 ? km : undefined };
+  }).sort((a, b) => (a.distanceKm ?? Infinity) - (b.distanceKm ?? Infinity) || a.name.localeCompare(b.name));
   const videoDoctors = [...video.values()].sort((a, b) => rank(a.city) - rank(b.city));
   const label = requestedSpecialist(query)?.label;
   const reason = label

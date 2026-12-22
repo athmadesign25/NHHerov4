@@ -1,9 +1,10 @@
 "use client";
 
 import { useAboutReducedMotion } from "./useAboutReducedMotion";
-import Image from "next/image";
-import { Fragment, useRef, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
+import { Fragment, useRef, useState, type CSSProperties, type KeyboardEvent, type RefObject } from "react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
+import AboutHonourMedal from "./AboutHonourMedal";
+import AboutHonoursArchive from "./AboutHonoursArchive";
 import { useMedalOrbit } from "./useMedalOrbit";
 import { useInView } from "framer-motion";
 import { ABOUT_HONOURS_ITEMS, type AboutHonourItem } from "@/data/aboutUsData";
@@ -17,31 +18,22 @@ function FallingWords({ text }: { text: string }) {
 
 type MedalItem = Pick<AboutHonourItem, "id" | "title" | "summary" | "unitLocation" | "badgeImage"> & { year?: string };
 
-function MedalFace({ item }: { item: MedalItem }) {
-  return (
-    <div className={styles.medal}>
-      <div className={styles.face} data-wordmark={!item.badgeImage}>
-        {item.badgeImage ? (
-          <Image src={item.badgeImage} alt=""
-            width={280} height={280} sizes="(max-width: 768px) 36vw, 230px" className={styles.mark} />
-        ) : (
-          <div className={styles.stageMark} aria-hidden="true">
-            <span>HIMSS AMAM</span><strong>6</strong><span>Stage</span>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-export default function AboutHonoursSection({ sectionRef, items, heading = "Honours and Recognition", centeredHeading = false }: {
-  sectionRef?: RefObject<HTMLElement | null>; items?: MedalItem[]; heading?: string; centeredHeading?: boolean;
+export default function AboutHonoursSection({
+  sectionRef, items, heading = "Honours and Recognition", centeredHeading = false, withArchive = false,
+}: {
+  sectionRef?: RefObject<HTMLElement | null>;
+  items?: MedalItem[];
+  heading?: string;
+  centeredHeading?: boolean;
+  withArchive?: boolean;
 }) {
   const honours = items ?? ABOUT_HONOURS_ITEMS;
+  const [activeYear, setActiveYear] = useState<string | null>(null);
+  const headingAbove = centeredHeading || withArchive;
   const internalRef = useRef<HTMLElement>(null);
   const ref = sectionRef ?? internalRef;
   const tabs = useRef<HTMLDivElement>(null);
-  const visible = useInView(ref, { amount: 0.22 });
+  const visible = useInView(withArchive ? tabs : ref, { amount: 0.22 }) && activeYear === null;
   const reduced = useAboutReducedMotion();
   const { medals, index, select, running, setKeyboard } =
     useMedalOrbit(honours.length, tabs, visible, reduced);
@@ -63,15 +55,19 @@ export default function AboutHonoursSection({ sectionRef, items, heading = "Hono
 
   return (
     <section id="honours" ref={ref} data-single={honours.length === 1 || undefined} aria-labelledby="honours-title" data-nav-theme="light"
-      data-visible={visible} data-running={running} className={styles.section}>
+      data-visible={visible} data-running={running} data-archive={withArchive || undefined} className={styles.section}>
       <div className={styles.stage}>
         <div className={styles.inner}>
-          {centeredHeading && (
+          {headingAbove && (
             <h2 id="honours-title" className={`${styles.heading} ${styles.headingCentered}`}>
               {reduced ? heading : <TextSweepEffect words={[heading]} finalColor="var(--navy-900)" sweepMs={1200} />}
             </h2>
           )}
-          <div className={styles.showcase}>
+          {withArchive && <AboutHonoursArchive activeYear={activeYear} onChange={setActiveYear} />}
+          <div className={styles.showcase} inert={activeYear !== null}
+            id={withArchive ? "honours-panel-Highlights" : undefined}
+            role={withArchive ? "tabpanel" : undefined}
+            aria-labelledby={withArchive ? "honours-tab-Highlights" : undefined}>
             <div className={styles.art} role="tablist" aria-label="Choose an award" ref={tabs} data-lenis-prevent-wheel
               onFocus={event => setKeyboard(event.target.matches(":focus-visible"))}
               onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setKeyboard(false); }}
@@ -114,13 +110,13 @@ export default function AboutHonoursSection({ sectionRef, items, heading = "Hono
                     data-slot={i === index ? 0 : medals[i].home} role="tab" type="button" aria-label={item.title} title={item.title}
                     aria-selected={i === index} aria-controls={`story-${item.id}`} tabIndex={i === index ? 0 : -1}
                     onClick={() => { setKeyboard(false); select(i); }} onKeyDown={event => handleKey(event, i)}>
-                    <MedalFace item={item} />
+                    <AboutHonourMedal badgeImage={item.badgeImage} />
                   </button>
                 ))}
               </div>
             </div>
             <div className={styles.details}>
-              {!centeredHeading && (
+              {!headingAbove && (
                 <h2 id="honours-title" className={styles.heading}>
                   {reduced ? heading : <TextSweepEffect words={[heading]} finalColor="var(--navy-900)" sweepMs={1200} />}
                 </h2>

@@ -15,7 +15,7 @@ function getCoEHref(slug: string): string {
   return `/centre-of-excellence/${slug}`;
 }
 
-export default function CentreOfExcellenceCard({ spec, sizes = "(max-width: 768px) 100vw, (max-width: 1100px) 50vw, 33vw" }: { spec: SpecialityMeta; sizes?: string }) {
+export default function CentreOfExcellenceCard({ spec, showBadge = true, sizes = "(max-width: 768px) 100vw, (max-width: 1100px) 50vw, 33vw" }: { spec: SpecialityMeta; sizes?: string; showBadge?: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isHovered, setIsHovered] = useState(false);
 
@@ -65,12 +65,14 @@ export default function CentreOfExcellenceCard({ spec, sizes = "(max-width: 768p
       )}
       <div className={styles.cardOverlay} />
 
-      <div className={styles.cardTopBadges}>
-        <span className={styles.cardCoEBadge}>
-          <Star size={13} strokeWidth={2} aria-hidden="true" />
-          <span>Centre of Excellence</span>
-        </span>
-      </div>
+      {showBadge && (
+        <div className={styles.cardTopBadges}>
+          <span className={styles.cardCoEBadge}>
+            <Star size={13} strokeWidth={2} aria-hidden="true" />
+            <span>Centre of Excellence</span>
+          </span>
+        </div>
+      )}
 
       <div className={styles.cardTextWrap}>
         {spec.stat && (

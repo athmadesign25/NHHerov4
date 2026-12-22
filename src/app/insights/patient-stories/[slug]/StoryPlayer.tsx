@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Captions, Pause, Play, Volume2, VolumeX, X } from "lucide-react";
+import Image from "next/image";
+import { Captions, Maximize, Minimize, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import type { StoryVideo } from "@/data/patientStories";
-import hero from "@/components/ui/DetailHeroLink.module.css";
 import captions from "@/components/sections/patient-stories/PatientStories.module.css";
 import styles from "./StoryPlayer.module.css";
 
@@ -27,9 +27,14 @@ function StoryCaption({ cues, time, duration }: { cues: StoryVideo["captions"]; 
   );
 }
 
-export default function StoryPlayer({ film, title, silent }: { film: StoryVideo; title: string; silent: boolean }) {
-  const trigger = useRef<HTMLButtonElement>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
+interface PlayerProps {
+  film?: StoryVideo;
+  poster: string;
+  title: string;
+  silent: boolean;
+}
+
+export default function StoryPlayer({ film, poster, title, silent }: PlayerProps) {
   const stage = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const [started, setStarted] = useState(false);
@@ -40,96 +45,73 @@ export default function StoryPlayer({ film, title, silent }: { film: StoryVideo;
   const [duration, setDuration] = useState(0);
   const [failed, setFailed] = useState(false);
 
+  const [fullscreen, setFullscreen] = useState(false);
+  const [canExpand, setCanExpand] = useState(false);
+
   useEffect(() => {
-    const element = stage.current;
-    function onFullscreenChange() {
-      if (!document.fullscreenElement && dialog.current?.open) dialog.current.close();
+    setCanExpand(document.fullscreenEnabled);
+    function syncFullscreen() {
+      setFullscreen(document.fullscreenElement === stage.current);
     }
-    element?.addEventListener("fullscreenchange", onFullscreenChange);
-    return () => element?.removeEventListener("fullscreenchange", onFullscreenChange);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
   }, []);
 
-  function start() {
+  function toggle() {
     const player = video.current;
     if (!player) return;
-    setFailed(false);
+    if (!player.paused) return player.pause();
     void player.play().catch(error => {
       if (error.name !== "AbortError") setFailed(true);
     });
   }
 
-  function open() {
-    dialog.current?.showModal();
-    stage.current?.focus({ preventScroll: true });
-    // The full-viewport dialog also works on browsers without element fullscreen.
-    void stage.current?.requestFullscreen?.().catch(() => {});
-    if (video.current) video.current.currentTime = 0;
-    setTime(0);
-    setShowCaptions(true);
-    start();
-  }
-
-  async function stop() {
-    video.current?.pause();
-    setStarted(false);
-    if (document.fullscreenElement === stage.current) await document.exitFullscreen().catch(() => {});
-    if (!dialog.current?.open) trigger.current?.focus({ preventScroll: true });
-  }
-
-  function toggle() {
-    if (video.current?.paused) start();
-    else video.current?.pause();
+  function toggleFullscreen() {
+    if (fullscreen) void document.exitFullscreen().catch(() => {});
+    else void stage.current?.requestFullscreen().catch(() => setCanExpand(false));
   }
 
   return (
-    <>
-      <button ref={trigger} type="button" className={hero.heroButton} onClick={open} aria-haspopup="dialog">
-        <Play size={18} fill="currentColor" aria-hidden="true" />Play video
-      </button>
-      <dialog ref={dialog} className={styles.dialog} aria-label={title} onClose={stop} data-lenis-prevent
-        onKeyDown={event => {
-          if (event.key === "Escape") dialog.current?.close();
-          if (event.code === "Space" && event.target === stage.current) {
-            event.preventDefault();
-            toggle();
-          }
-        }}>
-        <div className={styles.stage} ref={stage} tabIndex={-1}>
-          <video aria-label={title} ref={video} src={film.src} playsInline preload="none" muted={muted}
-            onLoadedMetadata={event => setDuration(event.currentTarget.duration)}
-            onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
-            onPlaying={() => { setStarted(true); setPlaying(true); }}
-            onPause={() => setPlaying(false)} onEnded={() => dialog.current?.close()}
-            onClick={toggle} />
-          <button className={styles.close} aria-label="Close video" onClick={() => dialog.current?.close()}>
-            <X aria-hidden="true" />
-          </button>
-          {failed && <p role="alert">Video unavailable. You can read the transcript below the film.</p>}
-          {started && (
-            <div className={styles.bottom}>
-              {showCaptions && <StoryCaption cues={film.captions} time={time} duration={duration} />}
-              <div className={styles.controls}>
-                <button type="button" aria-label={playing ? "Pause video" : "Play video"} onClick={toggle}>
-                  {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-                </button>
-                <span role="timer">{clock(time)} / {clock(Math.round(duration))}</span>
-                <input aria-label="Video position" type="range" min={0} max={duration} step="0.1" value={time}
-                  aria-valuetext={`${clock(time)} of ${clock(Math.round(duration))}`}
-                  onChange={event => {
-                    if (video.current) video.current.currentTime = event.target.valueAsNumber;
-                    setTime(event.target.valueAsNumber);
-                  }} />
-                {!silent && <button aria-label={muted ? "Unmute video" : "Mute video"} onClick={() => setMuted(!muted)}>
-                  {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
-                </button>}
-                <button aria-label="Captions" aria-pressed={showCaptions} onClick={() => setShowCaptions(!showCaptions)}>
-                  <Captions aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          )}
+    <div className={styles.stage} ref={stage}>
+      {(!started || failed) && <Image src={poster} alt={film && !failed ? "" : title} fill
+        sizes="(max-width: 1024px) 94vw, (max-width: 1440px) 50vw, 900px" />}
+      {film && !failed && <>
+        <video aria-label={title} ref={video} src={film.src} playsInline preload="none" muted={muted}
+          onLoadedMetadata={event => setDuration(event.currentTarget.duration)}
+          onTimeUpdate={event => setTime(event.currentTarget.currentTime)}
+          onPlaying={() => { setStarted(true); setPlaying(true); }}
+          onPause={() => setPlaying(false)} onError={() => setFailed(true)}
+          onClick={toggle} />
+        <div className={started ? styles.bottom : styles.start}>
+          {started && showCaptions && <StoryCaption cues={film.captions} time={time} duration={duration} />}
+          <div className={styles.controls}>
+            <button type="button" aria-label={playing ? "Pause video" : "Play video"} onClick={toggle}>
+              {playing ? <Pause aria-hidden="true" /> : <Play fill="currentColor" aria-hidden="true" />}
+            </button>
+            {started && <>
+              <span role="timer">{clock(time)} / {clock(Math.round(duration))}</span>
+              <input aria-label="Video position" type="range" min={0} max={duration} step="0.1" value={time}
+                aria-valuetext={`${clock(time)} of ${clock(Math.round(duration))}`}
+                onChange={event => {
+                  if (video.current) video.current.currentTime = event.target.valueAsNumber;
+                  setTime(event.target.valueAsNumber);
+                }} />
+              {!silent && <button type="button" aria-label={muted ? "Unmute video" : "Mute video"} onClick={() => setMuted(!muted)}>
+                {muted ? <VolumeX aria-hidden="true" /> : <Volume2 aria-hidden="true" />}
+              </button>}
+              {!!film.captions.length && <button type="button" aria-label="Captions" aria-pressed={showCaptions} onClick={() => setShowCaptions(!showCaptions)}>
+                <Captions aria-hidden="true" />
+              </button>}
+            </>}
+          </div>
         </div>
-      </dialog>
-    </>
+      </>}
+      {failed && <p role="alert">Video unavailable. You can continue reading below.</p>}
+      {canExpand && started && (!failed || fullscreen) &&
+        <button type="button" className={styles.expand} onClick={toggleFullscreen}
+          aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}>
+          {fullscreen ? <Minimize aria-hidden="true" /> : <Maximize aria-hidden="true" />}
+        </button>}
+    </div>
   );
 }

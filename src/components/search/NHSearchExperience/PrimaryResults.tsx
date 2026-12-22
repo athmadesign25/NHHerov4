@@ -1,31 +1,13 @@
 "use client";
 
-import { doctorCardBookingHref, doctorCardProfileHref } from "@/features/search/doctorCardProfile";
 import React, { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import {
-  ArrowRight,
-  Briefcase,
-  MapPin,
-  Video,
-  RefreshCw,
-  SearchX,
-  AlertCircle,
-  Heart,
-  Activity,
-  Brain,
-  User,
-  Shield,
-  Stethoscope,
-  PhoneCall,
-  Sparkles
-} from "lucide-react";
+import { ArrowRight, RefreshCw } from "lucide-react";
 import { NH_HELPLINE } from "@/lib/contact";
 import styles from "./NHSearchExperience.module.css";
 import { DoctorCardData, ProximityTier } from "./searchData";
-import { cityInHospitalName } from "./consultationOptions";
+import SearchDoctorCard from "./SearchDoctorCard";
 import PulseAIAvatar from "./PulseAIAvatar";
 
 interface PrimaryResultsProps {
@@ -45,11 +27,6 @@ interface PrimaryResultsProps {
   errorMessage?: string;
   onRetry?: () => void;
   onSelectSpecialty?: (specialty: string) => void;
-}
-
-function formatExperienceText(exp: string): string {
-  const cleaned = exp.replace(/\s+(?:of )?experience$/i, "").replace(/years?/i, "yrs").trim();
-  return `${cleaned} of experience`;
 }
 
 export default function PrimaryResults({
@@ -232,7 +209,6 @@ export default function PrimaryResults({
   }
 
   const isSingleDoctor = doctors.length === 1;
-  const DoctorName = visitMode === "video" ? "h4" : "h3";
 
   return (
     <div className={styles.primaryResultsSection}>
@@ -283,91 +259,16 @@ export default function PrimaryResults({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
       >
-          {displayDoctors.map((doc) => {
-            const isLongName = doc.name.length > 18;
-            const isVcDoctor = visitMode ? visitMode === "video" :
-              doc.consultationType === "video" || isVideoContext || Boolean(doc.isVideoConsult);
-            const selectedMode = visitMode ?? (isVcDoctor ? "video" : undefined);
-            const profileHref = doctorCardProfileHref(doc, selectedLocation, selectedMode);
-            const bookingHref = doctorCardBookingHref(doc, selectedLocation, selectedMode);
-            const hospitalLabel = visitMode && doc.city && !cityInHospitalName(doc.hospital)
-              ? [doc.hospital, doc.city].filter(Boolean).join(", ")
-              : doc.hospital;
-
-            return (
-              <div
-                key={doc.id}
-                className={`${styles.refDoctorCard} ${isSingleDoctor ? styles.refDocCardSingle : ""}`}
-              >
-                <Link
-                  href={profileHref}
-                  className={styles.refDocCardProfileLink}
-                  aria-label={`View profile of ${doc.name}`}
-                />
-
-                {/* Full background doctor photo spanning entire card */}
-                <Image
-                  src={doc.image}
-                  alt={doc.name}
-                  fill
-                  sizes={isSingleDoctor ? "(max-width: 640px) 90vw, 580px" : "(max-width: 560px) 90vw, (max-width: 1024px) 45vw, 320px"}
-                  className={styles.refDocFullImage}
-                  draggable={false}
-                />
-
-                {/* Video Consult Tag at Top Right (Minimal Icon Only) */}
-                {isVcDoctor && (
-                  <div
-                    className={styles.refDocVideoTag}
-                    title="Video consultation available"
-                    aria-label="Video consultation available"
-                  >
-                    <Video size={13} strokeWidth={2.0} className={styles.refDocVideoIcon} />
-                  </div>
-                )}
-
-                {/* Doctor Information directly over the gradient overlay at the bottom */}
-                <div className={styles.refDocOverlayContent}>
-                  <div className={styles.refDocBottomFlex}>
-                    {/* Left Column: Name, Specialty, Experience, Hospital */}
-                    <div className={styles.refDocTextCol}>
-                      <DoctorName
-                        className={`${styles.refDocName} ${visitMode || isLongName ? styles.refDocNameMultiLine : styles.refDocNameSingleLine}`}
-                        title={doc.name}
-                      >
-                        {doc.name}
-                      </DoctorName>
-
-                      <div className={styles.refDocSpecialty} title={doc.speciality}>
-                        {doc.speciality}
-                      </div>
-
-                      {doc.experience && <div className={styles.refDocExpRow}>
-                        <Briefcase size={12} className={styles.refDocExpIcon} />
-                        <span>{formatExperienceText(doc.experience)}</span>
-                      </div>}
-
-                      <div
-                        className={`${styles.refDocHospital} ${isLongName ? styles.refDocHospitalSingleLine : styles.refDocHospitalTwoLines}`}
-                        title={hospitalLabel}
-                      >
-                        {hospitalLabel}
-                      </div>
-                    </div>
-
-                    {/* Right Side: White Book Button */}
-                    <Link
-                      href={bookingHref}
-                      className={styles.refBookBtnWhite}
-                      aria-label={`Book ${isVcDoctor ? "a video consultation" : "an appointment"} with ${doc.name}`}
-                    >
-                      {visitMode === "video" ? "Book video" : visitMode ? "Book visit" : "Book"}
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
+        {displayDoctors.map(doctor => (
+          <SearchDoctorCard
+            key={doctor.id}
+            doctor={doctor}
+            selectedLocation={selectedLocation}
+            visitMode={visitMode}
+            isVideoContext={isVideoContext}
+            single={isSingleDoctor}
+          />
+        ))}
       </motion.div>
 
       {/* Clean View all doctors Link */}

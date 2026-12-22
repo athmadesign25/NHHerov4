@@ -1,26 +1,26 @@
-.dialog {
-  position: fixed;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  max-width: none;
-  max-height: none;
-  width: 100%;
-  height: 100dvh;
-  overscroll-behavior: contain;
-}
-.dialog::backdrop, .dialog, .stage { background: var(--black); color: var(--white); }
 .stage {
   position: relative;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--black);
+  color: var(--white);
+  overflow: clip;
+  border-radius: var(--radius-lg);
   display: grid;
   place-items: center;
-  isolation: isolate;
+  container-type: inline-size;
 }
+.stage:fullscreen { border-radius: 0; }
+.stage img { object-fit: cover; object-position: center 22%; }
+.start { position: relative; }
+.stage .start button {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--elevation-3);
+}
+.stage .start button:hover { color: var(--white); background: var(--color-primary); }
 .stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; cursor: pointer; }
-.stage p { position: relative; padding: var(--space-24); text-align: center; }
+.stage p { position: relative; padding: var(--space-12); text-align: center; background: var(--slate-900); }
 .stage button {
   display: grid;
   place-items: center;
@@ -35,7 +35,7 @@
 }
 .stage button:hover, .stage button[aria-pressed="true"] { background: var(--white); color: var(--color-primary); }
 .stage :focus-visible { outline: var(--space-2) solid var(--white); outline-offset: var(--space-2); }
-.close {
+.expand {
   position: absolute;
   top: calc(var(--space-16) + env(safe-area-inset-top));
   right: calc(var(--space-16) + env(safe-area-inset-right));
@@ -44,13 +44,13 @@
   position: absolute;
   bottom: 0;
   width: 100%;
-  padding: var(--space-24) clamp(var(--space-8), 3vw, var(--space-48)) calc(var(--space-16) + env(safe-area-inset-bottom));
+  padding: var(--space-16);
   background: linear-gradient(transparent, rgba(var(--black-rgb), .8));
 }
 .caption { display: flex; justify-content: center; margin: 0 auto var(--space-20); max-width: 54ch; }
 .caption > div {
   column-gap: var(--space-6);
-  font-size: clamp(var(--font-size-base), 1.8vw, var(--font-size-2xl));
+  font-size: clamp(var(--font-size-base), 2.4cqi, var(--font-size-2xl));
   line-height: var(--leading-normal);
   font-weight: 600;
 }
@@ -69,4 +69,12 @@
 @media (prefers-reduced-motion: reduce) {
   .caption [data-spoken="false"] { color: inherit; }
   .caption span { transition: none; }
+}
+@container (max-width: 480px) {
+  .stage button { width: var(--booking-mobile-cta-height); height: var(--booking-mobile-cta-height); }
+  .bottom { padding: var(--space-6); }
+  .expand { top: var(--space-6); right: var(--space-6); }
+  .caption { margin-bottom: var(--space-4); }
+  .caption > div { font-size: var(--font-size-sm); line-height: var(--leading-normal); column-gap: var(--space-4); }
+  .controls { gap: var(--space-6); font-size: var(--font-size-xs); line-height: var(--leading-normal); }
 }

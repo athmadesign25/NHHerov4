@@ -8,11 +8,12 @@ import styles from "./HeroLogoSpotlight.module.css";
 const HERO_ROUTES = [
   "/hospitals", "/hospitals-clinics", "/clinics", "/specialities",
   "/centre-of-excellence", "/services", "/diagnostics", "/emergency",
-  "/health-checkups", "/treatments", "/procedures", "/insights/journals", "/insights/case-studies", "/insights/patient-stories",
+  "/health-checkups", "/treatments", "/procedures",
 ];
 
 export function hasHeroLogoSpotlight(pathname: string) {
-  return isHomeRoute(pathname) || /^\/[^/]+\/emergency-medicine\/?$/.test(pathname)
+  return isHomeRoute(pathname) || /^\/insights\/patient-stories\/?$/.test(pathname)
+    || /^\/[^/]+\/emergency-medicine\/?$/.test(pathname)
     || HERO_ROUTES.some(route => pathname === route || pathname.startsWith(`${route}/`));
 }
 

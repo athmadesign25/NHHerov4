@@ -1,33 +1,57 @@
 "use client";
 
-import Link from "next/link";
 import { useRef } from "react";
 import { X } from "lucide-react";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
-import banner from "@/components/ui/ClinicalAtAGlanceCard.module.css";
 import styles from "./CaseReferral.module.css";
 
-export default function CaseReferral({ team, bookingHref }: { team: string; bookingHref: string }) {
+interface CaseReferralProps {
+  team: string;
+  speciality?: string;
+  bookingHref: string;
+}
+
+export default function CaseReferral({ team, speciality, bookingHref }: CaseReferralProps) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const title = speciality
+    ? `Refer a patient or consult our ${speciality.toLowerCase()} team`
+    : "Refer a patient or book a consultation";
+
   return (
     <>
-      <aside className={`${banner.actionStripContainer} ${styles.banner}`} aria-label="Referrals and appointments">
-        <div className={banner.labelGroup}>
-          <strong className={banner.bannerTitle}>Clinical Care</strong>
-          <span className={banner.stripDivider} aria-hidden="true">•</span>
-          <p className={banner.stripText}>Discuss a referral or book a consultation with our {team.toLowerCase()}.</p>
-        </div>
-        <div className={`${banner.buttonGroup} ${styles.actions}`}>
-          <button type="button" className={styles.refer} aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>Refer a Patient</button>
-          <Link className={styles.book} href={bookingHref}>Book Appointment</Link>
-        </div>
-      </aside>
-      <dialog ref={dialog} className={styles.dialog} aria-labelledby="referral-title" data-lenis-prevent>
+      <BlogCtaBanner
+        id="consultation"
+        noPaddingTop
+        title={title}
+        subtitle={`Arrange a clinical referral with our ${team.toLowerCase()} or schedule a specialist consultation at Narayana Health.`}
+        primaryBtn={{
+          text: "Refer a Patient",
+          onClick: () => dialog.current?.showModal(),
+        }}
+        secondaryBtn={{
+          href: bookingHref,
+          text: "Book an Appointment",
+        }}
+      />
+      <dialog
+        ref={dialog}
+        className={styles.dialog}
+        aria-labelledby="referral-title"
+        data-lenis-prevent
+        onClick={(e) => {
+          if (e.target === dialog.current) dialog.current?.close();
+        }}
+      >
         <div className={styles.header}>
           <h2 id="referral-title">Refer a patient</h2>
-          <button type="button" aria-label="Close referral information" onClick={() => dialog.current?.close()}><X aria-hidden="true" /></button>
+          <button type="button" aria-label="Close referral information" onClick={() => dialog.current?.close()}>
+            <X aria-hidden="true" />
+          </button>
         </div>
-        <p>Call the care helpline and ask to speak with the {team.toLowerCase()} about a referral. The team can explain how to share reports securely with the patient’s permission.</p>
+        <p>
+          Call the care helpline and ask to speak with the {team.toLowerCase()} about a referral. The team can explain how to share reports securely with the patient’s permission.
+        </p>
         <ContactCareSidebarCard subtitle="Call for help arranging a referral" />
       </dialog>
     </>

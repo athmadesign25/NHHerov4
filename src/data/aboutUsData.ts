@@ -610,6 +610,14 @@ export function getAboutOverviewStoryBySlug(slug: string): AboutOverviewStory | 
   return ABOUT_OVERVIEW_STORIES.find((story) => story.slug === slug);
 }
 
+const badges = {
+  jci: "/accreditations/jci-new.png",
+  guinness: "/accreditations/gwr.webp",
+  cap: "/accreditations/cap-clean.png",
+  news18: "/accreditations/news18.webp",
+  ahpi: "/accreditations/ahpi.webp",
+};
+
 export const ABOUT_HONOURS_ITEMS: AboutHonourItem[] = [
   {
     id: "himss-amam-6",
@@ -633,7 +641,7 @@ export const ABOUT_HONOURS_ITEMS: AboutHonourItem[] = [
     summary:
       "Awarded India's first JCI Enterprise Accreditation—and sixth globally—certifying unified institutional governance, patient safety, and surgical infection control across the network.",
     citation: "Gold Seal of Global Patient Safety · Network-Wide Enterprise Survey",
-    badgeImage: "/accreditations/jci-new.png",
+    badgeImage: badges.jci,
     badgeAlt: "Joint Commission International accreditation seal",
     metricCallout: "1st Group in India",
   },
@@ -647,7 +655,7 @@ export const ABOUT_HONOURS_ITEMS: AboutHonourItem[] = [
     summary:
       "Conducted an unprecedented 3,797 preventive electrocardiograms in a single day at a single venue, championing early community detection of silent cardiovascular disease.",
     citation: "3,797 Preventive Cardiac Screenings Verified · World Record Milestone",
-    badgeImage: "/accreditations/gwr.webp",
+    badgeImage: badges.guinness,
     badgeAlt: "Guinness World Records",
     metricCallout: "3,797 ECGs / 1 Day",
   },
@@ -661,7 +669,7 @@ export const ABOUT_HONOURS_ITEMS: AboutHonourItem[] = [
     summary:
       "First hospital-based laboratory in South India—and fourth across India—recognized by CAP for stringent molecular, histopathology, and automated diagnostic precision.",
     citation: "CAP Laboratory Excellence Charter · Diagnostic Precision Benchmark",
-    badgeImage: "/accreditations/cap-clean.png",
+    badgeImage: badges.cap,
     badgeAlt: "CAP Laboratory Accreditation Logo",
     metricCallout: "1st in South India",
   },
@@ -675,7 +683,7 @@ export const ABOUT_HONOURS_ITEMS: AboutHonourItem[] = [
     summary:
       "Recognized for transforming tertiary oncology, cardiac surgery, renal transplantation, and 24×7 critical emergency triage across Assam and the seven North-Eastern states.",
     citation: "Narayana Superspeciality Hospital Guwahati · Regional Tertiary Leadership",
-    badgeImage: "/accreditations/news18.webp",
+    badgeImage: badges.news18,
     badgeAlt: "News18",
     metricCallout: "Guwahati Flagship",
   },
@@ -689,8 +697,105 @@ export const ABOUT_HONOURS_ITEMS: AboutHonourItem[] = [
     summary:
       "Conferred national awards for excellence in robotic surgical care, oncology nursing outcomes, and compassionate operational stewardship across multi-specialty flagship units.",
     citation: "Multi-Unit National Clinical & Nursing Excellence Honours",
-    badgeImage: "/accreditations/ahpi.webp",
+    badgeImage: badges.ahpi,
     badgeAlt: "Association of Healthcare Providers India",
     metricCallout: "Multi-Unit National Winner",
   },
 ];
+
+// The orbit is a curated selection. The annual list also covers honours without medals.
+// 2022–23: https://www.narayanahealth.org/about-us (Honours and Recognition, year tabs)
+// 2024–25: Narayana Hrudayalaya Limited, Annual Report 2024–25, pp. 8–9 and 39–42.
+// 2026: Narayana Health's HIMSS AMAM Stage 6 announcement, 11 June 2026.
+export const ABOUT_HONOURS_ARCHIVE = [
+  {
+    year: "2026",
+    entries: [
+      {
+        artwork: "himss-amam-6",
+        title: "HIMSS AMAM Stage 6",
+        summary: "Narayana Health was the first hospital group in the Indian subcontinent to reach Stage 6 under the updated HIMSS healthcare analytics framework.",
+      },
+    ],
+  },
+  {
+    year: "2025",
+    entries: [
+      {
+        artwork: badges.ahpi,
+        title: "Excellence in Digital Health",
+        summary: "Narayana Health’s Katra hospital won the digital health category at the Awards for Excellence in Healthcare.",
+      },
+      {
+        artwork: "/accreditations/cahocon-2025.jpg",
+        title: "Best Practice in Clinical Services",
+        summary: "Kolkata’s Rabindranath Tagore International Institute of Cardiac Sciences received this honour at CAHOCON 2025.",
+      },
+    ],
+  },
+  {
+    year: "2024",
+    entries: [
+      {
+        artwork: "/accreditations/best-healthcare-brands-2024.jpg",
+        title: "India’s Best Healthcare Brands",
+        summary: "ET Edge named Narayana Health one of India’s Best Healthcare Brands for 2024.",
+      },
+      {
+        artwork: "/accreditations/healthcare-changemakers-2024.jpg",
+        title: "Healthcare Changemakers Award",
+        summary: "Dharamshila Narayana Hospital in Delhi received the 2024 Healthcare Changemakers Award.",
+      },
+    ],
+  },
+  {
+    year: "2023",
+    entries: [
+      {
+        artwork: "/accreditations/sap-ace-2023.webp",
+        title: "Winning the Way Forward",
+        summary: "Narayana Health won the Best Human Experience Management Award at the SAP ACE Awards.",
+      },
+      {
+        artwork: badges.jci,
+        title: "Gold Standard in Health Care",
+        summary: "Narayana Health became India’s first hospital group to earn Joint Commission International (JCI) Enterprise Accreditation.",
+      },
+      {
+        artwork: badges.guinness,
+        title: "Guinness World Record",
+        summary: "On 21 September 2023, Narayana Health set a world record for the most ECG screenings in 24 hours at a single venue.",
+      },
+      {
+        artwork: "/accreditations/guwahati-awards-2023.jpg",
+        title: "Excellence in Patient Safety",
+        summary: "Narayana Superspeciality Hospital, Guwahati, received this award at the Northeast Healthcare Excellence Summit.",
+      },
+      {
+        artwork: badges.news18,
+        title: "Special Contribution to Assam & North East Healthcare",
+        summary: "The Northeast Healthcare Excellence Summit honoured Narayana Superspeciality Hospital, Guwahati, for its work across the region.",
+      },
+      {
+        artwork: badges.cap,
+        title: "CAP Laboratory Accreditation",
+        summary: "Narayana Health’s laboratory was the first hospital laboratory in South India to earn accreditation from the College of American Pathologists.",
+      },
+    ],
+  },
+  {
+    year: "2022",
+    entries: [
+      {
+        artwork: "/accreditations/times-of-india.png",
+        title: "Excellence in Cardiology",
+        summary: "The Times of India’s Rajasthan Health Icons recognised Narayana Health for cardiology, cardiac surgery and multispeciality care.",
+      },
+      {
+        artwork: "/accreditations/jaipur-2022.jpg",
+        title: "Best Multispeciality Hospital in Rajasthan",
+        summary: "Narayana Health received this distinction at the Rajasthan Healthcare Summit and Doctors’ Awards.",
+      },
+    ],
+  },
+] as const;

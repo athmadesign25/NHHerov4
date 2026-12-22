@@ -16,6 +16,7 @@ export interface Journal {
   lastReviewed?: string;
   reviewDue?: string;
   author: JournalContributor;
+  coAuthors?: JournalContributor[];
   reviewer?: JournalContributor;
   disclosures?: string;
   status: "sample" | "published";

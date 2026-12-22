@@ -49,6 +49,22 @@
   margin-block-end: var(--space-32);
 }
 
+.section[data-archive] .stage {
+  min-height: 0;
+  background: none;
+}
+
+.section[data-archive] .inner {
+  /* All panels size the same row, including inactive ones, so the CTA stays put. */
+  grid-template-areas: "title" "tabs" "panel";
+  align-content: start;
+  row-gap: var(--space-24);
+}
+
+.section[data-archive] .heading { grid-area: title; margin: 0; text-wrap: balance; }
+.section[data-archive] .showcase { grid-area: panel; padding-block: 0; }
+.showcase[inert] { visibility: hidden; }
+
 .showcase {
   display: grid;
   align-items: center;
@@ -145,6 +161,8 @@
 }
 .mark { width: 70%; height: 70%; object-fit: contain; }
 .stageMark {
+  container-type: inline-size;
+  width: 100%;
   display: grid;
   justify-items: center;
   gap: var(--space-4);
@@ -152,14 +170,14 @@
   text-align: center;
 }
 .stageMark span {
-  font-size: clamp(var(--font-size-2xs), 2.7cqw, var(--font-size-base));
+  font-size: clamp(var(--font-size-2xs), 7cqw, var(--font-size-base));
   line-height: var(--leading-none);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.14em;
 }
 .stageMark strong {
-  font-size: 17cqw;
+  font-size: 44cqw;
   line-height: var(--leading-none);
   font-weight: 500;
   letter-spacing: -0.07em;
@@ -204,6 +222,8 @@
 
 
 @media (min-width: 768px) {
+  .section[data-archive] .inner { row-gap: var(--space-32); }
+  .section[data-archive] .details { padding-inline-end: var(--space-16); }
   .inner { width: calc(100% - var(--honours-gutter, max(4vw, var(--space-40))) * 2); }
   .showcase {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -219,7 +239,7 @@
   }
   .section[data-running="true"] .orbit, .section[data-running="true"] .dust i { animation-play-state: running; }
   .medalButton { transition: --nh-exchange calc(var(--duration-slowest) * 1.6) var(--ease-standard); }
-  .medal {
+  .medalButton .medal {
     transform: perspective(80cqw) rotateY(calc(0.94 * var(--distance) * asin(sin(3 * var(--nh-orbit-angle) + var(--spin-phase)))));
   }
   .dust i {

@@ -196,14 +196,15 @@ test('multiple city selections survive URL state with duplicates and invalid val
 });
 
 const { consultationResults, previewMatches } = await import('../src/components/search/NHSearchExperience/consultationOptions.ts');
-const { CARDIOLOGY_RESULTS, mapApiResultsToSearchData } = await import('../src/components/search/NHSearchExperience/searchData.ts');
+const { CARDIOLOGY_RESULTS, cityDistanceKm, mapApiResultsToSearchData } = await import('../src/components/search/NHSearchExperience/searchData.ts');
 
 test('Pune preview has multiple cardiac surgery practices and preserves distinct consultation modes', () => {
   const query = 'cardiac surgeon';
   const matches = previewMatches(query, CARDIOLOGY_RESULTS.doctors);
-  const distance = city => ['Mumbai', 'Dharwad', 'Bangalore'].indexOf(city);
+  const distance = city => cityDistanceKm('Pune', city);
   const { consultationOptions: options } = consultationResults(CARDIOLOGY_RESULTS, query, 'Pune', matches, distance, true);
   assert.deepEqual(options.cities.map(c => c.name), ['Mumbai', 'Dharwad', 'Bangalore']);
+  assert.deepEqual(options.cities.map(c => c.distanceKm), [120, 358, 735]);
   for (const city of options.cities) {
     assert.ok(city.doctors.length >= 4);
     assert.ok(city.doctors.every(d => d.city === city.name && d.consultationType !== 'video'));
@@ -211,6 +212,17 @@ test('Pune preview has multiple cardiac surgery practices and preserves distinct
   assert.ok(options.video.length >= 4);
   assert.deepEqual([...new Set(options.video.map(d => d.city))], ['Mumbai', 'Dharwad', 'Bangalore']);
   assert.ok(options.video.every(d => d.consultationType !== 'in-person' && !/cardiologist/i.test(d.speciality)));
+});
+
+test('city estimates follow the selected origin and omit unknown coordinates', () => {
+  const visits = ['Unmapped', 'Dharwad', 'Mumbai'].map(city => ({ city, id: city, consultationType: 'in-person' }));
+  const citiesFrom = origin => consultationResults(CARDIOLOGY_RESULTS, 'doctor', origin, visits,
+    city => cityDistanceKm(origin, city), false).consultationOptions.cities;
+  const bangalore = citiesFrom('Bangalore');
+  assert.deepEqual(bangalore.map(c => c.name), ['Dharwad', 'Mumbai', 'Unmapped']);
+  assert.equal(bangalore[2].distanceKm, undefined);
+  assert.ok(citiesFrom('Unmapped origin').every(c => c.distanceKm === undefined));
+  assert.ok(citiesFrom('Alwar').every(c => c.distanceKm === undefined), 'do not substitute Jaipur for the selected area');
 });
 
 test('video uses the closest known practice once and visits remain grouped by city', () => {

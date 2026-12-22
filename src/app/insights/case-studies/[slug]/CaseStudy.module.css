@@ -1,11 +1,7 @@
-.notice {
-  margin-top: var(--space-20);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: var(--leading-body);
+.referral {
+  width: min(var(--max-width), 100% - 2 * var(--library-gutter));
+  margin: 0 auto var(--section-y-sm);
 }
-.notice a { color: var(--color-primary); text-decoration: underline; text-underline-offset: var(--space-2); }
-.notice a:hover { color: var(--color-primary-dark); }
 .credit {
   display: block;
   margin-top: var(--space-16);
@@ -15,3 +11,5 @@
   font-style: normal;
   color: var(--color-text);
 }
+.credit a { color: var(--color-primary); }
+.credit a:hover, .credit a:focus-visible { text-decoration: underline; text-underline-offset: var(--space-4); }

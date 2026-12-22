@@ -1,5 +1,15 @@
+import type { JournalContributor } from "./journals";
+
 // Editorial examples only. A published record needs both a review and documented consent.
 export type CaseMilestone = [when: string, event: string, title?: string];
+
+type CaseReviewer = {
+  name: string;
+  credentials?: string;
+  designation?: string;
+  department?: string;
+  quoted?: boolean;
+};
 
 export type CaseStudy = {
   slug: string;
@@ -12,6 +22,7 @@ export type CaseStudy = {
   centreName?: string;
   hospital: string;
   team: string;
+  authors?: JournalContributor[];
   published: string;
   updated?: string;
   lastReviewed?: string;
@@ -36,8 +47,8 @@ export type CaseStudy = {
   speaker?: string;
   takeaways: string[];
 } & (
-  | { status: "sample"; reviewer?: string }
-  | { status: "published"; reviewer: string; writtenConsent: true; deidentified: true }
+  | { status: "sample"; reviewer?: CaseReviewer }
+  | { status: "published"; reviewer: CaseReviewer; writtenConsent: true; deidentified: true }
 );
 
 const bengaluru = "Narayana Health City, Bengaluru";
@@ -50,7 +61,11 @@ export const caseStudies: CaseStudy[] = [
     summary: "How the heart team planned a valve replacement around functioning bypass grafts and reduced kidney function.",
     condition: "Severe aortic stenosis", procedure: "Transfemoral TAVI", centreName: "Cardiac Sciences",
     hospital: bengaluru, team: "Structural heart team", followUp: "3 months",
-    published: "2026-09-18", status: "sample", reviewer: "Dr. Priya Sethi, DM (Cardiology)",
+    published: "2026-09-18", status: "sample",
+    reviewer: {
+      name: "Dr. Priya Sethi", credentials: "DM (Cardiology)", designation: "Consultant",
+      department: "Interventional Cardiology", quoted: true,
+    },
     featuredVideoId: "6RdPo8m-kHk",
     procedures: ["transcatheter-aortic-valve-implantation-tavi", "echocardiography", "coronary-angiography"],
     conditions: ["aortic-valve-stenosis", "chronic-kidney-disease"],
@@ -71,7 +86,6 @@ export const caseStudies: CaseStudy[] = [
       ["Month 3", "NYHA class I at follow-up."],
     ],
     perspective: "With patent grafts behind the sternum and reduced kidney function, a repeat sternotomy carried real risk. Planning the CT and procedure around a strict contrast limit was central to this case.",
-    speaker: "Dr. Priya Sethi, Consultant, Interventional Cardiology",
     takeaways: [
       "The position of the bypass grafts influenced the choice of access.",
       "The team planned contrast use across both the CT scan and the procedure.",

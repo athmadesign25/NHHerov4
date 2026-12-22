@@ -16,6 +16,8 @@ interface BreadcrumbsProps {
   className?: string;
   hideOnMobile?: boolean;
   showFullPath?: boolean;
+  /** The page heading already identifies the current page. Keep the final parent navigable. */
+  ancestorsOnly?: boolean;
   placement?: "page-heading";
 }
 
@@ -25,6 +27,7 @@ export default function Breadcrumbs({
   className = "",
   hideOnMobile = false,
   showFullPath = false,
+  ancestorsOnly = false,
   placement,
 }: BreadcrumbsProps) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -77,7 +80,7 @@ export default function Breadcrumbs({
 
           return (
             <li key={index} className={styles.item}>
-              {item.href && !isLast ? (
+              {item.href && (!isLast || ancestorsOnly) ? (
                 <Link 
                   href={item.href} 
                   style={{ color: inactiveColor, textDecoration: "none", transition: "color 0.2s" }}
@@ -87,7 +90,7 @@ export default function Breadcrumbs({
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current={isLast ? "page" : undefined} style={{ color: activeColor }}>
+                <span aria-current={isLast && !ancestorsOnly ? "page" : undefined} style={{ color: activeColor }}>
                   {item.label}
                 </span>
               )}

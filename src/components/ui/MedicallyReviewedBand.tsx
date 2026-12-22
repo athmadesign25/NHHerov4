@@ -143,9 +143,9 @@ export default function MedicallyReviewedBand({
       ? `${activeReviewer.designation}, ${activeReviewer.specialty}`
       : buildRoleLine(activeReviewer.designation, activeReviewer.specialty || specialityName);
 
-  const statement = reviewStatement ?? buildDefaultStatement(resolvedMode);
+  const statement = reviewStatement ?? (pending ? undefined : buildDefaultStatement(resolvedMode));
   const resolvedLastReviewed =
-    lastReviewed ?? activeReviewer.reviewDate ?? "15 November 2026";
+    lastReviewed ?? (pending ? undefined : activeReviewer.reviewDate ?? "15 November 2026");
   const pendingCaption = statusLabel ?? (pending ? "Pending clinical approval" : undefined);
 
   return (
@@ -172,15 +172,17 @@ export default function MedicallyReviewedBand({
               </div>
             </div>
 
-            <div className={styles.metaDates}>
-              <span>Last reviewed: <strong className={styles.metaDateValue}>{resolvedLastReviewed}</strong></span>
+            {(resolvedLastReviewed || updatedDate || reviewDueDate) && <div className={styles.metaDates}>
+              {resolvedLastReviewed && (
+                <span>Last reviewed: <strong className={styles.metaDateValue}>{resolvedLastReviewed}</strong></span>
+              )}
               {updatedDate && updatedDate !== resolvedLastReviewed && (
                 <span>Updated: <strong className={styles.metaDateValue}>{updatedDate}</strong></span>
               )}
               {reviewDueDate && (
                 <span>Next review: <strong className={styles.metaDateValue}>{reviewDueDate}</strong></span>
               )}
-            </div>
+            </div>}
 
             <SectionLink
               href={reviewProcessHref}
@@ -237,7 +239,7 @@ export default function MedicallyReviewedBand({
                 )}
               </p>
 
-              <p className={styles.reviewStatement}>{statement}</p>
+              {statement && <p className={styles.reviewStatement}>{statement}</p>}
 
               {children && <div className={styles.extraContent}>{children}</div>}
 

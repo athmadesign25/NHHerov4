@@ -2621,23 +2621,13 @@
   padding-right: var(--space-4);
 }
 
-/* Keep the portrait clear above the text. The fade finishes at the first
-   line, even when a long name or hospital makes the caption taller. */
-[data-consultation-options] .refDocOverlayContent::before {
-  inset: calc(-1 * var(--caption-fade, var(--space-40))) 0 0;
-  background: linear-gradient(to bottom, rgba(var(--navy-900-rgb), 0.6), rgba(var(--navy-900-rgb), 0.85));
-  -webkit-mask-image: linear-gradient(transparent, var(--black) var(--caption-fade, var(--space-40)));
-  mask-image: linear-gradient(transparent, var(--black) var(--caption-fade, var(--space-40)));
-}
-
 [data-consultation-options] .refDocFullImage {
   transform: none;
-  object-position: center 24%;
+  object-position: center 20%;
   background: var(--color-primary-light);
 }
 
 [data-consultation-options] .refDoctorCard:hover .refDocFullImage { transform: scale(1.04); }
-[data-consultation-options] .refDocVideoTag { background: var(--color-primary); pointer-events: none; }
 
 [data-consultation-options] .refDocSpecialty,
 [data-consultation-options] .refDocHospital,
@@ -2669,6 +2659,8 @@
     padding-inline: var(--space-12);
   }
   .refDocBottomFlex:not(:has(.refDocExpRow)) .refBookBtnWhite { grid-row: 4; }
+  .refDoctorCard[data-preview] :is(.refDocName, .refDocSpecialty) { grid-column: 1; }
+  .refDoctorCard[data-preview] .refBookBtnWhite { grid-row: 1 / 3; }
 }
 
 @container consultation (width < 360px) {
@@ -2691,7 +2683,6 @@
   }
   .refDoctorCard .refDocFullImage { transform: none !important; object-position: center 15%; }
   .refDoctorCard .refDocOverlayContent {
-    --caption-fade: var(--space-20);
     padding: var(--space-8) var(--space-10);
   }
   .refDoctorCard .refDocBottomFlex { gap: var(--space-4); }
@@ -2915,6 +2906,7 @@
 
 .refDoctorCard {
   position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -2939,6 +2931,13 @@
   transform: translateY(-4px);
   border: none;
   box-shadow: var(--elevation-4);
+}
+
+.refDocPhoto {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
 }
 
 /* Full background photo covering 100% of the card - Zoomed in on face, positioned slightly above center */
@@ -3001,42 +3000,30 @@
   color: rgba(255, 255, 255, 0.85);
 }
 
-/* ── Top-right Video Consult Icon Badge on Doctor Card (Minimal info indicator) ── */
-.refDocVideoTag {
+/* Keep a clinician’s practice city distinct from the patient’s search location. */
+.refDocTag {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  z-index: 4;
+  top: var(--space-10);
+  right: var(--space-10);
+  z-index: 3;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: rgba(15, 23, 42, 0.50);
-  backdrop-filter: blur(10px) saturate(140%);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
-  pointer-events: auto;
-  user-select: none;
-  -webkit-user-select: none;
-  transition: all 0.2s ease;
+  gap: var(--space-4);
+  padding: var(--space-6) var(--space-10);
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  box-shadow: var(--elevation-1);
+  pointer-events: none;
 }
 
-.refDoctorCard:hover .refDocVideoTag {
-  background: rgba(3, 78, 162, 0.72);
-  border-color: rgba(0, 196, 255, 0.5);
-  color: #FFFFFF;
-  box-shadow: 0 2px 10px rgba(0, 196, 255, 0.25);
-}
-
-.refDocVideoIcon {
-  width: 13px;
-  height: 13px;
+.refDocTag svg {
+  width: var(--space-14);
+  height: var(--space-14);
   flex-shrink: 0;
-  color: currentColor;
 }
 
 /* Top-left Experience Badge on Doctor Photo */
@@ -3068,6 +3055,9 @@
 }
 
 .refDocCardProfileLink {
+  padding: 0;
+  border: none;
+  background: transparent;
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -3091,39 +3081,34 @@
   pointer-events: none;
 }
 
-/* Frosted scrim sized to the text block rather than to a share of the card,
-   so both dark tint opacity and backdrop blur ease smoothly to zero right at
-   the top of the doctor name regardless of card height or name length. */
-.refDocOverlayContent::before {
+/* The same graduated glass as the facility and speciality doctor cards. */
+.refDoctorCard::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    to top,
-    rgba(var(--black-rgb), 0.72) 0%,
-    rgba(var(--black-rgb), 0.46) 44%,
-    rgba(var(--black-rgb), 0.18) 72%,
-    rgba(var(--black-rgb), 0.04) 88%,
-    transparent 100%
-  );
+  border-radius: inherit;
+  z-index: 1;
+  background: var(--card-doctor-scrim);
   backdrop-filter: blur(var(--space-6));
   -webkit-backdrop-filter: blur(var(--space-6));
-  -webkit-mask-image: linear-gradient(
-    to top,
-    var(--black) 0%,
-    rgba(var(--black-rgb), 0.88) 38%,
-    rgba(var(--black-rgb), 0.44) 68%,
-    rgba(var(--black-rgb), 0.12) 86%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to top,
-    var(--black) 0%,
-    rgba(var(--black-rgb), 0.88) 38%,
-    rgba(var(--black-rgb), 0.44) 68%,
-    rgba(var(--black-rgb), 0.12) 86%,
-    transparent 100%
+  -webkit-mask-image: var(--card-doctor-mask);
+  mask-image: var(--card-doctor-mask);
+  pointer-events: none;
+}
+
+/* Long captions sometimes start above the frosted area. Anchor the extra
+   contrast to the text without moving the blur up over the portrait. */
+.refDocOverlayContent::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--space-64)) 0 0;
+  z-index: -1;
+  background: linear-gradient(
+    transparent,
+    rgba(var(--black-rgb), 0.08) var(--space-16),
+    rgba(var(--black-rgb), 0.35) var(--space-48),
+    rgba(var(--black-rgb), 0.5) var(--space-80),
+    rgba(var(--black-rgb), 0.25)
   );
   pointer-events: none;
 }
@@ -3252,6 +3237,105 @@
   color: #023070;
   transform: translateY(-1px);
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+.refBookBtnWhite:focus-visible {
+  outline: var(--space-2) solid var(--color-text-inverse);
+  outline-offset: var(--space-2);
+}
+
+.refDoctorCard[data-preview] {
+  min-height: min(30cqh, calc(var(--space-128) * 2));
+  min-width: 0;
+}
+
+@container consultation (height < 540px) {
+  .refDoctorCard[data-preview] .refDocFullImage { object-position: center 12%; }
+}
+
+/* When there is too little room for a portrait, keep both actions in a
+   compact row. The preview button sits behind the separate booking link. */
+@container consultation (width < 500px) or (height < 375px) {
+  .refDoctorCard[data-preview] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: center;
+    column-gap: var(--choice-gap);
+    min-height: var(--library-card-touch-target);
+    padding: var(--choice-padding);
+    background: var(--choice-tint);
+    box-shadow: none;
+  }
+  .refDoctorCard[data-preview]::before,
+  .refDoctorCard[data-preview] .refDocOverlayContent::before { content: none; }
+  .refDoctorCard[data-preview] .refDocPhoto {
+    grid-area: 1 / 1 / 3 / 2;
+    position: relative;
+    align-self: center;
+    width: clamp(var(--space-48), 20cqi, var(--space-64));
+    aspect-ratio: 1;
+    border-radius: var(--radius-full);
+  }
+  .refDoctorCard[data-preview] .refDocOverlayContent,
+  .refDoctorCard[data-preview] .refDocBottomFlex { display: contents; }
+  .refDoctorCard[data-preview] .refDocTextCol {
+    grid-area: 1 / 2;
+    display: flex;
+    align-self: end;
+  }
+  .refDoctorCard[data-preview] .refDocName {
+    font-size: var(--font-size-sm);
+    line-height: var(--leading-snug);
+    overflow-wrap: anywhere;
+    text-shadow: none;
+    color: var(--choice-text);
+  }
+  .refDoctorCard[data-preview] .refDocSpecialty {
+    color: var(--choice-muted);
+    text-shadow: none;
+  }
+  .refDoctorCard[data-preview] .refDocTag {
+    grid-area: 2 / 2;
+    position: static;
+    align-self: start;
+    margin-top: var(--space-4);
+    padding: 0;
+    background: none;
+    color: var(--choice-accent);
+    box-shadow: none;
+  }
+  .refDoctorCard[data-preview] .refBookBtnWhite {
+    grid-area: 1 / 3 / 3 / 4;
+    align-self: center;
+    padding-inline: var(--space-10);
+    font-size: var(--font-size-xs);
+    line-height: var(--leading-normal);
+    box-shadow: var(--elevation-1);
+  }
+  .refDoctorCard[data-preview] .refBookBtnWhite:focus-visible { outline-color: var(--choice-accent); }
+}
+
+@container consultation ((width < 500px) and (height < 500px)) or (height < 375px) {
+  .refDoctorCard[data-preview] .refDocSpecialty { display: none; }
+  .refDoctorCard[data-preview] .refDocPhoto { width: var(--space-40); }
+}
+
+@container consultation (width < 320px) {
+  .refDoctorCard[data-preview] .refBookBtnWhite { padding-inline: var(--space-8); }
+  .refDocTag { top: var(--space-6); right: var(--space-6); padding: var(--space-4) var(--space-8); }
+}
+
+@container consultation (width < 500px) and (height < 410px) {
+  .refDoctorCard[data-preview] { padding-block: var(--space-2); }
+  .refDoctorCard[data-preview] .refDocName { font-size: var(--font-size-xs); line-height: var(--leading-snug); }
+  .refDoctorCard[data-preview] .refDocTag { margin-top: var(--space-2); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refDoctorCard, .refDocFullImage, .refBookBtnWhite { transition: none; }
+  .refDoctorCard:hover, .refBookBtnWhite:hover { transform: none; }
+  .refDoctorCard:hover .refDocFullImage { transform: scale(1.35); }
+  [data-consultation-options] .refDoctorCard:hover .refDocFullImage { transform: none; }
 }
 
 /* Fallback full-width Book Button */
@@ -5362,18 +5446,18 @@
     gap: var(--space-12);
   }
 
-  .refDoctorCard,
+  .refDoctorCard:where(:not([data-preview])),
   .refDocSkeletonCard {
     height: calc(var(--space-128) * 2.5) !important;
     min-height: calc(var(--space-128) * 2.5) !important;
     border-radius: 12px !important;
   }
 
-  .refDocFullImage {
+  .refDoctorCard:where(:not([data-preview])) .refDocFullImage {
     transform: scale(1.12) !important;
   }
 
-  .refDoctorCard:hover .refDocFullImage {
+  .refDoctorCard:where(:not([data-preview])):hover .refDocFullImage {
     transform: scale(1.15) !important;
   }
 
@@ -7036,8 +7120,8 @@
   opacity: 1 !important;
 }
 
-.themeWhite .refDoctorCard,
-[data-search-theme="white"] .refDoctorCard {
+.themeWhite .refDoctorCard:where(:not([data-preview])),
+[data-search-theme="white"] .refDoctorCard:where(:not([data-preview])) {
   background: #0B111E !important;
   border-radius: var(--radius-lg) !important;
   border: none !important;
@@ -7048,16 +7132,6 @@
 [data-search-theme="white"] .refDoctorCard:hover {
   border: none !important;
   box-shadow: var(--elevation-4) !important;
-}
-
-.themeWhite .refDocName,
-[data-search-theme="white"] .refDocName {
-  color: #FFFFFF !important;
-}
-
-.themeWhite .refDocSpecialty,
-[data-search-theme="white"] .refDocSpecialty {
-  color: #FFFFFF !important;
 }
 
 .themeWhite .refDocExpRow,

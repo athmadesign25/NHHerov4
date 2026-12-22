@@ -6,7 +6,8 @@ import { SYMPTOMS_DATA } from "@/data/symptomsData";
 import { TREATMENTS_PROCEDURES_DATA } from "@/data/treatmentsProceduresData";
 import { capturedProfileToDoctor, getCapturedDoctorProfileBySlug } from "@/features/search/doctorProfileSource";
 import { doctorCardBookingHref } from "@/features/search/doctorCardProfile";
-import type { FeaturedStory } from "@/components/blog/MoreFromOurBlogCarousel";
+import { readingTime } from "../InsightByline";
+import type { CardCredit, FeaturedStory } from "@/components/blog/MoreFromOurBlogCarousel";
 
 export const journalUrl = "https://www.narayanahealth.org/insights/journals";
 
@@ -51,17 +52,55 @@ export function journalRelations(journal: Journal) {
   return { speciality: speciality.shortName, centre, doctors, procedures, conditions };
 }
 
+export function journalText(journal: Journal) {
+  return [...journal.takeaways, journal.simple, ...journal.context, ...journal.approach, ...journal.advances,
+    ...journal.selection, ...journal.outcomes, journal.expertise, journal.perspective, journal.advice,
+    ...journal.faqs.flatMap(faq => [faq.question, faq.answer])];
+}
+
+function journalCredit(journal: Journal): CardCredit {
+  return journal.author.editorial
+    ? { detail: readingTime(journalText(journal)) }
+    : { author: journal.author.name, authorAvatar: journal.author.avatar };
+}
+
+export function featuredJournal(journal: Journal): FeaturedStory {
+  return {
+    title: journal.title, category: "Clinical journal", description: journal.summary, ...journalCredit(journal),
+    image: journalMedia(journal).card, href: `/insights/journals/${journal.slug}`, action: "Read journal",
+  };
+}
+
+// Linked stories can inherit the same clinical card photo. Use another image
+// from the same topic when it is available, keeping every article in the rail.
+export function relatedCards(cards: FeaturedStory[]) {
+  const images = new Set<string>();
+  const originals = new Set(cards.map(card => card.image));
+  return cards.map(card => {
+    if (!images.has(card.image)) {
+      images.add(card.image);
+      return card;
+    }
+    const source = media.find(item => item.cardImage === card.image);
+    const image = [source?.figureImage, source?.heroImage].find(src => src && !originals.has(src) && !images.has(src));
+    if (!image) return card;
+    images.add(image);
+    return { ...card, image };
+  });
+}
+
 export function journalCards() {
   return journals.map(journal => {
     const { speciality, doctors, procedures, centre, conditions } = journalRelations(journal);
     return {
       slug: journal.slug, title: journal.title, shortTitle: journal.shortTitle, summary: journal.summary,
       speciality, image: journalMedia(journal).card, organ: journal.organ,
-      author: journal.author.name, avatar: journal.author.avatar, published: journal.published, updated: journal.updated,
+      ...journalCredit(journal),
+      published: journal.published, updated: journal.updated,
       facets: {
         centre: [centre.name], speciality: [speciality], procedure: procedures.map(item => item.shortTitle),
         condition: conditions.map(item => item.shortTitle),
-        doctor: [journal.author.name, ...(journal.reviewer ? [journal.reviewer.name] : []), ...doctors.map(item => item.name)],
+        doctor: [journal.author.name, ...(journal.coAuthors ?? []).map(author => author.name), ...(journal.reviewer ? [journal.reviewer.name] : []), ...doctors.map(item => item.name)],
         year: [journal.published.slice(0, 4)],
       },
     };
@@ -108,7 +147,7 @@ const storiesByCentre: Record<string, JournalStory[]> = {
   ],
   neurology: [
     { category: "Case study", title: "Dr. Kaushik Sundar on Sanjay Maji’s neurological care", href: "https://www.narayanahealth.org/center-of-excellence/neuro-sciences", photoSource: "ischemic-stroke" },
-    { category: "Patient story", title: "Living with tremor and choosing deep brain stimulation", href: "https://www.youtube.com/watch?v=Le3MN7StVG8", photoSource: "stroke-neuro-rehabilitation" },
+    { category: "Patient story", title: "Living with tremor and choosing deep brain stimulation", href: "https://www.youtube.com/watch?v=Le3MN7StVG8", photoSource: "deep-brain-stimulation" },
     patientVideo("When a teacher had a stroke in the classroom", "_W3HDduIvtY", "/images/specialities/cards/neurology-card.webp"),
     patientVideo("A mother describes her son’s first seizures", "zh7rn7AIzX0", "/images/treatments/cards/absence-seizures-children-card.webp"),
     patientVideo("Rehabilitation after a stroke in Kolkata", "iTA1Ftqryes", "/images/treatments/cards/stroke-neuro-rehabilitation-card.webp"),
@@ -127,7 +166,7 @@ export function journalStories(journal: Journal): FeaturedStory[] {
   const local = patientStories.filter(story => story.journal === journal.slug &&
     (story.status === "published" || journal.status === "sample")).map(story => ({
     title: story.title, href: `/insights/patient-stories/${story.slug}`, category: "Patient story",
-    author: story.status === "sample" ? "Editorial preview" : story.author.name,
+    ...(story.status === "sample" ? { detail: story.procedure } : { author: story.author.name }),
     image: story.image, description: story.summary, action: "Read story",
   }));
   const external = stories.map(story => {

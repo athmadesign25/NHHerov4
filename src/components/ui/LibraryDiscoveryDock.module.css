@@ -1306,12 +1306,6 @@
   }
   [id="patient-stories-directory"] .alphaTriggerBtn { border-radius: var(--radius-full); }
 
-  :is([id="journals-directory"], [id="case-studies-directory"]) .rightUtilityGroup {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-8);
-  }
-
   :is([id="journals-directory"], [id="case-studies-directory"], [id="patient-stories-directory"]) :is(.mobileFilterBtnUnified, .alphaTriggerBtn) {
     min-height: calc(var(--space-40) + var(--space-4));
     font-size: var(--font-size-sm);

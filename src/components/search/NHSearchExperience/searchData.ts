@@ -127,8 +127,8 @@ export const NH_HUB_COORDINATES: Record<string, { lat: number; lon: number }> = 
   "Shimoga": { lat: 13.9299, lon: 75.5681 },
 };
 
-// Approximate centres only rank the matching cities. They must not make a
-// patient's city an NH hub or be presented as travel distances.
+// Approximate city centres for ranking and straight-line estimates only.
+// These are neither hospital coordinates nor driving distances.
 const searchCentres: Record<string, { lat: number; lon: number }> = {
   ...NH_HUB_COORDINATES, Delhi: NH_HUB_COORDINATES["Delhi NCR"],
   Pune: { lat: 18.52, lon: 73.86 }, Dharwad: { lat: 15.48, lon: 74.98 },
@@ -198,6 +198,13 @@ export function calculateHaversineKm(lat1: number, lon1: number, lat2: number, l
       Math.sin(dLon / 2);
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   return Math.round(R * c);
+}
+
+export function cityDistanceKm(origin: string, destination: string): number {
+  // A nearby NH hub is not a substitute for the selected city.
+  const from = searchCentres[origin];
+  const to = searchCentres[destination];
+  return from && to ? calculateHaversineKm(from.lat, from.lon, to.lat, to.lon) : Infinity;
 }
 
 /**
@@ -528,7 +535,7 @@ export const SEMANTIC_C_RESULTS: SearchResultsData = {
       hospital: "Narayana Multispeciality Hospital, Mysore",
       experience: "20 yrs of experience",
       image: "/assets/doctor_3.png",
-      city: "Bangalore",
+      city: "Mysore",
       availableToday: true,
       consultationType: "both",
     },
@@ -539,7 +546,7 @@ export const SEMANTIC_C_RESULTS: SearchResultsData = {
       hospital: "Narayana Multispeciality Hospital, Mysore",
       experience: "16 yrs of experience",
       image: "/doctors/doc_devi_shetty.jpg",
-      city: "Bangalore",
+      city: "Mysore",
       availableToday: true,
       consultationType: "both",
     },
@@ -1235,11 +1242,7 @@ export async function getSearchResults(
   }
 
   const specialist = requestedSpecialist(query);
-  const distance = (name: string) => {
-    const from = searchCentres[location] ?? searchCentres[proximity.nearestHubName ?? ""];
-    const to = searchCentres[name];
-    return from && to ? calculateHaversineKm(from.lat, from.lon, to.lat, to.lon) : Infinity;
-  };
+  const distance = (name: string) => cityDistanceKm(location, name);
   // Cities without a directory ID already receive the nationwide response.
   // For a supported city, broaden only if this specialty has no local visits.
   try {

@@ -1,51 +1,51 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion } from "framer-motion";
-import { ChevronDown, List, Play } from "lucide-react";
-import { useHeroShrink } from "@/features/clinical-library/lib/useHeroShrink";
+import Link from "next/link";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import { ArrowLeft, ChevronDown, List, Play } from "lucide-react";
+import { DETAIL_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
-import DetailReadingHero from "@/components/ui/DetailReadingHero";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
 import ShareWidget from "@/components/ui/ShareWidget";
 import reading from "@/app/procedures/[slug]/ProcedureDetail.module.css";
 import styles from "./Reading.module.css";
 
 interface ReaderProps {
-  collection?: { label: string; href: string };
+  collection: { label: string; href: string };
+  speciality: { label: string; href: string };
   title: string;
   shortTitle: string;
   summary: string;
-  image: string;
-  mobile?: string;
-  alt: string;
-  bookingHref?: string;
-  byline?: ReactNode;
-  videoSrc?: string;
-  heroClassName?: string;
-  heroActions?: ReactNode;
+  byline: ReactNode;
   children: ReactNode;
 }
 
-export default function InsightReader({ collection, title, shortTitle, summary, image, mobile, alt, bookingHref, byline, videoSrc, heroClassName, heroActions, children }: ReaderProps) {
-  const { containerRef, wrapperStyle, heroMotionStyle, pageMotionStyle } = useHeroShrink("detail");
+export default function InsightReader({ collection, speciality, title, shortTitle, summary, byline, children }: ReaderProps) {
   return (
-    <motion.div className={reading.detailPageContainer} style={pageMotionStyle}>
-      <div ref={containerRef} className={heroClassName} style={wrapperStyle} data-nav-theme="light">
-        <DetailReadingHero style={heroMotionStyle} warmPhoto rightFocal image={image} mobileImage={mobile} imageAlt={alt}
-          ancestors={[{ label: "Insights", href: "/insights" }]} parent={collection ?? { label: "Journals", href: "/insights/journals" }}
-          title={title} currentLabel={shortTitle} introduction={summary} byline={byline}
-          videoSrc={videoSrc} secondaryAction={heroActions}
-          primaryAction={bookingHref ? { label: "Book Consultation", href: bookingHref } : undefined} />
-      </div>
-      <DetailStickyBreadcrumb currentTitle={shortTitle} parentLabel={collection?.label ?? "Clinical Journals"} parentHref={collection?.href ?? "/insights/journals"} motionKey={shortTitle} />
+    <div className={reading.detailPageContainer} style={DETAIL_WHITE_PAGE_VARS} data-nav-theme="light">
+      <header className={styles.header}>
+        <Breadcrumbs theme="light" placement="page-heading" hideOnMobile showFullPath ancestorsOnly items={[
+          { label: "Home", href: "/" }, { label: "Insights", href: "/insights" }, collection,
+        ]} />
+        <Link className={styles.back} href={collection.href}>
+          <ArrowLeft size={16} aria-hidden="true" />{collection.label}
+        </Link>
+        <Link className={styles.category} href={speciality.href}>{speciality.label}</Link>
+        <h1>{title}</h1>
+        <p className={styles.summary}>{summary}</p>
+        {byline}
+      </header>
+      <DetailStickyBreadcrumb currentTitle={shortTitle} parentLabel={collection.label} parentHref={collection.href}
+        motionKey={shortTitle} solidSurface />
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export function InsightIndex({ sections, title }: { sections: { id: string; label: string }[]; title: string }) {
-  const [active, setActive] = useState(sections[0].id);
+  const [active, setActive] = useState<string>();
+  const currentSection = active ?? sections[0].id;
   const rail = useRef<HTMLElement>(null);
   useEffect(() => {
     const targets = sections.map(({ id }) => document.getElementById(id));
@@ -54,7 +54,7 @@ export function InsightIndex({ sections, title }: { sections: { id: string; labe
       frame = 0;
       const threshold = window.innerWidth <= 1024 ? 208 : 164;
       const current = targets.findLast(element => element && element.getBoundingClientRect().top <= threshold);
-      setActive(current?.id ?? sections[0].id);
+      setActive(current?.id);
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(measure);
@@ -88,8 +88,8 @@ export function InsightIndex({ sections, title }: { sections: { id: string; labe
             <ul className={reading.tocList}>
               {sections.map(({ id, label }) => (
                 <li key={id} className={reading.tocListItem}>
-                  <a href={`#${id}`} aria-current={active === id ? "location" : undefined}
-                    className={`${reading.tocLink} ${active === id ? reading.tocLinkActive : ""}`}>
+                  <a href={`#${id}`} aria-current={currentSection === id ? "location" : undefined}
+                    className={`${reading.tocLink} ${currentSection === id ? reading.tocLinkActive : ""}`}>
                     <span className={reading.tocIndicatorMarker} aria-hidden="true" />
                     <span className={reading.tocLinkLabel}>{label}</span>
                   </a>
@@ -103,11 +103,12 @@ export function InsightIndex({ sections, title }: { sections: { id: string; labe
       </aside>
       <label className={styles.mobileIndex}>
         <List size={18} aria-hidden="true" />
-        <select aria-label="On this page" value={active} onChange={event => {
+        <select aria-label="On this page" value={active ?? ""} onChange={event => {
           const id = event.target.value;
           window.history.pushState(null, "", `#${id}`);
           document.getElementById(id)?.scrollIntoView();
         }}>
+          <option disabled value="">On this page</option>
           {sections.map(({ id, label }) => <option value={id} key={id}>{label}</option>)}
         </select>
         <ChevronDown size={18} aria-hidden="true" />

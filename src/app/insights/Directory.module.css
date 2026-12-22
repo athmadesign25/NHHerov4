@@ -1,3 +1,31 @@
+.clinical {
+  --directory-gap: var(--space-16);
+  color-scheme: light;
+  overflow-x: clip;
+}
+.intro {
+  margin-inline: var(--library-gutter);
+  padding-top: calc(var(--nav-height) + var(--space-24));
+}
+.intro h1 {
+  margin-top: var(--space-32);
+  font-size: clamp(var(--font-size-3xl), 3.5vw, var(--font-size-5xl));
+  line-height: var(--leading-tight);
+  letter-spacing: -.03em;
+  color: var(--color-text);
+}
+.intro p {
+  margin-top: var(--space-8);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
+  line-height: var(--leading-body);
+}
+@media (max-width: 640px) {
+  .intro { padding-top: calc(var(--nav-height) + var(--space-16)); }
+  .intro h1 { margin-top: var(--space-20); }
+  .intro p { font-size: var(--font-size-base); line-height: var(--leading-body); }
+}
+
 .results {
   color: var(--dyn-heading, var(--color-text));
   scroll-margin-top: var(--space-128);

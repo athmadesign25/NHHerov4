@@ -1,11 +1,11 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { ArrowLeft, ArrowRight, ChevronRight, Hospital, Info, MapPin, Video } from "lucide-react";
 import type { ConsultationOptions } from "./consultationOptions";
 import { getCityVisitDoctors, type DoctorCardData } from "./searchData";
 import PrimaryResults from "./PrimaryResults";
+import SearchDoctorCard from "./SearchDoctorCard";
 import styles from "./ConsultationChoices.module.css";
 
 interface Props {
@@ -15,6 +15,16 @@ interface Props {
 }
 
 type View = "overview" | "video" | "cities" | "visit";
+
+function cityDistance(km: number, origin: string, city: string, showOrigin = false) {
+  const label = km.toLocaleString("en-IN");
+  const description = `Approximate straight-line distance from ${origin} to ${city}: ${label} km`;
+  return (
+    <span className={styles.distance} title={description} aria-label={description}>
+      ≈{label} km {showOrigin ? `from ${origin}` : "away"}
+    </span>
+  );
+}
 
 function videoPractices(video: DoctorCardData[], lead: number) {
   const groups = new Map<string, DoctorCardData[]>();
@@ -38,6 +48,7 @@ export default function ConsultationChoices({ options, query, location }: Props)
   const panel = useRef<HTMLDivElement>(null);
   const previous = useRef(view);
   const cityGroup = cities.find(group => group.name === city);
+  const nearest = cities.every(group => group.distanceKm !== undefined) ? cities[0] : undefined;
   const both = video.length > 0 && cities.length > 0;
   const remote = view === "video";
 
@@ -79,9 +90,13 @@ export default function ConsultationChoices({ options, query, location }: Props)
           return (
             <button type="button" key={group.name} className={styles.choice} onClick={() => void showVisit(group)}>
               <span className={styles.pin}><MapPin aria-hidden="true" /></span>
+              {group === nearest && <span className={styles.nearest}>Nearest</span>}
               <span className={styles.copy}>
                 <strong>{group.name}</strong>
-                <span>{count} {count === 1 ? "doctor" : "doctors"}</span>
+                <span className={styles.cityMeta}>
+                  <span>{count} {count === 1 ? "doctor" : "doctors"}</span>
+                  {group.distanceKm !== undefined && cityDistance(group.distanceKm, location, group.name)}
+                </span>
               </span>
               <ChevronRight className={styles.arrow} aria-hidden="true" />
             </button>
@@ -108,21 +123,10 @@ export default function ConsultationChoices({ options, query, location }: Props)
                     View doctors ({video.length})<ArrowRight aria-hidden="true" />
                   </button>
                 </div>
-                <div className={styles.pair}>
+                <div className={`${styles.pair} ${styles.previews}`}>
                   {video.slice(0, 2).map((doctor, index) => (
-                    <button key={doctor.id} type="button" className={`${styles.choice} ${styles.doctor}`}
-                      onClick={() => showVideo(index)} aria-label={`See video consultations with ${doctor.name}${doctor.city ? ", based in " + doctor.city : ""}`}>
-                      <Image className={styles.photo} src={doctor.image} alt="" width={480} height={480}
-                        sizes="(max-width: 640px) 64px, 320px" />
-                      <span className={styles.copy}>
-                        <strong>{doctor.name}</strong>
-                        <span className={styles.speciality}>{doctor.speciality}</span>
-                        <span className={styles.available}><Video aria-hidden="true" />
-                          {doctor.city ? `Based in ${doctor.city}` : "Video available"}
-                        </span>
-                      </span>
-                      <ChevronRight className={styles.arrow} aria-hidden="true" />
-                    </button>
+                    <SearchDoctorCard key={doctor.id} doctor={doctor} selectedLocation={location}
+                      visitMode="video" onShowVideo={() => showVideo(index)} />
                   ))}
                 </div>
               </section>
@@ -156,8 +160,11 @@ export default function ConsultationChoices({ options, query, location }: Props)
             )}
           </div>
           <div className={styles.heading}>
-            <h2 aria-live="polite">{view === "cities" ? "Choose a city for your visit" :
-              remote ? "Video consultations" : `In-person visits in ${city}`}</h2>
+            <div aria-live="polite">
+              <h2>{view === "cities" ? "Choose a city for your visit" :
+                remote ? "Video consultations" : `In-person visits in ${city}`}</h2>
+              {view === "visit" && cityGroup?.distanceKm !== undefined && cityDistance(cityGroup.distanceKm, location, city, true)}
+            </div>
             {remote && <span className={styles.origin}>Join from {location}</span>}
             {view === "visit" && cities.length > 1 && (
               <button type="button" className={styles.link} onClick={() => setView("cities")}>Change city</button>

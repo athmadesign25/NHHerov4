@@ -3,7 +3,6 @@ import { caseStudies, type CaseMilestone } from "./caseStudies";
 type Contributor = { name: string; href: string };
 export type StoryVideo = {
   src: string;
-  subject?: "left" | "centre";
   // Start times in seconds. The transcript and player share this source.
   captions: [start: number, text: string][];
 };
@@ -15,7 +14,7 @@ export type PatientStory = {
   summary: string;
   journal: string;
   image: string;
-  video: StoryVideo;
+  video?: StoryVideo;
   ageRange?: string;
   from?: string;
   location: string;
@@ -62,7 +61,7 @@ const lakshmi: PatientStory = {
   summary: "For six years, Lakshmi planned her days around stairs she could not climb. After having both knees replaced, she now walks three kilometres every morning.",
   image: "/images/diseases/cards/knee-osteoarthritis-card.webp",
   video: {
-    src: "/0_Head_Setting_1280x720.mp4", subject: "left",
+    src: "/0_Head_Setting_1280x720.mp4",
     captions: [
       [0, "For six years, stairs shaped Lakshmi’s day."],
       [3.5, "She had both knees replaced in one operation."],

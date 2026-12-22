@@ -2,7 +2,7 @@ import type { FeaturedStory } from "@/components/blog/MoreFromOurBlogCarousel";
 import { caseStudies, type CaseStudy } from "@/data/caseStudies";
 import { DIAGNOSTICS_DATA } from "@/data/diagnosticsData";
 import { journals, type Journal } from "@/data/journals";
-import { journalMedia, journalRelations, journalStories } from "../journals/catalogue";
+import { featuredJournal, journalMedia, journalRelations, journalStories } from "../journals/catalogue";
 
 export const caseStudyPath = "/insights/case-studies";
 export const caseStudyUrl = `https://www.narayanahealth.org${caseStudyPath}`;
@@ -26,13 +26,13 @@ export function caseCards() {
     const { journal, centreName, speciality, doctors, procedures, conditions, photo } = caseTopic(study);
     return {
       slug: study.slug, shortTitle: study.shortTitle, title: study.title, summary: study.summary,
-      organ: journal.organ, speciality: centreName, procedure: study.procedure, published: study.published,
+      organ: journal.organ, speciality, detail: `Follow-up · ${study.followUp}`, published: study.published,
       image: photo.card,
       facets: {
         procedure: [study.procedure], related: procedures.map(item => item.shortTitle),
         condition: [study.condition, ...conditions.map(item => item.shortTitle)],
-        centre: [centreName, speciality, study.hospital], team: [study.team, ...doctors.map(doctor => doctor.name)],
-        reviewer: study.reviewer ? [study.reviewer] : [],
+        centre: [centreName, speciality, study.hospital], team: [study.team, ...(study.authors ?? []).map(author => author.name), ...doctors.map(doctor => doctor.name)],
+        reviewer: study.reviewer ? [study.reviewer.name, study.reviewer.credentials ?? ""] : [],
       },
     };
   });
@@ -47,11 +47,8 @@ export function caseFigures({ study, conditions, procedures }: ReturnType<typeof
 
 export function relatedReading({ study, journal }: ReturnType<typeof caseTopic>): FeaturedStory[] {
   const matches = [journal, ...journals.filter(item => item.centre === journal.centre && item.slug !== journal.slug)];
-  const articles = matches.map(item => ({
-    title: item.title, category: "Clinical journal", author: item.author.name, description: item.summary,
-    image: journalMedia(item).card, href: `/insights/journals/${item.slug}`, action: "Read journal",
-  }));
-  const stories = journalStories(journal).filter(item => item.category === "Patient story" || item.category === "Patient stories");
+  const articles = matches.map(featuredJournal);
+  const stories = journalStories(journal).filter(item => item.category.startsWith("Patient story") || item.category === "Patient stories");
   const preferred = stories.findIndex(item => item.href.endsWith(`?v=${study.featuredVideoId}`));
   if (preferred > 0) stories.unshift(...stories.splice(preferred, 1));
   return [...articles, ...stories];
@@ -60,8 +57,8 @@ export function relatedReading({ study, journal }: ReturnType<typeof caseTopic>)
 export function casesForJournal(journal: Journal): FeaturedStory[] {
   return caseStudies.filter(study => study.journal === journal.slug && (study.status === "published" || journal.status === "sample"))
     .map(study => ({
-      title: study.shortTitle, category: study.status === "sample" ? "Case study · Preview" : "Case study",
+      title: study.shortTitle, category: "Case study",
       href: `${caseStudyPath}/${study.slug}`, action: "Read case study", description: study.summary,
-      image: journalMedia(journal).card, author: study.team,
+      image: journalMedia(journal).card, detail: `Follow-up · ${study.followUp}`,
     }));
 }

@@ -25,7 +25,7 @@ interface Props {
   children?: ReactNode;
 }
 
-export const reviewSection = { id: "review", label: "Medically Reviewed" };
+export const reviewSection = { id: "review", label: "Clinical review" };
 
 /**
  * Shared medical review card for Clinical Journals, Case Studies, and Patient Stories.
@@ -33,7 +33,6 @@ export const reviewSection = { id: "review", label: "Medically Reviewed" };
  * templates while supporting additional editorial notes, disclosures, updated dates, and review due dates.
  */
 export default function InsightReview({
-  preview,
   reviewer,
   updated,
   lastReviewed,
@@ -41,12 +40,7 @@ export default function InsightReview({
   reviewStatement,
   children,
 }: Props) {
-  const pending = preview || !reviewer;
-  const formattedLastReviewed = lastReviewed
-    ? articleDate(lastReviewed)
-    : updated
-    ? articleDate(updated)
-    : undefined;
+  const formattedLastReviewed = lastReviewed ? articleDate(lastReviewed) : undefined;
   const formattedUpdated =
     updated && updated !== lastReviewed ? articleDate(updated) : undefined;
   const formattedReviewDue = reviewDue ? articleDate(reviewDue) : undefined;
@@ -72,14 +66,7 @@ export default function InsightReview({
       template={reviewer ? "specialist" : "cmd"}
       reviewer={mappedReviewer}
       headingLabel="Medically Reviewed"
-      pending={pending}
-      statusLabel={pending ? "Pending approval" : undefined}
-      reviewStatement={
-        reviewStatement ??
-        (preview
-          ? "Preview edition awaiting final sign-off from the specialty reviewer and Office of the Group Chief Medical Director."
-          : undefined)
-      }
+      reviewStatement={reviewStatement}
       lastReviewed={formattedLastReviewed}
       updatedDate={formattedUpdated}
       reviewDueDate={formattedReviewDue}

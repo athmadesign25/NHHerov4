@@ -14,18 +14,18 @@ import RailScrollButton from "@/components/ui/RailScrollButton";
 import edgeStyles from "@/components/ui/EdgeCarousel.module.css";
 import styles from "@/features/clinical-library/components/blog/MoreFromOurBlogCarousel.module.css";
 
-export interface FeaturedStory {
+export type CardCredit = { author: string; authorAvatar?: string } | { detail: string };
+
+export type FeaturedStory = CardCredit & {
   href: string;
   external?: boolean;
   title: string;
   image: string;
   category: string;
-  author: string;
-  authorAvatar?: string;
   publishedDate?: string;
   description?: string;
   action: string;
-}
+};
 
 type MoreFromOurBlogCarouselProps = (
   { articles: ArticleItem[]; stories?: never } | { stories: FeaturedStory[]; articles?: never }
@@ -239,7 +239,7 @@ export default function MoreFromOurBlogCarousel({
                   image={item.image}
                   description={item.description}
                   badge={item.publishedDate}
-                  metadata={<CardAuthor name={item.author} avatar={item.authorAvatar} />}
+                  metadata={"detail" in item ? <span>{item.detail}</span> : <CardAuthor name={item.author} avatar={item.authorAvatar} />}
                   primary={{ href: item.href, label: item.action, external: item.external }}
                 />
               </div>
