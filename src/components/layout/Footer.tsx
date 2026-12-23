@@ -1,4 +1,5 @@
 import Link from "next/link";
+import CookiePreferencesButton from "@/components/privacy/CookiePreferencesButton";
 import Image from "next/image";
 import { Phone, Mail, MapPin, Share2, MessageSquare, Link2, Play, Camera } from "lucide-react";
 import styles from "./Footer.module.css";
@@ -106,13 +107,14 @@ export default function Footer({ alignToPage = false }: { alignToPage?: boolean 
                 { label: "Disclaimer", href: "/disclaimer" },
                 { label: "Privacy Policy", href: "/" },
                 { label: "Terms of Use", href: "/disclaimer#liability" },
-                { label: "Cookie Policy", href: "/" },
+                { label: "Cookie Policy", href: "/cookie-policy" },
                 { label: "Sitemap", href: "/" },
               ].map((item) => (
                 <Link key={item.label} href={item.href} className={styles.bottomLink} id={`footer-${item.label.toLowerCase().replace(/\s+/g, "-")}`}>
                   <span className={styles.linkLabel}>{item.label}</span>
                 </Link>
               ))}
+              <CookiePreferencesButton className={styles.bottomLink} />
             </div>
           </div>
         </div>

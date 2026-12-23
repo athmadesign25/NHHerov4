@@ -49,6 +49,10 @@ export default function ClinicalFloatingSideActions({
   const [isNearFooter, setIsNearFooter] = useState(false);
   const [isPulseOpen, setIsPulseOpen] = useState(false);
   const [isMobileOrTablet, setIsMobileOrTablet] = useState(false);
+  const [isScrollingDown, setIsScrollingDown] = useState(false);
+  const isReadingPage = pathname.split("/").filter(Boolean).length > 1
+    && !pathname.startsWith("/search/")
+    && !pathname.startsWith("/book-an-appointment/");
 
   // Page-aware defaults based on current route
   const pageContext = useMemo(() => {
@@ -168,8 +172,67 @@ export default function ClinicalFloatingSideActions({
     };
   }, [propIsScrolled]);
 
+  useEffect(() => {
+    if (!isReadingPage) return;
+    const scrollPosition = () => Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+    let introduction: HTMLElement | null = null;
+    const introductionEnd = () => {
+      const hero = document.querySelector<HTMLElement>("[data-detail-hero], [data-listing-hero], [data-profile-hero], header");
+      if (!introduction?.isConnected) {
+        introduction = Array.from(document.querySelectorAll<HTMLElement>("article > section, section[id], section[aria-labelledby]"))
+          .find(section => !section.closest("nav, aside, footer, dialog")
+            && section.getBoundingClientRect().height > 0
+            && (!hero || (section !== hero && !section.contains(hero) && !hero.contains(section)
+              && Boolean(hero.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING)))) ?? null;
+      }
+      const nav = document.querySelector<HTMLElement>("[data-site-nav]");
+      const readingTop = (nav?.offsetHeight ?? 0) + 24;
+      if (introduction) return introduction.getBoundingClientRect().bottom + window.scrollY - readingTop;
+      // A detail template without semantic sections still gets an introductory fold.
+      return (hero ? hero.getBoundingClientRect().bottom + window.scrollY : 280) + window.innerHeight / 2;
+    };
+    let previous = scrollPosition();
+    let direction = 0;
+    let distance = 0;
+    let initialized = false;
+    const reset = () => {
+      previous = scrollPosition();
+      direction = 0;
+      distance = 0;
+      const pastIntroduction = previous > introductionEnd();
+      // Browser chrome resizing must not cancel a reveal during upward scrolling.
+      if (!initialized || !pastIntroduction) setIsScrollingDown(pastIntroduction);
+      initialized = true;
+    };
+    const update = () => {
+      const position = scrollPosition();
+      const delta = position - previous;
+      previous = position;
+      if (window.innerWidth > 1100) return;
+      // Preserve a keyboard user's focused action while they scroll.
+      if (document.activeElement?.matches(":focus-visible") && document.activeElement.closest("[data-reading-mobile-dock]")) return;
+      // Keep the original entrance visible through the first reading section.
+      // Direction-based dismissal starts only once that section passes the navbar.
+      if (position <= introductionEnd()) { setIsScrollingDown(false); distance = 0; direction = 0; return; }
+      if (!delta) return;
+      const nextDirection = Math.sign(delta);
+      if (nextDirection !== direction) { direction = nextDirection; distance = 0; }
+      distance += Math.abs(delta);
+      // Accumulate a small deliberate movement to avoid jitter from tiny deltas.
+      if (distance >= 12) setIsScrollingDown(direction > 0);
+    };
+    reset();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", reset, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", reset);
+    };
+  }, [pathname, isReadingPage]);
+
   const showActions = propIsScrolled !== undefined ? propIsScrolled : internalScrolled;
-  const showMobileDock = mobileVisible ?? (showActions && !isNearFooter);
+  const showMobileDock = (mobileVisible ?? (showActions && !isNearFooter))
+    && (!isReadingPage || !isScrollingDown);
 
   // Normalize generic "Book\nConsultation" to page-aware label so all pages share consistent context-aware phrasing
   const isGenericConsultLabel =
@@ -293,6 +356,7 @@ export default function ClinicalFloatingSideActions({
           {showMobileDock && (
             <motion.div
               className={styles.dock}
+              data-reading-mobile-dock={isReadingPage || undefined}
               initial={reduced ? false : { y: 48, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
               exit={reduced ? { opacity: 0 } : { y: 40, opacity: 0 }}

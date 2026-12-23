@@ -18,7 +18,7 @@ export const SERVICE_CENTRES = [
 ];
 export const SERVICE_TILES = [
   { label: "Ambulance Service Emergency", lines: ["Ambulance", "Service", "Emergency"], href: "/emergency", image: "/navigation/services-ambulance.webp", tone: "emergency" },
-  { label: "Book Health Checkup", lines: ["Book Health", "Checkup"], href: "/health-checkups", image: "/health-packages/diabetes.png", tone: "checkup" },
+  { label: "Book Tests & Checkups", lines: ["Book Tests &", "Checkups"], href: "/health-checkups", image: "/health-packages/diabetes.png", tone: "checkup" },
   { label: "Diagnostics and tests", lines: ["Diagnostics", "and tests"], href: "/diagnostics", image: "/images/procedures/procedure_mri.png", tone: "diagnostics" },
   { label: "Aarogyam", lines: ["Aarogyam"], href: "/health-checkups?hospital=prestige", image: "/health-checkup-consultation.jpg", tone: "wellness" },
   { label: "Clinical Specialities", lines: ["Clinical", "Specialities"], href: "/specialities", image: "/pulse_find_doctor_banner.png", tone: "clinical" },
@@ -42,7 +42,7 @@ export const SERVICE_MENU_SECTIONS: ServiceMenuSection[] = [
     id: "preventive", label: "Preventive Health",
     image: "/health-checkup-consultation.jpg", alt: "Preventive care at Narayana Health",
     groups: [
-      { title: "Health checkups", links: [{ label: "Book Health Checkup", href: SERVICE_TILES[1].href, lines: SERVICE_TILES[1].lines, image: "/health-packages/diabetes.png", imageTreatment: "cutout" }] },
+      { title: "Health checkups", links: [{ label: "Book Tests & Checkups", href: SERVICE_TILES[1].href, lines: SERVICE_TILES[1].lines, image: "/health-packages/diabetes.png", imageTreatment: "cutout" }] },
     ],
     brands: [
       { label: "Aarogyam", href: SERVICE_TILES[3].href, logo: "/navigation/services/aarogyam-logo.svg", logoShape: "wide", tag: "Clinic" },

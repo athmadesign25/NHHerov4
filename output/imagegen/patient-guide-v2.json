@@ -1,0 +1,54 @@
+{
+  "tool": "Built-in image_gen",
+  "reference": "public/images/listings/heroes/symptoms-hero-16x9.webp",
+  "optimization": "WebP quality 85; hero at native width up to 1920px, cards 900px wide; no enlargement",
+  "assets": [
+    {
+      "name": "hero-v2",
+      "prompt": "Use case: photorealistic-natural. Premium Indian hospital website editorial photograph. Match the visual language of the provided symptoms reference: warm pale peach/plaster walls, soft natural window daylight, muted blue clothing, pale oak, calm candid human expressions, realistic skin texture, clean contemporary Indian healthcare environment, gentle optical depth of field. No text, signage, logos, watermark, graphics, gradients or UI. Anatomically natural hands. Asset: wide 16:9 Patient & Visitors Guide hero. A welcoming Indian female hospital patient-relations coordinator in muted blue welcomes an Indian woman in her 50s with her adult daughter in a bright hospital reception lounge, gesturing naturally towards the hospital corridor. Subjects grouped in the right half, their faces around 65\u201380% across and 40% down, fully visible upper bodies with breathing room. Left half is quiet softly out-of-focus warm reception architecture for website heading. Eye-level medium-wide editorial photograph, reassuring, inviting, bright and airy, not dark or dramatic.",
+      "source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-c8ca61ea-484b-4d75-8737-27b86c104b54.png",
+      "output": "public/patient-services/hero-v2.webp"
+    },
+    {
+      "name": "appointments-v2",
+      "prompt": "Use case: photorealistic-natural. Premium Indian hospital website editorial photograph. Match the visual language of the provided symptoms reference: warm pale peach/plaster walls, soft natural window daylight, muted blue clothing, pale oak, calm candid human expressions, realistic skin texture, clean contemporary Indian healthcare environment, gentle optical depth of field. No text, signage, logos, watermark, graphics, gradients or UI. Anatomically natural hands. Asset: portrait 4:5 website card about booking a doctor appointment. An Indian woman physician in white coat speaks warmly to an Indian adult woman across a pale oak consultation desk. Subjects and their faces concentrated in the middle-lower portion, faces at 55\u201365% image height, unobstructed; upper third quiet softly blurred warm wall reserved for an overlaid card heading. Medium shot, both people visible, clear human interaction and natural proportions.",
+      "source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-f2819fa4-e472-497f-873f-e00384c5f00d.png",
+      "output": "public/patient-services/appointments-v2.webp"
+    },
+    {
+      "name": "hospitals-v2",
+      "prompt": "Use case: photorealistic-natural. Premium Indian hospital website editorial photograph. Match the visual language of the provided symptoms reference: warm pale peach/plaster walls, soft natural window daylight, muted blue clothing, pale oak, calm candid human expressions, realistic skin texture, clean contemporary Indian healthcare environment, gentle optical depth of field. No text, signage, logos, watermark, graphics, gradients or UI. Anatomically natural hands. Asset: portrait 4:5 website card about hospitals and directions. Human-eye-level exterior arrival view of a contemporary Indian multispeciality hospital entrance with a covered accessible drop-off, warm sandstone and clean glass, greenery, broad pedestrian path leading from foreground to entrance at centre-right. A small Indian family walking towards the entrance in the lower middle. Upper third uncluttered soft pale blue sky and softly out-of-focus architecture for overlaid heading. Realistic Indian hospital architecture, no readable hospital name, no invented brand.",
+      "source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-d2c67b43-90c1-4868-975d-79aea8d170d7.png",
+      "output": "public/patient-services/hospitals-v2.webp"
+    },
+    {
+      "name": "checkups-v2",
+      "prompt": "Use case: photorealistic-natural. Premium Indian hospital website editorial photograph. Match the visual language of the provided symptoms reference: warm pale peach/plaster walls, soft natural window daylight, muted blue clothing, pale oak, calm candid human expressions, realistic skin texture, clean contemporary Indian healthcare environment, gentle optical depth of field. No text, signage, logos, watermark, graphics, gradients or UI. Anatomically natural hands. Asset: portrait 4:5 website card about preventive health checkups. An Indian nurse in pale blue scrubs checks the blood pressure of a relaxed Indian man in his 50s using a clinically correct upper-arm cuff at a clean consultation desk. Faces at 55% image height, cuff and hands in lower-middle portion, clearly visible. Upper third quiet softly blurred peach wall for heading. Reassuring everyday preventive care, no needles or distress, medium shot with breathing room.",
+      "source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-1a8c218b-cd25-4449-a897-ed7c1a5821e4.png",
+      "output": "public/patient-services/checkups-v2.webp"
+    },
+    {
+      "name": "contact-v2",
+      "prompt": "Use case: photorealistic-natural. Premium Indian hospital website editorial photograph. Match the visual language of the provided symptoms reference: warm pale peach/plaster walls, soft natural window daylight, muted blue clothing, pale oak, calm candid human expressions, realistic skin texture, clean contemporary Indian healthcare environment, gentle optical depth of field. No text, signage, logos, watermark, graphics, gradients or UI. Anatomically natural hands. Asset: portrait 4:5 website card for Contact Us hospital support. Friendly Indian female patient support coordinator seated at an uncluttered reception workstation wearing a discreet telephone headset, gently smiling as she listens. Subject face at horizontal centre and 58% image height, monitor modestly visible lower right, hands on desk lower portion. Upper third uncluttered softly blurred pale peach hospital interior for heading. Candid, warm, professional, no call-centre crowd.",
+      "source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-76b1cfc9-650c-41ab-bec7-497a3e6fe8f0.png",
+      "output": "public/patient-services/contact-v2.webp"
+    },
+    {
+      "name": "blogs-v2",
+      "prompt": "Use case: photorealistic-natural. Premium Indian hospital website editorial photograph. Match the visual language of the provided symptoms reference: warm pale peach/plaster walls, soft natural window daylight, muted blue clothing, pale oak, calm candid human expressions, realistic skin texture, clean contemporary Indian healthcare environment, gentle optical depth of field. No text, signage, logos, watermark, graphics, gradients or UI. Anatomically natural hands. Asset: portrait 4:5 website card for health blogs and educational articles. An Indian woman in her 30s seated comfortably by a window in a bright calm home reading health information on a tablet, natural thoughtful smile. Face and tablet in middle-lower part, face at 55% image height, device fully visible around 75% image height. Upper third softly blurred cream wall and window light with generous quiet space for heading. Tablet screen angled away with no readable text, candid health literacy editorial.",
+      "source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-3f1cb701-06e0-4d47-b95b-3f0559a6f6f2.png",
+      "output": "public/patient-services/blogs-v2.webp"
+    },
+    {
+      "name": "about-v2",
+      "prompt": "Use case: photorealistic-natural. Premium Indian hospital website editorial photograph. Match the visual language of the provided symptoms reference: warm pale peach/plaster walls, soft natural window daylight, muted blue clothing, pale oak, calm candid human expressions, realistic skin texture, clean contemporary Indian healthcare environment, gentle optical depth of field. No text, signage, logos, watermark, graphics, gradients or UI. Anatomically natural hands. Asset: portrait 4:5 website card about a healthcare organisation and its people. A small diverse Indian hospital team, a female physician, male physician and female nurse in muted blue scrubs, standing naturally together in a bright contemporary hospital corridor, confident approachable expressions. Waist-up environmental group portrait, faces in central area around 55% image height, upper third quiet softly blurred pale peach corridor for heading. Realistic healthcare teamwork, no logo, badges without readable text, no extra people.",
+      "source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-4d96565f-1f9a-4419-95ef-7c85a9c5340f.png",
+      "output": "public/patient-services/about-v2.webp"
+    }
+  ],
+  "focalPoints": {
+    "heroDesktop": "72% 15%, keeping faces below the navigation",
+    "heroMobile": "75% center",
+    "cards": "center 55%, with quiet top areas for titles and subtitles"
+  }
+}

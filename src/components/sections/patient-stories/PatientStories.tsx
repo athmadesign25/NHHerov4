@@ -551,12 +551,6 @@ export default function PatientStories() {
             ))}
           </div>
 
-          {/* Secondary Outlined CTA Button */}
-          <div className={styles.ctaWrapper}>
-            <a href="#view-stories" className={styles.secondaryCtaBtn}>
-              View More Stories
-            </a>
-          </div>
         </motion.div>
 
       </div>
