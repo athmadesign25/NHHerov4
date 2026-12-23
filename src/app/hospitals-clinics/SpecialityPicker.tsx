@@ -21,6 +21,12 @@ interface Props {
   countResults: (selected: string[], organ: string | null) => number;
   /** Column header above the per-speciality count (defaults to "Facilities"). */
   countHeading?: string;
+  /** Entity name used in labels (defaults to "Specialities"). */
+  entityLabel?: string;
+  /** Label shown when nothing is selected (defaults to "All specialities"). */
+  allLabel?: string;
+  /** Search input placeholder (defaults to "Search specialities"). */
+  searchPlaceholder?: string;
 }
 
 function showResultsLabel(count: number) {
@@ -36,12 +42,14 @@ export default function SpecialityPicker(props: Props) {
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null);
   const close = useCallback(() => setAnchor(null), []);
 
+  const entityLabel = props.entityLabel ?? "Specialities";
+  const allLabel = props.allLabel ?? "All specialities";
   const count = props.selected.length;
-  const label = count > 1 ? `${count} specialities` : props.selected[0] ?? "All specialities";
+  const label = count > 1 ? `${count} ${entityLabel.toLowerCase()}` : props.selected[0] ?? allLabel;
   return <div className={field.specialityField} data-active={count > 0 || undefined}>
     <button type="button" className={`${dock.alphaTriggerBtn} ${field.specialityTrigger} ${count ? dock.alphaTriggerBtnActive : ""}`} aria-haspopup="dialog"
       aria-controls={anchor ? id : undefined} aria-expanded={!!anchor}
-      aria-label={`Filter by speciality: ${label}`}
+      aria-label={`Filter by ${entityLabel.toLowerCase()}: ${label}`}
       onClick={event => setAnchor(anchor ? null : event.currentTarget)}>
       <span>{label}</span><ChevronDown size={14} aria-hidden />
     </button>
@@ -50,7 +58,7 @@ export default function SpecialityPicker(props: Props) {
   </div>;
 }
 
-function PickerPanel({ options, counts, selected, organs, organ, organPatterns, onApply, countResults, countHeading = "Facilities", id, anchor, close }:
+function PickerPanel({ options, counts, selected, organs, organ, organPatterns, onApply, countResults, countHeading = "Facilities", entityLabel = "Specialities", searchPlaceholder = "Search specialities", id, anchor, close }:
   Props & { id: string; anchor: HTMLButtonElement; close: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -139,12 +147,12 @@ function PickerPanel({ options, counts, selected, organs, organ, organPatterns, 
       rows[event.key === "ArrowDown" ? (index + 1) % rows.length : index <= 0 ? rows.length - 1 : index - 1].focus();
     }}>
     <header className={styles.header}>
-      <h2 id={id + "-title"}>Specialities</h2>
-      <button className={styles.close} type="button" aria-label="Close specialities" onClick={dismiss}><X size={16} /></button>
+      <h2 id={id + "-title"}>{entityLabel}</h2>
+      <button className={styles.close} type="button" aria-label={`Close ${entityLabel.toLowerCase()}`} onClick={dismiss}><X size={16} /></button>
     </header>
     <label className={styles.search}>
       <Search size={16} aria-hidden />
-      <input ref={input} type="search" aria-label="Search specialities" placeholder="Search specialities"
+      <input ref={input} type="search" aria-label={searchPlaceholder} placeholder={searchPlaceholder}
         value={query} onChange={e => { setQuery(e.target.value); list.current?.scrollTo(0, 0); }} />
     </label>
     <div className={styles.listHeader}>
@@ -168,7 +176,7 @@ function PickerPanel({ options, counts, selected, organs, organ, organPatterns, 
           <span className={styles.count}>{counts.get(value) ?? 0}</span>
         </button>
       ))}
-      {!visible.length && <p role="status" className={styles.empty}>No matching specialities. {organs.length ? "Try another search or organ system." : "Try another search."}</p>}
+      {!visible.length && <p role="status" className={styles.empty}>No matching {entityLabel.toLowerCase()}. {organs.length ? "Try another search or organ system." : "Try another search."}</p>}
     </div>
     <PickerActions label={showResultsLabel(countResults(draft, draftOrgan))}
       onClear={draft.length || draftOrgan ? () => { setDraft([]); setDraftOrgan(null); } : undefined}

@@ -1,27 +1,29 @@
 "use client";
 
-import { searchCardDoctors } from "./searchCardDoctors";
-import { doctorCardBookingHref, doctorCardProfileHref } from "@/features/search/doctorCardProfile";
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { Search, X, ArrowRight, Plus, Mic, Send, Briefcase, Sparkles } from "lucide-react";
+import { Search, X, ArrowRight, Plus, Mic, Send, Sparkles, Stethoscope, ChevronRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { TREATMENTS_PROCEDURES_DATA } from "@/features/clinical-library/data/treatmentsProceduresData";
 import styles from "./NHSearchExperience.module.css";
 import {
   SearchResultsData,
   DoctorCardData,
+  TreatmentItemData,
   getSearchResults,
   countWords,
   enforceWordLimit,
-  MAX_SEARCH_WORDS
+  MAX_SEARCH_WORDS,
 } from "./searchData";
 import LocationSelector from "./LocationSelector";
 import PrimaryResults from "./PrimaryResults";
 import ConsultationChoices from "./ConsultationChoices";
 import TertiaryResults from "./TertiaryResults";
 import SearchResultsSkeleton from "./SearchResultsSkeleton";
+import SearchDoctorCard from "./SearchDoctorCard";
 import PulseAIAvatar from "./PulseAIAvatar";
-import { analyzePulseIntent } from "./pulseClinicalEngine";
+import { resolveLivePulseFollowup } from "./pulseFollowupEngine";
+import type { PagePulseContext } from "./pageContext";
 import { getPulseEmergencyResponse } from "./pulseEmergency";
 import PulseEmergencyCard from "./PulseEmergencyCard";
 
@@ -36,6 +38,10 @@ interface SearchResultsCanvasProps {
   onSelectSpecialtyTag?: (tag: string) => void;
   onAskPulse?: () => void;
   onNavigateOut?: (targetHref: string) => void;
+  /** When opened from a detail page FAB, enables page summarization & doctor-finding chips. */
+  pageContext?: PagePulseContext;
+  /** Keep the floating Ask Pulse composer + chips immediately visible on open. */
+  alwaysShowPulseBar?: boolean;
 }
 
 interface CompletedTurn {
@@ -43,7 +49,11 @@ interface CompletedTurn {
   userPrompt: string;
   introText: string;
   narrative: string;
-  doctor?: DoctorCardData;
+  doctors: DoctorCardData[];
+  treatments: TreatmentItemData[];
+  relatedSpecialties: string[];
+  preferredVisitMode?: "video" | "hospital";
+  resolvedLocation: string;
   emergency?: boolean;
   followupChips: string[];
   timestamp: string;
@@ -56,10 +66,28 @@ interface ActiveTurnState {
   fullNarrative: string;
   displayedNarrative: string;
   typedIndex: number;
-  doctor?: DoctorCardData;
+  doctors: DoctorCardData[];
+  treatments: TreatmentItemData[];
+  relatedSpecialties: string[];
+  preferredVisitMode?: "video" | "hospital";
+  resolvedLocation: string;
   emergency?: boolean;
   followupChips: string[];
+  apiReady: boolean;
   phase: "settling" | "thinking" | "drafting" | "skeleton" | "complete";
+}
+
+function resolveTreatmentHref(item: TreatmentItemData): string {
+  const slug =
+    item.slug ||
+    item.title
+      .toLowerCase()
+      .replace(/[·()]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/(^-|-$)/g, "");
+  return TREATMENTS_PROCEDURES_DATA.some((p) => p.slug === slug)
+    ? `/procedures/${slug}`
+    : `/treatments?search=${encodeURIComponent(item.title)}`;
 }
 
 export default function SearchResultsCanvas({
@@ -73,6 +101,8 @@ export default function SearchResultsCanvas({
   onSelectLocation,
   onSelectSpecialtyTag,
   onAskPulse,
+  pageContext,
+  alwaysShowPulseBar = false,
 }: SearchResultsCanvasProps) {
   const [inputValue, setInputValue] = useState(query || "c");
   const [activeQuery, setActiveQuery] = useState(query || "c");
@@ -89,6 +119,7 @@ export default function SearchResultsCanvas({
 
   const topInputRef = useRef<HTMLInputElement>(null);
   const requestId = useRef(0);
+  const pulseRequestId = useRef(0);
   const pulseInputRef = useRef<HTMLInputElement>(null);
   const resultsContainerRef = useRef<HTMLDivElement>(null);
   const leftColWrapRef = useRef<HTMLDivElement>(null);
@@ -99,18 +130,26 @@ export default function SearchResultsCanvas({
   const chatAnchorRef = useRef<HTMLDivElement>(null);
   const reverseScrollStepsRef = useRef(0);
   const lastLeftScrollTopRef = useRef(0);
+  const lastUnifiedScrollTopRef = useRef(0);
   const lastReverseWheelTimeRef = useRef(0);
+  const lastSearchBarToggleRef = useRef(0);
+  const scrollDeltaAccRef = useRef(0);
 
   // Follow-up dock visibility: hidden initially on landing, revealed only when scrolled to bottom of primary doctors (sticky once Pulse is active)
   const [hasReachedDoctorsBottom, setHasReachedDoctorsBottom] = useState(false);
   const [isPulseInputFocused, setIsPulseInputFocused] = useState(false);
+  const [isTopSearchVisible, setIsTopSearchVisible] = useState(true);
+  const [isTopSearchFocused, setIsTopSearchFocused] = useState(false);
 
   // Synchronize incoming props
   useEffect(() => {
     setCurrentResults(results);
     setHasReachedDoctorsBottom(false);
+    setIsTopSearchVisible(true);
     reverseScrollStepsRef.current = 0;
     lastLeftScrollTopRef.current = 0;
+    lastUnifiedScrollTopRef.current = 0;
+    scrollDeltaAccRef.current = 0;
   }, [results]);
 
   useEffect(() => {
@@ -118,22 +157,61 @@ export default function SearchResultsCanvas({
     setInputValue(query || "c");
   }, [query]);
 
-  // Scroll position tracking: Re-appear top search bar ONLY when user scrolls all the way back up to semantic results
-  const [isScrolledToTop, setIsScrolledToTop] = useState(true);
+  // Hide top search bar smoothly on deliberate scroll down, and reveal on deliberate scroll up or at top.
+  // Because the search bar floats on the GPU compositor layer (zero layout reflow), scrolling never jerks.
+  const updateSearchBarForScroll = useCallback((currentTop: number, prevTop: number) => {
+    if (isTopSearchFocused) return;
+    const now = Date.now();
+
+    if (currentTop <= 16) {
+      scrollDeltaAccRef.current = 0;
+      setIsTopSearchVisible((visible) => {
+        if (!visible) lastSearchBarToggleRef.current = now;
+        return true;
+      });
+      return;
+    }
+
+    const delta = currentTop - prevTop;
+    if (Math.abs(delta) < 1) return;
+
+    // Reset accumulated distance whenever scroll direction reverses
+    if ((delta > 0 && scrollDeltaAccRef.current < 0) || (delta < 0 && scrollDeltaAccRef.current > 0)) {
+      scrollDeltaAccRef.current = 0;
+    }
+    scrollDeltaAccRef.current += delta;
+
+    if (now - lastSearchBarToggleRef.current < 180) return;
+
+    if (scrollDeltaAccRef.current >= 24 && currentTop > 32) {
+      scrollDeltaAccRef.current = 0;
+      setIsTopSearchVisible((visible) => {
+        if (visible) lastSearchBarToggleRef.current = now;
+        return false;
+      });
+    } else if (scrollDeltaAccRef.current <= -32) {
+      scrollDeltaAccRef.current = 0;
+      setIsTopSearchVisible((visible) => {
+        if (!visible) lastSearchBarToggleRef.current = now;
+        return true;
+      });
+    }
+  }, [isTopSearchFocused]);
 
   useEffect(() => {
     const container = unifiedScrollRef.current;
     if (!container) return;
 
     const handleScroll = () => {
-      // Re-appear when user scrolls all the way up to semantic results (<= 35px from top)
-      const atTop = container.scrollTop <= 35;
-      setIsScrolledToTop(atTop);
+      const currentTop = container.scrollTop;
+      const prevTop = lastUnifiedScrollTopRef.current;
+      lastUnifiedScrollTopRef.current = currentTop;
+      updateSearchBarForScroll(currentTop, prevTop);
     };
 
     container.addEventListener("scroll", handleScroll, { passive: true });
     return () => container.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [updateSearchBarForScroll]);
 
   // Track scrolling inside the primary Doctor Cards column (leftColRef)
   useEffect(() => {
@@ -144,6 +222,7 @@ export default function SearchResultsCanvas({
       const currentTop = leftEl.scrollTop;
       const prevTop = lastLeftScrollTopRef.current;
       lastLeftScrollTopRef.current = currentTop;
+      updateSearchBarForScroll(currentTop, prevTop);
 
       const maxScroll = Math.max(0, leftEl.scrollHeight - leftEl.clientHeight);
       if (maxScroll > 20) {
@@ -191,10 +270,9 @@ export default function SearchResultsCanvas({
       leftEl.removeEventListener("scroll", handleLeftScroll);
       leftEl.removeEventListener("wheel", handleLeftWheel);
     };
-  }, [currentResults, isRequerying, isPulseActive]);
+  }, [currentResults, isRequerying, isPulseActive, updateSearchBarForScroll]);
 
-  // Top search query bar remains cleanly anchored at the top without collapsing/jumping mid-scroll
-  const showTopSearchBar = true;
+  const showTopSearchBar = isTopSearchVisible || isTopSearchFocused || isRequerying;
 
   // Measure both primary column bounds and full container width so Ask Pulse dock expands via pixel interpolation
   const [dockMetrics, setDockMetrics] = useState<{
@@ -273,25 +351,29 @@ export default function SearchResultsCanvas({
   };
 
   // ── Stage Orchestrator for Active Turn ──
-  // 0. Settling phase (380ms): prompt smoothly glides up near the top before response unfolds
+  // 0. Settling phase (260ms): prompt smoothly glides up near the top before thinking starts
   useEffect(() => {
     if (!activeTurn || activeTurn.phase !== "settling") return;
     const timer = setTimeout(() => {
-      setActiveTurn((prev) => (prev ? { ...prev, phase: "thinking" } : null));
-    }, 380);
+      setActiveTurn((prev) =>
+        prev
+          ? { ...prev, phase: prev.apiReady ? "drafting" : "thinking" }
+          : null
+      );
+    }, 260);
     return () => clearTimeout(timer);
   }, [activeTurn?.id, activeTurn?.phase]);
 
-  // 1. Thinking phase (650ms) -> Drafting phase
+  // 1. Thinking phase: waits until the live API lookup resolves, then smoothly begins drafting
   useEffect(() => {
-    if (!activeTurn || activeTurn.phase !== "thinking") return;
+    if (!activeTurn || activeTurn.phase !== "thinking" || !activeTurn.apiReady) return;
     const timer = setTimeout(() => {
-      setActiveTurn((prev) => (prev ? { ...prev, phase: "drafting" } : null));
-    }, 650);
+      setActiveTurn((prev) => (prev && prev.apiReady ? { ...prev, phase: "drafting" } : prev));
+    }, 180);
     return () => clearTimeout(timer);
-  }, [activeTurn?.id, activeTurn?.phase]);
+  }, [activeTurn?.id, activeTurn?.phase, activeTurn?.apiReady]);
 
-  // 2. Drafting typewriter character-by-character effect (14ms per char)
+  // 2. Drafting typewriter effect (2 chars per 12ms tick — crisp, responsive streaming feel)
   useEffect(() => {
     if (!activeTurn || activeTurn.phase !== "drafting") return;
 
@@ -299,34 +381,33 @@ export default function SearchResultsCanvas({
       const timer = setTimeout(() => {
         setActiveTurn((prev) => {
           if (!prev || prev.phase !== "drafting") return prev;
-          const nextIndex = prev.typedIndex + 1;
+          const nextIndex = Math.min(prev.fullNarrative.length, prev.typedIndex + 2);
           return {
             ...prev,
             typedIndex: nextIndex,
             displayedNarrative: prev.fullNarrative.slice(0, nextIndex),
           };
         });
-      }, 14);
+      }, 12);
       return () => clearTimeout(timer);
     } else {
-      // Typewriter finished -> transition to skeleton shimmer
+      // Typewriter finished -> brief skeleton shimmer before revealing personalized cards
       const timer = setTimeout(() => {
         setActiveTurn((prev) => (prev ? { ...prev, phase: "skeleton" } : null));
-      }, 180);
+      }, 120);
       return () => clearTimeout(timer);
     }
   }, [activeTurn?.phase, activeTurn?.typedIndex, activeTurn?.fullNarrative]);
 
-  // 3. Skeleton Shimmer phase (650ms) -> Complete (Doctor Card & Chips revealed!)
+  // 3. Skeleton Shimmer phase (320ms) -> Complete (Personalized Doctor Cards, Treatments & Chips revealed!)
   useEffect(() => {
     if (!activeTurn || activeTurn.phase !== "skeleton") return;
     const timer = setTimeout(() => {
       setActiveTurn((prev) => (prev ? { ...prev, phase: "complete" } : null));
-      // Keep the user prompt comfortably near the top; only nudge if card bottom sits below dock
       setTimeout(() => {
         chatAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, 90);
-    }, 650);
+    }, 320);
     return () => clearTimeout(timer);
   }, [activeTurn?.phase]);
 
@@ -386,514 +467,19 @@ export default function SearchResultsCanvas({
     };
   }, [isPulseActive, activeTurn?.id, performScrollToTurnTop]);
 
-  // Intelligent clinical responder that analyzes the user's inquiry and selects matching verified specialists
-  const resolvePulseAIResponse = (
-    queryText: string,
-    location: string,
-    availableDoctors: DoctorCardData[]
-  ): {
-    introText: string;
-    narrative: string;
-    doctor: DoctorCardData;
-    followupChips: string[];
-  } => {
-    const lower = queryText.toLowerCase().trim();
-
-    // 0. Specific Doctor Name Matching (Checks availableDoctors and prominent consultants)
-    const matchedDoctor = availableDoctors.find((d) => {
-      const cleanDocName = d.name.toLowerCase().replace(/^dr\.\s*/i, "");
-      const parts = cleanDocName.split(" ").filter((p) => p.length >= 4);
-      return parts.some((p) => lower.includes(p));
-    });
-
-    if (matchedDoctor) {
-      return {
-        introText: `Clinical Profile: ${matchedDoctor.name} (${matchedDoctor.speciality})`,
-        narrative: `${matchedDoctor.name} is a senior consultant in ${matchedDoctor.speciality} at ${matchedDoctor.hospital}, bringing ${matchedDoctor.experience} of dedicated healthcare expertise. Known for clinical excellence and strong patient outcomes, consultations are available for in-person OPD clinics and telehealth video reviews.`,
-        doctor: matchedDoctor,
-        followupChips: [
-          `Book OPD slot with ${matchedDoctor.name.split(" ")[1] || "Doctor"}`,
-          "Check consultation fees & timings",
-          "Doctor's clinical credentials",
-        ],
-      };
-    }
-
-    // 1. Greetings & Introduction ("hi", "hello", "hey", "help", "who are you")
-    if (
-      lower === "hi" ||
-      lower === "hello" ||
-      lower === "hey" ||
-      lower.startsWith("hi ") ||
-      lower.startsWith("hello ") ||
-      lower.startsWith("hey ") ||
-      lower.includes("who are you") ||
-      lower.includes("what can you do") ||
-      lower === "help"
-    ) {
-      const doc = availableDoctors[0] || {
-        id: "doc-devi-shetty",
-        name: "Dr. Devi Prasad Shetty",
-        speciality: "Cardiac Sciences & Chairman",
-        hospital: "Narayana Institute of Cardiac Sciences, Bangalore",
-        experience: "35+ yrs of experience",
-        image: "/doctors/doc_devi_shetty.jpg",
-        city: location,
-        availableToday: true,
-        consultationType: "both",
-      };
-      return {
-        introText: "Pulse AI Clinical Assistant · Narayana Health",
-        narrative: "Hello! I am Pulse AI, Narayana Health's clinical intelligence assistant. How can I help you today? You can describe any symptoms you are experiencing, ask about treatment procedures or package costs, or request an appointment with our specialists.",
-        doctor: doc,
-        followupChips: [
-          "Check symptoms with Pulse",
-          "Find nearest hospital branch",
-          "Book online video consult",
-          "24/7 Emergency Helpline",
-        ],
-      };
-    }
-
-    // 2. Inquiries asking for explanation or more details
-    if (
-      lower.includes("explain") ||
-      lower.includes("more detail") ||
-      lower.includes("tell me more") ||
-      lower.includes("elaborate") ||
-      lower.includes("why")
-    ) {
-      return {
-        introText: `Clinical assessment for "${queryText}"`,
-        narrative: `Narayana Health's comprehensive clinical protocol starts with advanced diagnostic evaluation (12-lead ECG, 3T MRI, or specialized metabolic panels) to identify root causes. Following initial diagnosis, our multi-disciplinary medical board customizes an evidence-based medical or minimally invasive surgical treatment plan designed for rapid recovery.`,
-        doctor: {
-          id: "doc-devi-shetty",
-          name: "Dr. Devi Prasad Shetty",
-          speciality: "Senior Consultant Cardiac Surgeon & Chairman",
-          hospital: "Narayana Institute of Cardiac Sciences, Bangalore",
-          experience: "35+ yrs of experience",
-          image: "/doctors/doc_devi_shetty.jpg",
-          city: location,
-          availableToday: true,
-          consultationType: "both",
-        },
-        followupChips: [
-          "What diagnostic tests are needed?",
-          "Book consultation slot",
-          "Explore treatment options",
-        ],
-      };
-    }
-
-    // 3. Cardiac inquiries (chest pain, heart, palpitation, bp, bypass, ecg)
-    if (
-      lower.includes("chest") ||
-      lower.includes("heart") ||
-      lower.includes("cardio") ||
-      lower.includes("bp") ||
-      lower.includes("palpitation") ||
-      lower.includes("breath") ||
-      lower.includes("valve")
-    ) {
-      return {
-        introText: `Cardiac clinical triage for "${queryText}"`,
-        narrative: `Exertional chest discomfort, palpitations, or sudden breathing changes require prompt cardiac screening to rule out myocardial ischemia or arrhythmias. At Narayana Health, we provide immediate ECG, 2D-Echocardiogram, and 24/7 cardiac emergency care led by world-renowned specialists.`,
-        doctor: {
-          id: "doc-devi-shetty",
-          name: "Dr. Devi Prasad Shetty",
-          speciality: "Cardiac Sciences & Cardiothoracic Surgery",
-          hospital: "Narayana Institute of Cardiac Sciences, Bangalore",
-          experience: "35+ yrs of experience",
-          image: "/doctors/doc_devi_shetty.jpg",
-          city: location,
-          availableToday: true,
-          consultationType: "both",
-        },
-        followupChips: [
-          "Book ECG & 2D Echo",
-          "Emergency Cardiac Helpline",
-          "Video consult cardiologist",
-        ],
-      };
-    }
-
-    // 4. Orthopaedic & Joint inquiries (knee pain, joint, bone, back pain, spine, arthritis, umesha)
-    if (
-      lower.includes("knee") ||
-      lower.includes("joint") ||
-      lower.includes("bone") ||
-      lower.includes("back") ||
-      lower.includes("ortho") ||
-      lower.includes("spine") ||
-      lower.includes("fracture") ||
-      lower.includes("arthritis") ||
-      lower.includes("umesha")
-    ) {
-      return {
-        introText: `Orthopaedic & musculoskeletal assessment for "${queryText}"`,
-        narrative: `Persistent joint stiffness, cartilage wear, or radiating spinal discomfort should be evaluated with weight-bearing digital imaging or 3T MRI. Our orthopaedic team specializes in joint preservation, minimally invasive arthroscopy, and robotic-assisted replacements.`,
-        doctor: {
-          id: "doc-umesha",
-          name: "Dr. Umesha C",
-          speciality: "Orthopaedic & Joint Replacement Surgery",
-          hospital: "Narayana Multispeciality Hospital, Mysore",
-          experience: "16 yrs of experience",
-          image: "/assets/doctor_3.png",
-          city: location,
-          availableToday: true,
-          consultationType: "both",
-        },
-        followupChips: [
-          "Book digital Joint X-Ray",
-          "Robotic knee replacement info",
-          "Physiotherapy rehabilitation",
-        ],
-      };
-    }
-
-    // 5. Oncology & Cancer inquiries (cancer, tumor, chemo, biopsy, radiation, oncology, deepak, kittur)
-    if (
-      lower.includes("cancer") ||
-      lower.includes("tumor") ||
-      lower.includes("chemo") ||
-      lower.includes("biopsy") ||
-      lower.includes("oncol") ||
-      lower.includes("radiation") ||
-      lower.includes("deepak") ||
-      lower.includes("kittur")
-    ) {
-      return {
-        introText: `Comprehensive oncology consultation guidance for "${queryText}"`,
-        narrative: `At Mazumdar Shaw Cancer Centre, oncology cases are reviewed by our multi-disciplinary Tumour Board — bringing together surgical oncologists, medical oncologists, and radiation specialists to formulate a targeted, precision treatment regimen.`,
-        doctor: {
-          id: "doc-deepak-kittur",
-          name: "Dr. Deepak Kittur C",
-          speciality: "Surgical Oncology",
-          hospital: "Sahyadri Narayana Multispeciality Hospital",
-          experience: "23 yrs of experience",
-          image: "/assets/hero_doctor.png",
-          city: location,
-          availableToday: true,
-          consultationType: "both",
-        },
-        followupChips: [
-          "Schedule Tumour Board Review",
-          "Second opinion consultation",
-          "PET-CT scan booking",
-        ],
-      };
-    }
-
-    // 6. Specific Doctor Inquiries: Dr. Pradeep Kumar
-    if (lower.includes("pradeep")) {
-      return {
-        introText: `Senior Consultant profile for Dr. Pradeep Kumar`,
-        narrative: `Dr. Pradeep Kumar is a senior interventional cardiologist at Narayana Health with extensive expertise in complex coronary interventions, radial angiography, and preventive cardiovascular care with an outstanding patient clinical track record.`,
-        doctor: {
-          id: "doc-pradeep",
-          ...searchCardDoctors.cardiology,
-          experience: "21 yrs of experience",
-          image: "/doctors/doc_bagirath.jpg",
-          city: location,
-          availableToday: true,
-          consultationType: "both",
-        },
-        followupChips: [
-          "Book in-person slot today",
-          "Schedule online video consult",
-          "Doctor's clinical credentials",
-        ],
-      };
-    }
-
-    // 7. Women's Health & Gynaecology (pregnancy, period, gynae, rashmi, pcos, baby, deliver)
-    if (
-      lower.includes("pregnan") ||
-      lower.includes("gyn") ||
-      lower.includes("period") ||
-      lower.includes("rashmi") ||
-      lower.includes("pcos") ||
-      lower.includes("deliver") ||
-      lower.includes("maternity")
-    ) {
-      return {
-        introText: `Women's health & obstetrics guidance for "${queryText}"`,
-        narrative: `Narayana Health offers complete care for women across high-risk obstetrics, painless deliveries, laparoscopic gynaecological procedures, and fertility management backed by advanced neonatal intensive care (NICU).`,
-        doctor: {
-          id: "doc-rashmi-hanchinal",
-          name: "Dr. Rashmi C Hanchinal",
-          speciality: "Obstetrics & Gynaecology",
-          hospital: "Sahyadri Narayana Multispeciality Hospital",
-          experience: "12 yrs of experience",
-          image: "/doctors/doc_ananya.jpg",
-          city: location,
-          availableToday: true,
-          consultationType: "both",
-        },
-        followupChips: [
-          "Book Pelvic Ultrasound",
-          "High-risk pregnancy clinic",
-          "Maternity package details",
-        ],
-      };
-    }
-
-    // 8. Diabetes & Endocrinology (sugar, diabetes, thyroid, endocrine, chythanya)
-    if (
-      lower.includes("diabet") ||
-      lower.includes("sugar") ||
-      lower.includes("thyroid") ||
-      lower.includes("endo") ||
-      lower.includes("metabol") ||
-      lower.includes("chythanya")
-    ) {
-      return {
-        introText: `Endocrinology & metabolic management for "${queryText}"`,
-        narrative: `Effective management of diabetes and thyroid imbalances requires structured glycemic tracking, lipid risk screening, and customized endocrinology care to prevent vascular, renal, or ocular complications.`,
-        doctor: {
-          id: "doc-chythanya",
-          name: "Dr. Chythanya D C",
-          speciality: "Endocrinology, Diabetes & Metabolic Medicine",
-          hospital: "Narayana Multispeciality Hospital, Mysore",
-          experience: "20 yrs of experience",
-          image: "/assets/doctor_3.png",
-          city: location,
-          availableToday: true,
-          consultationType: "both",
-        },
-        followupChips: [
-          "Book HbA1c & Lipid profile",
-          "Personalized diet consultation",
-          "Check available doctor slots",
-        ],
-      };
-    }
-
-    // 9. Neurology / Brain / Headache / Migraine / Stroke
-    if (
-      lower.includes("headache") ||
-      lower.includes("migraine") ||
-      lower.includes("brain") ||
-      lower.includes("neuro") ||
-      lower.includes("seizure") ||
-      lower.includes("dizzy") ||
-      lower.includes("stroke") ||
-      lower.includes("numb")
-    ) {
-      const neuroDoc = availableDoctors.find((d) => d.speciality.toLowerCase().includes("neuro")) || {
-        id: "doc-neuro",
-        ...searchCardDoctors.neurology,
-        experience: "19 yrs of experience",
-        image: "/assets/hero_doctor.png",
-        city: location,
-        availableToday: true,
-        consultationType: "both" as const,
-      };
-      return {
-        introText: `Neurological assessment for "${queryText}"`,
-        narrative: `Persistent or acute neurological symptoms such as intense headaches, localized numbness, or balance disturbances warrant comprehensive neurological screening, including high-resolution 3T MRI Brain scanning and specialist clinical evaluation.`,
-        doctor: neuroDoc,
-        followupChips: [
-          "Book 3T Brain MRI scan",
-          "Comprehensive headache clinic",
-          "Stroke protocol helpline",
-        ],
-      };
-    }
-
-    // 10. Pediatrics & Child Health
-    if (
-      lower.includes("child") ||
-      lower.includes("baby") ||
-      lower.includes("pediatric") ||
-      lower.includes("infant") ||
-      lower.includes("kid")
-    ) {
-      const pediaDoc = availableDoctors.find((d) => d.speciality.toLowerCase().includes("paed") || d.speciality.toLowerCase().includes("ped")) || {
-        id: "doc-pedia",
-        ...searchCardDoctors.paediatrics,
-        experience: "17 yrs of experience",
-        image: "/assets/doctor_1.png",
-        city: location,
-        availableToday: true,
-        consultationType: "both" as const,
-      };
-      return {
-        introText: `Pediatric & child health guidance for "${queryText}"`,
-        narrative: `Our Department of Pediatrics provides dedicated neonatal and child care, covering acute childhood infections, growth and development milestones, pediatric surgical interventions, and immunizations under specialized pediatric supervision.`,
-        doctor: pediaDoc,
-        followupChips: [
-          "Child vaccination schedule",
-          "Pediatric OPD consultation",
-          "Neonatal & pediatric ICU care",
-        ],
-      };
-    }
-
-    // 11. Pulmonology / Respiratory / Lungs / Cough / Asthma
-    if (
-      lower.includes("cough") ||
-      lower.includes("asthma") ||
-      lower.includes("lung") ||
-      lower.includes("pulmon") ||
-      lower.includes("wheez") ||
-      lower.includes("bronch")
-    ) {
-      const pulmDoc = availableDoctors.find((d) => d.speciality.toLowerCase().includes("pulmon")) || {
-        id: "doc-pulm",
-        name: "Dr. Vivek Menon",
-        speciality: "Pulmonology & Respiratory Medicine",
-        hospital: "Mazumdar Shaw Medical Centre, Bangalore",
-        experience: "18 yrs of experience",
-        image: "/doctors/doc_vivek.jpg",
-        city: location,
-        availableToday: true,
-        consultationType: "both" as const,
-      };
-      return {
-        introText: `Respiratory & pulmonary triage for "${queryText}"`,
-        narrative: `Persistent coughing, wheezing, or shortness of breath indicates bronchial hyper-responsiveness or lower respiratory conditions. Narayana Health's pulmonary suite provides pulmonary function tests (PFT), chest HRCT, and expert broncho-alveolar care.`,
-        doctor: pulmDoc,
-        followupChips: [
-          "Book Pulmonary Function Test (PFT)",
-          "Chest HRCT scan booking",
-          "Asthma & allergy review",
-        ],
-      };
-    }
-
-    // 12. Gastroenterology / Liver / Digestion / Acidity
-    if (
-      lower.includes("stomach") ||
-      lower.includes("gastric") ||
-      lower.includes("acid") ||
-      lower.includes("liver") ||
-      lower.includes("abdomen") ||
-      lower.includes("digest") ||
-      lower.includes("gastro")
-    ) {
-      const gastroDoc = availableDoctors.find((d) => d.speciality.toLowerCase().includes("gastro")) || {
-        id: "doc-gastro",
-        name: "Dr. Bagirath Raghuraman",
-        speciality: "Medical Gastroenterology & Hepatology",
-        hospital: "Narayana Multispeciality Hospital, Bangalore",
-        experience: "22 yrs of experience",
-        image: "/doctors/doc_bagirath.jpg",
-        city: location,
-        availableToday: true,
-        consultationType: "both" as const,
-      };
-      return {
-        introText: `Gastroenterology clinical assessment for "${queryText}"`,
-        narrative: `Recurrent acid reflux, abdominal cramping, or digestive discomfort requires targeted gastrointestinal investigation. We offer high-definition endoscopy, abdominal ultrasound, and specialized liver function panels for precise clinical management.`,
-        doctor: gastroDoc,
-        followupChips: [
-          "Book Upper GI Endoscopy",
-          "Abdominal Ultrasound scan",
-          "Liver health checkup",
-        ],
-      };
-    }
-
-    // 13. Cost / Insurance / Hospital inquiries
-    if (
-      lower.includes("cost") ||
-      lower.includes("price") ||
-      lower.includes("package") ||
-      lower.includes("insurance") ||
-      lower.includes("cashless")
-    ) {
-      return {
-        introText: `Transparent pricing & insurance desk for "${queryText}"`,
-        narrative: `Narayana Health supports cashless hospitalisation across 35+ national insurance providers and TPAs. Our on-site financial counselling desk assists with pre-authorization, package estimation, and government health schemes.`,
-        doctor: {
-          id: "doc-vivek",
-          name: "Dr. Vivek Menon",
-          speciality: "Interventional Cardiologist & Clinical Director",
-          hospital: "Mazumdar Shaw Medical Center, Bangalore",
-          experience: "18 yrs of experience",
-          image: "/doctors/doc_vivek.jpg",
-          city: location,
-          availableToday: true,
-          consultationType: "both",
-        },
-        followupChips: [
-          "Cashless insurance TPA list",
-          "Health checkup packages",
-          "Speak with patient coordinator",
-        ],
-      };
-    }
-
-    // 14. Booking / Appointments / Video Consult
-    if (
-      lower.includes("book") ||
-      lower.includes("appointment") ||
-      lower.includes("video") ||
-      lower.includes("tele") ||
-      lower.includes("slot")
-    ) {
-      return {
-        introText: `Appointment scheduling for "${queryText}"`,
-        narrative: `You can instantly confirm an OPD appointment or secure video consultation with verified senior consultants at Narayana Health. Same-day emergency walk-ins are also accommodated across all hospital branches.`,
-        doctor: availableDoctors[0] || {
-          id: "doc-devi-shetty",
-          name: "Dr. Devi Prasad Shetty",
-          speciality: "Cardiac Sciences & Chairman",
-          hospital: "Narayana Institute of Cardiac Sciences, Bangalore",
-          experience: "35+ yrs of experience",
-          image: "/doctors/doc_devi_shetty.jpg",
-          city: location,
-          availableToday: true,
-          consultationType: "both",
-        },
-        followupChips: [
-          "Today's available slots",
-          "Book video consultation",
-          "View hospital locations",
-        ],
-      };
-    }
-
-    // 15. General clinical intent triage fallback via pulseClinicalEngine
-    const triage = analyzePulseIntent(queryText, [], location);
-    const matchingDoc = availableDoctors.find((d) =>
-      triage.specialty && d.speciality.toLowerCase().includes(triage.specialty.toLowerCase())
-    ) || availableDoctors[0] || {
-      id: "doc-devi-shetty",
-      name: "Dr. Devi Prasad Shetty",
-      speciality: "Cardiac Sciences & Chairman",
-      hospital: "Narayana Health City, Bangalore",
-      experience: "35+ yrs of experience",
-      image: "/doctors/doc_devi_shetty.jpg",
-      city: location,
-      availableToday: true,
-      consultationType: "both",
-    };
-
-    return {
-      introText: `Clinical assessment for "${queryText}"`,
-      narrative: triage.clinicalMessage || `Based on your inquiry regarding "${queryText}", our medical team recommends an evaluation with a senior specialist in ${triage.specialty || matchingDoc.speciality || "Internal Medicine"}. We provide same-day diagnostic workups, in-person OPD clinics, and telehealth video reviews.`,
-      doctor: matchingDoc,
-      followupChips: [
-        `Book OPD consultation with ${matchingDoc.name.split(" ")[1] || "Specialist"}`,
-        "Check available appointment slots",
-        "Explore specialized health packages",
-      ],
-    };
-  };
-
-  // Handle sending a prompt in Pulse
-  const handleSendPulsePrompt = (customPrompt?: string) => {
+  // Handle sending a follow-up prompt in Pulse (live-API backed, empathetic, hyper-personalized)
+  const handleSendPulsePrompt = async (customPrompt?: string) => {
     const raw = (customPrompt ?? pulseInput).trim();
     if (!raw) return;
 
-    // Emergency updates take priority, even while a routine answer is animating.
-    const emergencyReply = getPulseEmergencyResponse(raw, [
+    const priorPrompts = [
       activeQuery,
       ...completedTurns.map((turn) => turn.userPrompt),
       ...(activeTurn ? [activeTurn.userPrompt] : []),
-    ]);
+    ];
+
+    // Emergency updates take priority immediately, even while a routine answer is animating.
+    const emergencyReply = getPulseEmergencyResponse(raw, priorPrompts);
     if (activeTurn && activeTurn.phase !== "complete" && !emergencyReply) return;
 
     // Archive current completed turn if present
@@ -905,7 +491,11 @@ export default function SearchResultsCanvas({
           userPrompt: activeTurn.userPrompt,
           introText: activeTurn.introText,
           narrative: activeTurn.fullNarrative,
-          doctor: activeTurn.doctor,
+          doctors: activeTurn.doctors,
+          treatments: activeTurn.treatments,
+          relatedSpecialties: activeTurn.relatedSpecialties,
+          preferredVisitMode: activeTurn.preferredVisitMode,
+          resolvedLocation: activeTurn.resolvedLocation,
           emergency: activeTurn.emergency,
           followupChips: activeTurn.followupChips,
           timestamp: "Just now",
@@ -917,30 +507,103 @@ export default function SearchResultsCanvas({
     setIsListening(false);
 
     const turnId = `turn-${Date.now()}`;
-    const userPrompt = raw;
+    const currentReq = ++pulseRequestId.current;
 
-    // Intelligent clinical conversation resolution based on user inquiry
-    const pulseReply = emergencyReply
-      ? { ...emergencyReply, doctor: undefined, followupChips: [] }
-      : resolvePulseAIResponse(raw, selectedLocation, currentResults.doctors);
-
-    // Step 1: Transition into unified AI mode
+    // Transition smoothly into unified Pulse AI stream
     setIsPulseActive(true);
-    setIsScrolledToTop(false);
+    setIsTopSearchVisible(false);
 
-    // Emergency guidance and its call action appear immediately.
+    if (emergencyReply) {
+      setActiveTurn({
+        id: turnId,
+        userPrompt: raw,
+        introText: emergencyReply.introText,
+        fullNarrative: emergencyReply.narrative,
+        displayedNarrative: emergencyReply.narrative,
+        typedIndex: emergencyReply.narrative.length,
+        doctors: [],
+        treatments: [],
+        relatedSpecialties: [],
+        resolvedLocation: selectedLocation,
+        emergency: true,
+        followupChips: [],
+        apiReady: true,
+        phase: "complete",
+      });
+      return;
+    }
+
+    // Put turn in settling -> thinking while we fetch live personalized results from the API
     setActiveTurn({
       id: turnId,
-      userPrompt,
-      introText: pulseReply.introText,
-      fullNarrative: pulseReply.narrative,
-      displayedNarrative: emergencyReply ? pulseReply.narrative : "",
+      userPrompt: raw,
+      introText: "",
+      fullNarrative: "",
+      displayedNarrative: "",
       typedIndex: 0,
-      doctor: pulseReply.doctor,
-      emergency: Boolean(emergencyReply),
-      followupChips: pulseReply.followupChips,
-      phase: emergencyReply ? "complete" : "settling",
+      doctors: [],
+      treatments: [],
+      relatedSpecialties: [],
+      resolvedLocation: selectedLocation,
+      emergency: false,
+      followupChips: [],
+      apiReady: false,
+      phase: "settling",
     });
+
+    try {
+      const [pulseReply] = await Promise.all([
+        resolveLivePulseFollowup({
+          prompt: raw,
+          activeQuery,
+          selectedLocation,
+          currentResults,
+          previousPrompts: priorPrompts,
+          pageContext,
+        }),
+        new Promise((resolve) => setTimeout(resolve, 460)),
+      ]);
+
+      if (currentReq !== pulseRequestId.current) return;
+
+      setActiveTurn((prev) => {
+        if (!prev || prev.id !== turnId) return prev;
+        return {
+          ...prev,
+          introText: pulseReply.introText,
+          fullNarrative: pulseReply.narrative,
+          displayedNarrative: "",
+          typedIndex: 0,
+          doctors: pulseReply.doctors,
+          treatments: pulseReply.treatments,
+          relatedSpecialties: pulseReply.relatedSpecialties,
+          preferredVisitMode: pulseReply.preferredVisitMode,
+          resolvedLocation: pulseReply.resolvedLocation,
+          followupChips: pulseReply.followupChips,
+          apiReady: true,
+          phase: prev.phase === "settling" ? "settling" : "drafting",
+        };
+      });
+    } catch {
+      if (currentReq !== pulseRequestId.current) return;
+      const fallbackDocs = currentResults.doctors.slice(0, 2);
+      setActiveTurn((prev) => {
+        if (!prev || prev.id !== turnId) return prev;
+        return {
+          ...prev,
+          introText: `I’m here to help you find the right specialist near ${selectedLocation}.`,
+          fullNarrative: fallbackDocs[0]
+            ? `Based on your current search, we suggest starting with ${fallbackDocs[0].name} (${fallbackDocs[0].speciality}) at ${fallbackDocs[0].hospital}. You can book a slot directly below or ask me to narrow by area or video consultation.`
+            : `Please try another symptom, specialty, or hospital area so I can match you with available specialists.`,
+          doctors: fallbackDocs,
+          treatments: currentResults.treatments.slice(0, 2),
+          relatedSpecialties: currentResults.relatedSpecialties.slice(0, 3),
+          followupChips: ["Who's available tomorrow?", "Show video consultation doctors", "Help me choose"],
+          apiReady: true,
+          phase: "drafting",
+        };
+      });
+    }
   };
 
   const isZeroResults =
@@ -954,13 +617,15 @@ export default function SearchResultsCanvas({
     !isZeroResults &&
     !isRequerying &&
     (!options || isPulseActive) &&
-    (isPulseActive || hasReachedDoctorsBottom || isPulseInputFocused || pulseInput.trim().length > 0);
+    (alwaysShowPulseBar || isPulseActive || hasReachedDoctorsBottom || isPulseInputFocused || pulseInput.trim().length > 0);
 
-  const semanticQuickChips = [
-    "Who's available tomorrow?",
-    "Compare the first two",
-    "Help me choose",
-  ];
+  const semanticQuickChips = pageContext?.quickChips?.length
+    ? pageContext.quickChips
+    : [
+        "Who's available tomorrow?",
+        currentResults.doctors.length >= 2 ? "Compare the first two" : "Video consult options",
+        "Help me choose",
+      ];
 
   return (
     <div ref={resultsContainerRef} className={styles.resultsContainer} style={{ position: "relative" }}>
@@ -971,12 +636,16 @@ export default function SearchResultsCanvas({
       />
 
       {/* ── 1. Top Header Row: Location Dropdown + Close Button ── */}
-      <div className={styles.topHeaderRow} style={{ position: "relative", zIndex: 60 }}>
+      <div
+        className={`${styles.topHeaderRow} ${!showTopSearchBar ? styles.topHeaderRowCompact : ""}`}
+        style={{ position: "relative", zIndex: 60 }}
+      >
         <div className={styles.headerLeftGroup}>
           <LocationSelector
             selectedLocation={selectedLocation}
             onSelectLocation={(loc) => {
               onSelectLocation(loc);
+              setIsTopSearchVisible(true);
               void handleTopSearchSubmit(undefined, activeQuery, loc);
             }}
           />
@@ -992,70 +661,68 @@ export default function SearchResultsCanvas({
         </button>
       </div>
 
-      {/* ── 2. Top Search Query Bar (With Search icon & crisp blue underline) ── */}
-      {/* Reappears ONLY when scrolled all the way to the top of semantic results, hides on scroll down */}
-      <AnimatePresence>
-        {showTopSearchBar && (
-          <motion.div
-            key="topQueryBarGroup"
-            style={{ position: "relative", zIndex: 1, width: "100%" }}
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0, overflow: "hidden" }}
-            transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+      {/* ── 2 & 3. Results Stage: GPU-Floating Search Bar + Zero-Reflow Scroll Area ── */}
+      <div
+        className={styles.resultsStageWrap}
+        data-search-hidden={!showTopSearchBar ? "true" : undefined}
+      >
+        <div
+          className={styles.floatingSearchBar}
+          aria-hidden={!showTopSearchBar}
+          inert={!showTopSearchBar}
+        >
+          <form
+            className={styles.resultsQueryBar}
+            onSubmit={handleTopSearchSubmit}
           >
-            <form
-              className={styles.resultsQueryBar}
-              onSubmit={handleTopSearchSubmit}
+            <div
+              className={styles.resultsQueryLeft}
+              onClick={() => topInputRef.current?.focus()}
             >
-              <div
-                className={styles.resultsQueryLeft}
-                onClick={() => topInputRef.current?.focus()}
+              <Search size={20} className={styles.resultsQuerySearchIcon} />
+              <input
+                ref={topInputRef}
+                type="text"
+                className={styles.resultsQueryInput}
+                value={inputValue}
+                onFocus={() => setIsTopSearchFocused(true)}
+                onBlur={() => setIsTopSearchFocused(false)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  const words = countWords(val);
+                  if (words <= MAX_SEARCH_WORDS) {
+                    setInputValue(val);
+                  } else {
+                    setInputValue(enforceWordLimit(val, MAX_SEARCH_WORDS));
+                  }
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleTopSearchSubmit();
+                  }
+                }}
+                placeholder="Search doctors, specialities, symptoms..."
+                aria-label="Search prompt"
+              />
+            </div>
+
+            {inputValue.trim() !== activeQuery.trim() && inputValue.trim().length > 0 && !isRequerying && (
+              <button
+                type="submit"
+                className={styles.querySendBtn}
+                title="Search with updated prompt"
+                aria-label="Submit search"
               >
-                <Search size={22} className={styles.resultsQuerySearchIcon} />
-                <input
-                  ref={topInputRef}
-                  type="text"
-                  className={styles.resultsQueryInput}
-                  value={inputValue}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    const words = countWords(val);
-                    if (words <= MAX_SEARCH_WORDS) {
-                      setInputValue(val);
-                    } else {
-                      setInputValue(enforceWordLimit(val, MAX_SEARCH_WORDS));
-                    }
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleTopSearchSubmit();
-                    }
-                  }}
-                  placeholder="Search doctors, specialities, symptoms..."
-                  aria-label="Search prompt"
-                />
-              </div>
+                <span>Search</span>
+                <ArrowRight size={14} />
+              </button>
+            )}
+          </form>
 
-              {inputValue.trim() !== activeQuery.trim() && inputValue.trim().length > 0 && !isRequerying && (
-                <button
-                  type="submit"
-                  className={styles.querySendBtn}
-                  title="Search with updated prompt"
-                  aria-label="Submit search"
-                >
-                  <span>Search</span>
-                  <ArrowRight size={14} />
-                </button>
-              )}
-            </form>
-
-            {/* Crisp Horizon Underline (NH Brand Blue) */}
-            <div className={styles.redDivider} style={{ margin: "8px 0 12px" }} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+          {/* Crisp Horizon Underline (NH Brand Blue) */}
+          <div className={`${styles.redDivider} ${styles.resultsQueryDivider}`} />
+        </div>
 
       {/* ── 3. Single Permanent Unified Canvas Container ── */}
       {/* ALWAYS mounted so layout, dimensions, and scroll transitions are 100% reliable */}
@@ -1142,7 +809,7 @@ export default function SearchResultsCanvas({
                         overflowY: "auto",
                         height: "100%",
                         maxHeight: "100%",
-                        paddingBottom: options ? 0 : currentResults.doctors.length > 4 ? 132 : 24,
+                        paddingBottom: options ? 0 : (alwaysShowPulseBar || currentResults.doctors.length > 4) ? 136 : 24,
                       }
                 }
               >
@@ -1160,6 +827,8 @@ export default function SearchResultsCanvas({
                   proximityMessage={currentResults.proximityMessage}
                   proximityTier={currentResults.proximityTier}
                   query={activeQuery}
+                  relatedSpecialties={currentResults.relatedSpecialties}
+                  pageContext={pageContext}
                   status={currentResults.status}
                   errorMessage={currentResults.errorMessage}
                   onRetry={() => handleTopSearchSubmit()}
@@ -1211,47 +880,65 @@ export default function SearchResultsCanvas({
 
                   {turn.emergency && <PulseEmergencyCard />}
 
-                  {turn.doctor && (
-                    <div className={styles.aiBotDoctorCardWrap}>
-                      <div className={styles.refDoctorCard} style={{ minHeight: 230, height: 230 }}>
-                        <Link
-                          href={doctorCardProfileHref(turn.doctor, selectedLocation)}
-                          className={styles.refDocCardProfileLink}
-                          aria-label={`View profile of ${turn.doctor.name}`}
+                  {turn.doctors.length > 0 && (
+                    <div
+                      className={`${styles.aiBotDoctorsGrid} ${
+                        turn.doctors.length === 1 ? styles.aiBotDoctorsGridSingle : ""
+                      }`}
+                    >
+                      {turn.doctors.map((doc) => (
+                        <SearchDoctorCard
+                          key={`${turn.id}-${doc.id}`}
+                          doctor={doc}
+                          selectedLocation={turn.resolvedLocation || selectedLocation}
+                          isVideoContext={turn.preferredVisitMode === "video"}
+                          single={turn.doctors.length === 1}
                         />
-                        <img
-                          src={turn.doctor.image}
-                          alt={turn.doctor.name}
-                          className={styles.refDocFullImage}
-                          draggable={false}
-                        />
-                        <div className={styles.refDocOverlayContent}>
-                          <div className={styles.refDocBottomFlex}>
-                            <div className={styles.refDocTextCol}>
-                              <h3 className={styles.refDocName} title={turn.doctor.name}>
-                                {turn.doctor.name}
-                              </h3>
-                              <div className={styles.refDocSpecialty} title={turn.doctor.speciality}>
-                                {turn.doctor.speciality}
-                              </div>
-                              <div className={styles.refDocExpRow}>
-                                <Briefcase size={12} className={styles.refDocExpIcon} />
-                                <span>{turn.doctor.experience}</span>
-                              </div>
-                              <div className={styles.refDocHospital} title={turn.doctor.hospital}>
-                                {turn.doctor.hospital}
-                              </div>
-                            </div>
+                      ))}
+                    </div>
+                  )}
 
-                            <Link
-                              href={doctorCardBookingHref(turn.doctor, selectedLocation)}
-                              className={styles.refBookBtnWhite}
-                            >
-                              Book
-                            </Link>
-                          </div>
+                  {(turn.treatments.length > 0 || turn.relatedSpecialties.length > 0) && (
+                    <div className={styles.aiBotCareStrip}>
+                      {turn.treatments.length > 0 && (
+                        <div className={styles.aiBotTreatmentsList}>
+                          {turn.treatments.map((t) => {
+                            const href = resolveTreatmentHref(t);
+                            return (
+                              <Link
+                                key={`${turn.id}-${t.id}`}
+                                href={href}
+                                className={styles.aiBotTreatmentPill}
+                                onClick={(e) => {
+                                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                                  if (onNavigateOut) {
+                                    e.preventDefault();
+                                    onNavigateOut(href);
+                                  }
+                                }}
+                              >
+                                <Stethoscope size={13} aria-hidden="true" />
+                                <span>{t.title}</span>
+                                <ChevronRight size={12} aria-hidden="true" />
+                              </Link>
+                            );
+                          })}
                         </div>
-                      </div>
+                      )}
+                      {turn.relatedSpecialties.length > 0 && (
+                        <div className={styles.aiBotSpecialtyTags}>
+                          {turn.relatedSpecialties.map((spec) => (
+                            <button
+                              key={`${turn.id}-spec-${spec}`}
+                              type="button"
+                              className={styles.editorialPill}
+                              onClick={() => void handleSendPulsePrompt(`Show ${spec} specialists near ${turn.resolvedLocation || selectedLocation}`)}
+                            >
+                              {spec}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -1268,7 +955,7 @@ export default function SearchResultsCanvas({
                           key={chipText}
                           type="button"
                           className={styles.aiBotChipBtn}
-                          onClick={() => handleSendPulsePrompt(chipText)}
+                          onClick={() => void handleSendPulsePrompt(chipText)}
                         >
                           {chipText}
                         </button>
@@ -1279,7 +966,7 @@ export default function SearchResultsCanvas({
               </div>
             ))}
 
-            {/* Active Animated Turn (Prompt glides up -> Thinking -> Drafting -> Skeleton -> Solution) */}
+            {/* Active Animated Turn (Prompt glides up -> Thinking (live API) -> Drafting -> Skeleton -> Hyper-Personalized Result) */}
             {activeTurn && (
               <div key={activeTurn.id} ref={activeTurnRef} className={styles.aiTurnBlock}>
                 {/* Step 1: User Prompt Message Bubble glides smoothly upward from input */}
@@ -1288,13 +975,13 @@ export default function SearchResultsCanvas({
                     className={styles.aiUserBubble}
                     initial={{ opacity: 0, y: 36, scale: 0.95 }}
                     animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
                   >
                     {activeTurn.userPrompt}
                   </motion.div>
                 </div>
 
-                {/* Step 2: Pulse is Thinking (Pulsing Avatar + Animated Dots) */}
+                {/* Step 2: Pulse is Thinking (Live API Lookup + Empathy Synthesis) */}
                 {activeTurn.phase === "thinking" && (
                   <motion.div
                     className={styles.pulseThinkingPill}
@@ -1304,7 +991,7 @@ export default function SearchResultsCanvas({
                     transition={{ duration: 0.25 }}
                   >
                     <PulseAIAvatar size={22} isPulsing />
-                    <span>Pulse AI is analyzing symptoms &amp; matching specialists in {selectedLocation}</span>
+                    <span>Pulse AI is checking live specialists &amp; care options in {selectedLocation}</span>
                     <span className={styles.pulseThinkingDots}>
                       <span />
                       <span />
@@ -1313,14 +1000,14 @@ export default function SearchResultsCanvas({
                   </motion.div>
                 )}
 
-                {/* Step 3: Pulse is Drafting Text (Typewriter effect) */}
+                {/* Step 3: Empathy Lead + Streaming Personalized Narrative */}
                 {(activeTurn.phase === "drafting" || activeTurn.phase === "skeleton" || activeTurn.phase === "complete") && (
                   <motion.div
                     className={styles.aiBotResponseRow}
                     role={activeTurn.emergency ? "alert" : undefined}
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                   >
                     <p className={styles.aiBotIntroText}>{activeTurn.introText}</p>
                     <p className={styles.aiBotNarrativeText}>
@@ -1334,74 +1021,99 @@ export default function SearchResultsCanvas({
 
                     {activeTurn.emergency && <PulseEmergencyCard />}
 
-                    {/* Step 4: Doctor Skeleton Card with Shimmer appears while thinking/loading */}
-                    {activeTurn.phase === "skeleton" && (
+                    {/* Step 4: Doctor Skeleton Card with Shimmer appears briefly before reveal */}
+                    {activeTurn.phase === "skeleton" && activeTurn.doctors.length > 0 && (
                       <motion.div
-                        className={styles.aiBotDoctorCardWrap}
+                        className={`${styles.aiBotDoctorsGrid} ${
+                          activeTurn.doctors.length === 1 ? styles.aiBotDoctorsGridSingle : ""
+                        }`}
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.98 }}
-                        transition={{ duration: 0.25 }}
+                        transition={{ duration: 0.22 }}
                       >
-                        <div className={styles.pulseDoctorSkeletonCard} style={{ height: 230, minHeight: 230 }}>
-                          <div className={styles.pulseSkeletonShimmer} />
-                          <div className={`${styles.pulseSkeletonBar} ${styles.pulseSkeletonBarTitle}`} />
-                          <div className={`${styles.pulseSkeletonBar} ${styles.pulseSkeletonBarSub}`} />
-                          <div className={`${styles.pulseSkeletonBar} ${styles.pulseSkeletonBarLocation}`} />
-                          <div className={`${styles.pulseSkeletonBar} ${styles.pulseSkeletonBarBtn}`} />
-                        </div>
+                        {activeTurn.doctors.map((doc) => (
+                          <div key={`skel-${doc.id}`} className={styles.pulseDoctorSkeletonCard} style={{ height: 224, minHeight: 224 }}>
+                            <div className={styles.pulseSkeletonShimmer} />
+                            <div className={`${styles.pulseSkeletonBar} ${styles.pulseSkeletonBarTitle}`} />
+                            <div className={`${styles.pulseSkeletonBar} ${styles.pulseSkeletonBarSub}`} />
+                            <div className={`${styles.pulseSkeletonBar} ${styles.pulseSkeletonBarLocation}`} />
+                            <div className={`${styles.pulseSkeletonBar} ${styles.pulseSkeletonBarBtn}`} />
+                          </div>
+                        ))}
                       </motion.div>
                     )}
 
-                    {/* Step 5: Final Solution Revealed (Doctor Card + Follow-up Recommendation Chips) */}
+                    {/* Step 5: Final Hyper-Personalized Solution (Live Doctor Cards + Treatments + Follow-up Chips) */}
                     {activeTurn.phase === "complete" && (
                       <>
-                        {activeTurn.doctor && (
+                        {activeTurn.doctors.length > 0 && (
                           <motion.div
-                            className={styles.aiBotDoctorCardWrap}
-                            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+                            className={`${styles.aiBotDoctorsGrid} ${
+                              activeTurn.doctors.length === 1 ? styles.aiBotDoctorsGridSingle : ""
+                            }`}
+                            initial={{ opacity: 0, scale: 0.97, y: 8 }}
                             animate={{ opacity: 1, scale: 1, y: 0 }}
-                            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                            transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                           >
-                            <div className={styles.refDoctorCard} style={{ minHeight: 230, height: 230 }}>
-                              <Link
-                                href={doctorCardProfileHref(activeTurn.doctor, selectedLocation)}
-                                className={styles.refDocCardProfileLink}
-                                aria-label={`View profile of ${activeTurn.doctor.name}`}
+                            {activeTurn.doctors.map((doc) => (
+                              <SearchDoctorCard
+                                key={`${activeTurn.id}-${doc.id}`}
+                                doctor={doc}
+                                selectedLocation={activeTurn.resolvedLocation || selectedLocation}
+                                isVideoContext={activeTurn.preferredVisitMode === "video"}
+                                single={activeTurn.doctors.length === 1}
                               />
-                              <img
-                                src={activeTurn.doctor.image}
-                                alt={activeTurn.doctor.name}
-                                className={styles.refDocFullImage}
-                                draggable={false}
-                              />
-                              <div className={styles.refDocOverlayContent}>
-                                <div className={styles.refDocBottomFlex}>
-                                  <div className={styles.refDocTextCol}>
-                                    <h3 className={styles.refDocName} title={activeTurn.doctor.name}>
-                                      {activeTurn.doctor.name}
-                                    </h3>
-                                    <div className={styles.refDocSpecialty} title={activeTurn.doctor.speciality}>
-                                      {activeTurn.doctor.speciality}
-                                    </div>
-                                    <div className={styles.refDocExpRow}>
-                                      <Briefcase size={12} className={styles.refDocExpIcon} />
-                                      <span>{activeTurn.doctor.experience}</span>
-                                    </div>
-                                    <div className={styles.refDocHospital} title={activeTurn.doctor.hospital}>
-                                      {activeTurn.doctor.hospital}
-                                    </div>
-                                  </div>
+                            ))}
+                          </motion.div>
+                        )}
 
-                                  <Link
-                                    href={doctorCardBookingHref(activeTurn.doctor, selectedLocation)}
-                                    className={styles.refBookBtnWhite}
-                                  >
-                                    Book
-                                  </Link>
-                                </div>
+                        {(activeTurn.treatments.length > 0 || activeTurn.relatedSpecialties.length > 0) && (
+                          <motion.div
+                            className={styles.aiBotCareStrip}
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.08, duration: 0.25 }}
+                          >
+                            {activeTurn.treatments.length > 0 && (
+                              <div className={styles.aiBotTreatmentsList}>
+                                {activeTurn.treatments.map((t) => {
+                                  const href = resolveTreatmentHref(t);
+                                  return (
+                                    <Link
+                                      key={`${activeTurn.id}-${t.id}`}
+                                      href={href}
+                                      className={styles.aiBotTreatmentPill}
+                                      onClick={(e) => {
+                                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                                        if (onNavigateOut) {
+                                          e.preventDefault();
+                                          onNavigateOut(href);
+                                        }
+                                      }}
+                                    >
+                                      <Stethoscope size={13} aria-hidden="true" />
+                                      <span>{t.title}</span>
+                                      <ChevronRight size={12} aria-hidden="true" />
+                                    </Link>
+                                  );
+                                })}
                               </div>
-                            </div>
+                            )}
+                            {activeTurn.relatedSpecialties.length > 0 && (
+                              <div className={styles.aiBotSpecialtyTags}>
+                                {activeTurn.relatedSpecialties.map((spec) => (
+                                  <button
+                                    key={`${activeTurn.id}-spec-${spec}`}
+                                    type="button"
+                                    className={styles.editorialPill}
+                                    onClick={() => void handleSendPulsePrompt(`Show ${spec} specialists near ${activeTurn.resolvedLocation || selectedLocation}`)}
+                                  >
+                                    {spec}
+                                  </button>
+                                ))}
+                              </div>
+                            )}
                           </motion.div>
                         )}
 
@@ -1425,7 +1137,7 @@ export default function SearchResultsCanvas({
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.15 + chipIdx * 0.05, duration: 0.22 }}
                                 className={styles.aiBotChipBtn}
-                                onClick={() => handleSendPulsePrompt(chipText)}
+                                onClick={() => void handleSendPulsePrompt(chipText)}
                               >
                                 {chipText}
                               </motion.button>
@@ -1442,6 +1154,7 @@ export default function SearchResultsCanvas({
             <div ref={chatAnchorRef} style={{ height: 1 }} />
           </div>
         )}
+      </div>
       </div>
 
       {/* ── Smooth Frosted Gradient Blur & Follow-up "Ask Pulse" Bar (Figma 523:389) ── */}
@@ -1544,7 +1257,11 @@ export default function SearchResultsCanvas({
                     ref={pulseInputRef}
                     type="text"
                     className={styles.floatingPulseInput}
-                    placeholder="Ask Pulse"
+                    placeholder={
+                      pageContext
+                        ? `Ask Pulse to summarize or find doctors for ${pageContext.title}...`
+                        : "Ask Pulse"
+                    }
                     value={pulseInput}
                     onChange={(e) => setPulseInput(e.target.value)}
                     onFocus={() => setIsPulseInputFocused(true)}
@@ -1571,7 +1288,7 @@ export default function SearchResultsCanvas({
                         onClick={() => {
                           setIsListening((prev) => !prev);
                           if (!isListening) {
-                            setPulseInput("Tell me more about Dr Pradeep kumar");
+                            setPulseInput(`Who's available tomorrow for ${activeQuery || "a consultation"}?`);
                             pulseInputRef.current?.focus();
                           }
                         }}

@@ -5,10 +5,19 @@ import profilesData from "@/data/facilityProfiles.json";
 import type { FacilityProfile } from "@/components/facility/profileTypes";
 import { youtubeId } from "@/features/search/doctorProfilePresentation";
 import { isDedicatedAppRoute, resolveNewsSlug } from "./storySlug";
+import { resolveSopBucket, resolveStorySpecialities, type SopBucketSlug } from "./sopBuckets";
+
+export interface MediaCoverageLink {
+  publication: string;
+  title: string;
+  href: string;
+}
 
 export interface MediaStory {
   title: string;
   kind: string;
+  sopBucket?: SopBucketSlug;
+  specialities?: string[];
   image: string;
   mobileHeroImage?: string;
   source: string;
@@ -19,6 +28,7 @@ export interface MediaStory {
   slug?: string;
   videoId?: string;
   photos?: { src: string; caption: string }[];
+  coverageLinks?: MediaCoverageLink[];
 }
 
 export interface FacilityGallery {
@@ -36,18 +46,50 @@ const network = "Narayana Health";
 const nh = "https://www.narayanahealth.org";
 // Original NH ceremony photograph: https://x.com/NarayanaHealth/status/2118392525975429193
 const honour = {
-  title: "France honours Dr Devi Shetty with its National Order of Merit", kind: "Award", source: network,
+  title: "France honours Dr Devi Shetty with its National Order of Merit", kind: "Award", sopBucket: "industry-participation", source: network,
   mobileHeroImage: "/images/news-media/hero-mobile/order-of-merit-ceremony.webp",
   date: "2026-11-06", image: "/images/news-media/order-of-merit-ceremony.webp",
   href: nh + "/news-media/dr-devi-shetty-conferred-frances-national-order-of-merit",
-};
+} satisfies MediaStory;
 
 export const chairmanHonourStory: MediaStory = honour;
 const editorial: (MediaStory & { facilityId?: number })[] = [
   {
-    title: "Preterm twins return home after neonatal care in Shivamogga", kind: "Press coverage",
+    title: "Preterm twins return home after neonatal care in Shivamogga", kind: "Press coverage", sopBucket: "clinical-excellence",
     source: "Sahyadri Narayana Multispeciality Hospital · KLive News", facilityId: 402, date: "2026-12-02",
     image: "/images/news-media/shivamogga-neonatal-team.webp", href: "https://klive.news/2026/12/02/80263/"
+  },
+  {
+    title: "Narayana Health City introduces Pulsed Field Ablation for atrial fibrillation", kind: "Technology", sopBucket: "technology",
+    source: "Narayana Institute of Cardiac Sciences, Bengaluru", facilityId: 39, date: "2026-11-24",
+    slug: "narayana-health-city-indias-first-pulsed-field-ablation-atrial-fibrillation",
+    image: "/images/clinical-library/nh-palette/warm/cards/heart.webp",
+    summary: "Non-thermal catheter therapy brings heightened tissue selectivity and shorter recovery for atrial fibrillation patients.",
+    href: nh + "/news-media/narayana-health-city-indias-first-pulsed-field-ablation-atrial-fibrillation"
+  },
+  {
+    title: "Airbound and Narayana Health complete 700+ medical drone flights", kind: "Technology", sopBucket: "technology",
+    source: network, date: "2026-11-18",
+    slug: "airbound-and-narayana-health-complete-700-drone-flights",
+    image: "/images/clinical-library/nh-palette/warm/cards/diagnostics.webp",
+    summary: "Autonomous aerial logistics connect clinics and reference laboratories across Bengaluru with cold-chain integrity.",
+    href: nh + "/news-media/airbound-and-narayana-health-complete-700-drone-flights"
+  },
+  {
+    title: "Narayana Health launches India’s first nurse-led smart hospital in Bengaluru", kind: "Technology", sopBucket: "technology",
+    source: "Narayana Health City, Bengaluru", facilityId: 38, date: "2026-11-12",
+    slug: "narayana-health-first-nurse-led-smart-hospital-bengaluru",
+    image: "/images/clinical-library/nh-palette/warm/cards/robotics.webp",
+    summary: "Wireless bedside telemetry, clinical AI early-warning alerts, and Athma EMR workflows support proactive nursing care.",
+    href: nh + "/news-media/narayana-health-first-nurse-led-smart-hospital-bengaluru"
+  },
+  {
+    title: "Group CFO Sandhya J on growth outlook, capacity expansion and clinical AI", kind: "Leadership interview", sopBucket: "corporate-leadership",
+    source: "Narayana Health · Corporate Leadership", date: "2026-11-04",
+    slug: "narayana-health-cfo-sandhya-j-growth-outlook-ai-expansion-plans",
+    image: "/images/news-media/podcast-microphone.webp",
+    summary: "Leadership insights on hospital investments, outpatient clinic expansion, and scaling digital health sustainably.",
+    href: nh + "/news-media/narayana-health-cfo-sandhya-j-growth-outlook-ai-expansion-plans"
   },
   {
     title: "How to spot health misinformation online", kind: "Blog", source: network, date: "2026-12-02",
@@ -151,9 +193,11 @@ function uniqueStories(stories: MediaStory[]) {
 const videoArtwork: Record<string, string> = videoCovers;
 const indiaDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" });
 
-function bindNewsRoute<T extends MediaStory>(story: T): T & { href: string } {
+function bindNewsRoute<T extends MediaStory>(story: T): T & { href: string; sopBucket: SopBucketSlug; specialities: string[] } {
+  const sopBucket = resolveSopBucket(story);
+  const specialities = resolveStorySpecialities(story);
   if (story.videoId || isDedicatedAppRoute(story.href)) {
-    return { ...story, href: story.href ?? `/news-media/${resolveNewsSlug(story.href, story.title)}` };
+    return { ...story, sopBucket, specialities, href: story.href ?? `/news-media/${resolveNewsSlug(story.href, story.title)}` };
   }
   const slug = story.slug || resolveNewsSlug(story.href, story.title);
   const externalHref =
@@ -162,6 +206,8 @@ function bindNewsRoute<T extends MediaStory>(story: T): T & { href: string } {
       : story.externalHref;
   return {
     ...story,
+    sopBucket,
+    specialities,
     slug,
     href: `/news-media/${slug}`,
     externalHref,

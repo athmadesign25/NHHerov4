@@ -1,0 +1,114 @@
+/* ─── HOSPITAL & CLINIC HERO GOOGLE RATING BADGE ─────────────────────────── */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  width: fit-content;
+  max-width: 100%;
+  margin-top: var(--space-16);
+  padding: var(--space-6) var(--space-14) var(--space-6) var(--space-8);
+  border-radius: var(--radius-full);
+  border: var(--space-1) solid rgba(var(--white-rgb), 0.22);
+  background: rgba(var(--white-rgb), 0.12);
+  backdrop-filter: blur(var(--space-12));
+  -webkit-backdrop-filter: blur(var(--space-12));
+  color: var(--white);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+}
+
+.googleMark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--space-24);
+  height: var(--space-24);
+  border-radius: var(--radius-full);
+  background: var(--white);
+  box-shadow: var(--elevation-1);
+}
+
+.googleMark svg {
+  width: var(--space-14);
+  height: var(--space-14);
+  display: block;
+}
+
+.scoreWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.star {
+  width: var(--space-14);
+  height: var(--space-14);
+  flex: none;
+  color: var(--color-warning);
+  fill: var(--color-warning);
+}
+
+.score {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--white);
+}
+
+.label {
+  font-weight: 500;
+  color: rgba(var(--white-rgb), 0.92);
+}
+
+.dot {
+  color: rgba(var(--white-rgb), 0.48);
+}
+
+.reviews {
+  font-size: var(--font-size-xs);
+  color: rgba(var(--white-rgb), 0.78);
+}
+
+/* Light daylight scrim support (v1) */
+:global([data-scrim-mode="v1"]) .badge {
+  border-color: var(--color-border);
+  background: rgba(var(--white-rgb), 0.88);
+  color: var(--slate-900);
+}
+
+:global([data-scrim-mode="v1"]) .score {
+  color: var(--slate-900);
+}
+
+:global([data-scrim-mode="v1"]) .label {
+  color: var(--slate-800);
+}
+
+:global([data-scrim-mode="v1"]) .dot {
+  color: var(--slate-400);
+}
+
+:global([data-scrim-mode="v1"]) .reviews {
+  color: var(--slate-600);
+}
+
+@media (max-width: 768px) {
+  .badge {
+    margin-top: var(--space-12);
+    gap: var(--space-6);
+    padding: var(--space-4) var(--space-12) var(--space-4) var(--space-6);
+    font-size: var(--font-size-xs);
+  }
+
+  .googleMark {
+    width: var(--space-20);
+    height: var(--space-20);
+  }
+
+  .googleMark svg,
+  .star {
+    width: var(--space-12);
+    height: var(--space-12);
+  }
+}

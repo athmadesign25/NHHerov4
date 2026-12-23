@@ -26,15 +26,31 @@ const facilityTypes = [
   { id: "hospital", label: "Hospitals" },
   { id: "clinic", label: "Clinics" },
 ] as const;
+const FACILITY_DIRECTORY_SIBLINGS = [
+  { label: "Hospitals & Clinics", href: "/hospitals-clinics" },
+  { label: "Hospitals", href: "/hospitals" },
+  { label: "Clinics", href: "/clinics" },
+];
 const nearbyRadiusKm = 25;
 
-export default function FacilityDirectory({ facilities, initialType = "all" }: {
-  facilities: DirectoryFacility[]; initialType?: DirectoryFacility["type"] | "all";
+export default function FacilityDirectory({
+  facilities,
+  initialType = "all",
+  scope = "all",
+}: {
+  facilities: DirectoryFacility[];
+  initialType?: DirectoryFacility["type"] | "all";
+  scope?: DirectoryFacility["type"] | "all";
 }) {
+  const scopedFacilities = useMemo(
+    () => (scope === "all" ? facilities : facilities.filter((f) => f.type === scope)),
+    [facilities, scope]
+  );
+  const lockedScope = scope !== "all";
   const { pageMotionStyle } = useLibraryHeroBlendShrink();
   const [query, setQuery] = useState("");
   const [city, setCity] = useState("All");
-  const [kind, setKind] = useState<string>(initialType);
+  const [kind, setKind] = useState<string>(lockedScope ? scope : initialType);
   const [selectedSpecialities, setSelectedSpecialities] = useState<string[]>([]);
   const reducedMotion = useReducedMotion();
   const { showOrganFilters, organ, setOrgan } = useFacilityOrganFilter();
@@ -43,8 +59,8 @@ export default function FacilityDirectory({ facilities, initialType = "all" }: {
   const [notice, setNotice] = useState("");
   const [locating, setLocating] = useState(false);
   const request = useRef(0);
-  const cities = useMemo(() => [...new Set(facilities.map(f => f.city))].sort().map(value => ({ value, label: value })), [facilities]);
-  const specialities = useMemo(() => [...new Set(facilities.flatMap(f => f.specialities))].sort(), [facilities]);
+  const cities = useMemo(() => [...new Set(scopedFacilities.map(f => f.city))].sort().map(value => ({ value, label: value })), [scopedFacilities]);
+  const specialities = useMemo(() => [...new Set(scopedFacilities.flatMap(f => f.specialities))].sort(), [scopedFacilities]);
   const organOptions = DEFAULT_ORGAN_FILTER_OPTIONS.filter(o => specialities.some(s => organs[o.value]?.test(s)));
 
   const detect = useCallback(async (explicit: boolean) => {
@@ -71,15 +87,16 @@ export default function FacilityDirectory({ facilities, initialType = "all" }: {
     return () => { request.current++; };
   }, [cities, detect]);
 
-  const ranked = useMemo(() => facilities.map(f => ({
+  const ranked = useMemo(() => scopedFacilities.map(f => ({
     facility: f, distance: position && f.latitude != null && f.longitude != null
       ? calculateHaversineKm(position.latitude, position.longitude, f.latitude, f.longitude) : Infinity,
-  })).sort((a, b) => a.distance === b.distance ? 0 : a.distance - b.distance), [facilities, position]);
+  })).sort((a, b) => a.distance === b.distance ? 0 : a.distance - b.distance), [scopedFacilities, position]);
   const terms = query.trim().toLowerCase().replaceAll("bengaluru", "bangalore").split(/\s+/);
   const selectedCities = city === "All" ? [] : city.split(",");
+  const effectiveKind = lockedScope ? scope : kind;
   const candidates = ranked.filter(({ facility: f }) => {
     const searchable = [f.name, f.place, f.address, ...f.specialities].join(" ").toLowerCase();
-    return (!selectedCities.length || selectedCities.includes(f.city)) && (kind === "all" || kind === f.type)
+    return (!selectedCities.length || selectedCities.includes(f.city)) && (effectiveKind === "all" || effectiveKind === f.type)
       && terms.every(term => searchable.includes(term));
   });
   const specialityCounts = new Map<string, number>();
@@ -94,7 +111,7 @@ export default function FacilityDirectory({ facilities, initialType = "all" }: {
   const letters = new Set(filtered.map(({ facility }) => facility.name[0].toUpperCase()));
   const visible = filtered.filter(({ facility }) => !letter || facility.name[0].toUpperCase() === letter);
   function reset() {
-    setQuery(""); setCity("All"); setSelectedSpecialities([]); setOrgan(null); setKind("all"); setLetter(null); setNotice("");
+    setQuery(""); setCity("All"); setSelectedSpecialities([]); setOrgan(null); setKind(lockedScope ? scope : "all"); setLetter(null); setNotice("");
   }
 
   const appliedFilters = [
@@ -111,17 +128,39 @@ export default function FacilityDirectory({ facilities, initialType = "all" }: {
   if (letter) appliedFilters.push({ key: "letter", label: `Starts with ${letter}`, remove: () => setLetter(null) });
   if (query.trim()) appliedFilters.push({ key: "query", label: query.trim(), remove: () => setQuery("") });
 
+  const heroParameters =
+    scope === "hospital"
+      ? [
+          { value: scopedFacilities.length, label: "Hospitals" },
+          { value: cities.length, label: "Cities" },
+          { value: specialities.length, label: "Specialities & services" },
+        ]
+      : scope === "clinic"
+        ? [
+            { value: scopedFacilities.length, label: "Clinics" },
+            { value: cities.length, label: "Cities" },
+            { value: specialities.length, label: "Specialities & services" },
+          ]
+        : [
+            { value: facilities.filter(f => f.type === "hospital").length, label: "Hospitals" },
+            { value: facilities.filter(f => f.type === "clinic").length, label: "Clinics" },
+            { value: cities.length, label: "Cities" },
+            { value: specialities.length, label: "Specialities & services" },
+          ];
+
+  const currentTitle =
+    scope === "hospital" ? "Hospitals" : scope === "clinic" ? "Clinics" : "Hospitals & Clinics";
+
   return <motion.div className={styles.directoryPage} style={pageMotionStyle}>
-    <FacilityDirectoryHero
-      parameters={[
-        { value: facilities.filter(f => f.type === "hospital").length, label: "Hospitals" },
-        { value: facilities.filter(f => f.type === "clinic").length, label: "Clinics" },
-        { value: cities.length, label: "Cities" }, { value: specialities.length, label: "Specialities & services" },
-      ]} />
-    <LibraryDiscoveryDock followsHero id="facility-directory" currentTitle="Hospitals & Clinics"
-      parentLabel="" showBreadcrumbSwitcher={false}
-      searchPlaceholder="Search" searchAriaLabel="Search facilities by name or area"
-      searchQuery={query} onSearchChange={v => { setQuery(v); setLetter(null); }} gradId="facility-search"
+    <FacilityDirectoryHero scope={scope} parameters={heroParameters} />
+    <LibraryDiscoveryDock followsHero id="facility-directory" currentTitle={currentTitle}
+      parentLabel={lockedScope ? "Hospitals & Clinics" : ""}
+      parentHref={lockedScope ? "/hospitals-clinics" : undefined}
+      siblingPages={FACILITY_DIRECTORY_SIBLINGS}
+      showBreadcrumbSwitcher
+      searchPlaceholder={scope === "hospital" ? "Search hospitals" : scope === "clinic" ? "Search clinics" : "Search"}
+      searchAriaLabel={scope === "hospital" ? "Search hospitals by name or area" : scope === "clinic" ? "Search clinics by name or area" : "Search facilities by name or area"}
+      searchQuery={query} onSearchChange={v => { setQuery(v); setLetter(null); }} gradId={`facility-search-${scope}`}
       searchPrefix={<SearchCityPicker placeholder="Location" cities={cities} value={city} applyOnMobile showDeviceLocation busy={locating}
         className={styles.city} onChange={value => {
           setLetter(null);
@@ -150,18 +189,18 @@ export default function FacilityDirectory({ facilities, initialType = "all" }: {
             }} />)}
         </div>
       )}
-      subFilterChips={facilityTypes} subFiltersBelowOrgans subFilterLabel="Facility type"
-      selectedSubFilter={kind} onSelectSubFilter={value => { setKind(value); setLetter(null); }}
+      subFilterChips={lockedScope ? [] : facilityTypes} subFiltersBelowOrgans subFilterLabel="Facility type"
+      selectedSubFilter={effectiveKind} onSelectSubFilter={lockedScope ? undefined : value => { setKind(value); setLetter(null); }}
       showOrgans={showOrganFilters} organOptions={organOptions} selectedOrgan={organ} onClearOrgan={() => { setOrgan(null); setLetter(null); }}
       onToggleOrgan={v => { setOrgan(v === organ ? null : v); setLetter(null); }}
       availableLetters={letters} selectedLetter={letter} onSelectLetter={setLetter}
-      hasAdditionalFilters={city !== "All" || selectedSpecialities.length > 0 || kind !== "all"}
-      headingText={kind === "all" ? "Hospitals & clinics" : kind === "clinic" ? "Clinics" : "Hospitals"}
+      hasAdditionalFilters={city !== "All" || selectedSpecialities.length > 0 || (!lockedScope && kind !== "all")}
+      headingText={effectiveKind === "all" ? "Hospitals & clinics" : effectiveKind === "clinic" ? "Clinics" : "Hospitals"}
       resultCount={visible.length} onResetAll={reset}>
       <div className={styles.grid} data-count={visible.length > 0 ? Math.min(visible.length, 3) : 0}>
         {notice && <p role="status" className={styles.message}>{notice}</p>}
         {visible.map(({ facility, distance }) => <FacilityCard key={facility.id} facility={facility} selectedSpecialities={selectedSpecialities} nearby={distance <= nearbyRadiusKm} />)}
-        {!visible.length && <div className={styles.message}><p>No facilities match these filters.</p><button className={controls.secondary} onClick={reset}>Clear filters</button></div>}
+        {!visible.length && <div className={styles.message}><p>No {scope === "hospital" ? "hospitals" : scope === "clinic" ? "clinics" : "facilities"} match these filters.</p><button className={controls.secondary} onClick={reset}>Clear filters</button></div>}
       </div>
     </LibraryDiscoveryDock>
     <BlogCtaBanner bg="white" title="Connect with a Narayana Health Specialist Today"

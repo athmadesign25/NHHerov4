@@ -5,6 +5,7 @@ import { newsroom, type MediaStory } from "./media";
 import MediaHero from "./MediaHero";
 import NewsGalleries from "./NewsGalleries";
 import FeaturedNewsCarousel from "./FeaturedNewsCarousel";
+import PressKitSection from "./PressKitSection";
 import { formatDate } from "./MediaTile";
 
 export const metadata: Metadata = {
@@ -28,6 +29,7 @@ export default function NewsMediaPage() {
         </MediaHero>
       }
     />
+    <PressKitSection />
     <BlogCtaBanner />
     <ClinicalFloatingSideActions conditionTitle="Media and News" />
   </>;

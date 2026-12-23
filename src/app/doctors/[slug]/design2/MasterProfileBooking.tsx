@@ -5,6 +5,7 @@ import { useId, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import AppointmentBookingPanel from "@/features/booking/components/AppointmentBookingPanel";
 import AppointmentSlotDialog from "@/features/booking/components/AppointmentSlotDialog";
+import type { BookingButtonOrigin } from "@/features/booking/designA/sourceReveal";
 import { useAppointmentSheetViewport } from "@/features/booking/components/useMobileBookingSheet";
 import { indiaAppointmentTimestamp, indiaDate } from "@/features/booking/appointmentTime";
 import { generateTimeSlots } from "@/features/booking/useBookingState";
@@ -19,7 +20,7 @@ const sampleAvailability: AppointmentAvailability = {
 };
 
 /** Local interaction fixture: uses shared booking UI without drafts, login or submissions. */
-export default function MasterProfileBooking({ doctor }: { doctor: DoctorListingItem }) {
+export default function MasterProfileBooking({ doctor, buttonOrigin }: { doctor: DoctorListingItem; buttonOrigin?: BookingButtonOrigin }) {
   const id = useId();
   const mobile = useAppointmentSheetViewport();
   const trigger = useRef(typeof document !== "undefined" && document.activeElement instanceof HTMLElement ? document.activeElement : null);
@@ -41,7 +42,7 @@ export default function MasterProfileBooking({ doctor }: { doctor: DoctorListing
     experienceYears: "", rating: 0, reviews: 0, img: doctor.img, fee: "₹1,500",
   };
   return <AnimatePresence>
-    {open && <AppointmentSlotDialog mobile={mobile} doctorId={doctor.id} labelledBy={`${id}-heading`} returnFocusRef={trigger} onClose={close}>
+    {open && <AppointmentSlotDialog mobile={mobile} buttonOrigin={buttonOrigin} doctorId={doctor.id} labelledBy={`${id}-heading`} returnFocusRef={trigger} onClose={close}>
       <AppointmentBookingPanel id={id} doctor={bookingDoctor} availability={sampleAvailability}
         selection={selection} now={now} loaded autoSelectFirst showDoctorImage inMobileSheet={mobile}
         notice={complete ? "Demo complete. No appointment was created." : "Demo booking. No appointment will be created."}

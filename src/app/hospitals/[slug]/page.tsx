@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { NearbySpecialistsCarousel } from "@/components/ui/NearbyClinicalCarousels";
 import DetailReadingHero from "@/components/ui/DetailReadingHero";
+import FacilityGoogleRating from "@/components/facility/FacilityGoogleRating";
 import Link from "next/link";
 import { defaultDoctorListingUrl } from "@/features/design-preview/doctorJourney";
 import { design20Directory } from "@/features/search/design20Directory";
@@ -170,6 +171,7 @@ export default function HospitalDetailPage({ params }: PageProps) {
           title={detail.heroTitle}
           currentLabel={detail.name}
           introduction={detail.address}
+          byline={<FacilityGoogleRating rating={4.8} reviewCountLabel="4.5K+ reviews" />}
           primaryAction={{ label: "Book Hospital OPD", href: `/doctors?location=${encodeURIComponent(detail.city)}` }}
           metrics={statsList}
         />

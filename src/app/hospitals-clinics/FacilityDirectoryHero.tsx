@@ -24,7 +24,42 @@ const photos = [
 const slides = photos.map(photo => photo.src);
 const slideIntervalMs = 6500;
 
-export default function FacilityDirectoryHero({ parameters }: { parameters: readonly HeroParameter[] }) {
+const HERO_COPY = {
+  all: {
+    title: "Hospitals & Clinics",
+    breadcrumbs: [{ label: "Home", href: "/" }, { label: "Hospitals & Clinics" }],
+    subtext:
+      "Find a hospital or neighbourhood clinic, explore its specialities and book a doctor at the location that works for you.",
+  },
+  hospital: {
+    title: "Hospitals",
+    breadcrumbs: [
+      { label: "Home", href: "/" },
+      { label: "Hospitals & Clinics", href: "/hospitals-clinics" },
+      { label: "Hospitals" },
+    ],
+    subtext:
+      "Explore Narayana Health’s multispeciality and super-speciality hospitals, view departments and book a specialist consultation.",
+  },
+  clinic: {
+    title: "Clinics",
+    breadcrumbs: [
+      { label: "Home", href: "/" },
+      { label: "Hospitals & Clinics", href: "/hospitals-clinics" },
+      { label: "Clinics" },
+    ],
+    subtext:
+      "Find a Narayana Health neighbourhood clinic for specialist consultations, diagnostics, preventive checkups and everyday care.",
+  },
+} as const;
+
+export default function FacilityDirectoryHero({
+  parameters,
+  scope = "all",
+}: {
+  parameters: readonly HeroParameter[];
+  scope?: "all" | "hospital" | "clinic";
+}) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -68,15 +103,17 @@ export default function FacilityDirectoryHero({ parameters }: { parameters: read
     };
   }, []);
 
+  const copy = HERO_COPY[scope];
+
   return (
     <ListingHeroSection
       id="facilities"
       fullFoldBelowId="facility-directory"
       rightFocal
       warmPhoto
-      title="Hospitals & Clinics"
-      breadcrumbs={[{ label: "Home", href: "/" }, { label: "Hospitals & Clinics" }]}
-      subtext="Find a hospital or neighbourhood clinic, explore its specialities and book a doctor at the location that works for you."
+      title={copy.title}
+      breadcrumbs={[...copy.breadcrumbs]}
+      subtext={copy.subtext}
       backgroundImage={slides[0]}
       mobileBackgroundImage={photos[activeIndex].mobileSrc}
       slides={slides}

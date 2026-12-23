@@ -1,12 +1,22 @@
 import Link from "next/link";
 import Image from "next/image";
 import LibraryPhotoCard from "@/components/ui/LibraryPhotoCard";
-import { Award, BookOpen, Camera, CalendarDays, HeartHandshake, Newspaper, Play, Headphones, Radio } from "lucide-react";
+import { Award, BookOpen, Briefcase, Camera, CalendarDays, Cpu, HeartHandshake, Newspaper, Play, Headphones, Radio } from "lucide-react";
 import type { MediaStory } from "./media";
 import { storyFormat } from "./storyFormat";
 import styles from "./NewsMedia.module.css";
 
-const icons = { Photo: Camera, Award, Podcast: Headphones, "CSR · Community radio": Radio, Blog: BookOpen, "Health observance": CalendarDays, "Community event": HeartHandshake };
+const icons = {
+  Photo: Camera,
+  Award,
+  Podcast: Headphones,
+  "CSR · Community radio": Radio,
+  Blog: BookOpen,
+  "Health observance": CalendarDays,
+  "Community event": HeartHandshake,
+  Technology: Cpu,
+  "Leadership interview": Briefcase,
+};
 const tagColors: Record<string, string> = {
   Award: "var(--amber-500)",
   Blog: "var(--teal-600)",
@@ -15,12 +25,14 @@ const tagColors: Record<string, string> = {
   "Community radio": "var(--violet-400)",
   "CSR · Community radio": "var(--violet-600)",
   "Health observance": "var(--red-400)",
+  "Leadership interview": "var(--violet-600)",
   News: "var(--blue-brand)",
   "Patient story": "var(--pink-500)",
   Photo: "var(--sky-400)",
   Podcast: "var(--red-600)",
   "Press coverage": "var(--cyan-bright)",
   "Press release": "var(--sky-600)",
+  Technology: "var(--blue-vivid)",
   Video: "var(--blue-vivid)",
 };
 export function formatDate(value: string) {

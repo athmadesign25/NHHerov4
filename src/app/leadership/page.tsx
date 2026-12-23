@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import ChairmanPortrait from "./ChairmanPortrait";
 import LeadershipHero from "./LeadershipHero";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
@@ -15,6 +16,7 @@ import { board, management } from "./leaders";
 import { getDoctorProfileVideos } from "@/features/search/doctorProfileMedia";
 import { chairmanHonourStory } from "../news-media/media";
 import { ARTICLES_DIRECTORY_DATA } from "@/data/articlesDirectoryData";
+import btn from "@/components/ui/SectionButton.module.css";
 import styles from "./Leadership.module.css";
 
 // Pair Chairman YouTube talks & media features with clean generated editorial photography
@@ -131,6 +133,11 @@ export default function LeadershipPage() {
             <h3>Message from our chairman</h3>
             <blockquote>“Healthcare must move beyond buildings and beds.”</blockquote>
             <p>Dr. Shetty sees the next chapter of care as a lifelong partnership. By bringing clinical expertise and digital tools together, care teams can recognise risks earlier and support patients between hospital visits.</p>
+            <div className={styles.chairmanActions}>
+              <Link href="/leadership/dr-devi-prasad-shetty" className={`${btn.button} ${btn.sm}`}>
+                View full profile
+              </Link>
+            </div>
           </div>
         </section>
       </div>

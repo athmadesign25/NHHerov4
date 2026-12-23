@@ -4,17 +4,16 @@ import LibrarySubFilterTabs from "@/components/ui/LibrarySubFilterTabs";
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import TextSweepEffect from "@/components/ui/TextSweepEffect";
-import { board, management, type Leader } from "./leaders";
-import LeaderProfile from "./LeaderProfile";
+import { board, management } from "./leaders";
 import styles from "./Leadership.module.css";
 
 const teams = { "Board of directors": board, Management: management };
 
 export default function LeadershipTeam() {
   const [group, setGroup] = useState<keyof typeof teams>("Board of directors");
-  const [selected, setSelected] = useState<Leader | null>(null);
 
   return (
     <section id="team" className={styles.team} aria-labelledby="team-title">
@@ -38,15 +37,14 @@ export default function LeadershipTeam() {
                   </ul>
                 </div>
               </div>
-              <button type="button" className={styles.profileAction} aria-label={`View profile of ${person.name}`} aria-haspopup="dialog" onClick={() => setSelected(person)}>
+              <Link href={`/leadership/${person.id}`} className={styles.profileAction} aria-label={`View profile of ${person.name}`}>
                 <span className={styles.restAction} aria-hidden>View profile <ArrowUpRight size={16} /></span>
                 <span className={styles.hoverAction} aria-hidden>View profile</span>
-              </button>
+              </Link>
             </div>
           </article>
         ))}
       </div>
-      {selected && <LeaderProfile person={selected} onDismiss={() => setSelected(null)} />}
     </section>
   );
 }

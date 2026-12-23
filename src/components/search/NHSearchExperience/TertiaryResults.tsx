@@ -152,7 +152,37 @@ export default function TertiaryResults({
       data-lenis-prevent="true"
       aria-label="Supporting discovery and editorial care"
     >
-      {/* 1. Treatments & Procedures Section (or Emergency Directory if empty) */}
+      {/* 1. Related Specialties & Care Section (First Tier) */}
+      {effectiveSpecialties.length > 0 && (
+        <div className={styles.editorialSection}>
+          <div className={styles.editorialHeadingRow}>
+            <span className={styles.sectionEyebrowTitle}>RELATED SPECIALITIES &amp; CARE</span>
+            <Link
+              href="/specialities"
+              className={`${styles.editorialHeaderViewAll} ${expandingId === "specialties-all" ? styles.viewAllExpanding : ""}`}
+              onClick={(e) => handleSmoothNavigate(e, "/specialities", "specialties-all")}
+            >
+              <span>View all</span>
+              <ArrowRight size={11} />
+            </Link>
+          </div>
+
+          <div className={styles.editorialPillsGroup}>
+            {effectiveSpecialties.map((spec) => (
+              <button
+                key={spec}
+                type="button"
+                className={styles.editorialPill}
+                onClick={() => onSelectSpecialtyTag?.(spec)}
+              >
+                {spec}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* 2. Treatments & Procedures Section (Second Tier — or Emergency Directory if empty) */}
       {hasTreatments ? (
         <div className={styles.editorialSection}>
           <div className={styles.editorialHeadingRow}>
@@ -229,7 +259,7 @@ export default function TertiaryResults({
         </div>
       )}
 
-      {/* 2. Related Articles Section */}
+      {/* 3. Related Articles & Guidance Section (Third Tier) */}
       <div className={styles.editorialSection}>
         <div className={styles.editorialHeadingRow}>
           <span className={styles.sectionEyebrowTitle}>RELATED ARTICLES &amp; GUIDANCE</span>
@@ -270,36 +300,6 @@ export default function TertiaryResults({
           })}
         </div>
       </div>
-
-      {/* 3. Related Specialties & Care Section */}
-      {effectiveSpecialties.length > 0 && (
-        <div className={styles.editorialSection}>
-          <div className={styles.editorialHeadingRow}>
-            <span className={styles.sectionEyebrowTitle}>RELATED SPECIALITIES &amp; CARE</span>
-            <Link
-              href="/specialities"
-              className={`${styles.editorialHeaderViewAll} ${expandingId === "specialties-all" ? styles.viewAllExpanding : ""}`}
-              onClick={(e) => handleSmoothNavigate(e, "/specialities", "specialties-all")}
-            >
-              <span>View all</span>
-              <ArrowRight size={11} />
-            </Link>
-          </div>
-
-          <div className={styles.editorialPillsGroup}>
-            {effectiveSpecialties.map((spec) => (
-              <button
-                key={spec}
-                type="button"
-                className={styles.editorialPill}
-                onClick={() => onSelectSpecialtyTag?.(spec)}
-              >
-                {spec}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

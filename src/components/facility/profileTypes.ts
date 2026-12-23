@@ -21,6 +21,7 @@ export interface FacilityProfile {
   heroImage?: string;
   heroAlternates?: string[];
   gallery: string[];
+  googleRating?: { rating: number; reviewCountLabel?: string };
   stats: { label: string; value: string }[];
   technologies: TechnologyItem[];
   awards: { title: string; badgeImage: string; summary: string }[];

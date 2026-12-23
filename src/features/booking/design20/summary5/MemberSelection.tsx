@@ -2,11 +2,12 @@
 
 import useSelectionDismiss from "@/components/ui/useSelectionDismiss";
 import SelectionTick from "@/components/ui/SelectionTick";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useId, useLayoutEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronRight, Link as LinkIcon, Plus, X } from "lucide-react";
 import { animate, motion, useReducedMotion } from "framer-motion";
 import type Lenis from "lenis";
 import { duration, ease } from "@/lib/motion";
+import { BookingTriggerMotionContext } from "../../components/useCardDialogMotion";
 import { useAppointmentSheetViewport } from "../../components/useMobileBookingSheet";
 import FilterScrollArea from "@/app/search/designs/d3/FilterScrollArea";
 import BookingAvatar from "../../shared/BookingAvatar";
@@ -57,7 +58,8 @@ export default function MemberSelection({ flow, selectedId, onContinue, onClose,
   const afterSelection = useSelectionDismiss(step === "members");
   const reduced = useReducedMotion();
   const mobile = useAppointmentSheetViewport();
-  const morphSteps = !mobile && !reduced;
+  const movingFromTrigger = useContext(BookingTriggerMotionContext);
+  const morphSteps = !mobile && !reduced && !movingFromTrigger;
   const leavingStep = useRef<Animation | null>(null);
   const focusAfterStep = useRef<(() => void) | undefined>(undefined);
   const previousStep = useRef(step);

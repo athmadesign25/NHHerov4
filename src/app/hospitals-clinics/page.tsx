@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import FacilityDirectory from "./FacilityDirectory";
 import { facilities } from "./facilities";
 
@@ -11,6 +12,7 @@ export default async function HospitalsAndClinicsPage({ searchParams }: {
   searchParams: Promise<{ type?: string | string[] }>;
 }) {
   const { type } = await searchParams;
-  const initialType = type === "hospital" || type === "clinic" ? type : "all";
-  return <FacilityDirectory key={initialType} facilities={facilities} initialType={initialType} />;
+  if (type === "hospital") redirect("/hospitals");
+  if (type === "clinic") redirect("/clinics");
+  return <FacilityDirectory facilities={facilities} scope="all" />;
 }

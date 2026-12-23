@@ -114,6 +114,69 @@ export const NH_LOCAL_HUBS = [
   "Shimoga",
 ];
 
+/** Bangalore neighbourhoods served by Narayana Health hospitals & clinics. */
+export const BANGALORE_AREAS = [
+  "Bommasandra",
+  "HSR Layout",
+  "Electronic City",
+  "Whitefield",
+  "Jayanagar",
+  "Sarjapur Road",
+  "Harlur Road",
+  "Banashankari",
+  "Langford Town",
+  "Indiranagar",
+] as const;
+
+export function parseLocationSelection(location: string): { city: string; area?: string } {
+  const parts = location.split("·").map((p) => p.trim()).filter(Boolean);
+  if (parts.length >= 2) {
+    return { city: parts[0], area: parts.slice(1).join(" · ") };
+  }
+  return { city: location.trim() || "Bangalore" };
+}
+
+/** Resolve a readable locality/area for a hospital or clinic name so Bangalore patients can judge distance immediately. */
+export function resolveHospitalArea(hospitalName: string, city?: string): string {
+  const h = hospitalName.toLowerCase();
+  if (h.includes("hsr")) return "HSR Layout";
+  if (h.includes("whitefield")) return "Whitefield";
+  if (h.includes("electronic city")) return "Electronic City";
+  if (h.includes("jayanagar")) return "Jayanagar";
+  if (h.includes("sarjapur")) return "Sarjapur Road";
+  if (h.includes("harlur")) return "Harlur Road";
+  if (h.includes("banashankari")) return "Banashankari";
+  if (h.includes("langford")) return "Langford Town";
+  if (h.includes("indiranagar")) return "Indiranagar";
+  if (h.includes("manipal county")) return "Singasandra";
+  if (h.includes("chandapura")) return "Chandapura";
+  if (h.includes("kanakapura")) return "Kanakapura Road";
+  if (
+    h.includes("health city") ||
+    h.includes("cardiac sciences") ||
+    h.includes("mazumdar shaw") ||
+    h.includes("bommasandra")
+  ) {
+    return "Bommasandra";
+  }
+  if (city && !/^(bangalore|bengaluru)$/i.test(city.trim())) {
+    return city.trim();
+  }
+  return "";
+}
+
+function prioritizeDoctorsByArea(doctors: DoctorCardData[], area?: string): DoctorCardData[] {
+  if (!area) return doctors;
+  const target = area.toLowerCase();
+  return [...doctors].sort((a, b) => {
+    const aArea = resolveHospitalArea(a.hospital, a.city).toLowerCase();
+    const bArea = resolveHospitalArea(b.hospital, b.city).toLowerCase();
+    const aMatch = aArea === target || a.hospital.toLowerCase().includes(target) ? 0 : 1;
+    const bMatch = bArea === target || b.hospital.toLowerCase().includes(target) ? 0 : 1;
+    return aMatch - bMatch;
+  });
+}
+
 // Hub coordinates for geolocation distance calculations
 export const NH_HUB_COORDINATES: Record<string, { lat: number; lon: number }> = {
   "Bangalore": { lat: 12.9716, lon: 77.5946 },
@@ -237,17 +300,18 @@ export function detectSearchCity({ latitude, longitude, accuracy }: GeolocationC
  * Computes proximity context (State A, State B, or State C) based on selected location.
  */
 export function getProximityContext(location: string): ProximityContext {
-  const clean = location.trim();
+  const { city: clean, area } = parseLocationSelection(location);
 
   // 1. Check if direct local hub (State A)
   const isDirectHub = NH_LOCAL_HUBS.some(
     (hub) => hub.toLowerCase() === clean.toLowerCase()
   );
   if (isDirectHub || (getCityId(clean) !== null && !NH_EXPANDED_100KM_CITIES[clean])) {
+    const label = area ? `${area}, ${clean}` : clean;
     return {
       tier: "local",
-      locationName: clean,
-      contextMessage: `Showing care near ${clean}`,
+      locationName: label,
+      contextMessage: `Showing care near ${label}`,
     };
   }
 
@@ -701,7 +765,7 @@ export const CARDIOLOGY_RESULTS: SearchResultsData = {
       id: "doc-ananya",
       name: "Dr. Ananya Rao",
       speciality: "Cardiologist",
-      hospital: "Narayana Multispeciality Hospital",
+      hospital: "Narayana Multispeciality Hospital, HSR Bangalore",
       experience: "14 years experience",
       image: "/doctors/doc_ananya.jpg",
       city: "Bangalore",
@@ -717,7 +781,7 @@ export const CARDIOLOGY_RESULTS: SearchResultsData = {
       image: "/doctors/doc_vivek.jpg",
       city: "Bangalore",
       availableToday: true,
-      consultationType: "both",
+      consultationType: "in-person",
     },
     {
       id: "doc-shashidhar",
@@ -728,18 +792,19 @@ export const CARDIOLOGY_RESULTS: SearchResultsData = {
       image: "/assets/doctor_1.png",
       city: "Bangalore",
       availableToday: true,
-      consultationType: "both",
+      consultationType: "in-person",
     },
     {
       id: "doc-kavitha",
       name: "Dr. Kavitha Chivukula",
       speciality: "Pediatric Cardiologist",
-      hospital: "Narayana Multispeciality Hospital",
+      hospital: "Narayana Multispeciality Hospital, Whitefield",
       experience: "16 years experience",
       image: "/assets/doctor_2.png",
       city: "Bangalore",
       availableToday: true,
-      consultationType: "both",
+      consultationType: "video",
+      isVideoConsult: true,
     },
     {
       id: "doc-sanjay",
@@ -828,6 +893,130 @@ export const CARDIOLOGY_RESULTS: SearchResultsData = {
       title: "Cardiac rehabilitation: roadmap to recovery",
       readTime: "5 min read",
       category: "Rehabilitation",
+      iconType: "article",
+    },
+  ],
+};
+
+export const NEUROLOGY_RESULTS: SearchResultsData = {
+  categoryTitle: "Recommended neurology & headache specialists",
+  proximityTier: "local",
+  proximityMessage: "Showing care near Bangalore",
+  matchCountText: "Showing care near Bangalore",
+  pulseRecommendationText: "Personalise recommendation",
+  totalDoctors: 14,
+  doctors: [
+    {
+      id: "doc-neuro-vikram",
+      name: "Dr. Vikram Huded",
+      speciality: "Head of Interventional Neurology",
+      hospital: "Mazumdar Shaw Medical Center",
+      experience: "21 years experience",
+      image: "/doctors/doc_vivek.jpg",
+      city: "Bangalore",
+      availableToday: true,
+      consultationType: "both",
+    },
+    {
+      id: "doc-neuro-shobha",
+      name: "Dr. Shobha N.",
+      speciality: "Senior Consultant Neurologist",
+      hospital: "Narayana Multispeciality Hospital, HSR Bangalore",
+      experience: "17 years experience",
+      image: "/doctors/doc_ananya.jpg",
+      city: "Bangalore",
+      availableToday: true,
+      consultationType: "both",
+    },
+    {
+      id: "doc-neuro-arjun",
+      name: "Dr. Arjun Srivatsa",
+      speciality: "Neurology & Headache Specialist",
+      hospital: "Narayana Clinic, Jayanagar",
+      experience: "15 years experience",
+      image: "/assets/doctor_1.png",
+      city: "Bangalore",
+      availableToday: true,
+      consultationType: "in-person",
+    },
+    {
+      id: "doc-neuro-meera",
+      name: "Dr. Meera Deshpande",
+      speciality: "Internal Medicine & Migraine Care",
+      hospital: "Narayana Multispeciality Hospital, Whitefield",
+      experience: "13 years experience",
+      image: "/assets/doctor_2.png",
+      city: "Bangalore",
+      availableToday: true,
+      consultationType: "video",
+      isVideoConsult: true,
+    },
+  ],
+  relatedSpecialties: [
+    "Neurology",
+    "General Medicine",
+    "Migraine & Headache Clinic",
+    "ENT",
+    "Ophthalmology",
+    "Sleep Medicine",
+  ],
+  treatments: [
+    {
+      id: "t-neuro-1",
+      title: "Neurology & headache consultation",
+      subtitle: "Root-cause migraine & tension assessment",
+      iconType: "stethoscope",
+      slug: "neurology-consultation",
+    },
+    {
+      id: "t-neuro-2",
+      title: "3T Brain MRI & CT scan",
+      subtitle: "High-precision neurological imaging",
+      iconType: "xray",
+      slug: "brain-mri-imaging",
+    },
+    {
+      id: "t-neuro-3",
+      title: "EEG · Electroencephalogram",
+      subtitle: "Brain electrical activity test",
+      iconType: "activity",
+      slug: "eeg-test",
+    },
+    {
+      id: "t-neuro-4",
+      title: "Preventive migraine care plan",
+      subtitle: "Targeted therapy & trigger management",
+      iconType: "stethoscope",
+      slug: "migraine-management",
+    },
+  ],
+  articles: [
+    {
+      id: "a-neuro-1",
+      title: "Tension headache vs migraine: how to tell",
+      readTime: "5 min read",
+      category: "Neurology",
+      iconType: "document",
+    },
+    {
+      id: "a-neuro-2",
+      title: "When is a sudden headache an emergency?",
+      readTime: "4 min read",
+      category: "Emergency care",
+      iconType: "emergency",
+    },
+    {
+      id: "a-neuro-3",
+      title: "Common migraine triggers and daily relief",
+      readTime: "6 min read",
+      category: "Headache care",
+      iconType: "article",
+    },
+    {
+      id: "a-neuro-4",
+      title: "Managing chronic headaches with specialist care",
+      readTime: "5 min read",
+      category: "Patient guide",
       iconType: "article",
     },
   ],
@@ -1241,19 +1430,21 @@ export async function getSearchResults(
     };
   }
 
+  const { city: parsedCity, area: selectedArea } = parseLocationSelection(location);
   const specialist = requestedSpecialist(query);
-  const distance = (name: string) => cityDistanceKm(location, name);
+  const distance = (name: string) => cityDistanceKm(parsedCity, name);
   // Cities without a directory ID already receive the nationwide response.
   // For a supported city, broaden only if this specialty has no local visits.
   try {
-    const cityId = getCityId(proximity.nearestHubName ?? location);
+    const cityId = getCityId(proximity.nearestHubName ?? parsedCity);
     const apiResults = await searchHealthcare(query, cityId);
-    const mapped = mapApiResultsToSearchData(apiResults, query, location);
+    const mapped = mapApiResultsToSearchData(apiResults, query, parsedCity);
     const matches = (doctor: DoctorCardData) => !specialist || specialist.matches(doctor.speciality);
     const local = mapped.doctors.filter(doctor => doctor.consultationType && matches(doctor) &&
       cityId !== null && getCityId(doctor.city) === cityId);
     if (proximity.tier !== "videoOnly" && local.some(doc => doc.consultationType !== "video")) {
-      return { ...mapped, doctors: local, totalDoctors: local.length, status: "success" };
+      const ordered = prioritizeDoctorsByArea(local, selectedArea);
+      return { ...mapped, doctors: ordered, totalDoctors: ordered.length, status: "success" };
     }
 
     let nationwide = mapped;
@@ -1264,7 +1455,7 @@ export async function getSearchResults(
     }
     const candidates = nationwide.doctors.filter(matches);
     if (cityId !== null) candidates.push(...mapped.doctors.filter(matches));
-    return consultationResults(nationwide, query, location, candidates, distance, false);
+    return consultationResults(nationwide, query, parsedCity, candidates, distance, false);
   } catch (err) {
     console.warn("Live search API returned error, gracefully falling back to simulation data:", err);
   }
@@ -1284,6 +1475,16 @@ export async function getSearchResults(
       doctors: SEMANTIC_C_RESULTS.doctors.map(doc => ({ ...doc, city: location })),
     };
   }
+
+  const isNeuro =
+    clean.includes("headache") ||
+    clean.includes("migraine") ||
+    clean.includes("neuro") ||
+    clean.includes("brain") ||
+    clean.includes("vertigo") ||
+    clean.includes("dizzy") ||
+    clean.includes("seizure") ||
+    clean.includes("stroke");
 
   const isOrtho =
     clean.includes("knee") ||
@@ -1321,7 +1522,7 @@ export async function getSearchResults(
     clean.includes("pediatric");
 
   // If query is an unrecognised typo / gibberish with no medical tokens:
-  if (!specialist && !isOrtho && !isCardio && !isKnownDoctorOrSymptom && clean.length > 0) {
+  if (!specialist && !isNeuro && !isOrtho && !isCardio && !isKnownDoctorOrSymptom && clean.length > 0) {
     return {
       categoryTitle: `No matches found for "${query}"`,
       proximityTier: proximity.tier,
@@ -1336,37 +1537,49 @@ export async function getSearchResults(
     };
   }
 
-  const baseResults = isOrtho ? ORTHOPAEDICS_RESULTS : isCardio || !specialist ? CARDIOLOGY_RESULTS
-    : { ...CARDIOLOGY_RESULTS, doctors: [], treatments: [], articles: [], relatedSpecialties: [] };
-  const categoryTitle = isOrtho ? "Recommended orthopaedic doctors" : "Recommended doctors";
+  const baseResults = isNeuro
+    ? NEUROLOGY_RESULTS
+    : isOrtho
+      ? ORTHOPAEDICS_RESULTS
+      : isCardio || !specialist
+        ? CARDIOLOGY_RESULTS
+        : { ...CARDIOLOGY_RESULTS, doctors: [], treatments: [], articles: [], relatedSpecialties: [] };
+  const categoryTitle = isNeuro
+    ? "Recommended neurology & headache specialists"
+    : isOrtho
+      ? "Recommended orthopaedic doctors"
+      : "Recommended doctors";
 
   if (proximity.tier === "videoOnly" || specialist) {
     const matches = previewMatches(query, baseResults.doctors);
-    const localId = getCityId(proximity.nearestHubName ?? location);
+    const localId = getCityId(proximity.nearestHubName ?? parsedCity);
     const local = matches.filter(doc => localId !== null && getCityId(doc.city) === localId && doc.consultationType !== "video");
     if (!local.length) {
-      const result = consultationResults(baseResults, query, location, matches, distance, true);
+      const result = consultationResults(baseResults, query, parsedCity, matches, distance, true);
       return { ...result, proximityTier: proximity.tier };
     }
-    return { ...baseResults, doctors: local, totalDoctors: local.length, status: "success",
+    return { ...baseResults, doctors: prioritizeDoctorsByArea(local, selectedArea), totalDoctors: local.length, status: "success",
       proximityTier: proximity.tier, proximityMessage: proximity.contextMessage,
       matchCountText: proximity.contextMessage };
   }
 
   let tailoredDoctors: DoctorCardData[] = [];
   if (proximity.tier === "local") {
-    tailoredDoctors = baseResults.doctors.map((doc) => ({
-      ...doc,
-      city: location,
-      consultationType: "both" as const,
-      hospital: doc.hospital,
-    }));
+    tailoredDoctors = prioritizeDoctorsByArea(
+      baseResults.doctors.map((doc) => ({
+        ...doc,
+        city: parsedCity,
+        consultationType: doc.consultationType ?? ("both" as const),
+        hospital: doc.hospital,
+      })),
+      selectedArea
+    );
   } else {
     const distNote = proximity.distanceKm ? ` (${proximity.distanceKm} km)` : " (within 100 km)";
     tailoredDoctors = baseResults.doctors.map((doc) => ({
       ...doc,
       city: proximity.nearestHubName || "Bangalore",
-      consultationType: "both" as const,
+      consultationType: doc.consultationType ?? ("both" as const),
       hospital: `${doc.hospital}${distNote}`,
       distanceNote: `${proximity.distanceKm || 38} km away`,
     }));
@@ -1521,6 +1734,6 @@ export function formatAudioDuration(seconds: number): string {
 
 /** Shared search fixtures let the booking resolver preserve existing doctor identities. */
 export const allSearchDataDoctors: DoctorCardData[] = [
-  ...SEMANTIC_C_RESULTS.doctors, ...CARDIOLOGY_RESULTS.doctors, ...ORTHOPAEDICS_RESULTS.doctors,
+  ...SEMANTIC_C_RESULTS.doctors, ...CARDIOLOGY_RESULTS.doctors, ...NEUROLOGY_RESULTS.doctors, ...ORTHOPAEDICS_RESULTS.doctors,
   ...previewSpecialists,
 ];

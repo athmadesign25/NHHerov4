@@ -4,9 +4,11 @@ import React, { useState, useRef, useEffect } from "react";
 import { MapPin, ChevronDown, Navigation, Search, Check, Loader2 } from "lucide-react";
 import styles from "./NHSearchExperience.module.css";
 import {
+  BANGALORE_AREAS,
   NH_LOCAL_HUBS,
   NH_ALL_CITIES,
   detectSearchCity,
+  parseLocationSelection,
 } from "./searchData";
 
 interface LocationSelectorProps {
@@ -126,10 +128,14 @@ export default function LocationSelector({
     );
   };
 
-  // Filter cities based on search term
+  const { city: activeCity, area: activeArea } = parseLocationSelection(selectedLocation);
+  const isBangaloreSelected = /^(bangalore|bengaluru)$/i.test(activeCity);
+  const bangaloreAreaOptions = BANGALORE_AREAS.map((area) => `Bangalore · ${area}`);
+
+  // Filter cities and Bangalore areas based on search term
   const filteredCities = searchTerm.trim()
-    ? NH_ALL_CITIES.filter((city) =>
-        city.toLowerCase().includes(searchTerm.trim().toLowerCase())
+    ? [...bangaloreAreaOptions, ...NH_ALL_CITIES].filter((entry) =>
+        entry.toLowerCase().includes(searchTerm.trim().toLowerCase())
       )
     : [];
 
@@ -227,7 +233,7 @@ export default function LocationSelector({
               ref={searchInputRef}
               type="text"
               className={styles.locationSearchInput}
-              placeholder="Search another city..."
+              placeholder="Search city or Bangalore area..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={handleSearchKeyDown}
@@ -269,23 +275,61 @@ export default function LocationSelector({
               )}
             </div>
           ) : (
-            /* Standard Hub Cities List + Proximity State Demos */
+            /* Standard Hub Cities List + Bangalore Area Picker + Proximity State Demos */
             <div className={styles.locationScrollList}>
+              {isBangaloreSelected && (
+                <>
+                  <div className={styles.locationMenuHeader}>BANGALORE AREAS</div>
+                  <button
+                    type="button"
+                    className={`${styles.locationMenuItem} ${
+                      !activeArea ? styles.locationMenuItemSelected : ""
+                    }`}
+                    onClick={(e) => handleSelectCity("Bangalore", e)}
+                  >
+                    <span>All Bangalore</span>
+                    {!activeArea && (
+                      <Check size={13} style={{ marginLeft: "auto", color: "var(--color-primary)" }} />
+                    )}
+                  </button>
+                  {BANGALORE_AREAS.map((area) => {
+                    const value = `Bangalore · ${area}`;
+                    const selected = activeArea?.toLowerCase() === area.toLowerCase();
+                    return (
+                      <button
+                        key={area}
+                        type="button"
+                        className={`${styles.locationMenuItem} ${
+                          selected ? styles.locationMenuItemSelected : ""
+                        }`}
+                        onClick={(e) => handleSelectCity(value, e)}
+                      >
+                        <span>{area}</span>
+                        {selected && (
+                          <Check size={13} style={{ marginLeft: "auto", color: "var(--color-primary)" }} />
+                        )}
+                      </button>
+                    );
+                  })}
+                  <div className={styles.locationDivider} />
+                </>
+              )}
+
               <div className={styles.locationMenuHeader}>POPULAR HUBS</div>
               {NH_LOCAL_HUBS.map((city) => (
                 <button
                   key={city}
                   type="button"
                   className={`${styles.locationMenuItem} ${
-                    city.toLowerCase() === selectedLocation.toLowerCase()
+                    city.toLowerCase() === activeCity.toLowerCase() && !activeArea
                       ? styles.locationMenuItemSelected
                       : ""
                   }`}
                   onClick={(e) => handleSelectCity(city, e)}
                 >
                   <span>{city}</span>
-                  {city.toLowerCase() === selectedLocation.toLowerCase() && (
-                    <Check size={13} style={{ marginLeft: "auto", color: "#034EA2" }} />
+                  {city.toLowerCase() === activeCity.toLowerCase() && !activeArea && (
+                    <Check size={13} style={{ marginLeft: "auto", color: "var(--color-primary)" }} />
                   )}
                 </button>
               ))}

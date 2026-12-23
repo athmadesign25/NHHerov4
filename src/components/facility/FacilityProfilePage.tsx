@@ -12,12 +12,15 @@ import { resolveHealthPackageImage } from "@/features/health-checkups/packageIma
 import FacilityBottomCta from "./FacilityBottomCta";
 import FacilityCanvas from "./FacilityCanvas";
 import FacilityDoctorsDirectory from "./FacilityDoctorsDirectory";
+import { getFacilityGoogleRating } from "./facilityRatings";
 import { getFacilityUnitDoctors } from "./facilityUnitDoctors";
 import FacilityHeading from "./FacilityHeading";
 import FacilityOverview from "./FacilityOverview";
 import FacilityPackages from "./FacilityPackages";
+import FacilityReportsSection from "./FacilityReportsSection";
 import FacilityServices from "./FacilityServices";
 import FacilityMedia from "./FacilityMedia";
+import FacilityOtherUnitsSection from "./FacilityOtherUnitsSection";
 import { facilityServices } from "./serviceDirectory";
 import type { FacilityProfile } from "./profileTypes";
 import styles from "./FacilityProfile.module.css";
@@ -53,9 +56,11 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
   ];
   const title = unit.type === "clinic" ? "clinic" : "hospital";
   const unitDoctors = getFacilityUnitDoctors(unit);
+  const googleRating = getFacilityGoogleRating(unit.id, unit.type, profile.googleRating);
   return <FacilityCanvas hero={{
     name: unit.name, city: unit.city,
     gallery: heroPhotos, booking, stats: profile.stats,
+    googleRating,
     softTop: unit.id === 1974,
     subtitle: unit.id === 23 ? "Specialist consultations, diagnostics and critical care in Lalpur, Raipur." : unit.place,
   }}>
@@ -96,6 +101,8 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
       <section id="faq" className={`${styles.container} ${styles.section}`}>
         <FacilityHeading centered>Frequently asked questions</FacilityHeading><SpecialityFAQ faqs={faqs} theme="light" fluid />
       </section>
+      <FacilityReportsSection unit={unit} />
+      <FacilityOtherUnitsSection unit={unit} />
       <FacilityBottomCta unitName={unit.name} bookingHref={booking} />
     </div>
     <ClinicalFloatingSideActions consultHref={booking} conditionTitle={unit.name} />

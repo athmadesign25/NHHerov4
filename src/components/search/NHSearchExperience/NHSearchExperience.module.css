@@ -326,10 +326,108 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  margin-bottom: 16px;
+  margin-bottom: var(--space-8);
   flex-shrink: 0;
   position: relative;
   z-index: 60;
+}
+
+.topHeaderRowCompact {
+  margin-bottom: var(--space-8);
+}
+
+/* Zero-reflow stage: floating search bar translates purely on the GPU while scroll content never shifts. */
+.resultsStageWrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  --search-bar-clearance: var(--space-64);
+  --search-bar-shift: var(--space-48);
+}
+
+.floatingSearchBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: var(--color-surface);
+  padding: 0 0 var(--space-4);
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  transition:
+    transform var(--duration-slow) var(--ease-out),
+    opacity var(--duration-moderate) var(--ease-out);
+  will-change: transform, opacity;
+}
+
+.floatingSearchBar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(-1 * var(--space-12));
+  height: var(--space-12);
+  background: linear-gradient(to bottom, var(--color-surface), rgba(var(--white-rgb), 0));
+  pointer-events: none;
+}
+
+.resultsStageWrap[data-search-hidden="true"] .floatingSearchBar {
+  transform: translate3d(0, -110%, 0);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.floatingSearchBar .resultsQueryDivider {
+  margin: var(--space-6) 0 0;
+}
+
+.resultsStageWrap .resultsSplitLayout {
+  margin-top: 0;
+}
+
+.resultsStageWrap .resultsLeftCol {
+  padding-top: var(--search-bar-clearance);
+}
+
+.resultsStageWrap .resultsRightCol {
+  padding-top: var(--search-bar-clearance) !important;
+  transition: transform var(--duration-slow) var(--ease-out);
+  will-change: transform;
+}
+
+.resultsStageWrap[data-search-hidden="true"] .unifiedResultsScrollArea:not(.unifiedResultsScrollAreaActive) .resultsRightCol {
+  transform: translate3d(0, calc(-1 * var(--search-bar-shift)), 0);
+}
+
+.resultsStageWrap .resultsEmptyLayout,
+.resultsStageWrap .loadingResults,
+.resultsStageWrap .unifiedResultsScrollArea[data-show-choices] {
+  padding-top: var(--search-bar-clearance);
+}
+
+@media (max-width: 900px) {
+  .resultsStageWrap .mobileSegmentedControl {
+    margin-top: var(--search-bar-clearance);
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+  .resultsStageWrap .resultsLeftCol,
+  .resultsStageWrap .resultsRightCol {
+    padding-top: var(--space-8) !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floatingSearchBar,
+  .resultsStageWrap .resultsRightCol,
+  .resultsStageWrap .mobileSegmentedControl {
+    transition: none;
+  }
 }
 
 .headerLeftGroup {
@@ -2567,8 +2665,8 @@
   display: grid;
   grid-template-columns: minmax(0, 64fr) minmax(300px, 36fr);
   grid-template-rows: minmax(0, 1fr);
-  gap: clamp(24px, 3vw, 36px);
-  margin-top: 14px;
+  gap: clamp(var(--space-24), 3vw, var(--space-32));
+  margin-top: var(--space-4);
   align-items: stretch;
   width: 100%;
   flex: 1;
@@ -2638,7 +2736,7 @@
 }
 
 [data-consultation-options] .refDocSpecialty { white-space: normal; }
-[data-consultation-options] .refDocHospital { display: block; }
+[data-consultation-options] .refDocHospital { display: flex; }
 
 @container consultation (width >= 520px) {
   .refDoctorsGrid:not(.refDoctorsGridSingle) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -2730,8 +2828,8 @@
 .chatSummaryTextRow {
   display: block;
   width: 100%;
-  margin-bottom: 16px;
-  padding: 2px 0;
+  margin-bottom: var(--space-12);
+  padding: 0;
 }
 
 .chatSummaryText {
@@ -3000,7 +3098,7 @@
   color: rgba(255, 255, 255, 0.85);
 }
 
-/* Keep a clinician’s practice city distinct from the patient’s search location. */
+/* Top-right photo-card tag matching LibraryPhotoCard frosted glass badge style. */
 .refDocTag {
   position: absolute;
   top: var(--space-10);
@@ -3009,21 +3107,45 @@
   display: inline-flex;
   align-items: center;
   gap: var(--space-4);
+  padding: var(--space-4) var(--space-8);
+  border-radius: var(--radius-md);
+  background: rgba(var(--black-rgb), 0.52);
+  -webkit-backdrop-filter: blur(var(--space-6));
+  backdrop-filter: blur(var(--space-6));
+  border: var(--space-1) solid rgba(var(--white-rgb), 0.14);
+  color: var(--white);
+  font-size: var(--font-size-2xs);
+  font-weight: 500;
+  line-height: var(--leading-normal);
+  letter-spacing: 0.01em;
+  pointer-events: none;
+}
+
+.refDocChoiceTag {
   padding: var(--space-6) var(--space-10);
   border-radius: var(--radius-full);
+  border: none;
   background: var(--color-primary);
   color: var(--color-text-inverse);
   font-size: var(--font-size-xs);
   font-weight: 600;
   line-height: var(--leading-snug);
   box-shadow: var(--elevation-1);
-  pointer-events: none;
 }
 
 .refDocTag svg {
+  width: var(--space-12);
+  height: var(--space-12);
+  flex-shrink: 0;
+}
+
+.refDocChoiceTag svg {
   width: var(--space-14);
   height: var(--space-14);
-  flex-shrink: 0;
+}
+
+.refDocTagSep {
+  opacity: 0.6;
 }
 
 /* Top-left Experience Badge on Doctor Photo */
@@ -3185,12 +3307,29 @@
 }
 
 .refDocHospital {
-  font-size: 11px;
+  font-size: var(--font-size-2xs);
   font-weight: 400;
-  color: rgba(255, 255, 255, 0.78);
-  line-height: 1.35;
-  margin-top: 2px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  color: rgba(var(--white-rgb), 0.80);
+  line-height: var(--leading-snug);
+  margin-top: var(--space-2);
+  text-shadow: 0 var(--space-1) var(--space-2) rgba(var(--black-rgb), 0.5);
+}
+
+.refDocHospitalRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.refDocLocIcon {
+  color: rgba(var(--white-rgb), 0.82);
+  flex-shrink: 0;
+  margin-top: var(--space-2);
+}
+
+.refDocArea {
+  color: var(--white);
+  font-weight: 600;
 }
 
 .refDocHospitalSingleLine {
@@ -3223,8 +3362,10 @@
   font-size: 13px;
   font-weight: 600;
   padding: 8px 18px;
+  border: 0;
   border-radius: 8px;
   text-decoration: none;
+  cursor: pointer;
   flex-shrink: 0;
   align-self: flex-end;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
@@ -7116,8 +7257,13 @@
   background: linear-gradient(90deg, #034EA2 0%, #0088FF 50%, #034EA2 100%) !important;
   box-shadow: 0 0 10px rgba(3, 78, 162, 0.25) !important;
   height: 2px !important;
-  margin: 8px 0 20px !important;
+  margin: var(--space-6) 0 var(--space-12) !important;
   opacity: 1 !important;
+}
+
+.themeWhite .floatingSearchBar .resultsQueryDivider,
+[data-search-theme="white"] .floatingSearchBar .resultsQueryDivider {
+  margin: var(--space-6) 0 0 !important;
 }
 
 .themeWhite .refDoctorCard:where(:not([data-preview])),
@@ -9516,7 +9662,7 @@
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 4px 18px 0 18px;
+  padding: 0 var(--space-16) 0 var(--space-16);
   scroll-behavior: smooth;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
@@ -10144,7 +10290,84 @@
 .aiBotDoctorCardWrap {
   width: 100%;
   max-width: 290px;
-  margin-top: 4px;
+  margin-top: var(--space-4);
+}
+
+.aiBotDoctorsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-14);
+  width: 100%;
+  max-width: 640px;
+  margin-top: var(--space-4);
+}
+
+.aiBotDoctorsGridSingle {
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 310px;
+}
+
+.aiBotCareStrip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  width: 100%;
+  max-width: 640px;
+}
+
+.aiBotTreatmentsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.aiBotTreatmentPill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-12);
+  border-radius: var(--radius-full);
+  border: var(--space-1) solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.aiBotTreatmentPill:hover {
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+}
+
+.aiBotTreatmentPill:focus-visible {
+  outline: var(--space-2) solid var(--color-primary);
+  outline-offset: var(--space-2);
+}
+
+.aiBotSpecialtyTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+@media (max-width: 640px) {
+  .aiBotDoctorsGrid {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aiBotTreatmentPill {
+    transition: none;
+  }
 }
 
 .aiBotFollowupsWrap {

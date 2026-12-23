@@ -168,7 +168,7 @@ function FacilityTypeDirectory({ onNavigate, mobile, defaultCity, facilityType }
   const CityHeading = mobile && facilityType ? "h3" : "h4";
   const listingType = mobile ? facilityType : undefined;
   const viewAllLabel = listingType ? `View all ${listingType === "hospital" ? "hospitals" : "clinics"}` : "View all hospitals & clinics";
-  const viewAllHref = listingType ? `/hospitals-clinics?type=${listingType}` : "/hospitals-clinics";
+  const viewAllHref = listingType === "hospital" ? "/hospitals" : listingType === "clinic" ? "/clinics" : "/hospitals-clinics";
   return <div className={mobile ? styles.mobile : `${styles.menu} ${styles.withImage} ${styles.typeDirectoryMenu}`} data-hospital-menu data-hospital-variant="by-type">
     {!mobile && <HospitalAccreditationCard />}
     <div className={styles.typeDirectory} data-facility-directory role="region" aria-label="Hospitals and clinics grouped by type">
@@ -193,7 +193,22 @@ function FacilityTypeDirectory({ onNavigate, mobile, defaultCity, facilityType }
           </section>;
         };
         return <section key={type} className={styles.typeSection} data-facility-type={type} aria-labelledby={mobile && facilityType ? undefined : `${id}-${type}-title`} aria-label={mobile && facilityType ? `${type === "hospital" ? "Hospitals" : "Clinics"} by city` : undefined}>
-          {(!mobile || !facilityType) && <h3 id={`${id}-${type}-title`} className={styles.sectionEyebrow}>{type === "hospital" ? "Hospital" : "Clinics"}</h3>}
+          {(!mobile || !facilityType) && (
+            <div className={styles.sectionEyebrowRow}>
+              <h3 id={`${id}-${type}-title`} className={styles.sectionEyebrow}>
+                {type === "hospital" ? "Hospitals" : "Clinics"}
+              </h3>
+              {!mobile && (
+                <Link
+                  href={type === "hospital" ? "/hospitals" : "/clinics"}
+                  className={styles.sectionViewAll}
+                  onClick={onNavigate}
+                >
+                  {type === "hospital" ? "View all hospitals" : "View all clinics"}
+                </Link>
+              )}
+            </div>
+          )}
           {mobile ? cities.map(cityBlock) : <div className={type === "hospital" ? styles.hospitalColumns : styles.clinicColumns}>
             {columns.map((column, index) => <div key={index} className={styles.column}>{column.map(cityBlock)}</div>)}
           </div>}

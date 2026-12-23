@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { getNewsArticleBySlug } from "../newsArticles";
+import { getSopBucketBySlug } from "../sopBuckets";
 import { formatDate } from "../MediaTile";
 import styles from "./NewsArticle.module.css";
 
@@ -31,8 +32,9 @@ export default async function NewsArticlePage({ params }: PageProps) {
     notFound();
   }
 
+  const bucket = getSopBucketBySlug(article.sopBucket);
   const metaParts = [
-    article.kind,
+    bucket?.label || article.kind,
     article.date ? formatDate(article.date) : null,
     article.source,
   ].filter(Boolean);
@@ -47,13 +49,18 @@ export default async function NewsArticlePage({ params }: PageProps) {
             items={[
               { label: "Home", href: "/" },
               { label: "Media and News", href: "/news-media" },
+              ...(bucket
+                ? [{ label: bucket.label, href: `/news-media/category/${bucket.slug}` }]
+                : []),
               { label: article.title },
             ]}
           />
 
           <p className={styles.meta}>{metaParts.join(" · ")}</p>
           <h1 className={styles.title}>{article.title}</h1>
-          <p className={styles.lead}>{article.lead}</p>
+          <p className={`${styles.lead} ${!article.image ? styles.leadNoMedia : ""}`}>
+            {article.lead}
+          </p>
 
           {article.image && (
             <figure className={styles.figure}>
@@ -82,12 +89,37 @@ export default async function NewsArticlePage({ params }: PageProps) {
                 ))}
               </section>
             ))}
+
+            {article.coverageLinks && article.coverageLinks.length > 0 && (
+              <section className={styles.coverage} aria-labelledby="media-coverage-heading">
+                <h2 id="media-coverage-heading">Media coverage</h2>
+                <ul className={styles.coverageList}>
+                  {article.coverageLinks.map((link, idx) => (
+                    <li key={`${link.href}-${idx}`}>
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={styles.coverageLink}
+                      >
+                        <span className={styles.coveragePub}>{link.publication}</span>
+                        <span className={styles.coverageTitle}>{link.title}</span>
+                        <ArrowUpRight size={15} aria-hidden="true" className={styles.coverageArrow} />
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
           </div>
 
           <footer className={styles.footer}>
-            <Link href="/news-media" className={styles.backLink}>
+            <Link
+              href={bucket ? `/news-media/category/${bucket.slug}` : "/news-media"}
+              className={styles.backLink}
+            >
               <ArrowLeft size={16} aria-hidden="true" />
-              <span>Back to Media and News</span>
+              <span>{bucket ? `Back to ${bucket.label}` : "Back to Media and News"}</span>
             </Link>
             {article.externalHref && (
               <a

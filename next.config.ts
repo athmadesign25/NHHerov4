@@ -29,11 +29,6 @@ const nextConfig: NextConfig = {
         destination: '/search/doctors',
         permanent: false,
       },
-      {
-        source: '/hospitals',
-        destination: '/hospitals-clinics',
-        permanent: false,
-      },
     ];
   },
 };

@@ -46,18 +46,34 @@ export function clinicianStories(id: number, name: string): MediaStory[] {
   const stories: MediaStory[] = [];
   for (const profile of capturedDoctorProfiles) {
     if (profile.isSample || !profile.overview.locations.some(place => place.id === id)) continue;
+    const specialities = [...profile.overview.mainSpecialties];
     for (const blog of profile.blogs?.items || []) {
       const slug = blog.url.split("/").pop() || "";
       const image = blogCovers[slug] || blog.thumbnail || profile.overview.image;
       if (!blog.url || !image?.startsWith("/") || blog.author !== profile.name) continue;
-      stories.push({ kind: "Blog", title: blog.title, source: blog.author, href: blog.url,
-        image, date: publicationDate(blog.date) });
+      stories.push({
+        kind: "Blog",
+        title: blog.title,
+        source: blog.author,
+        href: blog.url,
+        image,
+        date: publicationDate(blog.date),
+        specialities: blog.category ? [blog.category, ...specialities] : specialities,
+      });
     }
     for (const video of profile.videos?.items || []) {
       const videoId = youtubeId(video.url);
       if (!videoId || !video.thumbnail?.startsWith("/") || (video.location && video.location !== name)) continue;
-      stories.push({ kind: "Video", title: video.title, source: video.speaker || profile.name, videoId,
-        href: "https://www.youtube.com/watch?v=" + videoId, image: video.thumbnail, date: publicationDate(video.date) });
+      stories.push({
+        kind: "Video",
+        title: video.title,
+        source: video.speaker || profile.name,
+        videoId,
+        href: "https://www.youtube.com/watch?v=" + videoId,
+        image: video.thumbnail,
+        date: publicationDate(video.date),
+        specialities,
+      });
     }
   }
   return stories;

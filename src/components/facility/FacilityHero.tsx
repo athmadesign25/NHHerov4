@@ -7,6 +7,8 @@ import Breadcrumbs from "@/features/hospital-directory/components/ui/Breadcrumbs
 import ClinicalHeroBackdrop from "@/components/ui/ClinicalHeroBackdrop";
 import { useClinicalScrim } from "@/components/ui/ClinicalScrimPreview";
 import HeroParameters from "@/components/ui/HeroParameters";
+import FacilityGoogleRating from "./FacilityGoogleRating";
+import type { FacilityGoogleRatingData } from "./facilityRatings";
 import PhotoControls from "./PhotoControls";
 import type { FacilityProfile } from "./profileTypes";
 import styles from "./FacilityProfile.module.css";
@@ -21,6 +23,7 @@ export interface FacilityHeroProps {
   subtitle: string;
   gallery: string[];
   stats: FacilityProfile["stats"];
+  googleRating?: FacilityGoogleRatingData;
   booking: string;
   softTop?: boolean;
 }
@@ -37,6 +40,7 @@ export default function FacilityHero({
   subtitle,
   gallery,
   stats,
+  googleRating,
   booking,
   softTop,
   index,
@@ -77,6 +81,7 @@ export default function FacilityHero({
           ]}
         />
         <DetailHeroCopy titleId="facility-title" title={displayName} introduction={subtitle} />
+        {googleRating && <FacilityGoogleRating {...googleRating} />}
         <div className={styles.heroActions}>
           <DetailHeroLink href={booking}>Find a doctor</DetailHeroLink>
           {stats.length === 0 && gallery.length > 1 && (

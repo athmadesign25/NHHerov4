@@ -5,7 +5,9 @@ export const footerLinks = {
     { label: "Book Appointment", href: buildSearchUrl() },
     { label: "Find a Doctor", href: buildSearchUrl() },
     { label: "Our Specialities", href: "/specialities" },
-    { label: "Our Hospitals", href: "/hospitals-clinics" },
+    { label: "Hospitals & Clinics", href: "/hospitals-clinics" },
+    { label: "Our Hospitals", href: "/hospitals" },
+    { label: "Our Clinics", href: "/clinics" },
     { label: "Health Packages", href: "/health-checkups" },
   ],
   "About": [

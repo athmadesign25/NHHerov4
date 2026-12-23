@@ -10,7 +10,7 @@ import useBookingPicker from "./useBookingPicker";
 import styles from "./HospitalPicker.module.css";
 
 export default function SpecialtyPicker({ options, value, autoOpen, onChange, onSelectionClosed }: {
-  options: string[];
+  options: readonly string[];
   onSelectionClosed: () => void;
   autoOpen: boolean;
   value?: string;

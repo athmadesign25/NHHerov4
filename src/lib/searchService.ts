@@ -137,7 +137,8 @@ const CITY_ID_MAP: Record<string, number> = Object.fromEntries([
 
 export function getCityId(cityName: string): number | null {
   if (!cityName || cityName === "All Locations" || cityName === "All") return null;
-  return CITY_ID_MAP[cityName] ?? null;
+  const baseCity = cityName.split("·")[0]?.trim() || cityName.trim();
+  return CITY_ID_MAP[cityName] ?? CITY_ID_MAP[baseCity] ?? null;
 }
 
 // --- Image assets ---

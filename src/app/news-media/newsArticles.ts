@@ -1,6 +1,7 @@
 import { SEO_LINK_SECTIONS } from "@/data/seo-links";
-import { newsroom, type MediaStory } from "./media";
+import { newsroom, type MediaCoverageLink, type MediaStory } from "./media";
 import { resolveNewsSlug } from "./storySlug";
+import { resolveSopBucket, type SopBucketSlug } from "./sopBuckets";
 
 export interface NewsArticleSection {
   heading?: string;
@@ -11,12 +12,14 @@ export interface NewsArticleRecord {
   slug: string;
   title: string;
   kind: string;
+  sopBucket: SopBucketSlug;
   source: string;
   date?: string;
   lead: string;
   image?: string;
   imageCaption?: string;
   sections: NewsArticleSection[];
+  coverageLinks?: MediaCoverageLink[];
   externalHref?: string;
 }
 
@@ -26,6 +29,7 @@ const EDITORIAL_COPY: Record<
     lead?: string;
     imageCaption?: string;
     sections: NewsArticleSection[];
+    coverageLinks?: MediaCoverageLink[];
   }
 > = {
   "dr-devi-shetty-conferred-frances-national-order-of-merit": {
@@ -45,6 +49,23 @@ const EDITORIAL_COPY: Record<
         ],
       },
     ],
+    coverageLinks: [
+      {
+        publication: "The Hindu",
+        title: "Dr Devi Shetty conferred France’s National Order of Merit in Bengaluru",
+        href: "https://www.narayanahealth.org/news-media/dr-devi-shetty-conferred-frances-national-order-of-merit",
+      },
+      {
+        publication: "Deccan Herald",
+        title: "French Republic honours cardiac surgeon Dr Devi Prasad Shetty for accessible care",
+        href: "https://www.narayanahealth.org/news-media/dr-devi-shetty-conferred-frances-national-order-of-merit",
+      },
+      {
+        publication: "The Economic Times Healthworld",
+        title: "Narayana Health Chairman receives Chevalier de l’Ordre National du Mérite",
+        href: "https://www.narayanahealth.org/news-media/dr-devi-shetty-conferred-frances-national-order-of-merit",
+      },
+    ],
   },
   "preterm-twins-return-home-after-neonatal-care-in-shivamogga": {
     lead: "Born prematurely with complex respiratory and nutritional needs, twin newborns received round-the-clock Level III neonatal intensive care at Sahyadri Narayana Multispeciality Hospital, Shivamogga before returning home healthy with their family.",
@@ -54,6 +75,57 @@ const EDITORIAL_COPY: Record<
         paragraphs: [
           "Managing extremely preterm twins requires coordinated multi-disciplinary support from the very first minute of life — combining gentle respiratory ventilation, temperature regulation, infection prevention, and closely monitored feeding milestones.",
           "The neonatology and specialist nursing teams worked closely with the parents throughout the babies' stay, supporting kangaroo mother care and neuro-developmental follow-up prior to safe discharge.",
+        ],
+      },
+    ],
+    coverageLinks: [
+      {
+        publication: "KLive News",
+        title: "Preterm twins return home after specialised neonatal care at Sahyadri Narayana Hospital",
+        href: "https://klive.news/2026/12/02/80263/",
+      },
+    ],
+  },
+  "narayana-health-city-indias-first-pulsed-field-ablation-atrial-fibrillation": {
+    lead: "Cardiac electrophysiologists at Narayana Institute of Cardiac Sciences, Bengaluru introduced Pulsed Field Ablation (PFA) — a next-generation non-thermal catheter therapy designed to treat atrial fibrillation with heightened tissue selectivity and reduced procedural risk.",
+    sections: [
+      {
+        paragraphs: [
+          "Unlike conventional thermal ablation that relies on extreme heat or cold, Pulsed Field Ablation delivers ultra-short high-voltage electrical pulses targeted specifically to abnormal cardiac conduction pathways while sparing surrounding oesophageal and phrenic nerve tissue.",
+          "The adoption of PFA strengthens Narayana Health City’s arrhythmia and electrophysiology programme, shortening procedure durations and supporting faster post-procedure discharge for eligible patients.",
+        ],
+      },
+    ],
+  },
+  "airbound-and-narayana-health-complete-700-drone-flights": {
+    lead: "Narayana Health and autonomous aviation partner Airbound surpassed 700 medical drone flights across Bengaluru, demonstrating rapid aerial transport for diagnostic blood samples and time-critical clinical supplies.",
+    sections: [
+      {
+        paragraphs: [
+          "By bypassing dense urban road congestion between satellite clinics and central reference laboratories, autonomous drone corridors reduce sample transit times while maintaining strict cold-chain integrity.",
+          "The milestone represents a major step toward scalable aerial medical logistics across metropolitan hospital-clinic networks.",
+        ],
+      },
+    ],
+  },
+  "narayana-health-first-nurse-led-smart-hospital-bengaluru": {
+    lead: "Narayana Health unveiled India’s first nurse-led smart hospital model in Bengaluru, combining continuous wireless bedside vitals telemetry, clinical AI early-warning alerts, and automated nursing workflows.",
+    sections: [
+      {
+        paragraphs: [
+          "Digital bedside monitoring frees nursing teams from repetitive manual charting, enabling proactive clinical intervention whenever subtle changes in heart rate, oxygenation, or respiratory patterns emerge.",
+          "Built around patient comfort and real-time clinical coordination, the smart ward design connects seamlessly with Narayana Health’s proprietary Athma electronic medical record platform.",
+        ],
+      },
+    ],
+  },
+  "narayana-health-cfo-sandhya-j-growth-outlook-ai-expansion-plans": {
+    lead: "Narayana Health Group CFO Sandhya J outlined the organisation’s hospital capacity expansion roadmap, integrated digital health investments, and clinical AI strategy across domestic and international markets.",
+    sections: [
+      {
+        paragraphs: [
+          "Speaking on Narayana Health’s long-term growth trajectory, Ms Sandhya highlighted disciplined brownfield and greenfield hospital investments alongside expanding outpatient clinic networks in core metropolitan hubs.",
+          "Technology and clinical AI remain central pillars — helping clinicians streamline documentation, improve diagnostic turnaround, and scale affordable tertiary care sustainably.",
         ],
       },
     ],
@@ -267,19 +339,23 @@ export function getNewsArticleBySlug(slug: string): NewsArticleRecord | null {
 
   if (matched) {
     const custom = EDITORIAL_COPY[slug];
+    const sopBucket = resolveSopBucket(matched);
+    const coverageLinks = custom?.coverageLinks ?? matched.coverageLinks;
     return {
       slug,
       title: matched.title,
       kind: matched.kind,
+      sopBucket,
       source: matched.source,
       date: matched.date,
       lead:
         custom?.lead ||
         matched.summary ||
         `${matched.title} — ${matched.kind} update from ${matched.source}.`,
-      image: matched.image,
+      image: matched.image || undefined,
       imageCaption: custom?.imageCaption,
       sections: custom?.sections || buildFallbackSections(matched),
+      coverageLinks,
       externalHref: matched.externalHref,
     };
   }
@@ -289,10 +365,12 @@ export function getNewsArticleBySlug(slug: string): NewsArticleRecord | null {
     (link) => resolveNewsSlug(link.href, link.label) === slug
   );
   if (seoLink) {
+    const sopBucket = resolveSopBucket({ title: seoLink.label, kind: "News & Media" });
     return {
       slug,
       title: seoLink.label,
       kind: "News & Media",
+      sopBucket,
       source: "Narayana Health",
       lead: `${seoLink.label} — clinical milestone, hospital update, and patient health briefing from Narayana Health.`,
       sections: [

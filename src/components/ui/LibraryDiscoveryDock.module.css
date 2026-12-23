@@ -1275,6 +1275,28 @@
   [id="media-directory"] .rightUtilityGroup:empty { display: none; }
 }
 
+/* Single slim pinned row when stickyCompactSingleRow is enabled: Search + Filters (+ A–Z on desktop). */
+.stickyPanelInner .topUnifiedBar[data-sticky-compact-row] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-8);
+}
+@media (max-width: 768px) {
+  .stickyPanelInner .topUnifiedBar[data-sticky-compact-row] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-8);
+  }
+  .stickyPanelInner .topUnifiedBar[data-sticky-compact-row] .searchContainer {
+    grid-column: auto;
+  }
+  .stickyPanelInner .topUnifiedBar[data-sticky-compact-row] .rightUtilityGroup {
+    display: none;
+  }
+}
+
 .searchInput::-webkit-search-cancel-button { -webkit-appearance: none; }
 
 .directoryStickyScope:is([id="journals-directory"], [id="case-studies-directory"], [id="patient-stories-directory"]) {

@@ -45,7 +45,10 @@ interface LibraryDiscoveryDockProps {
   topSlot?: ReactNode;
   searchPrefix?: ReactNode;
   searchFilter?: ReactNode;
+  stickySearchFilter?: ReactNode;
   belowSearchControls?: ReactNode;
+  stickyBelowSearchControls?: ReactNode;
+  stickyCompactSingleRow?: boolean;
   appliedFilters?: ReactNode;
   hasAdditionalFilters?: boolean;
   subFilterChips?: readonly SubFilterChipOption[];
@@ -104,7 +107,10 @@ export default function LibraryDiscoveryDock({
   topSlot,
   searchPrefix,
   searchFilter,
+  stickySearchFilter,
   belowSearchControls,
+  stickyBelowSearchControls,
+  stickyCompactSingleRow = false,
   appliedFilters,
   hasAdditionalFilters,
   subFilterChips = [],
@@ -134,6 +140,11 @@ export default function LibraryDiscoveryDock({
   const [isBreadcrumbOnly, setIsBreadcrumbOnly] = useState(false);
   const stickySentinelRef = useRef<HTMLDivElement>(null);
   const stickyEndSentinelRef = useRef<HTMLDivElement>(null);
+
+  const resolvedStickySearchFilter =
+    stickySearchFilter !== undefined ? stickySearchFilter : searchFilter;
+  const resolvedStickyBelowControls =
+    stickyBelowSearchControls !== undefined ? stickyBelowSearchControls : belowSearchControls;
 
   const hasLetters = Boolean(availableLetters && onSelectLetter);
   const hasSubFilter = Boolean(subFilterChips.length > 0 && selectedSubFilter !== "all");
@@ -518,13 +529,17 @@ export default function LibraryDiscoveryDock({
                 >
                   {/* Line 1: Compact Search + Organs + Browse A–Z + Sub-Filter Chips */}
                   <div className={styles.filterBlockUnit}>
-                    <div className={styles.topUnifiedBar} data-with-search-filter={searchFilter ? true : undefined}>
+                    <div
+                      className={styles.topUnifiedBar}
+                      data-with-search-filter={resolvedStickySearchFilter ? true : undefined}
+                      data-sticky-compact-row={stickyCompactSingleRow ? true : undefined}
+                    >
                       {renderSearchBar(false)}
-                      {searchFilter}
+                      {resolvedStickySearchFilter}
                       {renderUtilityControls(true)}
                     </div>
 
-                    {belowSearchControls}
+                    {resolvedStickyBelowControls}
                     {renderAlphabetStrip(true)}
                   </div>
 

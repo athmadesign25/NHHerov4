@@ -7,7 +7,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Calendar, Stethoscope, FlaskConical, FileCheck2, Phone } from "lucide-react";
 import Lottie from "lottie-react";
 import pulseAnimation from "../../../../../public/assets/pulse animation.json";
-import PulseAIWorkspace from "@/features/pulse-ai/PulseAIWorkspace";
+import PagePulseModal from "@/components/search/NHSearchExperience/PagePulseModal";
 import styles from "./ClinicalFloatingSideActions.module.css";
 
 interface ClinicalFloatingSideActionsProps {
@@ -331,14 +331,17 @@ export default function ClinicalFloatingSideActions({
         )}
       </AnimatePresence>
 
-      {/* ─── PULSE AI OVERLAY ────────────────────────────────────────────── */}
-      {isPulseOpen && (
-        <PulseAIWorkspace
-          onClose={() => setIsPulseOpen(false)}
-          initialQuery={defaultQuery}
-          backLabel={`Back to ${resolvedConditionTitle}`}
-        />
-      )}
+      {/* ─── UNIFIED SEARCH PULSE OVERLAY ────────────────────────────────── */}
+      <AnimatePresence>
+        {isPulseOpen && (
+          <PagePulseModal
+            key="hospital-page-pulse-modal"
+            onClose={() => setIsPulseOpen(false)}
+            conditionTitle={resolvedConditionTitle}
+            pulseQuery={defaultQuery}
+          />
+        )}
+      </AnimatePresence>
     </>
   );
 }

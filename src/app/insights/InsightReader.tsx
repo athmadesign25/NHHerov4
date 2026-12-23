@@ -18,16 +18,18 @@ interface ReaderProps {
   shortTitle: string;
   summary: string;
   byline: ReactNode;
+  breadcrumbItems?: { label: string; href?: string }[];
   children: ReactNode;
 }
 
-export default function InsightReader({ collection, speciality, title, shortTitle, summary, byline, children }: ReaderProps) {
+export default function InsightReader({ collection, speciality, title, shortTitle, summary, byline, breadcrumbItems, children }: ReaderProps) {
+  const trail = breadcrumbItems ?? [
+    { label: "Home", href: "/" }, { label: "Insights", href: "/insights" }, collection,
+  ];
   return (
     <div className={reading.detailPageContainer} style={DETAIL_WHITE_PAGE_VARS} data-nav-theme="light">
       <header className={styles.header}>
-        <Breadcrumbs theme="light" placement="page-heading" hideOnMobile showFullPath ancestorsOnly items={[
-          { label: "Home", href: "/" }, { label: "Insights", href: "/insights" }, collection,
-        ]} />
+        <Breadcrumbs theme="light" placement="page-heading" hideOnMobile showFullPath ancestorsOnly items={trail} />
         <Link className={styles.back} href={collection.href}>
           <ArrowLeft size={16} aria-hidden="true" />{collection.label}
         </Link>

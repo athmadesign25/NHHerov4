@@ -21,6 +21,7 @@ import SearchResultsCanvas from "./SearchResultsCanvas";
 import SkeletonResultsCanvas from "./SkeletonResultsCanvas";
 import PulseAIView from "./PulseAIView";
 import PulseAIWorkspace from "@/features/pulse-ai/PulseAIWorkspace";
+import { SearchBookingVariantProvider, SearchBookingVariantSwitcher } from "./searchBookingVariant";
 import AnimatedGradientWaves from "./AnimatedGradientWaves";
 import {
   getSearchResults,
@@ -66,6 +67,13 @@ export interface NHSearchExperienceProps {
   /** Optional anchor rect from hero spacer */
   anchorRect?: AnchorRect;
   islandActionsPreview?: boolean;
+}
+
+function hasActiveExternalModal(target?: EventTarget | null): boolean {
+  const modalSelectors =
+    '[data-design-a-booking-layer], [data-booking-focus], [data-booking-active="true"], [role="dialog"][aria-modal="true"]:not(#nh-active-search-modal), dialog[open], :popover-open';
+  if (target instanceof Element && target.closest(modalSelectors)) return true;
+  return Boolean(document.querySelector(modalSelectors));
 }
 
 export default function NHSearchExperience({
@@ -464,6 +472,10 @@ export default function NHSearchExperience({
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && searchState !== "landing") {
+        // Keep search results open when Escape is closing an active booking or login dialog.
+        if (e.defaultPrevented || hasActiveExternalModal(e.target)) {
+          return;
+        }
         if (searchState === "pulse") {
           setSearchState("results");
         } else {
@@ -512,8 +524,11 @@ export default function NHSearchExperience({
         const target = e.target as HTMLElement | null;
         const modalEl = document.getElementById("nh-active-search-modal");
 
-        // If event is inside the search modal, never intercept or block it
+        // If event is inside the search modal or an active booking/login dialog, never intercept or block it
         if (modalEl && (modalEl === target || modalEl.contains(target))) {
+          return;
+        }
+        if (hasActiveExternalModal(target)) {
           return;
         }
 
@@ -717,6 +732,12 @@ export default function NHSearchExperience({
     function handleClickOutside(e: MouseEvent) {
       if (searchState === "landing") return;
       const target = e.target as Node;
+      if (target instanceof Element && target.closest("[data-booking-variant-switcher]")) {
+        return; // Click is inside the V1/V2 developer switcher - do not close search
+      }
+      if (hasActiveExternalModal(target)) {
+        return; // Booking / login modal is open on top of search - never close search
+      }
       const modalEl = document.getElementById("nh-active-search-modal");
       if (modalEl && modalEl.contains(target)) {
         return; // Click is inside the portaled modal - do not close
@@ -1088,6 +1109,7 @@ export default function NHSearchExperience({
               : 0.96;
 
             return (
+              <SearchBookingVariantProvider>
               <div
                 id="nh-search-overlay-root"
                 key="nh-search-overlay-root"
@@ -1095,7 +1117,7 @@ export default function NHSearchExperience({
                 style={{
                   position: "fixed",
                   inset: 0,
-                  zIndex: 99999,
+                  zIndex: 1000,
                   display: "flex",
                   alignItems: "flex-start",
                   justifyContent: "center",
@@ -1116,7 +1138,9 @@ export default function NHSearchExperience({
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   transition={{ duration: prefersReducedMotion ? 0.1 : (exitMode === "expand" ? 0.25 : 0.32), ease: "easeOut" }}
-                  onClick={handleClose}
+                  onClick={() => {
+                    if (!hasActiveExternalModal()) handleClose();
+                  }}
                   style={{
                     position: "fixed",
                     inset: 0,
@@ -1336,7 +1360,9 @@ export default function NHSearchExperience({
                     </AnimatePresence>
                   </motion.div>
                 </div>
+                {searchState === "results" && <SearchBookingVariantSwitcher />}
               </div>
+              </SearchBookingVariantProvider>
             );
           })()}
         </AnimatePresence>,

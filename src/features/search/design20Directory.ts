@@ -76,6 +76,39 @@ const previewLocations = new Map([
   ["d20-dr-abhinandan-s-punit", featuredPreviewDoctors.find(doctor => doctor.id === "dr-3")],
 ]);
 
+/** Cardiac showcase multi-clinic affiliations (first 3 cardiac search results) so slots work at every listed clinic/hospital. */
+const CARDIAC_SHOWCASE_HOSPITALS: Readonly<Record<string, readonly string[]>> = {
+  "dr-1": [
+    "Narayana Institute of Cardiac Sciences, Bangalore",
+    "Mazumdar Shaw Medical Centre, Bangalore",
+    "Narayana Multispeciality Clinic, Electronic City",
+  ],
+  "d20-dr-bagirath-raghuraman": [
+    "Narayana Institute of Cardiac Sciences, Bangalore",
+    "Narayana Multispeciality Hospital, HSR Bangalore",
+    "Narayana Clinic, Jayanagar",
+    "Narayana Clinic, Sarjapur",
+  ],
+  "d20-search-ananya-rao": [
+    "Narayana Multispeciality Hospital, HSR Bangalore",
+    "Narayana Clinic, HSR Layout",
+    "Narayana Clinic, Harlur Road",
+    "Narayana Multispeciality Clinic, Electronic City",
+  ],
+};
+
+function withShowcaseHospitals(doctor: DoctorListingItem): DoctorListingItem {
+  const showcase = CARDIAC_SHOWCASE_HOSPITALS[doctor.id];
+  if (!showcase) return doctor;
+  const hospitals = [...new Set([...showcase, ...(doctor.hospitals ?? [doctor.hospital])])];
+  return {
+    ...doctor,
+    hospital: showcase[0],
+    hospitals,
+    hospitalCount: hospitals.length > 1 ? `+${hospitals.length - 1}` : "",
+  };
+}
+
 export const design20Directory = withDoctorProfileSlugs([
   ...featuredPreviewDoctors,
   ...design20BangaloreDoctors,
@@ -87,14 +120,17 @@ export const design20Directory = withDoctorProfileSlugs([
   if (doctor.id === "d20-dr-abhishek-s" || doctor.id === "d20-dr-aditi-rao") doctor = { ...doctor, isExecutive: true };
   // Requested preview-only location swap; keep source clinical data and all other fields intact.
   const locationSource = previewLocations.get(doctor.id);
-  if (!locationSource) return doctor;
-  const hospitals = [...(locationSource.hospitals ?? [locationSource.hospital])];
-  return { ...doctor, hospital: locationSource.hospital, hospitals,
-    hospitalCount: hospitals.length > 1 ? `+${hospitals.length - 1}` : "" };
+  if (locationSource) {
+    const hospitals = [...(locationSource.hospitals ?? [locationSource.hospital])];
+    doctor = { ...doctor, hospital: locationSource.hospital, hospitals,
+      hospitalCount: hospitals.length > 1 ? `+${hospitals.length - 1}` : "" };
+  }
+  return withShowcaseHospitals(doctor);
 }));
 export const design20SearchableIds = new Set(design20Directory.map(doctor => doctor.id));
 
 const doctorNameKey = (name: string) => name.toLowerCase().replace(/^dr[.\s-]*/i, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const runtimeSearchDoctors = new Map<string, DoctorListingItem>();
 const featuredLegacySlugs = new Set(["dr-rajiv-menon", "dr-priya-sharma", "dr-arun-krishnan"]);
 
 const DOCTOR_ID_ALIASES: Record<string, string> = {
@@ -128,14 +164,30 @@ export function getDesign20DirectoryDoctor(id: string, requestedName?: string | 
   const canonical = name ? design20Directory.find(doctor => doctorNameKey(doctor.name) === doctorNameKey(name)) : null;
   if (canonical) return canonical;
   if (legacy) return legacy;
-  if (search) return {
-    id: `d20-search-${doctorNameKey(search.name)}`, name: search.name, speciality: search.speciality, degrees: "",
-    hospital: search.hospital, hospitals: [search.hospital], city: search.city,
-    experience: search.experience, img: search.image, expertise: search.expertise ? [search.expertise] : [],
-    rating: 0, reviews: 0, fee: DESIGN20_SIMULATED_BOOKING.fee,
-    modes: { hospital: search.consultationType !== "video", video: search.consultationType === "both" || search.consultationType === "video" },
-    availability: { ...DESIGN20_SIMULATED_BOOKING.availability },
-  };
+  if (search) {
+    const searchId = `d20-search-${doctorNameKey(search.name)}`;
+    const practices = specialtyPractices(searchId);
+    const base: DoctorListingItem = {
+      id: searchId,
+      name: search.name,
+      speciality: practices ? Object.keys(practices).join(", ") : search.speciality,
+      degrees: "",
+      hospital: search.hospital,
+      hospitals: [search.hospital],
+      city: search.city,
+      experience: search.experience,
+      img: search.image,
+      expertise: search.expertise ? [search.expertise] : [],
+      rating: 0,
+      reviews: 0,
+      fee: DESIGN20_SIMULATED_BOOKING.fee,
+      modes: { hospital: search.consultationType !== "video", video: search.consultationType === "both" || search.consultationType === "video" },
+      availability: { ...DESIGN20_SIMULATED_BOOKING.availability },
+    };
+    return withShowcaseHospitals(base);
+  }
+  const runtime = runtimeSearchDoctors.get(id) ?? runtimeSearchDoctors.get(`d20-search-${key}`);
+  if (runtime) return runtime;
   if (!featuredLegacySlugs.has(id)) return null;
   // Only these existing hand-curated records may use the older registry; never its synthetic fallback.
   const featured = getBookingDoctor(id);
@@ -168,6 +220,72 @@ export function getDesign20BookingDoctor(id: string, name?: string | null): Book
     locations: [...new Set([doctor.hospital, ...(doctor.hospitals ?? [])])].map(name => ({ name, city: doctor.city })),
     experienceYears: doctor.experience, rating: doctor.rating, reviews: doctor.reviews,
     img: doctor.img, fee: doctor.fee, languages: [...(doctor.languages ?? [])],
+  };
+}
+
+/**
+ * Resolves any Search Results doctor card (canonical directory or live search API)
+ * into a bookable summary so slots open inline on the same URL without leaving search.
+ */
+export function resolveSearchCardBookingDoctor(card: {
+  id: string;
+  name: string;
+  speciality: string;
+  hospital: string;
+  city: string;
+  experience: string;
+  image: string;
+  consultationType?: "in-person" | "video" | "both";
+  isVideoConsult?: boolean;
+}): BookingDoctorSummary {
+  const existing =
+    getDesign20BookingDoctor(card.id, card.name) ??
+    getDesign20BookingDoctor(doctorNameKey(card.name), card.name);
+  if (existing) return existing;
+
+  const syntheticId = `d20-search-${doctorNameKey(card.name) || card.id}`;
+  const hospital = card.hospital || `Narayana Health, ${card.city || "Bangalore"}`;
+  const city = card.city || "Bangalore";
+  const allowHospital = card.consultationType !== "video";
+  const allowVideo =
+    card.isVideoConsult === true ||
+    card.consultationType === "video" ||
+    card.consultationType === "both" ||
+    !allowHospital;
+
+  const listing: DoctorListingItem = {
+    id: syntheticId,
+    name: card.name,
+    speciality: card.speciality,
+    degrees: "",
+    hospital,
+    hospitals: [hospital],
+    city,
+    experience: card.experience,
+    img: card.image,
+    rating: 0,
+    reviews: 0,
+    fee: DESIGN20_SIMULATED_BOOKING.fee,
+    modes: { hospital: allowHospital, video: allowVideo },
+    availability: { ...DESIGN20_SIMULATED_BOOKING.availability },
+  };
+  runtimeSearchDoctors.set(syntheticId, listing);
+
+  return {
+    id: syntheticId,
+    name: presentationDoctorName(card.name),
+    speciality: card.speciality,
+    subSpeciality: "",
+    hospital,
+    city,
+    paymentMethods: ["online", "hospital"],
+    locations: [{ name: hospital, city }],
+    experienceYears: card.experience,
+    rating: 0,
+    reviews: 0,
+    img: card.image,
+    fee: DESIGN20_SIMULATED_BOOKING.fee,
+    languages: [],
   };
 }
 

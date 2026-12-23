@@ -21,6 +21,12 @@
   pointer-events: auto;
 }
 
+.layer:has([data-persistent-portrait]) [data-booking-backdrop] {
+  background: rgba(var(--navy-900-rgb), 0.56);
+  backdrop-filter: blur(var(--space-6));
+  -webkit-backdrop-filter: blur(var(--space-6));
+}
+
 .positioner {
   position: absolute;
   z-index: 1002;
@@ -41,17 +47,20 @@
   transform-origin: top left;
 }
 
-.surface {
+.surface, .perimeter {
   position: absolute;
   inset: 0;
-  border: var(--booking-panel-stroke);
   border-radius: inherit;
+  pointer-events: none;
+}
+.perimeter { z-index: 1; }
+.surface {
+  border: var(--booking-panel-stroke);
   color: var(--d17-lite-ink);
   background: var(--booking-dialog-fill);
   backdrop-filter: var(--booking-dialog-filter);
   -webkit-backdrop-filter: var(--booking-dialog-filter);
   box-shadow: var(--elevation-5);
-  pointer-events: none;
 }
 
 .content {
@@ -72,16 +81,25 @@
 .content [data-appointment-options] { max-height: none; }
 .content:has([data-appointment-members]) { overflow: clip; }
 
-.positioner:has([data-member-list]) {
+.positioner:has([data-member-list]):not(:has([data-persistent-portrait])) {
   max-width: calc(var(--space-96) * 5);
 }
 
-.positioner:has([data-appointment-members="add"]) {
+.positioner:has([data-appointment-members="add"]):not(:has([data-persistent-portrait])) {
   max-width: calc(var(--space-128) * 6);
 }
 
-.positioner:has([data-appointment-members="link"], [data-appointment-members="verify"], [data-appointment-members="linked"]) {
+.positioner:has([data-appointment-members="link"], [data-appointment-members="verify"], [data-appointment-members="linked"]):not(:has([data-persistent-portrait])) {
   max-width: calc(var(--space-128) * 4);
+}
+
+/* V2: Lock the pop-up to the full slot-selection viewport height across every step. */
+.positioner:has([data-persistent-portrait]) {
+  height: min(calc(var(--space-128) * 4 + var(--space-40)), calc(100dvh - var(--booking-dock-gutter) * 2));
+}
+.positioner:has([data-persistent-portrait]) .stage,
+.positioner:has([data-persistent-portrait]) .content {
+  height: 100%;
 }
 
 /* Let the list give up space to a booking notice and the two member actions. */
@@ -100,3 +118,9 @@
 @media (forced-colors: active) {
   .surface { background: Canvas; border-color: CanvasText; }
 }
+
+.positioner:has([data-portrait-panel]) {
+  width: min(calc(100% - var(--booking-dock-gutter) * 2), calc(var(--space-128) * 8));
+}
+.stage:has([data-portrait-panel]) :is(.surface, .perimeter) { inset: 0; }
+.stage:has([data-portrait-panel]) .surface { background: var(--color-bg-card); }

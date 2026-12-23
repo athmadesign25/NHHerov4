@@ -6,7 +6,8 @@ import { motion } from "framer-motion";
 import { ArrowRight, RefreshCw } from "lucide-react";
 import { NH_HELPLINE } from "@/lib/contact";
 import styles from "./NHSearchExperience.module.css";
-import { DoctorCardData, ProximityTier } from "./searchData";
+import { DoctorCardData, ProximityTier, parseLocationSelection } from "./searchData";
+import type { PagePulseContext } from "./pageContext";
 import SearchDoctorCard from "./SearchDoctorCard";
 import PulseAIAvatar from "./PulseAIAvatar";
 
@@ -18,6 +19,8 @@ interface PrimaryResultsProps {
   proximityMessage?: string;
   proximityTier?: ProximityTier;
   query: string;
+  relatedSpecialties?: string[];
+  pageContext?: PagePulseContext;
   pulseRecommendationText?: string;
   onAskPulse?: (customText?: string) => void;
   isPulseExpanded?: boolean;
@@ -29,6 +32,192 @@ interface PrimaryResultsProps {
   onSelectSpecialty?: (specialty: string) => void;
 }
 
+type WordToken = { text: string; isBold: boolean };
+
+function tokenizeSentence(segments: Array<{ text: string; bold?: boolean }>): WordToken[] {
+  const tokens: WordToken[] = [];
+  for (const seg of segments) {
+    for (const word of seg.text.split(/\s+/).filter(Boolean)) {
+      tokens.push({ text: word, isBold: Boolean(seg.bold) });
+    }
+  }
+  return tokens;
+}
+
+function buildEmpatheticSummaryTokens(params: {
+  query: string;
+  location: string;
+  relatedSpecialties?: string[];
+  doctors: DoctorCardData[];
+  pageContext?: PagePulseContext;
+}): WordToken[] {
+  const rawQuery = params.query.trim();
+  const lower = rawQuery.toLowerCase();
+  const { city, area } = parseLocationSelection(params.location || "Bangalore");
+  const placeLabel = area ? `${area}, ${city}` : city;
+  const specList = (params.relatedSpecialties ?? []).filter(Boolean);
+  const topSpecs = specList.slice(0, 2).join(" and ");
+  const isSingleDoc = params.doctors.length === 1;
+
+  // 0. Opened from a detail/content page FAB (page-aware summary + doctor finder intro)
+  if (params.pageContext && rawQuery.toLowerCase() === params.pageContext.searchTopic.toLowerCase()) {
+    return tokenizeSentence([
+      { text: "Reading about" },
+      { text: `${params.pageContext.title}?`, bold: true },
+      { text: "Here" },
+      { text: isSingleDoc ? "is a matched" : "are our matched" },
+      { text: topSpecs || params.doctors[0]?.speciality || "specialist", bold: true },
+      { text: isSingleDoc ? "doctor near" : "doctors near" },
+      { text: placeLabel, bold: true },
+      { text: "— or ask Pulse below to summarize this page." },
+    ]);
+  }
+
+  // 1. Headache / Migraine / Vertigo
+  if (/headache|migraine|head\s*pain|vertigo|dizz/.test(lower)) {
+    const symptom = lower.includes("migraine")
+      ? "migraines"
+      : lower.includes("vertigo") || lower.includes("dizz")
+        ? "dizziness"
+        : "a headache";
+    return tokenizeSentence([
+      { text: "Sorry you’re dealing with" },
+      { text: `${symptom}`, bold: true },
+      { text: "— it can really disrupt your day. Related to this, we’d suggest consulting our" },
+      { text: topSpecs || "Neurology and General Medicine", bold: true },
+      { text: "specialists near" },
+      { text: `${placeLabel}.`, bold: true },
+    ]);
+  }
+
+  // 2. Chest pain / Breathlessness / Palpitations
+  if (/chest\s*pain|chest\s*tight|palpitation|breathless|shortness of breath/.test(lower)) {
+    return tokenizeSentence([
+      { text: "We understand chest discomfort can feel worrying. We’d recommend consulting our" },
+      { text: "Cardiology", bold: true },
+      { text: "specialists near" },
+      { text: placeLabel, bold: true },
+      { text: "promptly so they can evaluate you safely." },
+    ]);
+  }
+
+  // 3. Cardiac / Heart
+  if (/\bcardio(?:\b|log|thoracic|vascular)|cardiac|\bheart\b|angio|ecg|bypass/.test(lower)) {
+    return tokenizeSentence([
+      { text: "Looking after your heart matters. Here" },
+      { text: isSingleDoc ? "is our recommended" : "are our recommended" },
+      { text: "Cardiology & Cardiac Surgery", bold: true },
+      { text: isSingleDoc ? "specialist near" : "specialists near" },
+      { text: placeLabel, bold: true },
+      { text: "along with related care options." },
+    ]);
+  }
+
+  // 4. Knee / Joint / Back / Spine / Bone / Ortho
+  if (/knee|joint|back\s*pain|spine|neck\s*pain|shoulder|arthritis|ortho|bone|fracture/.test(lower)) {
+    const issue = lower.includes("knee")
+      ? "knee pain"
+      : lower.includes("back")
+        ? "back pain"
+        : lower.includes("joint")
+          ? "joint pain"
+          : "bone or joint discomfort";
+    return tokenizeSentence([
+      { text: "Dealing with" },
+      { text: issue, bold: true },
+      { text: "can make everyday movement tough. We’d suggest starting with our" },
+      { text: "Orthopaedics & Joint Care", bold: true },
+      { text: "specialists near" },
+      { text: `${placeLabel}.`, bold: true },
+    ]);
+  }
+
+  // 5. Fever / Cough / Cold / Throat / Viral
+  if (/fever|cough|cold|throat|viral|flu|fatigue|weakness/.test(lower)) {
+    return tokenizeSentence([
+      { text: "Feeling unwell is never easy. For" },
+      { text: `${rawQuery},`, bold: true },
+      { text: "we’d suggest consulting our" },
+      { text: topSpecs || "Internal Medicine", bold: true },
+      { text: "specialists near" },
+      { text: placeLabel, bold: true },
+      { text: "to help you recover quickly." },
+    ]);
+  }
+
+  // 6. Stomach / Acidity / Digestion / Liver
+  if (/stomach|abdom|acidity|gastric|nausea|digest|liver|gastro/.test(lower)) {
+    return tokenizeSentence([
+      { text: "Stomach discomfort can quickly affect your routine. We’d recommend our" },
+      { text: topSpecs || "Gastroenterology", bold: true },
+      { text: "specialists near" },
+      { text: placeLabel, bold: true },
+      { text: "for a clear diagnosis and relief." },
+    ]);
+  }
+
+  // 7. Cancer / Oncology
+  if (/cancer|oncol|tumor|tumour|chemo|biopsy|lump/.test(lower)) {
+    return tokenizeSentence([
+      { text: "Navigating cancer care can feel overwhelming — you don’t have to do it alone. Here are our" },
+      { text: "Oncology", bold: true },
+      { text: "specialists near" },
+      { text: placeLabel, bold: true },
+      { text: "ready to guide your next steps." },
+    ]);
+  }
+
+  // 8. Child / Paediatrics
+  if (/child|baby|infant|kid|pediatric|paediatric/.test(lower)) {
+    return tokenizeSentence([
+      { text: "When it comes to your child’s health, timely reassurance matters. Here are our" },
+      { text: "Paediatrics", bold: true },
+      { text: "specialists near" },
+      { text: `${placeLabel}.`, bold: true },
+    ]);
+  }
+
+  // 9. Doctor name lookup
+  const looksLikeDoctor =
+    lower.startsWith("dr") ||
+    params.doctors.some((d) => {
+      const cleanName = d.name.toLowerCase().replace(/^dr\.?\s*/i, "");
+      return rawQuery.length >= 4 && cleanName.includes(lower);
+    });
+  if (looksLikeDoctor && rawQuery) {
+    return tokenizeSentence([
+      { text: "Here’s who we found for" },
+      { text: rawQuery, bold: true },
+      { text: "in" },
+      { text: placeLabel, bold: true },
+      { text: "— you can review locations, consultation modes, and book directly below." },
+    ]);
+  }
+
+  // 10. Generic symptom phrasing ("pain", "ache", "i have...", "swelling", "bleeding", etc.)
+  if (/pain|ache|swell|itch|rash|bleed|burn|numb|i have|suffering|feeling/.test(lower) && rawQuery) {
+    return tokenizeSentence([
+      { text: "Sorry you’re experiencing" },
+      { text: rawQuery, bold: true },
+      { text: "— we’re here to help. Based on this, we’d suggest consulting our" },
+      { text: topSpecs || params.doctors[0]?.speciality || "specialist", bold: true },
+      { text: "team near" },
+      { text: `${placeLabel}.`, bold: true },
+    ]);
+  }
+
+  // 11. Default warm, helpful guidance
+  return tokenizeSentence([
+    { text: "Here to help you find the right care" },
+    ...(rawQuery ? [{ text: "for" }, { text: `${rawQuery}.`, bold: true }] : [{ text: "today." }]),
+    { text: "Below" },
+    { text: isSingleDoc ? "is our recommended" : "are our recommended" },
+    { text: topSpecs || params.doctors[0]?.speciality || "Narayana Health", bold: true },
+    { text: isSingleDoc ? "specialist near" : "specialists near" },
+    { text: `${placeLabel}.`, bold: true },
+  ]);
+}
+
 export default function PrimaryResults({
   visitMode,
   doctors,
@@ -37,6 +226,8 @@ export default function PrimaryResults({
   proximityMessage,
   proximityTier,
   query,
+  relatedSpecialties,
+  pageContext,
   pulseRecommendationText,
   onAskPulse,
   status = "success",
@@ -46,35 +237,20 @@ export default function PrimaryResults({
 }: PrimaryResultsProps) {
   const [pulsePrompt, setPulsePrompt] = useState("");
 
-  // Construct word tokens for word-by-word typing effect
+  // Construct empathetic word tokens for word-by-word reveal
   const wordsToAnimate = React.useMemo(() => {
     if (pulseRecommendationText) {
       return pulseRecommendationText.split(" ").map((w) => ({ text: w, isBold: false }));
     }
 
-    const isSingleDoc = doctors.length === 1;
-
-    return [
-      { text: "I", isBold: false },
-      { text: "understand", isBold: false },
-      { text: "your", isBold: false },
-      { text: "clinical", isBold: false },
-      { text: "inquiry", isBold: false },
-      { text: "regarding", isBold: false },
-      { text: `"${query || "your health query"}".`, isBold: true },
-      { text: "Here", isBold: false },
-      { text: isSingleDoc ? "is" : "are", isBold: false },
-      { text: "our", isBold: false },
-      { text: "top", isBold: false },
-      { text: "recommended", isBold: false },
-      { text: isSingleDoc ? "specialist" : "specialists", isBold: false },
-      { text: "at", isBold: false },
-      { text: "Narayana", isBold: false },
-      { text: "Health", isBold: false },
-      { text: "near", isBold: false },
-      { text: `${selectedLocation || "Bangalore"}:`, isBold: true },
-    ];
-  }, [pulseRecommendationText, query, selectedLocation, doctors.length]);
+    return buildEmpatheticSummaryTokens({
+      query,
+      location: selectedLocation,
+      relatedSpecialties,
+      doctors,
+      pageContext,
+    });
+  }, [pulseRecommendationText, query, selectedLocation, relatedSpecialties, doctors, pageContext]);
 
   const displayDoctors = visitMode ? doctors : doctors.slice(0, 8);
 

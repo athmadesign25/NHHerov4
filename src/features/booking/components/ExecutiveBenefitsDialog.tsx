@@ -1,7 +1,7 @@
 "use client";
 
 import { dismissBookingSheet } from "../shared/dismissBookingSheet";
-import { useEffect, useId, useRef } from "react";
+import { useLayoutEffect, useId, useRef, type RefObject } from "react";
 import Image from "next/image";
 import { X } from "lucide-react";
 import type Lenis from "lenis";
@@ -14,29 +14,36 @@ const benefits = [
   { icon: "entry", title: "Quick access to facilities", description: "Priority entry for a seamless visit" },
 ];
 
-export default function ExecutiveBenefitsDialog({ onClose }: { onClose: () => void }) {
+export default function ExecutiveBenefitsDialog({ triggerRef, onClose }: { triggerRef: RefObject<HTMLButtonElement | null>; onClose: () => void }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const close = () => dismissBookingSheet(dialog.current, onClose);
   const startedOnBackdrop = useRef(false);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current;
     if (!element) return;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const overflow = document.body.style.overflow;
     const lenis = (window as Window & { __lenis?: Lenis }).__lenis;
     const wasStopped = lenis?.isStopped ?? false;
+    const trigger = triggerRef.current;
     element.showModal();
+    if (trigger) {
+      const button = trigger.getBoundingClientRect();
+      element.style.setProperty("--origin-x", `${button.left + button.width / 2 - element.offsetLeft}px`);
+      element.style.setProperty("--origin-y", `${button.top + button.height / 2 - element.offsetTop}px`);
+    }
     document.body.style.overflow = "hidden";
     if (!wasStopped) lenis?.stop();
     return () => {
       element.close();
       document.body.style.overflow = overflow;
       if (!wasStopped) lenis?.start();
-      if (previous?.isConnected) previous.focus({ preventScroll: true });
+      const restore = trigger?.isConnected ? trigger : previous;
+      if (restore?.isConnected) restore.focus({ preventScroll: true });
     };
-  }, []);
+  }, [triggerRef]);
 
   return <dialog ref={dialog} className={styles.dialog} aria-labelledby={`${id}-title`} data-executive-benefits data-lenis-prevent
     onKeyDown={event => { if (event.key === "Escape") event.stopPropagation(); }}

@@ -1,0 +1,198 @@
+.section {
+  background: var(--slate-50);
+  border-top: var(--space-1) solid var(--color-border);
+  padding-block: var(--section-y-sm);
+}
+
+.inner {
+  width: calc(100% - var(--library-gutter) * 2);
+  max-width: var(--max-width);
+  margin-inline: auto;
+}
+
+.header {
+  max-width: 60ch;
+}
+
+.eyebrow {
+  display: inline-block;
+  font-size: var(--font-size-2xs);
+  line-height: var(--leading-none);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.title {
+  margin: var(--space-10) 0 0;
+  font-size: clamp(var(--font-size-2xl), 2.6vw, var(--font-size-3xl));
+  line-height: var(--leading-tight);
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+}
+
+.subtitle {
+  margin: var(--space-10) 0 0;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+.grid {
+  margin-top: var(--space-32);
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-20);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-24);
+  border-radius: var(--radius-lg);
+  border: var(--space-1) solid var(--color-border);
+  background: var(--white);
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-10);
+}
+
+.iconTile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-40);
+  height: var(--space-40);
+  border-radius: var(--radius-md);
+  background: var(--blue-tint-100);
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.formatPill {
+  font-size: var(--font-size-2xs);
+  line-height: var(--leading-none);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  padding: var(--space-6) var(--space-10);
+  border-radius: var(--radius-full);
+  background: var(--slate-100);
+}
+
+.cardTitle {
+  margin: var(--space-16) 0 0;
+  font-size: var(--font-size-lg);
+  line-height: var(--leading-snug);
+  letter-spacing: -0.015em;
+  color: var(--color-text);
+}
+
+.logoPreview {
+  margin-top: var(--space-12);
+  padding: var(--space-12) var(--space-16);
+  border-radius: var(--radius-md);
+  background: var(--slate-50);
+  border: var(--space-1) solid var(--color-border);
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+}
+
+.cardBody {
+  margin: var(--space-10) 0 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+  flex: 1;
+}
+
+.actions {
+  margin-top: var(--space-20);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12);
+}
+
+.inlineLink {
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+  font-weight: 600;
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+.inlineLink:hover {
+  text-decoration: underline;
+}
+
+.contactList {
+  margin: var(--space-16) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+}
+
+.contactItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-12);
+  border-top: var(--space-1) solid var(--color-border);
+}
+
+.contactName {
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.contactEmail {
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+  color: var(--color-primary);
+  text-decoration: none;
+  word-break: break-word;
+}
+
+.contactEmail:hover {
+  text-decoration: underline;
+}
+
+.section a:focus-visible {
+  outline: var(--space-2) solid var(--blue-brand);
+  outline-offset: var(--space-2);
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-16);
+  }
+}
+
+@media (max-width: 640px) {
+  .card {
+    padding: var(--space-20);
+  }
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .actions > a:first-child {
+    width: 100%;
+  }
+  .inlineLink {
+    text-align: center;
+    padding-block: var(--space-6);
+  }
+}

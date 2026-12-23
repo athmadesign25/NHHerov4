@@ -1,4 +1,20 @@
 // Roster, portraits and biographical facts from https://www.narayanahealth.org/leadership
+export type LeaderGroup = "Founder & Chairman" | "Board of directors" | "Management";
+
+export interface LeaderAward {
+  title: string;
+  issuer?: string;
+  year?: string;
+  logo?: string;
+}
+
+export interface LeaderPublication {
+  title: string;
+  detail?: string;
+  year?: string;
+  url?: string;
+}
+
 export interface Leader {
   id: string;
   name: string;
@@ -7,7 +23,74 @@ export interface Leader {
   quote?: string;
   biography: [string, string];
   highlights: [string, string, string];
+  awards?: LeaderAward[];
+  publications?: LeaderPublication[];
+  portrait?: string;
 }
+
+export interface LeaderProfileRecord extends Leader {
+  group: LeaderGroup;
+  portrait: string;
+}
+
+export const chairman: Leader = {
+  id: "dr-devi-prasad-shetty",
+  name: "Dr. Devi Prasad Shetty",
+  role: "Founder and Chairman",
+  focus: "Making high-precision tertiary care accessible and building lifelong healthcare partnerships.",
+  quote: "Healthcare must move beyond buildings and beds.",
+  portrait: "/images/leadership/portraits/chairman.webp",
+  biography: [
+    "A cardiac surgeon by training, Dr. Devi Prasad Shetty founded Narayana Health in 2000 with the conviction that world-class tertiary care can be delivered with clinical rigour at scale and at costs accessible to families across India and beyond.",
+    "Dr. Shetty sees the next chapter of care as a lifelong partnership. By bringing clinical expertise and digital tools together, care teams can recognise risks earlier, support patients between hospital visits, and extend specialist medicine to underserved communities.",
+  ],
+  highlights: [
+    "Founded Narayana Health in Bengaluru in 2000",
+    "Conferred France’s Chevalier de l’Ordre National du Mérite",
+    "Pioneered high-volume cardiac surgery and community health micro-insurance",
+  ],
+  awards: [
+    {
+      title: "Chevalier de l’Ordre National du Mérite (National Order of Merit)",
+      issuer: "Republic of France",
+      year: "2026",
+    },
+    {
+      title: "Padma Bhushan",
+      issuer: "Government of India · Medicine",
+      year: "2012",
+    },
+    {
+      title: "Padma Shri",
+      issuer: "Government of India · Medicine",
+      year: "2004",
+    },
+    {
+      title: "Economist Innovation Award",
+      issuer: "Business Process Innovation in Healthcare",
+      year: "2011",
+    },
+  ],
+  publications: [
+    {
+      title: "The Ross Procedure in Young and Middle-Aged Patients: Long-Term Outcomes",
+      detail: "The Annals of Thoracic Surgery · Elsevier",
+      year: "2025",
+      url: "https://www.annalsthoracicsurgery.org/",
+    },
+    {
+      title: "Durability and Survival Following Valve-Sparing Root Replacement: A Longitudinal Study",
+      detail: "Indian Journal of Thoracic and Cardiovascular Surgery · Springer Nature",
+      year: "2025",
+      url: "https://link.springer.com/journal/12055",
+    },
+    {
+      title: "High-Volume Cardiac Surgery and Affordable Tertiary Care Delivery at Scale",
+      detail: "Narayana Health Clinical Journals",
+      url: "/insights/journals",
+    },
+  ],
+};
 
 export const board: Leader[] = [
   {
@@ -31,6 +114,13 @@ export const board: Leader[] = [
       "His work connects decisions in the boardroom with practice on the ward. He helped hospitals expand clinical capacity during the pandemic and led the group towards enterprise accreditation by Joint Commission International.",
     ],
     highlights: ["Led the group through the pandemic", "Oversaw new hospitals and expansions", "Led enterprise-wide JCI accreditation"],
+    awards: [
+      {
+        title: "Enterprise-Wide JCI Accreditation Leadership",
+        issuer: "Joint Commission International",
+        logo: "/accreditations/jci-new.png",
+      },
+    ],
   },
   {
     id: "kiran-mazumdar-shaw",
@@ -42,6 +132,18 @@ export const board: Leader[] = [
       "In 2003 she helped establish the Association of Biotechnology Led Enterprises and became its first president. Her contributions have been recognised with the Padma Shri and Padma Bhushan.",
     ],
     highlights: ["Built Biocon as a first-generation entrepreneur", "Served as ABLE’s first president", "Received the Padma Bhushan in 2005"],
+    awards: [
+      {
+        title: "Padma Bhushan",
+        issuer: "Government of India · Science & Industry",
+        year: "2005",
+      },
+      {
+        title: "Padma Shri",
+        issuer: "Government of India · Biotechnology",
+        year: "1989",
+      },
+    ],
   },
   {
     id: "terri-smith-bresenham",
@@ -64,6 +166,13 @@ export const board: Leader[] = [
       "Since moving into legal practice in 2002, he has advised Indian and multinational businesses on finance and taxation. He was designated a senior advocate in 2018.",
     ],
     highlights: ["Designated a senior advocate in 2018", "Advised companies on tax and finance", "Spoke at more than 50 professional forums"],
+    awards: [
+      {
+        title: "Designated Senior Advocate",
+        issuer: "High Court · Legal Practice",
+        year: "2018",
+      },
+    ],
   },
   {
     id: "nachiket-mor",
@@ -75,6 +184,18 @@ export const board: Leader[] = [
       "He contributed to the national expert group on universal healthcare and the task force that developed guidance for Health and Wellness Centres. His research interests also extend to mental healthcare.",
     ],
     highlights: ["Contributed to national primary care guidance", "Served on the Reserve Bank of India board", "Contributed to the Lancet commission on India’s health system"],
+    publications: [
+      {
+        title: "The Lancet Citizens’ Commission on Reimagining India’s Health System",
+        detail: "The Lancet · Health Systems & Universal Health Coverage",
+        url: "https://www.thelancet.com/commissions/citizens-commission-india",
+      },
+      {
+        title: "Primary Healthcare and Health & Wellness Centres: National Task Force Guidance",
+        detail: "National Expert Group on Universal Healthcare",
+        url: "https://nhsrcindia.org/",
+      },
+    ],
   },
   {
     id: "naveen-tewari",
@@ -123,6 +244,18 @@ export const management: Leader[] = [
       "A chartered accountant, she works across financial strategy, governance and business transformation. She has also spoken at professional forums about analytics and diversity in finance.",
     ],
     highlights: ["Joined Narayana as group CFO in 2021", "Named ICAI’s CA Woman of the Year in 2023", "Recognised at the 2023 Future of Finance Summit"],
+    awards: [
+      {
+        title: "CA Woman of the Year",
+        issuer: "Institute of Chartered Accountants of India (ICAI)",
+        year: "2023",
+      },
+      {
+        title: "Finance Leadership Recognition",
+        issuer: "Future of Finance Summit",
+        year: "2023",
+      },
+    ],
   },
   {
     id: "r-venkatesh",
@@ -156,6 +289,13 @@ export const management: Leader[] = [
       "He established a group-wide framework for clinical accountability and patient safety. His work covers clinical audit, infection prevention, quality accreditation and the design of electronic medical records with frontline teams.",
     ],
     highlights: ["Established the clinical governance framework", "Helped standardise care for JCI accreditation", "Led renal sciences in Mysore"],
+    publications: [
+      {
+        title: "Enterprise Clinical Governance & Patient Safety Standards Across Multi-Unit Hospital Networks",
+        detail: "Office of the Group Chief Medical Director · Narayana Health",
+        url: "/insights/journals",
+      },
+    ],
   },
   {
     id: "sridhar-s",
@@ -224,3 +364,35 @@ export const management: Leader[] = [
     highlights: ["Established the group’s quality management system", "Led implementation of four accreditation standards", "Qualified as a healthcare quality professional"],
   },
 ];
+
+function toRecord(leader: Leader, group: LeaderGroup): LeaderProfileRecord {
+  return {
+    ...leader,
+    group,
+    portrait: leader.portrait ?? `/images/leadership/portraits/${leader.id}.webp`,
+  };
+}
+
+export function allLeaders(): LeaderProfileRecord[] {
+  return [
+    toRecord(chairman, "Founder & Chairman"),
+    ...board.map((leader) => toRecord(leader, "Board of directors")),
+    ...management.map((leader) => toRecord(leader, "Management")),
+  ];
+}
+
+export function getLeaderBySlug(slug: string): LeaderProfileRecord | undefined {
+  return allLeaders().find((leader) => leader.id === slug);
+}
+
+export function getRelatedLeaders(leader: LeaderProfileRecord, count = 3): LeaderProfileRecord[] {
+  const pool =
+    leader.group === "Management"
+      ? management.map((item) => toRecord(item, "Management"))
+      : board.map((item) => toRecord(item, "Board of directors"));
+  const others = pool.filter((item) => item.id !== leader.id);
+  const idx = pool.findIndex((item) => item.id === leader.id);
+  if (idx === -1) return others.slice(0, count);
+  const rotated = [...others.slice(idx), ...others.slice(0, idx)];
+  return rotated.slice(0, count);
+}

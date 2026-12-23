@@ -1,9 +1,11 @@
 "use client";
 
+import DoctorPortrait from "./DoctorPortrait";
 import { design17PatientAvatar } from "../design17/patients";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import type { SavedPatient } from "../design14/patients";
 import SlotBookingFooter from "./SlotBookingFooter";
+import { useDesktopSlotViewport } from "./useMobileBookingSheet";
 import AppointmentPatientRow from "./AppointmentPatientRow";
 import ClinicLocationName from "@/features/booking/shared/ClinicLocationName";
 import HospitalDirections from "@/features/booking/shared/HospitalDirections";
@@ -55,8 +57,10 @@ export interface AppointmentBookingPanelProps {
   compactWhenEmpty?: boolean;
   onOpen?: () => void;
   secondaryAction?: ReactNode;
-  memberStep?: { content: ReactNode };
+  memberStep?: { content: ReactNode; stepKey?: string };
   memberFeedback?: string;
+  /** V2: keep the desktop left DoctorPortrait rail anchored across member, specialty, and slot steps. */
+  keepPortraitFrame?: boolean;
 }
 
 /** Shared presentation; availability, persistence, login and navigation stay in its owner. */
@@ -67,9 +71,13 @@ export default function AppointmentBookingPanel({
   showDoctorImage = false,
   inMobileSheet = false,
   id, headingRef, actionRef, editActionRef, expanded = true, compactWhenEmpty = false, onOpen,
-  secondaryAction, editingSlot = false, member, memberFeedback, onMemberChange, memberStep,
+  secondaryAction, editingSlot = false, member, memberFeedback, onMemberChange, memberStep, keepPortraitFrame = false,
 }: AppointmentBookingPanelProps) {
-  const memberInHeader = showDoctorImage && !inMobileSheet && !!member;
+  const desktop = useDesktopSlotViewport() && !inMobileSheet;
+  const persistentPortrait = Boolean(keepPortraitFrame && desktop && expanded);
+  const portraitPanel = desktop && expanded && (!memberStep?.content || keepPortraitFrame);
+  const compactHeader = portraitPanel && !member && !memberStep?.content;
+  const memberInHeader = !desktop && showDoctorImage && !inMobileSheet && !!member;
   const identitySpecialty = selection.specialty ?? doctor.speciality;
   const generatedId = useId();
   const panelId = id ?? generatedId;
@@ -81,16 +89,34 @@ export default function AppointmentBookingPanel({
   const projectControls = !reduced && !inMobileSheet && !memberStep && !editingSlot;
   useLayoutEffect(() => {
     const element = root.current;
-    if (element && wasSelectingMember.current && !selectingMember && !reduced) {
+    // In V2 (keepPortraitFrame), the outer portrait frame stays steady and only the right pane crossfades.
+    if (element && !keepPortraitFrame && wasSelectingMember.current !== selectingMember && (!selectingMember || desktop) && !reduced) {
       element.dataset.slotReveal = "";
     }
     wasSelectingMember.current = selectingMember;
     return () => { if (element) delete element.dataset.slotReveal; };
-  }, [selectingMember, reduced]);
+  }, [selectingMember, desktop, reduced, keepPortraitFrame]);
+
+  const activeRightKey = memberStep?.content ? (memberStep.stepKey ?? "member") : "slots";
 
   useLayoutEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = 0;
-  }, [selectingMember]);
+  }, [activeRightKey]);
+  useLayoutEffect(() => {
+    const viewport = scrollRef.current;
+    const content = viewport?.firstElementChild;
+    if (!compactHeader || !viewport || !content) return;
+    // In a short modal, any row can scroll past Close. Keep its hit area clear.
+    const measure = () => viewport.toggleAttribute("data-scrollable", viewport.scrollHeight > viewport.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(viewport);
+    observer.observe(content);
+    return () => {
+      observer.disconnect();
+      viewport.removeAttribute("data-scrollable");
+    };
+  }, [compactHeader]);
   useLayoutEffect(() => {
     const panel = root.current;
     if (!panel?.closest("[data-centered-booking]")) return;
@@ -103,7 +129,7 @@ export default function AppointmentBookingPanel({
   const changeSelection: AppointmentBookingPanelProps["onChange"] = (next, action) => {
     const panel = root.current;
     const changesAvailability = next.specialty !== selection.specialty || next.mode !== selection.mode || next.hospital !== selection.hospital || next.date !== selection.date;
-    if (changesAvailability && panel?.closest("[data-centered-booking]") && !panel.style.getPropertyValue("--slot-dialog-height")) {
+    if (!keepPortraitFrame && changesAvailability && panel?.closest("[data-centered-booking]") && !panel.style.getPropertyValue("--slot-dialog-height")) {
       // Keep the frame steady when the new availability replaces the time rail or its footer.
       panel.style.setProperty("--slot-dialog-height", getComputedStyle(panel).height);
     }
@@ -130,17 +156,28 @@ export default function AppointmentBookingPanel({
     {getExecutiveSlot(selection) && <span className={styles.mobileExecutive}><ExecutiveSlotTag selection={selection} /></span>}
   </div>;
 
-  return <div ref={root} className={styles.root}
+  const memberIdentity = member && <div className={styles.identity} role="group" aria-label="Selected booking member">
+    <BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials />
+    <AppointmentPatientRow inlineAction={inMobileSheet} changeLabel={portraitPanel ? "Change member" : "Change"} inHeader patient={member.patient} feedback={memberFeedback} busy={busy || !loaded} onChange={onMemberChange} />
+  </div>;
+
+  const memberInSelector = !portraitPanel && !memberInHeader && member
+    ? inMobileSheet ? memberIdentity : <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} />
+    : undefined;
+
+  return <div ref={root} className={styles.root} data-compact-mobile={inMobileSheet && expanded && !selectingMember || undefined}
+    data-persistent-portrait={persistentPortrait || undefined}
     onAnimationEnd={event => { if (event.target === event.currentTarget) delete event.currentTarget.dataset.slotReveal; }}
     data-appointment-booking-panel data-compact-empty={compactWhenEmpty && !expanded && !selection.time || undefined} data-expanded={expanded}>
     {editingSlot && <span id={`${panelId}-edit-title`} className={styles.srOnly}>Edit slot</span>}
+    {expanded && desktop && <DoctorPortrait preparing={selectingMember && !keepPortraitFrame} name={doctor.name} image={doctor.img} specialty={identitySpecialty} id={`${panelId}-heading`} headingRef={headingRef} />}
     <AnimatePresence initial={false} mode="popLayout">
       {expanded && <motion.div key="options" id={panelId}
-        className={`${presentation.panel} ${styles.panel}`} data-appointment-options layoutDependency={expanded} layout={projectControls ? "position" : false}
+        className={`${presentation.panel} ${styles.panel}`} data-appointment-options data-compact-header={compactHeader || undefined} layoutDependency={expanded} layout={projectControls ? "position" : false}
         initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: reduced ? 0 : duration.base, ease: ease.out, layout: { duration: reduced ? 0 : duration.emphasis, ease: ease.out } }}>
         {!selectingMember && <header className={`${presentation.header} ${showDoctorImage ? styles.doctorHeader : ""}`} data-appointment-header data-booking-header={inMobileSheet ? "sheet" : "modal"}>
-          <div className={styles.headerIdentities} data-member-in-header={memberInHeader || undefined}>
+          {portraitPanel ? memberIdentity : <div className={styles.headerIdentities} data-member-in-header={memberInHeader || undefined}>
             {showDoctorImage ? <div className={styles.identity}>
               <BookingAvatar src={doctor.img} name={doctor.name} kind="doctor" />
               <div className={styles.identityText}>
@@ -148,11 +185,8 @@ export default function AppointmentBookingPanel({
                 {identitySpecialty && <p title={identitySpecialty}>{identitySpecialty}</p>}
               </div>
             </div> : <div><h2 id={`${panelId}-heading`} ref={headingRef} tabIndex={-1}>Choose your appointment</h2><p>{doctor.name}</p></div>}
-            {memberInHeader && <div className={styles.identity}>
-              <BookingAvatar src={design17PatientAvatar(member)} name={member.patient.name} colorfulInitials />
-              <AppointmentPatientRow inHeader patient={member.patient} feedback={memberFeedback} busy={busy || !loaded} onChange={onMemberChange} />
-            </div>}
-          </div>
+            {memberInHeader && memberIdentity}
+          </div>}
           <button type="button" className={presentation.collapse} onClick={onClose} aria-label={inMobileSheet ? editingSlot ? "Close edit slot" : "Close slot selection" : closeLabel}>
             <X aria-hidden />
           </button>
@@ -160,13 +194,47 @@ export default function AppointmentBookingPanel({
         <div ref={scrollRef} className={presentation.options} data-appointment-scroll data-lenis-prevent aria-busy={!loaded || undefined}>
           <div data-appointment-intrinsic>
             {notice && !selectingMember && <p className={presentation.notice} role="status">{notice}</p>}
-            <div key={selectingMember ? "member" : "slots"} inert={!loaded || (editingSlot && busy) || undefined}>
-              {memberStep?.content ?? <>
-                <AppointmentSelector key={member?.id} entryHospital={entryHospital} preserveModeHeight showHospitalDirections walkInFooter={!inMobileSheet} doctor={doctor} selection={selection}
-                  now={now} onChange={changeSelection} availability={availability} autoSelectFirst={loaded && autoSelectFirst} needsReplacementTime={needsReplacementTime}
-                  patientDetails={member && !memberInHeader ? <AppointmentPatientRow patient={member.patient} feedback={memberFeedback} busy={busy} onChange={onMemberChange} /> : undefined} />
-              </>}
-            </div>
+            {keepPortraitFrame ? (
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeRightKey}
+                  inert={!loaded || (editingSlot && busy) || undefined}
+                  initial={reduced ? false : { opacity: 0, x: 14 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={reduced ? undefined : { opacity: 0, x: -10 }}
+                  transition={{ duration: reduced ? 0 : duration.fast, ease: ease.out }}
+                  style={{ height: "100%", display: "flex", flexDirection: "column", minHeight: 0 }}
+                >
+                  {memberStep?.content ?? (
+                    <AppointmentSelector
+                      key={member?.id}
+                      entryHospital={entryHospital}
+                      preserveModeHeight
+                      showHospitalDirections
+                      walkInFooter={!inMobileSheet}
+                      doctor={doctor}
+                      selection={selection}
+                      now={now}
+                      onChange={changeSelection}
+                      availability={availability}
+                      autoSelectFirst={loaded && autoSelectFirst}
+                      needsReplacementTime={needsReplacementTime}
+                      compactMobile={inMobileSheet}
+                      portraitPanel={portraitPanel}
+                      patientDetails={memberInSelector}
+                    />
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            ) : (
+              <div key={selectingMember ? "member" : "slots"} inert={!loaded || (editingSlot && busy) || undefined}>
+                {memberStep?.content ?? <>
+                  <AppointmentSelector key={member?.id} entryHospital={entryHospital} preserveModeHeight showHospitalDirections walkInFooter={!inMobileSheet} doctor={doctor} selection={selection}
+                    now={now} onChange={changeSelection} availability={availability} autoSelectFirst={loaded && autoSelectFirst} needsReplacementTime={needsReplacementTime}
+                    compactMobile={inMobileSheet} portraitPanel={portraitPanel} patientDetails={memberInSelector} />
+                </>}
+              </div>
+            )}
           </div>
         </div>
       </motion.div>}
