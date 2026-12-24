@@ -38,8 +38,16 @@
 .groupLabel { min-width: 0; line-height: 1.3; }
 .groupToggle:active { color: var(--d3-ui-ink-pressed, var(--color-text)); }
 .groupIcon { flex-shrink: 0; width: var(--font-size-base); height: var(--font-size-base); color: inherit; }
-.chevron { position: absolute; inset-inline-end: 0; flex-shrink: 0; color: inherit; transition: transform var(--d3-ui-base, var(--transition-base)); }
-.groupToggle[aria-expanded="true"] .chevron { transform: rotate(180deg); }
+.chevron {
+  position: absolute;
+  inline-size: var(--font-size-lg);
+  block-size: var(--font-size-lg);
+  inset-inline-end: calc(var(--space-16) - var(--font-size-lg) / 2);
+  flex-shrink: 0;
+  color: inherit;
+  transition: transform var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
+}
+.groupToggle[aria-expanded="true"] .chevron { color: var(--red-500); transform: rotate(180deg); }
 .count { display: inline-block; flex-shrink: 0; background: var(--d3-ui-selection-surface, var(--color-emergency-light)); color: var(--d3-ui-selection-label, color-mix(in srgb, var(--color-emergency) 78%, var(--color-text))); border-radius: var(--radius-full); padding: 0 var(--sp-1); font-size: var(--font-size-xs); font-variant-numeric: tabular-nums; }
 .options { display: flex; flex-direction: column; gap: calc(var(--sp-1) / 2); min-width: 0; border: 0; padding: 0; }
 .srOnly { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }

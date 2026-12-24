@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { ChevronDown, Minus, Search } from "lucide-react";
+import { ChevronDown, Minus } from "lucide-react";
 import SelectionTick from "@/components/ui/SelectionTick";
 import type { ConsultationMode, DoctorFilters, DoctorListingItem } from "@/features/search/doctorListing";
 import { specialtyNodes, specialtySearchMatches, specialtyState, toggleSpecialty } from "@/features/search/specialtyHierarchy";
@@ -20,12 +20,11 @@ interface Props {
 
 export default function SpecialtyTree({ doctors, value, mode = "all", onChange, query, showCounts = false }: Props) {
   const id = useId();
-  const [search, setSearch] = useState("");
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
-  const text = query ?? search;
+  const text = query ?? "";
   const searching = Boolean(text.trim());
   const options = specialtyOptions(doctors, value, mode);
-  const matches = (node: SpecialtyOption): boolean => specialtySearchMatches(node, text) || node.children.some(matches);
+  const matches = (node: SpecialtyOption): boolean => !searching || specialtySearchMatches(node, text) || node.children.some(matches);
   const visible = options.filter(matches);
   const render = (nodes: SpecialtyOption[]) => <ul className={styles.list}>{nodes.filter(matches).map(option => {
     // Selection always uses the complete JSON branch, not the currently visible subset.
@@ -59,9 +58,6 @@ export default function SpecialtyTree({ doctors, value, mode = "all", onChange, 
     </li>;
   })}</ul>;
   return <div className={styles.tree} data-specialty-tree tabIndex={-1}>
-    {query === undefined && <label data-field-frame className={filter.search}><Search size={16} aria-hidden />
-      <input type="search" value={search} onChange={event => { setSearch(event.target.value); }} placeholder="Search specialities" aria-label="Search specialities" />
-    </label>}
     {visible.length ? render(options) : <p className={filter.hint} role="status">{searching ? "No matching specialities." : "No specialities available with these filters."}</p>}
   </div>;
 }

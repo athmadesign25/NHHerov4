@@ -1,4 +1,10 @@
-.tree { min-width: 0; }
+.tree {
+  --branch-indent: var(--space-24);
+  --row-inset: var(--space-8);
+  --check-center: calc(var(--selection-checkbox-size) / 2);
+  --check-y: calc(var(--space-8) + var(--space-2) + var(--check-center));
+  min-width: 0;
+}
 .list { list-style: none; padding: 0; margin: 0; }
 .row { --disclosure-icon-hover: transparent; display: flex; align-items: flex-start; min-width: 0; border-radius: var(--radius-md); }
 .choice { flex: 1; min-width: 0; align-items: flex-start; }
@@ -6,9 +12,39 @@
 .tree .row .choice:has(input:not(:disabled)):hover:not(:active) { background: transparent; }
 .choice .check { margin-block-start: var(--space-2); }
 .check input[type="checkbox"]:indeterminate { background: var(--color-selection-indicator); border-color: var(--color-selection-indicator); }
-.children { padding-inline-start: var(--space-16); }
-.expand { display: grid; place-items: center; flex: 0 0 var(--space-32); min-height: var(--space-48); color: var(--color-text-secondary); border-radius: var(--radius-sm); cursor: pointer; }
-.expand svg { transition: transform var(--duration-fast) var(--ease-out); }
+/* Follow the parent checkbox down the full subtree, even across wrapped rows. */
+.tree .choice { padding-inline: var(--row-inset); padding-block: var(--space-8); align-items: flex-start; }
+.tree > .list > li > .row .choice { font-weight: 500; }
+.children { padding-inline-start: var(--branch-indent); --guide: var(--slate-300); }
+.children .children { --guide: var(--color-border); }
+.children > .list > li,
+.row:has(+ .children:not([hidden])) { position: relative; }
+
+.row:has(+ .children:not([hidden]))::after,
+.children > .list > li::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset-block: 0;
+  inset-inline-start: calc(var(--row-inset) + var(--check-center) - var(--branch-indent));
+  border-inline-start: var(--space-1) solid var(--guide, var(--slate-300));
+}
+.row:has(+ .children:not([hidden]))::after {
+  inset-inline-start: calc(var(--row-inset) + var(--check-center));
+  inset-block-start: calc(var(--check-y) + var(--check-center) + var(--space-6));
+  border-color: var(--slate-300);
+}
+.children .row:has(+ .children:not([hidden]))::after { border-color: var(--color-border); }
+/* End the guide at the final child's first line, not below its descendants. */
+.children > .list > li:last-child::before {
+  inset-block-end: auto;
+  block-size: var(--check-y);
+  inline-size: calc(var(--branch-indent) - var(--check-center) - var(--space-4));
+  border-block-end: var(--space-1) solid var(--guide);
+  border-end-start-radius: var(--radius-md);
+}
+.expand { display: grid; place-items: start center; padding-block-start: calc(var(--check-y) - var(--space-8)); flex: 0 0 var(--space-32); min-height: var(--space-48); color: var(--color-text-secondary); border-radius: var(--radius-sm); cursor: pointer; }
+.expand svg { inline-size: var(--space-16); block-size: var(--space-16); transition: transform var(--duration-fast) var(--ease-out); }
 .expand[aria-expanded="true"] svg { transform: rotate(180deg); }
 .expand:focus-visible, .tree:focus-visible { outline: var(--space-2) solid var(--color-primary); outline-offset: var(--space-2); }
 .row:has(.choice:active input:not(:disabled), .expand:active) { background: var(--color-menu-hover); }
@@ -16,9 +52,9 @@
   .row:hover:has(input:not(:disabled), .expand) { background: var(--color-menu-hover); }
 }
 @media (max-width: 768px) {
-  .children { padding-inline-start: var(--space-8); }
+  .tree { --branch-indent: var(--space-20); --row-inset: var(--space-4); }
   .expand { flex-basis: calc(var(--space-40) + var(--space-4)); }
-  .choice { min-height: var(--space-48); padding-inline: var(--space-4); }
+  .choice { min-height: var(--space-48); }
 }
 @media (prefers-reduced-motion: reduce) { .expand svg { transition: none; } }
 @media (forced-colors: active) { .check input[type="checkbox"]:indeterminate { appearance: auto; background: revert; border: revert; } }
