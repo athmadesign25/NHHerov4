@@ -384,3 +384,27 @@ test('clinical punctuation remains intact and removed expertise cannot become an
   assert.deepEqual(parsed.filters.expertise, []);
   assert.equal(mobileFilterCategories.some(category => category.key === 'expertise'), false);
 });
+
+test("specialty counts scan each record once and deduplicate siblings and repeated locations", () => {
+  const names = ["Adult Cardiology", "Paediatric Cardiology"];
+  let reads = 0;
+  const doctor = make("dual-practice", { hospital: true, video: true }, {});
+  Object.defineProperty(doctor, "specialtyNames", { get() { reads++; return names; } });
+  const tree = specialtyOptions([doctor, doctor], emptyDoctorFilters());
+  const parent = tree.find(node => node.id === cardiac.id);
+  assert.equal(parent.count, 1);
+  const child = parent.children.find(node => node.id === cardiology.id);
+  assert.equal(child.count, 1);
+  assert.equal(child.children.find(node => node.id === adult.id).count, 1);
+  assert.equal(child.children.find(node => node.id === paediatric.id).count, 1);
+  assert.ok(reads <= 4, "specialty names must not be re-read per taxonomy node");
+});
+
+test("clearing the last specialty skips matching and restores eligible doctors", () => {
+  const doctors = [make("first", { hospital: true }, {}, { speciality: "Adult Cardiology" }),
+    make("second", { hospital: true }, {}, { speciality: "Neurology" })];
+  const filters = { ...emptyDoctorFilters(), specialties: [adult.id] };
+  assert.deepEqual(filterDoctors(doctors, filters, "hospital", now).map(d => d.id), ["first"]);
+  const cleared = { ...filters, specialties: toggleSpecialty(filters.specialties, adult) };
+  assert.deepEqual(filterDoctors(doctors, cleared, "hospital", now), doctors);
+});

@@ -1,6 +1,6 @@
 import { specialtyPractices } from "@/features/booking/design20/specialtyPractices";
 import { filterDoctors, type DoctorFilters, type DoctorListingItem, type ConsultationMode } from "./doctorListing";
-import { doctorSpecialtyNames, matchesSpecialtySelection, specialtyState, specialtyTree, type SpecialtyNode } from "./specialtyHierarchy";
+import { doctorSpecialtyNames, matchingSpecialtyIds, specialtyState, specialtyTree, type SpecialtyNode } from "./specialtyHierarchy";
 
 export interface SpecialtyOption extends SpecialtyNode { count: number; children: SpecialtyOption[] }
 
@@ -14,8 +14,19 @@ export function specialtyOptions(doctors: readonly DoctorListingItem[], filters:
       ? Object.keys(practices).filter(name => practices[name].some(hospital => filters.hospitals.includes(hospital)))
       : doctorSpecialtyNames(doctor);
   };
+  // A doctor can match multiple children of a branch, or appear at several centres.
+  const doctorsByNode = new Map<string, Set<string>>();
+  for (const doctor of eligible) {
+    for (const name of names(doctor)) {
+      for (const id of matchingSpecialtyIds(name)) {
+        const ids = doctorsByNode.get(id);
+        if (ids) ids.add(doctor.id);
+        else doctorsByNode.set(id, new Set([doctor.id]));
+      }
+    }
+  }
   const build = (node: SpecialtyNode): SpecialtyOption | null => {
-    const count = new Set(eligible.filter(doctor => matchesSpecialtySelection(names(doctor), [node.id])).map(doctor => doctor.id)).size;
+    const count = doctorsByNode.get(node.id)?.size ?? 0;
     const children = node.children.map(build).filter((child): child is SpecialtyOption => child !== null);
     return count || children.length || specialtyState(node, filters.specialties) !== "empty" ? { ...node, count, children } : null;
   };

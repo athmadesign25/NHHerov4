@@ -139,10 +139,10 @@ export function filterDoctors(doctors: readonly DoctorListingItem[], filters: Do
   return doctors.filter((doctor) => {
     if (mode === "all" ? doctor.modes.hospital === false && doctor.modes.video === false : doctor.modes[mode] === false) return false;
     if (filters.oneClinic && !doctorHospitals(doctor).some(location => isOneClinicLocation(location) && (!filters.hospitals.length || filters.hospitals.includes(location)))) return false;
-    if (!matchesSpecialtySelection([...doctorSpecialtyNames(doctor), ...(doctor.specialityAliases ?? [])], filters.specialties)) return false;
+    if (filters.specialties.length && !matchesSpecialtySelection([...doctorSpecialtyNames(doctor), ...(doctor.specialityAliases ?? [])], filters.specialties)) return false;
     for (const key of ["hospitals", "languages", "genders", "expertise"] as const) {
-      const values = doctorFilterValues(doctor, key);
-      if (filters[key].length && !values.some((value) => filters[key].includes(value))) return false;
+      if (!filters[key].length) continue;
+      if (!doctorFilterValues(doctor, key).some(value => filters[key].includes(value))) return false;
     }
     if (filters.availability === "any") return true;
     const modes: readonly ConsultationMode[] = mode === "all" ? ["hospital", "video"] : [mode];

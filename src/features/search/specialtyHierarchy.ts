@@ -10,9 +10,20 @@ export interface SpecialtyNode {
 
 const normalize = (value: string) => value.trim().toLocaleLowerCase("en").replace(/\s+/g, " ");
 const aliases = source.aliases as Record<string, Record<string, string | null>>;
+const levels = [1, 2, 3] as const;
+const aliasIndex = new Map<number, Map<string, string | null>>();
+for (const level of levels) {
+  const entries = new Map<string, string | null>();
+  for (const [key, value] of Object.entries(aliases[`L${level}`] ?? {})) {
+    const name = normalize(key);
+    if (!entries.has(name)) entries.set(name, value);
+  }
+  aliasIndex.set(level, entries);
+}
+
 export function canonicalSpecialty(value: string, level: number): string | null {
-  const alias = Object.entries(aliases[`L${level}`] ?? {}).find(([name]) => normalize(name) === normalize(value));
-  return alias ? alias[1] : value;
+  const alias = aliasIndex.get(level)?.get(normalize(value));
+  return alias === undefined ? value : alias;
 }
 
 // Compatibility with the existing directory's clinician-role labels. These
@@ -32,7 +43,7 @@ export const specialtyNodes = new Map<string, SpecialtyNode>();
 for (const row of source.paths) {
   let siblings = specialtyTree;
   const path: string[] = [];
-  for (const level of [1, 2, 3] as const) {
+  for (const level of levels) {
     const raw = row[`L${level}`];
     if (!raw) break;
     const label = canonicalSpecialty(raw, level);
@@ -53,21 +64,56 @@ export const specialtyLabel = (value: string) => specialtyNodes.get(value)?.labe
 export const specialtyPathLabel = (value: string) => specialtyNodes.get(value)?.path.join(" › ") ?? value;
 const contains = (parent: SpecialtyNode, child: SpecialtyNode) => child.path.length >= parent.path.length && parent.path.every((part, index) => child.path[index] === part);
 
+// Index only the supplied taxonomy. Doctor eligibility and hospital counts
+// stay live, while each clinical label is resolved once across all filters.
+const labels = new Map<string, SpecialtyNode[]>();
+for (const node of specialtyNodes.values()) {
+  const key = normalize(node.label);
+  const nodes = labels.get(key) ?? [];
+  nodes.push(node);
+  labels.set(key, nodes);
+}
+const knownLabels = new Set<string>();
+const selectionIds = new Map<string, string[]>();
+const matchingIds = new Map<string, Set<string>>();
+const keys = new Set([...labels.keys(), ...Object.keys(legacyBranches)]);
+for (const aliasesByLevel of aliasIndex.values()) {
+  for (const key of aliasesByLevel.keys()) keys.add(key);
+}
+for (const key of keys) {
+  const clinical = levels.flatMap(level => {
+    const name = canonicalSpecialty(key, level);
+    return name ? labels.get(normalize(name))?.filter(node => node.level === level) ?? [] : [];
+  });
+  if (clinical.length) knownLabels.add(key);
+  // A role like "cardiologist" identifies a branch, never an inferred L3.
+  const broad = legacyBranches[key];
+  const nodes = broad ? labels.get(normalize(broad))?.filter(node => node.level < 3) ?? [] : clinical;
+  if (!nodes.length) continue;
+  const deepest = Math.max(...nodes.map(node => node.level));
+  selectionIds.set(key, nodes.filter(node => node.level === deepest).map(node => node.id));
+  const ids = new Set<string>();
+  for (const node of nodes) {
+    // Separators inside labels are URI-encoded in the node ID.
+    const path = node.id.split("/");
+    for (let n = 1; n <= path.length; n++) ids.add(path.slice(0, n).join("/"));
+  }
+  matchingIds.set(key, ids);
+}
+
+const noMatches = new Set<string>();
+export function matchingSpecialtyIds(name: string): ReadonlySet<string> {
+  return matchingIds.get(normalize(name)) ?? noMatches;
+}
+
 /** Legacy URLs with a known clinical label resolve to its most specific supplied level. */
 export function resolveSpecialtySelection(selected: readonly string[]): string[] {
-  return [...new Set(selected.flatMap(value => {
-    if (specialtyNodes.has(value)) return [value];
-    const broad = legacyBranches[normalize(value)];
-    const matches = [...specialtyNodes.values()].filter(node => broad
-      ? node.level < 3 && normalize(broad) === normalize(node.label)
-      : normalize(canonicalSpecialty(value, node.level) ?? "") === normalize(node.label));
-    const level = Math.max(...matches.map(node => node.level));
-    return matches.length ? matches.filter(node => node.level === level).map(node => node.id) : [value];
-  }))];
+  return [...new Set(selected.flatMap(value =>
+    specialtyNodes.has(value) ? [value] : selectionIds.get(normalize(value)) ?? [value]))];
 }
 
 export function specialtyState(node: SpecialtyNode, selected: readonly string[]): "checked" | "mixed" | "empty" {
-  return selectionState(node, resolveSpecialtySelection(selected));
+  return selected.length ? selectionState(node, resolveSpecialtySelection(selected)) : "empty";
 }
 
 function selectionState(node: SpecialtyNode, selected: readonly string[]): "checked" | "mixed" | "empty" {
@@ -93,24 +139,17 @@ export function toggleSpecialty(selected: readonly string[], node: SpecialtyNode
   }))];
 }
 
-function nameMatchesNode(name: string, node: SpecialtyNode): boolean {
-  const broad = legacyBranches[normalize(name)];
-  if (broad) return (node.level < 3 && normalize(broad) === normalize(node.label)) || node.children.some(child => nameMatchesNode(name, child));
-  const canonical = canonicalSpecialty(name, node.level);
-  return Boolean(canonical && normalize(canonical) === normalize(node.label)) || node.children.some(child => nameMatchesNode(name, child));
-}
-
 /** Prefer structured names: clinical labels can themselves contain commas and slashes. */
 export function doctorSpecialtyNames(doctor: { speciality: string; specialtyNames?: readonly string[] }): readonly string[] {
   if (doctor.specialtyNames?.length) return doctor.specialtyNames;
-  if ([...specialtyNodes.values()].some(node => normalize(canonicalSpecialty(doctor.speciality, node.level) ?? "") === normalize(node.label))) return [doctor.speciality];
+  if (knownLabels.has(normalize(doctor.speciality))) return [doctor.speciality];
   return doctor.speciality.split(/\s*[,|/]\s*/).filter(Boolean);
 }
 
 export function matchesSpecialtySelection(names: readonly string[], selected: readonly string[]): boolean {
   return !selected.length || selected.some(id => {
     const node = specialtyNodes.get(id);
-    return names.some(name => node ? nameMatchesNode(name, node) : normalize(name) === normalize(id));
+    return names.some(name => node ? matchingSpecialtyIds(name).has(node.id) : normalize(name) === normalize(id));
   });
 }
 
