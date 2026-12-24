@@ -20,7 +20,7 @@ type ServiceLink = Section["groups"][number]["links"][number];
 
 // Desktop tiles share the same content and destinations as the mobile menu.
 const PHOTO_IMAGES: Record<string, { src: string; crop: string }> = {
-  "Book Health Checkup": { src: "/health-checkup-consultation.jpg", crop: "checkup" },
+  "Book Tests & Checkups": { src: "/health-checkup-consultation.jpg", crop: "checkup" },
   "Aarogyam": { src: "/doctor_patient.png", crop: "consultation" },
   "Narayana One Health": { src: "/Hero image.png", crop: "oneHealth" },
   "Narayana Aditi Insurance": { src: "/assets/patient_1.png", crop: "family" },
@@ -32,7 +32,7 @@ const PHOTO_IMAGES: Record<string, { src: string; crop: string }> = {
 
 // This comparison keeps the shared destinations and the established CoE icons.
 const LINK_ICONS: Record<string, LucideIcon> = {
-  "Book Health Checkup": ClipboardCheck,
+  "Book Tests & Checkups": ClipboardCheck,
   "Narayana Aditi Insurance": ShieldCheck,
   "Arya Health Insurance": ShieldPlus,
   "Diagnostics": Microscope,

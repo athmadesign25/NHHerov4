@@ -1,0 +1,41 @@
+{
+  "tool": "Built-in image_gen",
+  "purpose": "Varied patient-services card imagery: different people, clothing, settings and object-led compositions.",
+  "retained": [
+    "public/patient-services/hero-v2.webp",
+    "public/patient-services/hospitals-v2.webp"
+  ],
+  "optimization": "WebP quality 85, 900px width, no enlargement",
+  "assets": [
+    {
+      "name": "appointments-v3",
+      "prompt": "Use case: photorealistic-natural. Portrait 4:5 premium healthcare website card photograph, realistic editorial photography with natural textures and clear storytelling. Main focal subject in lower two thirds, around 55–75% image height. Keep upper third visually quiet for an existing overlaid card title and subtitle. No baked-in headings, logos, watermarks or legible small print. No peach walls, coordinated blue clothing, repeating faces or staged stock-photo smiles. Idea: booking an appointment. Close-up of a person's hands holding a smartphone showing a simple appointment-calendar interface with a selected date and a small doctor portrait, interface mostly abstract with no readable text. No face or full person in frame. Phone and hands in lower middle. Bright contemporary clinic waiting area softly blurred behind, jade green upholstery, daylight, white surfaces and a leafy plant. A burgundy cotton sleeve gives a restrained contrasting accent. Focus sharply on the phone and natural hands. Distinct mint/green and white visual palette.",
+      "source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-82b85cea-680e-4064-918f-3f008b0b051c.png",
+      "output": "public/patient-services/appointments-v3.webp"
+    },
+    {
+      "name": "checkups-v3",
+      "prompt": "Use case: photorealistic-natural. Portrait 4:5 premium healthcare website card photograph, realistic editorial photography with natural textures and clear storytelling. Main focal subject in lower two thirds, around 55–75% image height. Keep upper third visually quiet for an existing overlaid card title and subtitle. No baked-in headings, logos, watermarks or legible small print. No peach walls, coordinated blue clothing, repeating faces or staged stock-photo smiles. Idea: preventive health screening. A mature Indian man with salt-and-pepper beard, rectangular glasses and a pale mustard casual shirt has his blood pressure checked by a young Indian male nurse with short hair in forest-green scrubs. Clearly correct upper-arm blood pressure cuff, natural hands, seated at a clean white table, electronic monitor in foreground. Bright clean white and light grey clinic with a subtle green curtain. Faces and cuff below the top third. Candid side-angle medium shot, clinical accuracy, reassuring professional interaction, no needles. This must be visually different from a female nurse in blue treating a clean-shaven man.",
+      "source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-056c6d34-119d-4daa-9a46-d70f28d2191d.png",
+      "output": "public/patient-services/checkups-v3.webp"
+    },
+    {
+      "name": "contact-v3",
+      "prompt": "Use case: photorealistic-natural. Portrait 4:5 premium healthcare website card photograph, realistic editorial photography with natural textures and clear storytelling. Main focal subject in lower two thirds, around 55–75% image height. Keep upper third visually quiet for an existing overlaid card title and subtitle. No baked-in headings, logos, watermarks or legible small print. No peach walls, coordinated blue clothing, repeating faces or staged stock-photo smiles. Idea: friendly hospital support by phone. An Indian male patient-support coordinator in his late 30s with dark brown skin, short curly hair, clean-shaven face and thin round glasses, wearing a white shirt with an olive overshirt and a discreet black headset. He is seated at a modern support desk, speaking attentively while looking at his screen, hands naturally on keyboard. Face at centre and 58% image height. Light grey acoustic panels, a softly blurred emerald plant, cool daylight through glass office partitions. Editorial side-three-quarter view, authentic focused expression, no sari, no blue uniform, no peach backdrop.",
+      "source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-df316027-df62-4142-a77f-556e7740891f.png",
+      "output": "public/patient-services/contact-v3.webp"
+    },
+    {
+      "name": "blogs-v3",
+      "prompt": "Use case: photorealistic-natural. Portrait 4:5 premium healthcare website card photograph, realistic editorial photography with natural textures and clear storytelling. Main focal subject in lower two thirds, around 55–75% image height. Keep upper third visually quiet for an existing overlaid card title and subtitle. No baked-in headings, logos, watermarks or legible small print. No peach walls, coordinated blue clothing, repeating faces or staged stock-photo smiles. Idea: accessible health knowledge and editorial articles. NO PEOPLE, NO HANDS, NO FACES. Artfully composed still-life of an open health magazine with a simple heart illustration and abstract unreadable text columns, two stacked journals, slim reading glasses and a tablet showing an abstract article layout. Objects grouped in lower middle on a natural walnut reading desk beside a sunlit window; a green indoor plant at the edge and soft cream linen in the background. Magazine and glasses are sharp, upper third calm gently defocused ivory wall. Warm amber sunlight and deep green accents. Sophisticated editorial photography, tactile paper texture, clearly about reading and health education rather than a medical examination.",
+      "source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-ce7f82f6-38bf-481b-bf0c-fcb015448219.png",
+      "output": "public/patient-services/blogs-v3.webp"
+    },
+    {
+      "name": "about-v3",
+      "prompt": "Use case: photorealistic-natural. Portrait 4:5 premium healthcare website card photograph, realistic editorial photography with natural textures and clear storytelling. Main focal subject in lower two thirds, around 55–75% image height. Keep upper third visually quiet for an existing overlaid card title and subtitle. No baked-in headings, logos, watermarks or legible small print. No peach walls, coordinated blue clothing, repeating faces or staged stock-photo smiles. Idea: the people and collaborative expertise behind a hospital network. Candid scene of three distinctly different Indian healthcare colleagues discussing a tablet in a spacious modern hospital atrium: a senior Indian female physician with short grey hair and oval glasses wearing a white coat over a rust-red kurta; a middle-aged Indian Sikh male physician with a neat dark beard and turban wearing a white coat; a younger Indian woman nurse with a ponytail wearing deep wine/maroon scrubs. Their faces and tablet are in the middle-lower part with breathing room above. Sunlit glass atrium, clean white architecture, rich green courtyard foliage behind. Show real teamwork and engaged expressions, not a posed line-up. No matching outfits, pale blue clothing, peach corridor or repeated people from other cards.",
+      "source": "/Users/382091/.codex/generated_images/01a297c7-3b6f-78b0-866d-de2081e6909f/exec-073853b9-da31-4e2a-a870-56f151a60f1e.png",
+      "output": "public/patient-services/about-v3.webp"
+    }
+  ]
+}

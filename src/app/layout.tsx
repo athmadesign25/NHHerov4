@@ -6,6 +6,7 @@ import Navbar from "@/components/layout/Navbar";
 import FooterRevealWrapper from "@/components/layout/FooterRevealWrapper";
 import SmoothScroll from "@/components/ui/SmoothScroll";
 import PageScrollbar from "@/components/ui/PageScrollbar";
+import CookieConsent from "@/components/privacy/CookieConsent";
 
 const inter = localFont({
   src: "./fonts/InterVariable.woff2",
@@ -42,6 +43,7 @@ export default function RootLayout({
         <div data-site-header><Navbar /></div>
         <FooterRevealWrapper>{children}</FooterRevealWrapper>
         <PageScrollbar />
+        <CookieConsent />
       </body>
     </html>
   );

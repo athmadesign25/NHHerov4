@@ -404,25 +404,6 @@
   outline-offset: var(--space-4);
 }
 
-.ctaWrapper {
-  margin-top: -16px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  position: relative;
-  z-index: 30;
-}
-
-/* White-outlined — this section's own background is solid dark for its
-   full height (see .section), so the previous blue-on-dark styling read
-   as low-contrast; white matches the section's own text/eyebrow color. */
-.secondaryCtaBtn {
-  composes: dark from "../../ui/SectionButton.module.css";
-
-}
-
-
-
 @media (max-width: 1024px), (max-width: 1366px) and (pointer: coarse) {
   .desktopOnly {
     display: none !important;
@@ -431,7 +412,6 @@
 @media (width > 1366px), (width > 1024px) and (not (pointer: coarse)) {
   .mobileOnly { display: none !important; }
   .headerContainer { margin-bottom: var(--space-32); }
-  .ctaWrapper { margin-top: var(--space-20); }
 
   .track .card {
     --story-copy-inset: var(--space-16);
@@ -495,9 +475,6 @@
     right: 16px;
     width: 34px;
     height: 34px;
-  }
-  .ctaWrapper {
-    margin-top: 8px;
   }
   .captionBox {
     font-size: var(--font-size-sm);
