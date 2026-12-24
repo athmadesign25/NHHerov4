@@ -1,5 +1,6 @@
 "use client";
 
+import SpecialtyTree from "../designs/d21/SpecialtyTree";
 import SelectionTick from "@/components/ui/SelectionTick";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import { Fragment, useId, useLayoutEffect, useRef, useState } from "react";
@@ -24,6 +25,7 @@ interface Props {
   availabilityEnabled?: boolean;
   mode?: ConsultationMode | "all";
   smartSearch?: boolean;
+  specialtyHierarchy?: boolean;
   filterQuery?: string;
   hospitalLabel?: string;
   customDateLabel?: string;
@@ -31,14 +33,14 @@ interface Props {
 }
 
 const groups = [
-  { key: "specialties", label: "Speciality", plural: "specialities", Icon: Stethoscope },
+  { key: "specialties", label: "Specialities", plural: "specialities", Icon: Stethoscope },
   { key: "expertise", label: "Expertise", plural: "areas of expertise", Icon: BadgeCheck },
   { key: "hospitals", label: "Hospital", plural: "hospitals", Icon: Building2 },
   { key: "languages", label: "Language", plural: "languages", Icon: Languages },
   { key: "genders", label: "Doctor gender", plural: "gender options", Icon: UserRound },
 ] as const;
 
-export default function DoctorFilters({ doctors, matchingDoctors, value, onChange, showAvailability = true, showResultCounts = true, availabilityEnabled = true, mode = "hospital", smartSearch = false, filterQuery, hospitalLabel = "Hospitals & Clinics", customDateLabel, onClearCustomDate }: Props) {
+export default function DoctorFilters({ doctors, matchingDoctors, value, onChange, showAvailability = true, showResultCounts = true, availabilityEnabled = true, mode = "hospital", smartSearch = false, specialtyHierarchy = false, filterQuery, hospitalLabel = "Hospitals & Clinics", customDateLabel, onClearCustomDate }: Props) {
   const id = useId();
   const reducedMotion = useReducedMotion();
   const transition = { duration: reducedMotion ? 0 : duration.fast, ease: ease.out };
@@ -54,7 +56,7 @@ export default function DoctorFilters({ doctors, matchingDoctors, value, onChang
   const combinedSearch = filterQuery !== undefined;
   const searching = Boolean(filterQuery?.trim());
   const availabilityMatches = matchingAvailabilityOptions(filterQuery ?? "", availabilityEnabled, value.availability, customDateLabel);
-  const filterGroups = groups.map(group => {
+  const filterGroups = groups.filter(group => !specialtyHierarchy || group.key !== "expertise").map(group => {
     const label = group.key === "hospitals" ? hospitalLabel : group.label;
     const plural = group.key === "hospitals" && hospitalLabel !== "Hospital" ? hospitalLabel.toLowerCase() : group.plural;
     const counts = !smartSearch && matchingDoctors ? new Map(doctorFilterOptions(matchingDoctors, value, mode, group.key).map(option => [option.value, option.count])) : null;
@@ -91,6 +93,7 @@ export default function DoctorFilters({ doctors, matchingDoctors, value, onChang
           </div>
           <div id={panelId} className={styles.panel} aria-labelledby={triggerId} aria-hidden={!open} inert={!open}>
           {open && <motion.div initial={reducedMotion ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={transition}>
+          {specialtyHierarchy && group.key === "specialties" ? <SpecialtyTree doctors={matchingDoctors ?? doctors} value={value} mode={mode} onChange={onChange} showCounts={showResultCounts} /> : <>
           {!combinedSearch && (group.key === "hospitals" || options.length > 5 || search.trim()) && (
             <label data-field-frame className={styles.search}>
               <Search size={16} aria-hidden />
@@ -128,6 +131,7 @@ export default function DoctorFilters({ doctors, matchingDoctors, value, onChang
               finishListToggle.current = prepareFilterListToggle(event.currentTarget, !expanded[group.key]);
               setExpanded((previous) => ({ ...previous, [group.key]: !previous[group.key] }));
             }}><BookingActionLabel>{expanded[group.key] ? "Show less" : `Show ${hidden} more`}</BookingActionLabel></button>}
+          </>}
           </motion.div>}
           </div>
         </section>}

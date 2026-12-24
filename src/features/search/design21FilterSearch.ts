@@ -1,3 +1,5 @@
+import { specialtyOptions } from "./specialtyOptions";
+import { specialtyNodes, specialtySearchMatches, specialtyState, toggleSpecialty } from "./specialtyHierarchy";
 import { availabilityLabels, doctorFilterOptions, emptyDoctorFilters, filterDoctors, type AvailabilityFilter, type ConsultationMode, type DoctorFilters, type DoctorListingItem, type DoctorMultiFilterKey } from "./doctorListing";
 import { matchesDesign21Filter } from "./design21Filters";
 
@@ -28,7 +30,7 @@ export function design21FilterOptions(doctors: readonly DoctorListingItem[], mat
   ];
 }
 
-export interface FilterSearchOption { id: string; label: string; selected: boolean; nextFilters: DoctorFilters; clearCustomDate?: boolean }
+export interface FilterSearchOption { id: string; label: string; selected: boolean; mixed?: boolean; nextFilters: DoctorFilters; clearCustomDate?: boolean }
 export interface FilterSearchGroup { key: string; label: string; options: FilterSearchOption[] }
 
 export function design21FilterSearchGroups({ doctors, matchingDoctors, value, mode = "all", availabilityEnabled = true, showAvailability = true, customDateLabel, hospitalLabel = "Hospitals & Clinics" }: {
@@ -37,7 +39,7 @@ export function design21FilterSearchGroups({ doctors, matchingDoctors, value, mo
 }, query: string): FilterSearchGroup[] {
   if (!query.trim()) return [];
   const categories = [
-    ["specialties", "Speciality"], ["expertise", "Expertise"], ["hospitals", hospitalLabel],
+    ["hospitals", hospitalLabel],
     ["languages", "Language"], ["genders", "Doctor gender"],
   ] as const;
   const groups: FilterSearchGroup[] = categories.map(([key, label]) => ({ key, label,
@@ -49,6 +51,16 @@ export function design21FilterSearchGroups({ doctors, matchingDoctors, value, mo
           nextFilters: { ...value, [key]: selected ? value[key].filter(item => item !== option.value) : [...value[key], option.value] } };
       }),
   }));
+  const branches = specialtyOptions(matchingDoctors ?? doctors, value, mode);
+  const flatten = (nodes: typeof branches): typeof branches => nodes.flatMap(node => [node, ...flatten(node.children)]);
+  groups.unshift({ key: "specialties", label: "Specialities", options: flatten(branches)
+    .filter(node => specialtySearchMatches(node, query))
+    .map(option => {
+      const node = specialtyNodes.get(option.id)!;
+      const state = specialtyState(node, value.specialties);
+      return { id: node.id, label: node.path.join(" › "), selected: state === "checked", mixed: state === "mixed",
+        nextFilters: { ...value, expertise: [], specialties: toggleSpecialty(value.specialties, node) } };
+    }) });
   if (showAvailability) {
     const matches = matchingAvailabilityOptions(query, availabilityEnabled, value.availability, customDateLabel);
     const options: FilterSearchOption[] = matches.dates.map(date => ({ id: `availability:${date}`, label: availabilityLabels[date],

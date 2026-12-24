@@ -75,9 +75,9 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
-/* The caption and preloaded portrait fade in together as the member dialog widens. */
+/* The side-by-side layout keeps the portrait panel’s gentle member-to-slot reveal. */
 @media (prefers-reduced-motion: no-preference) {
-  .root[data-slot-reveal]:has(> [data-portrait-panel]) {
+  .root[data-slot-reveal]:not([data-compact-mobile]) {
     animation-duration: var(--duration-slow);
     animation-delay: var(--duration-instant);
     animation-timing-function: var(--ease-standard);

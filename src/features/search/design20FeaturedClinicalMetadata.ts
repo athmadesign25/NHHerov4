@@ -39,7 +39,7 @@ export function withDesign20FeaturedClinicalMetadata(doctor: DoctorListingItem):
   return {
     ...doctor,
     designation: source.designation,
-    speciality: source.specialties.join(", "),
+    speciality: source.specialties.join(", "), specialtyNames: source.specialties,
     specialityAliases: source.navigationAliases,
     degrees: source.qualifications,
     expertise: source.expertise,

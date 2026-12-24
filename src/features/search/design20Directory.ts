@@ -1,3 +1,4 @@
+import { matchesSpecialtySelection } from "./specialtyHierarchy";
 import { design20VisitPaymentMethods } from "@/features/booking/design20/visitPaymentMethods";
 export { design20VisitPaymentMethods };
 import { searchDoctorsData } from "@/app/search/mockDoctors";
@@ -39,13 +40,13 @@ const specialtyNavigationTerms: Readonly<Record<string, readonly string[]>> = {
 };
 
 export function matchesDirectorySpecialty(specialty: string, terms: readonly string[]) {
-  return terms.includes(specialty) || specialtyNavigationTerms[specialty]?.some(term => terms.includes(term)) === true;
+  return (terms.length > 0 && matchesSpecialtySelection([specialty], terms)) || specialtyNavigationTerms[specialty]?.some(term => terms.includes(term)) === true;
 }
 
 /** Public clinical details stay separate from the clearly documented booking simulation. */
 export const design20BangaloreDoctors: DoctorListingItem[] = design20DirectorySource.doctors.map((doctor, index) => ({
   id: `d20-${doctor.id}`, name: doctor.name, designation: doctor.designation,
-  speciality: doctor.specialties.join(", "), degrees: doctor.qualifications,
+  speciality: doctor.specialties.join(", "), specialtyNames: doctor.specialties, degrees: doctor.qualifications,
   specialityAliases: [...new Set(doctor.specialties.flatMap(specialty => specialtyNavigationTerms[specialty] ?? []))],
   hospital: doctor.hospitals[0], hospitals: doctor.hospitals, city: "Bangalore",
   experience: doctor.experienceLabel ?? "", img: design20PreviewPortrait(doctor.id, doctor.imagePath, index),
@@ -82,7 +83,7 @@ export const design20Directory = withDoctorProfileSlugs([
   ...legacyDirectory.filter(doctor => getCityId(doctor.city) !== getCityId("Bangalore")),
 ].map(withPreviewExperience).map(doctor => {
   const practices = specialtyPractices(doctor.id);
-  if (practices) doctor = { ...doctor, speciality: Object.keys(practices).join(", ") };
+  if (practices) doctor = { ...doctor, speciality: Object.keys(practices).join(", "), specialtyNames: Object.keys(practices) };
   // Stakeholder demo: show both the Executive and booking-history states on this card.
   if (doctor.id === "d20-dr-abhishek-s" || doctor.id === "d20-dr-aditi-rao") doctor = { ...doctor, isExecutive: true };
   // Requested preview-only location swap; keep source clinical data and all other fields intact.

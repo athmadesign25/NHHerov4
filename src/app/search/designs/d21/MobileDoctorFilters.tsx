@@ -1,5 +1,6 @@
 "use client";
 
+import SpecialtyTree from "./SpecialtyTree";
 import SelectionTick from "@/components/ui/SelectionTick";
 import { useEffect, useId, useRef, type ComponentProps, type KeyboardEvent } from "react";
 import { Search } from "lucide-react";
@@ -69,7 +70,8 @@ export default function MobileDoctorFilters({ filters, preferences: prefs, resul
       {category.search && <label data-field-frame className={styles.search} data-filter-search><Search size={16} aria-hidden />
         <input type="search" value={query} onChange={event => onQueryChange(event.target.value)} placeholder={`Search ${category.search}`} aria-label={`Search ${category.search}`} />
       </label>}
-      {facet && <fieldset className={styles.options}><legend className={styles.srOnly}>{category.label}</legend>
+      {active === "specialties" && <SpecialtyTree doctors={filters.matchingDoctors ?? filters.doctors} value={filters.value} mode={filters.mode} onChange={filters.onChange} query={query} />}
+      {facet && facet !== "specialties" && <fieldset className={styles.options}><legend className={styles.srOnly}>{category.label}</legend>
         {options.map(option => <label key={option.value} className={styles.option}>
           <span className={styles.selectionControl}><input type="checkbox" checked={filters.value[facet].includes(option.value)} onChange={() => filters.onChange({ ...filters.value,
             [facet]: filters.value[facet].includes(option.value) ? filters.value[facet].filter(value => value !== option.value) : [...filters.value[facet], option.value],

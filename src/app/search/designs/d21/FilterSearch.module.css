@@ -30,3 +30,6 @@
 @media (pointer: coarse) { .search { --filter-search-height: calc(var(--sp-6) - var(--sp-1) / 2); } .search input { font-size: var(--font-size-base); } }
 @media (prefers-reduced-motion: reduce) { .search, .option { transition: none; } .results { animation: none; } }
 @media (forced-colors: active) { .search, .results { background: Canvas; color: CanvasText; border-color: ButtonText; } .search:focus-within, .option[data-active] { border-color: Highlight; outline-color: Highlight; } .option[aria-selected="true"] .check { background: Highlight; color: HighlightText; border-color: Highlight; } }
+
+.mixedMark { display: grid; place-items: center; flex: 0 0 var(--selection-checkbox-size); width: var(--selection-checkbox-size); height: var(--selection-checkbox-size); border-radius: var(--radius-sm); background: var(--color-selection-indicator); color: var(--color-text-inverse); }
+@media (forced-colors: active) { .mixedMark { background: Highlight; color: HighlightText; } }

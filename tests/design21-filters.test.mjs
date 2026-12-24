@@ -127,8 +127,8 @@ test("popover groups preserve category context and change only the chosen filter
   const value = { ...emptyDoctorFilters(), hospitals: ["Hospital A"] };
   const doctors = [make("a", { hospital: true, video: true }, {}, { expertise: ["Interventional Cardiology"], languages: ["Kannada"] })];
   const groups = design21FilterSearchGroups({ doctors, value }, "cardio");
-  assert.deepEqual(groups.map(group => group.label), ["Speciality", "Expertise"]);
-  assert.deepEqual(groups[0].options[0].nextFilters.specialties, ["Cardiology"]);
+  assert.deepEqual(groups.map(group => group.label), ["Specialities"]);
+  assert.ok(groups[0].options[0].nextFilters.specialties[0].startsWith("nhs:"));
   assert.deepEqual(groups[0].options[0].nextFilters.hospitals, ["Hospital A"]);
   assert.deepEqual(value.specialties, []);
   assert.deepEqual(design21FilterSearchGroups({ doctors, value }, "  "), []);
@@ -142,11 +142,11 @@ test("popover hides unavailable options but retains selected ones for removal", 
   assert.equal(groups[0].options[0].selected, true);
   assert.deepEqual(groups[0].options[0].nextFilters.languages, []);
 });
-test("popover expertise respects selected speciality and availability stays single-select", () => {
+test("popover excludes expertise and availability stays single-select", () => {
   const doctors = [make("a", { hospital: true, video: true }, {}, { expertise: ["Cardiac surgery"] }),
     make("b", { hospital: true, video: true }, {}, { speciality: "Dermatology", expertise: ["Skin surgery"] })];
   const value = { ...emptyDoctorFilters(), specialties: ["Cardiology"], availability: "today" };
-  assert.deepEqual(design21FilterSearchGroups({ doctors, value: { ...value, availability: "any" } }, "surgery")[0].options.map(option => option.label), ["Cardiac surgery"]);
+  assert.deepEqual(design21FilterSearchGroups({ doctors, value: { ...value, availability: "any" } }, "surgery"), []);
   const options = design21FilterSearchGroups({ doctors, value }, "availability")[0].options;
   assert.equal(options.find(option => option.label === "Today").nextFilters.availability, "any");
   assert.equal(options.find(option => option.label === "Tomorrow").nextFilters.availability, "tomorrow");
@@ -304,4 +304,83 @@ test("ONE Clinic persists as one filter and Clear all removes it", () => {
   assert.equal(reset.has("oneClinic"), false);
   assert.equal(reset.get("location"), "Bangalore");
   assert.equal(readListingParams(reset).filters.oneClinic, false);
+});
+
+const { specialtyTree, specialtyNodes, specialtyState, toggleSpecialty, matchesSpecialtySelection, doctorSpecialtyNames, specialtySearchMatches } = await import('../src/features/search/specialtyHierarchy.ts');
+const { specialtyOptions } = await import('../src/features/search/specialtyOptions.ts');
+const branch = (...path) => [...specialtyNodes.values()].find(node => JSON.stringify(node.path) === JSON.stringify(path));
+const cardiac = branch('Cardiac Sciences');
+const cardiology = branch('Cardiac Sciences', 'Cardiology');
+const adult = branch('Cardiac Sciences', 'Cardiology', 'Adult Cardiology');
+const paediatric = branch('Cardiac Sciences', 'Cardiology', 'Paediatric Cardiology');
+
+test('hierarchy follows supplied paths including repeated names and missing children, without L4', () => {
+  assert.equal(specialtyTree.length, 23);
+  assert.ok([...specialtyNodes.values()].every(node => node.level <= 3));
+  assert.equal(branch('Dental').children.length, 0);
+  const a = branch('Cardiac Sciences', 'Pulmonology', 'Thoracic Surgery');
+  const b = branch('Cardiac Sciences', 'Thoracic & Vascular Surgery', 'Thoracic Surgery');
+  assert.notEqual(a.id, b.id);
+  assert.equal(specialtyState(a, [b.id]), 'empty');
+});
+
+test('parent selection covers descendants; removing one child preserves siblings and produces mixed states', () => {
+  const selected = toggleSpecialty([], cardiac);
+  assert.equal(specialtyState(adult, selected), 'checked');
+  assert.equal(specialtyState(cardiology, selected), 'checked');
+  const partial = toggleSpecialty(selected, adult);
+  assert.equal(specialtyState(adult, partial), 'empty');
+  assert.equal(specialtyState(paediatric, partial), 'checked');
+  assert.equal(specialtyState(cardiology, partial), 'mixed');
+  assert.equal(specialtyState(cardiac, partial), 'mixed');
+  assert.deepEqual(toggleSpecialty(partial, cardiac), [cardiac.id]);
+  assert.deepEqual(toggleSpecialty([cardiac.id], cardiac), []);
+});
+
+test('L2 and L3 selection uses OR across branches, deduplicates doctors and respects hospital filters', () => {
+  const neuro = branch('Neuro Sciences', 'Neurology', 'Neurology');
+  const records = [make('adult', { hospital: true, video: true }, {}, { speciality: 'Adult Cardiology' }),
+    make('paediatric', { hospital: true, video: false }, {}, { speciality: 'Paediatric Cardiology' }),
+    make('neuro', { hospital: true, video: false }, {}, { speciality: 'Neurology', hospital: 'Hospital B', hospitals: ['Hospital B'] })];
+  assert.deepEqual(filterDoctors(records, { ...emptyDoctorFilters(), specialties: [cardiology.id] }, 'all', now).map(d => d.id), ['adult', 'paediatric']);
+  assert.deepEqual(filterDoctors(records, { ...emptyDoctorFilters(), specialties: [adult.id, neuro.id] }, 'all', now).map(d => d.id), ['adult', 'neuro']);
+  const result = refineDesign21Doctors(records, { ...emptyDoctorFilters(), specialties: [cardiac.id, adult.id, neuro.id], hospitals: ['Hospital A'] }, 'hospital', 'relevance', '', false, new Set(), now);
+  assert.deepEqual(result.map(d => d.id), ['adult', 'paediatric']);
+});
+
+test('aliases match without inferring L3 from a broad clinician role', () => {
+  const anaesthesia = branch('Acute Care Medicine & Anaesthesiology', 'Anaesthesiology', 'Anaesthesiology');
+  assert.ok(matchesSpecialtySelection(['Anesthesiology'], [anaesthesia.id]));
+  assert.ok(specialtySearchMatches(anaesthesia, 'Anesthesiology'));
+  assert.ok(matchesSpecialtySelection(['Cardiologist'], [cardiology.id]));
+  assert.equal(matchesSpecialtySelection(['Cardiologist'], [adult.id]), false);
+  assert.equal(matchesSpecialtySelection(['Cardiology'], [adult.id]), false);
+  assert.equal(specialtyState(cardiology, ['Cardiology']), 'checked');
+  assert.equal(specialtyState(adult, toggleSpecialty(['Cardiology'], adult)), 'empty');
+});
+
+test('contextual tree ignores its own selections but respects other eligibility and keeps selected empty branches removable', () => {
+  const records = [make('adult', { hospital: true, video: true }, {}, { speciality: 'Adult Cardiology' }),
+    make('neuro', { hospital: true, video: false }, {}, { speciality: 'Neurology', hospital: 'Hospital B', hospitals: ['Hospital B'] })];
+  const filters = { ...emptyDoctorFilters(), specialties: [adult.id] };
+  const all = specialtyOptions(records, filters);
+  assert.ok(all.some(n => n.label === 'Neuro Sciences'));
+  const restricted = specialtyOptions(records, { ...filters, hospitals: ['Hospital B'] });
+  const selected = restricted.find(n => n.id === cardiac.id);
+  assert.equal(selected.count, 0);
+  assert.equal(specialtyState(cardiac, filters.specialties), 'mixed');
+  assert.equal(specialtyOptions(records, { ...emptyDoctorFilters(), hospitals: ['Hospital B'] }).some(n => n.id === cardiac.id), false);
+});
+
+test('clinical punctuation remains intact and removed expertise cannot become an invisible d21 URL filter', () => {
+  const label = 'Paediatric Oncology, Haemato-Oncology & BMT';
+  assert.deepEqual(doctorSpecialtyNames({ speciality: label }), [label]);
+  const values = ['Adult Cardiology', label];
+  assert.deepEqual(doctorSpecialtyNames({ speciality: values.join(', '), specialtyNames: values }), values);
+  const url = new URLSearchParams();
+  url.set('design', 'd21'); url.append('specialties', adult.id); url.set('expertise', 'Old value');
+  const parsed = readListingParams(new URLSearchParams(url.toString()));
+  assert.deepEqual(parsed.filters.specialties, [adult.id]);
+  assert.deepEqual(parsed.filters.expertise, []);
+  assert.equal(mobileFilterCategories.some(category => category.key === 'expertise'), false);
 });

@@ -1,3 +1,4 @@
+import { doctorSpecialtyNames, matchesSpecialtySelection } from "./specialtyHierarchy";
 import type { DoctorListingItem } from "./doctorListing";
 
 export interface Design20CardContentOptions {
@@ -40,10 +41,10 @@ export function getDesign20CardContent(
   doctor: DoctorListingItem,
   options: Design20CardContentOptions = {},
 ): Design20CardContent {
-  const specialties = distinctSourceTerms(doctor.speciality.split(/\s*[,|/]\s*/));
-  const selectedSpecialties = distinctSourceTerms(options.specialties ?? []).map(normalized);
+  const specialties = distinctSourceTerms(doctorSpecialtyNames(doctor));
+  const selectedSpecialties = distinctSourceTerms(options.specialties ?? []);
   const focusTerms = distinctSourceTerms(options.focusTerms ?? []).map(normalized);
-  const matchedSpecialty = specialties.find(value => selectedSpecialties.includes(normalized(value)))
+  const matchedSpecialty = specialties.find(value => selectedSpecialties.length > 0 && matchesSpecialtySelection([value], selectedSpecialties))
     ?? specialties.find(value => matchRank(value, focusTerms) === 2)
     ?? specialties.find(value => matchRank(value, focusTerms) === 1);
   const speciality = matchedSpecialty ?? specialties[0] ?? "";

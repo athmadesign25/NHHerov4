@@ -1,3 +1,4 @@
+import { doctorSpecialtyNames, matchesSpecialtySelection } from "./specialtyHierarchy";
 import type { NormalizedDoctor } from "@/lib/searchService";
 import { advertisedAppointmentTimestamp, indiaAppointmentTimestamp, indiaClock, indiaDate } from "@/features/booking/appointmentTime";
 
@@ -22,6 +23,7 @@ export interface DoctorListingItem {
   /** Stable, readable public profile URL; booking keeps the internal ID. */
   profileSlug?: string;
   speciality: string;
+  specialtyNames?: readonly string[];
   /** Optional navigation terms for source specialties, without changing the displayed clinical label. */
   specialityAliases?: readonly string[];
   /** Supplied professional role; never inferred from experience or speciality. */
@@ -60,7 +62,7 @@ export type DoctorMultiFilterKey = Exclude<keyof DoctorFilters, "availability" |
 
 export function doctorFilterValues(doctor: DoctorListingItem, key: DoctorMultiFilterKey): readonly string[] {
   switch (key) {
-    case "specialties": return doctor.speciality.split(/\s*[,|/]\s*/).filter(Boolean);
+    case "specialties": return doctorSpecialtyNames(doctor);
     case "hospitals": return doctorHospitals(doctor);
     case "languages": return doctor.languages ?? [];
     case "genders": return doctor.gender ? [doctor.gender] : [];
@@ -137,8 +139,9 @@ export function filterDoctors(doctors: readonly DoctorListingItem[], filters: Do
   return doctors.filter((doctor) => {
     if (mode === "all" ? doctor.modes.hospital === false && doctor.modes.video === false : doctor.modes[mode] === false) return false;
     if (filters.oneClinic && !doctorHospitals(doctor).some(location => isOneClinicLocation(location) && (!filters.hospitals.length || filters.hospitals.includes(location)))) return false;
-    for (const key of ["specialties", "hospitals", "languages", "genders", "expertise"] as const) {
-      const values = key === "specialties" ? [...doctorFilterValues(doctor, key), ...(doctor.specialityAliases ?? [])] : doctorFilterValues(doctor, key);
+    if (!matchesSpecialtySelection([...doctorSpecialtyNames(doctor), ...(doctor.specialityAliases ?? [])], filters.specialties)) return false;
+    for (const key of ["hospitals", "languages", "genders", "expertise"] as const) {
+      const values = doctorFilterValues(doctor, key);
       if (filters[key].length && !values.some((value) => filters[key].includes(value))) return false;
     }
     if (filters.availability === "any") return true;
@@ -195,6 +198,7 @@ export function readListingParams(params: URLSearchParams) {
   for (const key of ["specialties", "hospitals", "languages", "genders", "expertise"] as const) {
     filters[key] = [...new Set(params.getAll(key).filter(Boolean))];
   }
+  if (params.get("design") === "d21") filters.expertise = [];
   filters.oneClinic = params.get("oneClinic") === "true";
   const availability = params.get("availability");
   if (availability && Object.hasOwn(availabilityLabels, availability)) filters.availability = availability as AvailabilityFilter;

@@ -1,4 +1,5 @@
 "use client";
+import { specialtyLabel } from "@/features/search/specialtyHierarchy";
 import BookingActionLabel from "@/features/booking/shared/BookingActionLabel";
 import LoginModal from "@/features/auth/LoginModal";
 import { useAuthState } from "@/features/auth/hooks/useAuthState";
@@ -138,9 +139,9 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     const error = apiCategory && request.error;
     const doctorTab = tab.id === "doctors";
     const discoveryHeroMotion = useDiscoveryHeroMotion(doctorTab && reviewDiscovery);
-    const selectedSpeciality = filters.specialties.length === 1 ? filters.specialties[0] : undefined;
+    const selectedSpeciality = filters.specialties.length === 1 ? specialtyLabel(filters.specialties[0]) : undefined;
     const selectedCity = DOCTOR_LANDING_CITIES.find(item => item.value === location);
-    const doctorCopy = getDoctorListingCopy({ specialties: filters.specialties, city: selectedCity });
+    const doctorCopy = getDoctorListingCopy({ specialties: filters.specialties.map(specialtyLabel), city: selectedCity });
     if (location.includes(",")) {
         doctorCopy.heading = `${filters.specialties.length ? doctorCopy.heading.replace(/^Our specialists$/, "Specialists") : "Doctors"} across selected cities`;
     }
@@ -315,6 +316,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
     };
     const update = (change: (next: URLSearchParams) => void, replace = false) => {
         const next = doctorListingParams(pathname, window.location.search);
+        next.delete("expertise");
         next.delete("tab");
         next.delete("city");
         next.delete("cityId");
@@ -475,7 +477,7 @@ export default function Design3SearchResults({ catalogs, cardComponent: Card = D
         // Search matches live in their own popover; browsing keeps its accordion state.
         filterQuery: "",
         customDateLabel: (draft ? draftDate : customDate) ? dateLabel(draft ? draftDate : customDate) : undefined,
-        smartSearch: true, showResultCounts: false,
+        smartSearch: true, specialtyHierarchy: true, showResultCounts: false,
         hospitalLabel: reviewDiscovery ? "Hospitals & Clinics" : undefined,
         availabilityEnabled: draft ? (hasDesign16Availability(doctors, draftVideo ? "video" : "hospital", availabilityNow, scheduleContext) || (!draftVideo && hasDesign16Availability(doctors, "video", availabilityNow, scheduleContext))) : hasDates,
         mode: (draft ? (draftVideo ? "video" : "all") : filterMode),

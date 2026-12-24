@@ -1,3 +1,4 @@
+import { matchesSpecialtySelection } from "@/features/search/specialtyHierarchy";
 import type { AppointmentSelection } from "../design7/model";
 
 import { design20DirectorySource } from "@/features/search/design20DirectoryData";
@@ -54,7 +55,7 @@ export function resolvePractice(practices: Practices, specialtyFilters: readonly
   const specialties = Object.keys(practices);
   const atHospital = specialties.filter(name => practices[name].includes(hospital));
   const eligible = atHospital.length ? atHospital : specialties;
-  const matches = eligible.filter(name => specialtyFilters.includes(name));
+  const matches = eligible.filter(name => specialtyFilters.length > 0 && matchesSpecialtySelection([name], specialtyFilters));
   const specialty = matches.length === 1 ? matches[0] : eligible.length === 1 ? eligible[0] : undefined;
   const hospitals = specialty ? practices[specialty] : [];
   const defaultHospital = hospitals.length === 1 || video ? hospitals[0] : undefined;

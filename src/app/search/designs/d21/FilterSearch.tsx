@@ -2,7 +2,7 @@
 
 import SelectionTick from "@/components/ui/SelectionTick";
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { Search, X } from "lucide-react";
+import { Minus, Search, X } from "lucide-react";
 import { design21FilterSearchGroups, type FilterSearchOption } from "@/features/search/design21FilterSearch";
 import type { DoctorFilters } from "@/features/search/doctorListing";
 import styles from "./FilterSearch.module.css";
@@ -132,9 +132,9 @@ export default function FilterSearch({ value, onChange, filters, onFiltersChange
         {groups.map(group => <div key={group.key} role="group" aria-labelledby={`${id}-${group.key}`}>
           <div id={`${id}-${group.key}`} className={styles.groupHeading}>{group.label}</div>
           {group.options.map(option => <div key={option.id} id={optionId(options.indexOf(option))} role="option"
-            aria-selected={option.selected} className={styles.option} data-active={active === option.id || undefined}
+            aria-selected={option.selected} aria-label={option.mixed ? `${option.label}, partially selected` : undefined} className={styles.option} data-active={active === option.id || undefined}
             onMouseDown={event => event.preventDefault()} onClick={() => select(option)}>
-            <span className={styles.check} aria-hidden><SelectionTick selected={option.selected} /></span>
+            {option.mixed ? <span className={styles.mixedMark} aria-hidden><Minus size={14} /></span> : <span className={styles.check} aria-hidden><SelectionTick selected={option.selected} /></span>}
             <span className={styles.optionLabel}>{option.label}</span>
           </div>)}
         </div>)}

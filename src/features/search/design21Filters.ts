@@ -25,7 +25,7 @@ export function refineDesign21Doctors(...args: Parameters<typeof refineDesign16D
   // Respect directory relevance, rather than grouping by consultation type.
   const results = doctors.flatMap(doctor => byId.has(doctor.id) ? [byId.get(doctor.id)!] : []);
   if (sort === "earliest") results.sort((a, b) => earliest(a, mode, now) - earliest(b, mode, now));
-  return results;
+  return [...new Map(results.map(doctor => [doctor.id, doctor])).values()];
 }
 
 function earliest(doctor: DoctorListingItem, mode: ConsultationMode, now: Date) {

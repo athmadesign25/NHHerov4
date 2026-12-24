@@ -3,11 +3,10 @@ import type { DoctorFilters, DoctorMultiFilterKey, DoctorSort } from "./doctorLi
 export type MobileFilterCategory = DoctorMultiFilterKey | "availability" | "consultation" | "preferences";
 
 export const mobileFilterCategories: { key: MobileFilterCategory; label: string; search?: string }[] = [
-  { key: "specialties", label: "Speciality", search: "specialities" },
+  { key: "specialties", label: "Specialities", search: "specialities" },
   { key: "hospitals", label: "Hospitals & Clinics", search: "hospitals" },
   { key: "availability", label: "Availability" },
   { key: "consultation", label: "Consultation" },
-  { key: "expertise", label: "Expertise", search: "expertise" },
   { key: "genders", label: "Gender" },
   { key: "languages", label: "Language", search: "languages" },
   { key: "preferences", label: "Preferences" },
@@ -70,6 +69,7 @@ export function resetMobileFilterCategoryParams(category: MobileFilterCategory, 
 /** Clear every applied filter while retaining the search, city and preview route. */
 export function resetAllMobileFiltersParams(applied: URLSearchParams): URLSearchParams {
   const next = mobileFilterCategories.reduce((params, category) => resetMobileFilterCategoryParams(category.key, params), new URLSearchParams(applied));
+  next.delete("expertise");
   next.delete("sort");
   next.delete("nearby");
   next.delete("oneClinic");
