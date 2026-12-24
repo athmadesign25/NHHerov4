@@ -44,7 +44,7 @@ type Props = { story: MediaStory; small?: boolean; sizes?: string; attribution?:
 );
 
 export default function MediaTile({ story, href, onOpen, small = false, sizes, attribution }: Props) {
-  const storyHref = !story.videoId && !story.photos?.length ? story.href : undefined;
+  const storyHref = !story.videoId ? story.href : undefined;
   const destination = href ?? storyHref;
   const { action } = storyFormat(story);
   const category = <>{story.kind}{story.date && <time dateTime={story.date}> · {formatDate(story.date)}</time>}</>;

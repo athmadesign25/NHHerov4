@@ -1,6 +1,6 @@
 "use client";
 
-import SectionLink from "@/components/ui/SectionLink";
+import Link from "next/link";
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion, type MotionValue } from "framer-motion";
@@ -59,11 +59,7 @@ function StackingProgramCard({
   isStaticLayout,
   progress,
 }: StackingProgramCardProps) {
-  const isImageRight = prog.imagePosition === "right";
-  const detailHref =
-    prog.id === "neighborhood-broadcasting"
-      ? "/community-radioprogram"
-      : `/csr/${prog.id}`;
+  const detailHref = `/csr/${prog.id}`;
 
   // Scroll phases:
   // Transition 1 (Card 1 covers Card 0): [0.06, 0.30]
@@ -169,10 +165,8 @@ function StackingProgramCard({
 
   return (
     <motion.div className={styles.cardLayer} style={motionStyle}>
-      <article
-        className={`${styles.stackedCard} ${isImageRight ? styles.imageRight : ""}`}
-      >
-        {/* Image Side: Full-Scale Photo with Gradient Scrim merging into the white text side */}
+      <article className={styles.stackedCard}>
+        {/* Image Side: Consistent Left Photo with Gradient Scrim merging into the white text side */}
         <div className={styles.imageSide}>
           <Image
             src={prog.image}
@@ -182,11 +176,7 @@ function StackingProgramCard({
             className={styles.fullScaleImg}
           />
 
-          <div
-            className={
-              isImageRight ? styles.imageScrimRight : styles.imageScrimLeft
-            }
-          />
+          <div className={styles.imageScrimLeft} />
 
           {prog.statBadge && (
             <div className={styles.floatingStatBadge}>
@@ -221,9 +211,13 @@ function StackingProgramCard({
             ))}
           </div>
 
-          <SectionLink href={detailHref} aria-label={`Know more about ${prog.title}`}>
+          <Link
+            href={detailHref}
+            className={styles.knowMoreCta}
+            aria-label={`Know more about ${prog.title}`}
+          >
             Know more
-          </SectionLink>
+          </Link>
         </div>
 
         {/* Subtle paper-depth veil appears only once a subsequent card docks on top */}
@@ -321,14 +315,14 @@ export default function CsrProgramsFlow({ programs }: CsrProgramsFlowProps) {
         >
           <h2 className={styles.sectionTitle}>
             <TextSweepEffect
-              words={["Pioneering Grassroots Change"]}
+              words={["Our CSR Focus Areas"]}
               sweepMs={1400}
-              finalColor="#0f172a"
+              finalColor="var(--color-text)"
             />
           </h2>
           <p className={styles.sectionSubtitle}>
-            Four foundational initiatives driving measurable preventive health,
-            educational upliftment, and community dialogue across rural India.
+            Four dedicated pillars driving preventive healthcare, education, community radio,
+            and life-saving paediatric care across India.
           </p>
         </motion.div>
 

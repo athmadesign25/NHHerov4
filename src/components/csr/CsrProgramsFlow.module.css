@@ -6,7 +6,7 @@
   z-index: 6;
   width: 100%;
   padding-top: clamp(56px, 7vh, 84px);
-  padding-bottom: 0;
+  padding-bottom: var(--section-y-sm);
   background: transparent;
   overflow: visible;
   box-sizing: border-box;
@@ -14,8 +14,8 @@
 
 @media (max-width: 768px) {
   .sectionWrapper {
-    padding-top: 48px;
-    padding-bottom: 8px;
+    padding-top: var(--space-48);
+    padding-bottom: var(--space-32);
   }
 }
 
@@ -490,7 +490,13 @@
   overflow: hidden;
 }
 
-/* ── Solid Rounded Rectangle "Know More" Action CTA ── */
+/* ── Solid Primary "Know More" Action CTA ── */
+.knowMoreCta {
+  composes: primary sm from "@/components/ui/SectionButton.module.css";
+  width: fit-content;
+  margin-top: var(--space-8);
+}
+
 .knowMoreBtn {
   display: inline-flex;
   align-items: center;

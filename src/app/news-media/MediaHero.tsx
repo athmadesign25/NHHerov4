@@ -52,7 +52,11 @@ export default function MediaHero({ slides, children }: { slides: FeaturedStory[
         imageAlt={story.title}
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Media and News" }]}
         title={story.title}
-        subtitle={`${story.kind} · ${story.source}`}
+        subtitle={
+          story.source && story.source !== "Narayana Health"
+            ? `${story.kind} · ${story.source}`
+            : story.kind
+        }
         storyCarousel={{
           href: story.href, images, index: activeIndex,
           controls: (

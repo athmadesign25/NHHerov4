@@ -1,4 +1,5 @@
 import { SEO_LINK_SECTIONS } from "@/data/seo-links";
+import { getNewsEventAlbumBySlug } from "./eventAlbums";
 import { newsroom, type MediaCoverageLink, type MediaStory } from "./media";
 import { resolveNewsSlug } from "./storySlug";
 import { resolveSopBucket, type SopBucketSlug } from "./sopBuckets";
@@ -6,6 +7,7 @@ import { resolveSopBucket, type SopBucketSlug } from "./sopBuckets";
 export interface NewsArticleSection {
   heading?: string;
   paragraphs: string[];
+  bullets?: string[];
 }
 
 export interface NewsArticleRecord {
@@ -14,10 +16,13 @@ export interface NewsArticleRecord {
   kind: string;
   sopBucket: SopBucketSlug;
   source: string;
+  creditName: string;
+  creditSubtitle?: string;
   date?: string;
   lead: string;
   image?: string;
   imageCaption?: string;
+  photos?: { src: string; caption: string }[];
   sections: NewsArticleSection[];
   coverageLinks?: MediaCoverageLink[];
   externalHref?: string;
@@ -51,6 +56,11 @@ const EDITORIAL_COPY: Record<
     ],
     coverageLinks: [
       {
+        publication: "Times of India",
+        title: "Dr Devi Shetty conferred France’s National Order of Merit",
+        href: "https://www.narayanahealth.org/news-media/dr-devi-shetty-conferred-frances-national-order-of-merit",
+      },
+      {
         publication: "The Hindu",
         title: "Dr Devi Shetty conferred France’s National Order of Merit in Bengaluru",
         href: "https://www.narayanahealth.org/news-media/dr-devi-shetty-conferred-frances-national-order-of-merit",
@@ -61,7 +71,7 @@ const EDITORIAL_COPY: Record<
         href: "https://www.narayanahealth.org/news-media/dr-devi-shetty-conferred-frances-national-order-of-merit",
       },
       {
-        publication: "The Economic Times Healthworld",
+        publication: "ET Healthworld",
         title: "Narayana Health Chairman receives Chevalier de l’Ordre National du Mérite",
         href: "https://www.narayanahealth.org/news-media/dr-devi-shetty-conferred-frances-national-order-of-merit",
       },
@@ -96,6 +106,18 @@ const EDITORIAL_COPY: Record<
         ],
       },
     ],
+    coverageLinks: [
+      {
+        publication: "Times of India",
+        title: "Narayana Health City introduces Pulsed Field Ablation for atrial fibrillation",
+        href: "https://www.narayanahealth.org/news-media/narayana-health-city-indias-first-pulsed-field-ablation-atrial-fibrillation",
+      },
+      {
+        publication: "The Hindu",
+        title: "Non-thermal catheter ablation expands arrhythmia options in Bengaluru",
+        href: "https://www.narayanahealth.org/news-media/narayana-health-city-indias-first-pulsed-field-ablation-atrial-fibrillation",
+      },
+    ],
   },
   "airbound-and-narayana-health-complete-700-drone-flights": {
     lead: "Narayana Health and autonomous aviation partner Airbound surpassed 700 medical drone flights across Bengaluru, demonstrating rapid aerial transport for diagnostic blood samples and time-critical clinical supplies.",
@@ -107,6 +129,18 @@ const EDITORIAL_COPY: Record<
         ],
       },
     ],
+    coverageLinks: [
+      {
+        publication: "Times of India",
+        title: "Airbound and Narayana Health surpass 700 medical drone flights in Bengaluru",
+        href: "https://www.narayanahealth.org/news-media/airbound-and-narayana-health-complete-700-drone-flights",
+      },
+      {
+        publication: "ET Healthworld",
+        title: "Autonomous aerial logistics connect Narayana clinics and labs",
+        href: "https://www.narayanahealth.org/news-media/airbound-and-narayana-health-complete-700-drone-flights",
+      },
+    ],
   },
   "narayana-health-first-nurse-led-smart-hospital-bengaluru": {
     lead: "Narayana Health unveiled India’s first nurse-led smart hospital model in Bengaluru, combining continuous wireless bedside vitals telemetry, clinical AI early-warning alerts, and automated nursing workflows.",
@@ -116,6 +150,23 @@ const EDITORIAL_COPY: Record<
           "Digital bedside monitoring frees nursing teams from repetitive manual charting, enabling proactive clinical intervention whenever subtle changes in heart rate, oxygenation, or respiratory patterns emerge.",
           "Built around patient comfort and real-time clinical coordination, the smart ward design connects seamlessly with Narayana Health’s proprietary Athma electronic medical record platform.",
         ],
+      },
+    ],
+    coverageLinks: [
+      {
+        publication: "Times of India",
+        title: "Narayana Health launches India’s first nurse-led smart hospital in Bengaluru",
+        href: "https://www.narayanahealth.org/news-media/narayana-health-first-nurse-led-smart-hospital-bengaluru",
+      },
+      {
+        publication: "The Hindu",
+        title: "Wireless bedside telemetry and AI support proactive nursing wards",
+        href: "https://www.narayanahealth.org/news-media/narayana-health-first-nurse-led-smart-hospital-bengaluru",
+      },
+      {
+        publication: "Deccan Herald",
+        title: "Smart hospital workflows debut at Narayana Health City",
+        href: "https://www.narayanahealth.org/news-media/narayana-health-first-nurse-led-smart-hospital-bengaluru",
       },
     ],
   },
@@ -325,7 +376,57 @@ function buildFallbackSections(story: MediaStory): NewsArticleSection[] {
   ];
 }
 
+function resolveCredit(source: string, kind: string): { creditName: string; creditSubtitle?: string } {
+  const clean = source.trim();
+  if (!clean || clean === "Narayana Health") {
+    return {
+      creditName: "Narayana Health Newsroom",
+      creditSubtitle: kind,
+    };
+  }
+  const parts = clean.split(" · ").map((p) => p.trim()).filter(Boolean);
+  if (parts.length > 1) {
+    return { creditName: parts[0], creditSubtitle: parts.slice(1).join(" · ") };
+  }
+  return { creditName: clean, creditSubtitle: kind };
+}
+
 export function getNewsArticleBySlug(slug: string): NewsArticleRecord | null {
+  const eventAlbum = getNewsEventAlbumBySlug(slug);
+  if (eventAlbum) {
+    const { creditName, creditSubtitle } = resolveCredit(eventAlbum.source, eventAlbum.location);
+    return {
+      slug: eventAlbum.slug,
+      title: eventAlbum.title,
+      kind: eventAlbum.kind,
+      sopBucket: eventAlbum.sopBucket,
+      source: eventAlbum.source,
+      creditName,
+      creditSubtitle,
+      date: eventAlbum.date,
+      lead: eventAlbum.summary,
+      image: eventAlbum.coverImage,
+      photos: eventAlbum.photos,
+      sections: eventAlbum.storyBlocks.map((block) => ({
+        heading: block.title,
+        paragraphs: [block.summary],
+        bullets: block.highlights,
+      })),
+      coverageLinks: eventAlbum.coverageLinks ?? [
+        {
+          publication: "Times of India",
+          title: eventAlbum.title,
+          href: "https://www.narayanahealth.org/news-media",
+        },
+        {
+          publication: "The Hindu",
+          title: eventAlbum.title,
+          href: "https://www.narayanahealth.org/news-media",
+        },
+      ],
+    };
+  }
+
   const { library, slides, galleries } = newsroom(new Date());
   const allStories: MediaStory[] = [
     ...slides,
@@ -341,12 +442,25 @@ export function getNewsArticleBySlug(slug: string): NewsArticleRecord | null {
     const custom = EDITORIAL_COPY[slug];
     const sopBucket = resolveSopBucket(matched);
     const coverageLinks = custom?.coverageLinks ?? matched.coverageLinks;
+    const { creditName, creditSubtitle } = resolveCredit(matched.source, matched.kind);
+    const fallbackAlbumSlug =
+      slug === "dr-devi-shetty-conferred-frances-national-order-of-merit"
+        ? "national-order-of-merit-ceremony"
+        : slug === "narayana-health-first-nurse-led-smart-hospital-bengaluru"
+          ? "nurse-led-smart-hospital-launch"
+          : slug === "preterm-twins-return-home-after-neonatal-care-in-shivamogga"
+            ? "shivamogga-neonatal-milestone"
+            : null;
+    const linkedPhotos =
+      matched.photos ?? (fallbackAlbumSlug ? getNewsEventAlbumBySlug(fallbackAlbumSlug)?.photos : undefined);
     return {
       slug,
       title: matched.title,
       kind: matched.kind,
       sopBucket,
       source: matched.source,
+      creditName,
+      creditSubtitle,
       date: matched.date,
       lead:
         custom?.lead ||
@@ -354,6 +468,7 @@ export function getNewsArticleBySlug(slug: string): NewsArticleRecord | null {
         `${matched.title} — ${matched.kind} update from ${matched.source}.`,
       image: matched.image || undefined,
       imageCaption: custom?.imageCaption,
+      photos: linkedPhotos,
       sections: custom?.sections || buildFallbackSections(matched),
       coverageLinks,
       externalHref: matched.externalHref,
@@ -372,6 +487,8 @@ export function getNewsArticleBySlug(slug: string): NewsArticleRecord | null {
       kind: "News & Media",
       sopBucket,
       source: "Narayana Health",
+      creditName: "Narayana Health Newsroom",
+      creditSubtitle: "Clinical & Corporate Updates",
       lead: `${seoLink.label} — clinical milestone, hospital update, and patient health briefing from Narayana Health.`,
       sections: [
         {

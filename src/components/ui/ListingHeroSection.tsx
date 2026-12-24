@@ -183,6 +183,7 @@ function ListingHeroContent({
         data-nav-theme={heroTheme}
         data-scrim-mode={version}
         data-listing-hero
+        data-right-focal={rightFocal ? "true" : undefined}
         id={id}
         style={heroMotionStyle}
       >

@@ -29,15 +29,19 @@ const COUNTRY_OPTIONS = [
 export interface PatientEnquiryModalProps {
   isOpen: boolean;
   onClose: () => void;
-  /** Optional procedure, disease, or hospital context displayed at the top of the form. */
+  /** Optional procedure, disease, hospital, or CSR initiative context displayed at the top of the form. */
   contextTitle?: string;
+  /** Tailors copy for CSR & philanthropic partnership enquiries while keeping the exact same modal UI. */
+  variant?: "patient" | "csr";
 }
 
 export default function PatientEnquiryModal({
   isOpen,
   onClose,
   contextTitle = "",
+  variant = "patient",
 }: PatientEnquiryModalProps) {
+  const isCsr = variant === "csr";
   const titleId = useId();
   const descId = useId();
   const nameId = useId();
@@ -180,12 +184,22 @@ export default function PatientEnquiryModal({
             <header className={styles.header} data-booking-header>
               <div className={styles.headerCopy}>
                 <h2 id={titleId} className={styles.title}>
-                  {submitted ? "Enquiry Received" : "Have a Question? Contact Us"}
+                  {submitted
+                    ? isCsr
+                      ? "CSR Enquiry Received"
+                      : "Enquiry Received"
+                    : isCsr
+                      ? "Connect with CSR Desk"
+                      : "Have a Question? Contact Us"}
                 </h2>
                 <p id={descId} className={styles.subtitle}>
                   {submitted
-                    ? "Our patient care & international desk will get back to you within 15 minutes."
-                    : "Not sure which specialist to consult, need a treatment cost estimate, or planning travel from abroad? Request a call back."}
+                    ? isCsr
+                      ? "Our Narayana Hrudayalaya Foundation CSR desk will reach out shortly."
+                      : "Our patient care & international desk will get back to you within 15 minutes."
+                    : isCsr
+                      ? "Exploring CSR partnerships, co-funding community health drives, or international philanthropic grants? Share your details to request a call back."
+                      : "Not sure which specialist to consult, need a treatment cost estimate, or planning travel from abroad? Request a call back."}
                 </p>
               </div>
               <button
@@ -215,8 +229,14 @@ export default function PatientEnquiryModal({
                       </div>
                     )}
                     <div className={styles.summaryRow}>
-                      <dt>Patient Desk</dt>
-                      <dd>{origin === "international" ? `International (${countryName})` : "India Care Desk"}</dd>
+                      <dt>{isCsr ? "Foundation Desk" : "Patient Desk"}</dt>
+                      <dd>
+                        {origin === "international"
+                          ? `International (${countryName})`
+                          : isCsr
+                            ? "India CSR Desk"
+                            : "India Care Desk"}
+                      </dd>
                     </div>
                     <div className={styles.summaryRow}>
                       <dt>Phone</dt>
@@ -244,10 +264,16 @@ export default function PatientEnquiryModal({
                     </div>
                   )}
 
-                  {/* Domestic vs International Patient Switch */}
+                  {/* Domestic vs International Switch */}
                   <fieldset className={styles.modeFieldset}>
-                    <legend className={styles.label}>Patient Location</legend>
-                    <div className={styles.modeToggle} role="radiogroup" aria-label="Patient location type">
+                    <legend className={styles.label}>
+                      {isCsr ? "Partner Location" : "Patient Location"}
+                    </legend>
+                    <div
+                      className={styles.modeToggle}
+                      role="radiogroup"
+                      aria-label={isCsr ? "Partner location type" : "Patient location type"}
+                    >
                       <button
                         type="button"
                         role="radio"
@@ -255,7 +281,7 @@ export default function PatientEnquiryModal({
                         className={`${styles.modeOption} ${origin === "domestic" ? styles.modeOptionActive : ""}`}
                         onClick={() => handleOriginSwitch("domestic")}
                       >
-                        India Patient
+                        {isCsr ? "India Partner" : "India Patient"}
                       </button>
                       <button
                         type="button"
@@ -265,7 +291,7 @@ export default function PatientEnquiryModal({
                         onClick={() => handleOriginSwitch("international")}
                       >
                         <Globe2 size={14} aria-hidden="true" />
-                        <span>International Patient</span>
+                        <span>{isCsr ? "International Partner" : "International Patient"}</span>
                       </button>
                     </div>
                   </fieldset>
@@ -280,7 +306,9 @@ export default function PatientEnquiryModal({
                       name="fullName"
                       type="text"
                       autoComplete="name"
-                      placeholder="Enter patient or attendee name"
+                      placeholder={
+                        isCsr ? "Enter your full name or organisation" : "Enter patient or attendee name"
+                      }
                       className={styles.input}
                       value={fullName}
                       onChange={(e) => {
@@ -353,7 +381,7 @@ export default function PatientEnquiryModal({
                         name="email"
                         type="email"
                         autoComplete="email"
-                        placeholder="For treatment estimate"
+                        placeholder={isCsr ? "Work or foundation email" : "For treatment estimate"}
                         className={styles.input}
                         value={email}
                         onChange={(e) => {
@@ -373,7 +401,11 @@ export default function PatientEnquiryModal({
                       name="question"
                       rows={3}
                       maxLength={1000}
-                      placeholder="Ask about specialist selection, treatment cost estimate, second opinion, or international medical travel..."
+                      placeholder={
+                        isCsr
+                          ? "Share your CSR partnership interest, focus area, or questions for our Foundation desk..."
+                          : "Ask about specialist selection, treatment cost estimate, second opinion, or international medical travel..."
+                      }
                       className={styles.textarea}
                       value={question}
                       onChange={(e) => setQuestion(e.target.value)}

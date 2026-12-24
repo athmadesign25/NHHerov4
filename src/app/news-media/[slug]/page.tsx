@@ -3,7 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import InsightByline from "@/app/insights/InsightByline";
+import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
+import { DetailBulletList, DetailParagraph } from "@/components/ui/DetailReadingBlocks";
+import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import PhotoBatchGallery, { type PhotoBatchItem } from "@/components/ui/PhotoBatchGallery";
+import { DETAIL_WHITE_PAGE_VARS } from "@/lib/useHeroShrink";
 import { getNewsArticleBySlug } from "../newsArticles";
 import { getSopBucketBySlug } from "../sopBuckets";
 import { formatDate } from "../MediaTile";
@@ -33,108 +40,163 @@ export default async function NewsArticlePage({ params }: PageProps) {
   }
 
   const bucket = getSopBucketBySlug(article.sopBucket);
-  const metaParts = [
-    bucket?.label || article.kind,
-    article.date ? formatDate(article.date) : null,
-    article.source,
-  ].filter(Boolean);
+  const categoryLabel = bucket?.label || article.kind;
+  const categoryHref = bucket ? `/news-media/category/${bucket.slug}` : "/news-media";
+
+  const readingText = [
+    article.lead,
+    ...article.sections.flatMap((section) => [
+      section.heading ?? "",
+      ...section.paragraphs,
+      ...(section.bullets ?? []),
+    ]),
+  ];
+
+  const publishedIso = article.date ?? "2026-11-01";
+  const hasGallery = Boolean(article.photos && article.photos.length > 1);
+  const galleryItems: PhotoBatchItem[] = hasGallery
+    ? (article.photos ?? []).map((photo, idx) => ({
+        id: `${article.slug}-photo-${idx}`,
+        src: photo.src,
+        caption: photo.caption,
+        meta: `${categoryLabel}${article.date ? ` · ${formatDate(article.date)}` : ""}`,
+        albumTitle: article.title,
+      }))
+    : [];
 
   return (
-    <main className={styles.page} data-nav-theme="light">
-      <div className={styles.container}>
-        <article className={styles.article}>
+    <main className={styles.page} style={DETAIL_WHITE_PAGE_VARS} data-nav-theme="light">
+      {/* ── Journal-Style Editorial Header ── */}
+      <header className={styles.header}>
+        <div className={styles.measure}>
           <Breadcrumbs
             theme="light"
-            className={styles.breadcrumbs}
+            placement="page-heading"
+            hideOnMobile
+            showFullPath
             items={[
               { label: "Home", href: "/" },
               { label: "Media and News", href: "/news-media" },
-              ...(bucket
-                ? [{ label: bucket.label, href: `/news-media/category/${bucket.slug}` }]
-                : []),
+              ...(bucket ? [{ label: bucket.label, href: categoryHref }] : []),
               { label: article.title },
             ]}
           />
+          <Link className={styles.back} href={categoryHref}>
+            <ArrowLeft size={16} aria-hidden="true" />
+            {categoryLabel}
+          </Link>
 
-          <p className={styles.meta}>{metaParts.join(" · ")}</p>
           <h1 className={styles.title}>{article.title}</h1>
-          <p className={`${styles.lead} ${!article.image ? styles.leadNoMedia : ""}`}>
-            {article.lead}
-          </p>
+          <p className={styles.lead}>{article.lead}</p>
 
-          {article.image && (
-            <figure className={styles.figure}>
-              <div className={styles.imageFrame}>
+          <InsightByline
+            credit={{ name: article.creditName, subtitle: article.creditSubtitle }}
+            published={publishedIso}
+            text={readingText}
+            shareTitle={article.title}
+            shareSummary={article.lead}
+          />
+
+          {article.coverageLinks && article.coverageLinks.length > 0 && (
+            <div className={styles.publicationsRow} aria-label="Published coverage links">
+              <span className={styles.publicationsLabel}>Featured in:</span>
+              <ul className={styles.publicationsList}>
+                {article.coverageLinks.map((link, idx) => (
+                  <li key={`${link.href}-${idx}`}>
+                    <a
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={styles.publicationLink}
+                      title={link.title}
+                    >
+                      <span>{link.publication}</span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </header>
+
+      <DetailStickyBreadcrumb
+        currentTitle={article.title}
+        parentLabel={categoryLabel}
+        parentHref={categoryHref}
+        motionKey={`news-story-${article.slug}`}
+        solidSurface
+        untilId="news-story-content-end"
+      />
+
+      {/* ── Single-Column Reading Body ── */}
+      <div className={styles.bodyWrap} data-nav-theme="light">
+        <div className={styles.measure}>
+          {hasGallery ? (
+            <div className={styles.galleryBlock}>
+              <PhotoBatchGallery
+                items={galleryItems}
+                batchSize={6}
+                ariaLabel={`${article.title} photographs`}
+                viewerLabel={`${article.title} photo viewer`}
+              />
+            </div>
+          ) : article.image ? (
+            <figure className={styles.singleFigure}>
+              <div className={styles.singleImageFrame}>
                 <Image
                   src={article.image}
                   alt={article.title}
                   fill
                   priority
-                  sizes="(max-width: 768px) 100vw, 760px"
-                  className={styles.image}
+                  sizes="(max-width: 768px) 94vw, 928px"
+                  className={styles.singleImage}
                 />
               </div>
               {article.imageCaption && (
-                <figcaption className={styles.caption}>{article.imageCaption}</figcaption>
+                <figcaption className={styles.singleCaption}>{article.imageCaption}</figcaption>
               )}
             </figure>
-          )}
+          ) : null}
 
-          <div className={styles.body}>
+          <article className={styles.readingColumn} aria-label={article.title}>
             {article.sections.map((section, idx) => (
               <section key={idx} className={styles.section}>
-                {section.heading && <h2>{section.heading}</h2>}
+                {section.heading && <h2 className={styles.sectionHeading}>{section.heading}</h2>}
                 {section.paragraphs.map((paragraph, pIdx) => (
-                  <p key={pIdx}>{paragraph}</p>
+                  <DetailParagraph
+                    key={pIdx}
+                    spaceAfter={
+                      pIdx < section.paragraphs.length - 1 || Boolean(section.bullets?.length)
+                    }
+                  >
+                    {paragraph}
+                  </DetailParagraph>
                 ))}
+                {section.bullets && section.bullets.length > 0 && (
+                  <DetailBulletList items={section.bullets} marginTop="none" />
+                )}
               </section>
             ))}
-
-            {article.coverageLinks && article.coverageLinks.length > 0 && (
-              <section className={styles.coverage} aria-labelledby="media-coverage-heading">
-                <h2 id="media-coverage-heading">Media coverage</h2>
-                <ul className={styles.coverageList}>
-                  {article.coverageLinks.map((link, idx) => (
-                    <li key={`${link.href}-${idx}`}>
-                      <a
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={styles.coverageLink}
-                      >
-                        <span className={styles.coveragePub}>{link.publication}</span>
-                        <span className={styles.coverageTitle}>{link.title}</span>
-                        <ArrowUpRight size={15} aria-hidden="true" className={styles.coverageArrow} />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-          </div>
-
-          <footer className={styles.footer}>
-            <Link
-              href={bucket ? `/news-media/category/${bucket.slug}` : "/news-media"}
-              className={styles.backLink}
-            >
-              <ArrowLeft size={16} aria-hidden="true" />
-              <span>{bucket ? `Back to ${bucket.label}` : "Back to Media and News"}</span>
-            </Link>
-            {article.externalHref && (
-              <a
-                href={article.externalHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.sourceLink}
-              >
-                <span>Original publication</span>
-                <ArrowUpRight size={15} aria-hidden="true" />
-              </a>
-            )}
-          </footer>
-        </article>
+          </article>
+        </div>
       </div>
+
+      <div id="news-story-content-end" aria-hidden="true" />
+
+      <BlogCtaBanner
+        bg="white"
+        title="Media & Communications Desk"
+        subtitle="For press enquiries, high-resolution photography, or leadership interviews, reach our communications team."
+        primaryBtn={{ href: "/news-media#press-kit", text: "Open Press Kit" }}
+        secondaryBtn={{ href: "/news-media", text: "Explore Media & News" }}
+      />
+
+      <ClinicalFloatingSideActions
+        conditionTitle={article.title}
+        pulseQuery={`Tell me more about ${article.title} at Narayana Health.`}
+      />
     </main>
   );
 }

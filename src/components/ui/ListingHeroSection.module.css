@@ -134,6 +134,17 @@
   composes: introduction from "./ListingIntroduction.module.css";
 }
 
+@media (min-width: 901px) {
+  .hero[data-right-focal="true"] .heroTitle {
+    max-inline-size: min(26ch, 39vw);
+    text-wrap: balance;
+  }
+
+  .hero[data-right-focal="true"] .heroSubtitle {
+    max-inline-size: min(39vw, 64ch);
+  }
+}
+
 @media (max-width: 768px) {
   .heroTitle {
     font-size: clamp(25px, 6.8vw, 30px);

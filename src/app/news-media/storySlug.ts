@@ -2,7 +2,7 @@ import editorialCovers from "./editorialCovers.json";
 
 const COVER_SLUGS = editorialCovers as Record<string, string>;
 
-const INTERNAL_KEEP_PREFIXES = ["/csr", "/specialities", "/procedures", "/diseases", "/symptoms", "/diagnostics", "/hospitals-clinics", "/doctors", "/about-us"];
+const INTERNAL_KEEP_PREFIXES = ["/news-media/photos", "/csr", "/specialities", "/procedures", "/diseases", "/symptoms", "/diagnostics", "/hospitals-clinics", "/doctors", "/about-us"];
 
 export function slugifyNewsTitle(value: string): string {
   return value

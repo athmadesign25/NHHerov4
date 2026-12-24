@@ -2,23 +2,18 @@
 
 .subtitle {
   max-width: 64ch;
-  margin: calc(-1 * var(--space-16)) auto var(--space-32);
+  margin: calc(-1 * var(--space-16)) auto var(--space-24);
   text-align: center;
   font-size: var(--font-size-base);
   line-height: var(--leading-relaxed);
   color: var(--color-text-secondary);
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-24);
-}
-
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
+  height: 100%;
   padding: var(--space-24);
   border-radius: var(--radius-xl);
   border: var(--space-1) solid var(--color-border);
@@ -69,11 +64,15 @@
 
 .cardTitle {
   margin: 0 0 var(--space-10);
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-lg);
   font-weight: 700;
   line-height: var(--leading-snug);
   letter-spacing: -0.015em;
   color: var(--color-text);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .titleLink {
@@ -102,6 +101,10 @@
   line-height: var(--leading-relaxed);
   color: var(--color-text-secondary);
   flex: 1 1 auto;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 
 .cardFooter {
@@ -117,13 +120,8 @@
 
 @media (max-width: 768px) {
   .subtitle {
-    margin-bottom: var(--space-24);
+    margin-bottom: var(--space-20);
     font-size: var(--font-size-sm);
-  }
-
-  .grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-16);
   }
 
   .card {
@@ -131,7 +129,7 @@
   }
 
   .cardTitle {
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-base);
   }
 }
 

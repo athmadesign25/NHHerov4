@@ -5,14 +5,19 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useHeroShrink } from "@/lib/useHeroShrink";
 import CsrHero from "@/components/csr/CsrHero";
-import CsrEditorialsGrid from "@/components/csr/CsrEditorialsGrid";
+import CsrFeaturedCarousel from "@/components/csr/CsrFeaturedCarousel";
 import CsrTransitionBridge from "@/components/csr/CsrTransitionBridge";
 import CsrProgramsFlow from "@/components/csr/CsrProgramsFlow";
 import BlogCtaBanner from "@/features/clinical-library/components/blog/BlogCtaBanner";
 import ClinicalFloatingSideActions from "@/components/ui/ClinicalFloatingSideActions";
 import DetailStickyBreadcrumb from "@/components/ui/DetailStickyBreadcrumb";
+import PatientEnquiryModal from "@/components/ui/PatientEnquiryModal";
 import { HEALTH_LIBRARY_SIBLING_PAGES } from "@/components/ui/StickyBreadcrumbBar";
-import { CSR_HERO_DATA, CSR_EDITORIALS_DATA, CSR_PROGRAMS_DATA } from "@/data/csrData";
+import {
+  CSR_HERO_DATA,
+  CSR_PROGRAMS_DATA,
+  getFeaturedCsrActivities,
+} from "@/data/csrData";
 
 const CSR_SIBLING_PAGES = [
   {
@@ -28,15 +33,17 @@ const CSR_SIBLING_PAGES = [
   ...HEALTH_LIBRARY_SIBLING_PAGES,
 ];
 
+const FEATURED_CSR = getFeaturedCsrActivities();
+
 export default function CsrPage() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isCsrDeskOpen, setIsCsrDeskOpen] = useState(false);
   const { pageMotionStyle } = useHeroShrink("detail");
 
   useEffect(() => {
     const handleScroll = () => {
       const sy = window.scrollY || 0;
       setIsScrolled(sy > 300);
-
     };
 
     handleScroll();
@@ -57,27 +64,47 @@ export default function CsrPage() {
         ...pageMotionStyle,
       }}
     >
-      {/* ── SECTION 1: HERO (SHRINKS INTO A CARD OVER WHITE, LIKE THE OTHER DETAIL PAGES) ── */}
+      {/* ── SECTION 1: CSR HERO ── */}
       <CsrHero data={CSR_HERO_DATA} />
 
-      <DetailStickyBreadcrumb currentTitle="CSR Overview" parentLabel="About Narayana Health" parentHref="/about-us"
-        showCurrentTitleSwitcher siblingPages={CSR_SIBLING_PAGES} untilId="csr-content-end" motionKey="csr-sticky-dock" />
+      <DetailStickyBreadcrumb
+        currentTitle="CSR Overview"
+        parentLabel="About Narayana Health"
+        parentHref="/about-us"
+        showCurrentTitleSwitcher
+        siblingPages={CSR_SIBLING_PAGES}
+        untilId="csr-content-end"
+        motionKey="csr-sticky-dock"
+      />
 
       <div className={controls.sectionFlow} data-nav-theme="light">
-        {/* ── SECTION 2: DOWNLOADABLE CSR EDITORIALS ── */}
-        <CsrEditorialsGrid items={CSR_EDITORIALS_DATA} />
+        {/* ── SECTION 2: FEATURED CSR CAROUSEL ── */}
+        <CsrFeaturedCarousel items={FEATURED_CSR} />
 
-        {/* ── SECTION 3: SPACIOUS DYNAMIC HORIZON TRANSITION BRIDGE & FOUNDER QUOTE ── */}
+        {/* ── SECTION 3: FOUNDER QUOTE BRIDGE ── */}
         <CsrTransitionBridge />
 
-        {/* ── SECTION 4: FLAGSHIP PROGRAMS (LIGHT STAGE FOLDER CARDS) ── */}
+        {/* ── SECTION 4: TYPES OF CSR (4 STACKING CATEGORY CARDS) ── */}
         <CsrProgramsFlow programs={CSR_PROGRAMS_DATA} />
 
         <div id="csr-content-end" aria-hidden="true" />
 
         {/* ── SECTION 5: PRE-FOOTER CTA CARD BANNER ── */}
-        <BlogCtaBanner bg="transparent" />
+        <BlogCtaBanner
+          bg="transparent"
+          title="Partner with Narayana Health Foundation"
+          subtitle="Connect with our CSR desk to co-fund community health camps, school programmes, or paediatric care."
+          primaryBtn={{ onClick: () => setIsCsrDeskOpen(true), text: "Connect with CSR Desk" }}
+          secondaryBtn={{ href: "#initiatives", text: "Explore Focus Areas" }}
+        />
       </div>
+
+      <PatientEnquiryModal
+        isOpen={isCsrDeskOpen}
+        onClose={() => setIsCsrDeskOpen(false)}
+        contextTitle="Narayana Health Foundation — CSR Desk"
+        variant="csr"
+      />
 
       {/* ── UNIFIED CLINICAL SIDE ACTIONS ── */}
       <ClinicalFloatingSideActions

@@ -10,11 +10,13 @@ import styles from "./FacilityProfile.module.css";
 interface FacilityServicesProps {
   cards: ServiceCard[];
   unitName?: string;
+  unitType?: "hospital" | "clinic";
 }
 
 export default function FacilityServices({
   cards,
   unitName,
+  unitType = "hospital",
 }: FacilityServicesProps) {
   const [limit, setLimit] = useState(6);
 
@@ -28,7 +30,7 @@ export default function FacilityServices({
         <FacilityHeading centered>{heading}</FacilityHeading>
         <div className={styles.specialitiesGrid} data-count={Math.min(Math.min(cards.length, limit), 3)}>
           {cards.slice(0, limit).map((card) => (
-            <FacilitySpecialityCard key={card.title} card={card} />
+            <FacilitySpecialityCard key={card.title} card={card} unitType={unitType} />
           ))}
         </div>
         {cards.length > limit && (

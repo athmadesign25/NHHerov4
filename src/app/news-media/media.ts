@@ -6,6 +6,7 @@ import type { FacilityProfile } from "@/components/facility/profileTypes";
 import { youtubeId } from "@/features/search/doctorProfilePresentation";
 import { isDedicatedAppRoute, resolveNewsSlug } from "./storySlug";
 import { resolveSopBucket, resolveStorySpecialities, type SopBucketSlug } from "./sopBuckets";
+import { getNewsEventAlbumBySlug } from "./eventAlbums";
 
 export interface MediaCoverageLink {
   publication: string;
@@ -44,11 +45,17 @@ export interface FacilityGallery {
 
 const network = "Narayana Health";
 const nh = "https://www.narayanahealth.org";
+const honourAlbum = getNewsEventAlbumBySlug("national-order-of-merit-ceremony");
+const shivamoggaAlbum = getNewsEventAlbumBySlug("shivamogga-neonatal-milestone");
+const smartHospitalAlbum = getNewsEventAlbumBySlug("nurse-led-smart-hospital-launch");
+const raipurWalkathonAlbum = getNewsEventAlbumBySlug("raipur-heart-health-walkathon");
+
 // Original NH ceremony photograph: https://x.com/NarayanaHealth/status/2118392525975429193
 const honour = {
   title: "France honours Dr Devi Shetty with its National Order of Merit", kind: "Award", sopBucket: "industry-participation", source: network,
   mobileHeroImage: "/images/news-media/hero-mobile/order-of-merit-ceremony.webp",
   date: "2026-11-06", image: "/images/news-media/order-of-merit-ceremony.webp",
+  photos: honourAlbum?.photos,
   href: nh + "/news-media/dr-devi-shetty-conferred-frances-national-order-of-merit",
 } satisfies MediaStory;
 
@@ -57,7 +64,9 @@ const editorial: (MediaStory & { facilityId?: number })[] = [
   {
     title: "Preterm twins return home after neonatal care in Shivamogga", kind: "Press coverage", sopBucket: "clinical-excellence",
     source: "Sahyadri Narayana Multispeciality Hospital · KLive News", facilityId: 402, date: "2026-12-02",
-    image: "/images/news-media/shivamogga-neonatal-team.webp", href: "https://klive.news/2026/12/02/80263/"
+    image: "/images/news-media/shivamogga-neonatal-team.webp",
+    photos: shivamoggaAlbum?.photos,
+    href: "https://klive.news/2026/12/02/80263/"
   },
   {
     title: "Narayana Health City introduces Pulsed Field Ablation for atrial fibrillation", kind: "Technology", sopBucket: "technology",
@@ -81,6 +90,7 @@ const editorial: (MediaStory & { facilityId?: number })[] = [
     slug: "narayana-health-first-nurse-led-smart-hospital-bengaluru",
     image: "/images/clinical-library/nh-palette/warm/cards/robotics.webp",
     summary: "Wireless bedside telemetry, clinical AI early-warning alerts, and Athma EMR workflows support proactive nursing care.",
+    photos: smartHospitalAlbum?.photos,
     href: nh + "/news-media/narayana-health-first-nurse-led-smart-hospital-bengaluru"
   },
   {
@@ -112,16 +122,23 @@ const editorial: (MediaStory & { facilityId?: number })[] = [
     date: "2026-11-27", facilityId: 38, image: "/images/news-media/child-haematology.webp",
     href: nh + "/blog/sickle-cell-disease-treatment-in-children-bone-marrow-transplant"
   },
-  {
-    title: "Student volunteers join Raipur’s heart-health walkathon", kind: "Community event",
-    source: "MMI Narayana Multispeciality Hospital · NSS IIIT Naya Raipur", date: "2026-09-27", facilityId: 23,
-    image: "/images/news-media/raipur-walkathon-volunteers.webp",
-    photos: [
-      { src: "/images/news-media/raipur-walkathon-volunteers.webp", caption: "Volunteers gather under the walkathon arch in Raipur." },
-      { src: "/images/news-media/raipur-walkathon-participants.webp", caption: "Participants assemble along the course." },
-      { src: "/images/news-media/raipur-walkathon-students.webp", caption: "Student volunteers at the walkathon." },
-    ], href: "https://nss-nine.vercel.app/event-walkathon.html"
-  },
+  ...(raipurWalkathonAlbum
+    ? [
+        {
+          title: raipurWalkathonAlbum.title,
+          kind: "Community event",
+          sopBucket: raipurWalkathonAlbum.sopBucket,
+          source: raipurWalkathonAlbum.source,
+          date: raipurWalkathonAlbum.date,
+          facilityId: raipurWalkathonAlbum.facilityId,
+          image: raipurWalkathonAlbum.coverImage,
+          summary: raipurWalkathonAlbum.summary,
+          photos: raipurWalkathonAlbum.photos,
+          slug: raipurWalkathonAlbum.slug,
+          href: `/news-media/${raipurWalkathonAlbum.slug}`,
+        },
+      ]
+    : []),
   {
     title: "Nagarabhavi clinic begins seeing patients", kind: "News", facilityId: 1999,
     source: "Narayana Health · October investor update", date: "2026-10-30", image: "/images/clinical-library/nh-palette/warm/cards/community.webp",
@@ -236,13 +253,25 @@ export function facilityGallery(unit: typeof facilities[number], today = indiaDa
   };
 }
 
+function isBlogStory(story: MediaStory) {
+  return story.kind.trim().toLowerCase() === "blog";
+}
+
 export function newsroom(now: Date) {
   // A publication belongs to a calendar day in India, irrespective of the server timezone.
   const today = indiaDay.format(now);
   const start = new Date(today + "T00:00:00Z");
   start.setUTCDate(start.getUTCDate() - 6);
   const firstDay = start.toISOString().slice(0, 10);
-  const galleries = facilities.map(unit => facilityGallery(unit, today)).sort((a, b) => Number(Boolean(b.stories.length)) - Number(Boolean(a.stories.length)) || a.name.localeCompare(b.name));
+  const galleries = facilities
+    .map(unit => {
+      const unitGallery = facilityGallery(unit, today);
+      return {
+        ...unitGallery,
+        stories: unitGallery.stories.filter(story => !isBlogStory(story)),
+      };
+    })
+    .sort((a, b) => Number(Boolean(b.stories.length)) - Number(Boolean(a.stories.length)) || a.name.localeCompare(b.name));
   const dates = [start.getUTCFullYear(), Number(today.slice(0, 4))];
   const observances = [...new Set(dates)].flatMap(year => calendar.map(item => ({
     ...item, date: year + "-" + item.day, kind: "Health observance", source: "Health calendar",
@@ -255,7 +284,8 @@ export function newsroom(now: Date) {
     locations.set(key, names);
     return story;
   }));
-  const dated = [...editorial.map(bindNewsRoute), ...facilityStories]
+  const editorialNews = editorial.filter(story => !isBlogStory(story)).map(bindNewsRoute);
+  const dated = [...editorialNews, ...facilityStories]
     .filter(story => story.date && story.date <= today).sort(byDate);
   const archive = uniqueStories(dated);
   const week = [...observances, ...archive.filter(story => story.date && story.date >= firstDay)].sort(byDate);
@@ -267,8 +297,8 @@ export function newsroom(now: Date) {
   const lead = observances.find(story => story.date === today) ?? features[0];
   const slides = [lead, ...[...features, ...observances].filter(story => story.href !== lead.href)];
   // Prefer the facility edition so its artwork and playback details carry into the library.
-  const library: LibraryEntry[] = uniqueStories([...facilityStories, ...editorial.map(bindNewsRoute), ...observances, ...features])
-    .filter(story => !story.date || story.date <= today)
+  const library: LibraryEntry[] = uniqueStories([...facilityStories, ...editorialNews, ...observances, ...features])
+    .filter(story => !isBlogStory(story) && (!story.date || story.date <= today))
     .sort(byDate)
     .map(story => {
       const key = storyKey(story);

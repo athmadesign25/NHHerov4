@@ -5,8 +5,8 @@ import profiles from "@/data/facilityProfiles.json";
 import type { FacilityProfile } from "@/components/facility/profileTypes";
 import {
   getFacilityReport,
+  getFacilityReportsList,
   isFacilityReportKind,
-  type FacilityReportKind,
 } from "@/components/facility/facilityReportsData";
 import BlogCtaBanner from "@/components/blog/BlogCtaBanner";
 import ContactCareSidebarCard from "@/components/ui/ContactCareSidebarCard";
@@ -30,7 +30,6 @@ import styles from "./FacilityReport.module.css";
 
 type Params = { slug: string; facility: string; report: string };
 const records: Record<string, FacilityProfile> = profiles;
-const REPORT_KINDS: FacilityReportKind[] = ["annual-report", "biomedical-waste-report"];
 
 function resolve({ slug, facility, report }: Params) {
   if (!isFacilityReportKind(report)) notFound();
@@ -43,9 +42,9 @@ function resolve({ slug, facility, report }: Params) {
 }
 
 export function generateStaticParams(): Params[] {
-  return facilities.flatMap(({ profilePath }) => {
-    const [, , slug, facility] = profilePath.split("/");
-    return REPORT_KINDS.map((report) => ({ slug, facility, report }));
+  return facilities.flatMap((unit) => {
+    const [, , slug, facility] = unit.profilePath.split("/");
+    return getFacilityReportsList(unit).map(({ kind }) => ({ slug, facility, report: kind }));
   });
 }
 

@@ -324,3 +324,13 @@
 @media (pointer: coarse) {
   .formats button { min-height: calc(var(--space-40) + var(--space-4)); }
 }
+
+.thisWeekCarousel {
+  padding-top: var(--space-80) !important;
+}
+
+@media (max-width: 768px) {
+  .thisWeekCarousel {
+    padding-top: var(--space-56) !important;
+  }
+}

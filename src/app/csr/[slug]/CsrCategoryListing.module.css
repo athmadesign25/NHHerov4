@@ -1,0 +1,166 @@
+/* ─── CSR CATEGORY LISTING PAGE STYLES ──────────────────────────────────── */
+
+.page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  overflow-x: clip;
+}
+
+.contentFlow {
+  position: relative;
+  background: var(--color-surface);
+}
+
+.measure {
+  width: min(var(--max-width), 100% - 2 * var(--library-gutter));
+  margin-inline: auto;
+}
+
+/* ── What This CSR Does (Points Section) ── */
+.pointsSection {
+  padding-block: var(--section-y-sm) var(--space-48);
+  border-bottom: var(--space-1) solid var(--color-border);
+}
+
+.sectionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-24);
+  margin-block-end: var(--space-32);
+}
+
+.sectionHeaderCopy {
+  max-width: 68ch;
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: clamp(var(--font-size-2xl), 2.8vw, var(--font-size-3xl));
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+  text-wrap: balance;
+}
+
+.sectionLead {
+  margin: var(--space-10) 0 0;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+.pointsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-20);
+}
+
+.pointCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding: var(--space-24);
+  border: var(--space-1) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+  box-shadow: var(--elevation-1);
+}
+
+.pointIconBox {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-40);
+  height: var(--space-40);
+  border-radius: var(--radius-full);
+  background: rgba(var(--blue-brand-rgb), 0.1);
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
+.pointTitle {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  color: var(--color-text);
+}
+
+.pointBody {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  color: var(--color-text-secondary);
+}
+
+/* ── 3-Column Listing of CSR Initiatives in This Category ── */
+.listingSection {
+  padding-block: var(--section-y-sm);
+  scroll-margin-top: calc(var(--nav-height) + var(--space-48));
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-24);
+}
+
+.photoBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+/* ── Explore Other CSR Categories ── */
+.otherSection {
+  padding-block: var(--section-y-sm) 0;
+  border-top: var(--space-1) solid var(--color-border);
+  background: var(--color-bg);
+}
+
+@media (max-width: 1024px) {
+  .pointsGrid,
+  .cardsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .pointsSection {
+    padding-block: var(--space-40) var(--space-32);
+  }
+
+  .listingSection {
+    padding-block: var(--space-40);
+  }
+
+  .otherSection {
+    padding-block: var(--space-40) 0;
+  }
+
+  .sectionHeader {
+    margin-block-end: var(--space-20);
+  }
+
+  .pointsGrid,
+  .cardsGrid {
+    grid-template-columns: 1fr;
+    gap: var(--space-16);
+  }
+
+  .pointCard {
+    padding: var(--space-20);
+  }
+}

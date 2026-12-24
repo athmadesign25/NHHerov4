@@ -1,0 +1,87 @@
+/* ─── RECENT CSR ACTIVITIES PHOTO GALLERY SECTION ────────────────────────── */
+
+.section {
+  position: relative;
+  width: 100%;
+  padding-block: var(--section-y-sm) 0;
+  background: transparent;
+}
+
+.headerContainer {
+  width: 100%;
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--library-gutter);
+}
+
+.headerBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: calc(var(--space-128) * 5 + var(--space-48));
+  margin: 0 auto var(--space-24);
+}
+
+.sectionTitle {
+  margin: 0 0 var(--space-12);
+  font-size: clamp(var(--font-size-2xl), 3vw, var(--font-size-4xl));
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.025em;
+  color: var(--color-text);
+}
+
+.sectionSubtitle {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+.headerActionWrap {
+  margin-top: var(--space-14);
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+  margin-bottom: var(--space-24);
+}
+
+.photoBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.metaItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+@media (max-width: 768px) {
+  .headerBlock {
+    margin-bottom: var(--space-20);
+  }
+
+  .sectionSubtitle {
+    font-size: var(--font-size-sm);
+  }
+
+  .filterRow {
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: var(--space-4);
+    margin-bottom: var(--space-16);
+  }
+
+  .filterRow::-webkit-scrollbar {
+    display: none;
+  }
+}

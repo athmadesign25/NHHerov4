@@ -1,0 +1,42 @@
+/* ─── FACILITY PHOTO GALLERY SECTION ────────────────────────────────────── */
+
+.section {
+  position: relative;
+  width: 100%;
+  padding-block: var(--section-y-sm);
+}
+
+.measure {
+  width: min(var(--max-width), 100% - 2 * var(--library-gutter));
+  margin-inline: auto;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 60ch;
+  margin: 0 auto var(--space-32);
+}
+
+.subtitle {
+  margin: var(--space-10) 0 0;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 768px) {
+  .section {
+    padding-block: var(--space-40);
+  }
+
+  .header {
+    margin-block-end: var(--space-20);
+  }
+
+  .subtitle {
+    font-size: var(--font-size-sm);
+  }
+}

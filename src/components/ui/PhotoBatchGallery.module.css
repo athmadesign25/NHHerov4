@@ -1,0 +1,396 @@
+/* ─── SHARED 6-PHOTO BATCH CAROUSEL & FULLSCREEN LIGHTBOX ───────────────── */
+
+.batchCarouselWrap {
+  position: relative;
+  width: 100%;
+}
+
+.batchStage {
+  position: relative;
+}
+
+.batchViewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.batchTrack {
+  display: flex;
+  width: 100%;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.batchSlide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2) 0;
+  box-sizing: border-box;
+}
+
+.batchSideArrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+}
+
+.batchSideArrow:disabled {
+  visibility: visible;
+  opacity: 0.36;
+}
+
+.batchSideArrowPrev {
+  left: calc(-1 * var(--space-56));
+}
+
+.batchSideArrowNext {
+  right: calc(-1 * var(--space-56));
+}
+
+.batchControlsRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-16);
+  margin-block-start: var(--space-20);
+}
+
+.batchInlineArrow {
+  display: none;
+}
+
+/* ── Unobstructed 3-Column Photo Grid ── */
+.photoGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+
+.photoTile {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+  border: var(--space-1) solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--slate-100);
+  cursor: pointer;
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+}
+
+.photoTileImage {
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .photoTile:hover {
+    transform: translateY(calc(-1 * var(--space-2)));
+    box-shadow: var(--elevation-3);
+    border-color: rgba(var(--blue-brand-rgb), 0.32);
+  }
+
+  .photoTile:hover .photoTileImage {
+    transform: scale(1.04);
+  }
+}
+
+.photoTile:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-focus-ring);
+}
+
+/* ── Fullscreen Photo Lightbox Dialog ── */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(var(--navy-900-rgb), 0.94);
+  backdrop-filter: blur(var(--blur-md));
+  -webkit-backdrop-filter: blur(var(--blur-md));
+  color: var(--color-text-inverse);
+  z-index: 1200;
+}
+
+.lightbox::backdrop {
+  background: rgba(var(--navy-900-rgb), 0.92);
+}
+
+.lightboxShell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  padding: var(--space-16) var(--space-24) var(--space-20);
+  box-sizing: border-box;
+  gap: var(--space-12);
+}
+
+.lightboxTopBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  width: min(var(--max-width), 100%);
+  margin-inline: auto;
+}
+
+.lightboxCounterGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-12);
+  min-width: 0;
+}
+
+.lightboxCounter {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-inverse);
+}
+
+.lightboxAlbumName {
+  font-size: var(--font-size-sm);
+  color: rgba(var(--white-rgb), 0.72);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lightboxClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--booking-close-target);
+  height: var(--booking-close-target);
+  border: var(--space-1) solid rgba(var(--white-rgb), 0.24);
+  border-radius: var(--radius-full);
+  background: rgba(var(--white-rgb), 0.12);
+  color: var(--color-text-inverse);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+}
+
+.lightboxClose:hover {
+  background: rgba(var(--white-rgb), 0.22);
+  border-color: rgba(var(--white-rgb), 0.48);
+}
+
+.lightboxClose:focus-visible {
+  outline: var(--space-2) solid var(--color-text-inverse);
+  outline-offset: var(--space-2);
+}
+
+.lightboxStage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(var(--max-width), 100%);
+  height: 100%;
+  min-height: 0;
+  margin-inline: auto;
+}
+
+.lightboxImageFrame {
+  position: relative;
+  width: min(100%, calc(var(--space-128) * 7 + var(--space-64)));
+  height: 100%;
+  min-height: 0;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.lightboxImg {
+  object-fit: contain;
+}
+
+.lightboxNavBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--space-48);
+  height: var(--space-48);
+  border: var(--space-1) solid rgba(var(--white-rgb), 0.24);
+  border-radius: var(--radius-full);
+  background: rgba(var(--navy-900-rgb), 0.72);
+  color: var(--color-text-inverse);
+  cursor: pointer;
+  backdrop-filter: blur(var(--blur-sm));
+  -webkit-backdrop-filter: blur(var(--blur-sm));
+  transition:
+    background-color var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out);
+}
+
+.lightboxNavPrev {
+  left: var(--space-8);
+}
+
+.lightboxNavNext {
+  right: var(--space-8);
+}
+
+.lightboxNavBtn:hover {
+  background: rgba(var(--white-rgb), 0.2);
+  border-color: rgba(var(--white-rgb), 0.56);
+}
+
+.lightboxNavBtn:focus-visible {
+  outline: var(--space-2) solid var(--color-text-inverse);
+  outline-offset: var(--space-2);
+}
+
+.lightboxFooter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  width: min(var(--max-width), 100%);
+  margin-inline: auto;
+}
+
+.lightboxCaptionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-12) var(--space-24);
+}
+
+.lightboxCaptionCopy {
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.lightboxCaptionMeta {
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--sky-400);
+}
+
+.lightboxCaptionText {
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-body);
+  color: rgba(var(--white-rgb), 0.92);
+}
+
+.thumbStrip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  overflow-x: auto;
+  padding-block: var(--space-4);
+  scrollbar-width: none;
+}
+
+.thumbStrip::-webkit-scrollbar {
+  display: none;
+}
+
+.thumbBtn {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(var(--space-64) + var(--space-8));
+  height: var(--space-48);
+  padding: 0;
+  border: var(--space-2) solid transparent;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: rgba(var(--white-rgb), 0.08);
+  opacity: 0.56;
+  cursor: pointer;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.thumbBtnActive {
+  opacity: 1;
+  border-color: var(--color-text-inverse);
+}
+
+.thumbBtn:hover {
+  opacity: 0.92;
+}
+
+.thumbBtn:focus-visible {
+  outline: var(--space-2) solid var(--sky-400);
+  outline-offset: var(--space-2);
+}
+
+.thumbImg {
+  object-fit: cover;
+}
+
+/* ── Responsive Breakpoints ── */
+@media (max-width: 1100px) {
+  .batchSideArrow {
+    display: none;
+  }
+
+  .batchInlineArrow {
+    display: grid;
+  }
+}
+
+@media (max-width: 768px) {
+  .photoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .photoTile {
+    aspect-ratio: 1 / 1;
+    border-radius: var(--radius-sm);
+  }
+
+  .lightboxShell {
+    padding: var(--space-12) var(--space-12) var(--space-16);
+  }
+
+  .lightboxNavBtn {
+    width: var(--space-40);
+    height: var(--space-40);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .batchTrack,
+  .photoTile,
+  .photoTileImage,
+  .lightboxClose,
+  .lightboxNavBtn,
+  .thumbBtn {
+    transition: none;
+  }
+
+  .photoTile:hover,
+  .photoTile:hover .photoTileImage {
+    transform: none;
+  }
+}

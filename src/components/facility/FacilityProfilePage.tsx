@@ -11,12 +11,12 @@ import catalogue from "@/data/health-checkups/items.json";
 import { resolveHealthPackageImage } from "@/features/health-checkups/packageImage";
 import FacilityBottomCta from "./FacilityBottomCta";
 import FacilityCanvas from "./FacilityCanvas";
-import FacilityDoctorsDirectory from "./FacilityDoctorsDirectory";
 import { getFacilityGoogleRating } from "./facilityRatings";
-import { getFacilityUnitDoctors } from "./facilityUnitDoctors";
 import FacilityHeading from "./FacilityHeading";
 import FacilityOverview from "./FacilityOverview";
 import FacilityPackages from "./FacilityPackages";
+import FacilityPhotoGallerySection from "./FacilityPhotoGallerySection";
+import { buildFacilityPhotoGallery } from "./facilityPhotoGalleryData";
 import FacilityReportsSection from "./FacilityReportsSection";
 import FacilityServices from "./FacilityServices";
 import FacilityMedia from "./FacilityMedia";
@@ -55,8 +55,8 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
     { q: "Where is the facility located?", a: address },
   ];
   const title = unit.type === "clinic" ? "clinic" : "hospital";
-  const unitDoctors = getFacilityUnitDoctors(unit);
   const googleRating = getFacilityGoogleRating(unit.id, unit.type, profile.googleRating);
+  const photoGalleryItems = buildFacilityPhotoGallery(unit, profile, heroPhotos);
   return <FacilityCanvas hero={{
     name: unit.name, city: unit.city,
     gallery: heroPhotos, booking, stats: profile.stats,
@@ -64,25 +64,20 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
     softTop: unit.id === 1974,
     subtitle: unit.id === 23 ? "Specialist consultations, diagnostics and critical care in Lalpur, Raipur." : unit.place,
   }}>
-    {unitDoctors.length > 0 ? <div id="facility-breadcrumb-start" aria-hidden="true" /> : <DetailStickyBreadcrumb
+    <DetailStickyBreadcrumb
       currentTitle={unit.name}
-      parentLabel="Hospitals & Clinics"
-      parentHref="/hospitals-clinics"
+      parentLabel={unit.type === "clinic" ? "Clinics" : "Hospitals"}
+      parentHref={unit.type === "clinic" ? "/clinics" : "/hospitals"}
       motionKey={`facility-sticky-breadcrumb-${unit.id}`}
-    />}
+    />
     <div className={styles.mainContentFlow} data-nav-theme="light">
       <FacilityOverview kind={title} name={unit.name} overview={profile.overview} gallery={profile.heroAlternates?.length ? heroPhotos : gallery} booking={booking}
         contact={{ phone: profile.phone, email: profile.email, tour: profile.tour, address, directions }} />
-      <FacilityDoctorsDirectory
-        unitName={unit.name}
-        unitType={unit.type}
-        doctors={unitDoctors}
-        bookingHref={booking}
-      />
       {unit.specialities.length > 0 && (
         <FacilityServices
           cards={facilityServices(unit.specialities, booking)}
           unitName={unit.name}
+          unitType={unit.type}
         />
       )}
       {profile.technologies.length > 0 && <section id="technology" className={`${styles.container} ${styles.section}`}>
@@ -92,6 +87,11 @@ export default function FacilityProfilePage({ unit, profile }: { unit: Directory
         ...award, id: `facility-${unit.id}-award-${i}`, unitLocation: unit.name,
       }))} /></div>}
       {packages.length > 0 && <FacilityPackages packages={packages} phone={profile.phone} name={unit.name} />}
+      <FacilityPhotoGallerySection
+        unitName={unit.name}
+        unitType={unit.type}
+        items={photoGalleryItems}
+      />
       {stories.length > 0 && <FacilityMedia items={stories} />}
       <section id="location" className={`${styles.container} ${styles.section}`}>
         <FacilityHeading centered>{unit.type === "clinic" ? "Clinic location" : "Hospital location"}</FacilityHeading>
